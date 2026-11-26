@@ -1,0 +1,585 @@
+/*
+ * The layers: a packet as a stack of rows on one byte axis (panes/layers/stack.tsx). Each row is a header in its
+ * layer's colour, then what it carries, outlined in the same colour; the letter sits on top, the frame on the wire
+ * at the bottom. The shown row is framed by a reticle, a beam drops from its header to the axis through the rows
+ * that carry it, and the rows above it dim: to that layer, they are only bytes.
+ *
+ * Every byte offset is placed with `--mw` (each span gets at least that much width, the rest shared by bytes) in
+ * container units of the track, so the rows, the beam and the axis all agree.
+ */
+@layer app {
+  /* Named, so the narrow rules ask the pane and not the stack's tracks, which are containers too. */
+  .pk-layers {
+    container-name: pk-layers;
+    --pk-glide: 170ms var(--cy-ease-snap, cubic-bezier(0.2, 0.9, 0.2, 1));
+  }
+
+  .pk-lyr-sum {
+    margin: 0;
+    max-width: 70ch;
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+    color: var(--cy-ink);
+  }
+
+  .pk-lyr-sum b {
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    font-weight: 500;
+    color: var(--cy-ink-hi);
+    white-space: nowrap;
+  }
+
+  /* ---- The stack ---- */
+  .pk-lyr {
+    --gut: 108px;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--gut) minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 6px;
+    margin: 6px 0 2px;
+  }
+
+  .pk-lyr-track,
+  .pk-lyr-beam,
+  .pk-lyr-ticks {
+    --mw: min(64px, 100cqw * 0.66 / var(--cols));
+    container-type: inline-size;
+    position: relative;
+    min-width: 0;
+  }
+
+  .pk-lyr-row {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  /* Above the shown row: to that layer these are only bytes, so their structure steps back, the solid fills to a tint
+     of their colour and the layer numbers to the muted ink. By colour, not opacity: opacity took the words with it,
+     under the 4.5:1 text needs. */
+  .pk-lyr-row[data-above] .pk-lyr-osi {
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-lyr-row[data-above] .pk-lyr-span:is([data-kind="head"], [data-kind="data"]) {
+    background: color-mix(in srgb, var(--pk-layer) 22%, var(--cy-panel));
+    color: var(--cy-ink);
+    font-weight: inherit;
+  }
+
+  .pk-lyr-gut {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .pk-lyr-osi {
+    flex: none;
+    min-width: 3.6ch;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    color: var(--pk-layer);
+  }
+
+  .pk-lyr-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-body);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: 0.02em;
+    color: var(--cy-ink-mute);
+    transition: color var(--pk-glide);
+  }
+
+  .pk-lyr-row[data-on] .pk-lyr-name,
+  .pk-lyr-gut:hover .pk-lyr-name {
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-lyr-track {
+    height: 30px;
+  }
+
+  /* One envelope at one layer: its header, and what it carries. */
+  .pk-lyr-node {
+    all: unset;
+    position: absolute;
+    inset-block: 0;
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+
+  .pk-lyr-node:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 3px;
+  }
+
+  /* The reticle: four corner brackets around the shown envelope. */
+  .pk-lyr-node[data-on]::after {
+    --c: var(--pk-layer);
+    --rb: linear-gradient(var(--c), var(--c));
+    content: "";
+    position: absolute;
+    inset: -4px;
+    background:
+      var(--rb) left top / 8px 2px no-repeat,
+      var(--rb) left top / 2px 8px no-repeat,
+      var(--rb) right top / 8px 2px no-repeat,
+      var(--rb) right top / 2px 8px no-repeat,
+      var(--rb) left bottom / 8px 2px no-repeat,
+      var(--rb) left bottom / 2px 8px no-repeat,
+      var(--rb) right bottom / 8px 2px no-repeat,
+      var(--rb) right bottom / 2px 8px no-repeat;
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c) 60%, transparent));
+    pointer-events: none;
+  }
+
+  [data-theme="light"] .pk-lyr-node[data-on]::after {
+    filter: none;
+  }
+
+  .pk-lyr-span {
+    position: absolute;
+    inset-block: 0;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    transition:
+      filter var(--pk-glide),
+      background-color var(--pk-glide),
+      color var(--pk-glide);
+  }
+
+  .pk-lyr-span small {
+    font-size: inherit;
+  }
+
+  .pk-lyr-span > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pk-lyr-span svg {
+    flex: none;
+  }
+
+  /* The header, and a plain letter: solid in the layer's colour. */
+  .pk-lyr-span:is([data-kind="head"], [data-kind="data"]) {
+    background: var(--pk-layer);
+    color: var(--cy-panel);
+    font-weight: 600;
+    box-shadow: inset -1px 0 0 color-mix(in srgb, var(--cy-panel) 50%, transparent);
+  }
+
+  .pk-lyr-node:hover .pk-lyr-span:is([data-kind="head"], [data-kind="data"]),
+  .pk-lyr-node[data-on] .pk-lyr-span:is([data-kind="head"], [data-kind="data"]) {
+    filter: brightness(1.12) saturate(1.1);
+  }
+
+  /* What it carries: the rows above, outlined, as this layer sees them. */
+  .pk-lyr-span[data-kind="inside"] {
+    border: 1px dashed color-mix(in srgb, var(--pk-layer) 50%, transparent);
+    border-inline-start: 0;
+    background: color-mix(in srgb, var(--pk-layer) 5%, transparent);
+    color: color-mix(in srgb, var(--pk-layer) 75%, var(--cy-ink-mute));
+  }
+
+  .pk-lyr-span[data-kind="inside"] > span {
+    opacity: 0;
+    transition: opacity var(--pk-glide);
+  }
+
+  .pk-lyr-node:is([data-on], :hover) .pk-lyr-span[data-kind="inside"] > span {
+    opacity: 1;
+  }
+
+  .pk-lyr-node:is([data-on], :hover) .pk-lyr-span[data-kind="inside"] {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--pk-layer) 70%, transparent);
+  }
+
+  .pk-lyr-span[data-kind="sealed"] {
+    border: 1px solid color-mix(in srgb, var(--hs-layer-crypt) 70%, transparent);
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--hs-layer-crypt) 18%, transparent) 0 2px,
+      transparent 2px 7px
+    );
+    color: var(--hs-layer-crypt);
+    font-weight: 600;
+  }
+
+  .pk-lyr-span[data-kind="sealed"] > span {
+    padding: 0 3px;
+    background: var(--cy-panel);
+  }
+
+  .pk-lyr-span[data-kind="pad"] {
+    border: 1px dashed color-mix(in srgb, var(--cy-ink-mute) 50%, transparent);
+    border-inline-start: 0;
+    background: repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--cy-ink-mute) 14%, transparent) 0 1px,
+      transparent 1px 6px
+    );
+    color: var(--cy-ink-mute);
+  }
+
+  /* A layer with no header: in no layer's colour. */
+  .pk-layers [data-layer="none"] {
+    --pk-layer: var(--cy-ink-mute);
+  }
+
+  /* The physical layer: the whole frame as signal, outlined, with no header of its own. */
+  .pk-lyr-span[data-kind="signal"] {
+    border: 1px dotted color-mix(in srgb, var(--cy-ink-mute) 70%, transparent);
+    background: repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--cy-ink-mute) 16%, transparent) 0 1px,
+      transparent 1px 5px
+    );
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-lyr-node:is([data-on], :hover) .pk-lyr-span[data-kind="signal"] {
+    border-style: solid;
+    color: var(--cy-ink);
+  }
+
+  /* A layer the packet leaves empty: a short lane with a rule through it, named only when scanned. */
+  .pk-lyr-row[data-ghost] .pk-lyr-track {
+    height: 16px;
+  }
+
+  /* Its name is the layer's, not a protocol's: quieter, and small enough for "Presentation" to fit the gutter. */
+  .pk-lyr-row[data-ghost] .pk-lyr-name {
+    font-size: var(--hs-text-label);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .pk-lyr-span[data-kind="absent"] {
+    justify-content: center;
+    color: var(--cy-ink-mute);
+    background: linear-gradient(
+        color-mix(in srgb, var(--cy-ink-mute) 40%, transparent),
+        color-mix(in srgb, var(--cy-ink-mute) 40%, transparent)
+      )
+      center / 100% 1px no-repeat;
+  }
+
+  .pk-lyr-span[data-kind="absent"] > span {
+    padding: 0 6px;
+    background: var(--cy-panel);
+    opacity: 0;
+    transition: opacity var(--pk-glide);
+  }
+
+  .pk-lyr-node:is([data-on], :hover) .pk-lyr-span[data-kind="absent"] > span {
+    opacity: 1;
+  }
+
+  /* The beam: the shown header's bytes, dropping through the rows that carry them to the axis. */
+  .pk-lyr-beam {
+    grid-column: 2;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .pk-lyr-beam > i {
+    position: absolute;
+    inset-block: -6px 0;
+    border-inline: 1px solid color-mix(in srgb, var(--pk-layer) 70%, transparent);
+    background: linear-gradient(
+      color-mix(in srgb, var(--pk-layer) 22%, transparent),
+      color-mix(in srgb, var(--pk-layer) 8%, transparent)
+    );
+    transition:
+      left var(--pk-glide),
+      width var(--pk-glide);
+  }
+
+  /* The axis: a tick wherever a span starts, and the shown header's byte range under its beam. */
+  .pk-lyr-axis {
+    grid-column: 2;
+    margin-top: -2px;
+  }
+
+  .pk-lyr-ticks {
+    height: 22px;
+    border-top: 1px solid color-mix(in srgb, var(--cy-ink-mute) 45%, transparent);
+  }
+
+  .pk-lyr-ticks > i {
+    position: absolute;
+    top: -1px;
+    width: 1px;
+    height: 5px;
+    background: var(--cy-ink-mute);
+  }
+
+  .pk-lyr-ticks > b {
+    position: absolute;
+    top: 6px;
+    left: clamp(0px, calc(var(--mid) - 70px), calc(100cqw - 140px));
+    width: 140px;
+    text-align: center;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    font-weight: 500;
+    color: color-mix(in srgb, var(--pk-layer) 80%, var(--cy-ink-hi));
+    white-space: nowrap;
+    transition: left var(--pk-glide);
+  }
+
+  /* A new packet wraps in from the top: the letter, then each header put in front of what it carries. */
+  [data-fx]:not([data-fx="off"]) .pk-lyr-row {
+    animation: pk-lyr-in 260ms var(--cy-ease-snap, ease-out) backwards;
+    animation-delay: calc(var(--r) * 110ms);
+  }
+
+  [data-fx]:not([data-fx="off"]) .pk-lyr-span:is([data-kind="head"], [data-kind="data"]) {
+    animation: pk-lyr-wrap 320ms var(--cy-ease-snap, ease-out) backwards;
+    animation-delay: calc(var(--r) * 110ms + 80ms);
+  }
+
+  [data-fx="off"] .pk-lyr-beam > i,
+  [data-fx="off"] .pk-lyr-ticks > b,
+  [data-fx="off"] .pk-lyr-row {
+    transition: none;
+  }
+
+  @keyframes pk-lyr-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes pk-lyr-wrap {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+  }
+
+  /* ---- The readout ---- */
+  .pk-lyr-ro {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px 14px 14px;
+    border-inline-start: 3px solid var(--pk-layer);
+    background: color-mix(in srgb, var(--pk-layer) 5%, transparent);
+  }
+
+  .pk-lyr-ro-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+  }
+
+  .pk-lyr-ro-head h4 {
+    margin: 0;
+    font-family: var(--hs-font);
+    font-size: calc(var(--hs-text-body) * 1.2);
+    font-weight: var(--hs-weight-title);
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    color: var(--pk-layer);
+  }
+
+  .pk-lyr-ro-where,
+  .pk-lyr-ro-label dt,
+  .pk-lyr-ro-notes dt {
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-lyr-ro-size {
+    margin-inline-start: auto;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-lyr-ro-job {
+    margin: 0;
+    max-width: 68ch;
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+    color: var(--cy-ink-hi);
+  }
+
+  /* The address label: who it is for at this layer, and what it holds. */
+  .pk-lyr-ro-label {
+    --gap: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px var(--gap);
+    margin: 0;
+  }
+
+  .pk-lyr-ro-label div {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  /* From → To: the pair reads as the way it travels, the arrow in the gap between them. */
+  .pk-lyr-ro-label div[data-from]::after {
+    content: "→";
+    position: absolute;
+    inset-inline-end: calc(-0.5 * var(--gap) - 0.3em);
+    bottom: 0;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    line-height: 1.5;
+    color: var(--pk-layer);
+  }
+
+  .pk-lyr-ro-label dt {
+    font-size: var(--hs-text-micro);
+  }
+
+  .pk-lyr-ro-label dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .pk-lyr-field {
+    all: unset;
+    box-sizing: border-box;
+    margin-inline: -3px;
+    padding: 0 3px;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    color: var(--cy-ink-hi);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .pk-lyr-field:hover {
+    color: var(--pk-layer);
+  }
+
+  .pk-lyr-field[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--pk-layer) 20%, transparent);
+    box-shadow: inset 0 -1px 0 var(--pk-layer);
+  }
+
+  .pk-lyr-field:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 1px;
+  }
+
+  .pk-lyr-ro-label small {
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-label);
+    color: var(--cy-ink-mute);
+  }
+
+  /* Who reads it, and where it doesn't fit: a label beside each sentence, under it when the pane is narrow. */
+  .pk-lyr-ro-notes {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 8px 16px;
+    margin: 2px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--pk-layer) 22%, transparent);
+  }
+
+  .pk-lyr-ro-notes div {
+    display: contents;
+  }
+
+  .pk-lyr-ro-notes:empty {
+    display: none;
+  }
+
+  .pk-lyr-ro-notes dt {
+    padding-top: 2px;
+  }
+
+  .pk-lyr-ro-notes dd {
+    margin: 0;
+    max-width: 68ch;
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+    color: var(--cy-ink);
+  }
+
+  .pk-lyr-foot {
+    margin: 2px 0 0;
+    max-width: 75ch;
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-label);
+    line-height: 1.55;
+    color: var(--cy-ink-mute);
+  }
+
+  @container pk-layers (max-width: 460px) {
+    .pk-lyr {
+      --gut: 94px;
+      column-gap: 8px;
+    }
+
+    .pk-lyr-gut {
+      gap: 4px;
+    }
+
+    .pk-lyr-osi {
+      min-width: 3.2ch;
+    }
+
+    /* Room is short: the blocks give their bytes as bare numbers, the readout says what unit. */
+    .pk-lyr-track,
+    .pk-lyr-beam,
+    .pk-lyr-ticks {
+      --mw: min(64px, 100cqw * 0.8 / var(--cols));
+    }
+
+    .pk-lyr-span {
+      padding: 0 5px;
+    }
+
+    .pk-lyr-span:not([data-kind="inside"]) small,
+    .pk-lyr-span svg {
+      display: none;
+    }
+
+    .pk-lyr-ro-notes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+
+    .pk-lyr-ro-notes div + div dt {
+      margin-top: 8px;
+    }
+  }
+}
