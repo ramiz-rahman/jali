@@ -10,7 +10,6 @@ import { ChevronsDownUp, ChevronsUpDown, ScanSearch } from "lucide-react";
 import { Alert } from "#src/vendor/cyberspec/components/ui/alert.tsx";
 import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
-import { captureTitle } from "#src/packets/captures.ts";
 import { hex } from "#src/packets/bytes.ts";
 import { byteIndex, pathTo, valueParts } from "#src/packets/fields.ts";
 import { highlightKey, lockField } from "#src/packets/highlight.ts";
@@ -180,7 +179,8 @@ function Inspector({ p, field }: { p: Packet; field: Field | undefined }) {
 }
 
 export const packet = definePacketPane("packet", {
-  title: ({ capture, n }) => `Packet ${n} · ${captureTitle(capture)}`,
+  // Short, as Bytes · #4 and Layers · #4 beside it: the list, or the lesson, names the capture.
+  title: ({ n }) => `Packet ${n}`,
   icon: ScanSearch,
   width: { min: 300, comfortable: 460, max: 760 },
   height: { min: 240 },

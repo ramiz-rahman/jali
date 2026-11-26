@@ -96,7 +96,7 @@ describe("the course's prose", () => {
   });
 
   it("names only panes and tabs the course layout has, where it says they are beside it", () => {
-    // A pane is named as its title starts: "Bytes" for "Bytes · #4", "Packet" for "Packet 4 · …".
+    // A pane is named as its title starts: "Bytes" for "Bytes · #4", "Packet" for "Packet 4".
     const names = new Set(lab.map((p) => registry.title(p.ref).split(/[ ·]/)[0]?.toLowerCase()));
     const named = (sentence: string) =>
       [...sentence.matchAll(/\bthe (\w+) (?:pane|tab)\b/gi)].map((m) => m[1]?.toLowerCase() ?? "");

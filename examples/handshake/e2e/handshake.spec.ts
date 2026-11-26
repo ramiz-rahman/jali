@@ -5,7 +5,7 @@
 import { expect, test } from "../../shared/e2e/quality";
 import { openLayout } from "./open";
 
-/** A pane by its title, as Jali's header shows it ("Packet 4 · …"), or as its tab does when it shares a place. */
+/** A pane by its title, as Jali's header shows it ("Packet 4"), or as its tab does when it shares a place. */
 const paneTitled = (page: import("@playwright/test").Page, title: RegExp) =>
   page.locator(".jali-pane-title h2, [role=tab]", { hasText: title });
 
@@ -13,7 +13,7 @@ test("the course: stepping a lesson moves the packet, bytes and ladder beside it
   page,
 }) => {
   await openLayout(page, "Course");
-  const packetTitle = page.locator(".jali-pane-title h2", { hasText: /^Packet \d+ ·/ });
+  const packetTitle = page.locator(".jali-pane-title h2", { hasText: /^Packet \d+$/ });
   await expect(packetTitle).toHaveCount(1);
   const first = await packetTitle.textContent();
   // Step on until the lesson shows another packet; every following tool moves with it.
@@ -31,7 +31,7 @@ test("the packet lab: J in the list moves the dissection, the bytes and the laye
   const list = page.getByRole("listbox").first();
   await list.focus();
   await page.keyboard.press("j");
-  await expect(page.locator(".jali-pane-title h2", { hasText: /^Packet 2 ·/ })).toHaveCount(1);
+  await expect(page.locator(".jali-pane-title h2", { hasText: /^Packet 2$/ })).toHaveCount(1);
   await expect(paneTitled(page, /^Bytes · #2$/).first()).toBeAttached();
   await expect(paneTitled(page, /^Layers · #2$/).first()).toBeAttached();
 });
@@ -180,7 +180,7 @@ test("the course: a step about another tool shows it in the packet's place, and 
   // Back on a step about a packet, the lab offers the packet, and it comes back to its place.
   await page.getByRole("option", { name: /^Encapsulation/ }).click();
   await lab.getByRole("button", { name: "Show in the lab" }).click();
-  await expect(place).toHaveText(/^Packet \d+ ·/);
+  await expect(place).toHaveText(/^Packet \d+$/);
   await expect(lab).toHaveAttribute("data-on", "");
   expect(await shownPanes()).toBe(before);
 });

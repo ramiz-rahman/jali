@@ -8,6 +8,7 @@
  */
 import { useEffect, useId, useMemo, useRef, type KeyboardEvent } from "react";
 import { Crosshair, GraduationCap, ListChecks } from "lucide-react";
+import type { Jali, ObjectRef } from "jali-layout";
 import { definePane, useCommands, useJali, type PaneProps } from "jali-layout/react";
 import { Alert } from "#src/vendor/cyberspec/components/ui/alert.tsx";
 import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
@@ -20,10 +21,11 @@ import { clampStep, isCheck, pagesOf } from "#src/course/pages.ts";
 import { progressStore, recordVisit } from "#src/course/progress.ts";
 import { resolveTarget, type Resolved } from "#src/course/refs.ts";
 import type { Lesson as LessonData, Step as StepData } from "#src/course/types.ts";
-import { captureMark } from "#src/packets/captures.ts";
+import { captureMark, captureTitle } from "#src/packets/captures.ts";
 import { guessOs, OS_LABEL, type Os } from "#src/scans/commands.ts";
 import { CommandLine } from "./scans/recipe";
 import { kindsOf, useLab, type Lab } from "./lab";
+import { packetOf } from "./refs";
 import { Prose } from "./prose";
 import { Empty } from "#src/ui/molecules/states.tsx";
 import { useStore } from "#src/ui/lib/use-store.ts";
@@ -350,7 +352,7 @@ function LabLink({ resolved, lab }: { resolved: Resolved; lab: Lab }) {
           <Crosshair className="lesson-lab-icon" aria-hidden size={16} strokeWidth={1.75} />
           <span className="lesson-lab-text">
             <span className="lesson-lab-label">In the lab</span>
-            <span className="lesson-lab-what">{kindsOf(jali).title(resolved.ref)}</span>
+            <span className="lesson-lab-what">{labTitle(jali, resolved.ref)}</span>
           </span>
           {on ? (
             <span className="lesson-lab-state">Beside this lesson</span>
@@ -363,6 +365,13 @@ function LabLink({ resolved, lab }: { resolved: Resolved; lab: Lab }) {
       </Reticle>
     </aside>
   );
+}
+
+/** What the lab shows, by name: a packet with its capture's, which its short pane title leaves to the list. */
+function labTitle(jali: Jali, ref: ObjectRef): string {
+  const title = kindsOf(jali).title(ref);
+  const at = packetOf(ref);
+  return at ? `${title} · ${captureTitle(at.capture)}` : title;
 }
 
 const OSES: Os[] = ["macos", "linux", "windows"];
