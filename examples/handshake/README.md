@@ -1,4 +1,4 @@
-# Handshake: a Jali example
+# Netrunner: a Jali example
 
 A network lab for your own network, with the course beside the tools. Read packets layer by layer, measure your connection, probe any domain, map your Wi-Fi and the devices on it, and learn how it all works: the lesson sits in one pane and drives the tools beside it, through Jali's following. It is built with [CyberSpec](https://www.cyberspec.dev/)'s components rather than the examples' usual kit, to show Jali with a component system of its own.
 
@@ -11,11 +11,11 @@ It is for someone technical who wants to stay sharp on networking fundamentals, 
 
 ## What it shows about Jali
 
-- **A lesson drives the lab.** In the Course layout the lesson is a list of steps: each step selects a packet, a probe or a scan, and the panes linked to the lesson follow it. Step through the TCP lesson and the dissection, bytes and ladder move with it.
+- **A lesson drives the lab.** In the Course layout the lesson is a list of steps: each step selects a packet, a probe or a scan, and the panes linked to the lesson follow it. Step through the TCP lesson and the dissection, layers, bytes and ladder move with it. A word looked up opens in the peek sheet, so the lesson keeps its width.
 - **Following, two deep.** The outline drives the lesson, and the lesson drives the tools. In the Packet lab, the packet list drives the dissection, bytes, layers and ladder, and an arrow clicked in the ladder moves the list.
 - **Followers of several kinds.** A packet selection is shown by four kinds of pane, each with its own `follow`.
 - **Links as teaching material.** A lesson's step and a packet are in the address: "TCP lesson, step 6, packet 9" comes back from a link.
-- **Fitting.** On a phone the lesson and its tools fold into tabs, and come back as the window widens.
+- **Fitting.** On a phone the lesson and its tools fold into tabs, and come back as the window widens. Each layout names the pane people start in (`focus`), so a phone opens on the lesson, not its outline.
 - **Another component system.** CyberSpec's cut-corner controls inside Jali's panes, with Jali's frames, tabs and ⌘K set from CyberSpec's tokens. What that made hard is in [FINDINGS.md](FINDINGS.md).
 
 ## The layouts
@@ -43,7 +43,7 @@ From your browser, with no key and no backend: Cloudflare's speed test endpoints
 
 ## Bring your own scan
 
-A browser cannot see your local network, so Handshake does not pretend to. You run one line on your own machine and paste or drop its output. It is read in the tab, kept in this browser's `localStorage`, and never sent anywhere; "Forget this scan" and "Forget all" remove it.
+A browser cannot see your local network, so Netrunner does not pretend to. You run one line on your own machine and paste or drop its output. It is read in the tab, kept in this browser's `localStorage`, and never sent anywhere; "Forget this scan" and "Forget all" remove it.
 
 |         | macOS                                     | Windows                               | Linux                                                                     |
 | ------- | ----------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
@@ -51,7 +51,7 @@ A browser cannot see your local network, so Handshake does not pretend to. You r
 | Devices | `arp -a`                                  | `arp -a`                              | `ip neigh` or `arp -a`                                                    |
 | Path    | `traceroute example.com`                  | `tracert example.com`                 | `traceroute example.com`                                                  |
 
-`nmap -sn -oX - 192.168.1.0/24` and `mtr --report example.com` are read too, and the format is detected from the text. The Wi-Fi pane draws a channel map per band with a suggested channel and its reasoning; Devices looks up each maker from the MAC's OUI and flags private (randomised) MACs; Path classifies each hop and explains `* * *`. Three made-up samples are included and marked as such.
+The thorough ways are read too: an nmap sweep (`sudo nmap -sn -oX - <subnet>`) and an mtr report (`mtr --report -c 10 example.com`, with `sudo` on macOS). The Scans pane gives the exact line per OS, including how to install each tool, and the format is detected from the text. The Wi-Fi pane draws a channel map per band with a suggested channel and its reasoning; Devices looks up each maker from the MAC's OUI and flags private (randomised) MACs; Path classifies each hop and explains `* * *`. Three made-up samples are included and marked as such.
 
 ## Left out on purpose
 
@@ -63,26 +63,25 @@ A browser cannot see your local network, so Handshake does not pretend to. You r
 
 ## How it is built
 
-| Folder                  | What it is                                                                                                                               |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/course/`           | The lessons and glossary as typed data, the markup they are written in, progress, and how a step's target becomes a ref.                 |
-| `src/packets/`          | The capture reader, dissectors (one file per protocol), TCP analysis, QUIC Initial decryption, the filter, and the generator's scripts.  |
-| `src/live/`             | The live sources: one HTTP client, the connection measurement and the domain probe, each with its pure rules in a `-model.ts` beside it. |
-| `src/scans/`            | The scan parsers, their analysis, the OUI table, the samples, what is said about each kind of scan (`kinds.ts`) and the store.           |
-| `src/store.ts`          | The one store the areas hold their state in (captures, the lit field, the live runs, the scans, progress), and `Remote<T>` for fetches.  |
-| `src/panes/*.tsx`       | The fifteen pane kinds, one `definePane` each, with their `follow` rules.                                                                |
-| `src/panes/parts/`      | What the panes share: the gates (capture, packet, scan, remote), the lab beside a source (`lab.ts`), list keys, file drop, the diagrams. |
-| `src/presets.ts`        | The four layouts; tools are `linkedTo` the lesson, the packet list or the Scans pane.                                                    |
-| `src/workspace.ts`      | `createJali`: the kinds, the layouts and the app's ⌘K commands.                                                                          |
-| `src/shell/`            | The top bar and status line round `<JaliRoot>`, inside CyberSpec's `<Cyber>` root.                                                       |
-| `src/styles/`           | The type scale and Jali's tokens set from CyberSpec's (`tokens.css`), the daylight skin (`light.css`), and one sheet per area or pane.   |
-| `src/vendor/cyberspec/` | CyberSpec, as its shadcn registry installs it (MIT, `LICENSE` there). Nothing else in `src/` is vendored.                                |
+| Folder                          | What it is                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/course/`                   | The lessons and glossary as typed data, the markup they are written in, progress, and how a step's target becomes a ref.                                                                                                                                                                                                                                        |
+| `src/packets/`                  | The capture reader, dissectors (one file per protocol), TCP analysis, QUIC Initial decryption, the filter, the lit field (`highlight.ts`), and the generator's scripts.                                                                                                                                                                                         |
+| `src/live/`                     | The live sources: one HTTP client, the connection measurement, the M-Lab comparison and the domain probe, each with its pure rules in a `-model.ts` beside it, and the link they take turns on (`link.ts`).                                                                                                                                                     |
+| `src/scans/`                    | The scan parsers, their analysis, the OUI table, the samples, what is said about each kind of scan (`kinds.ts`) and the store.                                                                                                                                                                                                                                  |
+| `src/store.ts`, `src/format.ts` | The one kind of store the areas hold their state in, `Remote<T>` for fetches, and how numbers and counts are written.                                                                                                                                                                                                                                           |
+| `src/workspace/`                | `createHandshakeJali`: the pane kinds (`kinds.ts`), the four layouts (`presets.ts`, tools `linkedTo` the lesson, the packet list or the Scans pane) and the app's ⌘K commands.                                                                                                                                                                                  |
+| `src/panes/`                    | One pane kind a file, or a folder when it has parts of its own (`bytes/`, `wifi/`, `probe/` …). Beside them, what several kinds share: the templates for a pane that shows one packet (`packet-pane.tsx`) or one kind of scan (`scan-pane.tsx`), their gates (`capture.tsx`, `scan.tsx`), what a ref names (`refs.ts`), and the lab beside a source (`lab.ts`). |
+| `src/ui/`                       | The shared UI, by atomic level: `atoms/` (made-up and live badges), `molecules/` (a pane's body and its loading, empty and failed states, remote data, values that decode in, file drop), `lib/` (the lab's keys, motion at CyberSpec's FX level, a store in React, a box's width).                                                                             |
+| `src/shell/`                    | The top bar and status line round `<JaliRoot>`, inside CyberSpec's `<Cyber>` root.                                                                                                                                                                                                                                                                              |
+| `src/styles/`                   | The type scale and Jali's tokens set from CyberSpec's (`tokens.css`), the daylight skin (`light.css`), a sheet per area, and one per pane with styles of its own (`panes/`).                                                                                                                                                                                    |
+| `src/vendor/cyberspec/`         | CyberSpec, as its shadcn registry installs it (MIT, `LICENSE` there). Nothing else in `src/` is vendored.                                                                                                                                                                                                                                                       |
 
-The areas (`course`, `packets`, `live`, `scans`) have no React in them: the panes read them through `panes/parts/`. Inside an area, imports are relative; across areas, they go through `#src/…` with the file's extension.
+The areas (`course`, `packets`, `live`, `scans`) have no React in them: the panes read them, and `ui/` reads nothing of them but their types. A part only one pane uses lives in that pane's folder. Inside an area, imports are relative; across areas, they go through `#src/…` with the file's extension.
 
-CyberSpec ships a dark skin only. `light.css` adds a daylight one on its surface and ink tokens, because every example works in light and dark. The faces are Rajdhani and JetBrains Mono, self-hosted.
+CyberSpec ships a dark skin only. `light.css` adds a daylight one on its surface and ink tokens, because every example works in light and dark. The faces are Rajdhani, Atkinson Hyperlegible Next and Atkinson Hyperlegible Mono, self-hosted.
 
 ## Tests
 
-- Unit tests beside the code, about 300 of them: the capture reader on pcap and pcapng, every dissector, TCP analysis, QUIC decryption against RFC 9001's vectors, the filter, the generated captures' marks; every scan format against fixtures in the tools' real output; the measurement maths and probe parsing on recorded replies; the lesson markup, and that every glossary link and lesson target resolves; and the workspace (`src/workspace.test.ts`).
+- Unit tests beside the code, about 470 of them: the capture reader on pcap and pcapng, every dissector, TCP analysis, QUIC decryption against RFC 9001's vectors, the filter, the generated captures' marks; every scan format against fixtures in the tools' real output; the measurement maths and probe parsing on recorded replies; the lesson markup, and that every glossary link and lesson target resolves; the panes' pure models (the tuner, the layers, the ladder, the DNS console …); and the workspace (`src/workspace/workspace.test.ts`).
 - `e2e/`: Playwright tests against this app's own server, with Cloudflare's trace answered from a recorded reply and every other service refused, so they never need the network. They check that a lesson moves its tools, that the packet list moves its details and an arrow in the ladder moves the list, and run the shared quality checks on every layout in both themes (axe, a 360–2200px width sweep, nothing in the console). Run them from the repository's root with `pnpm exec playwright test -c examples/handshake`.

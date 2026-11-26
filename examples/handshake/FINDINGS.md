@@ -31,6 +31,24 @@ What Jali, or building Jali with CyberSpec, made hard. Each entry: what we wante
 - **Wanted:** lists of titles that scan. **In the way:** `ItemList` names are tracked upper case. **Did:** sentence
   case for item names, app-wide in `parts.css`.
 
+## The pane frame
+
+- **Wanted:** Jali's panes in CyberSpec's frame: a spine, one line round bar and body, a cut corner, tabs as the
+  kit's cut keys, the focused pane lit. **In the way:** Jali draws the pane, so the kit's `data-frame` can't be put on
+  it, and the recipe is written again in `shell.css` against Jali's parts. Most of what it needs is public
+  (`.jali-pane[data-focused]`, `.jali-pane-header`, `.jali-pane-content`, `.jali-tab-item`,
+  `.jali-tab[aria-selected]`, `[data-tucked]`, `[data-folded]`, `.jali-follow-toggle`, `.jali-tab-more`). Four
+  hooks are not: `.is-bare` (a pane drawn without its island, as on a phone or full screen: `data-alone` and
+  `data-full-screen` don't cover the setting that turns islands off), `body.jali-pane-dragging` (a drag under way,
+  which unlights the focused frame so only the drop target is lit), and `.jali-grip`, `.jali-tab-fold-mark` and
+  `.jali-tab-sep`, the bar's inner marks, recoloured to the bar's ink. **Did:** used them, in `shell.css` only. A
+  pane attribute for "framed" and a layout attribute for "dragging" would make the frame public-API only.
+- **Wanted:** a frame that marks the pane being worked in without outshouting it. **In the way:** the kit's titled
+  panel fills its bar with the accent; on every pane at once the focused bar was the loudest thing on screen, and the
+  4% and 12% accent washes on every body and bar turned daylight pink. **Did:** neutral bar and body; the focused
+  pane's line, spine and a light wash of the accent on its bar; daylight's decorative line (`--cy-line-deco`) is a
+  cool neutral. The solid accent is kept for the chosen layout and the buttons that act.
+
 ## Setting up CyberSpec
 
 - **Wanted:** CyberSpec's components inside a Jali example, installed the way CyberSpec documents (shadcn registry).
@@ -42,7 +60,12 @@ What Jali, or building Jali with CyberSpec, made hard. Each entry: what we wante
 - **Wanted:** light and dark, as every example has. **In the way:** CyberSpec ships a dark skin only. **Did:** a
   daylight skin in `src/styles/light.css`, set on CyberSpec's surface and ink tokens.
 - **Wanted:** no request to a font service. **In the way:** the installer adds a Google Fonts `@import`. **Did:**
-  removed it; Rajdhani and JetBrains Mono come from `@fontsource`.
+  removed it; Rajdhani and the Atkinson Hyperlegible faces come from `@fontsource`.
+- **Wanted:** a page that doesn't load what it won't play. **In the way:** `lib/sound.ts` imports its recordings
+  (`lib/sound-samples.ts`, 631 KB of base64 PCM) with the page, about half of the app's gzipped script, and sound is
+  off until someone turns it on. **Did:** one change in the vendored `sound.ts`: the recordings load the first time
+  sound is on (a recorded cue asked for before they arrive is skipped). The recordings themselves are as CyberSpec
+  ships them. For CyberSpec: a registry that loads on first play would spare every app that leaves sound off.
 
 ## Measure
 
@@ -82,6 +105,25 @@ What Jali, or building Jali with CyberSpec, made hard. Each entry: what we wante
 - **Wanted:** a visually hidden class for the "(open in the glossary)" text on a link. **In the way:** the kit has
   only the `data-sr-only` attribute, scoped to its own components, and the app had no `.sr-only`. **Did:** used the
   attribute.
+- **Wanted:** the course to open in the lesson, not its outline, so a phone shows the lesson first. **In the way:**
+  Jali focused the first pane in the tree, and a preset could not name another (only its order, which is also where
+  the pane sits). **Did:** added `focus` to `PresetOptions` in Jali (the pane people start in; a phone shows it),
+  and every layout here names one: the lesson, the packet list, the connection, the Wi-Fi scan.
+- **Wanted:** a step to bring forward the tab it talks about (Layers for the layers, Ladder for the ladder).
+  **In the way:** `jali.actions.focus` shows a tab but also moves keyboard focus into it, which would take ← and →
+  away from the lesson; nothing shows a tab and leaves focus where it is. **Did:** the lessons name the tab ("the
+  Bytes tab beside this lesson") and the reader opens it; `workspace.test.ts` checks every pane or tab the prose names
+  is in the course layout. A `show(pane)` that only chooses the tab would let a step do it.
+- **Wanted:** a glossary lookup that leaves the lesson's measure alone. **In the way:** nothing: opening the glossary
+  beside the lesson split the screen into four narrow columns, and Jali's peek sheet is made for a glance. One
+  surprise: `openHere` is refused in the sheet, so a term's related terms did nothing there. **Did:** `peek` from the
+  lesson, and the glossary moves the sheet with `peek` when `inPeek`.
+- **Wanted:** three tabs (Layers, Bytes, Ladder) under the packet in the course. **In the way:** the strip showed
+  "+1" with the last tab faded although all three fit (385px of tabs in a 401px bar). Once the strip overflows, as it
+  can for a frame before the fonts load, the overflow button takes 44px of it, so it never measures as fitting again;
+  choosing another tab measures afresh and the button goes. **Did:** shorter titles (`Bytes · #4`, as the dissection
+  heads a packet) and a narrower outline, which give it room. The latch was Jali's, and is fixed there
+  (`TabStrip.tsx`): a strip is measured with the button's room given back, so tabs that fit without it let it go.
 
 ## Scans (Scans, Wi-Fi, Devices, Path)
 
@@ -105,18 +147,21 @@ What Jali, or building Jali with CyberSpec, made hard. Each entry: what we wante
 - **Wanted:** a packet list of thousands of rows in seven columns, drawn only where it is in view. **In the way:**
   CyberSpec's DataTable always adds a selection column and draws every row; ItemList has four fixed columns and
   draws every row too. Neither takes a row renderer or a window. **Did:** a listbox of absolutely placed rows of my
-  own (`panes/packets.tsx`), in the kit's tokens, with `aria-setsize`/`aria-posinset` and the cursor's row always
+  own (`panes/packets/`), in the kit's tokens, with `aria-setsize`/`aria-posinset` and the cursor's row always
   drawn so `aria-activedescendant` never points at nothing.
 - **Wanted:** the dissection as CyberSpec's Tree, read in the case it was written in. **In the way:** the tree sets
   rows in upper case with wide tracking and its meta at 10px (under the 11px floor); labels are plain strings, so a
   row can't carry its layer's colour or a warning glyph; and there is no pointer-hover callback (only `onHighlight`,
-  for the keyboard), so hovering a field can't light its bytes. **Did:** overrides in `styles/packets/`; a "!" in the
-  meta for a bad checksum or a cut header; keyboard movement and clicks in the tree light the bytes, and hovering a
-  byte lights the tree.
-- **Wanted:** no axe violations. **In the way:** an expanded Tree branch fails `label-content-name-mismatch`
-  (WCAG 2.5.3): the treeitem is named by its row (`aria-labelledby`) but its text includes its children's. It comes
-  from the kit's Tree markup, which the example doesn't edit. **Did:** nothing: it needs a `known` entry in the e2e
-  axe check, or a fix in CyberSpec's tree.
+  for the keyboard), so hovering a field can't light its bytes. **Did:** the SDK's headless tree
+  (`@ui-sdk/react/tree`, `panes/packet/dissection-tree.tsx`), which CyberSpec's is drawn on: the same keys and ARIA,
+  with rows of our own markup styled in `styles/panes/packet.css`.
+- **Wanted:** no axe violations. **In the way:** an open branch fails `label-content-name-mismatch` (WCAG 2.5.3):
+  the treeitem is named by its row (`aria-labelledby`), and the ARIA tree pattern puts its children inside it, so
+  axe counts their text as the branch's label. The name is the row people see, so nothing a speech user says misses
+  it: it is axe misreading the pattern, and it is the same in any ARIA tree. **Did:** an `axeKnown` entry for that
+  rule on open branches only (`e2e/quality.spec.ts`), so axe still checks everything inside them; the shared
+  `KnownViolation` takes a selector the node matches, as the SDK's item ids are generated. Closed rows failed the
+  same rule for a reason of ours: a row's parts had no spaces between them, so its name read "HTTPGET /"; they do now.
 - **Wanted:** the dissection's open branches to stay open as the pane follows the list from packet to packet (open
   TCP options on one packet, see them on the next). **In the way:** `usePaneState` belongs to the object shown, so
   every follow step drops it, as documented. **Did:** React state keyed by field ids, which are the same for a
@@ -125,13 +170,29 @@ What Jali, or building Jali with CyberSpec, made hard. Each entry: what we wante
   follower moves. **In the way:** `PaneProps.select` reports the ladder's own selection, which only its own
   followers see; nothing in the props says "select on the pane I follow". **Did:** `jali.actions.select(node.linkedTo,
   ref)` when the source's kind `selects` packets (`jali.env.kinds.get(kind)?.selects`), else `select(ref)`
-  (`selectUpstream` in `panes/parts/lab.ts`), and the ladder reads the source's selection with
+  (`selectUpstream` in `panes/lab.ts`), and the ladder reads the source's selection with
   `useJaliState((s) => s.selection[linkedTo])` to mark the current arrow. It works; it took reading the core types.
 - **Wanted:** a source pane (a lesson, the packet list) to know whether anything beside it shows what it selects,
   and to open a pane when nothing does. **In the way:** no hook answers "which of my followers would show this
   ref"; the parts exist (`model.panes` with `linkedTo`/`follows`, `model.visible`, `jali.env.kinds.follow`) but
-  every app must put them together. **Did:** `useLab` and `openFollower` in `panes/parts/lab.ts`, asking each
+  every app must put them together. **Did:** `useLab` and `openFollower` in `panes/lab.ts`, asking each
   visible follower's kind through `env.kinds.follow`, so no pane keeps its own list of which kinds show what. A
   `useFollowers(nodeId)` in Jali would make this one line.
+- **Wanted:** the lab's panes to say when the lesson's step is about something they can't show (a Wi-Fi step, with
+  the packet, its bytes and its ladder beside it). **In the way:** Jali's toggle said **Following** whatever the
+  list had selected, and its "Not in the current results" note only reached a follower of the selected kind, so the
+  bytes and the ladder of a filtered-out packet said nothing. **Did:** fixed in Jali (`pane/FollowControl.tsx`): a
+  follower whose kind can't show the selection says **Holding** instead of **Following**, dashed
+  (`data-follow="idle"`), and its tooltip names what it can't show; the note goes to every follower showing its
+  kind's view of the selection. A dashed **Following** alone read as following. And a follower in a group of tabs had
+  no toggle at all (the header held only the tabs), so the Layers tab under a Wi-Fi step said nothing and couldn't be
+  kept: the shown tab's toggle now sits after the tabs, its icon alone while following.
+- **Wanted:** a step about Wi-Fi, a probe or the connection to show that tool in the lab's place, where the packet
+  is, not as a fourth column that squeezes the lesson. **In the way:** only a follower moves without taking focus or
+  adding a history entry, and a follower keeps its kind. `openHere` on the packet pane takes focus (so a step can't
+  do it by itself: ← and → would stop reaching the lesson), and `setLayout` adds a history entry per step. **Did:**
+  the person asks: "Show in the lab" puts the tool in the packet's place with `openHere` (`LAB_PLACE` in
+  `panes/lab.ts`), and a later step about a packet offers to put the packet back. A follower that could take
+  another kind (show whatever its list selects) would let the step do it, with no click.
 - **Wanted:** a pane title for a capture opened from a file. **In the way:** `title(params)` sees only the id
   (`file-…`), not the file's name, which is known once it is read. **Did:** `useTitle` in the list once it has loaded.
