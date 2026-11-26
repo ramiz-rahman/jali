@@ -1,7 +1,8 @@
 /* ---------- Overview ----------
-   What to check first, across the top, then one card per question. Wide (≥ 1040px): qualifying beside the payment,
-   the mortgages across, then borrower, property and officer side by side. Medium: two columns. Narrow: one. The cards
-   sit apart on the pane's ground, so the eye takes them one at a time rather than as one ruled sheet. */
+   What to check first, across the top, with each ratio as a gauge in its area; then one card per question. Wide
+   (≥ 1040px): the payment, borrower and property side by side, then the mortgages with us beside the officer (the
+   officer across, for a new customer). Medium: two columns. Narrow: one. The cards sit apart on the pane's ground, so
+   the eye takes them one at a time rather than as one ruled sheet. */
 .rv:has(> .ov) {
   --rv-max: 1360px;
   background: var(--lr-ground);
@@ -11,17 +12,16 @@
   gap: 16px;
   align-content: start;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "checks" "qualify" "payment" "history" "borrower" "property" "officer";
+  grid-template-areas: "checks" "payment" "borrower" "property" "history" "officer";
 }
 @container rv (min-width: 640px) {
   .ov {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-areas:
       "checks checks"
-      "qualify payment"
-      "history history"
-      "borrower property"
-      "officer officer";
+      "payment borrower"
+      "property officer"
+      "history history";
   }
 }
 @container rv (min-width: 1040px) {
@@ -29,9 +29,14 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas:
       "checks checks checks"
-      "qualify qualify payment"
-      "history history history"
-      "borrower property officer";
+      "payment borrower property"
+      "history history officer";
+  }
+  .ov:not(:has(> [aria-label="Mortgages with us"])) {
+    grid-template-areas:
+      "checks checks checks"
+      "payment borrower property"
+      "officer officer officer";
   }
 }
 
@@ -128,6 +133,24 @@
 .ov-area li b,
 .ov-detail {
   text-wrap: pretty;
+}
+/* A ratio's signal: its gauge (figures.css), set as one of the list's lines: the name in the line's weight, the
+   figure a step smaller than a card's. */
+.ov-area .rv-gauge {
+  flex: 1;
+}
+.ov-area .rv-gauge-head {
+  min-height: 22px;
+}
+.ov-area .rv-gauge-label {
+  font-weight: 500;
+  color: var(--text);
+}
+.ov-area .rv-gauge-value {
+  font-size: 17px;
+}
+.ov-area .rv-gauge-track {
+  margin: 7px 0 6px;
 }
 .ov-detail {
   display: block;

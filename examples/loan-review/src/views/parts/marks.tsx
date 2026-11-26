@@ -37,8 +37,15 @@ const TONE_ICON: Record<Tone, ReactNode> = {
   warn: <WarningIcon size={14} aria-hidden />,
   risk: <WarningOctagonIcon size={14} aria-hidden />,
 };
+/** What a tone says to a screen reader, where the icon and its colour say it to the eye. */
+const TONE_WORDS: Record<Tone, string> = {
+  ok: "Meets the guideline",
+  info: "To note",
+  warn: "To look at",
+  risk: "Issue",
+};
 export const ToneIcon = ({ tone }: { tone: Tone }) => (
-  <span className="rv-tone" data-tone={tone}>
+  <span className="rv-tone" data-tone={tone} role="img" aria-label={TONE_WORDS[tone]}>
     {TONE_ICON[tone]}
   </span>
 );

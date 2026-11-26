@@ -51,10 +51,11 @@ test.describe("Loan review: Single (default)", () => {
   });
 
   test("Overview is the designed page: each section leads to its tab", async ({ app, page }) => {
-    await app.open({ path: at("application"), size: { width: 1440, height: 900 } });
+    // Application 6 has a mortgage with us; a new customer's Overview has no such card.
+    await app.open({ path: at("application", 6), size: { width: 1440, height: 900 } });
     await pageTab(page, "Overview").click();
     const loans = app.pane("overview").getByRole("region", { name: "Mortgages with us" });
-    await expect(loans).toContainText("No payment history with us");
+    await expect(loans).toContainText("11 of 12 payments on time");
     await loans.getByRole("button", { name: "Open Mortgages with us" }).click();
     expect(await app.visibleIds()).toEqual(["mortgages"]);
     await expect(pageTab(page, "Mortgages")).toHaveAttribute("aria-selected", "true");

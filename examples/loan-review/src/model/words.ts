@@ -141,6 +141,10 @@ export function counted(count: number | undefined, one: string, many = pluralOf(
   return plural(count, one, many);
 }
 
+/** Months of reserves as said: "3.9 mo", or whole years from two: "6 years". */
+export const reserveSpan = (months: number) =>
+  months >= 24 ? `${Math.floor(months / 12)} years` : `${months.toFixed(1)} mo`;
+
 /** Whole years between two ISO dates, "less than a year" under one. */
 export function tenure(since: string, until: string): string {
   const from = new Date(since),

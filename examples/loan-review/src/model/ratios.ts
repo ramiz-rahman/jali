@@ -8,7 +8,7 @@ import { guidelines, isSecondLien, maxLtv } from "./programs";
 import { SCORE_SCALE, scoreBand } from "./scores";
 import type { SignalId, Tone } from "./signals";
 import type { Qualifying } from "./underwriting";
-import { pct, usd } from "./words";
+import { pct, reserveSpan, usd } from "./words";
 
 export type RatioId = Extract<SignalId, "ltv" | "dti" | "score" | "reserves">;
 
@@ -93,7 +93,7 @@ export function ratiosOf(
       id: "reserves",
       label: "Reserves",
       short: "Reserves",
-      value: months === undefined ? WAITING : months < 0 ? "Short" : `${months.toFixed(1)} mo`,
+      value: months === undefined ? WAITING : months < 0 ? "Short" : reserveSpan(months),
       at: months,
       limit: reserves,
       scale: [0, 12],

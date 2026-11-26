@@ -6,7 +6,7 @@ import { useJali } from "jali-layout/react";
 import type { Role } from "../../nav/roles";
 
 /** Where a card sits in Overview's grid (overview.css: `grid-template-areas`). */
-export type GridArea = "qualify" | "payment" | "history" | "borrower" | "property" | "officer";
+export type GridArea = "payment" | "history" | "borrower" | "property" | "officer";
 
 export function OverviewCard({
   title,

@@ -1,9 +1,9 @@
 /**
  * Overview: the designed page. It answers "can we make this loan?" the way an underwriter reads a file: what to check
- * (credit, capacity, collateral and the loan itself), the ratios against the program's limits, what the new payment
- * is made of, the borrower's mortgages with us, and who and what stands behind the loan. Each card leads to its
- * view. What it reads is the application assessed (data.ts: `useAssessment`, as the header and the Application view
- * read it) and the officer's book beside it.
+ * (credit, capacity, collateral and the loan itself, each ratio as a gauge against the program's limit), what the new
+ * payment is made of, who and what stands behind the loan, and the borrower's mortgages with us when they have any.
+ * Each card leads to its view. What it reads is the application assessed (data.ts: `useAssessment`, as the header and
+ * the Application view read it) and the officer's book beside it.
  */
 import type { PaneProps } from "jali-layout/react";
 import { Loading } from "@jali-examples/shared/panes/shared/states";
@@ -20,7 +20,7 @@ import {
   usd,
 } from "../../model/words";
 import { mortgageCols as cols } from "../columns/mortgages";
-import { BookStats, PaymentBreakdown, Qualifiers } from "../parts/figures";
+import { BookStats, PaymentBreakdown } from "../parts/figures";
 import { Facts, Table, View } from "../parts/layout";
 import { OverviewCard as Card } from "./card";
 import { Checks } from "./checks";
@@ -48,11 +48,7 @@ function Overview({ item }: { item: number }) {
   return (
     <View label="Overview">
       <div className="ov">
-        <Checks signals={assessment.signals} tally={assessment.tally} />
-
-        <Card title="Qualifying" view="application" area="qualify">
-          {qualifying && borrower ? <Qualifiers ratios={assessment.ratios} /> : <Loading />}
-        </Card>
+        <Checks signals={assessment.signals} tally={assessment.tally} ratios={assessment.ratios} />
 
         <Card
           title="Monthly payment"
@@ -62,30 +58,6 @@ function Overview({ item }: { item: number }) {
           note={`${product(app)} at ${rate(app.note_rate)}`}
         >
           {qualifying ? <PaymentBreakdown housing={qualifying.housing} /> : null}
-        </Card>
-
-        <Card
-          title="Mortgages with us"
-          view="mortgages"
-          area="history"
-          warn={!!book?.delinquent}
-          lead={book ? owed(book) : "…"}
-          note={book && historyLine(book, paid)}
-        >
-          {mortgages?.length ? (
-            <Table
-              label="Mortgages, newest first"
-              rows={mortgages}
-              cols={[
-                cols.loanText,
-                cols.program,
-                cols.rate,
-                cols.balance,
-                cols.status,
-                cols.payments(byMortgage),
-              ]}
-            />
-          ) : null}
         </Card>
 
         <Card
@@ -135,7 +107,7 @@ function Overview({ item }: { item: number }) {
                 ["Taxes", `${usd(property.annual_tax_cents)} a year`],
                 [
                   "Flood zone",
-                  property.flood_zone,
+                  `Zone ${property.flood_zone}`,
                   inFloodZone(property) ? (
                     <span className="rv-warn">insurance required</span>
                   ) : (
@@ -158,6 +130,33 @@ function Overview({ item }: { item: number }) {
             <BookStats book={officerBook.book} pipeline={officerBook.pipeline?.length} />
           ) : null}
         </Card>
+
+        {/* A new customer has no card here: "What to check" and Borrower already say so. */}
+        {book?.loans ? (
+          <Card
+            title="Mortgages with us"
+            view="mortgages"
+            area="history"
+            warn={!!book.delinquent}
+            lead={owed(book)}
+            note={historyLine(book, paid)}
+          >
+            {mortgages?.length ? (
+              <Table
+                label="Mortgages, newest first"
+                rows={mortgages}
+                cols={[
+                  cols.loanText,
+                  cols.program,
+                  cols.rate,
+                  cols.balance,
+                  cols.status,
+                  cols.payments(byMortgage),
+                ]}
+              />
+            ) : null}
+          </Card>
+        ) : null}
       </div>
     </View>
   );
