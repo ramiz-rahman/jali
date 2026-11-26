@@ -37,7 +37,9 @@
    * every row, so they line up; the wire is the last column, and its SVG sits over it at the same width.
    */
   .pk-ladder {
-    --pk-ladder-wire: clamp(104px, 40%, 340px);
+    /* The wire grows with the pane, up to where an arrow no longer gains from it: a maximised ladder is a trace, not
+       a log with a strip beside it. */
+    --pk-ladder-wire: clamp(104px, 40%, 560px);
     --pk-ladder-cols: 6ch 1.4ch minmax(0, 1fr) 6.5ch var(--pk-ladder-wire);
     /* What the pane's body is filled with, so the bar that stays over the log hides what scrolls under it. */
     --pk-ladder-bg: var(--cy-panel);
