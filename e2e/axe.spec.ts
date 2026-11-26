@@ -76,8 +76,8 @@ async function focusStaysIn(page: Page, dialog: Locator, webkit: boolean, tabs: 
 test.describe("axe", () => {
   test("tab strips with a tucked tab, and the shelf", async ({ app, page }) => {
     await app.open();
-    await app.tuck("customer").click();
-    await expect.poll(() => app.homeOf("customer 1")).not.toBeNull();
+    await app.tuck("rocket").click();
+    await expect.poll(() => app.homeOf("rocket Sputnik 8K71PS")).not.toBeNull();
     await expect(page.locator('[role="tab"][data-tucked]')).toHaveCount(1);
     await expect(app.shelf()).toBeVisible();
     expect(await axe(page)).toEqual([]);
@@ -85,7 +85,7 @@ test.describe("axe", () => {
 
   test("a tab's menu, opened from the keyboard", async ({ app, page }) => {
     await app.open();
-    await app.tuck("customer").click();
+    await app.tuck("rocket").click();
     const t = page.locator('[role="tab"][data-tucked]');
     await t.focus();
     await page.keyboard.press("Shift+F10");
@@ -100,7 +100,7 @@ test.describe("axe", () => {
 
   test("the palette", async ({ app, page }) => {
     await app.open();
-    await app.pane("orders").click({ position: { x: 100, y: 10 } });
+    await app.pane("launches").click({ position: { x: 100, y: 10 } });
     await page.keyboard.press("ControlOrMeta+k");
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
@@ -112,7 +112,7 @@ test.describe("axe", () => {
     page,
   }) => {
     await app.open();
-    await app.pane("orders").click({ position: { x: 100, y: 10 } });
+    await app.pane("launches").click({ position: { x: 100, y: 10 } });
     await page.keyboard.press("ControlOrMeta+k");
     const input = page.getByRole("combobox");
     await input.fill("zzzz nothing matches this");
@@ -169,7 +169,7 @@ test.describe("axe", () => {
 
   test("the check catches a control nested in a tab", async ({ app, page }) => {
     await app.open();
-    await app.tuck("customer").click();
+    await app.tuck("rocket").click();
     await expect(page.locator('[role="tab"][data-tucked]')).toHaveCount(1);
     await page.evaluate(() => {
       const tab = document.querySelector('[data-jali] [role="tab"]')!;

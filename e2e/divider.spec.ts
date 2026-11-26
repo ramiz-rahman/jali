@@ -10,7 +10,7 @@ test.describe("Divider", () => {
     app,
     page,
   }) => {
-    const orders = app.pane("orders");
+    const orders = app.pane("launches");
     const initial = await app.width(orders);
     const s = app.separator(0);
     const box = (await s.boundingBox())!;
@@ -52,7 +52,7 @@ test.describe("Divider", () => {
     app,
     page,
   }) => {
-    const orders = app.pane("orders");
+    const orders = app.pane("launches");
     const s = app.separator(0);
     const w0 = await app.width(orders);
     const v0 = await app.attr(s, "aria-valuenow");
@@ -97,8 +97,8 @@ test.describe("Divider", () => {
   });
 
   test("resize mode: ⌘K ⌘R then arrows", async ({ app, page }) => {
-    const orders = app.pane("orders");
-    await app.header("orders").click({ position: { x: 200, y: 20 } });
+    const orders = app.pane("launches");
+    await app.header("launches").click({ position: { x: 200, y: 20 } });
     const w0 = await app.width(orders);
     await page.keyboard.press("ControlOrMeta+k");
     await page.keyboard.press("ControlOrMeta+r");
@@ -114,7 +114,7 @@ test.describe("Divider", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 2560, height: 1000 });
-    await expect.poll(() => app.width(app.pane("orders"))).toBeGreaterThan(1000);
+    await expect.poll(() => app.width(app.pane("launches"))).toBeGreaterThan(1000);
     await page.evaluate(() => {
       const w = window as unknown as { __lt: number[]; __from: number };
       w.__lt = [];
@@ -126,7 +126,7 @@ test.describe("Divider", () => {
           if (e.startTime >= w.__from) w.__lt.push(Math.round(e.duration));
       }).observe({ type: "longtask" });
     });
-    const orders = app.pane("orders");
+    const orders = app.pane("launches");
     // A long task is the machine's as much as the page's: a browser sharing a loaded machine stalls for 50 ms now
     // and then, anywhere in a six-second drag. Jank in the drag itself is in every drag, so a drag with one is made
     // again (the other way, from where the divider now is), up to three times, and only a drag that has one every

@@ -18,12 +18,11 @@ export const row = (id: string, children: LayoutNode[]): LayoutNode => ({
   children,
 });
 export const tbl = (table: string): ObjectRef => ({ kind: "table", params: { table } });
-export const rec = (table: string, id: number): ObjectRef => ({
+export const rec = (table: string, id: string | number): ObjectRef => ({
   kind: "record",
   params: { table, id },
 });
 export const query = (sql: string): ObjectRef => ({ kind: "query", params: { sql } });
-export const audit = (): ObjectRef => ({ kind: "audit", params: {} });
 export const catalog = (): ObjectRef => ({ kind: "catalog", params: {} });
 export const layout = (root: LayoutNode): Layout => ({ version: 1, root });
 
@@ -49,9 +48,9 @@ const encode = (l: Layout) =>
   ((core as Codec).encode ?? (core as Codec).createLayoutCore!().encode)(l);
 export const linkTo = (l: Layout) => `/?l=${encode(l)}`;
 
-/** The orders table beside the customer 1 record, and any extra panes. */
-export const customerWith = (...extra: PaneNode[]) =>
-  layout(row("r", [pane("c", rec("customers", 1)), ...extra]));
+/** NASA's record, and any extra panes beside it. */
+export const nasaWith = (...extra: PaneNode[]) =>
+  layout(row("r", [pane("c", rec("organisations", "NASA")), ...extra]));
 
 /** A table beside one pane that is either alone or a background tab behind another table. */
 export const tabLayout = (hidden: boolean) =>
@@ -59,23 +58,26 @@ export const tabLayout = (hidden: boolean) =>
     row("r", [
       pane("cat", catalog()),
       hidden
-        ? stack("st", "t1", [pane("t1", tbl("orders")), pane("t2", tbl("suppliers"))])
-        : pane("t1", tbl("orders")),
+        ? stack("st", "t1", [pane("t1", tbl("launches")), pane("t2", tbl("sites"))])
+        : pane("t1", tbl("launches")),
     ]),
   );
 
 /** A table linked to a record whose row does not exist. */
 export const goneRecord = () =>
   layout(
-    row("r", [pane("a", tbl("orders")), pane("b", rec("customers", 999999), { linkedTo: "a" })]),
+    row("r", [
+      pane("a", tbl("launches")),
+      pane("b", rec("rockets", "No such rocket"), { linkedTo: "a" }),
+    ]),
   );
 
-export const SQL_PK = "SELECT id, name FROM customers WHERE id = 1";
-export const SQL_NOPK = "SELECT name FROM customers WHERE id = 1";
+export const SQL_PK = "SELECT id, name FROM organisations WHERE id = 'NASA'";
+export const SQL_NOPK = "SELECT name FROM organisations WHERE id = 'NASA'";
 export const queryResults = () =>
   layout(
     row("r", [
-      pane("c", rec("customers", 1)),
+      pane("c", rec("organisations", "NASA")),
       pane("q1", query(SQL_PK)),
       pane("q2", query(SQL_NOPK)),
     ]),

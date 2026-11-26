@@ -53,22 +53,22 @@ test.describe("URL round-trip", () => {
     await page.mouse.move(s.x - 60, s.y + 300, { steps: 5 });
     await page.mouse.up();
     await app.stable();
-    await page.getByRole("button", { name: "Maximise orders" }).click();
+    await page.getByRole("button", { name: "Maximise launches" }).click();
     await page.keyboard.press("Escape");
     expect(await page.evaluate(() => history.length)).toBe(lengthBefore);
 
     // structural: close a pane, then change preset
-    await page.getByRole("button", { name: "Close customer 1", exact: true }).click();
+    await page.getByRole("button", { name: "Close rocket Sputnik 8K71PS", exact: true }).click();
     await page.getByRole("button", { name: "One table" }).click();
     expect(await page.evaluate(() => history.length)).toBe(lengthBefore + 2);
-    await expect.poll(() => app.visibleIds()).toEqual(["catalog", "orders"]);
+    await expect.poll(() => app.visibleIds()).toEqual(["catalog", "launches"]);
 
     await page.goBack();
-    await expect.poll(async () => (await app.visibleIds()).join()).toBe("orders,order");
+    await expect.poll(async () => (await app.visibleIds()).join()).toBe("launches,launch");
     await page.goBack();
-    await expect.poll(async () => (await app.visibleIds()).join()).toBe("orders,order,customer");
+    await expect.poll(async () => (await app.visibleIds()).join()).toBe("launches,launch,rocket");
     await page.goForward();
-    await expect.poll(async () => (await app.visibleIds()).join()).toBe("orders,order");
+    await expect.poll(async () => (await app.visibleIds()).join()).toBe("launches,launch");
   });
 
   test("a broken ?l= falls back to the preset with a toast", async ({ app, page }) => {

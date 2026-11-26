@@ -12,15 +12,15 @@ test.describe("Right to left", () => {
   }) => {
     expect(await page.evaluate(() => getComputedStyle(document.body).direction)).toBe("rtl");
     // From the screen's left: the last pane first.
-    expect(await app.visibleIds()).toEqual(["customer", "order", "orders"]);
-    const orders = (await app.pane("orders").boundingBox())!;
+    expect(await app.visibleIds()).toEqual(["rocket", "launch", "launches"]);
+    const orders = (await app.pane("launches").boundingBox())!;
     const main = (await app.main().boundingBox())!;
     expect(Math.abs(orders.x + orders.width - (main.x + main.width - 6))).toBeLessThanOrEqual(1);
     const layout = (url: string) => new URL(url).searchParams.get("l");
     const rtl = layout(page.url());
     expect(rtl).toBeTruthy();
     const ltr = await app.fork("/");
-    expect(await ltr.visibleIds()).toEqual(["orders", "order", "customer"]);
+    expect(await ltr.visibleIds()).toEqual(["launches", "launch", "rocket"]);
     expect(layout(ltr.page.url())).toBe(rtl);
   });
 
@@ -28,22 +28,22 @@ test.describe("Right to left", () => {
     app,
     page,
   }) => {
-    await app.header("orders").click({ position: { x: 200, y: 20 } });
-    await expect(app.pane("orders")).toHaveAttribute("data-focused", "true");
+    await app.header("launches").click({ position: { x: 200, y: 20 } });
+    await expect(app.pane("launches")).toHaveAttribute("data-focused", "true");
     await page.keyboard.press("F6");
-    await expect(app.pane("order")).toHaveAttribute("data-focused", "true");
+    await expect(app.pane("launch")).toHaveAttribute("data-focused", "true");
     await page.keyboard.press("F6");
-    await expect(app.pane("customer")).toHaveAttribute("data-focused", "true");
+    await expect(app.pane("rocket")).toHaveAttribute("data-focused", "true");
     await page.keyboard.press("ControlOrMeta+k");
     await page.keyboard.press("ControlOrMeta+ArrowRight");
-    await expect(app.pane("order")).toHaveAttribute("data-focused", "true");
+    await expect(app.pane("launch")).toHaveAttribute("data-focused", "true");
     await page.keyboard.press("ControlOrMeta+k");
     await page.keyboard.press("ControlOrMeta+ArrowLeft");
-    await expect(app.pane("customer")).toHaveAttribute("data-focused", "true");
+    await expect(app.pane("rocket")).toHaveAttribute("data-focused", "true");
   });
 
   test("dragging a divider follows the pointer", async ({ app, page }) => {
-    const orders = app.pane("orders");
+    const orders = app.pane("launches");
     const w0 = await app.width(orders);
     // The first divider sits between orders (right) and order (left).
     const box = (await app.separator(0).boundingBox())!;
@@ -66,7 +66,7 @@ test.describe("Right to left", () => {
     app,
     page,
   }) => {
-    const orders = app.pane("orders");
+    const orders = app.pane("launches");
     const s = app.separator(0);
     const w0 = await app.width(orders);
     await s.focus();
@@ -76,7 +76,7 @@ test.describe("Right to left", () => {
     await page.keyboard.press("ArrowRight");
     await expect.poll(() => app.width(orders)).toBe(w0);
 
-    await app.header("orders").click({ position: { x: 200, y: 20 } });
+    await app.header("launches").click({ position: { x: 200, y: 20 } });
     await page.keyboard.press("ControlOrMeta+k");
     await page.keyboard.press("ControlOrMeta+r");
     await expect(app.status()).toContainText("Resize mode");
@@ -87,21 +87,21 @@ test.describe("Right to left", () => {
 
   test("a drop on a pane's left edge puts the pane on its left", async ({ app, page }) => {
     await app.recordAnnouncements();
-    await app.drag("customer", "orders", "left", { release: false });
+    await app.drag("rocket", "launches", "left", { release: false });
     // The tinted half is the target's left half.
     const zone = page.locator("[data-drop-zone]");
     await expect(zone).toHaveAttribute("data-drop-zone", "left");
     const z = (await zone.boundingBox())!,
-      target = (await app.pane("orders").boundingBox())!;
+      target = (await app.pane("launches").boundingBox())!;
     expect(Math.abs(z.x - target.x)).toBeLessThanOrEqual(1);
     await page.mouse.up();
-    await expect.poll(() => app.visibleIds()).toEqual(["order", "customer", "orders"]);
-    await app.expectAnnounced(/customer.* placed left of orders/);
+    await expect.poll(() => app.visibleIds()).toEqual(["launch", "rocket", "launches"]);
+    await app.expectAnnounced(/rocket.* placed left of launches/);
   });
 
   test("the peek sheet opens at the workspace's left", async ({ app, page }) => {
     await app.open({ path: "/?dir=rtl", preset: "One table" });
-    await app.row("orders", /^3\b/).click();
+    await app.row("launches", /^1957-F01\b/).click();
     await page.keyboard.press("Space");
     const peek = (await app.peek().boundingBox())!;
     const main = (await app.main().boundingBox())!;

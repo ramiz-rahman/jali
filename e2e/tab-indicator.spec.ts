@@ -40,8 +40,8 @@ async function check(page: Page) {
 
 async function group(app: App, page: Page) {
   await app.setting(/Add as a tab/);
-  await app.drag("order", "orders", "centre");
-  await app.drag("customer", "order", "centre");
+  await app.drag("launch", "launches", "centre");
+  await app.drag("rocket", "launch", "centre");
   await expect(page.locator("[data-tab]")).toHaveCount(3);
 }
 

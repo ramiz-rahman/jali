@@ -4,9 +4,9 @@ import { test, expect } from "./fixtures/app";
 test("a tab dragged between its group's tabs moves there", async ({ app, page }) => {
   await app.open({ size: { width: 1920, height: 1000 } });
   await app.setting(/Add as a tab/);
-  // Order → customer chain: put all three in one tab group.
-  await app.drag("order", "orders", "centre");
-  await app.drag("customer", "order", "centre"); // order is the shown tab now
+  // Launch → rocket chain: put all three in one tab group.
+  await app.drag("launch", "launches", "centre");
+  await app.drag("rocket", "launch", "centre"); // order is the shown tab now
   const strip = page
     .locator('[role="tablist"]')
     .filter({ has: page.locator("[data-tab]") })
@@ -34,8 +34,8 @@ test("a tab dragged between its group's tabs moves there", async ({ app, page })
 test("a pinned tab stays in view while the others scroll", async ({ app, page }) => {
   await app.open({ size: { width: 1920, height: 1000 } });
   await app.setting(/Add as a tab/);
-  await app.drag("order", "orders", "centre");
-  await app.drag("customer", "order", "centre");
+  await app.drag("launch", "launches", "centre");
+  await app.drag("rocket", "launch", "centre");
   const tabs = page.locator("[data-tab]");
   await expect(tabs).toHaveCount(3);
   // Pin the first tab from its menu.
@@ -63,8 +63,8 @@ test("a narrow strip keeps the shown tab in view, pinned tabs shrinking to their
 }) => {
   await app.open({ size: { width: 1920, height: 1000 } });
   await app.setting(/Add as a tab/);
-  await app.drag("order", "orders", "centre");
-  await app.drag("customer", "order", "centre");
+  await app.drag("launch", "launches", "centre");
+  await app.drag("rocket", "launch", "centre");
   const tabs = page.locator("[data-tab]");
   await expect(tabs).toHaveCount(3);
   for (let n = 0; n < 2; n++) {
@@ -107,8 +107,8 @@ test("a long shown tab in a narrow strip is shortened, with its close button in 
 }) => {
   await app.open({ size: { width: 1920, height: 1000 } });
   await app.setting(/Add as a tab/);
-  await app.drag("order", "orders", "centre");
-  await app.drag("customer", "order", "centre");
+  await app.drag("launch", "launches", "centre");
+  await app.drag("rocket", "launch", "centre");
   await page.locator("[data-tab]").first().click({ button: "right" });
   await page.getByRole("menuitemcheckbox", { name: "Pin tab" }).click();
   const shown = page.locator('[role="tab"]:not([data-pinned])').last();

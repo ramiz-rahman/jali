@@ -3,8 +3,8 @@ import { test, expect } from "./fixtures/app";
 test.describe("Move: drag by the grip", () => {
   test("edge zone places beside", async ({ app }) => {
     await app.open();
-    await app.drag("customer", "orders", "left");
-    await expect.poll(async () => (await app.visibleIds())[0]).toBe("customer");
+    await app.drag("rocket", "launches", "left");
+    await expect.poll(async () => (await app.visibleIds())[0]).toBe("rocket");
     expect(await app.visibleIds()).toHaveLength(3);
     await app.shot("03-drop-edge");
   });
@@ -12,11 +12,11 @@ test.describe("Move: drag by the grip", () => {
   test("centre drop swaps (swap mode) and the drag chip says so", async ({ app, page }) => {
     await app.open();
     await app.setting(/Swap the two panes/);
-    await app.drag("customer", "orders", "centre", { release: false });
-    await expect(page.getByText("Swap with orders")).toBeVisible();
+    await app.drag("rocket", "launches", "centre", { release: false });
+    await expect(page.getByText("Swap with launches")).toBeVisible();
     await app.shot("04-drop-centre-swap");
     await page.mouse.up();
-    await expect.poll(() => app.visibleIds()).toEqual(["customer", "order", "orders"]);
+    await expect.poll(() => app.visibleIds()).toEqual(["rocket", "launch", "launches"]);
   });
 
   test("a drag the browser cancels drops nothing, even on the next release", async ({
@@ -27,7 +27,7 @@ test.describe("Move: drag by the grip", () => {
     // gesture) left the drag live, and the next release dropped the pane where the pointer last was.
     await app.open();
     const before = await app.visibleIds();
-    await app.drag("customer", "orders", "left", { release: false });
+    await app.drag("rocket", "launches", "left", { release: false });
     await expect(app.dragChip()).toBeVisible();
     await page.evaluate(() =>
       window.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true })),
@@ -39,7 +39,7 @@ test.describe("Move: drag by the grip", () => {
 
   test("a drag selects no text in the panes it crosses", async ({ app, page }) => {
     await app.open();
-    await app.drag("customer", "orders", "centre", { release: false });
+    await app.drag("rocket", "launches", "centre", { release: false });
     await expect(app.dragChip()).toBeVisible();
     expect(await page.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
     await page.mouse.up();
@@ -51,7 +51,7 @@ test.describe("Move: drag by the grip", () => {
     page,
   }) => {
     await app.open();
-    await app.drag("customer", "orders", "centre", { release: false });
+    await app.drag("rocket", "launches", "centre", { release: false });
     const label = (await page.locator(".jali-drop-label").boundingBox())!;
     const chip = (await app.dragChip().boundingBox())!;
     const overlaps =
@@ -60,7 +60,7 @@ test.describe("Move: drag by the grip", () => {
       chip.y < label.y + label.height &&
       chip.y + chip.height > label.y;
     expect(overlaps).toBe(false);
-    const dragged = app.pane("customer");
+    const dragged = app.pane("rocket");
     expect(await dragged.evaluate((e) => getComputedStyle(e).boxShadow)).toBe("none");
     await page.mouse.up();
   });
@@ -68,8 +68,8 @@ test.describe("Move: drag by the grip", () => {
   test("centre drop adds a tab (tab mode)", async ({ app, page }) => {
     await app.open();
     await app.setting(/Add as a tab/);
-    await app.drag("customer", "orders", "centre", { release: false });
-    await expect(page.getByText("Add as tab to orders")).toBeVisible();
+    await app.drag("rocket", "launches", "centre", { release: false });
+    await expect(page.getByText("Add as tab to launches")).toBeVisible();
     await page.mouse.up();
     await expect(page.getByRole("tablist")).toBeVisible();
     await expect(app.tabs()).toHaveCount(2);
@@ -80,14 +80,14 @@ test.describe("Move: drag by the grip", () => {
   test("Esc cancels a drag; a drag under 4px does nothing", async ({ app, page }) => {
     await app.open();
     const before = await app.visibleIds();
-    await app.drag("customer", "orders", "left", { release: false });
+    await app.drag("rocket", "launches", "left", { release: false });
     await expect(app.dragChip()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(app.dragChip()).toBeHidden();
     await page.mouse.up();
     expect(await app.visibleIds()).toEqual(before);
 
-    const h = (await app.header("customer").boundingBox())!;
+    const h = (await app.header("rocket").boundingBox())!;
     await page.mouse.move(h.x + 200, h.y + 20);
     await page.mouse.down();
     await page.mouse.move(h.x + 202, h.y + 21);
@@ -97,9 +97,9 @@ test.describe("Move: drag by the grip", () => {
 
   test("keyboard move: ⌘K ⇧⌘Arrow", async ({ app, page }) => {
     await app.open();
-    await app.pane("customer").click({ position: { x: 100, y: 200 } });
+    await app.pane("rocket").click({ position: { x: 100, y: 200 } });
     await page.keyboard.press("ControlOrMeta+k");
     await page.keyboard.press("ControlOrMeta+Shift+ArrowLeft");
-    await expect.poll(() => app.visibleIds()).toEqual(["orders", "customer", "order"]);
+    await expect.poll(() => app.visibleIds()).toEqual(["launches", "rocket", "launch"]);
   });
 });

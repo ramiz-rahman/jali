@@ -33,9 +33,9 @@ test.describe("A long drag", () => {
       page.evaluate(() => (window as unknown as { historyWrites: string[] }).historyWrites.length);
     const before = page.url();
 
-    const grip = app.header("customer").locator(".jali-grip");
-    const from = (await ((await grip.count()) ? grip : app.header("customer")).boundingBox())!;
-    const to = (await app.pane("orders").boundingBox())!;
+    const grip = app.header("rocket").locator(".jali-grip");
+    const from = (await ((await grip.count()) ? grip : app.header("rocket")).boundingBox())!;
+    const to = (await app.pane("launches").boundingBox())!;
     const x = from.x + from.width / 2,
       y = from.y + from.height / 2;
     await page.mouse.move(x, y);

@@ -35,8 +35,8 @@ test.describe("Accessibility", () => {
       ).toBe(true);
 
     // Dividers are checked on the chain, where the layout is not folded into one switcher.
-    await page.getByRole("button", { name: "Order → customer chain" }).click();
-    await expect(app.pane("customer")).toBeVisible();
+    await page.getByRole("button", { name: "Launch → rocket chain" }).click();
+    await expect(app.pane("rocket")).toBeVisible();
     const seps = page.getByRole("separator");
     const sc = await seps.count();
     expect(sc).toBeGreaterThan(0);
@@ -63,7 +63,7 @@ test.describe("Accessibility", () => {
     const live = app.announcer();
     await expect(live).toHaveAttribute("aria-live", "polite");
     await page
-      .getByRole("button", { name: /^Close customer/ })
+      .getByRole("button", { name: /^Close rocket/ })
       .first()
       .click();
     await expect(live).toContainText(/closed/i);
@@ -71,7 +71,7 @@ test.describe("Accessibility", () => {
 
   test("focus is visible on the focused pane and on a focused divider", async ({ app }) => {
     await app.open();
-    await expect(app.pane("orders")).toHaveCSS("border-top-color", /.+/);
+    await expect(app.pane("launches")).toHaveCSS("border-top-color", /.+/);
     await app.separator(0).focus();
     const outline = await app.separator(0).evaluate((e) => {
       const c = getComputedStyle(e);
@@ -87,7 +87,7 @@ test.describe("Accessibility", () => {
   }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await app.open();
-    await app.tuck("customer").click();
+    await app.tuck("rocket").click();
     await expect(page.locator('[role="tab"][data-tucked]')).toHaveCount(1);
     // Forced colours drop backgrounds and shadows: the underline keeps a system colour, the focused pane an outline.
     const underline = page.locator(".jali-tab-indicator").first();
@@ -108,7 +108,7 @@ test.describe("Accessibility", () => {
   test("forced colours mark the palette's active result", async ({ app, page }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await app.open();
-    await app.pane("orders").click({ position: { x: 100, y: 10 } });
+    await app.pane("launches").click({ position: { x: 100, y: 10 } });
     await page.keyboard.press("ControlOrMeta+k");
     await page.keyboard.press("ArrowDown");
     const active = page.locator('[role="option"][aria-selected="true"]');

@@ -25,8 +25,8 @@ test("a popped-out list still drives its following detail, and Bring back closes
 
   // The detail beside follows the row chosen in the floating window.
   const detail = page.locator("section[data-pane]").nth(1);
-  await pip.getByRole("row", { name: /^5\b/ }).first().click();
-  await expect(detail.getByRole("heading", { level: 2 })).toHaveText(/5/);
+  await pip.getByRole("row", { name: /^1958 BET\b/ }).first().click();
+  await expect(detail.getByRole("heading", { level: 2 })).toHaveText(/1958 BET/);
 
   await list.getByRole("button", { name: "Bring back", exact: true }).click();
   await expect(list.locator(".jali-popped-out")).toHaveCount(0);

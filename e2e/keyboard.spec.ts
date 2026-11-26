@@ -35,7 +35,7 @@ test.describe("Keyboard ladder", () => {
     page,
   }) => {
     await app.open();
-    await app.grid("orders").click({ position: { x: 120, y: 60 } });
+    await app.grid("launches").click({ position: { x: 120, y: 60 } });
     const focused = await app.focusedId();
     await page.keyboard.press("j");
     await page.keyboard.press("k");
@@ -48,18 +48,18 @@ test.describe("Keyboard ladder", () => {
     page,
   }) => {
     await app.open();
-    await app.pane("orders").click({ position: { x: 100, y: 300 } });
+    await app.pane("launches").click({ position: { x: 100, y: 300 } });
     await page.keyboard.press("ControlOrMeta+k");
     await page.keyboard.press("ControlOrMeta+m");
-    await expect(app.isZoomed("orders")).toHaveCount(1);
-    await app.grid("orders").focus();
+    await expect(app.isZoomed("launches")).toHaveCount(1);
+    await app.grid("launches").focus();
     await page.keyboard.press("Space");
     await expect(app.peek()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(app.peek()).toHaveCount(0);
-    await expect(app.isZoomed("orders")).toHaveCount(1);
+    await expect(app.isZoomed("launches")).toHaveCount(1);
     await page.keyboard.press("Escape");
-    await expect(app.isZoomed("orders")).toHaveCount(0);
+    await expect(app.isZoomed("launches")).toHaveCount(0);
   });
 
   test("Settings lists the keys in this platform's words", async ({ app, page }) => {
