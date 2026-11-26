@@ -10,6 +10,11 @@ import {
 } from "./fixtures/layouts";
 
 test.describe("Shared data", () => {
+  // These tests count fetches: the status line shows the count only when the app's own setting is on.
+  test.beforeEach(({ page }) =>
+    page.addInitScript(() => localStorage.setItem("jali-examples:show-stats", "true")),
+  );
+
   test("editing customer 1 updates every pane showing it with only the invalidated queries refetched", async ({
     app,
     page,

@@ -105,8 +105,17 @@
     font-family: var(--jali-font-mono);
     font-size: var(--type-meta);
   }
-  .kbd-label {
-    display: inline;
+  /* The palette's keys where there is a keyboard; a touch screen has none, so it shows a search glass instead. */
+  .kbd-touch {
+    display: none;
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .kbd-label {
+      display: none;
+    }
+    .kbd-touch {
+      display: block;
+    }
   }
 
   /* Below 768px the presets live behind one "Layouts" button. */
@@ -178,8 +187,12 @@
       padding: 0 0.375rem;
       margin-left: 2px;
     }
+    /* At a phone's width the bar has no room for the keys even with a keyboard: the glass alone, as on a touch screen. */
     .kbd-label {
       display: none;
+    }
+    .kbd-touch {
+      display: block;
     }
     /* A phone: Jali's lockup stays in the status line only, and the Layouts button keeps its name for a screen reader
        and shows its icon, so the note that the data is made up keeps its place beside the app's name. */
@@ -211,7 +224,9 @@
     white-space: nowrap;
     position: relative;
   }
+  /* The count and focus on the left; whatever follows (a mode's hint, the stats, the maker) sits at the right. */
   .status-main {
+    margin-right: auto;
     overflow: hidden;
     text-overflow: ellipsis;
     color: var(--jali-text);
@@ -221,13 +236,9 @@
     color: var(--jali-text-muted);
   }
   .status-hint {
-    margin-left: auto;
     overflow: hidden;
     text-overflow: ellipsis;
     color: var(--jali-text-muted);
-  }
-  .status[data-shelf-on] .status-hint {
-    margin-left: 0;
   }
   .status-stats {
     font-family: var(--jali-font-mono);
@@ -247,16 +258,7 @@
     align-items: center;
     gap: 0.375rem;
   }
-  /* Narrow desktop: the hint makes room for the shelf. */
-  @media (max-width: 73.75rem) {
-    .status[data-shelf-on] .status-hint:not([data-mode]) {
-      display: none;
-    }
-  }
   @media (max-width: 40rem) {
-    .status-hint:not([data-mode]) {
-      display: none;
-    }
     .status-main {
       flex: 1;
       min-width: 0;

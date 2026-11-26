@@ -283,6 +283,7 @@ export class App {
         }),
       n,
     );
+  /** The status line's fetch count. It is off by default: a test that reads it turns it on first (shared-data.spec.ts). */
   fetches = async () =>
     Number(await this.page.getByTestId("fetch-stats").locator("b").first().innerText());
   /** Wait until the fetch counter has not moved for 1.1s (the status line samples it every 500ms); returns the final count. */

@@ -1,18 +1,14 @@
 import { useEffect, useState } from "react";
 import { useDataLayer } from "../data/react";
-import { Activity, useJali, useJaliModel, useJaliState, Shelf } from "jali-layout/react";
+import { Activity, useJaliModel, useJaliState, Shelf } from "jali-layout/react";
 import { BuiltWithJali, Maker } from "../maker/maker";
 import { useShowStats } from "./stats-pref";
 
 export function StatusLine() {
   const m = useJaliModel();
-  const { keymap } = useJali();
-  const keys = (id: string, what: string) =>
-    keymap.label(id) ? `${keymap.label(id)} ${what}` : "";
   const view = useJaliState((s) => s.view);
   const resizeMode = useJaliState((s) => s.resizeMode);
   const curated = useJaliState((s) => !!s.page);
-  const single = useJaliState((s) => s.page?.mode === "single");
   // Fetch and cache telemetry is for Data Studio; a curated page speaks in views.
   const showStats = useShowStats() && !curated;
   const activity = useJaliState((s) => s.activity);
@@ -27,21 +23,14 @@ export function StatusLine() {
   );
   const folded = m.panes.filter((p) => p.where === "folded").length;
   const title = (id: string) => m.pane(id)?.title ?? "pane";
+  // Only a mode says its keys: how to leave it. Otherwise the keys live in ⌘K (the top bar's button) and the settings.
   const hint = resizeMode
     ? "Resize mode · arrows, ⇧ for 64px · Esc to leave"
     : view.zoomed
       ? "Zoomed · Esc to restore"
       : view.peek
         ? "Peek · Esc to close"
-        : curated && single
-          ? keys("palette.toggle", "commands")
-          : [
-              keys("pane.zoom", "maximise"),
-              keys("pane.focus.next", `next ${curated ? "view" : "pane"}`),
-              keys("palette.toggle", "commands"),
-            ]
-              .filter(Boolean)
-              .join(" · ");
+        : null;
   const n = m.panes.length - off;
   return (
     <footer className="status" aria-label="Status" data-shelf-on={tucked ? "" : undefined}>
@@ -68,12 +57,7 @@ export function StatusLine() {
           ))}
         </span>
       ) : null}
-      <span
-        className="status-hint"
-        data-mode={resizeMode || view.zoomed || view.peek ? "" : undefined}
-      >
-        {hint}
-      </span>
+      {hint ? <span className="status-hint">{hint}</span> : null}
       {showStats ? <Stats /> : null}
       <Maker />
     </footer>

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
   CaretDownIcon,
-  CommandIcon,
   GearSixIcon,
   LinkSimpleHorizontalIcon,
+  MagnifyingGlassIcon,
   SquaresFourIcon,
 } from "@phosphor-icons/react";
 import { IconButton, useJaliShortcut, useJali, useJaliState, PageBar } from "jali-layout/react";
@@ -121,9 +121,11 @@ export function TopBar({ name, itemNoun = "item" }: AppChrome) {
           className="kbd-btn"
           onClick={() => store.dialogs.openPalette()}
           // The name says the keys it shows (WCAG 2.5.3: what is seen is part of what is said).
-          aria-label={`Command palette ${paletteKeys}`.trim()}
+          aria-label={`Commands ${paletteKeys}`.trim()}
         >
-          <CommandIcon size={14} aria-hidden /> <span className="kbd-label">{paletteKeys}</span>
+          {/* The keys, where there is a keyboard; a touch screen has none, so it shows what the palette does. */}
+          <span className="kbd-label">{paletteKeys}</span>
+          <MagnifyingGlassIcon className="kbd-touch" size={16} aria-hidden />
         </button>
       </div>
     </header>

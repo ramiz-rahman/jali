@@ -222,10 +222,6 @@ body {
   font-size: var(--type-meta);
   font-variant-numeric: tabular-nums;
 }
-/* The keys already say ⌘: the glyph before them only on phones, where the keys are hidden. */
-.kbd-btn svg {
-  display: none;
-}
 
 /* Unlayered, the rules above beat the shell's own narrow-screen ones, so those are said again, as tight. */
 @media (max-width: 47.9375rem) {
@@ -243,9 +239,6 @@ body {
   }
   .kbd-btn {
     padding: 0 0.5rem;
-  }
-  .kbd-btn svg {
-    display: block;
   }
 }
 
