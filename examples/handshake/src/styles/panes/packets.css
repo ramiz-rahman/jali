@@ -59,6 +59,24 @@
     white-space: nowrap;
   }
 
+  /* Where the fields share one row, a filter that doesn't parse says so under the field, over the line below it, so
+     the list doesn't jump as each keystroke makes the filter whole or not. Stacked, it keeps its own line, as the count
+     under it says "filter not applied". */
+  @container (min-width: 641px) {
+    .pk-toolbar > [data-kit="field"]:has(.pk-filter) {
+      position: relative;
+    }
+
+    .pk-toolbar > [data-kit="field"]:has(.pk-filter) > [data-kit="field-error"]:not(:empty) {
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      z-index: 2;
+      padding-block: 2px 4px;
+      background: var(--cy-panel);
+    }
+  }
+
   /* Level with the fields' boxes, not their labels. */
   .pk-about {
     display: flex;
