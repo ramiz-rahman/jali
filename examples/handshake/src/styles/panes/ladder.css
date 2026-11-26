@@ -1,0 +1,701 @@
+/*
+ * The ladder and the comparison of two ladders. The ladder is a trace: a log of packets grouped into chapters, and
+ * beside it a darker channel, the wire, where each packet is an arrow in its protocol layer's colour. The packet in
+ * view is the signal's (as the packet list marks it), its chapter lit; replay scans down both with a line in the
+ * signal colour.
+ */
+@layer app {
+  .pk-verdict {
+    margin: 0;
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    font-weight: var(--hs-weight-regular);
+    line-height: var(--hs-leading-note);
+    max-width: 80ch;
+  }
+
+  /* The verdict is the one sentence to read in the comparison: a HUD callout, edged in the flag colour. */
+  .pk-verdict {
+    position: relative;
+    padding: 10px 12px 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--cy-flag) 45%, transparent);
+    border-inline-start: 3px solid var(--cy-flag);
+    background: color-mix(in srgb, var(--cy-flag) 7%, var(--cy-panel));
+    color: var(--cy-ink-hi);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cy-cut-sm)) 0,
+      100% var(--cy-cut-sm),
+      100% 100%,
+      0 100%
+    );
+  }
+
+  /*
+   * The ladder as a trace: the log on the left (a row per packet, grouped into chapters), the wire on the right (an
+   * arrow per packet, drawn over the log by panes/ladder/wire.tsx). --pk-ladder-cols is shared by the column heads and
+   * every row, so they line up; the wire is the last column, and its SVG sits over it at the same width.
+   */
+  .pk-ladder {
+    --pk-ladder-wire: clamp(104px, 40%, 340px);
+    --pk-ladder-cols: 6ch 1.4ch minmax(0, 1fr) 6.5ch var(--pk-ladder-wire);
+    /* What the pane's body is filled with, so the bar that stays over the log hides what scrolls under it. */
+    --pk-ladder-bg: var(--cy-panel);
+    --pk-ladder-well: color-mix(in srgb, var(--cy-void) 55%, transparent);
+    container: pk-ladder / inline-size;
+    position: relative;
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  @container pk-ladder (max-width: 460px) {
+    .pk-ladder-list,
+    .pk-ladder-cols {
+      --pk-ladder-wire: clamp(96px, 36%, 180px);
+      --pk-ladder-cols: 5.5ch 1.2ch minmax(0, 1fr) var(--pk-ladder-wire);
+    }
+
+    .pk-ladder-list .pk-ladder-size,
+    .pk-ladder-cols .pk-ladder-size {
+      display: none;
+    }
+  }
+
+  /* The two ends, on the sides their lifelines are, joined by the wire. */
+  .pk-ladder-ends {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .pk-ladder-end {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    margin: 0;
+    padding-inline-start: 8px;
+    border-inline-start: 2px solid var(--cy-line-ctl);
+  }
+
+  .pk-ladder-end[data-side="right"] {
+    padding-inline: 0 8px;
+    border-inline-start: 0;
+    border-inline-end: 2px solid var(--cy-line-ctl);
+    text-align: end;
+  }
+
+  .pk-ladder-addr {
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    overflow-wrap: anywhere;
+  }
+
+  .pk-ladder-link {
+    flex: 1 1 24px;
+    min-width: 24px;
+    height: 0;
+    border-block-start: 1px dashed var(--cy-line-deco);
+  }
+
+  /* The figures in one row, however many the capture gives (two to four), so none is left alone on a second line;
+     two by two when the pane is narrow. A label that wraps keeps its figure on the row's common line. */
+  .pk-ladder-figures {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    align-items: end;
+    gap: 12px 16px;
+  }
+
+  @container pk-ladder (max-width: 380px) {
+    .pk-ladder-figures {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-auto-flow: row;
+    }
+  }
+
+  /* The bar that stays over the log as it scrolls: Replay, the buffer, the clock, and the column heads. Sticky to the
+     pane body's edge, not its padding's (the body pads 12px), so nothing shows above it once stuck. */
+  .pk-ladder-sticky {
+    position: sticky;
+    top: -12px;
+    z-index: 4;
+    display: grid;
+    gap: 6px;
+    padding-block-start: 8px;
+    border-block-end: 1px solid var(--cy-line-deco);
+    background: var(--pk-ladder-bg);
+  }
+
+  .pk-ladder-hud {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .pk-ladder-hud [data-kit="button"] svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* A long conversation, a window at a time: which packets are in view, and the way to the ones either side. */
+  .pk-ladder-window {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+
+  .pk-ladder-window > span {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pk-ladder-window [data-kit="button"] svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* The conversation to draw, when the capture has more than one. */
+  .pk-ladder-pick {
+    max-width: 44ch;
+  }
+
+  /* The buffer: a cell per packet, chapters apart and numbered under. */
+  .pk-ladder-buffer {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 6px;
+    min-width: 48px;
+    padding-block: 2px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .pk-ladder-seg {
+    display: grid;
+    flex-basis: 0;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .pk-ladder-cells {
+    display: flex;
+    gap: 2px;
+    height: 16px;
+  }
+
+  /* A cell is a lit segment: a faint fill in its layer's colour under a bright top edge. */
+  .pk-ladder-cell {
+    flex: 1 1 0;
+    min-width: 1px;
+    border-block-start: 2px solid
+      color-mix(in srgb, var(--pk-layer, var(--cy-ink)) 80%, transparent);
+    background: color-mix(in srgb, var(--pk-layer, var(--cy-ink)) 16%, transparent);
+    transition:
+      background-color 120ms var(--cy-ease-snap),
+      opacity 160ms var(--cy-ease-snap);
+  }
+
+  .pk-ladder-cell[data-flag] {
+    --pk-layer: var(--cy-flag);
+  }
+
+  .pk-ladder-cell[data-hover] {
+    background: color-mix(in srgb, var(--pk-layer, var(--cy-ink)) 45%, transparent);
+  }
+
+  .pk-ladder-cell[data-current] {
+    border-block-start-color: var(--cy-ink-hi);
+    background: var(--pk-layer, var(--cy-ink));
+    box-shadow:
+      0 0 0 1px var(--cy-ink-hi),
+      0 0 10px var(--pk-layer, var(--cy-ink));
+  }
+
+  .pk-ladder-cell[data-future] {
+    opacity: 0.25;
+  }
+
+  .pk-ladder-seg-n {
+    padding-block-start: 2px;
+    border-block-start: 1px solid var(--cy-line-deco);
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    line-height: 1;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .pk-ladder-seg[data-active] .pk-ladder-seg-n {
+    border-block-start: 2px solid var(--cy-accent);
+    padding-block-start: 1px;
+    color: var(--hs-accent-ink);
+  }
+
+  /* Where the packet in view sits in the conversation, or the replay's capture time as it runs. */
+  .pk-ladder-clock {
+    flex: none;
+    min-width: 11ch;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-body);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  .pk-ladder-clock small {
+    margin-inline: 2px;
+    color: var(--cy-ink-mute);
+    font-size: var(--hs-text-micro);
+  }
+
+  .pk-ladder-clock[data-live] {
+    color: var(--cy-signal);
+  }
+
+  .pk-ladder-cols,
+  .pk-ladder-row {
+    display: grid;
+    grid-template-columns: var(--pk-ladder-cols);
+    column-gap: 8px;
+    align-items: center;
+    padding-inline-start: 8px;
+    border-inline-start: 2px solid transparent;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+  }
+
+  .pk-ladder-cols {
+    height: 24px;
+    color: var(--cy-ink-mute);
+    font-size: var(--hs-text-micro);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .pk-ladder-cols > .pk-ladder-t {
+    text-transform: none;
+  }
+
+  .pk-ladder-cols-ends {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: 4px;
+    color: var(--cy-ink);
+  }
+
+  /* The log: a channel down its right side for the wire, a shade darker than the pane. */
+  /* The log: a channel down its right side for the wire, a shade darker than the pane and ruled faintly across, as
+     a scope's screen is. */
+  .pk-ladder-list {
+    position: relative;
+    padding-block-end: 52px;
+    outline: none;
+    background:
+      repeating-linear-gradient(
+          to bottom,
+          color-mix(in srgb, var(--cy-signal) 5%, transparent) 0 1px,
+          transparent 1px 10px
+        )
+        right top / var(--pk-ladder-wire) 100% no-repeat,
+      linear-gradient(var(--pk-ladder-well), var(--pk-ladder-well)) right top /
+        var(--pk-ladder-wire) 100% no-repeat;
+  }
+
+  .pk-ladder-list:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 2px;
+  }
+
+  /* A chapter: its number and name, its figures, and what it is for. The words keep to the log; the hairline over
+     them runs across the wire too. */
+  .pk-ladder-chapter {
+    padding-block: 14px 10px;
+    padding-inline: 10px calc(var(--pk-ladder-wire) + 16px);
+    border-block-start: 1px solid var(--cy-line-deco);
+  }
+
+  .pk-ladder-group:first-child > .pk-ladder-chapter {
+    border-block-start: 0;
+  }
+
+  .pk-ladder-chapter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin: 0;
+  }
+
+  .pk-ladder-chapter-n {
+    padding: 1px 4px;
+    border: 1px solid var(--cy-line-ctl);
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    line-height: 1.2;
+  }
+
+  .pk-ladder-chapter-title {
+    color: var(--cy-ink);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-title);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+  }
+
+  .pk-ladder-chapter-stat {
+    margin-inline-start: auto;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    white-space: nowrap;
+  }
+
+  .pk-ladder-chapter-what {
+    margin: 6px 0 0;
+    max-width: 62ch;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+
+  .pk-ladder-chapter[data-active] .pk-ladder-chapter-n {
+    border-color: var(--cy-accent);
+    background: var(--cy-accent);
+    color: var(--cy-on-solid);
+    font-weight: var(--hs-weight-title);
+  }
+
+  .pk-ladder-chapter[data-active] .pk-ladder-chapter-title {
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-ladder-chapter[data-active] .pk-ladder-chapter-stat {
+    color: var(--cy-signal);
+  }
+
+  .pk-ladder-chapter[data-active] .pk-ladder-chapter-what {
+    color: var(--cy-ink);
+  }
+
+  /* A short pane (the course's lab under the packet, the lab's under the list) goes to the conversation sooner: the
+     two ends' addresses are left to the column heads' Client and Server, and a chapter keeps its name and its round
+     trips but not its paragraph, so the first arrows are in view. A taller or maximised pane has both. */
+  @container pk-ladder-pane (max-height: 440px) {
+    .pk-ladder-ends,
+    .pk-ladder-chapter-what {
+      display: none;
+    }
+  }
+
+  /* A packet: when it passed the capture point, which way, what it was, and its size. Its height is panes/ladder/layout.ts's
+     ROW, and the wire's arrow meets it at its middle. */
+  .pk-ladder-row {
+    position: relative;
+    height: 30px;
+    color: var(--cy-ink);
+    cursor: pointer;
+  }
+
+  .pk-ladder-row:is(:hover, [data-hover]) {
+    background: var(--cy-fill-hover);
+  }
+
+  .pk-ladder-row[data-flag] {
+    border-inline-start-color: var(--cy-flag);
+  }
+
+  .pk-ladder-row[data-current] {
+    border-inline-start-color: var(--cy-signal);
+    background: color-mix(in srgb, var(--cy-signal) 14%, transparent);
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-ladder-row[data-flag][data-current] {
+    border-inline-start-color: var(--cy-flag);
+    background: color-mix(in srgb, var(--cy-flag) 14%, transparent);
+  }
+
+  .pk-ladder-t {
+    color: var(--cy-ink-mute);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .pk-ladder-row[data-current] .pk-ladder-t {
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-ladder-dir {
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-ladder-what {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .pk-ladder-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pk-ladder-row[data-current] .pk-ladder-label {
+    font-weight: var(--hs-weight-title);
+  }
+
+  .pk-ladder-peer {
+    flex: 0 3 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--cy-ink-mute);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A flagged packet: its label in the flag's ink, beside the yellow edge, as its arrow is. */
+  .pk-ladder-row[data-flag] .pk-ladder-label {
+    color: var(--cy-flag);
+  }
+
+  .pk-ladder-lock {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    color: var(--hs-layer-crypt);
+  }
+
+  .pk-ladder-size {
+    color: var(--cy-ink-mute);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  /* The time between two packets, in the space it makes: a dotted run down the time column, and the time. */
+  .pk-ladder-gap {
+    position: absolute;
+    inset-inline: -2px 0;
+    display: grid;
+    grid-template-columns: var(--pk-ladder-cols);
+    column-gap: 8px;
+    align-items: center;
+    padding-inline-start: 10px;
+    color: var(--cy-ink-mute);
+    pointer-events: none;
+  }
+
+  .pk-ladder-gap::before {
+    content: "";
+    grid-column: 1;
+    justify-self: end;
+    width: 0;
+    height: calc(100% - 8px);
+    margin-inline-end: 1.2ch;
+    border-inline-start: 1px dotted var(--cy-line-ctl);
+  }
+
+  .pk-ladder-gap > span {
+    grid-column: 3;
+    font-size: var(--hs-text-micro);
+    letter-spacing: 0.04em;
+  }
+
+  .pk-ladder-gap[data-cut] > span::before {
+    content: "≈ ";
+  }
+
+  .pk-ladder-gap[data-cut]::before {
+    border-inline-start-style: dashed;
+  }
+
+  /* Replaying: what the line hasn't reached waits dimmed, and each packet decodes in as it is reached. */
+  .pk-ladder-row[data-future] {
+    opacity: 0.3;
+  }
+
+  .pk-ladder-row[data-reached] {
+    animation: var(--cy-fx-in) 260ms var(--cy-ease-snap) backwards;
+  }
+
+  /* The wire, drawn over the log's channel. Only its arrows take the pointer. */
+  .pk-ladder-wire {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--pk-ladder-wire);
+    pointer-events: none;
+  }
+
+  .pk-ladder-svg {
+    display: block;
+    overflow: visible;
+  }
+
+  .pk-ladder-deco {
+    pointer-events: none;
+  }
+
+  .pk-ladder-wash {
+    fill: color-mix(in srgb, var(--cy-accent) 7%, transparent);
+  }
+
+  .pk-ladder-life {
+    stroke: var(--cy-line-ctl);
+    stroke-width: 1.5;
+  }
+
+  .pk-ladder-cut-gap {
+    fill: var(--pk-ladder-bg);
+  }
+
+  .pk-ladder-cut path {
+    fill: none;
+    stroke: var(--cy-ink-mute);
+    stroke-width: 1.5;
+  }
+
+  .pk-ladder-rtt {
+    fill: none;
+    stroke: var(--cy-signal);
+    stroke-width: 2;
+  }
+
+  /* An arrow: its layer's colour, yellow when TCP analysis flagged it, dashed where its payload is encrypted. Out of
+     the chapter in view it steps back. */
+  .pk-ladder-arrow {
+    --pk-arrow: var(--pk-layer, var(--cy-ink));
+    cursor: pointer;
+    transition: opacity 200ms var(--cy-ease-snap);
+  }
+
+  .pk-ladder-arrow[data-flag] {
+    --pk-arrow: var(--cy-flag);
+  }
+
+  .pk-ladder-arrow[data-aside]:not([data-hover]) {
+    opacity: 0.58;
+  }
+
+  .pk-ladder-hit {
+    stroke: transparent;
+    stroke-width: 14;
+    pointer-events: stroke;
+  }
+
+  .pk-ladder-line {
+    stroke: var(--pk-arrow);
+    stroke-width: 1.5;
+  }
+
+  .pk-ladder-arrow[data-crypt] .pk-ladder-line {
+    stroke-dasharray: 5 3;
+  }
+
+  .pk-ladder-head,
+  .pk-ladder-tap {
+    fill: var(--pk-arrow);
+  }
+
+  .pk-ladder-arrow[data-hover] .pk-ladder-line {
+    stroke-width: 2.5;
+  }
+
+  .pk-ladder-arrow[data-current] {
+    filter: drop-shadow(0 0 4px var(--pk-arrow));
+  }
+
+  .pk-ladder-arrow[data-current] .pk-ladder-line {
+    stroke-width: 2.5;
+  }
+
+  /* The packet in view, crossing once from sender to receiver (a short dash run along a path 100 long). */
+  .pk-ladder-pulse {
+    stroke: var(--cy-ink-hi);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 8 100;
+    stroke-dashoffset: 8;
+    filter: drop-shadow(0 0 5px var(--pk-layer, var(--cy-signal)));
+    pointer-events: none;
+    animation: pk-ladder-cross 640ms var(--cy-ease-out) forwards;
+  }
+
+  @keyframes pk-ladder-cross {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+
+  /* Replaying: a packet in flight, where it has got to. */
+  .pk-ladder-shard {
+    fill: var(--cy-ink-hi);
+    filter: drop-shadow(0 0 3px var(--pk-layer, var(--cy-signal)))
+      drop-shadow(0 0 8px var(--pk-layer, var(--cy-signal)));
+    pointer-events: none;
+  }
+
+  /* The replay's line: a scan across log and wire, a faint trail behind it. */
+  .pk-ladder-now {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 2;
+    height: 0;
+    border-block-start: 1px solid var(--cy-signal);
+    box-shadow: 0 0 8px var(--cy-signal);
+    pointer-events: none;
+  }
+
+  .pk-ladder-now::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 40px;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      color-mix(in srgb, var(--cy-signal) 9%, transparent)
+    );
+  }
+
+  /* The comparison. */
+  .pk-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  @container (max-width: 720px) {
+    .pk-compare-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .pk-compare-side {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-width: 0;
+  }
+}

@@ -7,9 +7,9 @@ import { Columns2 } from "lucide-react";
 import { Select } from "#src/vendor/cyberspec/components/ui/select.tsx";
 import { CAPTURES, captureTitle, DEFAULT_COMPARISON } from "#src/packets/captures.ts";
 import { compareLadders, ladderOf } from "#src/packets/ladder.ts";
-import { CaptureGate, Provenance, useCapture } from "./parts/capture";
-import { LadderDiagram } from "./parts/ladder-diagram";
-import { PaneBody } from "./parts/states";
+import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
+import { CaptureGate, Provenance, useCapture } from "./capture";
+import { LadderDiagram } from "./ladder/diagram";
 import { packet } from "./packet";
 
 const compareParams = { a: String, b: String };
@@ -64,9 +64,9 @@ function CompareView({ params, openHere, select }: PaneProps<typeof compareParam
             return (
               <>
                 <Provenance capture={capture} />
-                <p className="pk-ladder-summary">{model.summary}</p>
                 <LadderDiagram
                   model={model}
+                  capture={capture}
                   onPick={(n) => select(packet({ capture: capture.id, n }))}
                   label={`Sequence diagram of ${capture.title}`}
                   idPrefix={`cmp-${key}`}
