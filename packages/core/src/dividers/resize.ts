@@ -15,7 +15,7 @@ export const STEP_BIG = 64;
 export const SNAP_IN = core.SNAP_IN;
 export const SNAP_OUT = core.SNAP_OUT;
 
-/** Snap to the centre with hysteresis (the layout owns the rule): in within 10px, out beyond 16px. */
+/** Snap to the centre with hysteresis (the layout owns the rule): in within 4px, out beyond 8px. */
 export function snap(
   size: number,
   centre: number,

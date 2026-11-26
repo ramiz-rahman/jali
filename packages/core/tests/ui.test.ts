@@ -20,13 +20,13 @@ const findPane = (id: string) => store.model().pane(id);
 const stackOf = (id: string) => store.model().stackOf(id);
 
 describe("divider snap", () => {
-  it("enters within 10px of centre and leaves beyond 16px", () => {
-    expect(SNAP_IN).toBe(10);
-    expect(SNAP_OUT).toBe(16);
-    expect(snap(489, 500, false)).toEqual({ size: 489, snapped: false });
-    expect(snap(490, 500, false)).toEqual({ size: 500, snapped: true });
-    expect(snap(485, 500, true)).toEqual({ size: 500, snapped: true });
-    expect(snap(483, 500, true)).toEqual({ size: 483, snapped: false });
+  it("enters within 4px of centre and leaves beyond 8px", () => {
+    expect(SNAP_IN).toBe(4);
+    expect(SNAP_OUT).toBe(8);
+    expect(snap(495, 500, false)).toEqual({ size: 495, snapped: false });
+    expect(snap(496, 500, false)).toEqual({ size: 500, snapped: true });
+    expect(snap(493, 500, true)).toEqual({ size: 500, snapped: true });
+    expect(snap(491, 500, true)).toEqual({ size: 491, snapped: false });
   });
   it("clamps at both minimums", () => {
     expect(clampSize(100, 320, 900)).toBe(320);
