@@ -119,6 +119,18 @@ function ListBody({
   }, [hidden, cursorN, capture.id, select]);
 
   const openKind = (ref: ObjectRef) => openFollower(jali, node.id, ref);
+  /**
+   * A tap or click picks a packet. Where nothing following the list is on screen and its dissection is folded, tucked
+   * or a tab away (a phone shows one pane), it goes on to the dissection, as a list does on a phone. Beside the list,
+   * the panes following it show the packet already; and a maximised list stays as it is (the rest are hidden).
+   */
+  const pick = (n: number) => {
+    moveTo(n);
+    const followers = jali.model().panes.filter((f) => f.linkedTo === node.id && f.follows);
+    const dissection = followers.find((f) => f.ref.kind === "packet");
+    const away = dissection && dissection.where !== "shown" && dissection.where !== "hidden";
+    if (away && !followers.some((f) => f.where === "shown")) jali.actions.focus(dissection.id);
+  };
   const nextWhere = (test: (p: Packet) => boolean) => {
     const from = cursorN ?? 0;
     const next = rows.find((p) => p.n > from && test(p)) ?? rows.find(test);
@@ -335,7 +347,7 @@ function ListBody({
                   index={index}
                   setSize={rows.length}
                   top={index * list.rowHeight}
-                  onClick={() => (p.n === cursorN ? openKind(packet(of(p.n))) : moveTo(p.n))}
+                  onClick={() => (p.n === cursorN ? openKind(packet(of(p.n))) : pick(p.n))}
                 />
               );
             })}
