@@ -3,7 +3,7 @@
  * relative to each side's first (as Wireshark shows them), the window after scaling, and Wireshark's analysis flags:
  * retransmission, fast retransmission, duplicate ACK, window update, zero window, and a segment the capture missed.
  */
-import type { Analysis } from "./types";
+import type { Analysis, Packet } from "./types";
 
 export const TCP = { FIN: 1, SYN: 2, RST: 4, PSH: 8, ACK: 16, URG: 32, ECE: 64, CWR: 128 } as const;
 
@@ -58,6 +58,10 @@ interface Stream {
   first: string;
   sides: [Side, Side];
 }
+
+/** Whether a packet is a resend, after a timer or after duplicate ACKs: Wireshark's tcp.analysis.retransmission. */
+export const isRetransmission = (p: Pick<Packet, "analysis">) =>
+  p.analysis.some((a) => a.kind === "retransmission" || a.kind === "fast-retransmission");
 
 /** Sequence numbers wrap at 2^32: a is before b when the signed 32-bit difference is negative. */
 const before = (a: number, b: number) => ((a - b) | 0) < 0;

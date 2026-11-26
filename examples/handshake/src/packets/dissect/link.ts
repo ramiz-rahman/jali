@@ -5,7 +5,7 @@
 import { hex16, mac, Src } from "../bytes";
 import { LINK, linkName } from "../read";
 import { ETHERTYPES, named } from "../names";
-import { data, header, type Ctx, type Fields } from "./core";
+import { bits, data, header, type Ctx, type Fields } from "./core";
 import { dissectArp } from "./arp";
 import { dissectIpv4 } from "./ipv4";
 import { dissectIpv6 } from "./ipv6";
@@ -106,20 +106,26 @@ function addressField(F: Fields, key: string, name: string, s: Src, i: number, w
       3,
       "The first three bytes name the NIC's vendor (IEEE registry) when the address is vendor-assigned; a randomised address has no vendor.",
     );
-    G.f(
-      "ig",
-      "I/G bit",
-      (b[0] ?? 0) & 1 ? "1: group (multicast or broadcast)" : "0: individual",
-      i,
-      1,
+    bits(
+      G.f(
+        "ig",
+        "I/G bit",
+        (b[0] ?? 0) & 1 ? "1: group (multicast or broadcast)" : "0: individual",
+        i,
+        1,
+      ),
+      0x01,
     );
-    G.f(
-      "lg",
-      "U/L bit",
-      (b[0] ?? 0) & 2 ? "1: locally administered" : "0: globally unique (vendor-assigned)",
-      i,
-      1,
-      "Set on the private Wi-Fi addresses iOS, Android and Windows randomise per network, so the address can't track the device across networks.",
+    bits(
+      G.f(
+        "lg",
+        "U/L bit",
+        (b[0] ?? 0) & 2 ? "1: locally administered" : "0: globally unique (vendor-assigned)",
+        i,
+        1,
+        "Set on the private Wi-Fi addresses iOS, Android and Windows randomise per network, so the address can't track the device across networks.",
+      ),
+      0x02,
     );
   });
 }

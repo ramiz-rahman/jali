@@ -7,7 +7,7 @@ import { hex16, onesSum, pseudoHeader, type Src } from "../bytes";
 import { PORTS } from "../names";
 import { TCP, type SegmentResult } from "../tcp-analysis";
 import type { Field } from "../types";
-import { data, header, top, type Ctx, type Fields } from "./core";
+import { bits, data, header, top, type Ctx, type Fields } from "./core";
 import { dissectDhcp } from "./dhcp";
 import { dissectDns } from "./dns";
 import { dissectHttp, looksLikeHttp } from "./http";
@@ -323,15 +323,18 @@ export function dissectTcp(ctx: Ctx, s: Src, src: Uint8Array, dst: Uint8Array) {
         4,
         "The next byte this side expects: everything before it arrived. Cumulative, so one missing segment holds it back until a retransmission or SACK fills the hole.",
       );
-      F.f(
-        "off",
-        "Header length",
-        `${off} bytes (${off / 4} words)`,
-        12,
-        1,
-        off > 20 ? `20 fixed bytes and ${off - 20} of options.` : undefined,
+      bits(
+        F.f(
+          "off",
+          "Header length",
+          `${off} bytes (${off / 4} words)`,
+          12,
+          1,
+          off > 20 ? `20 fixed bytes and ${off - 20} of options.` : undefined,
+        ),
+        0xf0,
       );
-      F.group(
+      const flagsField = F.group(
         "flags",
         "Flags",
         `${hex16(flags)} (${flagText || "none"})`,
@@ -340,17 +343,21 @@ export function dissectTcp(ctx: Ctx, s: Src, src: Uint8Array, dst: Uint8Array) {
         undefined,
         (G) => {
           for (const [bit, name, why] of FLAG_NAMES) {
-            G.f(
-              name.toLowerCase(),
-              name,
-              flags & bit ? "Set" : "Not set",
-              13,
-              1,
-              flags & bit ? why : undefined,
+            bits(
+              G.f(
+                name.toLowerCase(),
+                name,
+                flags & bit ? "Set" : "Not set",
+                13,
+                1,
+                flags & bit ? why : undefined,
+              ),
+              bit,
             );
           }
         },
       );
+      bits(flagsField, 0x01ff);
       const winField = F.f(
         "win",
         "Window",
@@ -384,6 +391,7 @@ export function dissectTcp(ctx: Ctx, s: Src, src: Uint8Array, dst: Uint8Array) {
         len,
         wsShift: opts.wsShift,
       });
+      ctx.out.tcp = { seq: res.relSeq, ack: res.relAck, len: Math.max(0, len), flags };
       seqField.value = `${res.relSeq} (raw ${seq})`;
       if (opts.sack && opts.sackField) {
         const base = res.peerBase ?? 0;

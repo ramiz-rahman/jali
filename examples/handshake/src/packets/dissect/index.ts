@@ -173,6 +173,7 @@ export async function dissectAll(
       protos: out.protos,
       flow: out.flow,
       stream: out.stream,
+      tcp: out.tcp,
       analysis: out.analysis,
     });
     // Thousands of packets: let the page paint and answer input between batches.

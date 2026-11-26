@@ -1,12 +1,12 @@
 /**
  * The captures the packet panes show: the bundled ones, generated into real pcap bytes and read back through the
  * same reader and dissectors as a file you open, and your own files, which stay in this tab. A capture is loaded
- * once and kept in `captureStore`, which the panes read (panes/parts/capture.tsx).
+ * once and kept in `captureStore`, which the panes read (panes/capture.tsx).
  */
+import { createStore } from "#src/store.ts";
 import { CaptureError, readCapture } from "./read";
 import { dissectAll } from "./dissect";
 import { SCRIPTS, type BundledId, type Script } from "./generate/scripts/index";
-import { createStore } from "#src/store.ts";
 import { writePcap, writePcapng } from "./generate/write";
 import type { Capture } from "./types";
 

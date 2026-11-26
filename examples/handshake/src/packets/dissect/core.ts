@@ -6,7 +6,7 @@
 import { Src, Truncated } from "../bytes";
 import { TcpTracker } from "../tcp-analysis";
 import type { Opened } from "../quic-crypto";
-import type { Analysis, Field, Flow, Header, Layer, ProtoId } from "../types";
+import type { Analysis, Field, Flow, Header, Layer, ProtoId, TcpNumbers } from "../types";
 
 export interface Out {
   headers: Header[];
@@ -17,6 +17,7 @@ export interface Out {
   protos: Set<ProtoId>;
   flow?: Flow;
   stream?: { transport: "tcp" | "udp"; index: number };
+  tcp?: TcpNumbers;
   analysis: Analysis[];
   plain?: Uint8Array;
 }
@@ -58,6 +59,12 @@ export interface Ctx {
   frame: Src;
   out: Out;
   session: Session;
+}
+
+/** Marks a field as some of its bytes' bits, `mask` over them big-endian: the bytes pane draws which. */
+export function bits<F extends Field>(field: F, mask: number): F {
+  field.bits = mask;
+  return field;
 }
 
 /** Builds fields in one layer under one id prefix, each with its bytes found through `s`. */

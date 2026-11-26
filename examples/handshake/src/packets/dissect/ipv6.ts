@@ -1,7 +1,7 @@
 /** IPv6: the fixed header, extension headers walked past, and the payload handed on. */
 import { ipv6, Src } from "../bytes";
 import { IP_PROTOCOLS, named } from "../names";
-import { type Ctx, data, header, top } from "./core";
+import { type Ctx, bits, data, header, top } from "./core";
 import { classifyV6, TTL_WHY } from "./ip";
 import { byProtocol } from "./payload";
 
@@ -35,23 +35,29 @@ export function dissectIpv6(ctx: Ctx, frame: Src, at: number) {
       dst = all.bytes(24, 16);
       h.value = `${ipv6(src)} → ${ipv6(dst)}`;
       h.extent = Math.min(40 + plen, all.length);
-      F.f("version", "Version", `${word >>> 28}`, 0, 1);
+      bits(F.f("version", "Version", `${word >>> 28}`, 0, 1), 0xf0);
       const tc = (word >>> 20) & 0xff;
-      F.f(
-        "tc",
-        "Traffic class",
-        `DSCP ${tc >> 2}, ECN ${tc & 3}`,
-        0,
-        2,
-        "IPv4's DSCP and ECN bits, same meaning.",
+      bits(
+        F.f(
+          "tc",
+          "Traffic class",
+          `DSCP ${tc >> 2}, ECN ${tc & 3}`,
+          0,
+          2,
+          "IPv4's DSCP and ECN bits, same meaning.",
+        ),
+        0x0ff0,
       );
-      F.f(
-        "flow",
-        "Flow label",
-        `0x${(word & 0xfffff).toString(16).padStart(5, "0")}`,
-        1,
-        3,
-        "Lets routers hash a flow onto one path (ECMP) without parsing past this header. Linux picks a random one per connection.",
+      bits(
+        F.f(
+          "flow",
+          "Flow label",
+          `0x${(word & 0xfffff).toString(16).padStart(5, "0")}`,
+          1,
+          3,
+          "Lets routers hash a flow onto one path (ECMP) without parsing past this header. Linux picks a random one per connection.",
+        ),
+        0x0fffff,
       );
       F.f(
         "plen",

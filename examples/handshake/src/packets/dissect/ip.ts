@@ -1,28 +1,61 @@
 /**
- * What the internet-layer dissectors share: what kind of address an IP address is, the TTL and checksum notes, and
- * the padding an Ethernet frame adds past a short packet. The dissectors are arp.ts, ipv4.ts, ipv6.ts and icmp.ts.
+ * What the internet-layer dissectors share: what kind of address an IP address is (and whether it stays home), the
+ * TTL and checksum notes, and the padding an Ethernet frame adds past a short packet. The dissectors are arp.ts,
+ * ipv4.ts, ipv6.ts and icmp.ts; the layers pane asks whether an address stays home too.
  */
 import { hex16, Src } from "../bytes";
 import { type Ctx } from "./core";
 
-export function classifyV4(b: Uint8Array): string {
+type V4Kind =
+  | "broadcast"
+  | "unspecified"
+  | "private"
+  | "cgnat"
+  | "loopback"
+  | "link-local"
+  | "multicast"
+  | "documentation"
+  | "public";
+
+function v4Kind(b: Uint8Array): V4Kind {
   const [a = 0, c = 0, d = 0] = b;
-  if (b.every((x) => x === 255)) return "limited broadcast";
-  if (b.every((x) => x === 0)) return "unspecified: a host with no address yet";
-  if (a === 10 || (a === 172 && c >= 16 && c < 32) || (a === 192 && c === 168))
-    return "private, RFC 1918";
-  if (a === 100 && c >= 64 && c < 128) return "carrier-grade NAT, RFC 6598";
+  if (b.every((x) => x === 255)) return "broadcast";
+  if (b.every((x) => x === 0)) return "unspecified";
+  if (a === 10 || (a === 172 && c >= 16 && c < 32) || (a === 192 && c === 168)) return "private";
+  if (a === 100 && c >= 64 && c < 128) return "cgnat";
   if (a === 127) return "loopback";
-  if (a === 169 && c === 254) return "link-local: no DHCP answer";
+  if (a === 169 && c === 254) return "link-local";
   if (a >= 224 && a < 240) return "multicast";
   if (
     (a === 192 && c === 0 && d === 2) ||
     (a === 198 && c === 51 && d === 100) ||
     (a === 203 && c === 0 && d === 113)
-  ) {
-    return "documentation range, RFC 5737";
-  }
+  )
+    return "documentation";
   return "public";
+}
+
+const V4_SAYS: Record<V4Kind, string> = {
+  broadcast: "limited broadcast",
+  unspecified: "unspecified: a host with no address yet",
+  private: "private, RFC 1918",
+  cgnat: "carrier-grade NAT, RFC 6598",
+  loopback: "loopback",
+  "link-local": "link-local: no DHCP answer",
+  multicast: "multicast",
+  documentation: "documentation range, RFC 5737",
+  public: "public",
+};
+
+export const classifyV4 = (b: Uint8Array): string => V4_SAYS[v4Kind(b)];
+
+/** Addresses that never cross the internet as they are: a router on the way swaps them (NAT) or drops them. */
+const STAYS_HOME = new Set<V4Kind>(["private", "cgnat", "loopback", "link-local"]);
+
+/** Whether a dotted IPv4 address is one that never crosses the internet as it is. */
+export function isPrivateV4(address: string): boolean {
+  const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(address);
+  return !!m && STAYS_HOME.has(v4Kind(Uint8Array.from(m.slice(1), Number)));
 }
 
 export function classifyV6(b: Uint8Array): string {

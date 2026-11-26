@@ -5,6 +5,7 @@
  * `&&`/`and`, `||`/`or`, `!`/`not` and parentheses.
  */
 import type { Packet, ProtoId } from "./types";
+import { isRetransmission } from "./tcp-analysis";
 
 export type Filter = { ok: true; test: (p: Packet) => boolean } | { ok: false; error: string };
 
@@ -33,8 +34,7 @@ const PROTOS: Record<string, ProtoId[]> = {
 
 const ANALYSIS: Record<string, (p: Packet) => boolean> = {
   "tcp.analysis.flags": (p) => p.analysis.length > 0,
-  "tcp.analysis.retransmission": (p) =>
-    p.analysis.some((a) => a.kind === "retransmission" || a.kind === "fast-retransmission"),
+  "tcp.analysis.retransmission": isRetransmission,
   "tcp.analysis.fast_retransmission": (p) =>
     p.analysis.some((a) => a.kind === "fast-retransmission"),
   "tcp.analysis.duplicate_ack": (p) => p.analysis.some((a) => a.kind === "dup-ack"),

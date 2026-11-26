@@ -1,7 +1,7 @@
 /** IPv4: flags, fragments, the header checksum checked, and the payload handed on cut to the header's own length. */
 import { hex16, ipv4, onesSum, Src } from "../bytes";
 import { IP_PROTOCOLS, named } from "../names";
-import { type Ctx, data, header, top } from "./core";
+import { type Ctx, bits, data, header, top } from "./core";
 import { checksumValue, classifyV4, OFFLOAD, padding, TTL_WHY } from "./ip";
 import { byProtocol } from "./payload";
 
@@ -42,16 +42,19 @@ export function dissectIpv4(ctx: Ctx, frame: Src, at: number) {
       const ok = onesSum([all.bytes(0, ihl)]) === 0xffff;
       h.value = `${ipv4(src)} → ${ipv4(dst)}`;
       h.extent = Math.min(total, all.length);
-      F.f("version", "Version", `${vihl >> 4}`, 0, 1);
-      F.f(
-        "ihl",
-        "Header length",
-        `${ihl} bytes (${vihl & 0x0f} words)`,
-        0,
-        1,
-        ihl > 20
-          ? "Options follow the fixed 20 bytes. They are rare enough that many routers punt such packets to a slow path."
-          : "20 bytes: no options, as almost every packet on today's internet.",
+      bits(F.f("version", "Version", `${vihl >> 4}`, 0, 1), 0xf0);
+      bits(
+        F.f(
+          "ihl",
+          "Header length",
+          `${ihl} bytes (${vihl & 0x0f} words)`,
+          0,
+          1,
+          ihl > 20
+            ? "Options follow the fixed 20 bytes. They are rare enough that many routers punt such packets to a slow path."
+            : "20 bytes: no options, as almost every packet on today's internet.",
+        ),
+        0x0f,
       );
       const tos = all.u8(1);
       F.group(
@@ -62,23 +65,29 @@ export function dissectIpv4(ctx: Ctx, frame: Src, at: number) {
         1,
         undefined,
         (G) => {
-          G.f(
-            "dscp",
-            "DSCP",
-            `${tos >> 2}`,
-            1,
-            1,
-            "Per-hop priority. Most networks rewrite or ignore it at their edge; inside a home, Wi-Fi maps it to WMM queues (46, EF, means voice).",
+          bits(
+            G.f(
+              "dscp",
+              "DSCP",
+              `${tos >> 2}`,
+              1,
+              1,
+              "Per-hop priority. Most networks rewrite or ignore it at their edge; inside a home, Wi-Fi maps it to WMM queues (46, EF, means voice).",
+            ),
+            0xfc,
           );
-          G.f(
-            "ecn",
-            "ECN",
-            ["Not ECN-capable (00)", "ECT(1) (01)", "ECT(0) (10)", "Congestion experienced (11)"][
-              tos & 3
-            ] ?? "",
-            1,
-            1,
-            "Explicit Congestion Notification: a router marks CE instead of dropping, and the sender slows without losing a packet. L4S uses ECT(1).",
+          bits(
+            G.f(
+              "ecn",
+              "ECN",
+              ["Not ECN-capable (00)", "ECT(1) (01)", "ECT(0) (10)", "Congestion experienced (11)"][
+                tos & 3
+              ] ?? "",
+              1,
+              1,
+              "Explicit Congestion Notification: a router marks CE instead of dropping, and the sender slows without losing a packet. L4S uses ECT(1).",
+            ),
+            0x03,
           );
         },
       );
@@ -98,7 +107,7 @@ export function dissectIpv4(ctx: Ctx, frame: Src, at: number) {
         2,
         "Groups the fragments of one datagram. With DF set it does nothing, so how a stack fills it (0, a counter, random) is an OS fingerprint.",
       );
-      F.group(
+      const flagsField = F.group(
         "flags",
         "Flags",
         `${hex16(flags & 0xe000)}${df ? ", Don't fragment" : ""}${mf ? ", More fragments" : ""}`,
@@ -106,24 +115,31 @@ export function dissectIpv4(ctx: Ctx, frame: Src, at: number) {
         1,
         undefined,
         (G) => {
-          G.f(
-            "df",
-            "Don't fragment",
-            df ? "Set" : "Not set",
-            6,
-            1,
-            "Set on nearly all TCP and QUIC traffic, for path MTU discovery: a router that can't forward it whole drops it and sends ICMP 'fragmentation needed'. Filtering that ICMP breaks the path silently.",
+          bits(
+            G.f(
+              "df",
+              "Don't fragment",
+              df ? "Set" : "Not set",
+              6,
+              1,
+              "Set on nearly all TCP and QUIC traffic, for path MTU discovery: a router that can't forward it whole drops it and sends ICMP 'fragmentation needed'. Filtering that ICMP breaks the path silently.",
+            ),
+            0x40,
           );
-          G.f("mf", "More fragments", mf ? "Set" : "Not set", 6, 1);
+          bits(G.f("mf", "More fragments", mf ? "Set" : "Not set", 6, 1), 0x20);
         },
       );
-      F.f(
-        "frag",
-        "Fragment offset",
-        `${offset}`,
-        6,
-        2,
-        "In 8-byte units. Only the first fragment carries the transport header, which is why firewalls and NATs struggle with fragments and IPv6 lets only the sender fragment.",
+      bits(flagsField, 0xe0);
+      bits(
+        F.f(
+          "frag",
+          "Fragment offset",
+          `${offset}`,
+          6,
+          2,
+          "In 8-byte units. Only the first fragment carries the transport header, which is why firewalls and NATs struggle with fragments and IPv6 lets only the sender fragment.",
+        ),
+        0x1fff,
       );
       F.f("ttl", "Time to live", `${ttl}`, 8, 1, TTL_WHY);
       F.f(

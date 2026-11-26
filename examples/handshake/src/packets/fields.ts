@@ -72,3 +72,24 @@ export function topLayer(p: Packet): Layer {
   const top = [...p.headers].reverse().find((h) => h.length > 0 && h.proto !== "data");
   return top ? displayLayer(top) : "link";
 }
+
+/**
+ * A field's value and the note a dissector put after it: "80 (http)" is 80, noted "http". The note is the last
+ * bracketed part, brackets matched and after a space, so "8 (Echo (ping) request)" is 8, noted "Echo (ping) request",
+ * and "QUIC v1 (RFC 9000) (0x00000001)" is "QUIC v1 (RFC 9000)", noted "0x00000001". A value with no such part has
+ * no note.
+ */
+export function valueParts(value: string): { main: string; note?: string } {
+  if (!value.endsWith(")")) return { main: value };
+  let depth = 0;
+  for (let i = value.length - 1; i >= 0; i--) {
+    if (value[i] === ")") depth++;
+    else if (value[i] === "(" && --depth === 0) {
+      const main = value.slice(0, i);
+      return /\S\s+$/.test(main)
+        ? { main: main.trimEnd(), note: value.slice(i + 1, -1) }
+        : { main: value };
+    }
+  }
+  return { main: value };
+}

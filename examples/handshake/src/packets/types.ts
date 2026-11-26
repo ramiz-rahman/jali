@@ -49,6 +49,11 @@ export interface Field {
   value: string;
   offset: number;
   length: number;
+  /**
+   * For a field that is only some of its bytes' bits: which, as a mask over the bytes read big-endian. IPv4's
+   * version is `0xf0` of its one byte; TCP's SYN, `0x02` of the flags' second byte.
+   */
+  bits?: number;
   layer: Layer;
   /** One line for an expert: why this field matters, what it gives away, what goes wrong with it. */
   why?: string;
@@ -115,7 +120,19 @@ export interface Packet {
   flow?: Flow;
   /** The TCP stream or UDP conversation it belongs to, numbered in order of first appearance. */
   stream?: { transport: "tcp" | "udp"; index: number };
+  /**
+   * A TCP segment's numbers, relative as Wireshark shows them: its sequence and acknowledgement numbers, payload
+   * length and flags. The ladder estimates a round trip from them when the handshake wasn't captured.
+   */
+  tcp?: TcpNumbers;
   analysis: Analysis[];
+}
+
+export interface TcpNumbers {
+  seq: number;
+  ack: number;
+  len: number;
+  flags: number;
 }
 
 export interface Capture {

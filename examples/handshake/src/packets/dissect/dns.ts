@@ -6,7 +6,7 @@
 import { hex16, ipv4, ipv6, Src } from "../bytes";
 import { DNS_RCODES, DNS_TYPES, named, SVC_KEYS } from "../names";
 import type { Field } from "../types";
-import { Fields, header, top, type Ctx } from "./core";
+import { bits, Fields, header, top, type Ctx } from "./core";
 
 /** A name at `at`, with compression pointers followed (RFC 1035 §4.1.4); `size` is what it takes up at `at`. */
 export function readName(s: Src, at: number): { name: string; size: number } {
@@ -184,58 +184,79 @@ export function dissectDns(ctx: Ctx, s: Src, label: "DNS" | "mDNS" | "LLMNR") {
         2,
         undefined,
         (G) => {
-          G.f("qr", "Response", qr ? "Message is a response" : "Message is a query", 2, 1);
-          G.f(
-            "opcode",
-            "Opcode",
-            `${(flags >> 11) & 0x0f}${((flags >> 11) & 0x0f) === 0 ? " (standard query)" : ""}`,
-            2,
-            1,
+          bits(
+            G.f("qr", "Response", qr ? "Message is a response" : "Message is a query", 2, 1),
+            0x80,
           );
-          if (qr)
+          bits(
             G.f(
-              "aa",
-              "Authoritative",
-              flags & 0x0400 ? "Yes" : "No: from a cache",
+              "opcode",
+              "Opcode",
+              `${(flags >> 11) & 0x0f}${((flags >> 11) & 0x0f) === 0 ? " (standard query)" : ""}`,
               2,
               1,
-              "Set when the zone's own server answered. A home router or ISP resolver answers from its cache, so this is usually off.",
-            );
-          G.f(
-            "tc",
-            "Truncated",
-            flags & 0x0200 ? "Yes: retry over TCP" : "No",
-            2,
-            1,
-            "The answer didn't fit in the UDP datagram; the client retries over TCP. EDNS raises the 512-byte limit.",
-          );
-          G.f(
-            "rd",
-            "Recursion desired",
-            flags & 0x0100 ? "Yes" : "No",
-            2,
-            1,
-            "Please resolve the whole chain for me: every stub resolver sets it, and the resolver walks root, TLD and authoritative servers.",
-          );
-          if (qr) G.f("ra", "Recursion available", flags & 0x0080 ? "Yes" : "No", 3, 1);
-          G.f(
-            "ad",
-            "Authenticated data",
-            flags & 0x0020 ? "Yes: DNSSEC-validated" : "No",
-            3,
-            1,
-            "The resolver validated DNSSEC signatures. Worth only as much as your trust in the resolver and the path to it: plain DNS can be rewritten on the way.",
+            ),
+            0x78,
           );
           if (qr)
+            bits(
+              G.f(
+                "aa",
+                "Authoritative",
+                flags & 0x0400 ? "Yes" : "No: from a cache",
+                2,
+                1,
+                "Set when the zone's own server answered. A home router or ISP resolver answers from its cache, so this is usually off.",
+              ),
+              0x4,
+            );
+          bits(
             G.f(
-              "rcode",
-              "Reply code",
-              named(DNS_RCODES, rcode),
+              "tc",
+              "Truncated",
+              flags & 0x0200 ? "Yes: retry over TCP" : "No",
+              2,
+              1,
+              "The answer didn't fit in the UDP datagram; the client retries over TCP. EDNS raises the 512-byte limit.",
+            ),
+            0x2,
+          );
+          bits(
+            G.f(
+              "rd",
+              "Recursion desired",
+              flags & 0x0100 ? "Yes" : "No",
+              2,
+              1,
+              "Please resolve the whole chain for me: every stub resolver sets it, and the resolver walks root, TLD and authoritative servers.",
+            ),
+            0x1,
+          );
+          if (qr) bits(G.f("ra", "Recursion available", flags & 0x0080 ? "Yes" : "No", 3, 1), 0x80);
+          bits(
+            G.f(
+              "ad",
+              "Authenticated data",
+              flags & 0x0020 ? "Yes: DNSSEC-validated" : "No",
               3,
               1,
-              rcode === 3
-                ? "The name does not exist. Some ISPs' resolvers lie here and return an ad server's address instead."
-                : undefined,
+              "The resolver validated DNSSEC signatures. Worth only as much as your trust in the resolver and the path to it: plain DNS can be rewritten on the way.",
+            ),
+            0x20,
+          );
+          if (qr)
+            bits(
+              G.f(
+                "rcode",
+                "Reply code",
+                named(DNS_RCODES, rcode),
+                3,
+                1,
+                rcode === 3
+                  ? "The name does not exist. Some ISPs' resolvers lie here and return an ad server's address instead."
+                  : undefined,
+              ),
+              0xf,
             );
         },
       );
