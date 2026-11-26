@@ -2,7 +2,7 @@
  * The app's one way to hold state outside Jali: a value, a way to change it, and a way to hear about changes.
  * The capture loads, the lit field, the live measurements, the probes, the scans and the course progress are all
  * one of these, so each area's module is only its own rules. It has no React in it: panes read a store through
- * `useStore` (panes/parts/use-store.ts).
+ * `useStore` (ui/lib/use-store.ts).
  */
 export interface Store<T> {
   get(): T;
