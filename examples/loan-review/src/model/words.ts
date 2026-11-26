@@ -130,14 +130,14 @@ export const pluralOf = (one: string) => `${one}s`;
 export const plural = (count: number, one: string, many = pluralOf(one)) =>
   `${count.toLocaleString("en-US")} ${count === 1 ? one : many}`;
 
-const WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
 /**
- * "13 loans", "One other application", "No other applications": a count as a reader says it. Before the count is
- * known, the plural alone, as a heading: "Other applications".
+ * "13 loans", "1 other application", "No other applications": a count as a reader says it, in figures like every
+ * other count beside it, and "No" for none. Before the count is known, the plural alone, as a heading: "Other
+ * applications".
  */
 export function counted(count: number | undefined, one: string, many = pluralOf(one)) {
   if (count === undefined) return `${many[0]!.toUpperCase()}${many.slice(1)}`;
-  if (count < 10) return `${WORDS[count]} ${count === 1 ? one : many}`;
+  if (count === 0) return `No ${many}`;
   return plural(count, one, many);
 }
 

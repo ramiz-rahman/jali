@@ -22,10 +22,13 @@ export function StatusMark({ status }: { status: Status }) {
   );
 }
 
-/** "In review" beside application `id` when it is the page's item. */
-export function InReviewTag({ id }: { id: number }) {
+/**
+ * "Viewing" beside application `id` when it is the page's item: which row is the one on this page, in words that
+ * no status uses ("In review" is the status of every application waiting).
+ */
+export function ViewingTag({ id }: { id: number }) {
   const current = useJaliState((s) => s.page?.item);
-  return id === current ? <span className="rv-tag">In review</span> : null;
+  return id === current ? <span className="rv-tag">Viewing</span> : null;
 }
 
 /** A muted dash: nothing to show in a cell. */

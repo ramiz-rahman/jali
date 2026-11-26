@@ -83,7 +83,7 @@ const NoLoans = ({ label }: { label: string }) => (
   </View>
 );
 
-/** How the last twelve months' payments went; what wasn't on time in the warning colour. */
+/** How the last twelve months' payments went: a late one to look at, a missed one an issue, as Overview says them. */
 function LastYear({ paid }: { paid: Paid | undefined }) {
   const off = paid && paid.total !== paid.onTime;
   return (
@@ -91,7 +91,7 @@ function LastYear({ paid }: { paid: Paid | undefined }) {
       label="Last 12 months"
       value={paid ? (paid.total ? onTime(paid) : "No payments due") : "…"}
       note={off ? offTime(paid) : undefined}
-      warn={off}
+      tone={off ? (paid.missed ? "risk" : "warn") : undefined}
     />
   );
 }

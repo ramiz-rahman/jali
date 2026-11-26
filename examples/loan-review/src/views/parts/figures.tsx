@@ -6,6 +6,7 @@
  */
 import type { ReactNode } from "react";
 import type { Ratio } from "../../model/ratios";
+import type { Tone } from "../../model/signals";
 import type { Book, Housing } from "../../model/underwriting";
 import { pct, plural, usd } from "../../model/words";
 
@@ -84,7 +85,10 @@ export function PaymentBreakdown({ housing }: { housing: Housing }) {
   );
 }
 
-/** A book of mortgages in a few numbers; delinquent in the warning colour. */
+/**
+ * An officer's book in a few numbers. Its delinquent loans are other borrowers', so they are said plainly, not in
+ * the colour that marks a problem with the application in review.
+ */
 export function BookStats({ book, pipeline }: { book: Book; pipeline?: number }) {
   return (
     <dl className="rv-stats">
@@ -97,7 +101,7 @@ export function BookStats({ book, pipeline }: { book: Book; pipeline?: number })
         note={book.borrowers !== book.open ? plural(book.borrowers, "borrower") : undefined}
       />
       <Stat label="Balance" value={usd(book.balance)} />
-      <Delinquent book={book} />
+      <Delinquent book={book} plain />
     </dl>
   );
 }
@@ -118,8 +122,8 @@ export const BookTotals = ({ book }: { book: Book }) => (
   </>
 );
 
-/** "Delinquent": how many loans, and what they put at risk. */
-export const Delinquent = ({ book }: { book: Book }) => (
+/** "Delinquent": how many loans, and what they put at risk; in the risk colour unless `plain`. */
+export const Delinquent = ({ book, plain = false }: { book: Book; plain?: boolean }) => (
   <Stat
     label="Delinquent"
     value={book.delinquent ? plural(book.delinquent, "loan") : "None"}
@@ -128,23 +132,23 @@ export const Delinquent = ({ book }: { book: Book }) => (
         ? `${usd(book.delinquentBalance)} · ${pct(book.delinquent / Math.max(1, book.open))} of open`
         : undefined
     }
-    warn={!!book.delinquent}
+    tone={book.delinquent && !plain ? "risk" : undefined}
   />
 );
 
-/** One number in a stats strip (`rv-stats`), with a note under it. */
+/** One number in a stats strip (`rv-stats`), with a note under it; `tone` colours a number that needs a look. */
 export const Stat = ({
   label,
   value,
   note,
-  warn,
+  tone,
 }: {
   label: string;
   value: ReactNode;
   note?: ReactNode;
-  warn?: boolean;
+  tone?: Extract<Tone, "warn" | "risk">;
 }) => (
-  <div className={warn ? "is-warn" : undefined}>
+  <div data-tone={tone}>
     <dt>{label}</dt>
     <dd>{value}</dd>
     {note ? <dd className="rv-note">{note}</dd> : null}

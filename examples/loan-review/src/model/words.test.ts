@@ -47,7 +47,8 @@ describe("loans", () => {
 describe("counts", () => {
   it("says a count as a reader does, and the plural before it is known", () => {
     expect(counted(0, "other application")).toBe("No other applications");
-    expect(counted(1, "mortgage")).toBe("One mortgage");
+    expect(counted(1, "mortgage")).toBe("1 mortgage");
+    expect(counted(5, "application")).toBe("5 applications");
     expect(counted(13, "loan")).toBe("13 loans");
     expect(counted(undefined, "other application")).toBe("Other applications");
   });

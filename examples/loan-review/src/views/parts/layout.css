@@ -33,6 +33,9 @@
 .rv-muted {
   color: var(--text-3);
 }
+.rv-nowrap {
+  white-space: nowrap;
+}
 .rv-warn {
   color: var(--risk);
   font-weight: 500;

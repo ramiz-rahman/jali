@@ -1,8 +1,11 @@
-/** A property: where it is, what it is worth and costs to hold, and every lien recorded on it. */
+/**
+ * A property: where it is, what it is worth and costs to hold, and every lien recorded on it. Equity is said only
+ * where something is owed: with no liens, the value is the whole story, and "On file" says there are none.
+ */
 import { useCount, useLiensOn } from "../../data";
 import type { Property } from "../../model/rows";
 import { AS_OF_YEAR, bookOf, inFloodZone, type Book } from "../../model/underwriting";
-import { cityLine, pct, usd } from "../../model/words";
+import { cityLine, pct, plural, usd } from "../../model/words";
 import { applicationsOn, liensOn } from "../../nav/refs";
 import { mortgageCols as cols } from "../columns/mortgages";
 import {
@@ -19,6 +22,7 @@ import { CountLink, RelatedList } from "../parts/links";
 
 export function PropertyView({ row: p }: { row: Property }) {
   const liens = useLiensOn(p.id);
+  const book = liens && bookOf(liens);
   const apps = useCount("loan_applications", { property_id: p.id });
   return (
     <View label="Property">
@@ -31,27 +35,25 @@ export function PropertyView({ row: p }: { row: Property }) {
             <Section title="Property">
               <Facts rows={about(p)} />
             </Section>
-            <Section title="Value and equity">
-              <Facts rows={value(p, liens && bookOf(liens))} />
+            <Section title={book?.open ? "Value and equity" : "Value"}>
+              <Facts rows={value(p, book)} />
             </Section>
             <Section title="Cost to hold">
               <Facts rows={costToHold(p)} />
             </Section>
-            <Section title="Liens recorded">
-              {liens ? (
-                liens.length ? (
-                  <Table
-                    label="Mortgages on this property"
-                    rows={liens}
-                    cols={[cols.loan, cols.program, cols.rate, cols.balance, cols.status]}
-                  />
-                ) : (
-                  <p className="rv-muted">No liens with us: a purchase, or owned free and clear.</p>
-                )
-              ) : (
+            {liens === undefined ? (
+              <Section title="Liens recorded">
                 <Pending />
-              )}
-            </Section>
+              </Section>
+            ) : liens.length ? (
+              <Section title="Liens recorded">
+                <Table
+                  label="Mortgages on this property"
+                  rows={liens}
+                  cols={[cols.loan, cols.program, cols.rate, cols.balance, cols.status]}
+                />
+              </Section>
+            ) : null}
           </>
         }
         side={
@@ -82,21 +84,15 @@ const about = (p: Property): Fact[] => [
   ],
 ];
 
-/** What it is worth, what is owed on it (`liens`, summed up; undefined while they load), and the equity left. */
+/** What it is worth and, when something is owed on it (`liens`, summed up), what is owed and the equity left. */
 function value(p: Property, liens: Book | undefined): Fact[] {
-  const equity = liens && p.value_cents - liens.balance;
+  const worth: Fact = ["Value", usd(p.value_cents), "appraisal or AVM"];
+  if (!liens?.open) return [worth];
+  const equity = p.value_cents - liens.balance;
   return [
-    ["Value", usd(p.value_cents), "appraisal or AVM"],
-    [
-      "Liens",
-      liens ? (liens.open ? usd(liens.balance) : "None") : "…",
-      liens?.open ? `${liens.open} open` : undefined,
-    ],
-    [
-      "Equity",
-      equity === undefined ? "…" : usd(equity),
-      equity === undefined ? undefined : pct(equity / p.value_cents),
-    ],
+    worth,
+    ["Owed", usd(liens.balance), plural(liens.open, "open lien")],
+    ["Equity", usd(equity), pct(equity / p.value_cents)],
   ];
 }
 

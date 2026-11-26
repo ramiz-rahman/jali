@@ -121,7 +121,7 @@ button.rv-rel:hover .rv-rel-go {
   text-underline-offset: 2px;
 }
 
-/* Nothing to show: a quiet hairline square above the words, centred in the view rather than stuck to its top. */
+/* Nothing to show: the words alone, centred in the view rather than stuck to its top. */
 .rv:has(> .pk-state) {
   display: flex;
 }
@@ -133,16 +133,6 @@ button.rv-rel:hover .rv-rel-go {
   padding: 16px;
   max-width: 300px;
   text-wrap: balance;
-}
-.rv .pk-state::before {
-  content: "";
-  width: 28px;
-  height: 28px;
-  margin-bottom: 10px;
-  border: 1px solid var(--line-strong);
-  background:
-    linear-gradient(var(--line-strong), var(--line-strong)) center / 10px 1px no-repeat,
-    var(--island);
 }
 .rv .pk-state b {
   margin: 0;

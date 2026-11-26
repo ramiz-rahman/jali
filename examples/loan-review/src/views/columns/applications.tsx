@@ -9,10 +9,10 @@ import { day, product, usd, usdShort } from "../../model/words";
 import { recordRef } from "../../nav/refs";
 import type { Col } from "../parts/layout";
 import { RefLink } from "../parts/links";
-import { InReviewTag, StatusMark } from "../parts/marks";
+import { StatusMark, ViewingTag } from "../parts/marks";
 
 export const applicationCols = {
-  /** The application, named by `name` (its number, or its borrower), as the link to it; tagged when in review. */
+  /** The application, named by `name` (its number, or its borrower), as the link to it; tagged when it is this page's. */
   app: (head: string, name: (a: Application) => ReactNode): Col<Application> => ({
     key: "app",
     head,
@@ -22,7 +22,7 @@ export const applicationCols = {
         <RefLink to={recordRef("loan_applications", a.id)} name={`application ${a.id}`}>
           {name(a)}
         </RefLink>
-        <InReviewTag id={a.id} />
+        <ViewingTag id={a.id} />
       </>
     ),
   }),
@@ -54,7 +54,7 @@ export const applicationCols = {
     key: "submitted",
     head: "Submitted",
     pri: 2,
-    cell: (a) => day(a.submitted_at),
+    cell: (a) => <span className="rv-nowrap">{day(a.submitted_at)}</span>,
     brief: (a) => day(a.submitted_at),
   },
   status: { key: "status", head: "Status", pri: 1, cell: (a) => <StatusMark status={a.status} /> },

@@ -34,7 +34,10 @@
 .rv-stats dd.rv-note {
   margin-top: 0;
 }
-.rv-stats .is-warn dd:not(.rv-note) {
+.rv-stats [data-tone="warn"] dd:not(.rv-note) {
+  color: var(--warn);
+}
+.rv-stats [data-tone="risk"] dd:not(.rv-note) {
   color: var(--risk);
 }
 .rv-stats-strip {

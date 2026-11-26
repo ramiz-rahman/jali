@@ -1,4 +1,7 @@
-/** A loan officer: how to reach them, their pipeline in underwriting, and the book of loans they originated. */
+/**
+ * A loan officer: where they work and how to reach them (the head says it once), the book of loans they originated,
+ * and their pipeline in underwriting.
+ */
 import { EnvelopeSimpleIcon, PhoneIcon } from "@phosphor-icons/react";
 import { useBorrowerName, useCount, useOfficerBook } from "../../data";
 import type { Officer } from "../../model/rows";
@@ -6,7 +9,7 @@ import { counted } from "../../model/words";
 import { applicationsFrom, clientsOf, loansBy } from "../../nav/refs";
 import { applicationCols as cols } from "../columns/applications";
 import { BookStats } from "../parts/figures";
-import { Columns, Facts, Pending, Section, Table, View, ViewHead } from "../parts/layout";
+import { Columns, Pending, Section, Table, View, ViewHead } from "../parts/layout";
 import { CountLink, RelatedList } from "../parts/links";
 
 export function OfficerView({ row: o }: { row: Officer }) {
@@ -15,7 +18,7 @@ export function OfficerView({ row: o }: { row: Officer }) {
   const clients = useCount("borrowers", { loan_officer_id: o.id });
   return (
     <View label="Loan officer">
-      <ViewHead kicker={`Loan officer · NMLS #${o.nmls_id}`} title={o.name}>
+      <ViewHead kicker={`Loan officer · ${o.branch} · NMLS #${o.nmls_id}`} title={o.name}>
         <span className="rv-contact">
           <a className="rv-tel" href={`tel:${o.phone.replace(/\D/g, "")}`}>
             <PhoneIcon size={12} aria-hidden /> {o.phone}
@@ -28,15 +31,6 @@ export function OfficerView({ row: o }: { row: Officer }) {
       <Columns
         main={
           <>
-            <Section title="Officer">
-              <Facts
-                rows={[
-                  ["Branch", o.branch],
-                  ["NMLS ID", o.nmls_id, "Nationwide Multistate Licensing System"],
-                  ["Phone", o.phone],
-                ]}
-              />
-            </Section>
             <Section title="Book">
               {book ? <BookStats book={book} pipeline={pipeline?.length} /> : <Pending />}
             </Section>
@@ -61,7 +55,7 @@ export function OfficerView({ row: o }: { row: Officer }) {
           </>
         }
         side={
-          <Section title="Originated">
+          <Section title="On file">
             <RelatedList>
               <CountLink
                 to={loansBy(o.id, o.name)}

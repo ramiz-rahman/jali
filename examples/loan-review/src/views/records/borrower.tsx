@@ -106,22 +106,33 @@ const credit = (b: Borrower): Fact[] => [
   ["Liquid assets", usd(b.liquid_assets_cents), "checking, savings, brokerage"],
 ];
 
-/** Their record with us: how long, what they borrowed and owe, how they have paid. "…" while it loads. */
+/**
+ * Their record with us: how long, what they borrowed and owe, how they have paid. "…" while it loads. A customer
+ * with no mortgages has nothing owed or paid to say: "None yet" says it once.
+ */
 const record = (
   b: Borrower,
   book: Book | undefined,
   payments: { all?: Payment[]; paid?: Paid },
-): Fact[] => [
-  ["Customer since", day(b.customer_since)],
-  ["Mortgages", book ? (book.loans ? `${book.loans} · ${book.open} open` : "None yet") : "…"],
-  [
-    "Owed now",
-    book ? (book.balance ? usd(book.balance) : "Nothing") : "…",
-    book?.delinquent ? <span className="rv-warn">{book.delinquent} delinquent</span> : undefined,
-  ],
-  [
-    "Payments",
-    payments.paid?.total ? onTime(payments.paid) : book && !book.open ? "No open loans" : "…",
-    payments.paid?.total ? <Payments rows={payments.all} /> : undefined,
-  ],
-];
+): Fact[] =>
+  book && !book.loans
+    ? [
+        ["Customer since", day(b.customer_since)],
+        ["Mortgages", "None yet"],
+      ]
+    : [
+        ["Customer since", day(b.customer_since)],
+        ["Mortgages", book ? (book.loans ? `${book.loans} · ${book.open} open` : "None yet") : "…"],
+        [
+          "Owed now",
+          book ? (book.balance ? usd(book.balance) : "Nothing") : "…",
+          book?.delinquent ? (
+            <span className="rv-warn">{book.delinquent} delinquent</span>
+          ) : undefined,
+        ],
+        [
+          "Payments",
+          payments.paid?.total ? onTime(payments.paid) : book && !book.open ? "No open loans" : "…",
+          payments.paid?.total ? <Payments rows={payments.all} /> : undefined,
+        ],
+      ];
