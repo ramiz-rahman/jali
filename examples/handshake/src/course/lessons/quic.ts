@@ -8,105 +8,107 @@ export const quic: Lesson = {
   id: "quic",
   title: "QUIC and HTTP/3",
   promise:
-    "Explain why QUIC exists, read its first packets, and watch your own browser switch to HTTP/3.",
+    "See why the web ditched TCP for encrypted UDP, crack open its first flight, and watch your browser upgrade live.",
   minutes: 18,
   steps: [
     {
-      title: "Why a new transport, and why on UDP",
+      title: "Why build a new transport on UDP?",
       body: [
-        "TCP could not be fixed in place. Its header and behaviour are baked into middleboxes (NATs, firewalls, “optimisers”) that drop or rewrite anything unfamiliar, so a new TCP option takes a decade to be usable, and its implementation lives in the kernel, updated on an OS timescale. This problem is called *ossification*. [[quic|QUIC]] (RFC 9000, 2021) was designed to get out of it: build the new transport **in user space on top of UDP**, the one protocol middleboxes pass, and **encrypt nearly everything** so they cannot meddle with what they cannot read.",
-        "It was designed to fix three things at once: the handshake cost (TCP then TLS: two round trips before a request), [[hol-blocking|head-of-line blocking]] across multiplexed streams, and the tie between a connection and a 4-tuple of addresses.",
-        "The compare pane shows the TLS 1.3 ladder and the QUIC ladder side by side. Count the round trips before the first request.",
+        "After forty years, TCP got stuck in concrete. Decades of NATs, corp firewalls, and WAN “optimizers” hard-coded assumptions about TCP headers—drop a new TCP option on the wire and half the Internet silently eats it. Worse, TCP lives inside OS kernels, so rolling out fixes takes years. Engineers call that *ossification*.",
+        "[[quic|QUIC]] (RFC 9000, 2021) broke out by building a brand-new transport **in user space over UDP** (the one transport middleboxes pass) and **encrypting nearly every header field** so nobody in the middle can meddle with what they can’t parse. It went after three chronic TCP headaches at once: double handshakes (TCP plus TLS burning two round trips before any request leaves), [[hol-blocking|head-of-line blocking]] across parallel streams, and connections tied rigidly to an IP/port 4-tuple.",
+        "Open the Compare pane in the lab to put the TLS 1.3 and QUIC ladders side by side, and count the round trips before the first request goes out.",
       ],
       show: { kind: "compare", params: { a: "tls13", b: "quic-h3" } },
     },
     {
-      title: "The Initial packet: transport and TLS in one",
+      title: "The Initial packet: transport and crypto fused",
       body: [
-        "QUIC does not run TLS over a reliable stream; it uses TLS 1.3’s handshake messages as a component, carried in QUIC `CRYPTO` frames, and takes the keys they produce. That merge is how one round trip does both jobs: the client’s first UDP datagram has the TLS ClientHello **and** the transport setup.",
-        "That first packet is a long-header **Initial** (RFC 9000 §17.2): flags with the packet type, a 4-byte version (`0x00000001`), the [[dcid|destination connection ID]] and source connection ID with their lengths, a token, a length, a packet number and a payload containing the ClientHello. The client pads the UDP datagram to **at least 1200 bytes**. That is on purpose: a server will not answer with more than three times what it has received before validating the client’s address (which keeps QUIC from being a spoofing amplifier), so padding buys the server room for its first flight and proves the path carries 1200-byte datagrams.",
+        "QUIC doesn’t stack TLS on top of a reliable stream. It embeds TLS 1.3’s handshake messages straight inside QUIC `CRYPTO` frames and steals the resulting keys to encrypt QUIC itself. Fusing both handshakes is how a single round trip sets up transport and encryption together: the client’s very first UDP datagram brings the TLS ClientHello along for the ride.",
+        "That opening shot is a long-header **Initial** packet (RFC 9000 §17.2): flags naming the packet type, a 4-byte version (`0x00000001`), the [[dcid|destination connection ID]] and source connection ID, a token, length, packet number, and the payload holding ClientHello. Notice the size: clients pad Initial datagrams to **at least 1200 bytes**. Servers refuse to fire back more than 3× what they received before validating your IP (stopping UDP amplification attacks), so padding gives the server room for its cert flight while proving the path handles 1200-byte datagrams cleanly.",
       ],
       show: { capture: "quic-h3", mark: "client-initial" },
     },
     {
-      title: "“Encrypted”, but anyone can read it",
+      title: "“Encrypted,” yet anyone on the wire can read it",
       body: [
-        "Initial packets are encrypted, but with keys derived from information that is on the wire. The keys come from HKDF over the DCID of the client’s first Initial and a **fixed, public salt** written into the RFC (`38762cf7f55934b34d179ae6a4c80cadccbb7f0a` for version 1). Anyone who sees the first datagram can compute the same keys and decrypt it. That includes the [[sni|SNI]] in the ClientHello.",
-        "This is deliberate, not a flaw. Encryption of the Initial exists to stop *ossification* (middleboxes parsing and depending on the handshake), not to hide anything or to stop an on-path attacker, who can compute the keys too; the server needs to read it before any secret exists. It means firewalls can still filter QUIC by hostname (and some do), and tools like Wireshark decrypt it without any key. Hiding the name needs [[ech|ECH]], as in TLS.",
-        "Everything after the Initial exchange uses real, secret keys.",
+        "QUIC Initial packets *are* encrypted, using keys any wiretapper can calculate in two lines of code. Those keys derive via HKDF from the client’s random first DCID plus a **hard-coded public salt** printed right in the RFC (`38762cf7f55934b34d179ae6a4c80cadccbb7f0a` for v1). Catch packet one and you can decrypt it cold, including the [[sni|SNI]] inside ClientHello.",
+        "That’s intentional, not a flaw—think about the bootstrap problem. The server has to read packet one before any shared secret exists. Obfuscating Initials stops dumb middleboxes from ossifying around plaintext byte offsets, not adversaries or firewalls. Plenty of corp firewalls still filter QUIC by SNI, and Wireshark cracks Initial packets automatically with zero keys. Want to hide the hostname? You still need [[ech|ECH]], same as on TCP.",
+        "Every flight *after* the Initial exchange locks down under real, secret keys.",
       ],
       show: { capture: "quic-h3", mark: "client-initial" },
     },
     {
       title: "Server Initial and Handshake packets",
       body: [
-        "The server answers with an **Initial** (carrying the ServerHello and an ACK, still under the public Initial keys) and then **Handshake** packets (long header type 2, under keys now derived from the key exchange), carrying EncryptedExtensions, Certificate, CertificateVerify and Finished. They usually share one UDP datagram. Everything after the ServerHello is encrypted just as in TLS 1.3, but without TLS record framing or the compatibility ChangeCipherSpec.",
-        "When the client has the server’s Finished it sends its own and can immediately send request data in **1-RTT packets**. One round trip total, against two for TCP plus TLS. There is no TLS 1.2 in QUIC: the handshake is always TLS 1.3, and ALPN is mandatory (`h3` for HTTP/3, `doq` for DNS over QUIC).",
-        "With a session ticket the client can also send **0-RTT** data in its first flight: same speed-for-replay-risk trade-off as TLS 1.3’s [[zero-rtt]].",
+        "The server fires back its own **Initial** (carrying ServerHello plus an ACK, still under public Initial keys) packed together with **Handshake** packets (long header type 2, encrypted under real keys derived from the key exchange) carrying EncryptedExtensions, Certificate, CertificateVerify, and Finished—often inside one UDP datagram. Everything past ServerHello goes dark just like TLS 1.3, without TLS record framing or the legacy ChangeCipherSpec hack.",
+        "The second the client verifies the server’s Finished, it sends its own and starts firing requests in **1-RTT packets**: one round trip total, versus two for TCP plus TLS. QUIC bans TLS 1.2 outright—always TLS 1.3, always mandatory ALPN (`h3` for HTTP/3, `doq` for DNS over QUIC).",
+        "Holding a valid session ticket? The client can even send **0-RTT** early data in its opening flight, inheriting the exact same speed-versus-replay trade-off as TLS 1.3’s [[zero-rtt]].",
       ],
       show: { capture: "quic-h3", mark: "server-initial" },
     },
     {
-      title: "Handshake packets, then 1-RTT",
+      title: "Short headers: the wire goes quiet",
       body: [
-        "Once each side has its 1-RTT keys (the server after sending its Finished, the client after receiving it) it moves to **short-header** packets: a flag byte, the destination connection ID (no length, since the receiver knows how long the IDs it issued are), a packet number and the protected payload. Most fields are gone, and header protection masks the packet number, so observers can count packets but cannot read losses from gaps in the numbering. One bit, the *spin bit*, is left visible so a network can measure RTT, and endpoints may disable it.",
-        "Note how little an on-path observer can learn from the packets after the first: a connection ID, packet lengths, and timing. That is a privacy gain and an operational loss: much of what network operators use to debug TCP is gone.",
+        "Once 1-RTT keys kick in (server after sending Finished, client after checking it), QUIC shifts to lean **short-header** packets: one flag byte, the destination connection ID (no length byte needed, since the receiver knows the size it issued), a packet number, and encrypted payload. Header protection even masks the packet number, so wiretappers can count packets flying by without reading loss from sequence gaps. One optional bit (the *spin bit*) can flip once per RTT so network operators can measure latency, though endpoints are free to disable it.",
+        "Past packet one, an observer gets almost nothing: a connection ID, packet lengths, and timing. Huge win for privacy, and a real headache for ops teams used to debugging TCP by reading plaintext headers off a mirror port.",
       ],
       show: { capture: "quic-h3", mark: "first-1rtt" },
     },
     {
-      title: "Connection IDs and migration",
+      title: "Connection IDs: surviving IP switches",
       body: [
-        "A TCP connection *is* its 4-tuple: change your IP (Wi-Fi to cellular) and every connection dies. A QUIC connection is named by [[connection-id|connection IDs]], which each endpoint chooses, so it **can survive a change of address**. The client sends from the new path, the server validates it (a `PATH_CHALLENGE` that has to be answered), and the connection continues with its state intact. This also covers a NAT silently rebinding the port.",
-        "Endpoints give each other a pool of IDs (`NEW_CONNECTION_ID`) and switch to a fresh one when they move to a new path, so the IDs do not link the old and new paths (timing and sizes still might). Load balancers can also encode routing information into the server’s IDs (QUIC-LB) so that all packets of a connection reach the same backend even as addresses change.",
+        "A TCP socket *is* its 4-tuple (source IP, source port, destination IP, destination port). Walk outside so your phone jumps from Wi-Fi to 5G and every TCP connection dies on the spot. QUIC cuts that tie by identifying sessions with [[connection-id|connection IDs]] chosen by each endpoint, letting a live connection **migrate cleanly across address changes**. Your machine sends from the new network, the server verifies reachability with a `PATH_CHALLENGE`, and your download keeps rolling—the same mechanism also shrugs off routers silently rebinding UDP NAT ports.",
+        "To keep sniffers from tracking you across networks by your ID, peers hand each other spare IDs (`NEW_CONNECTION_ID`) and swap to a fresh one whenever the path changes (timing and payload sizes can still correlate you). Load balancers can also encode routing tags straight into server connection IDs (QUIC-LB) so migrating clients keep hitting the exact same backend.",
       ],
       show: { capture: "quic-h3", mark: "first-1rtt" },
     },
     {
-      title: "Streams: head-of-line blocking, fixed",
+      title: "Independent streams: killing head-of-line blocking",
       body: [
-        "HTTP/2 multiplexes many requests over one TCP connection, but TCP delivers *one* ordered byte stream. If one segment is lost, TCP holds back everything behind it, including bytes of other requests that arrived intact: [[http2|HTTP/2]]’s head-of-line blocking is at the transport, and on a lossy link it can be worse than six HTTP/1.1 connections.",
-        "QUIC has streams as a first-class concept. Each is ordered independently; a lost packet stalls only the streams whose data was in it. Packet numbers are never reused within a packet-number space (a retransmission is a new packet carrying old data), which removes the ambiguity TCP has when deciding whether an ACK refers to the original or the retransmission, and loss detection is sharper.",
-        "Congestion control is the same in spirit as TCP’s and pluggable per implementation: CUBIC, BBR. It is in user space, so a CDN can change it without a kernel update.",
+        "HTTP/2 packs dozens of parallel requests onto one TCP socket, yet TCP only knows *one* ordered byte stream. Drop one packet on shaky Wi-Fi and TCP holds back every byte behind it, even complete responses belonging to unrelated requests. On a lossy link, that transport-level [[http2|HTTP/2]] head-of-line blocking can run slower than six HTTP/1.1 sockets.",
+        "QUIC builds independent streams straight into the transport. Lose a packet and *only* the streams riding inside that packet pause; every other stream keeps delivering to your app. QUIC also never reuses packet numbers within a number space (a retransmission gets a fresh packet number carrying the old frame data), wiping out TCP’s classic ambiguity over whether an ACK matched the original packet or the retry, which sharpens RTT and loss detection.",
+        "Congestion control still mirrors TCP (CUBIC, BBR, whatever fits), except it runs in user space—so a CDN can ship a new congestion algorithm tomorrow without waiting on OS kernel updates.",
       ],
     },
     {
-      title: "HTTP/3, and what it costs",
+      title: "HTTP/3 and its trade-offs",
       body: [
-        "[[http3|HTTP/3]] (RFC 9114) is HTTP’s semantics mapped onto QUIC streams: one request per stream, header compression with QPACK (RFC 9204, redesigned so one blocked stream does not stall compression for the rest). For applications nothing changes.",
-        "Benefit depends on the path. On a clean, low-RTT wired link HTTP/3 and HTTP/2 are close; the wins are on lossy, high-RTT and mobile links, and on the first request to a server. The costs: some networks block or throttle UDP/443 (browsers fall back to TCP), UDP NAT bindings are short-lived so connections need keep-alives, and without hardware offload it uses more CPU per byte.",
+        "[[http3|HTTP/3]] (RFC 9114) maps HTTP semantics onto QUIC streams: one request per stream, plus QPACK (RFC 9204) for header compression—rebuilt so one blocked stream can’t freeze the header table for everyone else. Your app code barely notices.",
+        "Where it pays off depends on the link. On clean, low-RTT wired Ethernet, HTTP/3 and HTTP/2 run neck-and-neck; the real wins show up on flaky Wi-Fi, mobile handoffs, high-RTT links, and cold first loads. There are trade-offs too: plenty of corporate and hotel firewalls still block or throttle UDP/443 (browsers fall back to TCP), short UDP NAT timers demand keep-alives, and without NIC hardware offload QUIC burns more CPU per gigabit than mature kernel TCP.",
       ],
     },
     {
-      title: "How your browser finds out, and watching it switch",
+      title: "Catching your browser flip to HTTP/3",
       body: [
-        'A browser starts on TCP by default, because it does not know the server speaks QUIC. The server tells it in an [[alt-svc|Alt-Svc]] header: `alt-svc: h3=":443"; ma=86400`, meaning “this service is also on UDP/443 for a day”. The browser remembers per origin, and the *next* connection tries QUIC, keeping TCP as a fallback it races. The DNS [[https-record|HTTPS record]] can say the same before any connection exists.',
-        "You can watch this happen. After its transfers, the connection pane’s HTTP/3 check reads Cloudflare’s trace for a host your browser has probably not used yet (`http=http/2`), makes one DNS-over-HTTPS request to it (whose response carries the `alt-svc` header), and reads the trace again: usually it now says `http=http/3`. If it never switches, the likeliest cause is UDP/443 blocked between you and the Internet (browser policy can also hold it on TCP), which is a useful thing to know about a network.",
+        'Without a DNS hint, browsers still open cold visits on TCP. The server upgrades them via an [[alt-svc|Alt-Svc]] header: `alt-svc: h3=":443"; ma=86400` (“I also speak HTTP/3 on UDP/443; remember that for 24 hours”). Your browser caches that per origin and races QUIC against TCP next time. With Lesson 4’s DNS [[https-record|HTTPS record]], it jumps straight to QUIC on visit one.',
+        "Watch the switch happen live here. After its transfers, the Connection pane hits a fresh Cloudflare host your browser hasn’t talked to (`http=http/2`), fires one DoH request returning `alt-svc`, then checks the trace again—usually flipping straight to `http=http/3`. Stuck on `http/2`? Odds are strong UDP/443 is blocked on your network (or browser policy holds it on TCP), which is handy intel on any link you plug into.",
       ],
       show: { kind: "connection", params: {} },
       tryIt: {
-        text: "Press Run in the connection pane and read the HTTP/3 check at the end of the log. Then try it on another network (a phone hotspot, an office) and compare. Corporate and guest networks are where UDP/443 gets blocked.",
+        body: [
+          "Hit Run in the Connection pane and read the HTTP/3 upgrade log at the bottom. Try it again later on a phone hotspot or office Wi-Fi—corporate and guest firewalls are where UDP/443 usually gets blocked.",
+        ],
         open: { kind: "connection", params: {} },
       },
     },
   ],
   check: [
     {
-      q: "Why can anyone on the path read a QUIC client’s first packet, and why is that acceptable?",
+      q: "Why can any passive wiretap decrypt a QUIC client’s Initial packet, and why didn’t the spec authors treat that as a flaw?",
       a: [
-        "Initial keys come from the client’s first DCID and a public, version-specific salt, so any observer can derive them. It is acceptable because that encryption is there against ossification, not for secrecy (the TLS transcript catches tampering with the handshake): the server must read it before any shared secret exists. Hiding the SNI requires ECH.",
+        "Initial keys come from the client’s plaintext DCID and a public RFC salt, so any sniffer can derive them. That’s deliberate: the server has to read packet one before any secret exists, and Initial encryption stops middlebox ossification rather than hiding data (TLS’s transcript catches tampering). Hiding SNI still takes ECH.",
       ],
     },
     {
-      q: "A 200 KB page and image set loads over HTTP/2 on a link with 2% loss, then over HTTP/3. Why does HTTP/3 usually do better?",
+      q: "A 200 KB page and image set loads over a link with 2% loss. Why does HTTP/3 usually beat HTTP/2 here?",
       a: [
-        "TCP holds all streams behind a lost segment, so every loss delays unrelated requests. QUIC recovers per stream, and its loss detection is sharper, so a loss stalls only the streams whose data was in the lost packet.",
+        "Over TCP, one lost segment holds back every multiplexed HTTP/2 stream behind it until the hole heals. QUIC recovers per stream with sharper loss detection, so only the specific streams inside the lost packet wait.",
       ],
     },
     {
-      q: "Your phone moves from Wi-Fi to cellular during a download. Why might QUIC survive it and TCP not?",
+      q: "Your phone jumps from Wi-Fi to 5G mid-download. Why can QUIC survive it while TCP dies?",
       a: [
-        "QUIC identifies a connection by connection IDs, not the address 4-tuple, so it can validate the new path and continue. A TCP connection is its 4-tuple, which has just changed.",
+        "QUIC tracks connections by connection IDs rather than IP/port pairs, letting it validate the new path and keep streaming. TCP is tied to the 4-tuple, which just broke.",
       ],
     },
   ],

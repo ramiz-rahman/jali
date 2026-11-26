@@ -93,7 +93,7 @@ describe("the lessons", () => {
       l.steps.forEach((s, i) => {
         for (const id of linksOf(s.body)) if (!ids.has(id)) missing.push(`${l.id}#${i + 1}: ${id}`);
         if (s.tryIt)
-          for (const id of linksOf([s.tryIt.text]))
+          for (const id of linksOf([...s.tryIt.body, ...(s.tryIt.result ?? [])]))
             if (!ids.has(id)) missing.push(`${l.id}#${i + 1} try: ${id}`);
       });
       l.check.forEach((c, i) => {

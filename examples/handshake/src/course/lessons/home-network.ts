@@ -6,97 +6,103 @@ import type { Lesson } from "../types";
 
 export const homeNetwork: Lesson = {
   id: "home-network",
-  title: "Inside your home network",
+  title: "Inside the local grid",
   promise:
-    "Follow a device from joining the Wi-Fi to its first packet out, and read your own device list.",
+    "Follow a device from its first broadcast shout to its first packet out, and ID everything hiding on your LAN.",
   minutes: 13,
   steps: [
     {
-      title: "One broadcast domain, one router",
+      title: "One room, one door out",
       body: [
-        "Your home is one [[cidr|subnet]], usually 192.168.0.0/24 or 192.168.1.0/24, and one router that is the [[gateway]] out of it. Every device on the subnet reaches every other by link-layer frames; anything outside goes to the router. That single fact explains most of what follows.",
-        "To send a frame, a host needs a MAC address, but applications give it an IP address. Something has to translate. That something, on IPv4, is [[arp]].",
+        "Before your packets ever touch the open net, they have to get out of your own house. Your home LAN is just one [[cidr|subnet]] (usually `192.168.0.0/24` or `192.168.1.0/24`) wired to one router guarding the exit as your [[gateway]]. Devices inside that room talk straight to each other with link-layer frames; anything addressed outside gets handed to the router.",
+        "One hitch right away: apps talk in IP addresses, yet Ethernet and Wi-Fi frames only deliver to MAC addresses. Something has to translate IPs into hardware addresses on the fly, and on IPv4 that’s [[arp]].",
       ],
     },
     {
-      title: "ARP: who has this address?",
+      title: "ARP: shouting into the room",
       body: [
-        "A host wanting 192.168.1.1 broadcasts to `ff:ff:ff:ff:ff:ff`: “who has 192.168.1.1? tell 192.168.1.20.” (EtherType `0x0806`, a 28-byte payload). The owner answers by unicast with its MAC. The result lives in the ARP cache for anywhere from tens of seconds to a few minutes, depending on the OS, and the exchange is invisible to the user, which is the point.",
-        "ARP has no authentication. Any host may answer, or announce a MAC for an address that is not its own (a *gratuitous* ARP). That is the root of ARP spoofing, and the reason switches in managed networks have dynamic ARP inspection. IPv6 has no broadcast at all: [[ndp]] does the same job with ICMPv6 messages to a solicited-node multicast address, so only hosts whose address ends in the same 24 bits are interrupted, not everyone.",
+        "Need to reach `192.168.1.1`? Your machine yells a broadcast to `ff:ff:ff:ff:ff:ff`: “Who has `192.168.1.1`? Tell `192.168.1.20`.” That rides in EtherType `0x0806` with a 28-byte payload. Whoever owns that IP answers directly by unicast with its MAC, and your OS caches the mapping for tens of seconds to a few minutes without ever surfacing it.",
+        "Problem is, ARP trusts *anybody*. Zero crypto, zero verification. Any rogue host on the Wi-Fi can answer for an IP it doesn’t own—or fire off an unprompted *gratuitous* ARP claiming to be your router—and route traffic straight through itself. That’s ARP spoofing, and why managed corp switches run Dynamic ARP Inspection.",
+        "IPv6 throws broadcasts out completely. [[ndp]] handles discovery over ICMPv6 using a solicited-node multicast address, waking only hosts whose addresses end in the same 24 bits instead of shouting at the whole room.",
       ],
       show: { capture: "home-lan", mark: "arp-request" },
     },
     {
-      title: "The reply, and what it tells you",
+      title: "The reply, and how scanners map your house",
       body: [
-        "The reply is unicast and carries the sender’s MAC. This is also what a LAN scanner reads: `arp -a` is simply a dump of this cache, and tools like nmap in ARP mode discover hosts by asking everyone “who has?” in sequence. An IPv4 host that wants to be reached has to answer ARP, so it is hard to hide from; IPv6-only and sleeping devices are the blind spot.",
-        "Notice what is being learned: only the **link-layer identity**. Hence the [[oui]] lookup: the first three bytes of the MAC name the organisation the block was assigned to, usually the chip or device maker, which is how a scan can label a device “Apple” or “Espressif” without asking it anything.",
+        "The ARP reply comes back unicast with the target’s MAC inside, and every LAN scanner rides that exact exchange. Run `arp -a` and you’re just dumping your local cache; tools like `nmap` sweep a whole subnet by asking “who has?” down the IP range. Any IPv4 box that wants to talk has to answer ARP, making it hard to stay invisible. Sleeping gear and IPv6-only hosts are your main blind spots.",
+        "Notice what ARP actually hands you: **hardware identity at layer 2**. Take the first three bytes of any MAC and run an [[oui]] lookup—those bytes name the organization that registered the block, usually the chip or device maker. That’s how a passive scan labels hosts “Apple” or “Espressif” without ever touching a port.",
       ],
       show: { capture: "home-lan", mark: "arp-reply" },
     },
     {
-      title: "DHCP: how a device gets an address (DORA)",
+      title: "DHCP: getting papers on the local net (DORA)",
       body: [
-        "A device that just joined has no address, so it broadcasts from `0.0.0.0` to `255.255.255.255`, UDP port 68 to port 67. [[dhcp]] is four messages, [[dora]]:",
-        "- **Discover**: “is there a DHCP server?”\n- **Offer**: the server proposes an address, mask, router (option 3), DNS servers (option 6) and a lease time (option 51).\n- **Request**: the client picks an offer, by broadcast, so any other server that offered knows its offer was declined. Option 50 names the address.\n- **Acknowledge**: the server commits it.",
-        "Before using the address the client should check nobody else has it, with an ARP probe (RFC 5227). The client tries to renew its [[lease]] by unicast at half its length (T1, by default) and, failing that, to rebind by broadcast at 87.5% (T2). If no DHCP server answers, an IPv4 host gives itself a `169.254.x.x` link-local address: seeing one on a home network means DHCP failed, not that the Internet is down.",
+        "A fresh device hitting your Wi-Fi has no IP at all, so it shouts from `0.0.0.0` to `255.255.255.255`, UDP port 68 to port 67. [[dhcp]] hands out network papers in four quick steps called [[dora]]:",
+        "- **Discover**: shouts “any DHCP server alive in here?”\n- **Offer**: a server proposes an IP, subnet mask, router (option 3), DNS servers (option 6), and a lease clock (option 51).\n- **Request**: the client accepts one offer by broadcast, naming the IP in option 50 so any rival servers stand down.\n- **Acknowledge**: the server locks the lease in.",
+        "Before claiming the IP, a clean host sends an ARP probe (RFC 5227) to verify nobody else already holds it. It tries to renew its [[lease]] by unicast halfway through (T1) and falls back to broadcast rebinding at 87.5% (T2). No DHCP server answering? An IPv4 host gives itself a `169.254.x.x` link-local address. Spot one on your machine and stop blaming the ISP—your local DHCP just failed.",
       ],
       show: { capture: "home-lan", mark: "dhcp-discover" },
     },
     {
-      title: "Offer and acknowledge: the options that matter",
+      title: "Offer and Ack: the levers running your LAN",
       body: [
-        "The Offer and the Ack carry the configuration that decides how the whole network behaves: the router address, the DNS servers, and the lease. Changing DNS for the whole house is a DHCP setting, not a per-device one. A short lease on a busy guest network makes addresses recycle; a long one makes a device’s IP stable, which is why “reserve this address” in a router UI is just a DHCP rule keyed on the MAC (or the client identifier).",
-        "The server can answer by broadcast or unicast depending on a flag in the Discover. Look at the Offer and Ack beside this lesson and find option 53 (message type), 54 (server identifier) and 51.",
+        "Those Offer and Ack packets steer the whole house: your default gateway, your DNS resolvers, and how long IPs stick. Want every device at home pointing at a new DNS resolver? Flip it once in DHCP instead of hunting through twenty gadgets one by one.",
+        "Short leases keep busy café Wi-Fi from running dry, while long leases keep home devices steady. Even “static IP reservations” in your router UI are just DHCP rules pinned to a MAC address (or client ID).",
+        "Depending on a flag in the Discover, the server answers by broadcast or unicast. Inspect the Offer and Ack beside this lesson and pull out options 53 (message type), 54 (server ID), and 51 (lease time).",
       ],
       show: { capture: "home-lan", mark: "dhcp-offer" },
     },
     {
-      title: "NAT and PAT: one address for the house",
+      title: "NAT and PAT: hiding a house behind one IP",
       body: [
-        "Your devices have [[private-address|private addresses]] (10/8, 172.16/12, 192.168/16, from RFC 1918), which are not routed on the Internet. The router sits on a public address and does [[nat]]: strictly, [[pat]]. It rewrites the source of each outgoing packet to its own public address and a port of its own (often the original, if free), and remembers the mapping in a connection table, typically keyed on the 5-tuple. Replies are matched against it and rewritten back.",
-        "The consequences all come from that table. Inbound connections to your devices have no entry, so they are dropped. This looks like a firewall but is a side effect, not a policy. Idle UDP entries often expire in tens of seconds to a few minutes (RFC 4787 asks for at least two; hence keep-alives), established TCP entries in hours to days. A port forward is a manually written table entry. Protocols that carry addresses inside their payload break, and need a helper in the router (an ALG) or STUN and ICE to discover and test their outside address, which is why video calls are so complicated to set up.",
-        "IPv6 removes the need for translation: every device can have a global address. You still want the router’s stateful firewall, which blocks unsolicited inbound by default (RFC 6092).",
+        "Everything on your LAN lives on [[private-address|RFC 1918 private addresses]] (`10/8`, `172.16/12`, `192.168/16`) that public Internet routers drop on sight. Your router holds one public IP and runs [[nat]]—specifically [[pat]]. On every outbound packet, it swaps your private source IP for its public IP, picks a source port (reusing yours if free), and logs the 5-tuple in a state table. Replies hit that table and get rewritten back to your machine.",
+        "Most home-network quirks live inside that table. Unsolicited inbound packets have no entry and get dropped—handy side effect, not a real firewall policy. Idle UDP slots expire in tens of seconds to a few minutes (RFC 4787 asks for at least two, which is why apps send keep-alives), while established TCP entries linger for hours or days. A port forward is just a permanent pinhole you typed in by hand. And any protocol that packs IP addresses inside its own payload breaks behind NAT, needing router helpers (ALGs) or STUN and ICE just to get a video call through.",
+        "IPv6 throws NAT out completely, giving every host a globally routable IP. Keep the router’s stateful firewall turned on anyway (RFC 6092) so strangers still can’t walk straight into your LAN.",
       ],
     },
     {
-      title: "CGNAT: when the “public” address is not yours",
+      title: "CGNAT: when your “public” IP isn’t yours",
       body: [
-        "IPv4 ran out, so many ISPs put a second NAT in front of *their* customers: [[cgnat]]. The signature is a WAN address in **100.64.0.0/10** (RFC 6598, the shared address space reserved for exactly this), or a WAN address on your router that differs from what a “what is my IP” site shows (with no VPN or second router of your own in the way).",
-        "Under CGNAT your own port forwards do nothing, so nothing is reachable inbound over IPv4 without the ISP’s help (some offer PCP or a public address) or a tunnel out, and you share your public address with strangers, so blocklists and rate limits hit you for their behaviour. The practical escape is IPv6, which ISPs behind CGNAT usually still deliver natively. The path lesson shows the tell in a traceroute: a hop inside 100.64/10 just after your router, a strong sign though not proof.",
+        "Because IPv4 ran dry years ago, plenty of ISPs stack a *second* NAT upstream of their subscribers: [[cgnat]]. Two clear tells give it away: your router’s WAN address sits inside **`100.64.0.0/10`** (RFC 6598, reserved strictly for carrier-grade NAT), or your router’s WAN IP doesn’t match what a “what is my IP” check shows (assuming no VPN or second router of your own).",
+        "Behind CGNAT, your home port forwards do nothing. Inbound IPv4 is dead unless your ISP gives you PCP, hands you a real public IP, or you punch a tunnel outbound. Worse, you share one exit IP with strangers, so their bot traffic or scraping triggers rate limits and CAPTCHAs on *you*.",
+        "Your cleanest escape is IPv6, which most CGNAT ISPs deliver natively. Keep an eye on traceroute too: a `100.64/10` hop right past your home router is a strong clue, even if not 100% proof.",
       ],
       show: { kind: "path", params: { scan: "sample-path" } },
     },
     {
-      title: "Reading a device list, and randomised MACs",
+      title: "Reading a device list, and spotting ghost MACs",
       body: [
-        "The devices pane lists what the sample scan found: address, MAC, a vendor from the [[oui]], and a name where [[mdns]] or DHCP gave one. A browser cannot scan your LAN, so on your own network you run a command and paste the output into Scans.",
-        "Vendor lookups have a blind spot. Phones and laptops now use a [[randomised-mac]] per network: the MAC has the *locally administered* bit set (bit 1 of the first octet, so the second hex digit is 2, 6, A or E) and matches no manufacturer. A row that shows “unknown” and starts `a2:`, `3e:` or `d6:` is almost always a phone with Private Wi-Fi Address on. It can also change if the network is forgotten, which makes “I blocked that device” last only until the address changes.",
+        "The Devices pane shows what our sample LAN dump pulled: IP, MAC, hardware vendor via [[oui]], and any hostname leaked by [[mdns]] or DHCP. Browsers stay sandboxed off your raw LAN, so to audit your own house you run one local command and drop the output into Scans.",
+        "Don’t freak out when a row says “unknown” vendor. Modern phones and laptops spin up a [[randomised-mac]] per Wi-Fi network so malls and wardrivers can’t track them by silicon. Check the second hex digit of the first byte: `2`, `6`, `A`, or `E` means the *locally administered* bit (bit 1) is flipped on—made up in software, so no manufacturer OUI will ever match it.",
+        "An unknown box starting with `a2:`, `3e:`, or `d6:` is almost certainly a phone running Private Wi-Fi Address. Forget the network and it rolls a brand-new MAC, which makes MAC-based router bans easy to dodge.",
       ],
       show: { kind: "devices", params: { scan: "sample-devices" } },
       tryIt: {
-        text: "Scan your own LAN. Open Scans, copy the command for your OS (`arp -a` works everywhere), paste its output, and match every row to something you own. A device you cannot place is the one worth investigating.",
+        body: [
+          "Sweep your own house. Open Scans, grab the command for your OS (`arp -a` runs everywhere), paste the output back in, and account for every single row. Anything you can’t place is where you dig first.",
+        ],
         open: { kind: "scans", params: {} },
       },
     },
   ],
   check: [
     {
-      q: "What is different about the first DHCP message compared to an ordinary packet?",
+      q: "What makes a DHCP Discover packet stick out compared to ordinary traffic?",
       a: [
-        "The client has no address yet: source IP `0.0.0.0`, destination `255.255.255.255`, UDP 68 to 67, link-layer broadcast. It has to reach a server it has never met.",
+        "The host doesn’t have an IP yet: source `0.0.0.0`, destination `255.255.255.255`, UDP 68 to 67, sent to the link-layer broadcast MAC so it can find a server it has never met.",
       ],
     },
     {
-      q: "Your router’s WAN address is 100.72.4.19. What does that tell you, and what can you not do?",
+      q: "Your router’s WAN IP reads `100.72.4.19`. What did you just catch, and what breaks?",
       a: [
-        "It is in 100.64.0.0/10: your ISP is almost certainly doing CGNAT. Your own port forwards cannot open inbound IPv4 connections, since the second NAT is not yours; only the ISP (or a tunnel out) can.",
+        "`100.72.4.19` falls inside `100.64.0.0/10`, which almost certainly means ISP CGNAT. Your router’s port forwards won’t open inbound IPv4 connections because you don’t control the upstream NAT; you’ll need ISP help, IPv6, or an outbound tunnel.",
       ],
     },
     {
-      q: "A device in your list has MAC `da:5b:…` and no vendor. Why?",
+      q: "A host pops up in your scan with MAC `da:5b:…` and no vendor. What is it?",
       a: [
-        "`0xda` has the locally administered bit set (…10 in the low bits). It is locally administered, which on a phone or laptop almost always means a randomised MAC, so there is no OUI to look up.",
+        "`0xda` has the locally administered bit set (its second hex digit is `a`, low bits `10`). On phones and laptops that’s almost always a randomised MAC, so there’s no hardware OUI to match.",
       ],
     },
   ],

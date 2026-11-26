@@ -6,108 +6,113 @@ import type { Lesson } from "../types";
 
 export const dns: Lesson = {
   id: "dns",
-  title: "DNS, from the packet up",
+  title: "DNS, from the wire up",
   promise:
-    "Trace a lookup end to end, know what encrypted DNS hides, and read the record that selects HTTP/3.",
+    "Trace a lookup from your machine to the root, see what encrypted DNS actually hides, and read the record that switches on HTTP/3.",
   minutes: 14,
   steps: [
     {
-      title: "The path of a lookup",
+      title: "The lookup chain",
       body: [
-        "Your application calls the OS, whose *stub resolver* sends one question to a configured [[resolver]]: your router (which forwards), your ISP, or something like 1.1.1.1 or 8.8.8.8. The stub asks once and expects an answer. All the work happens in the recursive resolver.",
-        "On a cold cache the resolver asks a **root server** (13 named letters, a to m, served from well over a thousand anycast instances) who handles `.com`; asks a `.com` **TLD server** who handles `example.com`; then asks the [[authoritative]] server for the record. Three or four queries, in sequence, then the answer comes back. Every step is cached, so almost no lookup does all of them.",
-        "That is why DNS *feels* like nothing: it is nearly always a cache hit in a resolver a few milliseconds away. And why a slow first visit to a rarely used site is often DNS.",
+        "Humans remember names; routers only care about numbers. DNS is the phonebook holding the whole grid together, and it leaks a lot more than most people realize.",
+        "When you punch `example.com` into a browser, your OS’s *stub resolver* sends one quick question to whatever [[resolver]] you’re pointed at—your router forwarding upstream, your ISP, or a public box like `1.1.1.1` or `8.8.8.8`. Your stub sits tight; the recursive resolver does the running.",
+        "On a cold cache, that resolver climbs the tree from the top. First it asks a **root server** (13 named letters, `a` through `m`, served from well over a thousand anycast nodes worldwide) who runs `.com`. Next it asks a `.com` **TLD server** who owns `example.com`. Finally it hits the [[authoritative]] server for the actual IP. Because every tier caches aggressively, almost no lookup ever walks the whole chain—which is why DNS feels instant right up until you visit an obscure domain on a cold cache and watch everything stall before TCP even starts.",
       ],
       show: { capture: "dns", mark: "query-a" },
     },
     {
-      title: "One question on the wire",
+      title: "One query on the wire",
       body: [
-        "A DNS message is a 12-byte header (ID, flags, four counts) followed by sections. The query here is UDP, destination port 53, a few dozen bytes: ID, flags with **RD** (recursion desired) set, one question, QNAME `example.com`, QTYPE `A`, QCLASS `IN`. The ID matches question to answer (and, with the random source port, is what makes spoofing a reply hard; 32 bits of luck, not a lot).",
-        "Names are encoded as length-prefixed labels: `7example3com0`. Find it in the hex view. The answer travels in a single datagram. Responses that do not fit are flagged **TC** (truncated) and the client retries over TCP; with EDNS0 (RFC 6891) a client advertises how big a UDP payload it accepts, and 1232 bytes is the recommended ceiling so that answers avoid fragmentation.",
+        "Crack open the capture. A DNS message starts with a tight 12-byte header (transaction ID, flags, four section counts), followed by the payload. Here it’s classic UDP to port 53, just a few dozen bytes, with **RD** (Recursion Desired) flipped on and one question: QNAME `example.com`, QTYPE `A`, QCLASS `IN`. That 16-bit transaction ID plus a random source port is all that keeps off-path spoofers from forging a reply on classic DNS—32 bits isn’t much armor.",
+        "Watch how domain names sit on the wire: no dots, just length-prefixed labels like `7example3com0`. Spot it in the Bytes tab. Answers normally fly home in one UDP datagram; if a reply won’t fit, the server flips on **TC** (Truncated) and your machine retries over TCP. With EDNS0 (RFC 6891), clients advertise their UDP ceiling, kept near 1232 bytes today so replies never fragment.",
       ],
       show: { capture: "dns", mark: "query-a" },
     },
     {
-      title: "The answer: records, TTLs, flags",
+      title: "Reading the answer: records, TTLs, and flags",
       body: [
-        "The response echoes the question and adds answers. Each resource record is a name, a type, a class, a **TTL** and data. The flags to read first: **QR** (this is a response), **RA** (the server does recursion), **AA** (authoritative answer: set only when the answering server is authoritative for the zone, never on an answer from cache) and **RCODE**: 0 `NOERROR`, 3 `NXDOMAIN` (no such name), 2 `SERVFAIL` (the resolver could not get an answer; DNSSEC failures look like this).",
-        "`NOERROR` with an empty answer is different from `NXDOMAIN`. From a recursive resolver it means the name exists but has no record of that type (the zone’s SOA in the authority section confirms it), which is how an IPv4-only host answers the AAAA question.",
+        "The response echoes your question and appends the answer records underneath—each with a name, type, class, **TTL**, and data. Look at four header flags first: **QR** tells you it’s a response, **RA** says the server does recursion, and **AA** (authoritative answer) lights up only when the zone’s own server answered, never on a cached reply.",
+        "Then read **RCODE**: `0` is `NOERROR`, `3` is `NXDOMAIN` (no such name), and `2` is `SERVFAIL` (the resolver choked—broken DNSSEC signatures show up right here).",
+        "One thing that trips rookies up: `NOERROR` with an empty answer is *not* `NXDOMAIN`. An empty `NOERROR` from a recursive resolver means the domain exists, it just has no record of the type you asked for (check the SOA in the authority section to confirm). That’s how an IPv4-only server answers when your machine asks for `AAAA`.",
       ],
       show: { capture: "dns", mark: "response-a" },
     },
     {
-      title: "Caching and TTL",
+      title: "Caching and the TTL clock",
       body: [
-        "The [[ttl-dns|TTL]] is how long, in seconds, anyone may reuse the answer. Resolvers count it down, so asking twice shows a falling number. A 300-second TTL means a change takes up to five minutes to reach everyone, if everyone respects it; some resolvers floor low values, and browsers keep their own cache too. The classic migration advice follows: lower the TTL *a full old-TTL ahead* of a change, switch, then raise it again.",
-        "Negative answers are cached as well, for the smaller of the zone’s SOA TTL and its MINIMUM field (**negative caching**, RFC 2308). Looking up a name before you created it can make it “not exist” for you for minutes after.",
-        "TTL also means DNS is a cheap load balancer and an expensive failover: a short TTL buys control at the cost of extra queries on every client and a harder dependency on the resolver’s health.",
+        "The [[ttl-dns|TTL]] is a countdown in seconds telling every cache how long it may reuse an answer. Query twice and watch the number drop live. A 300-second TTL means a DNS change takes up to five minutes to clear out, assuming every resolver honors it (some floor tiny TTLs upward, and browsers keep their own private cache too). Migrating a server to a new IP? Drop the TTL *at least one full old-TTL before* the cutover, flip the record, then raise it back up.",
+        "Even “not found” replies get cached. **Negative caching** (RFC 2308) holds onto `NXDOMAIN` and empty answers for the smaller of the zone’s SOA TTL and its MINIMUM field, so looking up a fresh subdomain five minutes before you publish it can leave your resolver swearing it doesn’t exist long after it’s live.",
+        "TTL is always a trade: short timers buy fast failover and traffic steering, at the cost of extra queries and zero cushion if your authoritative DNS ever goes dark.",
       ],
       show: { capture: "dns", mark: "response-a" },
     },
     {
-      title: "Record types that matter",
+      title: "The record types you actually read",
       body: [
-        "- **A** / **AAAA**: IPv4 / IPv6 address. Clients ask for both at once and race the connections (“Happy Eyeballs”, RFC 8305: IPv6 first, IPv4 after about 250 ms).\n- **CNAME**: an alias; follow the other name. Not allowed at a zone apex or beside other records.\n- **NS**: which servers are authoritative; **SOA**: zone metadata and the negative TTL.\n- **MX**: mail servers; **TXT**: free text, used for SPF, DKIM, domain verification.\n- **PTR**: reverse lookup, address to name, under `in-addr.arpa` (IPv6: `ip6.arpa`).\n- **HTTPS** (type 65) and **SVCB** (64): how to reach a service. The last step of this lesson.",
-        "For the [[a-record|A and AAAA]] case you will see in most captures, remember that the answer can be a chain (CNAME to CNAME to A) and that one name can return several addresses: the client picks, usually the first, and round-robin order is a (weak) form of balancing.",
+        "- **A** / **AAAA**: IPv4 and IPv6 addresses. Modern clients ask for both and race the connections (“Happy Eyeballs”, RFC 8305, giving IPv6 roughly a 250 ms head start).\n- **CNAME**: an alias pointing to another hostname; banned at a zone apex or beside sibling records.\n- **NS**: names the zone’s authoritative servers. **SOA**: zone metadata and the negative-cache timer.\n- **MX**: mail servers. **TXT**: freeform strings carrying SPF, DKIM, and domain-ownership proofs.\n- **PTR**: reverse lookup from IP back to name, under `in-addr.arpa` (or `ip6.arpa` for IPv6).\n- **HTTPS** (type 65) and **SVCB** (type 64): service parameters telling clients how to connect before packet one.",
+        "When you read [[a-record|A and AAAA]] lookups in the wild, expect alias chains (CNAME to CNAME to A) and multi-IP answers. Clients usually hit the first IP listed, so rotating their order gives you basic round-robin balancing.",
       ],
     },
     {
-      title: "Encrypted DNS: what it hides, and what it does not",
+      title: "Encrypted DNS: what it hides, and what leaks anyway",
       body: [
-        "Classic DNS is plaintext UDP: everyone on the path, including your ISP, can see every name you look up and rewrite the answer. [[dot|DNS over TLS]] (TCP 853, RFC 7858), [[doh|DNS over HTTPS]] (443, RFC 8484) and DNS over QUIC (UDP 853, RFC 9250) wrap the same messages in encryption between you and your resolver.",
-        "Be exact about what that buys. It hides your lookups **from the network between you and the resolver**, and prevents on-path tampering. It does not hide them from the resolver, which sees everything and knows who you are by IP. Your next connection also gives the name away: until ECH, the [[sni|SNI]] in the TLS ClientHello is plaintext, and the destination IP is visible regardless.",
-        "DoT is easier for a network to find and block (its own port); DoH blends into other HTTPS, which is why enterprises dislike it. Which is better depends on whom you are hiding from.",
+        "Classic UDP DNS is an open diary. Any Wi-Fi snoop, corp gateway, or ISP router on your path can log every domain you look up or inject forged answers on the fly. [[dot|DNS over TLS]] (TCP 853, RFC 7858), [[doh|DNS over HTTPS]] (TCP 443, RFC 8484), and DNS over QUIC (UDP 853, RFC 9250) seal those queries inside an encrypted pipe between you and your resolver.",
+        "Just stay sharp about what that actually buys. Encrypted DNS blinds **the wire between you and the resolver** and stops on-path tampering. It hides nothing from the resolver itself, which still logs every domain tied to your IP. And the millisecond you open the real connection, the destination IP sits wide open in IP headers—plus without ECH, the [[sni|SNI]] in your TLS ClientHello announces the domain anyway.",
+        "DoT runs on its own dedicated port, making it trivial for a corp firewall to spot and kill. DoH blends into regular HTTPS on 443, which drives enterprise admins up the wall. Pick based on who you’re keeping out of your business.",
       ],
     },
     {
-      title: "DNSSEC: authentic, not secret",
+      title: "DNSSEC: signed, not secret",
       body: [
-        "[[dnssec|DNSSEC]] signs records. A zone publishes its public keys (DNSKEY), signs each record set (RRSIG), and its parent holds a hash of the key (DS), all the way up to the root, whose key is the trust anchor. A *validating* resolver checks the chain, and if it holds, sets the **AD** bit (“authenticated data”) in its response to a client that asks (DO or AD set in the query). If it fails, the resolver returns `SERVFAIL`, not a wrong answer.",
-        "Three limits. It proves origin and integrity, not secrecy: queries and answers are still readable. Your stub usually trusts the resolver’s [[ad-bit|AD bit]] without checking, so it only protects you on a path to the resolver you trust. And signing is far from universal: most domains are not signed.",
-        "The probe on the right asks a validating resolver for `cloudflare.com` and shows whether it came back with AD set.",
+        "[[dnssec|DNSSEC]] puts cryptographic signatures on DNS records. A zone publishes its public keys (`DNSKEY`), signs each record set (`RRSIG`), and its parent holds a hash of that key (`DS`), chaining trust all the way up to the root key. A *validating* resolver checks that chain; if it holds, it sets the **AD** (Authenticated Data) bit for clients that ask (with DO or AD set). If validation fails, it refuses to hand back a poisoned record and returns `SERVFAIL`.",
+        "Know its limits before leaning on it. DNSSEC proves authenticity, *not* secrecy—queries and replies still ride in plaintext unless paired with DoH or DoT. Your OS stub usually trusts the resolver’s [[ad-bit|AD bit]] without verifying signatures locally, so it only protects you over a clean hop to a resolver you trust. And signing is still patchy; most domains aren’t signed.",
+        "The Probe pane asks a validating resolver for `cloudflare.com` and shows whether AD came back lit.",
       ],
       show: { kind: "probe", params: { domain: "cloudflare.com" } },
     },
     {
-      title: "The HTTPS record: telling the browser first",
+      title: "The HTTPS record: briefing your browser early",
       body: [
-        "Before a browser opens a connection it asks for the A and AAAA records. Modern browsers also ask for type 65, the [[https-record|HTTPS record]] (RFC 9460). The answer in this capture carries `alpn=h3,h2`: “this service speaks HTTP/3 and HTTP/2”. It can also carry a port, IPv4/IPv6 address hints, and an `ech` key for Encrypted Client Hello.",
-        "Why it matters: without it a browser starts every new site on TCP+TLS and learns about HTTP/3 only from an [[alt-svc]] header *after* a first visit. With it, the very first connection can be QUIC. It also solves the long-standing problem that a CNAME cannot sit at a zone apex: the record has an alias mode (priority 0) that can.",
-        "The query and the response are separate packets; look at both.",
+        "Right alongside `A` and `AAAA`, modern browsers query type 65: the [[https-record|HTTPS record]] (RFC 9460). Look at the reply in this capture—it carries `alpn=h3,h2`, tipping your browser off before a single TCP SYN leaves your machine that the server speaks HTTP/3 and HTTP/2. It can also bundle a port, IP hints, and an `ech` public key for Encrypted Client Hello.",
+        "Without it, every fresh visit starts over TCP+TLS and only hears about HTTP/3 afterward via an [[alt-svc]] header. With it, packet one can be QUIC. Its alias mode (priority 0) also finally solves the old rule banning CNAMEs at a zone apex.",
+        "Query and response sit in separate frames in the capture—check both.",
       ],
       show: { capture: "dns", mark: "response-https" },
     },
     {
-      title: "Ask it yourself",
+      title: "Pull the records yourself",
       body: [
-        "With `dig` (on macOS and most Linux; on Windows via WSL or BIND’s tools): `dig +short cloudflare.com A`, `dig cloudflare.com HTTPS`, and `dig +dnssec cloudflare.com` to see the RRSIG and, from a validating resolver, the `ad` flag. Compare the answer from your resolver and from `@1.1.1.1`: if they differ for a CDN-hosted name, you have seen DNS-based traffic steering.",
-        "The probe makes the same live queries from your browser through public DoH resolvers.",
+        "Pop open a terminal and run `dig` (built into macOS and Linux; WSL or BIND tools on Windows):",
+        "```\ndig +short cloudflare.com A\ndig cloudflare.com HTTPS\ndig +dnssec cloudflare.com\n```",
+        "Look for the `RRSIG` and the `ad` flag from a validating resolver, then compare what your local resolver hands back against `@1.1.1.1`. When a CDN domain returns different IPs, you just caught DNS traffic steering live.",
+        "The Probe pane runs those exact same queries straight from your browser over public DoH.",
       ],
       show: { kind: "probe", params: { domain: "cloudflare.com" } },
       tryIt: {
-        text: "Try a domain of your own in the probe: your own site, your workplace’s, your bank’s. Look at which resolver answered, the TTL, whether it is DNSSEC-signed, and whether it advertises `h3` in its HTTPS record.",
+        body: [
+          "Run a domain you actually use through the Probe—your own site, your employer’s, your bank’s. Check which resolver answered, how much TTL is left, whether DNSSEC validates, and if its HTTPS record advertises `h3`.",
+        ],
         open: { kind: "probe", params: { domain: "cloudflare.com" } },
       },
     },
   ],
   check: [
     {
-      q: "A resolver returns `NOERROR` and an empty answer for AAAA. Is the name missing?",
+      q: "You ask for `AAAA` and the resolver returns `NOERROR` with zero answers. Is the domain dead?",
       a: [
-        "No. `NXDOMAIN` means the name does not exist. `NOERROR` with no answers means it exists but has no record of that type, as for an IPv4-only host.",
+        "No. A missing domain returns `NXDOMAIN`. An empty `NOERROR` means the hostname exists, it just has no IPv6 `AAAA` record—typical for an IPv4-only server.",
       ],
     },
     {
-      q: "Your DNS-over-HTTPS setup is on. Name two things a network observer can still learn about where you are going.",
+      q: "You’ve turned on DNS-over-HTTPS. Name two clues a sniffer on your local network can still pull about where you’re connecting.",
       a: [
-        "The destination IP address of every connection, and the SNI in the TLS ClientHello (until ECH is used; ECH hides the name only if the HTTPS-record lookup that delivers its key is encrypted too). Also timing and volume.",
+        "The destination IP on every connection, and the plaintext SNI inside your TLS ClientHello (unless ECH is active *and* its HTTPS-record lookup was encrypted too), plus packet timing and volume.",
       ],
     },
     {
-      q: "What does the AD bit mean, and when is it worth trusting?",
+      q: "What does the AD bit claim, and when should you actually trust it?",
       a: [
-        "The resolver validated the answer’s DNSSEC signatures. It is worth trusting only when the path from you to that resolver is itself trusted, because anyone on the path can set the bit on a forged reply.",
+        "It claims the recursive resolver verified the answer’s DNSSEC signatures. Only trust it over a protected link to a resolver you trust—anyone sitting on a plaintext hop can flip that bit on a forged packet.",
       ],
     },
   ],
