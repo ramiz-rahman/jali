@@ -476,7 +476,6 @@ export const packets = definePane("packets", {
   icon: Rows3,
   width: { min: 320, comfortable: 720 },
   height: { min: 280 },
-  holdWhileResizing: true,
   // It reports select(packet(...)): with nothing selected, it starts on what its following packet pane shows.
   selects: "packet",
   Component: PacketList,
