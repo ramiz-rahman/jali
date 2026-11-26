@@ -53,4 +53,4 @@ Written from the docs site by tooling/agent-docs.mjs; don't edit these files.
 - [Markets](examples/markets.md): A market terminal for shares, bonds, currencies, indices and crypto, laid out as desks.
 - [Studio](examples/studio.md): An audio session editor: a transcript that lights up word by word, a timeline, a mixer and markers, all following one playhead.
 - [Trips](examples/trips.md): A map-first planner for a week in Thailand: the days, each day's stops and travel, hotels to compare, and the budget, around a big map.
-- [Handshake](examples/handshake.md): A network lab with the course beside the tools: read packets layer by layer, measure your connection, and learn how it all works.
+- [Netrunner](examples/handshake.md): A network lab with the course beside the tools: read packets layer by layer, measure your connection, and learn how it all works.

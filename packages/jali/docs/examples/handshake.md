@@ -1,12 +1,12 @@
-# Handshake
+# Netrunner
 
 A network lab with the course beside the tools: read packets layer by layer, measure your connection, and learn how it all works.
 
-[Open Handshake](https://jali.ramizrahman.com/apps/handshake/?preset=course) · [Source](https://github.com/ramiz-rahman/jali/tree/master/examples/handshake)
+[Open Netrunner](https://jali.ramizrahman.com/apps/handshake/?preset=course) · [Source](https://github.com/ramiz-rahman/jali/tree/master/examples/handshake)
 
 ## What it shows
 
-Each link opens Handshake in the state that shows it, so you can try it at once.
+Each link opens Netrunner in the state that shows it, so you can try it at once.
 
 - **[A lesson drives the tools](https://jali.ramizrahman.com/apps/handshake/?preset=course)**: Step through a lesson: each step selects a packet, a probe or a scan, and the tools beside it follow. Following, two deep. ([how it works](https://jali.ramizrahman.com/learn/following))
 - **[Four followers of one packet](https://jali.ramizrahman.com/apps/handshake/?preset=lab)**: Pick a packet: the dissection, the bytes, the layers and the sequence diagram each show it their own way. ([how it works](https://jali.ramizrahman.com/learn/following))
