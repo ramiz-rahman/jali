@@ -1,7 +1,8 @@
 /**
  * The glossary: every term the lessons link to, filterable, with the chosen term’s definition and the terms
- * related to it. A [[link]] in a lesson selects a `glossary` ref and this pane follows it; picking a term here
- * changes what the pane shows the same way, so the address always names the term.
+ * related to it. A [[link]] in a lesson opens it in Jali's peek sheet, over the lesson, so looking a word up never
+ * takes the reading column's width; its "Open beside" makes it a pane. Picking a term here moves what it shows: the
+ * sheet to the new term, or, as a pane, the pane itself, so the address always names the term.
  */
 import { useMemo, useState, type KeyboardEvent } from "react";
 import { BookA } from "lucide-react";
@@ -12,19 +13,23 @@ import { ItemList } from "#src/vendor/cyberspec/components/ui/item-list.tsx";
 import { Panel } from "#src/vendor/cyberspec/components/ui/panel.tsx";
 import { TextField } from "#src/vendor/cyberspec/components/ui/text-field.tsx";
 import { filterTerms, GLOSSARY, termById } from "#src/course/glossary.ts";
-import { listMove } from "./parts/list-keys";
-import { InlineText } from "./parts/prose";
-import { Empty } from "./parts/states";
+import { listMove } from "#src/ui/lib/keys.ts";
+import { Empty } from "#src/ui/molecules/states.tsx";
+import { InlineText } from "./prose";
 
 const glossaryParams = { term: String };
 
-function GlossaryView({ params, openHere }: PaneProps<typeof glossaryParams>) {
+function GlossaryView({ params, openHere, peek, inPeek }: PaneProps<typeof glossaryParams>) {
   const [query, setQuery] = useState("");
   const terms = useMemo(() => filterTerms(query), [query]);
   const term = termById(params.term);
 
+  // The peek sheet has no pane to show another term in (openHere is refused there): it moves itself.
   const open = (id: string) => {
-    if (id !== params.term) openHere(glossary({ term: id }));
+    if (id === params.term) return;
+    const ref = glossary({ term: id });
+    if (inPeek) peek(ref);
+    else openHere(ref);
   };
 
   // J and K move through the list, as everywhere in the lab; the arrow keys are the list's own.

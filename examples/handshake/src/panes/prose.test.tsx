@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { Prose } from "./prose";
 import { filterTerms } from "#src/course/glossary.ts";
+import { Prose } from "./prose";
 
 describe("Prose", () => {
   it("renders paragraphs, lists, code and emphasis", () => {

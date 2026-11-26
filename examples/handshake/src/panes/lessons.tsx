@@ -11,10 +11,11 @@ import { LESSONS, lessonById } from "#src/course/lessons/index.ts";
 import { coursePercent, firstOpen, pagesOf, pagesRead, resume } from "#src/course/pages.ts";
 import { progressStore, type Progress as Read } from "#src/course/progress.ts";
 import type { Lesson } from "#src/course/types.ts";
-import { listMove } from "./parts/list-keys";
-import { PaneBody } from "./parts/states";
-import { useStore } from "./parts/use-store";
+import { listMove } from "#src/ui/lib/keys.ts";
+import { useStore } from "#src/ui/lib/use-store.ts";
+import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
 import { lesson } from "./lesson";
+import { lessonIdOf } from "./refs";
 
 /** The lesson pane for `l`, on the page the person was last on. */
 const resumed = (progress: Read, l: Lesson) => lesson({ id: l.id, step: resume(progress, l) });
@@ -23,7 +24,8 @@ function Lessons({ node, select, openBeside }: PaneProps) {
   const progress = useStore(progressStore);
   // The cursor is on the lesson Jali has selected: it starts here on what a following lesson shows (`selects`).
   const selected = useJaliState((s) => s.selection[node.id]?.ref);
-  const current = selected?.kind === "lesson" ? lessonById(String(selected.params.id)) : undefined;
+  const id = lessonIdOf(selected);
+  const current = id === undefined ? undefined : lessonById(id);
 
   // Nothing selected and nothing following to start from: begin where the person left off. Only the first render
   // decides; later progress must not move the cursor, so progress is read here, not depended on.
@@ -84,7 +86,8 @@ export const lessons = definePane("lessons", {
   title: "Course",
   icon: GraduationCap,
   selects: "lesson",
-  width: { min: 280, comfortable: 380 },
+  // Titles wrap (course.css), so the outline gives its room to the lesson and the lab beside it.
+  width: { min: 280, comfortable: 340 },
   height: { min: 260 },
   Component: Lessons,
 });

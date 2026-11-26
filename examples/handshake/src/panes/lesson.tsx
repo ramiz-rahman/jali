@@ -6,23 +6,29 @@
  * after the last step is the self-check. ←/→ move between pages while the lesson has focus; Jali's own keys all
  * carry ⌘ or Ctrl, so these bare arrows are the content's.
  */
-import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
-import { GraduationCap } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, type KeyboardEvent } from "react";
+import { Crosshair, GraduationCap, ListChecks } from "lucide-react";
 import { definePane, useCommands, useJali, type PaneProps } from "jali-layout/react";
 import { Alert } from "#src/vendor/cyberspec/components/ui/alert.tsx";
 import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { Collapsible } from "#src/vendor/cyberspec/components/ui/collapsible.tsx";
+import { Reticle } from "#src/vendor/cyberspec/components/ui/reticle.tsx";
+import { Tooltip } from "#src/vendor/cyberspec/components/ui/tooltip.tsx";
 import { LESSONS, lessonById } from "#src/course/lessons/index.ts";
 import { clampStep, isCheck, pagesOf } from "#src/course/pages.ts";
-import { recordVisit } from "#src/course/progress.ts";
+import { progressStore, recordVisit } from "#src/course/progress.ts";
 import { resolveTarget, type Resolved } from "#src/course/refs.ts";
 import type { Lesson as LessonData, Step as StepData } from "#src/course/types.ts";
 import { captureMark } from "#src/packets/captures.ts";
-import { kindsOf, useLab, type Lab } from "./parts/lab";
-import { InlineText, Prose } from "./parts/prose";
-import { Empty, PaneBody } from "./parts/states";
+import { guessOs, OS_LABEL, type Os } from "#src/scans/commands.ts";
+import { CommandLine } from "./scans/recipe";
+import { kindsOf, useLab, type Lab } from "./lab";
+import { Prose } from "./prose";
+import { Empty } from "#src/ui/molecules/states.tsx";
+import { useStore } from "#src/ui/lib/use-store.ts";
 import { glossary } from "./glossary";
+import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
 
 const lessonParams = { id: String, step: Number };
 
@@ -32,6 +38,7 @@ function LessonView({
   select,
   openBeside,
   openHere,
+  peek,
   paused,
 }: PaneProps<typeof lessonParams>) {
   const lab = useLab({ node, select, openBeside });
@@ -62,6 +69,7 @@ function LessonView({
       paused={paused}
       select={select}
       openHere={openHere}
+      peek={peek}
       lab={lab}
     />
   );
@@ -73,19 +81,34 @@ interface StepProps {
   paused: boolean;
   select: PaneProps["select"];
   openHere: PaneProps["openHere"];
+  peek: PaneProps["peek"];
   lab: Lab;
+}
+
+/** Widgets that move with the arrow keys themselves: in one, ← and → are theirs, not the lesson's. */
+const ARROW_WIDGETS =
+  "input, textarea, select, [contenteditable], [role=slider], [role=radiogroup], [role=tablist], [role=listbox], [role=menu], [role=grid], [role=tree]";
+
+/** Whether the focused element uses ← and → itself: a field, an arrow-key widget, or a box that scrolls sideways. */
+function usesArrows(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  return !!target.closest(ARROW_WIDGETS) || target.scrollWidth > target.clientWidth;
 }
 
 /** A step's target as a ref, or why it can't be shown. Steps are static data, so this is worked out once per step. */
 const resolvedFor = (step: StepData | undefined): Resolved | undefined =>
   step?.show ? resolveTarget(step.show, captureMark) : undefined;
 
-function Step({ data, page, paused, select, openHere, lab }: StepProps) {
+function Step({ data, page, paused, select, openHere, peek, lab }: StepProps) {
   const root = useRef<HTMLDivElement>(null);
+  // Two lessons can be open side by side (⌥↵ on the outline): each page title gets its own id.
+  const titleId = useId();
   const pages = pagesOf(data);
   const check = isCheck(data, page);
   const step = check ? undefined : data.steps[page];
   const resolved = useMemo(() => resolvedFor(step), [step]);
+  // The pages opened, as stored: the same array until another is opened, so the store's snapshot stays stable.
+  const read = useStore(progressStore, (p) => p[data.id]?.read ?? NONE);
 
   // Reading a step is progress, and what the step shows is what the lab should show.
   useEffect(() => {
@@ -103,7 +126,9 @@ function Step({ data, page, paused, select, openHere, lab }: StepProps) {
     if (next !== page) openHere(lesson({ id: data.id, step: next }));
   };
 
-  const showTerm = (id: string) => lab.show(glossary({ term: id }));
+  // A word looked up is a glance, not a new pane: it opens in the peek sheet over the lesson, so the reading column
+  // keeps its width. A glossary already open beside the lesson shows it instead (Jali's peek does that).
+  const showTerm = (id: string) => peek(glossary({ term: id }));
 
   useCommands([
     {
@@ -121,14 +146,19 @@ function Step({ data, page, paused, select, openHere, lab }: StepProps) {
   ]);
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    if (usesArrows(e.target)) return;
     if (e.key === "ArrowRight") go(page + 1);
     else if (e.key === "ArrowLeft") go(page - 1);
     else return; // not ours: let it bubble to Jali
     e.preventDefault();
   };
 
-  const number = LESSONS.findIndex((l) => l.id === data.id) + 1;
+  const index = LESSONS.findIndex((l) => l.id === data.id);
+  const following = LESSONS[index + 1];
+  const titles = pageTitles(data);
+  // A page is "seen" once opened, and only then: skipping ahead to the self-check leaves the steps between unlit.
+  const stateOf = (i: number) => (i === page ? "current" : read.includes(i) ? "seen" : "ahead");
 
   return (
     <div
@@ -139,83 +169,171 @@ function Step({ data, page, paused, select, openHere, lab }: StepProps) {
       role="region"
       aria-label={`Lesson: ${data.title}`}
     >
+      {/* The lesson in one line, its promise on the first page only, and where you are in it. */}
       <header className="lesson-head">
         <p className="lesson-kicker">
-          Lesson {number} · {data.minutes} min
+          <span>Lesson {pad(index + 1)}</span>
+          <span className="lesson-minutes">{data.minutes} min</span>
         </p>
         <h2>{data.title}</h2>
-        <p className="lesson-promise">{data.promise}</p>
-        <ol className="lesson-dots" aria-label="Steps">
-          {Array.from({ length: pages }, (_, i) => {
-            const label = i === pages - 1 ? "Check yourself" : (data.steps[i]?.title ?? "");
-            return (
-              <li key={i}>
-                <button
-                  type="button"
-                  className="lesson-dot"
-                  aria-label={`${i === pages - 1 ? "" : `Step ${i + 1}: `}${label}`}
-                  aria-current={i === page ? "step" : undefined}
-                  data-seen={i < page ? "" : undefined}
-                  onClick={() => go(i)}
-                />
-              </li>
-            );
-          })}
-        </ol>
+        {page === 0 ? <p className="lesson-promise">{data.promise}</p> : null}
+        <StepTrack titles={titles} stateOf={stateOf} go={go} />
       </header>
 
-      <article
-        className="lesson-page"
-        aria-labelledby="lesson-page-title"
-        key={`${data.id}-${page}`}
-      >
-        <p className="lesson-count">
-          {check ? "Self-check" : `Step ${page + 1} of ${data.steps.length}`}
-        </p>
-        <h3 id="lesson-page-title">{step ? step.title : "Check yourself"}</h3>
-        {step ? (
-          <>
-            <Prose body={step.body} onTerm={showTerm} />
-            {resolved ? <LabCard resolved={resolved} lab={lab} /> : null}
-            {step.tryIt ? <TryIt tryIt={step.tryIt} lab={lab} onTerm={showTerm} /> : null}
-          </>
-        ) : (
-          <Check lesson={data} onTerm={showTerm} />
-        )}
-      </article>
+      <div className="lesson-body">
+        <StepOutline titles={titles} stateOf={stateOf} go={go} />
+        <article className="lesson-page" aria-labelledby={titleId} key={`${data.id}-${page}`}>
+          <p className="lesson-count">
+            {check ? (
+              "Self-check"
+            ) : (
+              <>
+                Step <span className="lesson-num">{pad(page + 1)}</span> of{" "}
+                <span className="lesson-num" data-total="">
+                  {pad(data.steps.length)}
+                </span>
+              </>
+            )}
+          </p>
+          <h3 id={titleId}>{titles[page]}</h3>
+          {step ? (
+            <>
+              {resolved ? <LabLink resolved={resolved} lab={lab} /> : null}
+              <Prose body={step.body} onTerm={showTerm} />
+              {step.tryIt ? <TryIt tryIt={step.tryIt} lab={lab} onTerm={showTerm} /> : null}
+            </>
+          ) : (
+            <Check lesson={data} onTerm={showTerm} />
+          )}
+        </article>
+      </div>
 
-      {/* Two buttons and where you are. The ← and → keys are said on the buttons, not as a row of hints. */}
+      {/* Back, and on: the next button says where it goes. The ← and → keys are said on the buttons, not as a row of
+          hints. On the self-check, on is the next lesson. */}
       <footer className="lesson-nav">
-        <Button
-          size="sm"
-          tone="ghost"
-          disabled={page === 0}
-          onClick={() => go(page - 1)}
-          aria-keyshortcuts="ArrowLeft"
-          title="Previous (←)"
-        >
-          Previous
-        </Button>
-        <span className="lesson-where" aria-hidden>
-          {page + 1} / {pages}
-        </span>
-        <Button
-          size="sm"
-          tone="primary"
-          disabled={page === pages - 1}
-          onClick={() => go(page + 1)}
-          aria-keyshortcuts="ArrowRight"
-          title="Next (→)"
-        >
-          {page === pages - 2 ? "Check yourself" : "Next"}
-        </Button>
+        <div className="lesson-nav-inner">
+          {page > 0 ? (
+            <Button
+              size="sm"
+              tone="ghost"
+              onClick={() => go(page - 1)}
+              aria-keyshortcuts="ArrowLeft"
+              title="Previous (←)"
+            >
+              Previous
+            </Button>
+          ) : (
+            <span />
+          )}
+          {page < pages - 1 ? (
+            <div className="lesson-next">
+              <p className="lesson-next-title">
+                <span className="lesson-next-label">Up next</span> {titles[page + 1]}
+              </p>
+              <Button
+                size="sm"
+                tone="primary"
+                onClick={() => go(page + 1)}
+                aria-keyshortcuts="ArrowRight"
+                title="Next (→)"
+              >
+                {page === pages - 2 ? "Check yourself" : "Next"}
+              </Button>
+            </div>
+          ) : following ? (
+            <div className="lesson-next">
+              <p className="lesson-next-title">
+                <span className="lesson-next-label">Lesson {pad(index + 2)}</span> {following.title}
+              </p>
+              <Button
+                size="sm"
+                tone="primary"
+                onClick={() => openHere(lesson({ id: following.id, step: 0 }))}
+              >
+                Next lesson
+              </Button>
+            </div>
+          ) : (
+            <p className="lesson-next-title">The end of the course.</p>
+          )}
+        </div>
       </footer>
     </div>
   );
 }
 
-/** What the lab is showing for this step, and the way to put it there when nothing beside the lesson does. */
-function LabCard({ resolved, lab }: { resolved: Resolved; lab: Lab }) {
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const NONE: number[] = [];
+
+/** Every page's title: the steps', then the self-check's. */
+const pageTitles = (data: LessonData) => [...data.steps.map((s) => s.title), "Check yourself"];
+
+type PageState = "current" | "seen" | "ahead";
+
+interface PagesNav {
+  titles: string[];
+  stateOf: (page: number) => PageState;
+  go: (page: number) => void;
+}
+
+/** Where you are, for a narrow pane: a segment per step, lit as you read, and a last key for the self-check. */
+function StepTrack({ titles, stateOf, go }: PagesNav) {
+  const last = titles.length - 1;
+  return (
+    <ol className="lesson-track" aria-label="Pages">
+      {titles.map((title, i) => (
+        <li key={i} data-check={i === last ? "" : undefined}>
+          <Tooltip content={i === last ? title : `${pad(i + 1)} · ${title}`}>
+            <button
+              type="button"
+              className="lesson-seg"
+              data-state={stateOf(i)}
+              aria-label={i === last ? title : `Step ${i + 1}: ${title}`}
+              aria-current={stateOf(i) === "current" ? "step" : undefined}
+              onClick={() => go(i)}
+            >
+              {i === last ? <ListChecks aria-hidden size={14} strokeWidth={2} /> : null}
+            </button>
+          </Tooltip>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Where you are, for a wide pane: the steps by name, down the side of the page. */
+function StepOutline({ titles, stateOf, go }: PagesNav) {
+  const last = titles.length - 1;
+  return (
+    <nav className="lesson-outline" aria-label="Pages">
+      <ol>
+        {titles.map((title, i) => (
+          <li key={i}>
+            <button
+              type="button"
+              className="lesson-outline-item"
+              data-state={stateOf(i)}
+              aria-current={stateOf(i) === "current" ? "step" : undefined}
+              onClick={() => go(i)}
+            >
+              <span className="lesson-outline-num" aria-hidden>
+                {i === last ? <ListChecks size={13} strokeWidth={2} /> : pad(i + 1)}
+              </span>
+              <span>{title}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+/**
+ * What this step puts in the lab, at the top of the step, where it is read first. Locked on while a pane beside the
+ * lesson shows it; when none does (the lesson is alone or maximized), the way to put it there.
+ */
+function LabLink({ resolved, lab }: { resolved: Resolved; lab: Lab }) {
   const jali = useJali();
   if (!resolved.ok) {
     return (
@@ -224,24 +342,49 @@ function LabCard({ resolved, lab }: { resolved: Resolved; lab: Lab }) {
       </Alert>
     );
   }
+  const on = lab.showing(resolved.ref);
   return (
-    <aside className="lesson-lab" aria-label="In the lab">
-      <div>
-        <Badge tone="signal">In the lab</Badge>
-        <p>{kindsOf(jali).title(resolved.ref)}</p>
-      </div>
-      {lab.showing(resolved.ref) ? (
-        <p className="lesson-lab-note">The panes beside this lesson are following it.</p>
-      ) : (
-        <Button size="sm" onClick={() => lab.show(resolved.ref)}>
-          Show in the lab
-        </Button>
-      )}
+    <aside className="lesson-lab" aria-label="In the lab" data-on={on ? "" : undefined}>
+      <Reticle active={on} tag={on ? "Track" : undefined} tagAt="top-end">
+        <span className="lesson-lab-frame">
+          <Crosshair className="lesson-lab-icon" aria-hidden size={16} strokeWidth={1.75} />
+          <span className="lesson-lab-text">
+            <span className="lesson-lab-label">In the lab</span>
+            <span className="lesson-lab-what">{kindsOf(jali).title(resolved.ref)}</span>
+          </span>
+          {on ? (
+            <span className="lesson-lab-state">Beside this lesson</span>
+          ) : (
+            <Button size="sm" tone="signal" onClick={() => lab.show(resolved.ref)}>
+              Show in the lab
+            </Button>
+          )}
+        </span>
+      </Reticle>
     </aside>
   );
 }
 
-/** An invitation to do the same on the reader's own network, with the button that opens the pane for it. */
+const OSES: Os[] = ["macos", "linux", "windows"];
+
+/** One labelled, copyable line per OS, the reader's own first. */
+function Commands({ commands }: { commands: Record<Os, string> }) {
+  const mine = guessOs(navigator.userAgent);
+  const order = [mine, ...OSES.filter((o) => o !== mine)];
+  return (
+    <dl className="lesson-try-commands">
+      {order.map((os) => (
+        <div key={os} className="lesson-try-command">
+          <dt>{OS_LABEL[os]}</dt>
+          <dd>
+            <CommandLine os={os} command={commands[os]} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 function TryIt({
   tryIt,
   lab,
@@ -256,9 +399,9 @@ function TryIt({
   return (
     <aside className="lesson-try" aria-label="Try it on your network">
       <Badge tone="flag">Try it on your network</Badge>
-      <p>
-        <InlineText text={tryIt.text} onTerm={onTerm} />
-      </p>
+      <Prose body={tryIt.body} onTerm={onTerm} />
+      {tryIt.commands ? <Commands commands={tryIt.commands} /> : null}
+      {tryIt.result ? <Prose body={tryIt.result} onTerm={onTerm} /> : null}
       {resolved.ok ? (
         <Button size="sm" tone="signal" onClick={() => lab.show(resolved.ref)}>
           Open {kindsOf(jali).title(resolved.ref)}

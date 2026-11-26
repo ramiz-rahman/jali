@@ -1,6 +1,6 @@
 /*
- * The course's panes: the outline, the lesson (prose, step dots, the card that says what the lab is showing, the
- * try-it card, the self-check) and the glossary. Sizes are the app's type tokens; colours are CyberSpec's.
+ * The course's panes: the outline, the lesson (its step track or outline, the line that says what the lab is
+ * showing, prose, the try-it card, the self-check) and the glossary. Sizes are the app's type tokens; colours are CyberSpec's.
  */
 @layer app {
   /* The outline. */
@@ -44,8 +44,15 @@
     line-height: 1.25;
   }
 
-  /* A lesson: its own scroller, so the step navigation can stay at the foot of the pane. */
+  /* A lesson: its own scroller, so the step navigation can stay at the foot of the pane. Its width is a container:
+     narrow, the pages are a track under the title; wide (a maximized lesson), they are an outline beside the page,
+     and the whole lesson is centred on one measure rather than hugging the left edge. */
   .lesson {
+    --lesson-measure: 66ch;
+    --lesson-outline: 236px;
+    --lesson-gutter: 20px;
+    /* Set here, not in the wide query: a container query styles what is inside the container, never the container. */
+    --lesson-span: calc(var(--lesson-outline) + 48px + var(--lesson-measure));
     container-type: inline-size;
     display: flex;
     flex-direction: column;
@@ -56,7 +63,7 @@
     font-weight: var(--hs-weight-body);
     /* CyberSpec's text is its accent; long prose reads in its high ink instead. */
     color: var(--cy-ink-hi);
-    scroll-padding-block-end: 64px;
+    scroll-padding-block-end: 72px;
   }
   .lesson:focus-visible {
     outline: 2px solid var(--cy-signal);
@@ -66,102 +73,231 @@
     margin: 0;
   }
 
+  /* The head: the lesson in one line, then where you are. */
   .lesson-head {
     display: grid;
-    gap: 6px;
-    padding: 16px 18px 12px;
+    gap: 4px;
+    padding: 14px var(--lesson-gutter) 10px;
     border-block-end: 1px solid var(--cy-line-deco);
   }
   .lesson-kicker,
   .lesson-count {
-    color: var(--cy-signal);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: var(--hs-accent-ink);
     font-size: var(--hs-text-label);
     font-weight: var(--hs-weight-strong);
     letter-spacing: var(--hs-tracking-label);
     text-transform: uppercase;
   }
+  .lesson-kicker {
+    color: var(--cy-signal);
+  }
+  .lesson-minutes {
+    color: var(--cy-ink-mute);
+  }
   .lesson-head h2 {
     color: var(--cy-ink-hi);
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
-    line-height: 1.2;
+    font-size: var(--hs-text-body);
+    font-weight: var(--hs-weight-strong);
+    line-height: 1.3;
   }
   .lesson-promise {
     color: var(--cy-ink-mute);
     font-family: var(--hs-read);
-    font-size: var(--hs-text-read);
-    font-weight: 400;
-    line-height: var(--hs-leading-body);
+    font-size: var(--hs-text-note);
+    font-weight: var(--hs-weight-regular);
+    line-height: var(--hs-leading-note);
   }
 
-  /* Step dots: one per page, the current one lit. 24px hit areas around 10px marks. */
-  .lesson-dots {
+  /* The track: CyberSpec's segmented bar, one segment per step, each a key. Read steps hold the accent, the current
+     one is the signal and stands taller, the ones ahead are the dim line. The self-check is a key of its own after a
+     gap. Each segment's hit area is the full 28px row, not the bar. */
+  .lesson-track {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0;
+    align-items: center;
+    gap: 3px;
     padding: 0;
-    margin-block-start: 4px;
+    margin-block-start: 6px;
     list-style: none;
   }
-  .lesson-dot {
+  .lesson-track > li {
+    flex: 1 1 0;
+    min-width: 12px;
+  }
+  .lesson-track > li[data-check] {
+    flex: 0 0 auto;
+    margin-inline-start: 7px;
+  }
+  .lesson-seg {
     position: relative;
-    width: 24px;
-    height: 24px;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 28px;
     padding: 0;
     border: 0;
     background: none;
+    color: var(--cy-ink-mute);
     cursor: pointer;
   }
-  .lesson-dot::before {
+  .lesson-seg::before {
     content: "";
     position: absolute;
-    inset: 7px;
-    border: 1px solid var(--cy-ink-mute);
-    background: transparent;
+    inset-inline: 0;
+    inset-block: 11px;
+    background: var(--cy-line-deco);
+    transition:
+      inset var(--cy-t-fast) steps(2, jump-none),
+      background-color var(--cy-t-fast) linear;
   }
-  .lesson-dot[data-seen]::before {
-    background: var(--cy-ink-mute);
+  /* Read: the signal, dimmed. Red would say something went wrong. */
+  .lesson-seg[data-state="seen"]::before {
+    background: var(--cy-signal-dim);
   }
-  .lesson-dot[aria-current="step"]::before {
-    border-color: var(--cy-signal);
+  .lesson-seg[data-state="current"]::before {
+    inset-block: 8px;
     background: var(--cy-signal);
-    inset: 5px;
   }
-  .lesson-dot:focus-visible {
+  .lesson-seg:hover::before {
+    inset-block: 8px;
+  }
+  .lesson-seg:hover:not([data-state="current"])::before {
+    background: var(--cy-line-hot);
+  }
+  .lesson-track > li[data-check] .lesson-seg {
+    width: 28px;
+  }
+  .lesson-track > li[data-check] .lesson-seg::before {
+    display: none;
+  }
+  .lesson-track > li[data-check] .lesson-seg {
+    box-shadow: inset 0 0 0 1px var(--cy-line-ctl);
+  }
+  .lesson-track > li[data-check] .lesson-seg[data-state="seen"] {
+    color: var(--cy-ink-hi);
+    box-shadow: inset 0 0 0 1px var(--cy-signal-dim);
+  }
+  .lesson-track > li[data-check] .lesson-seg[data-state="current"] {
+    color: var(--cy-on-solid);
+    background: var(--cy-signal);
+    box-shadow: none;
+  }
+  .lesson-seg:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 1px;
+  }
+
+  /* The outline: only in a wide lesson, where it replaces the track. */
+  .lesson-outline {
+    display: none;
+  }
+  .lesson-outline ol {
+    display: grid;
+    gap: 2px;
+    padding: 0;
+    list-style: none;
+  }
+  .lesson-outline-item {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 6px;
+    width: 100%;
+    padding: 7px 10px 7px 12px;
+    border: 0;
+    border-inline-start: 2px solid var(--cy-line-deco);
+    background: none;
+    color: var(--cy-ink-mute);
+    font: inherit;
+    font-size: var(--hs-text-body);
+    font-weight: var(--hs-weight-body);
+    line-height: 1.3;
+    text-align: start;
+    cursor: pointer;
+  }
+  .lesson-outline-num {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    font-variant-numeric: tabular-nums;
+  }
+  .lesson-outline-num svg {
+    translate: 0 2px;
+  }
+  .lesson-outline-item[data-state="seen"] {
+    color: var(--cy-ink);
+    border-inline-start-color: var(--cy-signal-dim);
+  }
+  .lesson-outline-item[data-state="current"] {
+    color: var(--cy-ink-hi);
+    border-inline-start-color: var(--cy-signal);
+    background: color-mix(in srgb, var(--cy-signal) 8%, transparent);
+  }
+  .lesson-outline-item[data-state="current"] .lesson-outline-num {
+    color: var(--cy-signal);
+  }
+  .lesson-outline-item:hover {
+    color: var(--cy-ink-hi);
+    background: var(--jali-hover);
+  }
+  .lesson-outline-item:focus-visible {
     outline: 2px solid var(--cy-signal);
     outline-offset: -2px;
   }
 
+  .lesson-body {
+    flex: 1;
+  }
   .lesson-page {
     display: grid;
     align-content: start;
-    gap: 12px;
-    flex: 1;
-    max-width: 64ch;
-    padding: 18px 20px 24px;
+    gap: 14px;
+    max-width: var(--lesson-measure);
+    padding: 20px var(--lesson-gutter) 32px;
+  }
+  .lesson-count {
+    gap: 0.4em;
+    color: var(--cy-ink-mute);
+  }
+  .lesson-num {
+    color: var(--cy-signal);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-label);
+    letter-spacing: 0;
+  }
+  .lesson-num[data-total] {
+    color: var(--cy-ink-mute);
+  }
+  .lesson-page h3 {
+    margin-block: -6px 4px;
+    color: var(--cy-ink-hi);
+    font-size: var(--hs-text-title);
+    font-weight: var(--hs-weight-title);
+    line-height: 1.15;
+    text-wrap: balance;
   }
 
   /* Reading. Everything in a step that is read as sentences is set in the reading face, at a size and leading made
      for paragraphs, in the reading ink rather than the brightest: white on near-black glares over a whole page.
      Headings, kickers and badges stay in Rajdhani, so the skin is unchanged. */
   .lesson-page .prose,
-  .lesson-lab p:not(.lesson-lab-note),
-  .lesson-try p,
   .glossary-def {
     color: var(--cy-ink);
     font-family: var(--hs-read);
     font-size: var(--hs-text-read);
-    font-weight: 400;
+    font-weight: var(--hs-weight-regular);
     line-height: var(--hs-leading-read);
   }
   .lesson-page .prose {
-    gap: 14px;
+    gap: 16px;
+    text-wrap: pretty;
   }
-  .lesson-page h3 {
+  /* The step's first paragraph leads, a step up and in the high ink. */
+  .lesson-page > .prose > p:first-child {
     color: var(--cy-ink-hi);
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
-    line-height: 1.2;
+    font-size: var(--hs-text-lead);
   }
 
   /* A glossary link: reads as text, behaves as a key. */
@@ -182,61 +318,230 @@
     outline-offset: 1px;
   }
 
-  /* What the lab is showing, and the try-it prompt. */
-  .lesson-lab,
-  .lesson-try {
+  /* What the step puts in the lab: one line in CyberSpec's lock-on bracket, which closes and tags itself while a
+     pane beside the lesson shows it. Room above for the tag. */
+  .lesson-lab {
+    margin-block: 8px 6px;
+  }
+  .lesson-lab [data-kit="reticle"] {
     display: grid;
-    gap: 8px;
-    justify-items: start;
-    padding: 10px 12px;
-    border: 1px solid var(--cy-line-deco);
-    border-inline-start: 3px solid var(--cy-signal);
+    width: 100%;
   }
-  .lesson-try {
-    border-inline-start-color: var(--cy-flag);
+  /* The lock-on tag at the 11px floor: the kit sets it at 9px. */
+  .lesson-lab [data-kit="reticle-tag"] {
+    font-size: var(--hs-text-micro);
   }
-  .lesson-lab p,
-  .lesson-try p {
-    margin-block-start: 4px;
+  .lesson-lab-frame {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 12px;
+    background: color-mix(in srgb, var(--cy-signal) 5%, transparent);
   }
-  .lesson-lab-note {
+  .lesson-lab-icon {
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-note);
+  }
+  .lesson-lab[data-on] .lesson-lab-icon {
+    color: var(--cy-signal);
+  }
+  .lesson-lab-text {
+    display: grid;
+    min-width: 0;
+  }
+  .lesson-lab-label {
+    color: var(--cy-signal);
+    font-size: var(--hs-text-micro);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .lesson-lab-what {
+    overflow: hidden;
+    color: var(--cy-ink-hi);
+    font-size: var(--hs-text-body);
+    font-weight: var(--hs-weight-strong);
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lesson-lab-state {
+    color: var(--cy-ink-mute);
     font-family: var(--hs-read);
-    font-weight: 400;
+    font-size: var(--hs-text-note);
+    font-weight: var(--hs-weight-regular);
+    white-space: nowrap;
   }
 
+  /* Narrow: the button goes under the name, and the name wraps rather than cut. */
+  @container (max-width: 520px) {
+    .lesson-lab-frame {
+      grid-template-columns: auto minmax(0, 1fr);
+      row-gap: 10px;
+      padding-block: 10px 12px;
+    }
+    .lesson-lab-frame > :last-child {
+      grid-column: 2;
+      justify-self: start;
+    }
+    .lesson-lab-what {
+      white-space: normal;
+    }
+  }
+
+  /* The try-it prompt, after the prose: what to do, a copyable line per OS, how to read the result, the pane. */
+  .lesson-try {
+    display: grid;
+    gap: 14px;
+    margin-block-start: 4px;
+    padding: 14px 16px 16px;
+    border: 1px solid var(--cy-line-deco);
+    border-inline-start: 3px solid var(--cy-flag);
+  }
+  .lesson-try > :is([data-kit="badge"], button) {
+    justify-self: start;
+  }
+  .lesson-try .prose {
+    gap: 8px;
+    text-wrap: pretty;
+  }
+
+  /* One row per OS: the name in a column of its own, so the commands line up. */
+  .lesson-try-commands {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 6px 12px;
+    margin: 0;
+  }
+  .lesson-try-command {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+  .lesson-try-command dt {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+  }
+  .lesson-try-command dd {
+    min-width: 0;
+    margin: 0;
+  }
+
+  /* The self-check: numbered questions, the number in its own column so the answers line up under the question. */
   .lesson-check {
     display: grid;
-    gap: 18px;
-    padding-inline-start: 1.4em;
+    gap: 24px;
+    padding: 0;
+    list-style: none;
+    counter-reset: question;
   }
   .lesson-check > li {
     display: grid;
-    gap: 8px;
+    grid-template-columns: 2.2em minmax(0, 1fr);
+    row-gap: 10px;
+    counter-increment: question;
   }
-  .lesson-check > li::marker {
+  .lesson-check > li::before {
+    content: counter(question, decimal-leading-zero);
+    grid-row: 1 / span 2;
+    padding-block-start: 0.35em;
     color: var(--cy-signal);
-    font-weight: var(--hs-weight-title);
-  }
-
-  .lesson-nav {
-    position: sticky;
-    inset-block-end: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 14px;
-    border-block-start: 1px solid var(--cy-line-deco);
-    background: var(--cy-panel);
-  }
-  .lesson-where {
-    color: var(--cy-ink-mute);
     font-family: var(--hs-mono);
     font-size: var(--hs-text-label);
   }
+  .lesson-check > li > * {
+    grid-column: 2;
+  }
 
+  /* The foot: back, and on, with where on goes. */
+  .lesson-nav {
+    position: sticky;
+    inset-block-end: 0;
+    border-block-start: 1px solid var(--cy-line-deco);
+    background: var(--cy-panel);
+  }
+  .lesson-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 14px;
+  }
+  .lesson-next {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .lesson-next-title {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--cy-ink);
+    font-size: var(--hs-text-body);
+    font-weight: var(--hs-weight-body);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lesson-next-label {
+    color: var(--cy-ink-mute);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+  }
+  @container (max-width: 420px) {
+    .lesson-next-title {
+      display: none;
+    }
+  }
+
+  /* Wide: one centred column of outline and page, the head and foot lined up with it. */
+  @container (min-width: 860px) {
+    .lesson-head,
+    .lesson-body,
+    .lesson-nav-inner {
+      box-sizing: content-box;
+      width: min(100% - 2 * var(--lesson-gutter), var(--lesson-span));
+      margin-inline: auto;
+      padding-inline: var(--lesson-gutter);
+    }
+    .lesson-head {
+      padding-block: 22px 18px;
+      border-block-end: 0;
+    }
+    .lesson-head h2 {
+      font-size: var(--hs-text-title);
+      font-weight: var(--hs-weight-title);
+    }
+    .lesson-track {
+      display: none;
+    }
+    .lesson-body {
+      display: grid;
+      grid-template-columns: var(--lesson-outline) minmax(0, var(--lesson-measure));
+      gap: 48px;
+      align-items: start;
+      border-block-start: 1px solid var(--cy-line-deco);
+    }
+    .lesson-outline {
+      position: sticky;
+      inset-block-start: 0;
+      display: block;
+      padding-block: 24px;
+    }
+    .lesson-page {
+      padding: 24px 0 40px;
+    }
+    .lesson-page h3 {
+      font-size: var(--hs-text-display);
+    }
+  }
   /* The glossary: list beside the entry when there is room, above it when there is not. */
   .glossary {
     container-type: size;
