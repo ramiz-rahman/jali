@@ -750,10 +750,10 @@ How the instance behaves on a phone (`createJali({ phone })`).
 *type*, from `jali-layout`
 
 ```ts
-interface PresetOptions { id: string; label: string; layout: LayoutInput | (() => LayoutInput); saved?: () => LayoutInput | undefined }
+interface PresetOptions { id: string; label: string; layout: LayoutInput | (() => LayoutInput); saved?: () => LayoutInput | undefined; focus?: string }
 ```
 
-A preset, as `createJali({ presets })` takes it. `saved`, if given, is asked each time the preset is chosen: a layout it returns is shown instead of `layout`, so the preset comes back as the person left it. "Reset layout" always builds `layout`. See [Start from presets](../../guides/layouts.md#keep-each-preset-as-it-was-left).
+A preset, as `createJali({ presets })` takes it. `saved`, if given, is asked each time the preset is chosen: a layout it returns is shown instead of `layout`, so the preset comes back as the person left it. "Reset layout" always builds `layout`. `focus` is the id of the pane people start in: it has focus when the preset opens, and a phone shows it; default, the first pane. See [Start from presets](../../guides/layouts.md#keep-each-preset-as-it-was-left).
 
 ## The instance
 

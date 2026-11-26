@@ -10,6 +10,7 @@ import type { Command } from "./commands/registry";
 import type { Messages } from "./state/messages";
 import { roleOf, type PageEngine, type ProfileBase } from "./profile";
 import { own } from "./own";
+import { panes } from "./layout/tree/tree";
 
 /** A pane's name: its role in a curated page ("Borrower"), else what it shows: the title its content set from its
  *  data (`titles`, useTitle), else its kind's title ("member 12"). */
@@ -29,7 +30,15 @@ export interface Preset {
   build: () => Layout;
   /** The layout the person left it in, if the app kept one (`PresetOptions.saved`). */
   saved?: () => LayoutInput | undefined;
+  /** The pane people start in (`PresetOptions.focus`). */
+  focus?: NodeId;
 }
+
+/** The pane a preset starts in, when `layout` has it: its `focus`. Undefined means the first pane, as without one. */
+export const startPane = (p: Preset | undefined, layout: Layout): NodeId | undefined => {
+  const id = p?.focus;
+  return id && panes(layout.root).some((n) => n.id === id) ? id : undefined;
+};
 
 /** What an instance is made of, beyond its state: its pane kinds, presets and (a curated page) its profile. One per store. */
 export interface Env {

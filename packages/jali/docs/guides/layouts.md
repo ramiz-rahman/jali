@@ -97,6 +97,7 @@ export const resetLayout = () => jali.actions.resetLayout();
 
 - `presets` is the list, in menu order. ⌘K shows each as "Layout: *label*".
 - `preset` is the one to open on. Without it, the first. A link with a layout in it wins over both: see [Keep the layout in the URL](url-and-routers.md).
+- A preset's `focus` is the id of the pane people start in, when that isn't the first: a reader beside its table of contents, say. It has focus when the preset opens, and on a phone it is the pane shown. An id the layout doesn't have is ignored.
 - `jali.actions.preset(id)` switches. If a pane that would go has unsaved work, the person is asked first.
 - `jali.actions.resetLayout()` rebuilds the preset in use, as written. ⌘K "Reset layout" does the same.
 - `jali.get().presetId` is the preset in use, the last one chosen. A layout link names it (`preset=` beside `l=`), so a colleague who opens the link has the same preset marked in your menu, and Reset rebuilds it.

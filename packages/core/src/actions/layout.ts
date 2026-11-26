@@ -1,7 +1,7 @@
 import * as core from "../layout/engine";
 import type { Layout, ViewState } from "../layout/types";
 import { keepOwnParams } from "../pane-kinds";
-import { presetById } from "../env";
+import { presetById, startPane } from "../env";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/apply";
 import type { Step } from "./step";
 import { toLayout, type LayoutInput } from "../layout/build";
@@ -35,13 +35,14 @@ export function preset(x: Snapshot, id: string | undefined, own = false): Outcom
   // A preset's own layout is checked too: one that names a kind this instance no longer has can't be shown.
   const built = (saved && readLayout(saved, env)) || readLayout(p.build, env);
   if (!built) return refuse("invalid");
-  const initial = core.tree.panes(built.root)[0]?.id;
+  // Fitted around the pane people start in (`focus`), so a phone shows that one; else the first.
+  const initial = startPane(p, built) ?? core.tree.panes(built.root)[0]?.id;
   const fitted = core.resetLayout(
     built,
     { focused: initial, focusHistory: initial ? [initial] : [] },
     ctx,
   );
-  const first = core.tree.panes(fitted.root)[0]?.id;
+  const first = startPane(p, fitted) ?? core.tree.panes(fitted.root)[0]?.id;
   const view: ViewState = first ? { focused: first, focusHistory: [first] } : { focusHistory: [] };
   // A list that stays (the same id) keeps its selection: it and its new followers agree, the layout's word first.
   const { layout, selection } = agreeWithSelection({ s, ctx, env }, fitted, view);

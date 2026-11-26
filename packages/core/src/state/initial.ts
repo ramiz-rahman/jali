@@ -7,7 +7,7 @@ import type { LayoutInput } from "../layout/build";
 import type { Direction, Layout } from "../layout/types";
 import type { PaneErrorInfo } from "../pane-kinds";
 import { readLayout } from "../actions/layout";
-import type { Env, Preset } from "../env";
+import { startPane, type Env, type Preset } from "../env";
 import type { StoragePort } from "../ports";
 import { initialArea } from "../tokens";
 import { pageDirection } from "../dom/direction";
@@ -66,10 +66,13 @@ export function initialState(o: {
   initial?: Partial<UiState>;
 }): UiState {
   const { env, storage, first } = o;
+  // On a preset's own layout, the pane it starts in has focus from the first frame (boot fits around it); else boot
+  // focuses the first pane.
+  const focus = first.preset && startPane(first.preset, first.layout);
   return {
     page: null,
     prefs: loadPrefs(storage, env.profile?.id, env.kinds.registry()),
-    view: { focusHistory: [] },
+    view: focus ? { focused: focus, focusHistory: [focus] } : { focusHistory: [] },
     // A layout that can't be shown gave way to a preset: the instance is on that preset.
     presetId: (first.preset ?? o.start)?.id,
     settings: loadSettings(storage, o.settings),

@@ -49,6 +49,11 @@ export interface PresetOptions {
    * no longer has is ignored.
    */
   saved?: () => LayoutInput | undefined;
+  /**
+   * The id of the pane people start in: it has focus when the preset opens, and it is the pane a phone shows. Default:
+   * the first pane. An id the layout doesn't have (a saved layout that dropped it) falls back to the first pane.
+   */
+  focus?: string;
 }
 
 export interface JaliOptions<
@@ -190,13 +195,14 @@ export interface JaliOptions<
 const inBrowser = typeof window !== "undefined";
 declare const process: { env: { NODE_ENV?: string } };
 
-const presetOf = ({ id, label, layout, saved }: PresetOptions): Preset => {
+const presetOf = ({ id, label, layout, saved, focus }: PresetOptions): Preset => {
   // Copied now: the app editing its layout later changes no preset.
   const mine = typeof layout === "function" ? layout : copyIn(layout);
   return {
     id,
     label,
     ...(saved ? { saved: copyIn(saved) } : {}),
+    ...(focus ? { focus } : {}),
     build: () => toLayout(typeof mine === "function" ? mine() : structuredClone(mine)),
   };
 };
