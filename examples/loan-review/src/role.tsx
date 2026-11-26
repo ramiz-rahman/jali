@@ -31,12 +31,13 @@ function otherHref(): string {
   return url.href;
 }
 
-/** "Processor · View as underwriter": the persona, and a link to the other's address. */
+/** "As underwriter · Switch to processor": the persona, and a link to the other's address. */
 export function RoleSwitch() {
   const other: Role = current === "processor" ? "underwriter" : "processor";
   return (
     <span className="item-role">
-      {LABEL[current]}
+      As {LABEL[current].toLowerCase()}
+      <span aria-hidden>·</span>
       <a
         href={otherHref()}
         // Read at the click: the address has moved on since this rendered (the item, the view, opened panes).
@@ -45,7 +46,7 @@ export function RoleSwitch() {
           location.assign(otherHref());
         }}
       >
-        View as {LABEL[other].toLowerCase()}
+        Switch to {LABEL[other].toLowerCase()}
       </a>
     </span>
   );

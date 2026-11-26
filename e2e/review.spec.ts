@@ -282,7 +282,7 @@ test.describe("Loan review: roles and what a link carries", () => {
     await expect(app.peek().getByRole("button", { name: "Open beside" })).toHaveCount(0);
     await page.keyboard.press("Escape");
     // The demo's own switch goes to the underwriter's address, where the same link opens a pane.
-    await page.getByRole("link", { name: "View as underwriter" }).click();
+    await page.getByRole("link", { name: "Switch to underwriter" }).click();
     await expect(page).toHaveURL(/role=underwriter/);
     await expect(mode(page, "Split view")).toHaveAttribute("aria-checked", "true");
     await openLink(app).click();

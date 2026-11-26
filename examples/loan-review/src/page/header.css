@@ -61,28 +61,15 @@
   padding: 0 10px;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
   font-size: var(--type-meta);
   font-weight: 600;
   background: color-mix(in oklab, var(--tone) 12%, var(--island));
   color: var(--tone);
 }
+/* Waiting for a decision: volt, the one thing on the page that asks for one. */
 .item-status[data-status="pending"] {
   background: var(--lr-volt);
   color: var(--lr-on-volt);
-}
-/* Waiting: a small square that breathes, the one thing on the page asking for a decision. */
-.item-status[data-status="pending"]::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  background: currentColor;
-  animation: lr-breathe 2.4s ease-in-out infinite;
-}
-@keyframes lr-breathe {
-  50% {
-    opacity: 0.25;
-  }
 }
 .item-status[data-status="approved"] {
   --tone: var(--act-done);
@@ -129,6 +116,9 @@
 .item-facts dt {
   font-size: var(--type-meta);
   color: var(--text-3);
+}
+.item-short {
+  display: none;
 }
 .item-facts dd {
   margin: 4px 0 0;
@@ -186,11 +176,6 @@
   from {
     opacity: 0;
     transform: translateY(3px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .item-status[data-status="pending"]::before {
-    animation: none;
   }
 }
 
@@ -291,9 +276,7 @@
   }
 }
 
-/* Phones. The card: two figures across, the amount on its own line above, so five leave no orphan; the chevron at
-   the card's top right corner, so the status line keeps the width for itself. */
-/* The demo's persona switch (role.tsx). */
+/* The demo's persona switch (role.tsx): "As underwriter · Switch to processor". */
 .item-role {
   display: inline-flex;
   gap: 6px;
@@ -306,6 +289,8 @@
   text-underline-offset: 3px;
 }
 
+/* Phones. The card: the name, the status line with the queue at its end, then the figures as a ledger, so the view
+   below keeps most of the screen; the chevron at the card's top right corner. */
 @media (max-width: 767px) {
   /* The demo's persona switch stays off a phone's header: the page tabs need the height. */
   .item-role {
@@ -313,8 +298,8 @@
   }
   .item-head:not([data-compact]) {
     position: relative;
-    gap: 14px;
-    padding: 14px 16px;
+    gap: 10px;
+    padding: 12px 16px 6px;
   }
   .item-head:not([data-compact]) .item-id {
     flex-wrap: wrap;
@@ -329,8 +314,12 @@
     white-space: normal;
     overflow: visible;
   }
-  .item-head:not([data-compact]) .item-where {
-    white-space: normal;
+  .item-head:not([data-compact]) .item-kicker {
+    font-size: var(--type-caption);
+  }
+  /* The address keeps one line: the home's type is in Overview and Property. */
+  .item-head:not([data-compact]) .item-type {
+    display: none;
   }
   /* The status and when it came in, on one line, with the queue at its end (queue.css). */
   .item-head:not([data-compact]) .item-state {
@@ -348,26 +337,54 @@
     right: 8px;
     margin: 0;
   }
+  /* The five figures as a ledger, one line each: what it is, the figure, what it is read against. Each row takes
+     the ledger's columns (subgrid), so the figures line up down the card and a row's parts share a baseline. */
   .item-head:not([data-compact]) .item-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .item-head:not([data-compact]) .item-facts > div:first-child {
-    grid-column: 1 / -1;
-  }
-  .item-head:not([data-compact]) .item-facts {
-    border-top: 0;
+    grid-template-columns: max-content max-content minmax(0, 1fr);
   }
   .item-head:not([data-compact]) .item-facts > div {
-    padding: 10px 0 2px;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    padding: 7px 0;
     border-left: 0;
     border-top: 1px solid var(--line);
   }
-  .item-head:not([data-compact]) .item-facts > div:nth-child(odd):not(:first-child) {
-    padding-left: 14px;
-    border-left: 1px solid var(--line);
+  .item-head:not([data-compact]) .item-facts > div:first-child {
+    border-top: 0;
+  }
+  .item-head:not([data-compact]) .item-facts :is(dt, dd) {
+    margin: 0;
+  }
+  .item-head:not([data-compact]) .item-short {
+    display: inline;
+  }
+  .item-head:not([data-compact]) .item-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .item-head:not([data-compact]) .item-facts dd:not(.pk-meta) {
-    font-size: 20px;
+    justify-self: end;
+    padding-left: 16px;
+    font-size: 17px;
+    line-height: 1.25;
+  }
+  .item-head:not([data-compact]) .item-facts dd.pk-meta {
+    min-width: 0;
+    padding-left: 12px;
+    font-size: var(--type-caption);
+    line-height: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item-head:not([data-compact]) .item-facts > div::before {
+    content: none;
   }
   .item-head[data-compact] {
     padding: 0 12px 0 16px;

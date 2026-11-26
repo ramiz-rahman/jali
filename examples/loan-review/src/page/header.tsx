@@ -92,11 +92,13 @@ export function ApplicationHeader({ item }: { item: number }) {
             {property ? (
               <>
                 {property.address}, {cityLine(property)}
-                <span className="item-dot" aria-hidden>
-                  ·
+                <span className="item-type">
+                  <span className="item-dot" aria-hidden>
+                    ·
+                  </span>
+                  {property.property_type}
+                  {app && app.occupancy !== "Primary residence" ? ` · ${app.occupancy}` : ""}
                 </span>
-                {property.property_type}
-                {app && app.occupancy !== "Primary residence" ? ` · ${app.occupancy}` : ""}
               </>
             ) : (
               " "
@@ -118,7 +120,19 @@ export function ApplicationHeader({ item }: { item: number }) {
       <dl className="item-facts" key={item}>
         {figures.map((figure) => (
           <div key={figure.id} data-tone={figure.tone}>
-            <dt>{collapsed ? figure.short : figure.label}</dt>
+            <dt>
+              {collapsed ? (
+                figure.short
+              ) : (
+                // A phone's ledger shows the short name; a screen reader always hears the full one.
+                <>
+                  <span className="item-label">{figure.label}</span>
+                  <span className="item-short" aria-hidden>
+                    {figure.short}
+                  </span>
+                </>
+              )}
+            </dt>
             <dd>{figure.value}</dd>
             {collapsed ? null : <dd className="pk-meta">{figure.against}</dd>}
           </div>
