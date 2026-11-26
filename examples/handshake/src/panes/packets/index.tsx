@@ -270,10 +270,7 @@ function ListBody({
       <div className="pk-head" data-narrow={list.narrow ? "" : undefined} aria-hidden>
         <span className="pk-c-no">No.</span>
         {list.narrow ? (
-          <>
-            <span className="pk-c-proto">Protocol</span>
-            <span>Source → destination</span>
-          </>
+          <span>Source → destination</span>
         ) : (
           <>
             <span className="pk-c-time">Time</span>
@@ -404,12 +401,13 @@ function PacketRow({
       <span className="pk-c-no">{p.n}</span>
       {/* Narrow, the time gives way to the addresses: the order of the rows already says when. */}
       {narrow ? null : <span className="pk-c-time">{p.rel.toFixed(6)}</span>}
+      {/* Narrow, the first line is who to whom, in full, and the second what: the protocol and the info. */}
       {narrow ? (
         <>
-          {proto}
           <span className="pk-c-addr">
             {p.src} → {p.dst}
           </span>
+          {proto}
           {info}
         </>
       ) : (

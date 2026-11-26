@@ -117,7 +117,7 @@
   }
 
   .pk-head[data-narrow] {
-    grid-template-columns: 5ch 9ch minmax(0, 1fr);
+    grid-template-columns: 5ch minmax(0, 1fr);
   }
 
   /* At least four rows (two when they fold onto two lines), on the rows' own grid. */
@@ -148,17 +148,25 @@
     border-inline-start: 3px solid transparent;
   }
 
+  /* Narrow, a row is two lines: the addresses, whole, beside its number; then the protocol and the info under them. */
   .pk-rows[data-narrow] .pk-row {
     --pk-row: 46px;
-    grid-template-columns: 5ch 9ch minmax(0, 1fr);
+    grid-template-columns: 5ch 8ch minmax(0, 1fr);
     grid-template-rows: 1fr 1fr;
     align-content: center;
     row-gap: 0;
   }
 
+  .pk-rows[data-narrow] .pk-c-addr {
+    grid-column: 2 / -1;
+  }
+
+  .pk-rows[data-narrow] .pk-c-proto {
+    grid-column: 2;
+  }
+
   .pk-rows[data-narrow] .pk-c-info {
-    grid-column: 1 / -1;
-    padding-inline-start: 2ch;
+    grid-column: 3;
     color: var(--cy-ink);
   }
 
