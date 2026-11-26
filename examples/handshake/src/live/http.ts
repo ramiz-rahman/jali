@@ -92,6 +92,107 @@ export async function request(
   }
 }
 
+/** Bytes counted at a time (ms, `performance.now()`). */
+export type OnBytes = (bytes: number, now: number) => void;
+
+/**
+ * Streams a download, counting each chunk as it arrives, until the body ends or `signal` aborts (which rejects).
+ * Returns the response's Server-Timing.
+ */
+export async function download(
+  url: string,
+  signal: AbortSignal,
+  onBytes: OnBytes,
+): Promise<string> {
+  const response = await fetch(url, { cache: "no-store", credentials: "omit", signal });
+  if (!response.ok || !response.body) {
+    await response.body?.cancel();
+    throw new HttpError(
+      response.status,
+      retryTime(response.headers.get("retry-after")),
+      `HTTP ${response.status} from ${new URL(url).hostname}`,
+    );
+  }
+  const reader = response.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    onBytes(value.byteLength, performance.now());
+  }
+  return response.headers.get("server-timing") ?? "";
+}
+
+/** The upload body's building block: a Blob made of one repeated chunk is cheap to build at any size. */
+const ZEROS = 1_000_000;
+let zeros: Uint8Array<ArrayBuffer> | undefined;
+
+/**
+ * Uploads `bytes` (a multiple of 1 MB), counting progress as the browser reports it, until it completes or `signal`
+ * aborts (which rejects). Returns the response's Server-Timing.
+ *
+ * XHR with a Blob body, because Chrome sends an ArrayBuffer body at about 220 Mbps whatever the link, and a fetch can't
+ * report upload progress. A streamed fetch body would do both, but needs HTTP/2, and speed.cloudflare.com offers only
+ * HTTP/1.1. (Measured in testbed/.)
+ */
+export function upload(
+  url: string,
+  bytes: number,
+  signal: AbortSignal,
+  onBytes: OnBytes,
+): Promise<string> {
+  zeros ??= new Uint8Array(ZEROS);
+  const chunk = zeros;
+  const body = new Blob(Array.from({ length: Math.ceil(bytes / ZEROS) }, () => chunk));
+  return new Promise((resolve, reject) => {
+    signal.throwIfAborted();
+    const xhr = new XMLHttpRequest();
+    let sent = 0;
+    const count = (loaded: number) => {
+      if (loaded > sent) onBytes(loaded - sent, performance.now());
+      sent = Math.max(sent, loaded);
+    };
+    const abort = () => xhr.abort();
+    const done = () => signal.removeEventListener("abort", abort);
+    xhr.open("POST", url);
+    xhr.upload.onprogress = (event) => count(event.loaded);
+    xhr.onload = () => {
+      done();
+      count(body.size);
+      if (xhr.status >= 200 && xhr.status < 300)
+        resolve(xhr.getResponseHeader("server-timing") ?? "");
+      else
+        reject(
+          new HttpError(
+            xhr.status,
+            retryTime(xhr.getResponseHeader("retry-after")),
+            `HTTP ${xhr.status} from ${new URL(url).hostname}`,
+          ),
+        );
+    };
+    xhr.onerror = () => {
+      done();
+      reject(new TypeError("Upload failed"));
+    };
+    xhr.onabort = () => {
+      done();
+      reject(signal.reason);
+    };
+    signal.addEventListener("abort", abort, { once: true });
+    xhr.send(body);
+  });
+}
+
+/** A WebSocket with a subprotocol: its own function, so tests can put a fixture in its place. */
+export function socket(url: string, protocol: string): WebSocket {
+  return new WebSocket(url, protocol);
+}
+
+/** Something a run couldn't do (`what`), and why, in `failure()`'s words. */
+export interface Failure {
+  what: string;
+  why: string;
+}
+
 export function failure(error: unknown): string {
   if (error instanceof DOMException && error.name === "TimeoutError")
     return "The request timed out. Check connectivity and retry.";

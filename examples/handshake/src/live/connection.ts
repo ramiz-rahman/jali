@@ -2,24 +2,38 @@
  * The connection measurement: Cloudflare's trace, read when the pane opens, and a run the person starts (idle
  * latency, download and upload with latency under load, then the HTTP/3 experiment). It lives for the session, in
  * `connectionStore`, so every Connection pane shows the same run and a lesson can read it.
+ *
+ * Each direction runs until its rate settles or it reaches a limit (RUN), counted in half-second windows: a download
+ * as its bytes arrive, an upload from what the server confirmed. Latency is probed on a host of its own, so a probe
+ * never waits behind the transfer on the same connection: it measures the path's queue, which is what bufferbloat is.
  */
 import { createStore, IDLE, LOADING, type Remote } from "#src/store.ts";
 import {
+  confirmedWindows,
   h3Outcome,
+  latencySettled,
   H3_TEXT,
-  mbps,
+  meter,
+  nextUploadBytes,
   onH3,
   parseServerTiming,
   parseTrace,
+  rateOf,
   RUN,
+  settled,
   type H3Outcome,
+  type Sent,
   type TcpStats,
+  type Throughput,
   type Trace,
 } from "./connection-model";
-import { delay, failure, fresh, request, SPEED } from "./http";
+import { delay, download, failure, fresh, request, SPEED, upload, type Failure } from "./http";
+import { freeLink, takeLink } from "./link";
 
 /** The stages of a run, in order. */
 export type Stage = "idle" | "download" | "upload" | "h3";
+
+export type Direction = "download" | "upload";
 
 export const STAGE_TITLE: Record<Stage, string> = {
   idle: `Idle latency · ${RUN.idleSamples} requests`,
@@ -28,16 +42,24 @@ export const STAGE_TITLE: Record<Stage, string> = {
   h3: "HTTP/3 upgrade experiment",
 };
 
-export type TransferStep = {
-  id: string;
-  direction: "download" | "upload";
-  bytes: number;
-  ms: number;
-  rate: number;
-  ttfb?: number;
-  transfer?: number;
-  protocol?: string;
+/** A stage's name where a failure names it: short, since stages that failed alike are listed together. */
+const STAGE_NAME: Record<Stage, string> = {
+  idle: "Idle latency",
+  download: "Download",
+  upload: "Upload",
+  h3: "HTTP/3 check",
 };
+
+/**
+ * Where latency is probed: Cloudflare's trace on its resolver's host, which is served at the edge and shares no
+ * connection with the speed host. If that host is blocked, the speed host itself, where HTTP/1.1 still gives a probe
+ * its own connection while a transfer holds one.
+ */
+export const PROBES = [
+  { host: "one.one.one.one", url: "https://one.one.one.one/cdn-cgi/trace" },
+  { host: "speed.cloudflare.com", url: `${SPEED}/__down?bytes=0` },
+] as const;
+export type Probe = (typeof PROBES)[number];
 
 export type RunLog = {
   id: string;
@@ -49,27 +71,31 @@ export type RunLog = {
 };
 
 export type ConnectionSession = {
-  status: "idle" | "running" | "complete" | "cancelled";
+  /** `unreachable`: neither latency host answered, so the run stopped there (the rest goes to Cloudflare too). */
+  status: "idle" | "running" | "complete" | "cancelled" | "unreachable";
   /** The stage running now. */
   stage?: Stage;
   trace: Remote<Trace>;
+  /** Where this run's latency samples went. */
+  probe?: Probe;
   idle: number[];
   downloadLatency: number[];
   uploadLatency: number[];
-  steps: TransferStep[];
+  transfers: Partial<Record<Direction, Throughput>>;
   tcp?: TcpStats;
   log: RunLog[];
-  errors: string[];
+  errors: Failure[];
   h3?: H3Outcome;
   finishedAt?: string;
 };
 
 const EMPTY_RUN = {
   stage: undefined,
+  probe: undefined,
   idle: [],
   downloadLatency: [],
   uploadLatency: [],
-  steps: [],
+  transfers: {},
   tcp: undefined,
   log: [],
   errors: [],
@@ -98,6 +124,8 @@ export function phaseOf(s: ConnectionSession): string {
       return s.errors.length ? "Finished with unavailable stages" : "Complete";
     case "cancelled":
       return "Cancelled · partial results retained";
+    case "unreachable":
+      return "Cloudflare unreachable";
   }
 }
 
@@ -132,84 +160,159 @@ export function cancelConnection() {
 }
 
 async function ping(signal: AbortSignal) {
-  const result = await request(fresh(`${SPEED}/__down?bytes=0`), signal, {}, false, 8_000);
+  const probe = session().probe ?? PROBES[0];
+  const result = await request(fresh(probe.url), signal, {}, probe === PROBES[0], 8_000);
   const tcp = parseServerTiming(result.serverTiming);
   if (tcp) publish({ tcp });
-  return result.elapsed;
+  return result;
 }
 
-/** Pings that finish after the load ends are aborted, so they cannot become loaded samples. */
-async function throughput(direction: TransferStep["direction"], signal: AbortSignal) {
-  const local = new AbortController();
-  const combined = AbortSignal.any([signal, local.signal]);
+/** Opens the probe connection on the first host that answers; its handshake isn't a sample. */
+async function chooseProbe(signal: AbortSignal) {
+  for (const probe of PROBES) {
+    publish({ probe });
+    try {
+      const result = await ping(signal);
+      if (probe === PROBES[0]) {
+        const colo = (() => {
+          try {
+            return parseTrace(result.text).colo;
+          } catch {
+            return undefined;
+          }
+        })();
+        const speed = session().trace;
+        const speedColo = speed.status === "ready" ? speed.data.colo : undefined;
+        log(
+          `Latency probes: ${probe.host}${colo ? `, answered in ${colo}` : ""}${speedColo ? `; transfers in ${speedColo}` : ""}.`,
+        );
+      } else log(`${PROBES[0].host} did not answer; latency probes use ${probe.host}.`, "warn");
+      return;
+    } catch (error) {
+      signal.throwIfAborted();
+      if (probe === PROBES.at(-1)) throw error;
+    }
+  }
+}
+
+const MB = (bytes: number) => `${Math.round(bytes / 1_000_000)} MB`;
+
+function summary(direction: Direction, t: Throughput) {
+  const rate = t.rate === undefined ? "no rate" : `${t.rate.toFixed(2)} Mbps`;
+  const how =
+    t.stop === "settled"
+      ? `settled after ${(t.ms / 1000).toFixed(1)} s`
+      : t.stop === "bytes"
+        ? `reached ${MB(RUN.maxBytes)} after ${(t.ms / 1000).toFixed(1)} s`
+        : t.stop === "time"
+          ? `did not settle in ${RUN.maxMs / 1000} s`
+          : "stopped early";
+  return `${direction} ${rate} · ${how} · ${MB(t.bytes)}`;
+}
+
+/**
+ * One direction: transfers back to back until the rate settles or a limit is reached, with latency probed alongside.
+ * Each runs on `connections` connections, counted together. Probes started in the ramp-up, or finishing after the
+ * transfer, are not loaded samples.
+ */
+async function throughput(direction: Direction, signal: AbortSignal) {
+  const stop = new AbortController();
+  const both = AbortSignal.any([signal, stop.signal]);
   const field = direction === "download" ? "downloadLatency" : "uploadLatency";
-  let pingFailure: string | undefined;
-  const pinger = (async () => {
-    while (!combined.aborted) {
+  const uploading = direction === "upload";
+  const started = performance.now();
+  let probeFailure: string | undefined;
+  // A download's windows are its bytes as they arrive. An upload's progress only counts its data use and limit; its
+  // windows come from the requests the server confirmed.
+  const counter = meter(uploading ? started : undefined, !uploading);
+  const sent: Sent[] = [];
+  let reason: Throughput["stop"];
+  const end = (why: NonNullable<Throughput["stop"]>) => {
+    reason ??= why;
+    stop.abort();
+  };
+  // The rate has settled; stop if latency has too (or can't, because probing failed).
+  const settle = () => {
+    if (probeFailure !== undefined || latencySettled(session()[field])) end("settled");
+  };
+  const read = (): Throughput => {
+    const t = counter.read(reason);
+    if (!uploading) return t;
+    const windows = confirmedWindows(sent, started, RUN.connections);
+    const bytes = sent.reduce((n, r) => n + r.bytes, 0);
+    const until = Math.max(started, ...sent.map((r) => r.end));
+    return { ...t, windows, rate: rateOf(windows, bytes, until - started) };
+  };
+  const show = () => publish({ transfers: { ...session().transfers, [direction]: read() } });
+  const onBytes = (bytes: number, now: number) => {
+    const { closed, stop: why } = counter.add(bytes, now);
+    if (why === "settled") settle();
+    else if (why) end(why);
+    if (closed && !uploading) show();
+  };
+  const timer = setTimeout(() => end("time"), RUN.maxMs);
+  show();
+
+  const prober = (async () => {
+    while (!both.aborted) {
+      const at = performance.now();
       try {
-        const sample = await ping(combined);
-        if (!combined.aborted) publish({ [field]: [...session()[field], sample] });
-        await delay(120, combined);
+        const { elapsed } = await ping(both);
+        if (!both.aborted && at - started >= RUN.rampMs)
+          publish({ [field]: [...session()[field], elapsed] });
+        await delay(RUN.probeGapMs, both);
       } catch (error) {
-        if (!combined.aborted) pingFailure = failure(error);
+        if (!both.aborted) probeFailure = failure(error);
         break;
       }
     }
   })();
-  try {
-    for (const size of RUN.sizes) {
-      signal.throwIfAborted();
-      const url = fresh(`${SPEED}/${direction === "download" ? `__down?bytes=${size}` : "__up"}`);
-      const result = await request(
-        url,
-        signal,
-        direction === "upload" ? { method: "POST", body: new Uint8Array(size) } : {},
-        false,
-        RUN.timeoutMs,
+
+  const keep = (serverTiming: string) => {
+    const tcp = parseServerTiming(serverTiming);
+    if (tcp) publish({ tcp });
+  };
+  const downloads = async () => {
+    while (!both.aborted)
+      keep(
+        await download(fresh(`${SPEED}/__down?bytes=${RUN.downloadRequestBytes}`), both, onBytes),
       );
-      if (direction === "download" && result.bytes !== size)
-        throw new Error(
-          `Expected ${size} bytes; received ${result.bytes}. Retry without a content filter.`,
-        );
-      // Upload requestStart→responseStart includes the upload; the browser offers no upload-only timing.
-      const rate = mbps(
-        size,
-        direction === "download" && (result.transfer ?? 0) > 0
-          ? (result.transfer ?? result.elapsed)
-          : result.elapsed,
-      );
-      if (rate === undefined) throw new Error("The browser returned an invalid transfer duration.");
-      const tcp = parseServerTiming(result.serverTiming);
-      publish({
-        steps: [
-          ...session().steps,
-          {
-            id: `${direction}-${size}`,
-            direction,
-            bytes: size,
-            ms: result.elapsed,
-            rate,
-            ttfb: result.ttfb,
-            transfer: result.transfer,
-            protocol: result.protocol,
-          },
-        ],
-        ...(tcp ? { tcp } : {}),
-      });
-      log(
-        `${direction} ${size / 1_000_000} MB · ${rate.toFixed(2)} Mbps · ${result.elapsed.toFixed(0)} ms`,
-        "ok",
-      );
-      if (result.elapsed > RUN.slowStepMs) {
-        log(`${direction}: step exceeded ${RUN.slowStepMs / 1000} s; larger sizes skipped.`);
-        break;
-      }
+  };
+  const uploads = async (connection: number) => {
+    let last: Sent | undefined;
+    while (!both.aborted) {
+      const bytes = nextUploadBytes(last);
+      const start = performance.now();
+      keep(await upload(fresh(`${SPEED}/__up`), bytes, both, onBytes));
+      last = { connection, start, end: performance.now(), bytes };
+      sent.push(last);
+      if (settled(confirmedWindows(sent, started, RUN.connections))) settle();
+      show();
     }
+  };
+  try {
+    await Promise.all(
+      Array.from({ length: RUN.connections }, (_, c) => (uploading ? uploads(c) : downloads())),
+    );
+  } catch (error) {
+    // Our own stop ends a transfer mid-body; that is the plan, not a failure.
+    if (signal.aborted || !stop.signal.aborted) throw error;
   } finally {
-    local.abort();
-    await pinger;
-    if (pingFailure)
-      publish({ errors: [...session().errors, `${direction} loaded pings: ${pingFailure}`] });
+    clearTimeout(timer);
+    stop.abort();
+    await prober;
+    if (!signal.aborted) {
+      show();
+      const t = session().transfers[direction];
+      if (t) log(summary(direction, t), t.rate === undefined ? "warn" : "ok");
+    }
+    if (probeFailure)
+      publish({
+        errors: [
+          ...session().errors,
+          { what: `Latency under ${direction} load`, why: probeFailure },
+        ],
+      });
   }
 }
 
@@ -237,7 +340,7 @@ async function http3(signal: AbortSignal) {
 }
 
 export async function runConnection(): Promise<void> {
-  if (controller) return;
+  if (controller || !takeLink("connection")) return;
   const own = new AbortController();
   controller = own;
   publish({ status: "running", ...EMPTY_RUN });
@@ -249,20 +352,27 @@ export async function runConnection(): Promise<void> {
       await work();
     } catch (error) {
       own.signal.throwIfAborted();
-      const message = `${STAGE_TITLE[stage]}: ${failure(error)}`;
-      publish({ errors: [...session().errors, message] });
-      log(message, "err");
+      const why = failure(error);
+      publish({ errors: [...session().errors, { what: STAGE_NAME[stage], why }] });
+      log(`${STAGE_TITLE[stage]}: ${why}`, "err");
     }
   };
   try {
     await stage("idle", async () => {
-      await ping(own.signal); // Warm the connection; setup should not distort the idle sample distribution.
+      await chooseProbe(own.signal);
       for (let i = 0; i < RUN.idleSamples; i++) {
-        const sample = await ping(own.signal);
-        publish({ idle: [...session().idle, sample] });
+        const { elapsed } = await ping(own.signal);
+        publish({ idle: [...session().idle, elapsed] });
         await delay(80, own.signal);
       }
     });
+    // Neither latency host answered: the transfers and the HTTP/3 check go to Cloudflare too, so they would only fail
+    // the same way, one after another. Stop, and say it once.
+    if (!session().idle.length) {
+      publish({ status: "unreachable", stage: undefined });
+      log("Stopped: Cloudflare did not answer, and every other stage needs it.", "warn");
+      return;
+    }
     await stage("download", () => throughput("download", own.signal));
     await stage("upload", () => throughput("upload", own.signal));
     await stage("h3", () => http3(own.signal));
@@ -272,5 +382,6 @@ export async function runConnection(): Promise<void> {
     log("Run cancelled. Completed samples remain available.", "warn");
   } finally {
     if (controller === own) controller = undefined;
+    freeLink("connection");
   }
 }

@@ -38,6 +38,11 @@ export const DNS_TYPES = {
   HTTPS: 65,
 } as const;
 export type DnsType = keyof typeof DNS_TYPES;
+
+/** A DNS name as names are compared: lower case, without the root's trailing dot. */
+export const nameKey = (name: string) => name.toLowerCase().trim().replace(/\.$/, "");
+/** The signatures DNSSEC adds to an answer: nothing here asks for them, and nothing shows them. */
+export const RRSIG = 46;
 export type DnsRecord = { name: string; type: number; ttl: number; data: string };
 export type DnsResult = {
   status: number;
@@ -85,7 +90,7 @@ export function dnsStatus(status: number): string {
 export function sameDns(a: DnsResult, b: DnsResult): boolean {
   const records = (rows: DnsRecord[]) =>
     rows
-      .filter((row) => row.type !== 46)
+      .filter((row) => row.type !== RRSIG)
       .map((row) => [
         row.name.toLowerCase().replace(/\.$/, ""),
         row.type,
@@ -177,7 +182,9 @@ export function addresses(results: DnsResult[]): string[] {
   return [
     ...new Set(
       results.flatMap((result) =>
-        result.answers.filter((row) => row.type === 1 || row.type === 28).map((row) => row.data),
+        result.answers
+          .filter((row) => row.type === DNS_TYPES.A || row.type === DNS_TYPES.AAAA)
+          .map((row) => row.data),
       ),
     ),
   ];

@@ -1,14 +1,22 @@
 /** Recorded Cloudflare strings and deterministic statistics: these tests never request the network. */
 import {
+  agree,
   bufferbloat,
+  confirmedWindows,
+  latencySettled,
   bufferGrade,
   h3Outcome,
   keyExchange,
   latencyStats,
   mbps,
   median,
+  meter,
+  nextUploadBytes,
   parseServerTiming,
   parseTrace,
+  rateOf,
+  RUN,
+  settled,
 } from "./connection-model";
 import { retryTime } from "./http";
 
@@ -121,5 +129,103 @@ describe("bufferbloat", () => {
     expect(b.down.added).toBeUndefined();
     expect(b.worst).toBeUndefined();
     expect(bufferbloat(idle, [60, 60], [30, 30, 30]).worst).toBeUndefined();
+  });
+});
+
+describe("metering a transfer", () => {
+  /** Feeds `mbps(t)` in 50 ms chunks until the meter says stop or `untilMs` passes; returns when and why it stopped. */
+  function feed(rate: (ms: number) => number, untilMs = RUN.maxMs, start?: number) {
+    const m = meter(start);
+    for (let now = 0; now <= untilMs; now += 50) {
+      const { stop } = m.add((rate(now) * 1e6) / 8 / 20, now);
+      if (stop) return { at: now, ...m.read(stop) };
+    }
+    return { at: untilMs, ...m.read() };
+  }
+
+  it("counts half-second windows from the first byte", () => {
+    const m = meter();
+    expect(m.add(1000, 100).closed).toBe(false);
+    expect(m.add(1000, 550).closed).toBe(false);
+    // 1 s after the first byte: two windows have closed, the second empty.
+    expect(m.add(1000, 1100).closed).toBe(true);
+    expect(m.read().windows).toEqual([mbps(2000, RUN.windowMs), 0]);
+    expect(m.read().bytes).toBe(3000);
+  });
+  it("settles once the windows after the ramp-up agree, and not sooner", () => {
+    const steady = feed(() => 100);
+    expect(steady.stop).toBe("settled");
+    expect(steady.at).toBe(RUN.rampMs + RUN.settleWindows * RUN.windowMs);
+    expect(steady.rate).toBeCloseTo(100);
+    // Slow start: a rate that is still doubling never settles while it doubles.
+    const ramping = feed((ms) => Math.min(100, 2 ** (ms / 250)));
+    expect(ramping.stop).toBe("settled");
+    expect(ramping.rate).toBeCloseTo(100);
+  });
+  it("leaves the ramp-up out of the rate", () => {
+    expect(rateOf([5, 40, 100, 100, 100], 0, 0)).toBe(100);
+    expect(rateOf([5, 40], 0, 0)).toBe(22.5);
+    expect(rateOf([], 1_000_000, 1000)).toBe(8);
+  });
+  it("needs every window within the band", () => {
+    expect(settled([1, 1, 100, 100, 100, 100])).toBe(true);
+    expect(settled([1, 1, 100, 100, 100])).toBe(false);
+    expect(settled([1, 1, 100, 100, 100, 115])).toBe(false);
+    expect(settled([1, 1, 0, 0, 0, 0])).toBe(false);
+  });
+  it("doesn't take a rate still creeping up for a plateau", () => {
+    expect(agree([100, 101, 99, 100])).toBe(true);
+    expect(agree([33, 34, 35, 36])).toBe(false);
+    expect(agree([])).toBe(false);
+  });
+  it("waits for latency under load to stop rising", () => {
+    const flat = Array.from({ length: 10 }, () => 40);
+    expect(latencySettled(flat)).toBe(true);
+    expect(latencySettled(flat.slice(1))).toBe(false);
+    // A queue still filling: 30 ms more in the last five than the five before.
+    expect(latencySettled([40, 45, 50, 55, 60, 70, 75, 80, 85, 90])).toBe(false);
+    // Within 5 ms, or 10% of a large delay.
+    expect(latencySettled([20, 20, 20, 20, 20, 24, 24, 24, 24, 24])).toBe(true);
+    expect(latencySettled([250, 250, 250, 250, 250, 270, 270, 270, 270, 270])).toBe(true);
+  });
+  it("stops at the data limit", () => {
+    const fast = feed(() => 5000);
+    expect(fast.stop).toBe("bytes");
+    expect(fast.bytes).toBeGreaterThanOrEqual(RUN.maxBytes);
+  });
+  it("counts an upload from when it was sent", () => {
+    const m = meter(0);
+    m.add(1000, 600);
+    expect(m.read().windows).toEqual([0]);
+    expect(m.read().ms).toBe(600);
+  });
+});
+
+describe("rating an upload by what the server confirmed", () => {
+  const at = (connection: number, start: number, ms: number, mb: number) => ({
+    connection,
+    start,
+    end: start + ms,
+    bytes: mb * 1e6,
+  });
+  it("spreads each request over its time and sums the connections", () => {
+    // Two connections, each 1 MB per second (8 Mbps): 16 Mbps together.
+    const sent = [at(0, 0, 1000, 1), at(1, 0, 1000, 1), at(0, 1000, 1000, 1), at(1, 1000, 1000, 1)];
+    expect(confirmedWindows(sent, 0, 2)).toEqual([16, 16, 16, 16]);
+  });
+  it("stops where every connection has confirmed", () => {
+    const sent = [at(0, 0, 2000, 2), at(1, 0, 1000, 1)];
+    expect(confirmedWindows(sent, 0, 2)).toEqual([16, 16]);
+    expect(confirmedWindows([at(0, 0, 1000, 1)], 0, 2)).toEqual([]);
+  });
+  it("counts a gap between a connection's requests as nothing sent", () => {
+    const sent = [at(0, 0, 500, 1), at(0, 1000, 500, 1)];
+    expect(confirmedWindows(sent, 0, 1)).toEqual([16, 0, 16]);
+  });
+  it("sizes the next request to about four seconds at the last one's rate", () => {
+    expect(nextUploadBytes(undefined)).toBe(RUN.uploadFirstBytes);
+    expect(nextUploadBytes(at(0, 0, 400, 1))).toBe(10e6); // 20 Mbps: 10 MB in four seconds
+    expect(nextUploadBytes(at(0, 0, 1000, 0.1))).toBe(RUN.uploadFirstBytes);
+    expect(nextUploadBytes(at(0, 0, 10, 10))).toBe(RUN.uploadLargestBytes);
   });
 });
