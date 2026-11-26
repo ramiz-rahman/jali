@@ -9,7 +9,6 @@ import { definePane, useActivity, useCommands, type PaneProps } from "jali-layou
 import { Alert } from "#src/vendor/cyberspec/components/ui/alert.tsx";
 import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
-import { DataTable } from "#src/vendor/cyberspec/components/ui/data-table.tsx";
 import { Feed } from "#src/vendor/cyberspec/components/ui/feed.tsx";
 import { HexStat, HexStatGroup } from "#src/vendor/cyberspec/components/ui/hex-stat.tsx";
 import { Meter } from "#src/vendor/cyberspec/components/ui/meter.tsx";
@@ -23,9 +22,10 @@ import {
   connectionStore,
   loadTrace,
   phaseOf,
+  PROBES,
   runConnection,
   type ConnectionSession,
-  type TransferStep,
+  type Direction,
 } from "#src/live/connection.ts";
 import {
   bufferbloat,
@@ -39,18 +39,24 @@ import {
   type Loaded,
   type TcpStats,
 } from "#src/live/connection-model.ts";
-import { RemoteState } from "./parts/remote";
-import { Empty, Failed, Live, Loading, PaneBody } from "./parts/states";
-import { useStore } from "./parts/use-store";
+import { linkStore } from "#src/live/link.ts";
+import { RemoteState } from "#src/ui/molecules/remote-state.tsx";
+import { Causes, Empty, Failed, Loading } from "#src/ui/molecules/states.tsx";
+import { useStore } from "#src/ui/lib/use-store.ts";
+import { Live } from "#src/ui/atoms/badges.tsx";
+import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
+import { Gauge, gaugeNote } from "./gauge";
+import { WorldPanel } from "./world";
 
 const ms = (value: number | undefined) =>
   value === undefined ? "Not exposed" : `${value.toFixed(2)} ms`;
-const MB = (bytes: number) => `${bytes / 1_000_000} MB`;
 const run = () => void runConnection();
 
 function ConnectionPane({ paused }: PaneProps) {
   const session = useStore(connectionStore);
   const running = session.status === "running";
+  // One measurement holds the link at a time (live/link.ts).
+  const link = useStore(linkStore);
   useActivity(running ? "working" : session.errors.length ? "error" : "idle");
   useEffect(() => {
     if (!paused && session.trace.status === "idle") void loadTrace();
@@ -59,7 +65,7 @@ function ConnectionPane({ paused }: PaneProps) {
     {
       id: "measure.run",
       title: "Run connection measurement",
-      disabled: running ? "A measurement is already running" : false,
+      disabled: link ? "A measurement is already running" : false,
       run,
     },
     {
@@ -82,17 +88,19 @@ function ConnectionPane({ paused }: PaneProps) {
         </div>
         <Live>Live · Cloudflare</Live>
       </header>
-      <RunPanel session={session} idle={bloat.idle} />
-      {/* The results appear once there is something to show: before a run they would be seven empty panels. */}
-      {session.status === "idle" ? null : (
+      <RunPanel session={session} idle={bloat.idle} blocked={link === "mlab"} />
+      {/* The results appear once there is something to show: before a run, or after one that reached nothing, they
+          would be seven empty panels. */}
+      {session.status === "idle" || session.status === "unreachable" ? null : (
         <>
           <LatencyPanel session={session} idle={bloat.idle} />
           <BufferbloatPanel down={bloat.down} up={bloat.up} worst={bloat.worst} />
-          <TransfersPanel steps={session.steps} />
+          <ThroughputPanel session={session} />
           <ServerPanel tcp={session.tcp} />
           <Http3Panel session={session} />
         </>
       )}
+      <WorldPanel />
       <TracePanel session={session} />
       {session.log.length ? (
         <Terminal label="Measurement log" lines={session.log} busy={running} height="18rem" />
@@ -146,35 +154,49 @@ function TracePanel({ session }: { session: ConnectionSession }) {
   );
 }
 
-/** Most data a run can move: every size, both directions. */
-const MOST = RUN.sizes.reduce((n, s) => n + s, 0);
-
 type IdleStats = ReturnType<typeof latencyStats>;
 
-function RunPanel({ session, idle }: { session: ConnectionSession; idle: IdleStats }) {
+const DIRECTIONS = ["download", "upload"] as const satisfies readonly Direction[];
+
+function RunPanel({
+  session,
+  idle,
+  blocked,
+}: {
+  session: ConnectionSession;
+  idle: IdleStats;
+  /** The M-Lab comparison is running. */
+  blocked: boolean;
+}) {
   const running = session.status === "running";
   const phase = phaseOf(session);
-  const last = (direction: TransferStep["direction"]) =>
-    session.steps.filter((s) => s.direction === direction).at(-1);
-  const down = last("download");
-  const up = last("upload");
+  const { download: down, upload: up } = session.transfers;
+  const measuring =
+    running && (session.stage === "download" || session.stage === "upload")
+      ? session.stage
+      : undefined;
   return (
     <Panel
       title="Measure the path"
-      actions={
-        <Badge tone={running ? "flag" : "mute"} status live={running}>
-          {phase}
-        </Badge>
-      }
+      // While it runs, the loading line below names the stage, so the badge would say it twice.
+      actions={running ? undefined : <Badge tone="mute">{phase}</Badge>}
     >
       {/* The answer first: once there are figures, they lead the panel. */}
-      {idle || down || up ? (
+      {idle || down || up || measuring ? (
         <div className="hs-readouts">
           {idle ? (
             <Readout label="Idle median" value={idle.median} precision={1} unit="ms" />
           ) : null}
-          {down ? <Readout label="Download" value={down.rate} precision={2} unit="Mbps" /> : null}
-          {up ? <Readout label="Upload" value={up.rate} precision={2} unit="Mbps" /> : null}
+          {DIRECTIONS.map((direction) =>
+            session.transfers[direction] || measuring === direction ? (
+              <Gauge
+                key={direction}
+                direction={direction}
+                transfer={session.transfers[direction]}
+                live={measuring === direction}
+              />
+            ) : null,
+          )}
         </div>
       ) : null}
       {running ? <Loading label={phase} /> : null}
@@ -183,16 +205,22 @@ function RunPanel({ session, idle }: { session: ConnectionSession; idle: IdleSta
           Partial samples are retained. Run again starts a new measurement.
         </Alert>
       ) : null}
-      {session.errors.length ? (
-        <Failed title="Some stages were unavailable" retry={run}>
-          {session.errors.join(" · ")}
+      {/* Run again, under it, is the retry. */}
+      {session.status === "unreachable" ? (
+        <Failed title="Couldn’t reach Cloudflare">
+          <Causes failures={session.errors} />
+          <p>The transfers and the HTTP/3 check weren’t run: they go to Cloudflare too.</p>
+        </Failed>
+      ) : session.errors.length ? (
+        <Failed title="Some stages were unavailable">
+          <Causes failures={session.errors} />
         </Failed>
       ) : null}
       <div className="hs-actions">
         <Tooltip
-          content={`${RUN.idleSamples} idle samples, progressive transfers, loaded latency, then an HTTP/3 check`}
+          content={`${RUN.idleSamples} idle samples, download and upload until steady, latency under load, then an HTTP/3 check`}
         >
-          <Button tone="primary" size="lg" disabled={running} onClick={run}>
+          <Button tone="primary" size="lg" disabled={running || blocked} onClick={run}>
             {session.status === "idle" ? "Run" : "Run again"}
           </Button>
         </Tooltip>
@@ -200,9 +228,11 @@ function RunPanel({ session, idle }: { session: ConnectionSession; idle: IdleSta
       </div>
       {/* What a run costs, said before it starts; after, a short line. */}
       <p className={session.status === "idle" ? "hs-say" : "hs-note"}>
-        Uses up to <strong>{(MOST * 2) / 1_000_000} MB</strong> ({MB(MOST)} down + {MB(MOST)} up):
-        transfers of {RUN.sizes.map((s) => (s < 1_000_000 ? `${s / 1000} kB` : MB(s))).join(" → ")}{" "}
-        each way, stopping early once a step takes over {RUN.slowStepMs / 1000} s.
+        Each direction runs until its rate and latency hold steady, for at most{" "}
+        <strong>
+          {RUN.maxMs / 1000} s or {RUN.maxBytes / 1_000_000} MB
+        </strong>
+        . A faster link uses more data: about 40 MB each way at 100 Mbps.
       </p>
       {session.status === "idle" ? (
         <p className="hs-note">
@@ -212,8 +242,8 @@ function RunPanel({ session, idle }: { session: ConnectionSession; idle: IdleSta
       {session.finishedAt ? (
         <p className="hs-note">
           Finished {new Date(session.finishedAt).toLocaleTimeString()}. Download and upload are the
-          rates of the largest transfer that finished. Kept until you reload; run again after
-          changing network.
+          median half-second rate after each direction’s first second, which is TCP’s ramp-up. Kept
+          until you reload; run again after changing network.
         </p>
       ) : null}
     </Panel>
@@ -232,8 +262,10 @@ function LatencyPanel({ session, idle }: { session: ConnectionSession; idle: Idl
   return (
     <Panel title="Latency under the lens">
       <p className="hs-note">
-        Small no-store GETs to speed.cloudflare.com/__down?bytes=0. This is fetch elapsed time,
-        including server and browser overhead, not ICMP ping.
+        {session.probe === PROBES[1]
+          ? `${PROBES[0].host} did not answer, so these are small GETs to speed.cloudflare.com, which go through a Cloudflare Worker and add its time.`
+          : `Small no-store GETs to ${PROBES[0].host}/cdn-cgi/trace, answered at Cloudflare's edge on a connection of their own, so they never wait behind a transfer.`}{" "}
+        This is fetch elapsed time, including browser overhead, not ICMP ping.
       </p>
       <HexStatGroup
         label="Choose latency series; values are completed sample counts"
@@ -332,8 +364,8 @@ function BufferbloatPanel({ down, up, worst }: { down: Loaded; up: Loaded; worst
       <p className="hs-note">
         Lab scale for max(download median, upload median) − idle median: A &lt;5 ms; B 5–&lt;30; C
         30–&lt;60; D 60–&lt;100; E 100–200; F &gt;200. A negative delta is sampling variation.
-        Loaded requests run concurrently with each transfer series; this short single-stream test
-        may not saturate your link.
+        Loaded samples are taken during each transfer from its second second on, and it keeps going
+        until they stop rising, so a deep queue has time to fill.
       </p>
       <Alert title="If delay rises under load" tone="info">
         Enable Smart Queue Management (SQM) with fq_codel or CAKE on the router and set its shaper
@@ -344,38 +376,66 @@ function BufferbloatPanel({ down, up, worst }: { down: Loaded; up: Loaded; worst
   );
 }
 
-function TransfersPanel({ steps }: { steps: TransferStep[] }) {
+const THROUGHPUT = [
+  { key: "download", name: "Down", label: "Download Mbps per half second" },
+  { key: "upload", name: "Up", label: "Upload Mbps per half second" },
+] as const;
+
+/** Each direction's half-second rates: the ramp-up, then the plateau the result is read from. */
+function ThroughputPanel({ session }: { session: ConnectionSession }) {
+  const [shown, setShown] = useState<Direction>("download");
+  const series = THROUGHPUT.find((s) => s.key === shown) ?? THROUGHPUT[0];
+  const transfer = session.transfers[shown];
+  const live = session.status === "running" && session.stage === shown;
+  const top = Math.max(1, ...(transfer?.windows ?? [0]));
   return (
-    <Panel title="Transfer steps">
-      {steps.length ? (
-        <DataTable<TransferStep>
-          caption="Completed transfers"
-          code="DECIMAL MB / Mbps"
-          rowLabel={(step) => `${step.direction}, ${MB(step.bytes)}`}
-          rows={steps}
-          columns={[
-            {
-              id: "direction",
-              header: "Direction",
-              rowHeader: true,
-              cell: (step) => step.direction,
-            },
-            { id: "size", header: "MB", numeric: true, cell: (step) => step.bytes / 1_000_000 },
-            { id: "rate", header: "Mbps", numeric: true, cell: (step) => step.rate.toFixed(2) },
-            { id: "elapsed", header: "Elapsed", cell: (step) => ms(step.ms) },
-            { id: "ttfb", header: "TTFB", cell: (step) => ms(step.ttfb) },
-            { id: "transfer", header: "Response transfer", cell: (step) => ms(step.transfer) },
-          ]}
-        />
+    <Panel title="Throughput over time">
+      <HexStatGroup
+        label="Choose a direction; values are its result in Mbps"
+        columns={2}
+        minSize={70}
+      >
+        {THROUGHPUT.map((s) => (
+          <HexStat
+            key={s.key}
+            name={s.name}
+            value={Math.round(session.transfers[s.key]?.rate ?? 0)}
+            selected={shown === s.key}
+            onClick={() => setShown(s.key)}
+          />
+        ))}
+      </HexStatGroup>
+      {transfer?.windows.length ? (
+        <>
+          <SignalGraph
+            label={series.label}
+            data={transfer.windows}
+            unit="Mbps"
+            min={0}
+            max={top * 1.15}
+            precision={1}
+            live={live}
+          />
+          <p className="hs-note">{gaugeNote(transfer, live)}</p>
+        </>
       ) : (
-        <Empty title="No transfers yet">Completed sizes appear here, including partial runs.</Empty>
+        <Empty title="No transfer yet">
+          Each direction’s half-second rates appear here as it runs, including a partial run.
+        </Empty>
       )}
       <p className="hs-note">
-        Download Mbps uses response transfer duration when Resource Timing exposes it, otherwise
-        fetch elapsed time. Upload Mbps uses payload / total request time, including server
-        response; response transfer is not upload duration. TTFB during POST includes sending the
-        body. Timing-Allow-Origin controls visibility; reused connections report zero setup phases.
+        The first second is TCP’s slow start, and is left out of the result. Each direction runs on{" "}
+        {RUN.connections} connections and stops once {RUN.settleWindows} half-seconds in a row agree
+        within {RUN.settleBand * 100}% and latency under load has stopped rising: a router’s queue
+        can go on filling after the rate is flat. A rate that never settles usually means loss or
+        other traffic on the link.
       </p>
+      {shown === "upload" ? (
+        <p className="hs-note">
+          The upload line is what the server confirmed, not what your browser handed to its send
+          buffer, so it trails the transfer by up to a request.
+        </p>
+      ) : null}
     </Panel>
   );
 }
@@ -425,9 +485,8 @@ function ServerPanel({ tcp }: { tcp?: TcpStats }) {
         </Empty>
       )}
       <p className="hs-note">
-        Latest cfL4 snapshot from the speed endpoint, not lifetime totals for your network. RTT
-        values are converted from µs to ms. A ping and a transfer can use different pooled
-        connections.
+        Latest cfL4 snapshot from a transfer’s response on the speed endpoint, not lifetime totals
+        for your network. RTT values are converted from µs to ms.
       </p>
     </Panel>
   );

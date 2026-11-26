@@ -1,4 +1,7 @@
 /* Measurement and domain-probe layout: narrow panes keep values readable and wrap long wire fields. */
+@import "./live-visuals.css";
+@import "./panes/probe-dns.css";
+@import "./panes/probe-trace.css";
 @layer app {
   .hs-measure {
     display: grid;
@@ -182,96 +185,16 @@
     flex: 1 1 220px;
     min-width: 0;
   }
-  .hs-dns-row {
-    border-top: 1px solid var(--cy-line-deco);
-    padding-top: 16px;
-    min-width: 0;
-  }
-  .hs-dns-row > header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-  .hs-dns-row > header h4 {
-    margin-right: auto;
-  }
-  .hs-dns-pair {
+}
+/* Around the world (the M-Lab comparison): its places in columns, and the consent dialog's link in the signal ink. */
+@layer app {
+  .hs-world [data-kit="checkbox-group"] {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 2px 16px;
   }
-  .hs-dns-pair > div,
-  .hs-dns-single > div {
-    min-width: 0;
-    display: grid;
-    align-content: start;
-    gap: 10px;
-  }
-  .hs-dns-answers {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 14px;
-  }
-  .hs-dns-answers li {
-    display: grid;
-    gap: 8px;
-    background: color-mix(in srgb, var(--cy-signal) 4%, transparent);
-    padding: 10px;
-    min-width: 0;
-    border-inline-start: 2px solid var(--cy-line-deco);
-  }
-  .hs-dns-answers li > div:first-child {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    justify-content: space-between;
-  }
-  .hs-dns-data {
-    display: block;
-    white-space: pre-wrap;
-  }
-  .hs-https-summary {
-    display: grid;
-    gap: 8px;
-    font-size: var(--hs-text-label);
-    overflow-wrap: anywhere;
-  }
-  .hs-https-summary [data-kit="badge"] {
-    justify-self: start;
-  }
-  .hs-networks,
-  .hs-certs {
-    display: grid;
-    gap: 18px;
-    min-width: 0;
-  }
-  .hs-networks > section,
-  .hs-certs > article {
-    display: grid;
-    gap: 10px;
-    border-top: 1px solid var(--cy-line-deco);
-    padding-top: 12px;
-    min-width: 0;
-  }
-  .hs-certs > article > header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: space-between;
-  }
-  .hs-certs h4 {
-    overflow-wrap: anywhere;
-  }
-  .hs-discoveries ul {
-    padding-inline-start: 20px;
-    columns: 2 180px;
-  }
-  .hs-discoveries li {
-    padding-block: 4px;
-    overflow-wrap: anywhere;
+  .hs-world-link {
+    color: var(--cy-signal);
+    text-underline-offset: 2px;
   }
 }
