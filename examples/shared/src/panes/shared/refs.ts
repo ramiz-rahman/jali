@@ -7,9 +7,13 @@ export function rowId(columns: ColumnInfo[], row: Row): string {
   return cols.map((c) => String(row[c.name] ?? "")).join(":");
 }
 
+/**
+ * A record by its table and id. An id that is a whole number is kept as a number, however it was read (a grid's cell,
+ * a link's text): Jali tells two refs apart by their params' values, so order 7 is one object, not "7" and 7.
+ */
 export const recordRef = (table: TableName, id: string | number): ObjectRef => ({
   kind: "record",
-  params: { table, id },
+  params: { table, id: typeof id === "string" && /^-?(0|[1-9]\d*)$/.test(id) ? Number(id) : id },
 });
 /** The table a table-shaped ref points at. */
 export const tableOf = (ref: ObjectRef): TableName => String(ref.params.table ?? "") as TableName;

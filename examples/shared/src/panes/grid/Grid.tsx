@@ -80,6 +80,52 @@ export interface MenuState {
   y: number;
 }
 
+/** How long typing rests before a column's filter applies: each key doesn't start a query of its own. */
+const FILTER_REST_MS = 250;
+
+/**
+ * A column's filter. It applies as the person types, once they pause, and at once on Enter or on leaving the field.
+ * It shows what the grid filters by, so the grid's Clear empties it too.
+ */
+function FilterInput({
+  column,
+  value,
+  onFilter,
+}: {
+  column: string;
+  value: string;
+  onFilter(column: string, text: string): void;
+}) {
+  const [text, setText] = useState(value);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => setText(value), [value]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const apply = (next: string) => {
+    clearTimeout(timer.current);
+    if (next !== value) onFilter(column, next);
+  };
+  return (
+    <input
+      aria-label={`Filter ${column}`}
+      placeholder="Filter"
+      value={text}
+      onChange={(e) => {
+        const next = e.currentTarget.value;
+        setText(next);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => onFilter(column, next), FILTER_REST_MS);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          apply(e.currentTarget.value);
+        }
+      }}
+      onBlur={(e) => apply(e.currentTarget.value)}
+    />
+  );
+}
+
 export function Grid(p: Props) {
   const bodyRef = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
@@ -176,6 +222,10 @@ export function Grid(p: Props) {
       tabIndex={0}
       role="grid"
       aria-label={p.label}
+      // The list's keys, said to assistive tech rather than printed over every grid.
+      aria-keyshortcuts={["J", "K", p.peek && "Space", p.openBeside && "Alt+Enter"]
+        .filter(Boolean)
+        .join(" ")}
       // The header row is row 1, so the data rows are 2 to total + 1.
       aria-rowcount={p.total + 1}
       aria-activedescendant={
@@ -221,20 +271,10 @@ export function Grid(p: Props) {
                   {c.format === "money" ? "money" : c.type.toLowerCase()}
                 </span>
                 {p.onFilter && (
-                  <input
-                    aria-label={`Filter ${c.name}`}
-                    placeholder="Filter"
-                    defaultValue={p.filters?.[c.name] ?? ""}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        p.onFilter?.(c.name, e.currentTarget.value);
-                      }
-                    }}
-                    onBlur={(e) => {
-                      if (e.currentTarget.value !== (p.filters?.[c.name] ?? ""))
-                        p.onFilter?.(c.name, e.currentTarget.value);
-                    }}
+                  <FilterInput
+                    column={c.name}
+                    value={p.filters?.[c.name] ?? ""}
+                    onFilter={p.onFilter}
                   />
                 )}
               </div>

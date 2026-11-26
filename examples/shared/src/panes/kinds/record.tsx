@@ -1,9 +1,9 @@
 import { FileTextIcon } from "@phosphor-icons/react";
-import { definePane, useActivity, type PaneProps } from "jali-layout/react";
-import type { ParamValue } from "jali-layout";
+import { definePane, useActivity, useJaliState, type PaneProps } from "jali-layout/react";
+import { sameRef, type ParamValue } from "jali-layout";
 import { copyRaw } from "../shared/copyRaw";
-import { useState } from "react";
-import type { ColumnInfo, Relation, Row, TableName } from "../../data/types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ColumnInfo, ObjectRef, Relation, Row, TableInfo, TableName } from "../../data/types";
 import {
   errorText,
   isLoading,
@@ -21,7 +21,7 @@ import {
   rawText,
   isNumericType,
 } from "../format";
-import { foreignKeyRef, relationRef, singular, tableRef } from "../shared/refs";
+import { foreignKeyRef, relationRef, rowId, singular, tableRef } from "../shared/refs";
 import { ErrorState, Loading, NullChip, Shell } from "../shared/states";
 import { PaneGate } from "../shared/PaneGate";
 
@@ -31,12 +31,30 @@ const rowKey = (v: ParamValue): string | number => (typeof v === "number" ? v : 
 /** A record: its table and its id. */
 export const recordParams = { table: String, id: rowKey };
 
-export function RecordPane({ params, paused, openBeside }: PaneProps<typeof recordParams>) {
+export function RecordPane({
+  params,
+  node,
+  paused,
+  openBeside: openLink,
+  select,
+}: PaneProps<typeof recordParams>) {
   const table = params.table as TableName;
   const id = String(params.id);
   const cat = useTableInfo(table, paused);
   const rec = useRecord(table, id, { paused });
   const info = cat.data;
+  // Its relations are read here as well as in the list below (one query, cached), so the link cursor knows them.
+  const rels = useRelations(table, id, rec.data ?? {}, { paused: paused || !rec.data });
+  const openBeside = useLinkCursor({
+    node,
+    table,
+    id,
+    info,
+    row: rec.data ?? undefined,
+    rels: rels.data,
+    select,
+    openLink,
+  });
   const update = useUpdateRow();
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -67,7 +85,8 @@ export function RecordPane({ params, paused, openBeside }: PaneProps<typeof reco
   }
   const row = rec.data;
 
-  const heading = String(row.name ?? row.title ?? row.email ?? `${singular(table)} ${id}`);
+  // The header says which record ("customer 1"); the body adds its name, when it has one, rather than say that again.
+  const name = row.name ?? row.title ?? null;
   const commit = (c: ColumnInfo) => {
     const next = draft;
     setEditing(null);
@@ -83,15 +102,14 @@ export function RecordPane({ params, paused, openBeside }: PaneProps<typeof reco
     <Shell>
       <div className="pk-bar">
         <div className="grow">
-          <div className="pk-name pk-ellipsis">{heading}</div>
+          {name !== null && <div className="pk-name pk-ellipsis">{String(name)}</div>}
           <div className="pk-meta">
+            In{" "}
             <button className="pk-link" onClick={() => openBeside(tableRef(table))}>
               {table}
-            </button>{" "}
-            · <span className="pk-mono">{id}</span>
+            </button>
           </div>
         </div>
-        {update.isPending && <span className="pk-meta">Saving</span>}
       </div>
       {saveError && (
         <div
@@ -206,6 +224,74 @@ export function RecordPane({ params, paused, openBeside }: PaneProps<typeof reco
   );
 }
 
+/**
+ * A record is also a list: of its links (its keys, and the related lists that point at it). The link opened from it
+ * is its selection, so the pane it opens follows the record. When the record changes (the list it follows moved on),
+ * it selects the same link of the new record, and that pane moves too: the customer beside an order follows the order.
+ * As the layout opens, Jali starts the selection on what its follower shows (`selects: "record"`), and the cursor
+ * learns which link that is. Returns the `openBeside` to use for links: it selects the link first.
+ */
+function useLinkCursor({
+  node,
+  table,
+  id,
+  info,
+  row,
+  rels,
+  select,
+  openLink,
+}: Pick<PaneProps, "node" | "select"> & {
+  table: TableName;
+  id: string;
+  info: TableInfo | undefined;
+  row: Row | undefined;
+  rels: Relation[] | undefined;
+  openLink: PaneProps["openBeside"];
+}): PaneProps["openBeside"] {
+  const selected = useJaliState((s) => s.selection[node.id]?.ref);
+  // Each link of this record by a name that holds from one record to the next: a key's column, a list's label. Only
+  // once the row loaded is this record's (a row still loading names nothing yet).
+  const links = useMemo(() => {
+    const m = new Map<string, ObjectRef | null>();
+    if (!info || !row || rowId(info.columns, row) !== id) return m;
+    for (const c of info.columns)
+      if (c.references) m.set(`key:${c.name}`, foreignKeyRef(c, row[c.name] ?? null));
+    for (const r of rels ?? []) m.set(`list:${r.label}`, relationRef(r));
+    return m;
+  }, [info, row, rels, id]);
+  const on = useRef<string | null>(null);
+  // Learn the link the selection names: one opened here, or the follower's object as the layout opened.
+  useEffect(() => {
+    if (!selected) return;
+    for (const [name, ref] of links)
+      if (ref && sameRef(ref, selected)) {
+        on.current = name;
+        return;
+      }
+  }, [selected, links]);
+  // A new record: select its link of the same name (none, when it has no value there), once that link is known.
+  const shown = useRef(`${table}:${id}`);
+  useEffect(() => {
+    const here = `${table}:${id}`;
+    if (shown.current === here || !on.current || !links.has(on.current)) return;
+    shown.current = here;
+    const next = links.get(on.current) ?? null;
+    if (!sameRef(next ?? undefined, selected)) select(next);
+    // The selection is read, not watched: only a new record (and its links arriving) moves it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [table, id, links, select]);
+
+  return (ref, options) => {
+    for (const [name, link] of links)
+      if (link && sameRef(link, ref)) {
+        on.current = name;
+        select(ref);
+        break;
+      }
+    return openLink(ref, options);
+  };
+}
+
 const JSON_CUT = 72;
 /** A JSON value: compact and monospaced, cut short, with an expander that shows it indented. */
 function JsonValue({ text, open, toggle }: { text: string; open: boolean; toggle(): void }) {
@@ -285,6 +371,8 @@ export const recordKind = definePane("record", {
   icon: FileTextIcon,
   width: { min: 360, comfortable: 440, max: 600 },
   height: { min: 240 },
+  // A record is a list of its links (useLinkCursor): with no selection, it starts on the record its follower shows.
+  selects: "record",
   Component: RecordPane,
 });
 

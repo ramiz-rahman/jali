@@ -29,5 +29,7 @@ export const auditKind = definePane("audit", {
   icon: ClockCounterClockwiseIcon,
   width: { min: 360, comfortable: 480 },
   height: { min: 240 },
+  // Its rows name records (what each event changed): with no selection, it starts on the one its detail shows.
+  selects: "record",
   Component: AuditPane,
 });

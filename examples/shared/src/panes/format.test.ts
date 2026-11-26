@@ -16,7 +16,7 @@ import {
   formatMs,
   isNumericType,
 } from "./format";
-import { foreignKeyRef, relationRef, rowId } from "./shared/refs";
+import { foreignKeyRef, recordRef, relationRef, rowId } from "./shared/refs";
 
 const col = (name: string, type = "text", extra: Partial<ColumnInfo> = {}): ColumnInfo => ({
   name,
@@ -65,12 +65,18 @@ describe("relation links", () => {
   });
   it("links foreign keys to records, never nulls", () => {
     const fk = col("customer_id", "integer", { references: { table: "customers", column: "id" } });
+    // A whole-number id is a number however it was read, so a grid's row and a link name the same object.
     expect(foreignKeyRef(fk, 69)).toEqual({
       kind: "record",
-      params: { table: "customers", id: "69" },
+      params: { table: "customers", id: 69 },
     });
+    expect(foreignKeyRef(fk, "69")).toEqual(foreignKeyRef(fk, 69));
     expect(foreignKeyRef(fk, null)).toBeNull();
     expect(foreignKeyRef(col("status"), "paid")).toBeNull();
+  });
+  it("keeps an id that isn't a whole number as text", () => {
+    expect(recordRef("order_items", "789:2").params.id).toBe("789:2");
+    expect(recordRef("codes", "007").params.id).toBe("007");
   });
   it("turns a relation into a related ref", () => {
     expect(

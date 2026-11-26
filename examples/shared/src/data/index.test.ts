@@ -19,6 +19,25 @@ describe("data layer", () => {
       column: "customer_id",
     });
   });
+  it("filters text by what it contains, ignoring case; numbers and relations exactly", async () => {
+    const proc = await api.rows("orders", { contains: { status: "PROC" }, limit: 1000 });
+    expect(proc.total).toBeGreaterThan(0);
+    expect(proc.rows.every((r) => r.status === "processing")).toBe(true);
+    // The typed text's own wildcards match only themselves.
+    expect((await api.rows("orders", { contains: { status: "%" } })).total).toBe(0);
+    expect((await api.rows("orders", { contains: { status: "_" } })).total).toBe(0);
+    const both = await api.rows("orders", {
+      where: { customer_id: 1 },
+      contains: { status: "d" },
+      limit: 1000,
+    });
+    expect(both.rows.every((r) => r.customer_id === 1 && String(r.status).includes("d"))).toBe(
+      true,
+    );
+    await expect(api.rows("orders", { contains: { "no such": "x" } })).rejects.toThrow(
+      "Invalid filter column",
+    );
+  });
   it("loads the loan book; application facts match the rows", async () => {
     const { applicationFacts, LOAN_BOOK } = await import("./sample-sql");
     const catalog = await api.catalog();

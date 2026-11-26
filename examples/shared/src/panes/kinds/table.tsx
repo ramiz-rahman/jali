@@ -1,7 +1,7 @@
 import { TableIcon } from "@phosphor-icons/react";
-import { definePane, type PaneProps } from "jali-layout/react";
-import { keyHint } from "jali-layout";
-import { useMemo, useState } from "react";
+import { definePane, useJaliState, type PaneProps } from "jali-layout/react";
+import { sameRef } from "jali-layout";
+import { useEffect, useMemo, useState } from "react";
 import type { ObjectRef, Row, TableName, ColumnInfo } from "../../data/types";
 import { Grid, type GridColumn } from "../grid/Grid";
 import { useTableInfo, isLoading } from "../../data/hooks";
@@ -17,6 +17,7 @@ import { useSelectionAcrossResults } from "../grid/useSelectionAcrossResults";
 export function TableGrid({
   table,
   fixedWhere,
+  node,
   paused,
   focused,
   openBeside,
@@ -27,7 +28,7 @@ export function TableGrid({
   orderBy,
   rowRef,
   audit = false,
-}: Pick<PaneProps, "paused" | "focused" | "openBeside" | "peek" | "select"> & {
+}: Pick<PaneProps, "node" | "paused" | "focused" | "openBeside" | "peek" | "select"> & {
   table: TableName;
   fixedWhere?: Record<string, string | number>;
   label: string;
@@ -42,30 +43,44 @@ export function TableGrid({
   const [filters, setFilters] = useState<Record<string, string>>({});
   const [selected, setSelected] = useState<number | null>(null);
 
-  const where = useMemo(() => {
-    const w: Record<string, string | number> = { ...fixedWhere };
+  // What the person typed: a number column matches the number, a text column any value that contains the text.
+  const { where, contains } = useMemo(() => {
+    const where: Record<string, string | number> = { ...fixedWhere };
+    const contains: Record<string, string> = {};
     for (const c of info?.columns ?? []) {
       const v = parseFilter(c, filters[c.name] ?? "");
-      if (v !== null) w[c.name] = v;
+      if (typeof v === "number") where[c.name] = v;
+      else if (v !== null) contains[c.name] = v;
     }
-    return w;
+    return { where, contains };
   }, [fixedWhere, filters, info]);
+  const filtered = Object.values(filters).some((t) => t.trim());
   // Unsorted grids order by the primary key: Postgres moves an updated row to the end of an unordered scan, so an edit
   // would otherwise make the row jump out of its place in every table pane that shows it.
   const pkColumn = info?.columns.find((c) => c.primaryKey)?.name;
   const order = orderByString(sort) ?? orderBy ?? (pkColumn ? `${pkColumn} ASC` : undefined);
-  const w = useWindowRows(table, { where, orderBy: order }, paused);
+  const w = useWindowRows(table, { where, contains, orderBy: order }, paused);
   // A filter or sort keeps the selection on the same row; a row filtered out stays in the following detail, noted.
   const rowRefFor = info
     ? (rowRef ?? ((row: Row) => recordRef(table, rowId(info.columns, row))))
     : null;
   const report = useSelectionAcrossResults(
-    JSON.stringify([where, order]),
+    JSON.stringify([where, contains, order]),
     w,
     rowRefFor,
     setSelected,
     select,
   );
+  // The cursor sits on what Jali has selected for this list: the row its following detail shows as the layout opens
+  // (the kind `selects: "record"`), or one a link or Back gives it. A row past the loaded window isn't marked.
+  const jaliSelected = useJaliState((s) => s.selection[node.id]?.ref);
+  useEffect(() => {
+    if (!jaliSelected || !rowRefFor) return;
+    const i = w.rows.findIndex((r) => sameRef(rowRefFor(r) ?? undefined, jaliSelected));
+    if (i >= 0) setSelected(w.offset + i);
+    // rowRefFor is remade each render; the rows and the selection are what change what it finds.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [jaliSelected, w.rows, w.offset]);
 
   if (isLoading(cat) || cat.isError || !info || w.q.isError) {
     return <PaneGate queries={[cat, w.q]} gone={!info ? `Table "${table}"` : undefined} />;
@@ -86,13 +101,9 @@ export function TableGrid({
       <div className="pk-bar">
         <span className="grow pk-meta">
           <span className="pk-mono">{formatCount(w.total)}</span>{" "}
-          {audit ? (
-            "events, newest first"
-          ) : (
-            <>rows{Object.keys(where).length ? " (filtered)" : ""}</>
-          )}
+          {audit ? "events, newest first" : <>rows{filtered ? " (filtered)" : ""}</>}
         </span>
-        {!audit && (sort || Object.values(filters).some(Boolean)) && (
+        {!audit && (sort || filtered) && (
           <button
             className="pk-btn"
             onClick={() => {
@@ -102,9 +113,6 @@ export function TableGrid({
           >
             Clear
           </button>
-        )}
-        {!audit && (
-          <span className="pk-meta">J/K move · Space peek · {keyHint("Alt+Enter")} open</span>
         )}
       </div>
       {w.q.isLoading && !w.rows.length ? (
@@ -147,7 +155,16 @@ export function TableGrid({
 
 export function TablePane(p: PaneProps<{ table: string }>) {
   const table = p.params.table as TableName;
-  return <TableGrid {...p} table={table} label={`${table} rows`} />;
+  const { node, select } = p;
+  // A table that follows a catalog shows another table in the same pane. Its own selection was a row of the last
+  // one: it lets go, so a detail following it holds rather than showing a row of a table no longer on screen.
+  const selected = useJaliState((s) => s.selection[node.id]?.ref);
+  const stale = !!selected && selected.kind === "record" && selected.params.table !== table;
+  useEffect(() => {
+    if (stale) select(null);
+  }, [stale, select]);
+  // Keyed by table: a new table starts with no sort, filter or cursor of the last one.
+  return <TableGrid key={table} {...p} table={table} label={`${table} rows`} />;
 }
 
 export const tableKind = definePane("table", {
@@ -157,5 +174,7 @@ export const tableKind = definePane("table", {
   width: { min: 440, comfortable: 560 },
   height: { min: 240 },
   holdWhileResizing: true,
+  // Its rows are records: with no selection, it starts on the record its following detail shows.
+  selects: "record",
   Component: TablePane,
 });

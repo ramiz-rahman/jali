@@ -50,7 +50,10 @@ export interface ResultHandle {
 }
 
 export interface RowsQuery {
+  /** Columns equal to these values: a relation's rows, a number typed in a filter. */
   where?: Record<string, string | number>;
+  /** Columns whose text contains these, ignoring case: what someone types in a text column's filter. */
+  contains?: Record<string, string>;
   orderBy?: string;
   limit?: number;
   offset?: number;

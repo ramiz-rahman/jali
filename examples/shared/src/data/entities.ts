@@ -1,6 +1,6 @@
 import { TABLES, singular } from "./tables";
 import { keys } from "./keys";
-import { ident, condition, idFields } from "./sql";
+import { ident, condition, contains, idFields } from "./sql";
 import type { DataLayer, EntityKey, Relation, Row, TableInfo, TableName } from "./types";
 import { UnknownRun, type createResultStore } from "./result-store";
 
@@ -66,7 +66,15 @@ export function createDataApi(deps: {
     async rows(table, opts) {
       await ready();
       const meta = await info(table);
-      const w = condition(opts.where ?? {});
+      const typed = opts.contains ?? {};
+      if (Object.keys(typed).some((c) => !meta.columns.some((m) => m.name === c)))
+        throw new Error("Invalid filter column");
+      const exact = condition(opts.where ?? {});
+      const text = contains(typed, exact.values.length + 1);
+      const w = {
+        sql: text.sql ? `${exact.sql} AND ${text.sql}` : exact.sql,
+        values: [...exact.values, ...text.values],
+      };
       const sort = opts.orderBy?.match(/^([a-z_][a-z0-9_]*)(?:\s+(ASC|DESC))?$/i);
       if (opts.orderBy && (!sort || !meta.columns.some((c) => c.name === sort[1])))
         throw new Error("Invalid orderBy");

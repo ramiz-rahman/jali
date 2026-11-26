@@ -35,5 +35,7 @@ export const relatedKind = definePane("related", {
   icon: LinkSimpleHorizontalIcon,
   width: { min: 360, comfortable: 480 },
   height: { min: 240 },
+  // Its rows are records, as a table's are.
+  selects: "record",
   Component: RelatedPane,
 });
