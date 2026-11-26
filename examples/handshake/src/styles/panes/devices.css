@@ -1,0 +1,840 @@
+/*
+ * The Devices pane's subnet map and readout. The map is a dark well with a bracket at each corner (the Bytes pane's
+ * frame): 256 addresses as tiles, a crosshair and reticle on the target, and a lane for what is outside the subnet.
+ * The readout is the HUD card beside it (under it, in a narrow pane), as the Bytes pane's is.
+ *
+ * Each kind has one colour, --dv-k, and every mark of that kind uses it: the router the accent, hosts the signal
+ * colour (filled; hollow and dashed when the MAC is made up), no reply the flag colour, group addresses muted.
+ * Imported by scans.css.
+ */
+@layer app {
+  .devices {
+    --dv-well: color-mix(in srgb, var(--cy-panel) 62%, #000);
+    --dv-bracket: var(--cy-line-ctl);
+    --dv-glide: 160ms var(--cy-ease-snap, cubic-bezier(0.2, 0.9, 0.2, 1));
+  }
+
+  [data-theme="light"] .devices {
+    --dv-well: color-mix(in srgb, var(--cy-ink-hi) 4%, var(--cy-panel));
+  }
+
+  .devices [data-kind] {
+    --dv-k: var(--cy-ink-mute);
+  }
+
+  .devices :is([data-kind="router"], [data-kind="host"], [data-kind="private"]) {
+    --dv-k: var(--cy-signal);
+  }
+
+  .devices [data-kind="silent"] {
+    --dv-k: var(--cy-flag);
+  }
+
+  .devices [data-kind="empty"] {
+    --dv-k: var(--cy-ink);
+  }
+
+  .dv-deck {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .dv-deck[data-wide] {
+    grid-template-columns: max-content minmax(300px, 520px);
+    align-items: start;
+    gap: 16px;
+  }
+
+  /* ── The map ──────────────────────────────────────────────────────────────────────────────────────────────── */
+
+  .dv-map {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .dv-map-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  .dv-subnet {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+  }
+
+  .dv-subnet b {
+    color: var(--cy-ink-hi);
+    font-size: var(--hs-text-body);
+    font-weight: var(--hs-weight-strong);
+  }
+
+  .dv-subnet span {
+    color: var(--cy-ink-mute);
+    font-size: var(--hs-text-label);
+  }
+
+  /* The legend: each kind's mark, name and count. Picking one isolates it. */
+  .dv-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .dv-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--cy-line-deco);
+    background: transparent;
+    color: var(--cy-ink);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+    transition:
+      border-color var(--cy-t-fast, 120ms) linear,
+      background-color var(--cy-t-fast, 120ms) linear,
+      color var(--cy-t-fast, 120ms) linear;
+  }
+
+  @media (hover: hover) {
+    .dv-key:hover {
+      border-color: var(--dv-k);
+      color: var(--cy-ink-hi);
+    }
+  }
+
+  .dv-key[aria-pressed="true"] {
+    border-color: var(--dv-k);
+    background: color-mix(in srgb, var(--dv-k) 16%, transparent);
+    color: var(--cy-ink-hi);
+  }
+
+  .dv-key:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 1px;
+  }
+
+  .dv-key-n {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    letter-spacing: 0;
+  }
+
+  .dv-key[aria-pressed="true"] .dv-key-n {
+    color: var(--dv-k);
+  }
+
+  /* A kind's mark, the same in the legend as on the map. */
+  .dv-swatch,
+  .dv-c[data-kind] {
+    border: 1px solid var(--dv-k);
+    background: color-mix(in srgb, var(--dv-k) 18%, transparent);
+  }
+
+  .dv-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+  }
+
+  /* The router is the one solid tile: the brightest node on the map. */
+  :is(.dv-swatch, .dv-c)[data-kind="router"] {
+    background: var(--dv-k);
+    color: var(--cy-panel);
+    font-weight: var(--hs-weight-title);
+  }
+
+  :is(.dv-swatch, .dv-c, .dv-t)[data-kind="private"] {
+    border-style: dashed;
+    background: transparent;
+  }
+
+  :is(.dv-swatch, .dv-c, .dv-t)[data-kind="silent"] {
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--dv-k) 22%, transparent) 0 2px,
+      transparent 2px 5px
+    );
+  }
+
+  :is(.dv-swatch, .dv-c, .dv-t)[data-kind="group"] {
+    border-style: dotted;
+    background: transparent;
+  }
+
+  /* The scope: the well's frame, and the focus ring of the one tab stop. */
+  .dv-scope {
+    --b: linear-gradient(var(--dv-bracket), var(--dv-bracket));
+
+    min-width: 0;
+    padding: 14px;
+    background:
+      var(--b) left top / 10px 1px no-repeat,
+      var(--b) left top / 1px 10px no-repeat,
+      var(--b) right top / 10px 1px no-repeat,
+      var(--b) right top / 1px 10px no-repeat,
+      var(--b) left bottom / 10px 1px no-repeat,
+      var(--b) left bottom / 1px 10px no-repeat,
+      var(--b) right bottom / 10px 1px no-repeat,
+      var(--b) right bottom / 1px 10px no-repeat,
+      var(--dv-well);
+    outline: none;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .dv-scope:focus-visible {
+    --dv-bracket: var(--cy-signal);
+
+    box-shadow: 0 0 0 1px var(--cy-signal);
+  }
+
+  .dv-well {
+    position: relative;
+    width: max-content;
+    cursor: crosshair;
+  }
+
+  .dv-grid {
+    position: relative;
+    display: grid;
+    gap: 3px;
+    overflow: hidden;
+  }
+
+  .dv-row {
+    display: grid;
+    grid-template-columns: 37px repeat(var(--dv-cols), var(--dv-cell));
+    gap: 3px;
+    align-items: center;
+    height: var(--dv-cell);
+  }
+
+  /* Each row's first address, as a hex dump gives each row's offset. */
+  .dv-row-at {
+    padding-inline-end: 6px;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    text-align: end;
+    opacity: 0.75;
+    transition:
+      color var(--cy-t-fast, 120ms) linear,
+      opacity var(--cy-t-fast, 120ms) linear;
+  }
+
+  .dv-row[data-on] .dv-row-at {
+    color: var(--cy-ink-hi);
+    opacity: 1;
+  }
+
+  /* An address. With no entry it is a dark point; with one, a tile in its kind's mark, its last octet on it. */
+  .dv-c {
+    position: relative;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--dv-cell);
+    height: var(--dv-cell);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    transition: opacity 140ms linear;
+  }
+
+  .dv-c:not([data-kind])::before {
+    content: "";
+    width: 2px;
+    height: 2px;
+    background: var(--cy-ink-mute);
+    opacity: 0.55;
+    transition:
+      transform 120ms linear,
+      background-color 120ms linear;
+  }
+
+  .dv-c:not([data-kind])[data-on]::before {
+    background: var(--cy-ink-hi);
+    opacity: 1;
+    transform: scale(2);
+  }
+
+  .dv-c[data-kind] {
+    color: var(--cy-ink-hi);
+    font-weight: var(--hs-weight-body);
+  }
+
+  .dv-c[data-kind="silent"] {
+    color: var(--dv-k);
+  }
+
+  .dv-c[data-kind="group"] {
+    color: var(--cy-ink);
+  }
+
+  /* With something targeted, the other tiles step back; tiles of a kind not shown step further. */
+  .dv-scope[data-dim] .dv-c[data-kind]:not([data-on]),
+  .dv-scope[data-dim] .dv-t:not([data-on]) {
+    opacity: 0.5;
+  }
+
+  /* The router stays legible when it steps back: its octet is dark ink on its solid fill. */
+  .dv-scope[data-dim] .dv-c[data-kind="router"]:not([data-on]) {
+    opacity: 0.75;
+  }
+
+  .dv-scope .dv-c[data-off],
+  .dv-scope .dv-t[data-off] {
+    opacity: 0.16;
+  }
+
+  /* What is outside the subnet: group addresses, another network, IPv6. */
+  /* The lane wraps to the map's width rather than widening it. */
+  .dv-lane {
+    contain: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    max-width: 100%;
+    margin-block-start: 12px;
+    padding-block-start: 12px;
+    border-block-start: 1px dashed var(--cy-line-deco);
+  }
+
+  .dv-lane-label {
+    padding-inline-start: 2px;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+  }
+
+  .dv-lane-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .dv-t {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--dv-k);
+    background: color-mix(in srgb, var(--dv-k) 14%, transparent);
+    color: var(--cy-ink);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    transition: opacity 140ms linear;
+  }
+
+  .dv-t b {
+    font-weight: var(--hs-weight-body);
+  }
+
+  .dv-t span {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: 0.04em;
+  }
+
+  /* The crosshair: a faint band through the target's row and column, so its address reads off the row label. */
+  .dv-hair {
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: color-mix(in srgb, var(--cy-signal) 7%, transparent);
+    pointer-events: none;
+    transition:
+      transform var(--dv-glide),
+      width var(--dv-glide),
+      height var(--dv-glide);
+  }
+
+  [data-theme="light"] .dv-hair {
+    background: color-mix(in srgb, var(--cy-signal) 7%, transparent);
+  }
+
+  /* The reticle: four corner brackets in the target's colour, gliding from tile to tile; lit when locked. */
+  .dv-ret {
+    --c: var(--dv-k);
+    --rb: linear-gradient(var(--c), var(--c));
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: -5px 0 0 -5px;
+    padding: 5px;
+    box-sizing: content-box;
+    background:
+      var(--rb) left top / 7px 2px no-repeat,
+      var(--rb) left top / 2px 7px no-repeat,
+      var(--rb) right top / 7px 2px no-repeat,
+      var(--rb) right top / 2px 7px no-repeat,
+      var(--rb) left bottom / 7px 2px no-repeat,
+      var(--rb) left bottom / 2px 7px no-repeat,
+      var(--rb) right bottom / 7px 2px no-repeat,
+      var(--rb) right bottom / 2px 7px no-repeat;
+    pointer-events: none;
+    transition:
+      transform var(--dv-glide),
+      width var(--dv-glide),
+      height var(--dv-glide);
+  }
+
+  .dv-ret[data-locked] {
+    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--c) 70%, transparent));
+  }
+
+  [data-theme="light"] .dv-ret[data-locked] {
+    filter: none;
+  }
+
+  /* A new table sweeps in, address by address: the points come up behind a band down the map, the tiles ping. */
+  .dv-sweep {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 40px;
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--cy-signal) 14%, transparent) 70%,
+      color-mix(in srgb, var(--cy-signal) 50%, transparent) 98%,
+      transparent
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-fx]:not([data-fx="off"]) .dv-well[data-boot] .dv-sweep {
+    animation: dv-sweep 900ms var(--cy-ease-snap, ease-out) both;
+  }
+
+  [data-fx]:not([data-fx="off"]) .dv-well[data-boot] .dv-c {
+    animation: dv-boot 260ms steps(3, end) both;
+    animation-delay: calc(var(--i) * 3.2ms);
+  }
+
+  [data-fx]:not([data-fx="off"]) .dv-well[data-boot] .dv-c[data-kind] {
+    animation: dv-ping 520ms var(--cy-ease-snap, ease-out) both;
+    animation-delay: calc(var(--i) * 3.2ms);
+  }
+
+  [data-fx]:not([data-fx="off"]) .dv-well[data-boot] .dv-t {
+    animation: dv-ping 520ms var(--cy-ease-snap, ease-out) 820ms both;
+  }
+
+  @keyframes dv-sweep {
+    from {
+      top: -40px;
+      opacity: 1;
+    }
+    to {
+      top: 100%;
+      opacity: 0;
+    }
+  }
+
+  @keyframes dv-boot {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dv-ping {
+    0% {
+      opacity: 0;
+      box-shadow: 0 0 0 0 var(--dv-k);
+    }
+    30% {
+      opacity: 1;
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--dv-k) 45%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 8px transparent;
+    }
+  }
+
+  [data-fx="off"] :is(.dv-ret, .dv-hair) {
+    transition: none;
+  }
+
+  /* ── The readout ──────────────────────────────────────────────────────────────────────────────────────────── */
+
+  .dv-ro:not([data-kind]) {
+    --dv-k: var(--cy-line-ctl);
+  }
+
+  .dv-ro {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 16px 16px;
+    border: 1px solid var(--cy-line-deco);
+    border-block-start: 2px solid var(--dv-k);
+    background: var(--cy-panel);
+    transition: border-color var(--cy-t-fast, 120ms) linear;
+  }
+
+  .dv-ro-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 24px;
+  }
+
+  .dv-ro-where {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 12px;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .dv-ro-state,
+  .dv-ro-path,
+  .dv-ro-facts dt,
+  .dv-mac-label,
+  .dv-mac-cap,
+  .dv-bits-label {
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+  }
+
+  .dv-ro-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cy-ink-mute);
+  }
+
+  .dv-ro:is([data-state="scan"], [data-state="lock"]) .dv-ro-state {
+    color: var(--dv-k);
+  }
+
+  .dv-ro-path {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    padding-inline-start: 12px;
+    border-inline-start: 1px solid var(--cy-line-deco);
+    color: var(--cy-ink);
+  }
+
+  .dv-ro-path > span + span::before {
+    content: "›";
+    margin-inline-end: 6px;
+    color: var(--cy-ink-mute);
+  }
+
+  .dv-ro-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .dv-ro-count {
+    min-width: 7ch;
+    color: var(--cy-ink);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    text-align: center;
+  }
+
+  .dv-ro-count > span {
+    color: var(--cy-ink-mute);
+  }
+
+  .dv-ro-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--cy-line-deco);
+    background: transparent;
+    color: var(--cy-ink-mute);
+    cursor: pointer;
+    transition:
+      color var(--cy-t-fast, 120ms) linear,
+      border-color var(--cy-t-fast, 120ms) linear;
+  }
+
+  @media (hover: hover) {
+    .dv-ro-btn:hover {
+      border-color: var(--cy-line-ctl);
+      color: var(--cy-ink-hi);
+    }
+  }
+
+  .dv-ro-btn:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 1px;
+  }
+
+  .dv-ro-read {
+    display: grid;
+    gap: 2px;
+  }
+
+  .dv-ro-title {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-title);
+    font-weight: var(--hs-weight-title);
+    line-height: 1.15;
+  }
+
+  .dv-ro-value {
+    margin: 0;
+    color: var(--dv-k);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-readout);
+    font-weight: var(--hs-weight-body);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .dv-ro:not([data-kind]) .dv-ro-value,
+  .dv-ro[data-kind="empty"] .dv-ro-value {
+    color: var(--cy-ink-hi);
+  }
+
+  .dv-ro-gloss,
+  .dv-ro-hint {
+    margin: 0;
+    color: var(--cy-ink);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+
+  .dv-ro-hint {
+    color: var(--cy-ink-mute);
+  }
+
+  .dv-ro-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+    margin: 0;
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--cy-line-deco);
+  }
+
+  .dv-ro-facts > div {
+    display: grid;
+    gap: 1px;
+  }
+
+  .dv-ro-facts > [data-wide] {
+    flex-basis: 100%;
+  }
+
+  .dv-ro-facts dt {
+    color: var(--cy-ink-mute);
+  }
+
+  .dv-ro-facts dd {
+    margin: 0;
+    color: var(--cy-ink);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    overflow-wrap: anywhere;
+  }
+
+  /* The MAC address, taken apart: the maker's half and the device's, each bracketed by what it says. */
+  .dv-mac {
+    display: grid;
+    gap: 8px;
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--cy-line-deco);
+  }
+
+  .dv-mac-label {
+    margin: 0;
+    color: var(--cy-ink-mute);
+  }
+
+  .dv-mac-bytes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .dv-mac-half {
+    --h: var(--cy-signal);
+
+    display: grid;
+    gap: 5px;
+  }
+
+  .dv-mac-half[data-half="nic"],
+  .dv-mac[data-local] .dv-mac-half[data-half="oui"],
+  .dv-mac[data-group] .dv-mac-half {
+    --h: var(--cy-ink-mute);
+  }
+
+  .dv-mac-row {
+    display: flex;
+    gap: 3px;
+  }
+
+  .dv-mac-row b {
+    display: inline-grid;
+    place-items: center;
+    min-width: 2.6ch;
+    height: 28px;
+    padding: 0 5px;
+    border: 1px solid color-mix(in srgb, var(--h) 60%, transparent);
+    background: color-mix(in srgb, var(--h) 12%, transparent);
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-body);
+    font-weight: var(--hs-weight-body);
+  }
+
+  .dv-mac[data-local] .dv-mac-half[data-half="oui"] .dv-mac-row b {
+    border-style: dashed;
+    background: none;
+  }
+
+  .dv-mac-cap {
+    padding-block-start: 4px;
+    border-block-start: 2px solid var(--h);
+    color: var(--cy-ink);
+    font-size: var(--hs-text-label);
+    letter-spacing: 0.06em;
+  }
+
+  /* The first byte's bits: the last two are the flags, marked L and G, lit when set. */
+  .dv-bits {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 12px;
+  }
+
+  .dv-bits-label {
+    color: var(--cy-ink-mute);
+  }
+
+  .dv-bits-label .mono {
+    color: var(--cy-ink);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .dv-bits-row {
+    display: inline-flex;
+    gap: 2px;
+  }
+
+  .dv-bits-row b {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 1.9ch;
+    height: 22px;
+    border: 1px solid var(--cy-line-deco);
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    font-weight: var(--hs-weight-regular);
+  }
+
+  .dv-bits-row b:not([data-flag]) {
+    opacity: 0.6;
+  }
+
+  .dv-bits-row b[data-flag] {
+    border-color: var(--cy-ink-mute);
+    color: var(--cy-ink);
+  }
+
+  .dv-bits-row b[data-flag]::after {
+    content: "L";
+    position: absolute;
+    top: 100%;
+    margin-top: 2px;
+    color: var(--cy-ink-mute);
+    font-size: var(--hs-text-micro);
+  }
+
+  .dv-bits-row b[data-flag="group"]::after {
+    content: "G";
+  }
+
+  .dv-bits-row b[data-flag][data-on] {
+    border-color: var(--dv-k);
+    background: color-mix(in srgb, var(--dv-k) 24%, transparent);
+    color: var(--cy-ink-hi);
+  }
+
+  .dv-bits-row b[data-flag][data-on]::after {
+    color: var(--dv-k);
+  }
+
+  .dv-bits-say {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+  }
+
+  .dv-bits-say b {
+    margin-inline-end: 4px;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+  }
+
+  .dv-bits-say li[data-on] {
+    color: var(--cy-ink-hi);
+  }
+
+  .dv-bits-say li[data-on] b {
+    color: var(--dv-k);
+  }
+
+  .dv-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
