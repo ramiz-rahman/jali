@@ -18,22 +18,24 @@ import { ScanSearch } from "lucide-react";
 import { Alert } from "#src/vendor/cyberspec/components/ui/alert.tsx";
 import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
-import { CodeBlock } from "#src/vendor/cyberspec/components/ui/code-block.tsx";
 import { Collapsible } from "#src/vendor/cyberspec/components/ui/collapsible.tsx";
 import { ItemList } from "#src/vendor/cyberspec/components/ui/item-list.tsx";
 import { Panel } from "#src/vendor/cyberspec/components/ui/panel.tsx";
+import { SegmentedControl } from "#src/vendor/cyberspec/components/ui/segmented-control.tsx";
 import { Tabs } from "#src/vendor/cyberspec/components/ui/tabs.tsx";
 import { Textarea } from "#src/vendor/cyberspec/components/ui/textarea.tsx";
-import { COMMANDS, guessOs, OS_LABEL, type Os, type ScanCommand } from "#src/scans/commands.ts";
+import { COMMANDS, guessOs, OS_LABEL, type Os } from "#src/scans/commands.ts";
 import { formatInfo, parseScan, type Detected } from "#src/scans/detect.ts";
-import { describeScan, kindName } from "#src/scans/kinds.ts";
-import { scanRef } from "#src/scans/refs.ts";
+import { describeScan, kindName, SCAN_KINDS, scanKindOf } from "#src/scans/kinds.ts";
 import { scanStore, type LoadedScan } from "#src/scans/store.ts";
-import { useFileDrop } from "./parts/file-drop";
-import { bare } from "./parts/list-keys";
-import { ScanOwner, useScans } from "./parts/scan";
-import { PaneBody } from "./parts/states";
-import { useStore } from "./parts/use-store";
+import type { ScanKind } from "#src/scans/types.ts";
+import { useFileDrop } from "#src/ui/molecules/file-drop.tsx";
+import { bare } from "#src/ui/lib/keys.ts";
+import { useStore } from "#src/ui/lib/use-store.ts";
+import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
+import { ScanOwner, useScans } from "../scan";
+import { scanIdOf, scanRef } from "../refs";
+import { ScanRecipe } from "./recipe";
 
 const OSES: Os[] = ["macos", "windows", "linux"];
 const isOs = (v: unknown): Os | undefined => OSES.find((o) => o === v);
@@ -47,28 +49,6 @@ const time = (ms: number) =>
 const unreadable = (r: Extract<Detected, { ok: false }>) =>
   r.format ? `Could not read it as ${formatInfo(r.format).label}` : "Not a format I know";
 
-function Command({ c }: { c: ScanCommand }) {
-  return (
-    <section className="scan-command" aria-label={c.title}>
-      <h4 className="scan-command-title">{c.title}</h4>
-      <p className="scan-command-what">{c.what}</p>
-      <CodeBlock code={c.command} language="bash" numbers={false} label={`${c.title} command`} />
-      {c.alternative ? (
-        <>
-          <p className="scan-command-what">{c.alternative.label}</p>
-          <CodeBlock
-            code={c.alternative.command}
-            language="bash"
-            numbers={false}
-            label={`${c.title}, alternative`}
-          />
-        </>
-      ) : null}
-      {c.caveat ? <p className="scan-note">{c.caveat}</p> : null}
-    </section>
-  );
-}
-
 type Feedback = {
   tone: "success" | "warning" | "danger";
   title: string;
@@ -78,13 +58,14 @@ type Feedback = {
 
 function ScansPane({ node, openBeside, select }: PaneProps) {
   const [os, setOs] = usePaneState<Os>("os", guessOs(navigator.userAgent), { parse: isOs });
+  const [kind, setKind] = usePaneState<ScanKind>("kind", "wifi", { parse: scanKindOf });
   const [text, setText] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const all = useScans();
   const persisted = useStore(scanStore.state, (s) => s.persisted);
   const own = all.filter((s) => !s.sample);
   // The cursor is the pane's selection in Jali, so panes linked to this one follow it.
-  const selectedId = useJaliState((s) => s.selection[node.id]?.ref.params.scan);
+  const selectedId = useJaliState((s) => scanIdOf(s.selection[node.id]?.ref));
   const picked = all.find((s) => s.id === selectedId);
   const detected = useMemo(() => parseScan(text), [text]);
 
@@ -254,8 +235,8 @@ function ScansPane({ node, openBeside, select }: PaneProps) {
             <div className="scans-col">
               <Panel title="1 · Run a command">
                 <p className="scan-note">
-                  A web page cannot see your local network, so you run one line on your own machine
-                  and bring the output here.
+                  A web page cannot see your network, so you run a line on your own machine and
+                  paste what it prints.
                 </p>
                 <Tabs
                   label="Your operating system"
@@ -267,9 +248,18 @@ function ScansPane({ node, openBeside, select }: PaneProps) {
                     label: OS_LABEL[o],
                     content: (
                       <div className="scan-commands">
-                        {COMMANDS[o].map((c) => (
-                          <Command key={c.kind + c.command} c={c} />
-                        ))}
+                        <SegmentedControl
+                          label="What to scan"
+                          fill
+                          value={kind}
+                          onValueChange={(v) => setKind(scanKindOf(v) ?? "wifi")}
+                          options={SCAN_KINDS.map((k) => ({ value: k, label: kindName(k) }))}
+                        />
+                        {COMMANDS[o]
+                          .filter((c) => c.kind === kind)
+                          .map((c) => (
+                            <ScanRecipe key={c.kind} os={o} c={c} />
+                          ))}
                       </div>
                     ),
                   }))}

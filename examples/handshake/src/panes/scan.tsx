@@ -8,11 +8,12 @@ import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { formatInfo } from "#src/scans/detect.ts";
 import { kindName } from "#src/scans/kinds.ts";
-import { scanRef, scansRef } from "#src/scans/refs.ts";
 import { isKind, scanStore, type LoadedScan } from "#src/scans/store.ts";
 import type { ScanKind } from "#src/scans/types.ts";
-import { Empty, MadeUp } from "./states";
-import { useStore } from "./use-store";
+import { Empty } from "#src/ui/molecules/states.tsx";
+import { useStore } from "#src/ui/lib/use-store.ts";
+import { MadeUp } from "#src/ui/atoms/badges.tsx";
+import { scanRef, scansRef } from "./refs";
 
 const time = (ms: number) =>
   new Date(ms).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });

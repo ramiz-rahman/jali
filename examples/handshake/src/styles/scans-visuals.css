@@ -1,0 +1,121 @@
+/*
+ * The scans area's shared visual parts: the floating tip and the drawings' type. The Devices pane's subnet map is in
+ * panes/devices.css, the Wi-Fi tuner in panes/wifi.css, the route trace in panes/path.css.
+ * CyberSpec's colours and lines only: signal (cyan) is live data, the accent (red) is the chosen thing, the flag
+ * (yellow) is the one thing to look at. Shapes arrive with CyberSpec's --cy-fx-in, so they follow its FX level.
+ * Imported at the top of scans.css.
+ */
+[data-skin="cyber"] {
+  /* Neighbours on the tuner: the signal colour, quieted, so yours is the one lit. */
+  --scans-net: color-mix(in srgb, var(--cy-signal) 40%, var(--cy-ink-mute));
+  --scans-blend: screen;
+}
+
+[data-theme="light"] [data-skin="cyber"] {
+  --scans-net: color-mix(in srgb, var(--cy-signal) 60%, var(--cy-ink-mute));
+  --scans-blend: multiply;
+}
+
+@layer app {
+  /* A table cell's value that picks its row on the visual beside it: reads as the value, acts as a button. */
+  .scan-pick {
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    color: inherit;
+    overflow-wrap: anywhere;
+    text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent);
+    text-underline-offset: 3px;
+  }
+
+  .scan-pick:hover {
+    color: var(--cy-ink-hi);
+    text-decoration-color: var(--cy-accent);
+  }
+
+  .scan-pick:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 2px;
+  }
+
+  .scan-pick[data-hidden] {
+    color: var(--cy-ink-mute);
+    font-style: italic;
+  }
+
+  /* ---- The floating tip ---- */
+  .scan-tip {
+    position: absolute;
+    z-index: 2;
+    display: grid;
+    gap: 2px;
+    width: max-content;
+    min-width: 150px;
+    padding: 7px 10px 8px;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--cy-panel) 92%, transparent);
+    border: 1px solid var(--cy-line-ctl);
+    border-left: 3px solid var(--cy-accent);
+    box-shadow: 0 8px 24px -12px #000;
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cy-cut-sm)) 0,
+      100% var(--cy-cut-sm),
+      100% 100%,
+      0 100%
+    );
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    line-height: 1.45;
+    color: var(--cy-ink);
+    animation: var(--cy-fx-in, none) 200ms var(--cy-ease-snap) backwards;
+  }
+
+  .scan-tip[data-tone="signal"] {
+    border-left-color: var(--cy-signal);
+  }
+
+  .scan-tip[data-tone="flag"] {
+    border-left-color: var(--cy-flag);
+  }
+
+  .scan-tip-title {
+    overflow-wrap: anywhere;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-title);
+    letter-spacing: 0.02em;
+  }
+
+  .scan-tip-row {
+    display: grid;
+    grid-template-columns: 8ch minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .scan-tip-k {
+    color: var(--cy-ink-mute);
+  }
+
+  .scan-tip-v {
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- Shared by the scan visuals ---- */
+  .tuner-svg {
+    display: block;
+    overflow: visible;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+
+  /* Labels over drawings carry a halo of the well's colour, so a line passing behind never cuts a word.
+     The tuner uses opaque micro-tag frames instead of strokes, so its text stays razor-sharp. */
+  .link svg text {
+    paint-order: stroke;
+    stroke: var(--cy-panel);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+}

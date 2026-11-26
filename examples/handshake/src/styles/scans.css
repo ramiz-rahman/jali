@@ -1,7 +1,13 @@
 /*
  * The scans area: the Scans, Wi-Fi, Devices and Path panes. Type sizes are the app's scale (tokens.css), colours are
- * CyberSpec's tokens, so both themes follow without anything here naming a theme.
+ * CyberSpec's tokens, so both themes follow without anything here naming a theme. The Devices pane's subnet
+ * map is in panes/devices.css, the Wi-Fi tuner in panes/wifi.css, the Path pane's route trace in panes/path.css.
  */
+@import "./scans-visuals.css";
+@import "./panes/devices.css";
+@import "./panes/path.css";
+@import "./panes/wifi.css";
+
 @layer app {
   /* Shared by the four panes. */
   .scans,
@@ -13,6 +19,12 @@
     gap: 12px;
     padding: 12px;
     container-type: inline-size;
+  }
+
+  /* Wi-Fi also asks how tall it is (panes/wifi.css): its body is the pane's height (.pane-body), so it can be a size
+     container without its content deciding its height. */
+  .wifi {
+    container-type: size;
   }
 
   .scan-head {
@@ -44,7 +56,7 @@
     color: var(--cy-ink-mute);
     font-family: var(--hs-read);
     font-size: var(--hs-text-note);
-    font-weight: 400;
+    font-weight: var(--hs-weight-regular);
     line-height: var(--hs-leading-note);
   }
 
@@ -87,16 +99,43 @@
   .scan-commands {
     display: grid;
     gap: 14px;
-    padding-top: 8px;
+    padding-top: 10px;
   }
 
-  .scan-command {
+  /* One kind of scan on one OS: what it shows, then the built-in way and the thorough one. */
+  .scan-recipe {
     display: grid;
-    gap: 6px;
+    gap: 16px;
     min-width: 0;
   }
 
-  .scan-command-title {
+  .scan-recipe-what {
+    margin: 0;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+
+  .scan-way {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .scan-way + .scan-way {
+    padding-top: 14px;
+    border-top: 1px solid var(--cy-line-deco);
+  }
+
+  .scan-way-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+  }
+
+  .scan-way-title {
     margin: 0;
     font-size: var(--hs-text-body);
     font-weight: var(--hs-weight-title);
@@ -104,12 +143,108 @@
     text-transform: uppercase;
   }
 
-  .scan-command-what {
+  .scan-way-gain,
+  .scan-way-note {
     margin: 0;
+    font-family: var(--hs-read);
     font-size: var(--hs-text-note);
     line-height: var(--hs-leading-note);
+  }
+
+  .scan-way-note {
+    color: var(--cy-ink-mute);
+  }
+
+  .scan-way-note code {
+    padding: 0 0.25em;
+    background: color-mix(in srgb, var(--cy-signal) 12%, transparent);
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+
+  /* "1 Install nmap once", "2 Run": the order, when there is one. */
+  .scan-way-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+    color: var(--cy-ink-mute);
+    font-size: var(--hs-text-label);
+    letter-spacing: var(--hs-tracking-label);
+  }
+
+  .scan-way-step-n {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--cy-line-deco);
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+
+  .scan-way-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    color: var(--cy-signal);
     font-family: var(--hs-read);
-    font-weight: 400;
+    font-size: var(--hs-text-note);
+    text-underline-offset: 3px;
+  }
+
+  .scan-way-link svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* A line to run: prompt, command and copy key in one frame. The command wraps rather than scrolls, so the
+     whole line is readable at phone width. */
+  .cmd-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 6px 12px;
+    border: 1px solid var(--cy-line-deco);
+    background: color-mix(in srgb, var(--cy-ink-hi) 5%, transparent);
+  }
+
+  .cmd-line[data-state="copied"] {
+    border-color: var(--cy-signal);
+  }
+
+  .cmd-line-text {
+    min-width: 0;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .cmd-line-prompt {
+    margin-inline-end: 0.75ch;
+    color: var(--cy-ink-mute);
+    user-select: none;
+  }
+
+  /* In a narrow pane the copy key is its icon alone, square like the kit's icon buttons; its name keeps the word. */
+  @container (max-width: 420px) {
+    .cmd-line-copy-word {
+      display: none;
+    }
+
+    .cmd-line .cmd-line-copy {
+      min-width: 0;
+      width: var(--cy-h-sm);
+      padding-inline: 0;
+    }
   }
 
   .scan-drop {
@@ -141,159 +276,12 @@
     padding-top: 4px;
   }
 
-  /* ---- Wi-Fi ---- */
-  .own {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 14px;
-  }
-
-  .own-figure {
-    display: grid;
-    gap: 6px;
-    justify-items: start;
-    align-content: start;
-  }
-
+  /* ---- Wi-Fi ---- (the tuner, the verdict and your link are in panes/wifi.css) */
   .band {
     display: grid;
-    gap: 12px;
+    gap: 14px;
     padding-top: 10px;
     min-width: 0;
-  }
-
-  .map {
-    display: grid;
-    gap: 6px;
-    min-width: 0;
-  }
-
-  .map-focus {
-    min-width: 0;
-    border: 1px solid var(--cy-line-deco);
-    background: color-mix(in srgb, var(--cy-panel) 92%, var(--cy-signal));
-  }
-
-  .map-svg {
-    display: block;
-    font-family: var(--hs-mono);
-  }
-
-  .map-grid {
-    stroke: var(--cy-line-deco);
-    stroke-dasharray: 2 4;
-    stroke-width: 1;
-  }
-
-  .map-axis {
-    stroke: var(--cy-ink-mute);
-    stroke-width: 1;
-  }
-
-  .map-tick,
-  .map-name,
-  .map-suggest-label {
-    fill: var(--cy-ink-mute);
-    font-size: var(--hs-text-micro);
-  }
-
-  .map-name {
-    fill: var(--cy-ink-hi);
-    pointer-events: none;
-  }
-
-  .map-suggest {
-    fill: color-mix(in srgb, var(--cy-ok) 8%, transparent);
-    stroke: var(--cy-ok);
-    stroke-dasharray: 5 4;
-    stroke-width: 1.5;
-  }
-
-  .map-suggest-label {
-    fill: var(--cy-ok);
-  }
-
-  .map-net {
-    cursor: pointer;
-  }
-
-  .map-net path {
-    fill: color-mix(in srgb, var(--cy-signal) 16%, transparent);
-    stroke: var(--cy-signal);
-    stroke-width: 1.5;
-  }
-
-  .map-net[data-unknown] path {
-    stroke-dasharray: 3 3;
-  }
-
-  .map-net[data-current] path {
-    fill: color-mix(in srgb, var(--cy-accent) 26%, transparent);
-    stroke: var(--cy-accent);
-    stroke-width: 2.5;
-  }
-
-  /* The selected network is outlined in the brightest ink, whatever its colour, so "you" stays the accent. */
-  .map-net[data-selected] path {
-    fill: color-mix(in srgb, var(--cy-flag) 30%, transparent);
-    stroke: var(--cy-ink-hi);
-    stroke-width: 3;
-  }
-
-  .map-net[data-selected][data-current] path {
-    fill: color-mix(in srgb, var(--cy-accent) 30%, transparent);
-  }
-
-  .map-focus:focus-visible {
-    outline: 2px solid var(--cy-flag);
-    outline-offset: 2px;
-  }
-
-  .map-read {
-    margin: 0;
-    min-height: 2.8em;
-    font-size: var(--hs-text-label);
-    color: var(--cy-ink-mute);
-    line-height: var(--hs-leading-body);
-  }
-
-  .map-read b {
-    color: var(--cy-ink-hi);
-  }
-
-  .rec-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px 14px;
-    margin: 0 0 8px;
-  }
-
-  .rec-big {
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
-    color: var(--cy-ink-hi);
-  }
-
-  .rec-sub {
-    color: var(--cy-ink-mute);
-    font-size: var(--hs-text-body);
-  }
-
-  .rec-reasons {
-    display: grid;
-    gap: 6px;
-    margin: 0 0 12px;
-    padding-left: 18px;
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
-    font-family: var(--hs-read);
-    font-weight: 400;
-  }
-
-  .rec-ranked {
-    display: grid;
-    gap: 10px;
   }
 
   .net-name,
@@ -315,143 +303,30 @@
   }
 
   /* ---- Devices ---- */
-  .dev-counts,
-  .path-figures {
+  .dev-counts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 12px;
   }
 
-  /* ---- Path ---- */
-  .hops {
+  /* The route's four figures in one row, so the last is never left alone on a second line; two by two when narrow. */
+  .path-figures {
     display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border: 1px solid var(--cy-line-deco);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: end;
+    gap: 12px;
   }
 
-  .hops:focus-visible {
-    outline: 2px solid var(--cy-flag);
-    outline-offset: 2px;
-  }
-
-  .hop {
-    position: relative;
-    display: grid;
-    grid-template-columns: 2ch minmax(0, 1fr) minmax(60px, 0.8fr) 7ch;
-    gap: 4px 12px;
-    align-items: center;
-    padding: 8px 10px 8px 12px;
-    border-top: 1px solid var(--cy-line-deco);
-    font-size: var(--hs-text-body);
-    cursor: pointer;
-  }
-
-  .hop:first-child {
-    border-top: 0;
-  }
-
-  .hop[data-selected] {
-    background: color-mix(in srgb, var(--cy-signal) 12%, transparent);
-    box-shadow: inset 3px 0 0 var(--cy-signal);
-  }
-
-  .hop[data-silent] .hop-addr {
-    color: var(--cy-ink-mute);
-  }
-
-  .hop-n {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
-    color: var(--cy-ink-mute);
-  }
-
-  .hop-who {
-    display: grid;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  .hop-addr {
-    overflow-wrap: anywhere;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
-  }
-
-  .hop-ip {
-    color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
-  }
-
-  .hop-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  .hop-bar {
-    position: relative;
-    display: block;
-    height: 12px;
-    background: color-mix(in srgb, var(--cy-ink-mute) 14%, transparent);
-  }
-
-  .hop-fill {
-    position: absolute;
-    inset: 0 auto 0 0;
-    background: var(--cy-signal);
-  }
-
-  .hop[data-jump="real"] .hop-fill {
-    background: var(--cy-flag);
-  }
-
-  .hop[data-jump="artefact"] .hop-fill {
-    background: repeating-linear-gradient(135deg, var(--cy-flag) 0 3px, transparent 3px 6px);
-  }
-
-  .hop-range {
-    position: absolute;
-    top: 4px;
-    height: 4px;
-    background: color-mix(in srgb, var(--cy-ink-hi) 55%, transparent);
-  }
-
-  .hop-none {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    padding-left: 6px;
-    border: 1px dashed var(--cy-line-deco);
-    color: var(--cy-ink-mute);
-    font-size: var(--hs-text-micro);
-  }
-
-  .hop-ms {
-    text-align: right;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
-  }
-
-  .hop-notes {
-    display: grid;
-    gap: 6px;
-    padding-left: 18px;
-  }
-
-  /* On a phone the bar drops under the address, full width, and the time sits beside the address. */
-  @container (max-width: 520px) {
-    .hop {
-      grid-template-columns: 2ch minmax(0, 1fr) 7ch;
+  @container (max-width: 380px) {
+    .path-figures {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
 
-    .hop-bar {
-      grid-column: 2 / 4;
-      grid-row: 2;
-    }
+  /* Keeps to the route trace's measure (panes/path.css), so the figures sit over the hops they sum up. Padding, not
+     max-width: an auto-fit grid with a max-width counts its columns from it and will not shrink below that many. */
+  .path-figures {
+    padding-inline-end: max(0px, 100% - 760px);
   }
 
   .fig-none {
