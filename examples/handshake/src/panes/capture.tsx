@@ -4,7 +4,6 @@
  * line that heads a packet, where its data came from, and opening a capture file of your own.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import type { ObjectRef } from "jali-layout";
 import { Alert } from "#src/vendor/cyberspec/components/ui/alert.tsx";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import {
@@ -15,30 +14,30 @@ import {
   openCaptureFile,
   type CaptureState,
 } from "#src/packets/captures.ts";
-import { highlightStore } from "#src/packets/highlight.ts";
+import { highlightStore, litOf, lockedOf } from "#src/packets/highlight.ts";
 import type { Capture, Packet } from "#src/packets/types.ts";
-import { useFileDrop, type FileDrop } from "./file-drop";
-import { Empty, Failed, Loading, MadeUp } from "./states";
-import { useStore } from "./use-store";
-
-/** What a pane that shows one packet takes from a selected packet: `follow` for the bytes and layers panes. */
-export const followPacket = (s: ObjectRef) =>
-  s.kind === "packet" ? { capture: String(s.params.capture), n: Number(s.params.n) } : undefined;
+import { useFileDrop, type FileDrop } from "#src/ui/molecules/file-drop.tsx";
+import { Empty, Failed, Loading } from "#src/ui/molecules/states.tsx";
+import { useStore } from "#src/ui/lib/use-store.ts";
+import { MadeUp } from "#src/ui/atoms/badges.tsx";
 
 export function useCapture(id: string): CaptureState {
   useEffect(() => loadCapture(id), [id]);
   return useStore(captureStore, (all) => captureState(all, id));
 }
 
-/** The lit field's id for this packet, or null. */
-export function useHighlight(key: string): string | null {
-  return useStore(highlightStore, (h) => (h.key === key ? h.field : null));
+/** This packet's lit field (the one pointed at, else the locked one) and its locked one: ids, or null. */
+export function useHighlight(key: string): { lit: string | null; locked: string | null } {
+  const lit = useStore(highlightStore, (h) => litOf(h, key));
+  const locked = useStore(highlightStore, (h) => lockedOf(h, key));
+  return { lit, locked };
 }
 
+/** A capture file being opened: the picker and drop target, whether it is being read, and why it couldn't be. */
+export type OpenCapture = FileDrop & { busy: boolean; error?: string };
+
 /** Open a capture file, by picker or drop, reporting its new id to `onOpened`. */
-export function useOpenCapture(
-  onOpened: (id: string) => void,
-): FileDrop & { busy: boolean; error?: string } {
+export function useOpenCapture(onOpened: (id: string) => void): OpenCapture {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const drop = useFileDrop({
@@ -60,20 +59,21 @@ export function useOpenCapture(
   return { ...drop, busy, error };
 }
 
-/** The button that opens a file, with the hidden input it needs and any error under it. */
-export function OpenButton({
-  onOpened,
-  label = "Open .pcap…",
-}: {
-  onOpened: (id: string) => void;
-  label?: string;
-}) {
+/** The button that opens a file with `file`'s picker; whoever made `file` renders its input, once. */
+export function OpenButton({ file, label = "Open .pcap…" }: { file: OpenCapture; label?: string }) {
+  return (
+    <Button size="sm" onClick={file.pick} disabled={file.busy}>
+      {file.busy ? "Reading…" : label}
+    </Button>
+  );
+}
+
+/** Opening the file a capture came from again: the button, its input, and why the file couldn't be read. */
+function OpenAgain({ onOpened }: { onOpened: (id: string) => void }) {
   const file = useOpenCapture(onOpened);
   return (
     <>
-      <Button size="sm" onClick={file.pick} disabled={file.busy}>
-        {file.busy ? "Reading…" : label}
-      </Button>
+      <OpenButton file={file} label="Open the file again" />
       {file.input}
       {file.error ? (
         <Alert tone="danger" title="That file can't be read" className="pk-open-error">
@@ -140,7 +140,7 @@ export function CaptureGate({
       return (
         <Empty
           title="This capture was a file you opened"
-          action={<OpenButton onOpened={onOpened} label="Open the file again" />}
+          action={<OpenAgain onOpened={onOpened} />}
         >
           Files are read in the tab that opened them and never stored or uploaded, so after a reload
           the packets are gone. Open the same file again and these panes pick up where they were.

@@ -17,6 +17,7 @@ import {
 } from "jali-layout/react";
 import { keyHint, type ObjectRef } from "jali-layout";
 import { Rows3 } from "lucide-react";
+import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { Collapsible } from "#src/vendor/cyberspec/components/ui/collapsible.tsx";
 import { Select } from "#src/vendor/cyberspec/components/ui/select.tsx";
 import { TextField } from "#src/vendor/cyberspec/components/ui/text-field.tsx";
@@ -24,24 +25,32 @@ import { CAPTURES, captureTitle, DEFAULT_COMPARISON } from "#src/packets/capture
 import { topLayer } from "#src/packets/fields.ts";
 import { parseFilter } from "#src/packets/filter.ts";
 import type { Capture, Packet } from "#src/packets/types.ts";
-import { CaptureGate, OpenButton, Provenance, RecordSteps, useOpenCapture } from "./parts/capture";
-import { openFollower } from "./parts/lab";
-import { bare, listMove } from "./parts/list-keys";
-import { Empty } from "./parts/states";
-import { useVirtualRows } from "./parts/virtual-rows";
-import { bytes } from "./bytes";
-import { compare } from "./compare";
-import { ladder } from "./ladder";
-import { layers } from "./layers";
-import { packet } from "./packet";
+import { isRetransmission } from "#src/packets/tcp-analysis.ts";
+import { bare, listMove } from "#src/ui/lib/keys.ts";
+import { Empty } from "#src/ui/molecules/states.tsx";
+import {
+  CaptureGate,
+  OpenButton,
+  Provenance,
+  RecordSteps,
+  useOpenCapture,
+  type OpenCapture,
+} from "../capture";
+import { openFollower } from "../lab";
+import { bytes } from "../bytes";
+import { compare } from "../compare";
+import { ladder } from "../ladder";
+import { layers } from "../layers";
+import { packet } from "../packet";
+import { packetOf } from "../refs";
+import { PacketTimeline } from "./timeline";
+import { useVirtualRows } from "./virtual-rows";
 
 const packetsParams = { capture: String };
 
-/** Row heights match `--pk-row` in styles/packets/list.css. */
+/** Row heights match `--pk-row` in styles/panes/packets.css. */
 const ROWS = { wide: 28, narrow: 46, narrowBelow: 560, overscan: 12 };
 
-const isRetransmission = (p: Packet) =>
-  p.analysis.some((a) => a.kind === "retransmission" || a.kind === "fast-retransmission");
 const isFlagged = (p: Packet) => p.analysis.length > 0;
 
 function PacketList(pane: PaneProps<typeof packetsParams>) {
@@ -52,9 +61,7 @@ function PacketList(pane: PaneProps<typeof packetsParams>) {
     <div className="pane-body pk-list" {...file.dropProps}>
       {file.input}
       <CaptureGate id={params.capture} onOpened={show}>
-        {(capture) => (
-          <ListBody capture={capture} pane={pane} pickFile={file.pick} fileError={file.error} />
-        )}
+        {(capture) => <ListBody capture={capture} pane={pane} file={file} />}
       </CaptureGate>
       <p className="pk-drop" aria-hidden>
         Drop a .pcap or .pcapng to open it
@@ -66,13 +73,12 @@ function PacketList(pane: PaneProps<typeof packetsParams>) {
 function ListBody({
   capture,
   pane,
-  pickFile,
-  fileError,
+  file,
 }: {
   capture: Capture;
   pane: PaneProps<typeof packetsParams>;
-  pickFile: () => void;
-  fileError?: string;
+  /** The pane's way to open a file: a drop on the pane, ⌘K, or the button. */
+  file: OpenCapture;
 }) {
   const { node, focused, select, peek, openHere, openBeside } = pane;
   const jali = useJali();
@@ -88,10 +94,8 @@ function ListBody({
 
   // The cursor is the list's selection in Jali.
   const selected = useJaliState((s) => s.selection[node.id]?.ref);
-  const cursorN =
-    selected?.kind === "packet" && selected.params.capture === capture.id
-      ? Number(selected.params.n)
-      : undefined;
+  const picked = packetOf(selected);
+  const cursorN = picked?.capture === capture.id ? picked.n : undefined;
   const at = cursorN === undefined ? -1 : rows.findIndex((p) => p.n === cursorN);
   const current = cursorN === undefined ? undefined : capture.packets[cursorN - 1];
   // A packet of this capture by number, as the params the packet panes take.
@@ -165,7 +169,7 @@ function ListBody({
       disabled: rows.some(isFlagged) ? false : "No TCP analysis flags in these packets",
       run: () => nextWhere(isFlagged),
     },
-    { id: "open-file", title: "Open a capture file…", run: pickFile },
+    { id: "open-file", title: "Open a capture file…", run: file.pick },
     {
       id: "clear-filter",
       title: "Clear the display filter",
@@ -187,10 +191,11 @@ function ListBody({
     e.preventDefault();
   };
 
-  const shown = rows.slice(list.start, list.end);
-  // The cursor's row is always drawn, so the list's active descendant exists even mid-scroll.
+  // The rows drawn, by index: those in view, and the cursor's always, so the list's active descendant exists even
+  // mid-scroll.
+  const drawn = Array.from({ length: list.end - list.start }, (_, i) => list.start + i);
+  if (at >= 0 && (at < list.start || at >= list.end)) drawn.push(at);
   const cursorRow = rows[at];
-  if (cursorRow && (at < list.start || at >= list.end)) shown.push(cursorRow);
   const optionId = (n: number) => `${node.id}-pk-${n}`;
   const options = [
     ...CAPTURES.map((c) => ({ value: c.id, label: c.title, code: "GEN" })),
@@ -221,15 +226,21 @@ function ListBody({
       </div>
       <div className="pk-about">
         <Provenance capture={capture} />
+        {/* A filter that doesn't parse filters nothing: the count says so, beside the field's error. */}
         <span className="pk-count" aria-live="polite">
           {rows.length === capture.packets.length
-            ? `${count(capture.packets.length)} packets · ${capture.format}`
+            ? `${count(capture.packets.length)} packets`
             : `${count(rows.length)} of ${count(capture.packets.length)} packets`}
+          {filter.ok ? (
+            <span className="pk-format"> · {capture.format}</span>
+          ) : (
+            " · filter not applied"
+          )}
         </span>
-        <OpenButton onOpened={(next) => openHere(packets({ capture: next }))} />
-        {fileError ? (
+        <OpenButton file={file} />
+        {file.error ? (
           <p className="pk-error" role="alert">
-            {fileError}
+            {file.error}
           </p>
         ) : null}
         {capture.warnings.map((w) => (
@@ -238,6 +249,20 @@ function ListBody({
           </p>
         ))}
       </div>
+      {capture.packets.length > 1 ? (
+        <PacketTimeline
+          packets={capture.packets}
+          rows={rows}
+          current={cursorN}
+          view={
+            rows[list.first] && rows[list.last]
+              ? [rows[list.first]?.n ?? 0, rows[list.last]?.n ?? 0]
+              : undefined
+          }
+          onPick={moveTo}
+          label={`Timeline of ${capture.title}`}
+        />
+      ) : null}
       <div className="pk-head" data-narrow={list.narrow ? "" : undefined} aria-hidden>
         <span className="pk-c-no">No.</span>
         {list.narrow ? (
@@ -258,26 +283,46 @@ function ListBody({
           </>
         )}
       </div>
+      {/* With no rows it is no list: the note and its button stand on their own, not inside a listbox. */}
       <div
         ref={list.ref}
         className="pk-rows"
-        role="listbox"
-        aria-label={`Packets in ${capture.title}`}
-        tabIndex={0}
-        aria-activedescendant={cursorRow ? optionId(cursorRow.n) : undefined}
-        title="J and K move, ↵ dissects, Space peeks"
-        onKeyDown={onKeyDown}
+        {...(rows.length
+          ? {
+              role: "listbox",
+              "aria-label": `Packets in ${capture.title}`,
+              tabIndex: 0,
+              "aria-activedescendant": cursorRow ? optionId(cursorRow.n) : undefined,
+              title: "J and K move, ↵ dissects, Space peeks",
+              onKeyDown,
+            }
+          : {})}
         data-narrow={list.narrow ? "" : undefined}
       >
         {rows.length === 0 ? (
-          <Empty title="No packet matches the filter">
-            <code>{filterText}</code> leaves nothing out of {capture.packets.length}. Clear it, or
-            try one of the examples under Filter syntax.
+          <Empty
+            title="No packet matches the filter"
+            action={
+              <Button
+                size="sm"
+                onClick={() => {
+                  setFilterText("");
+                  // The list is back under the button: go on from there.
+                  requestAnimationFrame(() => list.ref.current?.focus());
+                }}
+              >
+                Clear the filter
+              </Button>
+            }
+          >
+            None of the {count(capture.packets.length)} packets match <code>{filterText}</code>. The
+            examples under Help, below the list, show what a filter can say.
           </Empty>
         ) : (
           <div className="pk-space" style={{ height: rows.length * list.rowHeight }}>
-            {shown.map((p) => {
-              const index = rows.indexOf(p);
+            {drawn.map((index) => {
+              const p = rows[index];
+              if (!p) return null;
               return (
                 <PacketRow
                   key={p.n}
@@ -302,7 +347,10 @@ function ListBody({
             <span className="pk-flag" aria-hidden>
               !
             </span>
-            TCP analysis flag: a retransmission, duplicate ACK or window change
+            TCP analysis flag
+            <span className="pk-legend-more">
+              : a retransmission, duplicate ACK or window change
+            </span>
           </p>
         ) : null}
       </div>

@@ -1,0 +1,338 @@
+/*
+ * The timeline over the packet list: a label row with the lanes' legend and the axis switch, then a dark well framed
+ * by corner brackets, the trace drawn in it, the playhead in the accent and the list's view as a signal rail along
+ * its foot. Under it, a quiet axis. It folds to a thin trace under its legend when the pane is short.
+ */
+@layer app {
+  .pk-tl {
+    --pk-tl-well: color-mix(in srgb, var(--cy-panel) 62%, #000);
+    --pk-tl-bracket: var(--cy-line-ctl);
+
+    position: relative;
+    flex: none;
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  [data-theme="light"] .pk-tl {
+    --pk-tl-well: color-mix(in srgb, var(--cy-ink-hi) 4%, var(--cy-panel));
+  }
+
+  .pk-tl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 16px;
+    min-width: 0;
+  }
+
+  .pk-tl-legend {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 14px;
+    min-width: 0;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    line-height: 1.4;
+  }
+
+  .pk-tl-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .pk-tl-key-mark {
+    flex: none;
+  }
+
+  .pk-tl-key-line {
+    fill: var(--cy-ink-mute);
+  }
+
+  .pk-tl-key-bar {
+    fill: var(--cy-ink-hi);
+  }
+
+  .pk-tl-key[data-key="flag"] i {
+    width: 7px;
+    height: 7px;
+    margin-inline: 1px;
+    background: var(--cy-flag);
+    transform: rotate(45deg);
+  }
+
+  /* Time or order: a two-way switch in the kit's button type, its pressed half in the accent. */
+  .pk-tl-axis-switch {
+    display: inline-flex;
+    margin-inline-start: auto;
+  }
+
+  .pk-tl-axis-switch button {
+    min-height: 20px;
+    padding: 0 9px;
+    border: 1px solid var(--cy-line-deco);
+    background: transparent;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      color var(--cy-t-fast, 120ms) linear,
+      background-color var(--cy-t-fast, 120ms) linear;
+  }
+
+  .pk-tl-axis-switch button + button {
+    border-inline-start: none;
+  }
+
+  @media (hover: hover) {
+    .pk-tl-axis-switch button:hover:not(:disabled, [aria-pressed="true"]) {
+      color: var(--cy-ink-hi);
+    }
+  }
+
+  .pk-tl-axis-switch button[aria-pressed="true"] {
+    border-color: var(--cy-line-ctl);
+    background: var(--jali-accent-soft);
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-tl-axis-switch button:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  .pk-tl-axis-switch button:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 1px;
+  }
+
+  /* The well: a dark screen with a bracket at each corner, the HUD's frame without a box round it. */
+  .pk-tl-track {
+    --b: linear-gradient(var(--pk-tl-bracket), var(--pk-tl-bracket));
+
+    position: relative;
+    height: 52px;
+    overflow: hidden;
+    background:
+      var(--b) left top / 9px 1px no-repeat,
+      var(--b) left top / 1px 9px no-repeat,
+      var(--b) right top / 9px 1px no-repeat,
+      var(--b) right top / 1px 9px no-repeat,
+      var(--b) left bottom / 9px 1px no-repeat,
+      var(--b) left bottom / 1px 9px no-repeat,
+      var(--b) right bottom / 9px 1px no-repeat,
+      var(--b) right bottom / 1px 9px no-repeat,
+      var(--pk-tl-well);
+    cursor: crosshair;
+    touch-action: none;
+    outline: none;
+  }
+
+  .pk-tl-track:focus-visible {
+    --pk-tl-bracket: var(--cy-signal);
+
+    box-shadow: 0 0 0 1px var(--cy-signal);
+  }
+
+  .pk-tl-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pk-tl-marker,
+  .pk-tl-hover {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    pointer-events: none;
+  }
+
+  /* The playhead: the accent's hairline with a notched cap, glowing on the dark theme. */
+  .pk-tl-marker {
+    border-inline-start: 1px solid var(--cy-accent);
+    box-shadow: 0 0 6px 0 var(--cy-glow);
+    transition: transform 140ms var(--cy-ease-snap);
+  }
+
+  .pk-tl-marker::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -5px;
+    width: 9px;
+    height: 8px;
+    background: var(--cy-accent);
+    clip-path: polygon(0 0, 100% 0, 100% 50%, 50% 100%, 0 50%);
+  }
+
+  [data-theme="light"] .pk-tl-marker {
+    box-shadow: none;
+  }
+
+  [data-fx="off"] .pk-tl-marker {
+    transition: none;
+  }
+
+  .pk-tl-hover {
+    border-inline-start: 1px solid color-mix(in srgb, var(--cy-signal) 60%, transparent);
+  }
+
+  /* The axis: small ticks and round numbers, the unit written once at the end. */
+  .pk-tl-axis {
+    position: relative;
+    height: 18px;
+    margin-top: -6px;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    line-height: 1;
+  }
+
+  /* The list's view: a signal rail along the axis, under the stretch of the trace the list shows. */
+  .pk-tl-rail {
+    position: absolute;
+    top: 0;
+    height: 2px;
+    background: var(--cy-signal);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--cy-signal) 50%, transparent);
+  }
+
+  [data-theme="light"] .pk-tl-rail {
+    box-shadow: none;
+  }
+
+  .pk-tl-axis span {
+    position: absolute;
+    top: 0;
+    padding-top: 7px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  .pk-tl-axis span::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 1px;
+    height: 3px;
+    background: var(--cy-line-ctl);
+  }
+
+  /* The first label starts at its tick and the last ends at its own, so neither runs past the well. */
+  .pk-tl-axis span:first-of-type {
+    transform: none;
+  }
+
+  .pk-tl-axis span:first-of-type::before {
+    left: 0;
+  }
+
+  .pk-tl-axis span[data-end] {
+    transform: translateX(-100%);
+  }
+
+  .pk-tl-axis span[data-end]::before {
+    left: auto;
+    right: 0;
+  }
+
+  .pk-tl-tip {
+    position: absolute;
+    top: calc(100% + 4px);
+    z-index: 4;
+    display: grid;
+    gap: 2px;
+    width: 260px;
+    max-width: 100%;
+    margin: 0;
+    padding: 7px 10px 8px;
+    border-inline-start: 2px solid var(--pk-layer, var(--cy-signal));
+    background: color-mix(in srgb, var(--cy-panel-2) 96%, transparent);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+    color: var(--cy-ink);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    line-height: 1.45;
+    pointer-events: none;
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cy-cut-sm)) 0,
+      100% var(--cy-cut-sm),
+      100% 100%,
+      0 100%
+    );
+  }
+
+  .pk-tl-tip-head {
+    display: flex;
+    gap: 10px;
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-tl-tip-head b {
+    color: var(--cy-ink-hi);
+    font-weight: var(--hs-weight-strong);
+  }
+
+  .pk-tl-tip-proto {
+    color: var(--pk-layer);
+  }
+
+  .pk-tl-tip-route {
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-tl-tip-flag {
+    color: var(--cy-flag);
+  }
+
+  .pk-tl-tip-info {
+    overflow: hidden;
+    color: var(--cy-ink-hi);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A narrow pane puts the legend on its own line, under the label and the switch. */
+  @container (max-width: 560px) {
+    .pk-tl-legend {
+      order: 3;
+      flex-basis: 100%;
+    }
+  }
+
+  /* A short pane keeps a thin trace: the lanes and the selection, still with their one-line legend and the axis
+     switch, so the trace never reads as an unexplained strip. Only the axis's numbers go. */
+  @container (max-height: 420px) {
+    .pk-tl-axis {
+      display: none;
+    }
+
+    .pk-tl-track {
+      height: 28px;
+    }
+  }
+
+  /* Short and narrow, where the toolbar stacks: every line goes to the rows, and the list's own selection is enough.
+     A phone held upright is that too: with the timeline its list showed three and a half packets. */
+  @container ((max-height: 460px) and (max-width: 640px)) or ((max-height: 760px) and (max-width: 480px)) {
+    .pk-tl {
+      display: none;
+    }
+  }
+}

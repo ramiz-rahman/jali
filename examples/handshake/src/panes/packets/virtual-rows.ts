@@ -51,6 +51,9 @@ export function useVirtualRows(count: number, at: number, sizes: RowSizes) {
     rowHeight,
     start: Math.max(0, Math.floor(view.top / rowHeight) - sizes.overscan),
     end: Math.min(count, Math.ceil((view.top + view.height) / rowHeight) + sizes.overscan),
+    /** The first and last rows wholly or partly in view (no overscan), for a map of where the list is. */
+    first: Math.min(count - 1, Math.floor(view.top / rowHeight)),
+    last: Math.min(count - 1, Math.ceil((view.top + view.height) / rowHeight) - 1),
     /** How many rows Page Up and Down move: a screenful, less one for context. */
     page: Math.max(1, Math.floor(view.height / rowHeight) - 1),
   };

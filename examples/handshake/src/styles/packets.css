@@ -17,6 +17,11 @@
     container-type: inline-size;
   }
 
+  /* The ladder's body is the pane's height (.pane-body), so it can also say how tall it is (ladder.css). */
+  .pk-ladder-pane {
+    container: pk-ladder-pane / size;
+  }
+
   .pk-mono {
     font-family: var(--hs-mono);
     font-size: var(--hs-text-mono);

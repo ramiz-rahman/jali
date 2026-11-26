@@ -1,6 +1,8 @@
 /*
  * The packet list: toolbar, rows drawn in view only, the flagged and cursor rows, help, and the drop target.
  */
+@import "./packets-timeline.css";
+
 @layer app {
   /* The packet list. */
   .pk-list {
@@ -11,7 +13,8 @@
     gap: 8px;
     padding: 12px 12px 8px;
     overflow: hidden;
-    container-type: inline-size;
+    /* Its height is the pane's, so the timeline over the rows can fold away when the pane is short. */
+    container-type: size;
   }
 
   .pk-list > .state {
@@ -51,7 +54,7 @@
     line-height: var(--hs-leading-note);
     max-width: 75ch;
     font-family: var(--hs-read);
-    font-weight: 400;
+    font-weight: var(--hs-weight-regular);
   }
 
   .pk-warning,
@@ -175,7 +178,7 @@
     padding: 0 4px;
     background: var(--cy-flag);
     color: var(--cy-void);
-    font-weight: 700;
+    font-weight: var(--hs-weight-title);
   }
 
   .pk-c-no,
@@ -190,7 +193,7 @@
 
   .pk-c-proto[data-layer] {
     color: var(--pk-layer);
-    font-weight: 500;
+    font-weight: var(--hs-weight-body);
   }
 
   .pk-c-addr {
@@ -202,7 +205,7 @@
     color: var(--cy-ink-mute);
     font-size: var(--hs-text-label);
     font-family: var(--hs-read);
-    font-weight: 400;
+    font-weight: var(--hs-weight-regular);
     line-height: var(--hs-leading-body);
   }
 
@@ -242,6 +245,14 @@
     .pk-syntax div {
       grid-template-columns: 1fr;
     }
+
+    /* A phone: the rows get the lines. The capture's file format and what the flag stands for are particulars (the
+       flagged rows say which flag in their own words), so provenance, count and Open share one line, and the legend
+       is one line too. */
+    .pk-format,
+    .pk-legend-more {
+      display: none;
+    }
   }
 
   .pk-syntax dt code,
@@ -258,7 +269,7 @@
     color: var(--cy-ink-mute);
     font-size: var(--hs-text-note);
     font-family: var(--hs-read);
-    font-weight: 400;
+    font-weight: var(--hs-weight-regular);
     line-height: var(--hs-leading-note);
   }
 
@@ -268,7 +279,7 @@
     font-size: var(--hs-text-note);
     line-height: var(--hs-leading-note);
     font-family: var(--hs-read);
-    font-weight: 400;
+    font-weight: var(--hs-weight-regular);
   }
 
   .pk-record p {

@@ -1,0 +1,475 @@
+/*
+ * The dissection (panes/packet/): the packet's headers as a stack of slabs, each in its
+ * layer's colour, opening to its fields; and the inspector docked under them. Colour marks only what is a layer's:
+ * a slab's rail and tag, the chosen row, the inspector's edge and bytes. Names read in --hs-read, values in mono.
+ */
+@layer app {
+  /* Rows at their content's height: the docked inspector scrolls inside itself, so it would otherwise be squeezed.
+     Sized as a container both ways, so the dock can take a share of the pane's height. */
+  .pk-packet {
+    --dx-measure: 880px;
+    grid-auto-rows: max-content;
+    container-type: size;
+  }
+
+  .pk-info {
+    margin: 0;
+    color: var(--cy-ink);
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- The bar over the stack: its name, and the one switch ---- */
+  .pk-dx-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: var(--dx-measure);
+    margin-top: 4px;
+  }
+
+  .pk-dx-bar .pk-section {
+    margin: 0;
+  }
+
+  .pk-dx-count {
+    margin-inline-start: 6px;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    font-weight: var(--hs-weight-regular);
+    letter-spacing: 0;
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-dx-bar button svg {
+    margin-inline-end: 2px;
+  }
+
+  /* ---- The stack ---- */
+  .pk-dx {
+    /* Where values start, measured from a header's edge: names get this much, less any nesting. */
+    --dx-name: clamp(7.5rem, 30cqi, 13rem);
+    --dx-indent: 16px;
+    --dx-chev: 16px;
+    display: grid;
+    gap: 4px;
+    outline: none;
+    /* Reading width: on a wide pane the sizes stay near their values. */
+    max-width: var(--dx-measure);
+  }
+
+  .pk-dx [role="treeitem"] {
+    outline: none;
+  }
+
+  /* A header: a slab of its colour, a rail down its edge, its top corner cut. */
+  .pk-dx-slab:not([data-layer]) {
+    --pk-layer: var(--cy-ink-mute);
+  }
+
+  .pk-dx-slab {
+    position: relative;
+    display: block;
+    background: color-mix(in srgb, var(--pk-layer) 5%, transparent);
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
+  }
+
+  .pk-dx-slab::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 2px;
+    background: var(--pk-layer);
+    pointer-events: none;
+  }
+
+  /* The frame is the capture's note, not a header: a dashed rail and no fill. */
+  .pk-dx-slab[data-meta] {
+    background: none;
+  }
+
+  .pk-dx-slab[data-meta]::before {
+    background: repeating-linear-gradient(to bottom, var(--pk-layer) 0 3px, transparent 3px 6px);
+  }
+
+  /* The slab's head: chevron, tag, summary, size; the full name under it while open. */
+  .pk-dx-head {
+    display: grid;
+    grid-template-columns: var(--dx-chev) 4.75rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 8px;
+    min-height: 40px;
+    padding: 9px 14px 9px 10px;
+    box-sizing: border-box;
+    cursor: default;
+    user-select: none;
+    transition: background-color var(--cy-t-fast) linear;
+  }
+
+  .pk-dx-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-title);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+    line-height: 1.2;
+    color: var(--pk-layer);
+    white-space: nowrap;
+  }
+
+  .pk-dx-tag svg {
+    flex: none;
+    align-self: center;
+  }
+
+  .pk-dx-sum {
+    min-width: 0;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    line-height: 1.45;
+    color: var(--cy-ink-hi);
+    overflow-wrap: anywhere;
+  }
+
+  .pk-dx-full {
+    display: none;
+    grid-column: 3 / -1;
+    margin-top: 2px;
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-label);
+    line-height: 1.4;
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-dx-span {
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+
+  .pk-dx-slab[aria-expanded="true"] > .pk-dx-head .pk-dx-full {
+    display: block;
+  }
+
+  .pk-dx-slab[aria-expanded="true"] > .pk-dx-head {
+    border-bottom: 1px solid color-mix(in srgb, var(--pk-layer) 22%, transparent);
+  }
+
+  /* The chevron: turns down as its branch opens. */
+  .pk-dx-chev {
+    display: grid;
+    place-items: center;
+    align-self: center;
+    width: var(--dx-chev);
+    height: var(--dx-chev);
+    color: var(--cy-ink-mute);
+    transition: rotate var(--cy-t) var(--cy-ease-step);
+  }
+
+  .pk-dx-chev[data-expanded] {
+    rotate: 90deg;
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-dx-chev:dir(rtl) {
+    scale: -1 1;
+  }
+
+  .pk-dx-chev[data-expanded]:dir(rtl) {
+    rotate: -90deg;
+  }
+
+  /* A branch's children. The SDK measures the group, so it opens and closes by height. */
+  .pk-dx-group {
+    display: block;
+    height: var(--tree-group-height);
+    overflow: clip;
+    transition: height var(--cy-t) var(--cy-ease-snap);
+  }
+
+  .pk-dx-group:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+  }
+
+  .pk-dx-slab > .pk-dx-group {
+    padding: 4px 0 6px;
+  }
+
+  /* Deeper groups: set in, on a faint rail under their parent's chevron. */
+  .pk-dx-item > .pk-dx-group {
+    position: relative;
+    padding-inline-start: var(--dx-indent);
+  }
+
+  .pk-dx-item > .pk-dx-group::before {
+    content: "";
+    position: absolute;
+    inset-block: 0 6px;
+    inset-inline-start: calc(10px + var(--dx-chev) / 2);
+    width: 1px;
+    background: color-mix(in srgb, var(--pk-layer) 30%, transparent);
+  }
+
+  /* A field: name, value, size. The name column narrows by the nesting, so values line up at every depth. */
+  .pk-dx-row {
+    --dx-depth: calc(var(--tree-level, 2) - 2);
+    display: grid;
+    grid-template-columns:
+      var(--dx-chev)
+      max(5.5rem, calc(var(--dx-name) - var(--dx-depth) * var(--dx-indent)))
+      minmax(0, 1fr)
+      auto;
+    align-items: baseline;
+    column-gap: 8px;
+    min-height: 28px;
+    padding: 4px 14px 4px 10px;
+    box-sizing: border-box;
+    cursor: default;
+    user-select: none;
+    transition: background-color var(--cy-t-fast) linear;
+  }
+
+  .pk-dx-row > .pk-dx-chev {
+    align-self: center;
+  }
+
+  .pk-dx-name {
+    min-width: 0;
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-label);
+    line-height: 1.4;
+    color: var(--cy-ink-mute);
+    overflow-wrap: anywhere;
+  }
+
+  /* A field with no value (a group): its name spans the value column too. */
+  .pk-dx-row:not(:has(.pk-dx-val)) .pk-dx-name {
+    grid-column: 2 / 4;
+    color: var(--cy-ink);
+  }
+
+  .pk-dx-val {
+    min-width: 0;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    line-height: 1.45;
+    color: var(--cy-ink-hi);
+    overflow-wrap: anywhere;
+  }
+
+  .pk-dx-gloss {
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-dx-size {
+    grid-column: 4;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    color: color-mix(in srgb, var(--cy-ink-mute) 80%, transparent);
+    white-space: nowrap;
+    text-align: end;
+  }
+
+  .pk-dx-head > .pk-dx-size {
+    color: var(--cy-ink-mute);
+  }
+
+  /* Something wrong with it: the value in the flag colour, with its mark. */
+  .pk-dx-item[data-warn] > .pk-dx-row .pk-dx-val {
+    color: var(--cy-flag);
+  }
+
+  .pk-dx-val svg {
+    margin-inline-end: 5px;
+    vertical-align: -1px;
+  }
+
+  /* Hover, chosen, focus. The chosen row takes its layer's tint and a bar on its edge, so it reads without colour. */
+  @media (hover: hover) {
+    .pk-dx-head:hover:not([data-selected]),
+    .pk-dx-row:hover:not([data-selected]) {
+      background: color-mix(in srgb, var(--cy-ink-hi) 5%, transparent);
+    }
+  }
+
+  .pk-dx-head[data-selected],
+  .pk-dx-row[data-selected] {
+    background: color-mix(in srgb, var(--pk-layer) 16%, transparent);
+    box-shadow: inset 3px 0 0 var(--pk-layer);
+  }
+
+  .pk-dx-row[data-selected] .pk-dx-name {
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-dx-row[data-selected] .pk-dx-size,
+  .pk-dx-head[data-selected] .pk-dx-size {
+    color: var(--pk-layer);
+  }
+
+  [role="treeitem"]:focus-visible > :is(.pk-dx-head, .pk-dx-row) {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: -2px;
+  }
+
+  /* ---- Narrow: a field's value goes under its name ---- */
+  @container (max-width: 420px) {
+    .pk-dx-head {
+      grid-template-columns: var(--dx-chev) minmax(0, 1fr) auto;
+      row-gap: 2px;
+      padding-inline-end: 12px;
+    }
+
+    .pk-dx-head .pk-dx-sum {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+
+    .pk-dx-full {
+      grid-column: 2 / -1;
+    }
+
+    .pk-dx-row {
+      grid-template-columns: var(--dx-chev) minmax(0, 1fr) auto;
+      row-gap: 1px;
+      padding-inline-end: 12px;
+    }
+
+    .pk-dx-val {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+
+    .pk-dx-size {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+
+  /* ---- The inspector, docked to the bottom of the pane ---- */
+  .pk-hint {
+    margin: 2px 0 0;
+    color: var(--cy-ink-mute);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+    font-family: var(--hs-read);
+    font-weight: var(--hs-weight-regular);
+  }
+
+  .pk-dx-dock {
+    position: sticky;
+    bottom: -12px;
+    z-index: 1;
+    display: grid;
+    /* The background runs the pane's width; what's in it keeps to the tree's. */
+    grid-template-columns: minmax(0, calc(var(--dx-measure) - 32px));
+    gap: 6px;
+    max-height: max(120px, 44cqb);
+    margin: 4px -12px -12px;
+    padding: 14px 16px 16px;
+    overflow: auto;
+    border-top: 1px solid color-mix(in srgb, var(--pk-layer) 45%, transparent);
+    background:
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--pk-layer) 7%, transparent),
+        transparent 70%
+      ),
+      var(--cy-panel);
+    box-shadow: 0 -12px 24px -8px var(--pk-dx-shade, rgb(0 0 0 / 0.55));
+  }
+
+  [data-theme="light"] .pk-dx-dock {
+    --pk-dx-shade: rgb(40 20 40 / 0.12);
+  }
+
+  /* The kit's hot tick, on the dock's leading edge. */
+  .pk-dx-dock::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    inset-inline-start: 0;
+    width: 32px;
+    height: 3px;
+    background: var(--pk-layer);
+  }
+
+  .pk-dx-dock p,
+  .pk-dx-dock h4 {
+    margin: 0;
+  }
+
+  .pk-dx-dock-kicker {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+    color: var(--pk-layer);
+  }
+
+  .pk-dx-dock-span {
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    font-weight: var(--hs-weight-regular);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-dx-dock-name {
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-lead);
+    font-weight: var(--hs-weight-title);
+    line-height: 1.2;
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-dx-dock-val {
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-body);
+    line-height: 1.45;
+    color: var(--cy-ink-hi);
+    overflow-wrap: anywhere;
+  }
+
+  .pk-dx-dock[data-warn] .pk-dx-dock-val {
+    color: var(--cy-flag);
+  }
+
+  .pk-dx-dock-hex {
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    letter-spacing: 0.04em;
+    color: var(--pk-layer);
+    overflow-wrap: anywhere;
+  }
+
+  .pk-dx-dock-note {
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-label);
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-dx-dock .pk-dx-dock-why {
+    margin-top: 4px;
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+    color: var(--cy-ink);
+    max-width: 68ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pk-dx-group,
+    .pk-dx-chev {
+      transition: none;
+    }
+  }
+}
