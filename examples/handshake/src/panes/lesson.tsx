@@ -185,18 +185,15 @@ function Step({ data, page, paused, select, openHere, peek, lab }: StepProps) {
       <div className="lesson-body">
         <StepOutline titles={titles} stateOf={stateOf} go={go} />
         <article className="lesson-page" aria-labelledby={titleId} key={`${data.id}-${page}`}>
-          <p className="lesson-count">
-            {check ? (
-              "Self-check"
-            ) : (
-              <>
-                Step <span className="lesson-num">{pad(page + 1)}</span> of{" "}
-                <span className="lesson-num" data-total="">
-                  {pad(data.steps.length)}
-                </span>
-              </>
-            )}
-          </p>
+          {/* The check's heading says what it is; a step says where it is. */}
+          {check ? null : (
+            <p className="lesson-count">
+              Step <span className="lesson-num">{pad(page + 1)}</span> of{" "}
+              <span className="lesson-num" data-total="">
+                {pad(data.steps.length)}
+              </span>
+            </p>
+          )}
           <h3 id={titleId}>{titles[page]}</h3>
           {step ? (
             <>
@@ -239,7 +236,7 @@ function Step({ data, page, paused, select, openHere, peek, lab }: StepProps) {
                 aria-keyshortcuts="ArrowRight"
                 title="Next (→)"
               >
-                {page === pages - 2 ? "Check yourself" : "Next"}
+                Next
               </Button>
             </div>
           ) : following ? (
@@ -347,7 +344,7 @@ function LabLink({ resolved, lab }: { resolved: Resolved; lab: Lab }) {
   const on = lab.showing(resolved.ref);
   return (
     <aside className="lesson-lab" aria-label="In the lab" data-on={on ? "" : undefined}>
-      <Reticle active={on} tag={on ? "Track" : undefined} tagAt="top-end">
+      <Reticle active={on}>
         <span className="lesson-lab-frame">
           <Crosshair className="lesson-lab-icon" aria-hidden size={16} strokeWidth={1.75} />
           <span className="lesson-lab-text">

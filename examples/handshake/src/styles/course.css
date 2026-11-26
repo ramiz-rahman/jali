@@ -324,18 +324,14 @@
     outline-offset: 1px;
   }
 
-  /* What the step puts in the lab: one line in CyberSpec's lock-on bracket, which closes and tags itself while a
-     pane beside the lesson shows it. Room above for the tag. */
+  /* What the step puts in the lab: one line in CyberSpec's lock-on bracket, which closes while a pane beside the lesson
+     shows it; the line itself says "Beside this lesson". */
   .lesson-lab {
     margin-block: 8px 6px;
   }
   .lesson-lab [data-kit="reticle"] {
     display: grid;
     width: 100%;
-  }
-  /* The lock-on tag at the 11px floor: the kit sets it at 9px. */
-  .lesson-lab [data-kit="reticle-tag"] {
-    font-size: var(--hs-text-micro);
   }
   .lesson-lab-frame {
     display: grid;
