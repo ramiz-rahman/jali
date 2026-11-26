@@ -140,7 +140,7 @@ export const parts = {
     selector: ".jali-pane-header",
     element: "div",
     area: "Pane",
-    what: "A pane's header, in this order: the grip, the title (or tabs) with Following / Kept, the pane's own controls (`paneTools`), then Jali's buttons (`paneActions`). It is a size container named `jali-header`, public, so a narrow header can be styled with `@container jali-header (max-width: 20rem) { … }`. A header too narrow for its title gives way before the title gets shorter than a few characters, and says so with `data-narrow`.",
+    what: "A pane's header, in this order: the grip, the title with Following / Kept (or the tabs, then the shown tab's toggle), the pane's own controls (`paneTools`), then Jali's buttons (`paneActions`). It is a size container named `jali-header`, public, so a narrow header can be styled with `@container jali-header (max-width: 20rem) { … }`. A header too narrow for its title gives way before the title gets shorter than a few characters, and a header of tabs gives way a first step before its tabs go behind \"+N\"; it says so with `data-narrow`.",
     attributes: [
       {
         name: "data-narrow",
@@ -535,14 +535,21 @@ export const parts = {
     selector: ".jali-follow-toggle",
     element: "button",
     area: "Linked panes",
-    what: "A linked pane's one Following / Kept toggle (a button, not a container): a click switches. Its word is `followLabel`.",
-    attributes: [{ name: "data-follow", means: "`following`, `kept` or `plain`." }, pressed],
+    what: "A linked pane's one Following / Holding / Kept toggle (a button, not a container): a click keeps the pane or lets it follow again. Its word is `followLabel`; in a header of tabs it is the shown tab's, and Following there is its icon alone.",
+    attributes: [
+      {
+        name: "data-follow",
+        means:
+          "`following`, `idle` (Holding: its list selected something it can't show), `kept` or `plain`.",
+      },
+      pressed,
+    ],
   },
   followLabel: {
     selector: ".jali-follow-label",
     element: "span",
     area: "Linked panes",
-    what: 'The toggle\'s printed word, "Following" or "Kept" (its icon stays when a narrow header hides the word).',
+    what: 'The toggle\'s printed word, "Following", "Holding" or "Kept" (its icon stays when a narrow header hides the word).',
     attributes: [],
   },
   keptBadge: {

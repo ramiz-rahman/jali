@@ -47,6 +47,10 @@ export const chart = definePane("chart", {
 
 When the selection moves, every follower of the list that can show it moves, together, as one change: one entry replaced in the history, and one announcement. A follower keeps what it shows when its kind has no `follow`, when `follow` returns `undefined`, or when its kind can't read what `follow` gives (a required param missing). A kept detail never moves.
 
+A follower that is keeping what it shows that way says so: its toggle reads **Holding** instead of **Following**, with a dashed outline (`data-follow="idle"`), and its tooltip names what the list selected that it can't show. It moves again with the next selection it can show.
+
+A follower in a group of tabs has the toggle too, after the tabs, for the tab on show. There, following is the icon alone, so the tabs keep their room, and Holding and Kept keep their word.
+
 Opening a chart for the selected quote counts as opening the selection, so the new chart follows the list, or opens kept beside the list's following chart, just as a second quote would.
 
 ## Chains: list, list, detail
@@ -108,7 +112,7 @@ A list that keeps its cursor only in its own state won't see this. To move the c
 
 ## Not in the current results
 
-If the person filters the list and the followed row is no longer in it, the detail keeps showing it, with a note: "Not in the current results of Tickets". The detail doesn't go blank under them because of a filter.
+If the person filters the list and the followed row is no longer in it, the detail keeps showing it, with a note: "Not in the current results of Tickets". The detail doesn't go blank under them because of a filter. A follower of another kind gets the note too, when what it shows is its view of that row: the chart of a quote the filter removed.
 
 The list says so with `select(ref, { inResults: false })`. Only say it when you know: when the whole result is loaded and the row is not in it. If the row could be further down, past what is loaded, report nothing.
 

@@ -4,56 +4,101 @@ import { own } from "@jali/core/adapter";
  * longer shows the item the detail follows.
  */
 
-import type { PaneNode } from "@jali/core";
+import type { ObjectRef, PaneNode } from "@jali/core";
 import { useJaliIcons } from "../icons/context";
 import { sameRef } from "@jali/core/adapter";
 import { useMessages, useStore, useUi } from "../state/react";
 import { ICON } from "../icons/sized";
 
 /**
- * One toggle on any linked pane, naming what the pane does now: **Following** (it changes with its list's selection,
- * or the next link from its source replaces it), or **Kept** (it stays; the next link opens beside). A click switches.
- * Its name starts with its visible word (WCAG 2.5.3), and its description says what a click will do; since the name
- * changes with the state, it isn't also `aria-pressed` (APG: a toggle's name stays put).
+ * A following pane's list's selection, and what the pane shows for it (actions/follow.ts): its kind's `follow` of it,
+ * so a pane of another kind counts too (a packet's bytes follow the packet list). `shows` is undefined when the pane
+ * can't show what is selected, and keeps what it has. Undefined when the pane doesn't follow, or nothing is selected.
  */
-export function FollowControl({ node }: { node: PaneNode; title: string }) {
+function useFollowed(
+  node: PaneNode,
+): { selected: ObjectRef; shows?: ObjectRef; inResults: boolean } | undefined {
+  const store = useStore();
+  const sel = useUi((s) =>
+    node.follows && node.linkedTo ? own(s.selection, node.linkedTo) : undefined,
+  );
+  if (!sel) return undefined;
+  return {
+    selected: sel.ref,
+    shows: store.env.kinds.follow(node.ref.kind, sel.ref),
+    inResults: sel.inResults,
+  };
+}
+
+/**
+ * One toggle on any linked pane, naming what the pane does now: **Following** (it changes with its list's selection,
+ * or the next link from its source replaces it), **Holding** (it follows, but its list has selected something it
+ * can't show, so it keeps what it has until the list selects something it can), or **Kept** (it stays; the next link
+ * opens beside). A click keeps it, or lets it follow again. Its name starts with its visible word (WCAG 2.5.3), and
+ * its description says what a click will do; since the name changes with the state, it isn't also `aria-pressed`
+ * (APG: a toggle's name stays put).
+ *
+ * `compact`, in a header of tabs: following, which is what a tab of followers usually does, is the icon alone, so the
+ * tabs keep their room; Holding and Kept, the states that need reading, keep their word.
+ */
+export function FollowControl({ node, compact }: { node: PaneNode; compact?: boolean }) {
   const icon = useJaliIcons();
   const store = useStore();
   const t = useMessages().pane;
   const list = useUi(() => (node.linkedTo ? store.model().title(node.linkedTo) : ""));
+  const followed = useFollowed(node);
   if (!node.linkedTo)
     return node.kept ? <span className="jali-badge jali-kept-badge">{t.kept}</span> : null;
-  const kept = !!node.kept;
-  const hint = kept ? t.keptTip(list) : node.follows ? t.followingTip(list) : t.plainTip(list);
+  // The title of what its list has selected, when this following pane can't show it.
+  const unshown =
+    !node.kept && node.follows && followed && !followed.shows
+      ? store.env.kinds.title(followed.selected)
+      : undefined;
+  const state = node.kept
+    ? "kept"
+    : !node.follows
+      ? "plain"
+      : unshown !== undefined
+        ? "idle"
+        : "following";
+  const said = {
+    kept: { word: t.kept, name: t.kept, hint: t.keptTip(list) },
+    plain: { word: t.following, name: t.followingName(list), hint: t.plainTip(list) },
+    idle: { word: t.holding, name: t.holdingName(list), hint: t.idleTip(list, unshown ?? "") },
+    following: { word: t.following, name: t.followingName(list), hint: t.followingTip(list) },
+  }[state];
   return (
     <button
       type="button"
       className="jali-follow-toggle"
-      data-follow={kept ? "kept" : node.follows ? "following" : "plain"}
-      aria-label={kept ? t.kept : t.followingName(list)}
-      aria-description={hint}
-      title={hint}
-      onClick={() => store.actions.setKept(node.id, !kept)}
+      data-follow={state}
+      aria-label={said.name}
+      aria-description={said.hint}
+      title={said.hint}
+      onClick={() => store.actions.setKept(node.id, state !== "kept")}
     >
-      {kept ? (
+      {state === "kept" ? (
         <icon.keep {...ICON.headerSmall} aria-hidden />
       ) : (
         <icon.follow {...ICON.headerSmall} aria-hidden />
       )}
-      <span className="jali-follow-label" aria-hidden>
-        {kept ? t.kept : t.following}
-      </span>
+      {compact && (state === "following" || state === "plain") ? null : (
+        <span className="jali-follow-label" aria-hidden>
+          {said.word}
+        </span>
+      )}
     </button>
   );
 }
 
-/** "Not in the current results of orders": the detail still shows the list's selection, which a filter removed. */
+/**
+ * "Not in the current results of orders": the detail still shows the list's selection, or its kind's view of it (a
+ * packet's bytes), which a filter removed.
+ */
 export function NotInResults({ node }: { node: PaneNode }) {
   const store = useStore();
-  const out = useUi((s) => {
-    const sel = node.follows && node.linkedTo ? own(s.selection, node.linkedTo) : undefined;
-    return !!sel && !sel.inResults && sameRef(sel.ref, node.ref);
-  });
+  const followed = useFollowed(node);
+  const out = !!followed?.shows && !followed.inResults && sameRef(followed.shows, node.ref);
   if (!out || !node.linkedTo) return null;
   return (
     <p className="jali-pane-note" role="note">

@@ -196,9 +196,13 @@ export const PaneFrame = /* @__PURE__ */ memo(
             </span>
           ) : null}
           {group ? (
-            <div className="jali-bare-inert" ref={bareRef}>
-              <TabStrip group={group} owner={node.id} />
-            </div>
+            <>
+              <div className="jali-bare-inert" ref={bareRef}>
+                <TabStrip group={group} owner={node.id} />
+              </div>
+              {/* The shown tab's: a tab that follows a list says so, and can be kept, as a pane on its own can. */}
+              {bare ? null : <FollowControl node={node} compact />}
+            </>
           ) : (
             <div className="jali-pane-title">
               {role ? <role.icon {...ICON.title} aria-hidden /> : <KindIcon kind={node.ref.kind} />}
@@ -216,7 +220,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
               {role && shows !== title ? <span className="jali-pane-sub">{shows}</span> : null}
               {dirty ? <UnsavedMark labelled /> : null}
               <Activity activity={activity} />
-              {bare ? null : <FollowControl node={node} title={title} />}
+              {bare ? null : <FollowControl node={node} />}
               {opened && boundary === "tint" ? (
                 <span className="jali-badge jali-badge-opened">{store.messages.pane.opened}</span>
               ) : null}

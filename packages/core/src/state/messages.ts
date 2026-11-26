@@ -416,9 +416,16 @@ const pane = {
   following: "Following",
   /** The follow toggle's name while it follows `list` (its visible word is `following`, which the name starts with). */
   followingName: (list: string) => `Following ${list}`,
+  /** The toggle's word while it follows a list whose selection it can't show, so it holds what it has. */
+  holding: "Holding",
+  /** Its name then, starting with that word. */
+  holdingName: (list: string) => `Holding, following ${list}`,
   /** The follow toggle's tooltip and description: what it does now, and what a click does. */
   keptTip: (list: string) => `Kept: stays on this item. Click to follow ${list} again`,
   followingTip: (list: string) => `Follows the selection in ${list}. Click to keep this one`,
+  /** The tip while `list` has selected something (`selected`, its title) that this following pane can't show. */
+  idleTip: (list: string, selected: string) =>
+    `Follows the selection in ${list}, but can't show ${selected}, so it keeps this one until it can. Click to keep it`,
   plainTip: (list: string) =>
     `The next link from ${list} shows here. Click to keep this one and open the next beside it`,
   loading: "Loading",

@@ -15,6 +15,15 @@
     border-radius: var(--jali-radius-chip);
     cursor: pointer;
   }
+  /* Drawn 20px tall, as a chip in the header; its hit area is 24px (WCAG 2.5.8). */
+  .jali-follow-toggle {
+    position: relative;
+  }
+  .jali-follow-toggle::after {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+  }
   .jali-follow-toggle:hover {
     color: var(--jali-text);
     background: var(--jali-hover);
@@ -28,6 +37,11 @@
     color: var(--jali-accent);
     border-color: var(--jali-accent-mid);
     background: var(--jali-accent-weak);
+  }
+  /* Holding: following a list whose selection this pane can't show, so it keeps what it has. Its word says so; the
+     dashed line says it is waiting on the list, not kept by the person. */
+  .jali-follow-toggle[data-follow="idle"] {
+    border-style: dashed;
   }
   /* A plain link's toggle is quiet until the header is hovered or focused: most links are followed once. */
   .jali-follow-toggle[data-follow="plain"]:not(:focus-visible) {
