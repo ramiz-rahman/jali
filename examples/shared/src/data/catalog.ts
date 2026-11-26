@@ -1,9 +1,6 @@
-import { columnFormat } from "./labels";
-import { TABLES } from "./tables";
 import { ident } from "./sql";
-import type { ColumnInfo, TableInfo, TableName } from "./types";
+import type { ColumnInfo, Dataset, TableInfo, TableName } from "./types";
 
-const names: readonly TableName[] = TABLES;
 type Call = <T extends Record<string, unknown>>(
   sql: string,
   params?: unknown[],
@@ -24,11 +21,13 @@ interface ConstraintRow extends Record<string, unknown> {
   ordinal_position: number;
 }
 export function createCatalog(
+  dataset: Dataset,
   ready: () => Promise<void>,
   call: Call,
   primaryKeys: Map<TableName, string[]>,
   onCacheHit: () => void,
 ) {
+  const names = dataset.tables;
   let metadata: TableInfo[] | undefined;
   const catalog = async (): Promise<TableInfo[]> => {
     await ready();
@@ -76,7 +75,7 @@ export function createCatalog(
           );
           const fk = cs.find((x) => x.constraint_type === "FOREIGN KEY");
           const col: ColumnInfo = {
-            format: columnFormat(c.column_name),
+            format: dataset.format?.(c.column_name),
             name: c.column_name,
             type: c.data_type,
             nullable: c.is_nullable === "YES",

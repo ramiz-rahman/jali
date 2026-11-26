@@ -1,16 +1,17 @@
 import { PGlite } from "@electric-sql/pglite";
 import { QueryClient, hashKey } from "@tanstack/react-query";
-import { sampleDatabaseStatements } from "./sample-sql";
+import { sampleDataset } from "./sample-sql";
 import { createResultStore } from "./result-store";
 import { createCatalog } from "./catalog";
 import { createDataApi, createEntities } from "./entities";
 import { keys } from "./keys";
-import type { DataLayer, EntityKey, TableName } from "./types";
+import type { DataLayer, Dataset, EntityKey, TableName } from "./types";
 export type * from "./types";
 
 const key = (e: EntityKey) => `${e.table}:${e.id}`;
 
-export function createDataLayer(): DataLayer {
+/** A database in the page (PGlite), filled from `dataset` when first read, behind one shared query cache. */
+export function createDataLayer(dataset: Dataset = sampleDataset): DataLayer {
   const db = new PGlite();
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
@@ -35,15 +36,16 @@ export function createDataLayer(): DataLayer {
   const ready = () =>
     (init ??= (async () => {
       fetches++;
-      await db.exec(sampleDatabaseStatements("postgres").join("\n"));
+      await dataset.load(db);
     })());
-  const { catalog, info } = createCatalog(ready, call, primaryKeys, () => {
+  const { catalog, info } = createCatalog(dataset, ready, call, primaryKeys, () => {
     cacheHits++;
   });
   const { entity, entities } = createEntities(info, primaryKeys);
   const track = (queryKey: readonly unknown[], entries: EntityKey[]) =>
     index.set(hashKey(queryKey), new Set(entries.map(key)));
   const api = createDataApi({
+    dataset,
     ready,
     catalog,
     info,

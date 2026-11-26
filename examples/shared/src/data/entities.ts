@@ -1,7 +1,7 @@
-import { TABLES, singular } from "./tables";
+import { singular } from "./tables";
 import { keys } from "./keys";
 import { ident, condition, contains, idFields } from "./sql";
-import type { DataLayer, EntityKey, Relation, Row, TableInfo, TableName } from "./types";
+import type { DataLayer, Dataset, EntityKey, Relation, Row, TableInfo, TableName } from "./types";
 import { UnknownRun, type createResultStore } from "./result-store";
 
 export function createEntities(
@@ -41,7 +41,54 @@ type Call = <T extends Record<string, unknown>>(
   rows: T[];
   fields: { name: string }[];
 }>;
+/** "owner_id" -> "Owner", "loan_officer_id" -> "Loan officer": what a key column names, as a link's label. */
+const keyLabel = (column: string) =>
+  column
+    .replace(/_id$/, "")
+    .replaceAll("_", " ")
+    .replace(/^./, (x) => x.toUpperCase());
+
+/** One key column of a link: the column the link's rows are matched on, and the referenced column it pairs with. */
+interface KeyPart {
+  table: TableName;
+  /** The key column, which names the link. */
+  column: string;
+  /** The column of `table` matched against `value`. */
+  match: string;
+  /** The referenced column this part pairs with: two parts of one link never share it. */
+  pairs: string;
+  value: string | number;
+}
+/**
+ * Key columns grouped into links as the keys they come from: the columns of one composite key (order_items' order_id
+ * and customer_id, which reference two columns of orders) make one link; two keys to the same column (a satellite's
+ * owner and manufacturer, both an organisation's id) make two.
+ */
+function group(parts: KeyPart[]) {
+  const out: {
+    table: TableName;
+    column: string;
+    pairs: Set<string>;
+    where: Record<string, string | number>;
+  }[] = [];
+  for (const p of parts) {
+    const same = out.find((g) => g.table === p.table && !g.pairs.has(p.pairs));
+    if (same) {
+      same.where[p.match] = p.value;
+      same.pairs.add(p.pairs);
+    } else
+      out.push({
+        table: p.table,
+        column: p.column,
+        pairs: new Set([p.pairs]),
+        where: { [p.match]: p.value },
+      });
+  }
+  return out;
+}
+
 export function createDataApi(deps: {
+  dataset: Dataset;
   ready: () => Promise<void>;
   catalog: DataLayer["api"]["catalog"];
   info: (table: TableName) => Promise<TableInfo>;
@@ -53,9 +100,20 @@ export function createDataApi(deps: {
   results: ReturnType<typeof createResultStore>;
   onCacheHit: () => void;
 }): DataLayer["api"] {
-  const { ready, catalog, info, call, primaryKeys, entity, entities, track, results, onCacheHit } =
-    deps;
-  const names: readonly TableName[] = TABLES;
+  const {
+    dataset,
+    ready,
+    catalog,
+    info,
+    call,
+    primaryKeys,
+    entity,
+    entities,
+    track,
+    results,
+    onCacheHit,
+  } = deps;
+  const names = dataset.tables;
   let nextRun = 0;
   // Results live in memory for this visit. A run id names its visit too, so an id from an earlier visit (in a link,
   // after a reload) never names a result of this one.
@@ -105,38 +163,47 @@ export function createDataApi(deps: {
       const own = entity(meta, row);
       const entries = await entities(table, [row]);
       const rel: Relation[] = [];
-      const outgoing = new Map<TableName, Record<string, string | number>>();
-      for (const c of meta.columns)
-        if (c.references && row[c.name] != null) {
-          const where = outgoing.get(c.references.table) ?? {};
-          where[c.references.column] = row[c.name]!;
-          outgoing.set(c.references.table, where);
-        }
-      for (const [target, where] of outgoing) {
-        rel.push({
-          label: singular(target).replace(/^./, (x) => x.toUpperCase()),
-          table: target,
-          where,
-          count: 0,
-        });
-      }
-      const incoming = new Map<TableName, Record<string, string | number>>();
+      // What this record points at, one link a key, named for its column ("Owner", "Launch").
+      const outgoing = group(
+        meta.columns.flatMap((c) =>
+          c.references && row[c.name] != null
+            ? [
+                {
+                  table: c.references.table,
+                  column: c.name,
+                  match: c.references.column,
+                  pairs: c.references.column,
+                  value: row[c.name]!,
+                },
+              ]
+            : [],
+        ),
+      );
+      for (const g of outgoing)
+        rel.push({ label: keyLabel(g.column), table: g.table, where: g.where, count: 0 });
+      // What points at this record, one link a key, named as the dataset says, else from the names.
+      const pointing: KeyPart[] = [];
       for (const ref of meta.referencedBy) {
         const target = await info(ref.table);
         const col = target.columns.find((c) => c.name === ref.column);
         const value = col?.references && row[col.references.column];
-        if (value != null) {
-          const where = incoming.get(ref.table) ?? {};
-          where[ref.column] = value;
-          incoming.set(ref.table, where);
-        }
+        if (col?.references && value != null)
+          pointing.push({
+            table: ref.table,
+            column: ref.column,
+            match: ref.column,
+            pairs: col.references.column,
+            value,
+          });
       }
-      for (const [target, where] of incoming) {
-        const name = target.replaceAll("_", " ").replace(/^./, (x) => x.toUpperCase());
+      for (const g of group(pointing)) {
+        const name = g.table.replaceAll("_", " ").replace(/^./, (x) => x.toUpperCase());
         rel.push({
-          label: `${name} ${target === "reviews" ? "of" : "by"} this ${singular(table)}`,
-          table: target,
-          where,
+          label:
+            dataset.related?.(g.table, g.column) ??
+            `${name} ${g.table === "reviews" ? "of" : "by"} this ${singular(table)}`,
+          table: g.table,
+          where: g.where,
           count: 0,
         });
       }

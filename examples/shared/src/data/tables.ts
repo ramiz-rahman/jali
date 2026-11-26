@@ -1,4 +1,5 @@
-export const TABLES = [
+/** The sample's tables (sample-sql.ts): a fictional shop, and the fictional US home-lending book Loan review reviews. */
+export const SAMPLE_TABLES = [
   "customers",
   "orders",
   "order_items",
@@ -9,7 +10,6 @@ export const TABLES = [
   "categories",
   "audit_log",
   "sample_orders",
-  // A fictional US home-lending book, for the curated loan-review workspace.
   "loan_applications",
   "borrowers",
   "properties",
@@ -17,11 +17,11 @@ export const TABLES = [
   "payments",
   "loan_officers",
 ] as const;
-export type TableName = (typeof TABLES)[number];
 
 import { singular } from "./labels";
 export { singular } from "./labels";
 
-export function entityTable(type: string): TableName | undefined {
-  return TABLES.find((table) => singular(table) === type || table === type);
+/** The sample table an audit entry names ("order" is orders), for Data Studio's audit log. */
+export function entityTable(type: string): string | undefined {
+  return SAMPLE_TABLES.find((table) => singular(table) === type || table === type);
 }

@@ -4,10 +4,27 @@
  * the workspace coordinates and prefetches, never fetches; large results are shared by handle.
  * The coordinator wrote this file. Implementers may ADD to it; note any signature change in docs/DECISIONS.md.
  */
+import type { PGliteInterface } from "@electric-sql/pglite";
 import type { QueryClient } from "@tanstack/react-query";
 
-import type { TableName } from "./tables";
-export type { TableName } from "./tables";
+/** A table's name. Which tables there are is the dataset's to say (`Dataset.tables`), checked where a name enters. */
+export type TableName = string;
+
+/**
+ * A database an app starts with: its tables, how to fill them, and how its names read. Loan review's is the sample
+ * (sample-sql.ts); Data Studio's is GCAT's record of every orbital launch (examples/data-studio/src/data/gcat.ts).
+ */
+export interface Dataset {
+  /** Its tables, in the order a catalog lists them. */
+  readonly tables: readonly TableName[];
+  /** Creates and fills the tables in an empty database. */
+  load(db: PGliteInterface): Promise<void>;
+  /** How a column's values read, by its name: money in cents, JSON. Default: as they are. */
+  format?(column: string): ColumnFormat | undefined;
+  /** What a record calls the rows of `table` that point at it through `column` ("Satellites it owns"). Default:
+   *  "Orders by this customer", from the names. */
+  related?(table: TableName, column: string): string | undefined;
+}
 
 export type Row = Record<string, string | number | null>;
 
@@ -60,7 +77,7 @@ export interface RowsQuery {
 }
 
 export interface DataApi {
-  /** Starts PGlite in the browser and loads the sample (sampleDatabaseStatements("postgres")). Idempotent. */
+  /** Starts PGlite in the browser and loads the dataset (`Dataset.load`). Idempotent. */
   ready(): Promise<void>;
   catalog(): Promise<TableInfo[]>;
   rows(table: TableName, opts: RowsQuery): Promise<{ rows: Row[]; total: number }>;

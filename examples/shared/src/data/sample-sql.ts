@@ -1,6 +1,18 @@
 /** Original fictional Sixface data; generated locally and deterministically. */
+import { columnFormat } from "./labels";
 import { loanBook, loanBookTables } from "./mortgage-book";
+import { SAMPLE_TABLES } from "./tables";
+import type { Dataset } from "./types";
 export { applicationFacts, LOAN_BOOK } from "./mortgage-book";
+
+/** The sample as a dataset: a fictional shop and a fictional US home-lending book, generated as it loads. */
+export const sampleDataset: Dataset = {
+  tables: SAMPLE_TABLES,
+  async load(db) {
+    await db.exec(sampleDatabaseStatements("postgres").join("\n"));
+  },
+  format: columnFormat,
+};
 
 export const SAMPLE_SQL =
   "CREATE TABLE IF NOT EXISTS sample_orders (id INTEGER PRIMARY KEY, region TEXT NOT NULL, amount_cents INTEGER NOT NULL); INSERT INTO sample_orders VALUES (1,'Dhaka',12500),(2,'London',9900),(3,'Singapore',18300),(4,'Dhaka',7200) ON CONFLICT DO NOTHING;";
