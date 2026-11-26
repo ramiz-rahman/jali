@@ -14,7 +14,7 @@
 :root {
   --hs-font: "Rajdhani", "Saira Condensed", system-ui, sans-serif;
   --hs-read: "Atkinson Hyperlegible Next", system-ui, sans-serif;
-  --hs-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --hs-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   --hs-text-micro: 11px; /* micro-print, axis ticks (mono) */
   --hs-text-label: 13px; /* field labels, column heads, badges */
@@ -23,9 +23,12 @@
   --hs-text-read: 16px; /* long-form prose in --hs-read: lessons, the glossary */
   --hs-text-lead: 17px; /* a lesson's lead paragraph, pane intros */
   --hs-text-title: 20px; /* a pane's own heading */
+  --hs-text-display: 26px; /* a step's heading in a wide lesson */
   --hs-text-figure: 32px; /* big readouts: Mbps, ms */
+  --hs-text-readout: 17px; /* the value a readout card has locked onto, in mono: a field's bytes, an address */
   --hs-text-mono: 12.5px; /* bytes, addresses, dissected values */
 
+  --hs-weight-regular: 400; /* the reading face and mono at rest, where the kit would set them bolder */
   --hs-weight-body: 500;
   --hs-weight-strong: 600;
   --hs-weight-title: 700;
@@ -60,7 +63,7 @@
   /* Jali's accent is the theme red: the focused pane's ring, the chosen tab, drop targets and ⌘K's cursor all
      speak the same colour as CyberSpec's controls. Jali derives its focus ring and tints from this. */
   --jali-accent: var(--hs-accent-ink);
-  /* CyberSpec names the variable JetBrains Mono first, which this app doesn't load: one mono, at the weights loaded. */
+  /* CyberSpec names JetBrains Mono, which this app doesn't load: one mono, Atkinson's, at the weights loaded. */
   --cy-mono: var(--hs-mono);
   /* CyberSpec's micro-print is 8px (panel codes, list indexes, table counts); the app's floor is 11px. */
   --cy-text-micro: var(--hs-text-micro);

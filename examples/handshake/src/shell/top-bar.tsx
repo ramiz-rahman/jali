@@ -1,5 +1,5 @@
 /**
- * The top bar: the app's name, the layouts to start from (Jali's presets, as buttons on wide screens and a select on
+ * The top bar: the app's mark and name, the layouts to start from (Jali's presets, as buttons on wide screens and a select on
  * narrow ones), the theme, and ⌘K. Marked `data-jali-chrome`, so Jali leaves keyboard focus here after a layout
  * change.
  */
@@ -7,9 +7,8 @@ import { keyHint } from "jali-layout";
 import { Moon, Sun } from "lucide-react";
 import { useJali, useJaliShortcut, useJaliState, useJaliTheme } from "jali-layout/react";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
-import { GlitchText } from "#src/vendor/cyberspec/components/ui/glitch-text.tsx";
-import { Micro } from "#src/vendor/cyberspec/components/ui/micro.tsx";
 import { Select } from "#src/vendor/cyberspec/components/ui/select.tsx";
+import { Mark } from "./mark";
 
 export function TopBar() {
   const jali = useJali();
@@ -20,12 +19,10 @@ export function TopBar() {
 
   return (
     <header className="topbar" data-jali-chrome="">
-      {/* Named by what it shows, "Handshake" (the micro-print beside it is decoration); the title says where it goes. */}
+      {/* Named by what it shows, "Netrunner"; the title says where it goes. */}
       <a className="brand" href="./" title="Back to the first layout">
-        <GlitchText className="brand-name">Handshake</GlitchText>
-        <Micro className="brand-micro" aria-hidden>
-          NET.LAB // JALI
-        </Micro>
+        <Mark className="brand-mark" />
+        <span className="brand-name">Netrunner</span>
       </a>
       <nav className="topbar-presets" aria-label="Layouts">
         {presets.map((p) => (
