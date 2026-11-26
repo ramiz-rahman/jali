@@ -145,7 +145,7 @@ export const ladder = definePane("ladder", {
   title: "Ladder",
   icon: ArrowRightLeft,
   width: { min: 300, comfortable: 480, max: 820 },
-  height: { min: 260 },
+  height: { min: 200 },
   // A list or a lesson selects packet({ capture, n }): draw that packet's capture, with the packet marked.
   follow: (s) => {
     const at = packetOf(s);
