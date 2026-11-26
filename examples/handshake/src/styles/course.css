@@ -594,10 +594,17 @@
   .glossary-related ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 6px 16px;
     padding: 0;
     margin: 0;
     list-style: none;
+  }
+  /* A panel sets its lists with dashes, as a dossier; these are links in a row, so no mark. */
+  .glossary-related ul > li {
+    padding-inline-start: 0;
+  }
+  .glossary-related ul > li::before {
+    content: none;
   }
   @container (max-width: 520px) {
     .glossary-grid {

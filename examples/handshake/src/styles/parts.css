@@ -155,6 +155,20 @@
     text-transform: none;
     letter-spacing: normal;
   }
+  /* The kit draws a rule under every figure, a lit stub and a run of dots, the same whatever the figure: it says
+     nothing, so it goes. */
+  [data-kit="readout-rule"] {
+    display: none;
+  }
+  /* A dialog's micro-print is the kit's decoration ("PROTOCOL 7741-C // CONFIRM" unless given one): none here. */
+  [data-kit="dialog"] > [data-micro]:empty {
+    display: none;
+  }
+  /* A list's numbers say its order. Where the order is only how the rows were added (scans) or the alphabet
+     (glossary terms), they go, and the column stays for the chosen row's mark. */
+  :is(.scans, .glossary) [data-kit="item-list-index"] {
+    visibility: hidden;
+  }
   /* A control whose every option is a figure and its unit (a band, a channel width) says it as written. */
   .wifi :is([data-kit="tabs-tab"], [data-kit="segmented-control-item"]) {
     text-transform: none;

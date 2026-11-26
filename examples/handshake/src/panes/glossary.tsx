@@ -8,7 +8,6 @@ import { useMemo, useState, type KeyboardEvent } from "react";
 import { BookA } from "lucide-react";
 import { definePane, type PaneProps } from "jali-layout/react";
 import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
-import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { ItemList } from "#src/vendor/cyberspec/components/ui/item-list.tsx";
 import { Panel } from "#src/vendor/cyberspec/components/ui/panel.tsx";
 import { TextField } from "#src/vendor/cyberspec/components/ui/text-field.tsx";
@@ -72,7 +71,7 @@ function GlossaryView({ params, openHere, peek, inPeek }: PaneProps<typeof gloss
         </div>
         <div className="glossary-entry">
           {term ? (
-            <Panel title={term.term} level={2} code="GLOSSARY" tone="signal">
+            <Panel title={term.term} level={2} tone="signal">
               <p className="glossary-def">
                 <InlineText text={term.def} onTerm={open} />
               </p>
@@ -90,9 +89,9 @@ function GlossaryView({ params, openHere, peek, inPeek }: PaneProps<typeof gloss
                       return r
                         ? [
                             <li key={id}>
-                              <Button size="sm" tone="ghost" onClick={() => open(id)}>
+                              <button type="button" className="term" onClick={() => open(id)}>
                                 {r.term}
-                              </Button>
+                              </button>
                             </li>,
                           ]
                         : [];

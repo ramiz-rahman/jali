@@ -88,7 +88,7 @@ export function WorldPanel() {
         confirm="Run and publish"
         cancel="Not now"
         onConfirm={() => void runMlab(places)}
-        code="M-LAB // OPEN DATA"
+        code=""
       >
         <p>
           Your results will be public, with your IP address and the time of each test. That is

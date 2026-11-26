@@ -418,9 +418,6 @@
       column-gap: 8px;
     }
 
-    .pk-ladder-figures [data-kit="readout-rule"] {
-      display: none;
-    }
   }
 
   /* A packet: when it passed the capture point, which way, what it was, and its size. Its height is panes/ladder/layout.ts's
