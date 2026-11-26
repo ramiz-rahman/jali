@@ -6,6 +6,7 @@ import {
   useActivity,
   useCommands,
   useHeaderActions,
+  useJali,
   usePaneAttributes,
   usePaneState,
   useUnsaved,
@@ -42,7 +43,15 @@ export const changesData = (sql: string) =>
 /** A query may come with its SQL, and a preset may ask it to run on load (never a link). A new query has neither. */
 export const queryParams = { sql: optional(String), autorun: appOnly(Boolean) };
 
-export function QueryPane({ params, paused, focused, openBeside }: PaneProps<typeof queryParams>) {
+export function QueryPane({
+  params,
+  node,
+  paused,
+  focused,
+  openBeside,
+  select,
+}: PaneProps<typeof queryParams>) {
+  const jali = useJali();
   const start = params.sql ?? DEFAULT_SQL;
   // The draft is the pane's own state: it outlives a fold, a tab switch and a reload.
   const [sql, setSql] = usePaneState("sql", start, { parse: text });
@@ -56,13 +65,26 @@ export function QueryPane({ params, paused, focused, openBeside }: PaneProps<typ
 
   useActivity(run.isPending ? "working" : error ? "error" : "idle");
 
+  // The chart following this query, if one does: it shows each result the query selects.
+  const following = () =>
+    jali.model().panes.find((p) => p.linkedTo === node.id && p.follows && p.ref.kind === "chart");
+  // "Chart this result": the chart following the query, brought into view if it is hidden (never kept by a second
+  // press), else a new one beside it, which follows from the start (it opens the query's selection).
+  const showChart = (runId: string) => {
+    const chart = following();
+    if (!chart) openBeside(chartRef(runId));
+    else if (chart.where !== "shown") jali.actions.focus(chart.id);
+  };
+
   const exec = (andChart = false, query = sql) => {
     setError(null);
     setRan(query);
     run.mutate(query, {
       onSuccess: (h) => {
         setHandle(h);
-        if (andChart) openBeside(chartRef(h.runId));
+        // The query is on its latest result: a chart following it shows that one, where it is, focus staying here.
+        select(chartRef(h.runId));
+        if (andChart && !following()) openBeside(chartRef(h.runId));
       },
       onError: (e) => setError(e instanceof Error ? e.message : String(e)),
     });
@@ -81,7 +103,7 @@ export function QueryPane({ params, paused, focused, openBeside }: PaneProps<typ
     <IconButton
       label="Chart this result"
       disabled={!handle}
-      onClick={() => handle && openBeside(chartRef(handle.runId))}
+      onClick={() => handle && showChart(handle.runId)}
     >
       <ChartBarIcon size={16} aria-hidden />
     </IconButton>,
@@ -100,7 +122,7 @@ export function QueryPane({ params, paused, focused, openBeside }: PaneProps<typ
       id: "chart",
       title: "Chart this result",
       disabled: handle ? false : "Run the query first",
-      run: () => handle && openBeside(chartRef(handle.runId)),
+      run: () => handle && showChart(handle.runId),
     },
   ]);
 
@@ -134,10 +156,8 @@ export function QueryPane({ params, paused, focused, openBeside }: PaneProps<typ
               <span className="pk-mono">{formatMs(handle.ms)}</span>
             </>
           ) : writes ? (
-            "SQL · changes data"
-          ) : (
-            "SQL"
-          )}
+            "Changes data"
+          ) : null}
         </span>
       </div>
       <textarea
@@ -155,7 +175,7 @@ export function QueryPane({ params, paused, focused, openBeside }: PaneProps<typ
       />
       <div className="pk-split" />
       {error ? (
-        <ErrorState message={error} />
+        <ErrorState title="The query failed" message={error} />
       ) : run.isPending && !handle ? (
         <Loading />
       ) : handle ? (

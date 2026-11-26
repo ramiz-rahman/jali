@@ -54,6 +54,10 @@
   flex: 1;
   min-width: 0;
 }
+/* A button in a bar fits the bar's own height, so one appearing (Clear, once a filter is typed) moves nothing. */
+.pk-bar .pk-btn {
+  padding-block: 2px;
+}
 .pk-btn {
   font: inherit;
   font-size: var(--type-meta);
@@ -349,6 +353,100 @@
   font-size: var(--type-caption);
   fill: var(--z500);
 }
+/* The bar chart: drawn at the pane's width in pixels, so its text keeps these sizes. A label reads as text, a value
+   and the axis as figures. */
+.pk-chart-plot {
+  width: 100%;
+}
+.pk-chart .pk-chart-label {
+  font: 400 var(--type-meta) var(--sans);
+  fill: var(--jali-text);
+}
+.pk-chart .pk-chart-value,
+.pk-chart .pk-chart-tick {
+  font: 400 var(--type-caption) var(--mono);
+  font-variant-numeric: tabular-nums;
+  fill: var(--jali-text-muted);
+}
+.pk-chart .pk-chart-bar {
+  fill: var(--accent);
+}
+.pk-chart .pk-chart-grid {
+  stroke: var(--z200);
+  stroke-width: 1;
+}
+
+/* A column picker in a pane's bar: Radix's Select in Jali's tokens. The list opens on <body>, where the tokens apply. */
+.pk-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pk-select {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  max-width: 12rem;
+  padding: 0 8px 0 10px;
+  border: 1px solid var(--jali-border-strong);
+  border-radius: var(--jali-radius-control);
+  background: var(--jali-surface);
+  color: var(--jali-text);
+  font: 500 var(--type-meta) var(--sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pk-select > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pk-select svg {
+  flex: none;
+  color: var(--jali-text-muted);
+}
+.pk-select:hover {
+  background: var(--jali-hover);
+}
+.pk-select:focus-visible {
+  outline: 2px solid var(--jali-focus-ring);
+  outline-offset: 1px;
+}
+.pk-select-menu {
+  z-index: 1000;
+  min-width: max(var(--radix-select-trigger-width), 9rem);
+  max-height: min(var(--radix-select-content-available-height), 22.5rem);
+  overflow: hidden;
+  padding: 4px;
+  background: var(--jali-surface-raised);
+  border: 1px solid var(--jali-border-strong);
+  border-radius: var(--jali-radius-menu);
+  box-shadow: var(--jali-shadow-menu);
+  color: var(--jali-text);
+  font: 400 var(--type-meta) var(--jali-font);
+}
+.pk-select-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+}
+.pk-select-item[data-highlighted] {
+  background: var(--jali-hover);
+}
+.pk-select-item[data-state="checked"] {
+  font-weight: 600;
+}
+.pk-select-check {
+  display: grid;
+  color: var(--jali-accent);
+}
 
 /* ---------- launcher (New pane) ---------- */
 .launcher {
@@ -583,9 +681,8 @@
 
 /* ---------- record: pane content contract (docs/DECISIONS.md, "Pane sizing") ----------
    The fields sit at a stated measure from the pane's start edge; past it the pane's background continues (a deliberate
-   edge, not a stretched form). Labels and values stay close: a fixed label column, values left-aligned beside it.
-   Money right-aligns in one shared slot right after the label, so amounts line up with each other near their labels.
-   Two columns once the pane is wide enough for two measures (when nothing beside it can use the room). */
+   edge, not a stretched form). Labels and values stay close: a fixed label column, values left-aligned beside it,
+   money too (in tabular figures), so every value starts on the same line. Two columns once the pane is wide enough for two measures (when nothing beside it can use the room). */
 .pk-rec.rec {
   container: record / inline-size;
 }
@@ -595,11 +692,6 @@
 }
 .rec-body .pk-field {
   grid-template-columns: var(--rec-k) minmax(0, 1fr);
-}
-.rec-body .money .pk-val {
-  display: inline-block;
-  min-width: 10ch;
-  text-align: right;
 }
 .rec-related .pk-field {
   grid-template-columns: minmax(0, max-content) auto;

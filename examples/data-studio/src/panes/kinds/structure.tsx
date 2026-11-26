@@ -15,14 +15,12 @@ export function StructurePane({ params, paused, openBeside }: PaneProps<{ table:
     return <PaneGate queries={[cat]} gone={!info ? `Table "${table}"` : undefined} />;
   return (
     <Shell>
+      {/* The header names the table; the bar says how big it is and where to go from it. */}
       <div className="pk-bar">
-        <div className="grow">
-          <div className="pk-name">{info.name}</div>
-          <div className="pk-meta">
-            <span className="pk-mono">{formatCount(info.rowCount)}</span> rows ·{" "}
-            {info.columns.length} columns
-          </div>
-        </div>
+        <span className="grow pk-meta">
+          <span className="pk-mono">{formatCount(info.rowCount)}</span> rows ·{" "}
+          <span className="pk-mono">{info.columns.length}</span> columns
+        </span>
         <button className="pk-btn" onClick={() => openBeside(tableRef(table))}>
           Rows
         </button>
@@ -48,7 +46,23 @@ export function StructurePane({ params, paused, openBeside }: PaneProps<{ table:
               key={c.name}
               style={{ gridTemplateColumns: "1.2fr 1fr 70px" }}
             >
-              <span role="cell">{c.name}</span>
+              {/* What a key column references sits under its name, in the same cell: a row holds only its cells. */}
+              <span role="cell">
+                {c.name}
+                {c.references && (
+                  <span className="pk-meta" style={{ display: "block" }}>
+                    references{" "}
+                    <button
+                      className="pk-link"
+                      onClick={() =>
+                        openBeside({ kind: "structure", params: { table: c.references!.table } })
+                      }
+                    >
+                      {c.references.table}.{c.references.column}
+                    </button>
+                  </span>
+                )}
+              </span>
               <span role="cell" className="pk-mono pk-meta">
                 {c.type.toLowerCase()}
                 {c.nullable ? "" : " · not null"}
@@ -58,19 +72,6 @@ export function StructurePane({ params, paused, openBeside }: PaneProps<{ table:
                 {c.references && <span className="pk-chip key">FK</span>}
                 {!c.primaryKey && !c.references && c.nullable && <NullChip />}
               </span>
-              {c.references && (
-                <span style={{ gridColumn: "1 / -1" }} className="pk-meta">
-                  references{" "}
-                  <button
-                    className="pk-link"
-                    onClick={() =>
-                      openBeside({ kind: "structure", params: { table: c.references!.table } })
-                    }
-                  >
-                    {c.references.table}.{c.references.column}
-                  </button>
-                </span>
-              )}
             </div>
           ))}
         </div>

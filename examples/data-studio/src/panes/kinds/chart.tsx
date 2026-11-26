@@ -1,8 +1,9 @@
-import { ChartBarIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, ChartBarIcon, CheckIcon } from "@phosphor-icons/react";
 import { definePane, type PaneProps } from "jali-layout/react";
 import { optional } from "jali-layout";
+import { Select } from "radix-ui";
 import type { Row } from "@jali-examples/shared/data/types";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { isLoading } from "@jali-examples/shared/data/hooks";
 import { UnknownRun } from "@jali-examples/shared/data/result-store";
 import { formatCompact, formatCount } from "@jali-examples/shared/panes/format";
@@ -12,8 +13,10 @@ import { useResultWindow } from "@jali-examples/shared/panes/grid/useWindow";
 
 const MAX_BARS = 20;
 
-/** A bar chart of the same result handle the grid reads (same cache key, so no second fetch). */
 /**
+ * A bar chart of a query's result: the same result handle the grid reads (same cache key, so no second fetch). In a
+ * layout it follows its query, which selects each result it runs (query.tsx), so it always shows the latest.
+ *
  * The result handle to chart; none until the linked query has run. Results live only while the page is open, so the
  * run id stays out of the address (`link: false`): Back and Forward keep it, a reload starts without it.
  */
@@ -28,8 +31,9 @@ export function ChartPane({ params, paused }: PaneProps<typeof chartParams>) {
   const auto = useMemo(() => pickChartColumns(rows, columns), [rows, columns]);
   const [xSel, setX] = useState<string | null>(null);
   const [ySel, setY] = useState<string | null>(null);
-  const x = xSel ?? auto.x,
-    y = ySel ?? auto.y;
+  // A choice holds while the result still has that column; a new result without it goes back to the automatic pick.
+  const x = xSel && columns.includes(xSel) ? xSel : auto.x,
+    y = ySel && columns.includes(ySel) ? ySel : auto.y;
 
   // A run id whose result is gone: from an earlier visit (a link, a reload), or let go to keep memory in bounds. Say
   // so, and how to get it back, rather than an error.
@@ -70,85 +74,19 @@ export function ChartPane({ params, paused }: PaneProps<typeof chartParams>) {
   const data = rows
     .slice(0, MAX_BARS)
     .map((r) => ({ label: String(r[x] ?? "NULL"), value: Number(r[y] ?? 0) }));
-  const max = Math.max(...data.map((d) => d.value), 0),
-    min = Math.min(...data.map((d) => d.value), 0);
-  const W = 340,
-    rowH = 26,
-    labelW = 96,
-    valueW = 52,
-    top = 4;
-  const H = data.length * rowH + top + 18;
-  const span = max - min || 1,
-    plotW = W - labelW - valueW;
-  const zero = labelW + ((0 - min) / span) * plotW;
-  const ticks = [min, (min + max) / 2, max];
 
   return (
     <Shell>
       <div className="pk-bar">
-        <label className="pk-meta">
-          Label{" "}
-          <select value={x} onChange={(e) => setX(e.target.value)} aria-label="Label column">
-            {columns.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
-        <label className="pk-meta">
-          Value{" "}
-          <select value={y} onChange={(e) => setY(e.target.value)} aria-label="Value column">
-            {numeric.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
-        </label>
+        <ColumnSelect label="Label" value={x} options={columns} onChange={setX} />
+        <ColumnSelect label="Value" value={y} options={numeric} onChange={setY} />
         <span className="grow" />
-        <span className="pk-meta pk-mono">{formatCount(rows.length)} rows</span>
+        <span className="pk-meta">
+          <span className="pk-mono">{formatCount(rows.length)}</span> rows
+        </span>
       </div>
       <div className="pk-chart">
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          width="100%"
-          role="img"
-          aria-label={`Bar chart of ${y} by ${x}`}
-          preserveAspectRatio="xMinYMin meet"
-        >
-          {ticks.map((t, i) => {
-            const tx = labelW + ((t - min) / span) * plotW;
-            return (
-              <g key={i}>
-                <line x1={tx} x2={tx} y1={top} y2={H - 16} stroke="var(--z200)" strokeWidth={1} />
-                <text x={tx} y={H - 4} textAnchor="middle">
-                  {formatCompact(t)}
-                </text>
-              </g>
-            );
-          })}
-          {data.map((d, i) => {
-            const vx = labelW + ((d.value - min) / span) * plotW;
-            const bx = Math.min(zero, vx),
-              bw = Math.max(1, Math.abs(vx - zero));
-            const yy = top + i * rowH;
-            return (
-              <g key={i}>
-                <text
-                  x={labelW - 8}
-                  y={yy + rowH / 2 + 3}
-                  textAnchor="end"
-                  style={{ fill: "var(--chart-label)" }}
-                >
-                  {d.label.length > 14 ? d.label.slice(0, 13) + "…" : d.label}
-                </text>
-                <rect x={bx} y={yy + 4} width={bw} height={rowH - 10} rx={2} fill="var(--accent)">
-                  <title>{`${d.label}: ${formatCount(d.value)}`}</title>
-                </rect>
-                <text x={vx + 6} y={yy + rowH / 2 + 3}>
-                  {formatCompact(d.value)}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
+        <Bars data={data} label={`Bar chart of ${y} by ${x}`} />
         {rows.length > MAX_BARS && (
           <div className="pk-meta">
             Showing the first {MAX_BARS} of {formatCount(rows.length)} rows.
@@ -156,6 +94,145 @@ export function ChartPane({ params, paused }: PaneProps<typeof chartParams>) {
         )}
       </div>
     </Shell>
+  );
+}
+
+const ROW_H = 28,
+  BAR_H = 16,
+  AXIS_H = 20,
+  VALUE_W = 56,
+  CHAR_W = 7;
+
+/** The bars, drawn at the pane's own width in pixels, so text stays its size however wide the pane is. */
+function Bars({ data, label }: { data: { label: string; value: number }[]; label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const width = useWidth(ref);
+  const max = Math.max(...data.map((d) => d.value), 0),
+    min = Math.min(...data.map((d) => d.value), 0);
+  const span = max - min || 1;
+  const longest = Math.max(...data.map((d) => Math.min(d.label.length, 18)));
+  // The labels get what their longest needs, up to a third of the width; the bars get the rest.
+  const labelW = Math.round(Math.min(width / 3, longest * CHAR_W + 12));
+  const plotW = Math.max(0, width - labelW - VALUE_W);
+  const xOf = (v: number) => labelW + ((v - min) / span) * plotW;
+  const zero = xOf(0);
+  const height = data.length * ROW_H + AXIS_H;
+  const ticks = min < 0 ? [min, 0, max] : [0, max / 2, max];
+
+  return (
+    <div ref={ref} className="pk-chart-plot">
+      {width > 0 && (
+        <svg width={width} height={height} role="img" aria-label={label}>
+          {ticks.map((t, i) => (
+            <g key={i}>
+              <line
+                x1={xOf(t)}
+                x2={xOf(t)}
+                y1={0}
+                y2={height - AXIS_H + 4}
+                className="pk-chart-grid"
+              />
+              <text x={xOf(t)} y={height - 4} textAnchor="middle" className="pk-chart-tick">
+                {formatCompact(t)}
+              </text>
+            </g>
+          ))}
+          {data.map((d, i) => {
+            const vx = xOf(d.value);
+            const y = i * ROW_H;
+            return (
+              <g key={i}>
+                <text
+                  x={labelW - 10}
+                  y={y + ROW_H / 2}
+                  textAnchor="end"
+                  dominantBaseline="central"
+                  className="pk-chart-label"
+                >
+                  {d.label.length > 18 ? d.label.slice(0, 17) + "…" : d.label}
+                </text>
+                <rect
+                  x={Math.min(zero, vx)}
+                  y={y + (ROW_H - BAR_H) / 2}
+                  width={Math.max(1, Math.abs(vx - zero))}
+                  height={BAR_H}
+                  rx={2}
+                  className="pk-chart-bar"
+                >
+                  <title>{`${d.label}: ${formatCount(d.value)}`}</title>
+                </rect>
+                <text
+                  x={Math.max(zero, vx) + 6}
+                  y={y + ROW_H / 2}
+                  dominantBaseline="central"
+                  className="pk-chart-value"
+                >
+                  {formatCompact(d.value)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      )}
+    </div>
+  );
+}
+
+/** An element's content width in whole pixels, kept up to date; 0 until it is measured. */
+function useWidth(ref: RefObject<HTMLElement | null>) {
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setWidth(Math.floor(el.clientWidth));
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setWidth(Math.floor(el.clientWidth)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return width;
+}
+
+/** Which column a bar's label or length comes from: Radix's Select (a listbox with type-ahead), in Jali's tokens. */
+function ColumnSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: "Label" | "Value";
+  value: string;
+  options: string[];
+  onChange(column: string): void;
+}) {
+  return (
+    <span className="pk-pick">
+      <span className="pk-meta" aria-hidden>
+        {label}
+      </span>
+      <Select.Root value={value} onValueChange={onChange}>
+        <Select.Trigger className="pk-select" aria-label={`${label} column`}>
+          <Select.Value />
+          <Select.Icon asChild>
+            <CaretDownIcon size={12} weight="bold" aria-hidden />
+          </Select.Icon>
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Content className="pk-select-menu" position="popper" sideOffset={4} align="start">
+            <Select.Viewport>
+              {options.map((c) => (
+                <Select.Item key={c} value={c} className="pk-select-item">
+                  <Select.ItemText>{c}</Select.ItemText>
+                  <Select.ItemIndicator className="pk-select-check">
+                    <CheckIcon size={13} weight="bold" aria-hidden />
+                  </Select.ItemIndicator>
+                </Select.Item>
+              ))}
+            </Select.Viewport>
+          </Select.Content>
+        </Select.Portal>
+      </Select.Root>
+    </span>
   );
 }
 

@@ -17,10 +17,19 @@ export function Loading() {
     </div>
   );
 }
-export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+export function ErrorState({
+  title = "Could not load this",
+  message,
+  onRetry,
+}: {
+  /** What failed, in the pane's own words ("The query failed"). */
+  title?: string;
+  message: string;
+  onRetry?: () => void;
+}) {
   return (
     <div className="pk-state err" role="alert">
-      <b>Could not load this</b>
+      <b>{title}</b>
       <span className="pk-meta">{message}</span>
       {onRetry && (
         <div style={{ marginTop: 10 }}>
