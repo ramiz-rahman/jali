@@ -77,7 +77,12 @@ function Own({ me }: { me: WifiNetwork }) {
             Your connection
           </h3>
           <strong className="own-ssid">{nameOf(me)}</strong>
-          {specs.length ? <span className="own-where mono">{specs.join(" · ")}</span> : null}
+          {/* Each spec holds together ("1201 Mbps", "ch 149"): a narrow pane breaks the line between them. */}
+          {specs.length ? (
+            <span className="own-where mono">
+              {specs.map((spec) => spec?.replaceAll(" ", "\u00a0")).join(" · ")}
+            </span>
+          ) : null}
         </div>
         {me.signalDbm !== undefined && signal ? (
           <div className="own-figure">
