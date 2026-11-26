@@ -5,7 +5,7 @@
  */
 import { createRoot } from "react-dom/client";
 import { App } from "./shell/app";
-import { createHandshakeJali } from "./workspace";
+import { createHandshakeJali } from "./workspace/create-handshake-jali";
 // Faces: Rajdhani for the interface (CyberSpec's own first choice), JetBrains Mono for bytes, addresses and figures.
 // Self-hosted, so the app makes no request to a font service. Then the app's styles, which import Jali's first.
 import "@fontsource/rajdhani/400.css";

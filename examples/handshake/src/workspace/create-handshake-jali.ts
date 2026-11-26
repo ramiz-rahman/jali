@@ -9,6 +9,7 @@ import { makerCommand } from "@jali-examples/shared/maker/maker";
 import { themeCommand } from "@jali-examples/shared/theme";
 import { kinds } from "./kinds";
 import { presets } from "./presets";
+import { effectCommands } from "./commands";
 
 type Options = Pick<
   JaliOptions,
@@ -19,8 +20,8 @@ export function createHandshakeJali(options: Options = {}): Jali {
   return createJali({
     panes: kinds,
     presets,
-    commands: [themeCommand("handshake.theme"), makerCommand],
-    name: "Handshake",
+    commands: [themeCommand("handshake.theme"), ...effectCommands, makerCommand],
+    name: "Netrunner",
     storage: "handshake",
     // Dark first: until the person picks a theme, a lab is dark.
     settings: { theme: "dark" },
