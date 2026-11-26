@@ -544,7 +544,7 @@
       font-size: var(--hs-text-display);
     }
   }
-  /* The glossary: list beside the entry when there is room, above it when there is not. */
+  /* The glossary: the list beside the entry when there is room, under it when there is not. */
   .glossary {
     container-type: size;
     height: 100%;
@@ -606,10 +606,15 @@
   .glossary-related ul > li::before {
     content: none;
   }
+  /* Narrow (the peek a lesson's link opens), the entry comes first: a word looked up is answered at the top, and the
+     list to browse on is under it. */
   @container (max-width: 520px) {
     .glossary-grid {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: minmax(120px, 40%) minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) minmax(120px, 38%);
+    }
+    .glossary-entry {
+      order: -1;
     }
   }
 }
