@@ -403,6 +403,24 @@
     .pk-ladder-chapter-what {
       display: none;
     }
+
+    /* The capture's name goes, as the list or the packet beside it says it; and the figures are one line, each label
+       beside its number. So the first arrows are in view before you scroll. */
+    .pk-ladder-pane > .pk-packet-head {
+      display: none;
+    }
+
+    .pk-ladder-figures [data-kit="readout"] {
+      --readout-size: var(--cy-text-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 8px;
+    }
+
+    .pk-ladder-figures [data-kit="readout-rule"] {
+      display: none;
+    }
   }
 
   /* A packet: when it passed the capture point, which way, what it was, and its size. Its height is panes/ladder/layout.ts's
