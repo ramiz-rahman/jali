@@ -23,6 +23,11 @@
   .lessons [data-kit="item-list-meta"] {
     font-size: var(--hs-text-micro);
   }
+  /* What is still to read is a neutral track, as in a lesson's step track: in the dark theme the kit's line colour is
+     a red, and red says something went wrong. */
+  .lessons [data-kit="progress-track"] {
+    background: color-mix(in srgb, var(--cy-ink-mute) 30%, transparent);
+  }
   /* Name over meta, so a long title gets the whole row. */
   .lessons [data-kit="item-list-row"] {
     grid-template-rows: auto auto;
@@ -142,12 +147,13 @@
     color: var(--cy-ink-mute);
     cursor: pointer;
   }
+  /* Not read yet: a neutral track. The kit's line colour is a red in the dark theme. */
   .lesson-seg::before {
     content: "";
     position: absolute;
     inset-inline: 0;
     inset-block: 11px;
-    background: var(--cy-line-deco);
+    background: color-mix(in srgb, var(--cy-ink-mute) 30%, transparent);
     transition:
       inset var(--cy-t-fast) steps(2, jump-none),
       background-color var(--cy-t-fast) linear;
