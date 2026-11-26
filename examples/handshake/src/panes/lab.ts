@@ -24,8 +24,43 @@ export const shows = (jali: Jali, kind: string, ref: ObjectRef) =>
   kindsOf(jali).follow(kind, ref) !== undefined;
 
 /**
- * For a source pane: whether a follower on screen shows a ref, and `show`, which selects it and opens a pane
- * beside the source when none does.
+ * The lab's place: the pane a step's tool takes when nothing in the lab can show it, and what it holds the rest of
+ * the time. In the course it is the packet pane (workspace/presets.ts gives it this id): a Wi-Fi or connection step shows its
+ * tool there, in place, instead of in a fourth column that squeezes the lesson, and a packet step puts the packet
+ * back. A source without it (a lesson opened beside the course) opens its tools beside itself.
+ */
+export const LAB_PLACE = { id: "packet", kind: "packet" } as const;
+
+/** A follower as the lab reads it: which pane, of what kind, and whether it is on screen. */
+interface Follower {
+  id: NodeId;
+  kind: string;
+  shown: boolean;
+}
+
+const sameFollowers = (a: readonly Follower[], b: readonly Follower[]) =>
+  a.length === b.length &&
+  a.every((f, i) => f.id === b[i]?.id && f.kind === b[i]?.kind && f.shown === b[i]?.shown);
+
+/** Where a source's `ref` is shown, or will be: on screen already, behind a tab or a fold, in the lab's place, beside. */
+type Plan =
+  | { to: "shown" }
+  | { to: "front"; pane: NodeId }
+  | { to: "place"; pane: NodeId; ref: ObjectRef }
+  | { to: "beside" };
+
+function planFor(jali: Jali, followers: readonly Follower[], ref: ObjectRef): Plan {
+  const place = followers.find((f) => f.id === LAB_PLACE.id);
+  // A ref the place's own kind shows (a packet) is the place's to show, even where a tab below could show it too.
+  const home = place ? kindsOf(jali).follow(LAB_PLACE.kind, ref) : undefined;
+  const can = (home ? [place!] : followers).find((f) => shows(jali, f.kind, ref));
+  if (can) return can.shown ? { to: "shown" } : { to: "front", pane: can.id };
+  return place ? { to: "place", pane: place.id, ref: home ?? ref } : { to: "beside" };
+}
+
+/**
+ * For a source pane: whether the lab shows a ref (`showing`), and `show`, which selects it and puts it in front:
+ * brought forward from behind a tab, in the lab's place, or beside the source when it has no place.
  */
 export function useLab({
   node,
@@ -33,24 +68,29 @@ export function useLab({
   openBeside,
 }: Pick<PaneProps, "node" | "select" | "openBeside">) {
   const jali = useJali();
-  // The kinds of the visible followers, as one string so the pane re-renders only when they change.
-  const kinds = useJaliModel((m) =>
-    followersOf(m, node.id)
-      .filter((p) => p.where === "shown")
-      .map((p) => p.ref.kind)
-      .sort()
-      .join(","),
+  // Re-rendered only when a follower comes, goes, changes kind or comes into view.
+  const followers = useJaliModel(
+    (m) =>
+      followersOf(m, node.id).map((p): Follower => ({
+        id: p.id,
+        kind: p.ref.kind,
+        shown: p.where === "shown",
+      })),
+    sameFollowers,
   );
   const showing = useCallback(
-    (ref: ObjectRef) => kinds.split(",").some((k) => k && shows(jali, k, ref)),
-    [jali, kinds],
+    (ref: ObjectRef) => planFor(jali, followers, ref).to === "shown",
+    [jali, followers],
   );
   const show = useCallback(
     (ref: ObjectRef) => {
       select(ref);
-      if (!showing(ref)) openBeside(ref);
+      const plan = planFor(jali, followers, ref);
+      if (plan.to === "front") jali.actions.focus(plan.pane);
+      else if (plan.to === "place") jali.actions.openHere(plan.pane, plan.ref);
+      else if (plan.to === "beside") openBeside(ref);
     },
-    [select, openBeside, showing],
+    [jali, followers, select, openBeside],
   );
   return { showing, show };
 }
