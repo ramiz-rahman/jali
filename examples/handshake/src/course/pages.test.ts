@@ -21,15 +21,18 @@ describe("pages", () => {
 
   it("resume where the person stopped, and start on the first unfinished lesson", () => {
     expect(resume({}, tcp)).toBe(0);
-    expect(resume({ tcp: { step: 4, reached: 5 } }, tcp)).toBe(4);
-    expect(resume({ tcp: { step: 40, reached: 41 } }, tcp)).toBe(10);
+    expect(resume({ tcp: { step: 4, read: [0, 1, 2, 3, 4] } }, tcp)).toBe(4);
+    expect(resume({ tcp: { step: 40, read: [40] } }, tcp)).toBe(10);
     expect(firstOpen({})?.id).toBe("encapsulation");
-    expect(firstOpen({ encapsulation: { step: 8, reached: 9 } })?.id).toBe("wifi");
+    const all = { step: 8, read: [0, 1, 2, 3, 4, 5, 6, 7, 8] };
+    expect(firstOpen({ encapsulation: all })?.id).toBe("wifi");
+    // Skipping to the self-check does not finish a lesson.
+    expect(firstOpen({ encapsulation: { step: 8, read: [0, 8] } })?.id).toBe("encapsulation");
   });
 
   it("count what has been read, never past a lesson", () => {
-    expect(pagesRead({ tcp: { step: 40, reached: 41 } }, tcp)).toBe(11);
+    expect(pagesRead({ tcp: { step: 40, read: [0, 10, 40] } }, tcp)).toBe(2);
     expect(coursePercent({})).toBe(0);
-    expect(coursePercent({ tcp: { step: 10, reached: 11 } })).toBeGreaterThan(0);
+    expect(coursePercent({ tcp: { step: 10, read: [0, 10] } })).toBe(2);
   });
 });

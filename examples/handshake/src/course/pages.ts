@@ -4,7 +4,7 @@
  * through the course the person is.
  */
 import { LESSONS } from "./lessons";
-import { fraction, type Progress } from "./progress";
+import { fraction, readCount, type Progress } from "./progress";
 import type { Lesson } from "./types";
 
 export const pagesOf = (lesson: Lesson) => lesson.steps.length + 1;
@@ -22,16 +22,16 @@ export function resume(progress: Progress, lesson: Lesson): number {
   return clampStep(progress[lesson.id]?.step ?? 0, pagesOf(lesson));
 }
 
-/** The pages of a lesson the person has reached, never more than it has. */
+/** How many pages of a lesson the person has opened, never more than it has. */
 export const pagesRead = (progress: Progress, lesson: Lesson) =>
-  Math.min(progress[lesson.id]?.reached ?? 0, pagesOf(lesson));
+  readCount(progress, lesson.id, pagesOf(lesson));
 
 /** The lesson to start on: the first one not yet finished, else the first. */
 export function firstOpen(progress: Progress): Lesson | undefined {
   return LESSONS.find((l) => fraction(progress, l.id, pagesOf(l)) < 1) ?? LESSONS[0];
 }
 
-/** 0 to 100: the share of the whole course's pages the person has reached. */
+/** 0 to 100: the share of the whole course's pages the person has opened. */
 export function coursePercent(progress: Progress): number {
   const total = LESSONS.reduce((n, l) => n + pagesOf(l), 0);
   const read = LESSONS.reduce((n, l) => n + pagesRead(progress, l), 0);

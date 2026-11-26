@@ -4,6 +4,7 @@
  */
 
 import type { ObjectRef } from "jali-layout";
+import type { Os } from "#src/scans/commands.ts";
 
 /** A packet of a bundled capture, named by its mark ("syn-ack"), so a regenerated capture keeps the lesson right. */
 export interface PacketMark {
@@ -24,7 +25,17 @@ export interface Step {
   /** What the lab shows while this step is open. Without it the lab stays where it was. */
   show?: Target;
   /** An invitation to do the same on the reader's own network, with the pane that makes it possible. */
-  tryIt?: { text: string; open: Target };
+  tryIt?: TryIt;
+}
+
+export interface TryIt {
+  /** What to do and why, as blocks like a step's body. */
+  body: string[];
+  /** A terminal command to run, one line per OS, each shown on its own copyable line. */
+  commands?: Record<Os, string>;
+  /** How to read what the commands print, as blocks, after them. */
+  result?: string[];
+  open: Target;
 }
 
 export interface Question {
