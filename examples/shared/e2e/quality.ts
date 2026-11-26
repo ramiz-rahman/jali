@@ -108,18 +108,21 @@ export interface AxeViolation {
   nodes: string[];
 }
 
-/** One violation known to be Jali's, not the example's: the rule, and the node axe names, as it prints it. */
+/** One violation known not to be the example's to fix (Jali's, or axe misreading a pattern): the rule and the node. */
 export interface KnownViolation {
   rule: string;
-  /** axe's selector for the node, e.g. ".jali-page-tabs". */
+  /**
+   * The node: axe's selector for it as axe prints it (".jali-page-tabs"), or any selector it matches, for nodes
+   * whose ids are generated.
+   */
   target: string;
-  /** Why, in one line: where it is recorded for Jali to fix. */
+  /** Why, in one line: where it is recorded. */
   reason: string;
 }
 
 /**
  * axe on the whole page, against WCAG 2.2 A and AA and axe's best practices. `exclude` leaves selectors out of every
- * rule; `known` leaves one node out of one rule.
+ * rule; `known` leaves nodes out of one rule.
  */
 export async function axe(
   page: Page,
@@ -138,17 +141,27 @@ export async function axe(
   ]);
   for (const s of exclude) builder = builder.exclude(s);
   const { violations } = await builder.analyze();
-  return violations
-    .map((v) => ({
-      id: v.id,
-      impact: v.impact,
-      help: v.help,
-      nodes: v.nodes
-        .map((n) => n.target.join(" "))
-        .filter((t) => !known.some((k) => k.rule === v.id && k.target === t))
-        .slice(0, 5),
-    }))
-    .filter((v) => v.nodes.length);
+  const isKnown = async (rule: string, target: string) => {
+    for (const k of known)
+      if (
+        k.rule === rule &&
+        (k.target === target ||
+          (await page.locator(target).evaluate((el, s) => el.matches(s), k.target)))
+      )
+        return true;
+    return false;
+  };
+  const found: AxeViolation[] = [];
+  for (const v of violations) {
+    const nodes: string[] = [];
+    for (const n of v.nodes) {
+      const target = n.target.join(" ");
+      if (!(await isKnown(v.id, target))) nodes.push(target);
+    }
+    if (nodes.length)
+      found.push({ id: v.id, impact: v.impact, help: v.help, nodes: nodes.slice(0, 5) });
+  }
+  return found;
 }
 
 // ---------- the width sweep ----------
@@ -345,7 +358,7 @@ export function qualitySuite({
   layouts: readonly Layout[];
   /** Left out of the axe scan: say why beside each. */
   axeExclude?: readonly string[];
-  /** Violations that are Jali's to fix, not the example's, each with where it is recorded. */
+  /** Violations that aren't the example's to fix, each with where it is recorded. */
   axeKnown?: readonly KnownViolation[];
   /** Left out of the width sweep: say why beside each. */
   sweepIgnore?: readonly string[];
