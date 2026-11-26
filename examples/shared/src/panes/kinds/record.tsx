@@ -86,7 +86,9 @@ export function RecordPane({
   const row = rec.data;
 
   // The header says which record ("customer 1"); the body adds its name, when it has one, rather than say that again.
-  const name = row.name ?? row.title ?? null;
+  const named = row.name ?? row.title ?? row.mission ?? null;
+  // A record whose id is its name (a rocket, "Sputnik 8K71PS") is named by the header already.
+  const name = named !== null && String(named) !== id ? named : null;
   const commit = (c: ColumnInfo) => {
     const next = draft;
     setEditing(null);
@@ -167,7 +169,7 @@ export function RecordPane({
                       />
                     ) : link ? (
                       <button
-                        className="pk-link num"
+                        className={`pk-link${num ? " num" : ""}`}
                         onClick={() => openBeside(link)}
                         title={`Open ${link.params.table} ${link.params.id} beside`}
                       >

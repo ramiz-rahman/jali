@@ -46,14 +46,9 @@ interface Props {
   label: string;
 }
 
+// A text id ("1957 ALP", "Sputnik 8K71PS") is text: it gets a text column's room, not a number's.
 const widthOf = (c: GridColumn) =>
-  isNum(c)
-    ? 112
-    : /^(id)$/.test(c.name)
-      ? 72
-      : /(name|email|comment|sql|payload)/.test(c.name)
-        ? 200
-        : 150;
+  isNum(c) ? 112 : /(name|email|comment|sql|payload|mission)/.test(c.name) ? 200 : 150;
 const ACTION_W = 36;
 /**
  * Pane content contract for the grid: text columns share the width the pane has beyond the grid's natural width, up to
@@ -63,13 +58,10 @@ const ACTION_W = 36;
  * its total), and rules running to the pane's edge would read as a missing column.
  */
 const GROW = 2;
-const grownOf = (c: GridColumn) =>
-  isNum(c) || /^(id)$/.test(c.name) ? widthOf(c) : widthOf(c) * GROW;
+const grownOf = (c: GridColumn) => (isNum(c) ? widthOf(c) : widthOf(c) * GROW);
 const cellStyle = (c: GridColumn): React.CSSProperties => {
   const w = widthOf(c);
-  return isNum(c) || /^(id)$/.test(c.name)
-    ? { width: w }
-    : { flex: `${w} 0 ${w}px`, maxWidth: w * GROW };
+  return isNum(c) ? { width: w } : { flex: `${w} 0 ${w}px`, maxWidth: w * GROW };
 };
 const actionStyle: React.CSSProperties = { width: ACTION_W, flex: "none", marginLeft: "auto" };
 const isNum = (c: GridColumn) => isNumericType(c.type) || c.format === "money";
@@ -127,7 +119,8 @@ function FilterInput({
 }
 
 export function Grid(p: Props) {
-  const bodyRef = useRef<HTMLDivElement>(null);
+  // The grid is the element that scrolls: it takes focus, so the keys that move through it reach what scrolls it.
+  const bodyRef = useFocusWhen<HTMLDivElement>(!!p.focused);
   const [scrollTop, setScrollTop] = useState(0);
   const [height, setHeight] = useState(0);
   const headerRef = useRef<HTMLDivElement>(null);
@@ -161,7 +154,6 @@ export function Grid(p: Props) {
   }, [p.selected]);
 
   const [menu, setMenu] = useState<MenuState | null>(null);
-  const rootRef = useFocusWhen<HTMLDivElement>(!!p.focused);
   // Focus stays on the grid; the selected row is its active descendant, so a screen reader reads each row J, K or an
   // arrow moves to. Row ids are this grid's own: two grids of the same table can be on screen.
   const rowIdBase = useId();
@@ -206,7 +198,7 @@ export function Grid(p: Props) {
     else if (e.key === " " && !e.metaKey && !e.ctrlKey && !e.altKey && cur >= 0 && p.peek)
       peekAt(cur);
     else if ((e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) && cur >= 0) {
-      const at = document.getElementById(rowId(cur)) ?? rootRef.current;
+      const at = document.getElementById(rowId(cur)) ?? bodyRef.current;
       if (!at) return;
       const r = at.getBoundingClientRect();
       setMenu({ i: cur, x: r.left + 24, y: r.bottom - 4 });
@@ -216,28 +208,25 @@ export function Grid(p: Props) {
   };
 
   return (
-    <div
-      className="pk-grid"
-      ref={rootRef}
-      tabIndex={0}
-      role="grid"
-      aria-label={p.label}
-      // The list's keys, said to assistive tech rather than printed over every grid.
-      aria-keyshortcuts={["J", "K", p.peek && "Space", p.openBeside && "Alt+Enter"]
-        .filter(Boolean)
-        .join(" ")}
-      // The header row is row 1, so the data rows are 2 to total + 1.
-      aria-rowcount={p.total + 1}
-      aria-activedescendant={
-        cur >= first && cur < last && p.rows[cur - p.startOffset] ? rowId(cur) : undefined
-      }
-      onKeyDown={onKeyDown}
-      onCopy={copyRaw}
-    >
+    <div className="pk-grid">
       <div
         className="pk-gbody"
         ref={bodyRef}
         onScroll={(e) => setScrollTop(e.currentTarget.scrollTop)}
+        tabIndex={0}
+        role="grid"
+        aria-label={p.label}
+        // The list's keys, said to assistive tech rather than printed over every grid.
+        aria-keyshortcuts={["J", "K", p.peek && "Space", p.openBeside && "Alt+Enter"]
+          .filter(Boolean)
+          .join(" ")}
+        // The header row is row 1, so the data rows are 2 to total + 1.
+        aria-rowcount={p.total + 1}
+        aria-activedescendant={
+          cur >= first && cur < last && p.rows[cur - p.startOffset] ? rowId(cur) : undefined
+        }
+        onKeyDown={onKeyDown}
+        onCopy={copyRaw}
       >
         <div
           className="pk-gh"
@@ -328,7 +317,7 @@ export function Grid(p: Props) {
                         <NullChip />
                       ) : link ? (
                         <button
-                          className="pk-link num"
+                          className={`pk-link${typeof v === "number" ? " num" : ""}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             p.onLink?.(link);
@@ -377,7 +366,7 @@ export function Grid(p: Props) {
           menu={menu}
           onClose={() => {
             setMenu(null);
-            rootRef.current?.focus({ preventScroll: true });
+            bodyRef.current?.focus({ preventScroll: true });
           }}
           onOpen={p.openBeside && (() => openAt(menu.i))}
           onPeek={p.peek && (() => peekAt(menu.i))}

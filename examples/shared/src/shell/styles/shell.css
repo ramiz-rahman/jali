@@ -49,6 +49,11 @@
     color: var(--jali-text-muted);
     font-size: var(--type-caption);
     white-space: nowrap;
+    text-decoration: none;
+  }
+  a.sample-note:hover {
+    border-color: var(--jali-text-muted);
+    color: var(--jali-text);
   }
   .presets {
     display: flex;

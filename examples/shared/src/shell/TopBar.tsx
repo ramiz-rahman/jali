@@ -79,7 +79,7 @@ function LayoutsMenu() {
   );
 }
 
-export function TopBar({ name, itemNoun = "item" }: AppChrome) {
+export function TopBar({ name, itemNoun = "item", credit }: AppChrome) {
   const store = useJali();
   const paletteKeys = useJaliShortcut("palette.toggle");
   const page = useJaliState((s) => !!s.page);
@@ -88,13 +88,26 @@ export function TopBar({ name, itemNoun = "item" }: AppChrome) {
       <div className="brand">
         <JaliLockup />
         <span className="brand-name">{name}</span>
-        {/* The people, shops and loans are generated: said at every width, so no one takes them for real. */}
-        <span
-          className="sample-note"
-          title="Every person, business, order and loan here is made up"
-        >
-          Made-up data
-        </span>
+        {credit ? (
+          // Real data, credited as its licence asks, at every width.
+          <a
+            className="sample-note"
+            href={credit.href}
+            title={credit.long}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Data: {credit.short}
+          </a>
+        ) : (
+          // The people, shops and loans are generated: said at every width, so no one takes them for real.
+          <span
+            className="sample-note"
+            title="Every person, business, order and loan here is made up"
+          >
+            Made-up data
+          </span>
+        )}
       </div>
       {page ? (
         <PageBar />

@@ -63,6 +63,8 @@ function Toasts() {
 export interface AppChrome {
   name: string;
   itemNoun?: string;
+  /** Where real data comes from, credited in the bar; without it, the bar says the data is made up. */
+  credit?: { short: string; long: string; href: string };
 }
 
 export function App({ jali, data, chrome }: { jali: Jali; data: DataLayer; chrome: AppChrome }) {
