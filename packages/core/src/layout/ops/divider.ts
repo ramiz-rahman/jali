@@ -2,6 +2,7 @@ import type { Layout, LayoutContext, LayoutNode, ResolvedLayout } from "../types
 import { clone, find, isSplit, panes, noFocus } from "../tree/tree";
 import { sameSize, sizeFrom } from "../tree/size";
 import { resolve } from "../fit/resolve";
+import { overlayOf } from "../fit/overlay";
 import { extentIn } from "../geometry/extent";
 /**
  * `layout` with divider `index` of split `parentId` moved by `deltaPx`. `resolved`: `layout` resolved without focus,
@@ -58,8 +59,18 @@ export function resizeDivider(
     const extent = extentOf(child);
     if (extent > 0) child.size = { weight: extent };
   }
+  // A stack a tuck made shows one of its panes, and the others have no extent on screen: share its new size among
+  // them by the room each has untucked, so a pane put back later comes back in proportion, not at its minimum.
+  let untucked: ResolvedLayout | undefined;
+  const roomOf = (child: LayoutNode) => {
+    untucked ??= resolve({ ...layout, overlay: { ...overlayOf(layout), tucks: [] } }, noFocus(), ctx);
+    const ids = panes(child).map((p) => p.id);
+    return extentIn(untucked, ids, owner.type) || extentOf(child);
+  };
   const assign = (group: LayoutNode[], pixels: number) => {
-    const preferences = group.map((c) => Math.max(extentOf(c), 1));
+    const preferences = group.map((c) =>
+      Math.max(group.length > 1 && layout.overlay?.tucks.length ? roomOf(c) : extentOf(c), 1),
+    );
     const sum = preferences.reduce((a, b) => a + b, 0);
     group.forEach((node, i) => {
       node.base ??= node.userSized ? { weight: 1 } : clone(node.size);

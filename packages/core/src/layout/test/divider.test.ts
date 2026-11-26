@@ -194,4 +194,22 @@ describe("a divider beside a tucked stack", () => {
     }
   });
 
+  it("shares the stack's new size among its panes as they were untucked, so a put back pane isn't squeezed", () => {
+    const f = fit(1800, 800);
+    const tree = freeze(
+      layout(pane("a", "list"), pane("b", "list", { size: { weight: 2 } }), pane("c", "list")),
+    );
+    const open = core.resolve(tree, view("b"), ctx(f));
+    const t = core.tuck(tree, view("a"), "a", ctx(f));
+    if (!t.ok) throw new Error("expected a tuck");
+    const d = core.resolve(t.layout, t.view, ctx(f)).dividers.find((v) => v.parentId === "root")!;
+    const resized = core.resizeDivider(t.layout, "root", d.index, -60, ctx(f));
+    const back = core.putBack(resized, t.view, "a", ctx(f));
+    if (!back.ok) throw new Error("expected a put back");
+    const after = core.resolve(back.layout, back.view, ctx(f));
+    expect(box(after, "a").width / box(after, "b").width).toBeCloseTo(
+      box(open, "a").width / box(open, "b").width,
+      2,
+    );
+  });
 });
