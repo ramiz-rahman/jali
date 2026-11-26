@@ -513,7 +513,6 @@
     margin: 0;
   }
 
-  .dv-ro-state,
   .dv-ro-path,
   .dv-ro-facts dt,
   .dv-mac-label,
@@ -526,23 +525,10 @@
     text-transform: uppercase;
   }
 
-  .dv-ro-state {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--cy-ink-mute);
-  }
-
-  .dv-ro:is([data-state="scan"], [data-state="lock"]) .dv-ro-state {
-    color: var(--dv-k);
-  }
-
   .dv-ro-path {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0 6px;
-    padding-inline-start: 12px;
-    border-inline-start: 1px solid var(--cy-line-deco);
     color: var(--cy-ink);
   }
 
@@ -564,10 +550,6 @@
     font-family: var(--hs-mono);
     font-size: var(--hs-text-micro);
     text-align: center;
-  }
-
-  .dv-ro-count > span {
-    color: var(--cy-ink-mute);
   }
 
   .dv-ro-btn {

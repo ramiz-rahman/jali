@@ -4,7 +4,8 @@
  * the two flag bits in the first byte that say whether the address is for one device or a group, and whether a maker
  * assigned it or the device made it up. With nothing targeted it reads out the subnet as a whole.
  *
- * Its bar says what it is doing, as the Bytes pane's does: idle, scanning (the pointer is over an address) or locked.
+ * Its bar says what it shows (the subnet, or the address's kind and maker) and where that is among the entries, in
+ * words: "14 entries", "3 of 14".
  */
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useDecoded, useFxLevel } from "#src/ui/lib/motion.ts";
@@ -20,12 +21,6 @@ import {
 import type { Target } from "./map";
 
 export type ScanState = "idle" | "scan" | "lock";
-
-const STATE_LABEL: Record<ScanState, string> = {
-  idle: "Standing by",
-  scan: "Scanning",
-  lock: "Locked",
-};
 
 export function DevicesReadout({
   id,
@@ -74,7 +69,6 @@ export function DevicesReadout({
     >
       <div className="dv-ro-bar">
         <p className="dv-ro-where">
-          <span className="dv-ro-state">{STATE_LABEL[state]}</span>
           <span className="dv-ro-path">
             {kicker.filter(Boolean).map((x, k) => (
               <span key={k}>{x}</span>
@@ -92,8 +86,7 @@ export function DevicesReadout({
             <ChevronLeft size={14} aria-hidden />
           </button>
           <span className="dv-ro-count" aria-hidden>
-            {position !== undefined ? String(position + 1).padStart(2, "0") : "--"}
-            <span> / {String(count).padStart(2, "0")}</span>
+            {position !== undefined ? `${position + 1} of ${count}` : `${count} entries`}
           </span>
           <button
             type="button"
