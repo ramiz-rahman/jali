@@ -1,4 +1,16 @@
-import { soundSamples } from "#src/vendor/cyberspec/lib/sound-samples.ts"
+import type { soundSamples as SoundSamples } from "#src/vendor/cyberspec/lib/sound-samples.ts"
+
+// In Jali's copy (Handshake): the recordings load the first time sound is on, not with the page. They are half the
+// app's script, gzipped, and sound is off until someone turns it on. A recorded cue asked for before they arrive is
+// skipped. Nothing else here is changed.
+let soundSamples: typeof SoundSamples | null = null
+let samplesLoading: Promise<void> | null = null
+function loadSamples() {
+  samplesLoading ??= import("#src/vendor/cyberspec/lib/sound-samples.ts").then((m) => {
+    soundSamples = m.soundSamples
+  })
+  return samplesLoading
+}
 
 // Recorded ticks, button presses, toggles and modal cues share the Web Audio
 // bus with the remaining synthesized voices. PCM lives in a registry module so installed
@@ -68,7 +80,7 @@ const reversedSamples = {
   drawerClose: "drawerCloseBase",
   drawerCloseShort: "drawerCloseShortBase",
 } as const
-type Sample = keyof typeof soundSamples | keyof typeof reversedSamples
+type Sample = keyof typeof SoundSamples | keyof typeof reversedSamples
 const buffers = new Map<Sample, AudioBuffer>()
 const adjustments = new Set<() => void>()
 const modalPlayback = new Map<Element, () => void>()
@@ -93,7 +105,9 @@ function sampleBuffer(name: Sample) {
       buffers.set(name, buffer)
       return buffer
     }
-    const { pcm, sampleRate } = soundSamples[name as keyof typeof soundSamples]
+    const recorded = soundSamples?.[name as keyof typeof SoundSamples]
+    if (!recorded) return null
+    const { pcm, sampleRate } = recorded
     const bytes = atob(pcm)
     buffer = ctx.createBuffer(1, bytes.length / 2, sampleRate)
     const channel = buffer.getChannelData(0)
@@ -108,10 +122,12 @@ function sampleBuffer(name: Sample) {
 
 function sample(name: Sample, at: number, level: number, owner?: Element) {
   if (!ctx || !master) return
+  const buffer = sampleBuffer(name)
+  if (!buffer) return
   if (owner) modalPlayback.get(owner)?.()
   const source = ctx.createBufferSource()
   const gain = ctx.createGain()
-  source.buffer = sampleBuffer(name)
+  source.buffer = buffer
   gain.gain.value = level
   source.connect(gain).connect(master)
   const stop = () => {
@@ -193,6 +209,7 @@ function createAdjustmentSound() {
 // resumed) on the first press or key.
 function unlock() {
   if (!enabled || typeof AudioContext === "undefined") return
+  void loadSamples()
   if (!ctx) {
     ctx = new AudioContext()
     master = ctx.createGain()
