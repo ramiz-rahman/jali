@@ -1,4 +1,4 @@
-/* The shared parts (panes/parts/states.tsx): a pane's body, and its loading, empty and failed states. */
+/* The shared parts (ui/molecules/pane-body.tsx, states.tsx): a pane's body, and its loading, empty and failed states. */
 @layer app {
   .pane-body {
     height: 100%;
@@ -28,6 +28,18 @@
     color: var(--jali-text-subtle);
   }
 
+  /* Controls drawn under 24px tall (a table value that picks its row, a header field, a two-way switch, the "+1"
+     chip) reach 24px with an invisible hit area, so a finger or a shaky pointer finds them (WCAG 2.5.8) and they
+     look as they did. Rows of them sit 24px apart, so the areas never overlap. */
+  :is(.scan-pick, .pk-lyr-field, .pk-tl-axis-switch button, .jali-pane .jali-tab-more) {
+    position: relative;
+  }
+  :is(.scan-pick, .pk-lyr-field, .pk-tl-axis-switch button, .jali-pane .jali-tab-more)::after {
+    content: "";
+    position: absolute;
+    inset: -3px 0;
+  }
+
   /* Lists of things people read (lessons, scans, terms) in sentence case and the reading ink. CyberSpec sets its
      item names in tracked upper case, which is fine for a word and hard to scan for a list of titles. */
   [data-kit="item-list-name"] {
@@ -39,10 +51,29 @@
   [data-kit="item-list-meta"] {
     color: var(--cy-ink-mute);
   }
-  /* The chosen row sits on a solid fill: its text takes the kit's ink for solids. */
-  [data-selected] [data-kit="item-list-name"],
-  [data-selected] [data-kit="item-list-meta"] {
-    color: var(--cy-on-solid);
+  /* The chosen row. The kit fills it solid cyan, which made a list's cursor the loudest thing on screen; here it is
+     marked as the packet list and the dissection mark theirs: a light tint of the signal, a bar at its leading edge,
+     and its name in the brightest ink. */
+  [data-kit="item-list-row"][data-selected] {
+    background: color-mix(in srgb, var(--cy-signal) 14%, transparent);
+    box-shadow: inset 3px 0 0 var(--cy-signal);
+    color: var(--cy-ink-hi);
+  }
+  [data-kit="item-list-row"][data-selected]:dir(rtl) {
+    box-shadow: inset -3px 0 0 var(--cy-signal);
+  }
+  @media (hover: hover) {
+    [data-kit="item-list-row"][data-selected]:hover:not([data-disabled]) {
+      background: color-mix(in srgb, var(--cy-signal) 20%, transparent);
+    }
+  }
+  [data-kit="item-list-row"][data-selected]:focus-visible {
+    box-shadow:
+      inset 3px 0 0 var(--cy-signal),
+      inset 0 0 0 1px var(--cy-signal);
+  }
+  [data-selected] [data-kit="item-list-pointer"] {
+    color: var(--cy-signal);
   }
 
   /* Figures in the reading ink. CyberSpec draws every readout in cyan; here colour means something (a warning in
@@ -54,14 +85,14 @@
     color: var(--cy-ink-mute);
   }
 
-  /* The prose (panes/parts/prose.tsx), wherever it is: sentences in the reading face, real lists, code in mono. The
+  /* The prose (panes/prose.tsx), wherever it is: sentences in the reading face, real lists, code in mono. The
      lesson sets it larger. */
   .prose {
     display: grid;
     gap: 10px;
     font-family: var(--hs-read);
     font-size: var(--hs-text-note);
-    font-weight: 400;
+    font-weight: var(--hs-weight-regular);
     line-height: var(--hs-leading-note);
   }
   .prose :where(p, ul, ol) {
@@ -77,7 +108,7 @@
   }
   .prose strong {
     color: var(--cy-ink-hi);
-    font-weight: 700;
+    font-weight: var(--hs-weight-title);
   }
   .prose code {
     padding: 0 0.25em;
@@ -107,7 +138,7 @@
   .state-text {
     font-family: var(--hs-read);
     font-size: var(--hs-text-note);
-    font-weight: 400;
+    font-weight: var(--hs-weight-regular);
     line-height: var(--hs-leading-note);
     letter-spacing: normal;
   }
@@ -125,6 +156,13 @@
   [data-kit="item-list-meta"],
   [data-kit="select-value-code"],
   [data-kit="text-field-tag"] {
+    font-size: var(--hs-text-micro);
+  }
+
+  /* A caption beside a drawing: axis names, units, the time a point was sent. Mono at the app's smallest size. */
+  .hs-caption {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
     font-size: var(--hs-text-micro);
   }
 

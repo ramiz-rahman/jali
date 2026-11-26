@@ -34,7 +34,11 @@
   --hs-accent-ink: oklch(from var(--cy-accent) min(l, 0.47) c h);
   --cy-signal: #00727c;
   --cy-flag: #8a6200;
+  --cy-ok: #0f7a3a;
   --cy-on-solid: #ffffff;
+  /* The kit's decorative line is the accent at 30%: on dark it reads as a dim frame, on paper as pink. Daylight draws
+     frames, rules and unread steps in a cool neutral, and keeps the accent for controls, focus and the chosen. */
+  --cy-line-deco: #cfcfdb;
 }
 
 /* CyberSpec's skin sets `color-scheme: dark`, and Jali's colours are light-dark() pairs: without this, Jali's text in

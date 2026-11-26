@@ -1,0 +1,73 @@
+/*
+ * ⌘K and Jali's other list dialogs (the chooser) in CyberSpec's frame, as the panes are: the kit's panel with an
+ * accent spine and one cut corner, a prompt line in mono, and the chosen row marked by a bar in the accent rather than
+ * a filled block. Group names are the kit's micro-print. Jali's own sizes and keys stay as they are.
+ */
+@layer app {
+  .jali-palette {
+    border: 1px solid var(--cy-line-deco);
+    border-inline-start: 3px solid var(--cy-accent);
+    border-radius: 0;
+    background: var(--cy-panel);
+    box-shadow: none;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--cy-cut, 10px)),
+      calc(100% - var(--cy-cut, 10px)) 100%,
+      0 100%
+    );
+  }
+
+  .jali-palette-input {
+    border-bottom: 1px solid var(--cy-line-deco);
+    color: var(--cy-ink-hi);
+    caret-color: var(--cy-accent);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-body);
+  }
+
+  .jali-palette-input::placeholder {
+    color: var(--cy-ink-mute);
+  }
+
+  /* The prompt always has focus while the palette is open: its focus mark is the line under it, lit and 2px, in
+     place of the kit's ring, which here only drew a second line. */
+  .jali-palette-input:focus-visible {
+    outline: none;
+    border-bottom-color: var(--cy-accent);
+    box-shadow: inset 0 -1px 0 var(--cy-accent);
+  }
+
+  .jali-palette-item {
+    border-radius: 0;
+    color: var(--cy-ink);
+  }
+
+  .jali-palette-item.is-selected {
+    background: color-mix(in srgb, var(--cy-accent) 12%, transparent);
+    box-shadow: inset 2px 0 0 var(--cy-accent);
+    color: var(--cy-ink-hi);
+  }
+
+  .jali-palette-item.is-disabled {
+    color: var(--cy-ink-mute);
+  }
+
+  .jali-palette-group,
+  .jali-palette-id {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .jali-palette-item kbd {
+    padding: 1px 5px;
+    border: 1px solid var(--cy-line-deco);
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+}
