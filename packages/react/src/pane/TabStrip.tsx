@@ -18,6 +18,37 @@ import { useRovingKeys } from "../a11y/roving";
 const FADE = 24;
 
 /**
+ * How wide the strip's tabs are, first to last: their own boxes, not the strip's scrollWidth, which also counts what
+ * sticks out of a shown tab shortened to fit (the parts of it that don't shrink). That tab is shown, so it hides nothing.
+ */
+function tabsExtent(strip: HTMLElement): number {
+  let from = Infinity,
+    to = -Infinity;
+  for (const part of strip.children) {
+    if (!part.matches(".jali-tab-item, .jali-tab-sep")) continue;
+    const r = part.getBoundingClientRect();
+    from = Math.min(from, r.left);
+    to = Math.max(to, r.right);
+  }
+  return to > from ? to - from : 0;
+}
+
+/**
+ * The room the tabs have and the widths they need, read from what the overflow button doesn't change: the bar's width
+ * (it fills the header), each tab's width but the shown one's (a tab that isn't shown keeps its width), and the shown
+ * one's title (a shortened tab keeps its whole title, cut off). The same with the button as without it.
+ */
+function roomOf(bar: HTMLElement, shown: HTMLElement | null): string {
+  let w = 0;
+  for (const item of bar.querySelectorAll<HTMLElement>(".jali-tablist .jali-tab-item"))
+    w +=
+      item === shown?.parentElement
+        ? (shown.querySelector<HTMLElement>(".jali-tab-title")?.scrollWidth ?? 0)
+        : item.offsetWidth;
+  return `${bar.clientWidth} ${Math.round(w)}`;
+}
+
+/**
  * Keep the active tab visible by scrolling only the tab strip (scrollIntoView would also move the layout). Measured
  * against the strip itself (a tab's offsetLeft is from the header). A tab wider than the strip shows its start.
  */
@@ -74,10 +105,16 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
     },
     [menu],
   );
+  // The overflow button shows while the strip cannot hold its tabs, which scrolling does not change. Were it shown by
+  // the count instead, scrolling every tab into view would hide it, the strip would widen, and that resize would
+  // scroll back to the shown tab: a strip you could not scroll away from it.
+  const [overflowing, setOverflowing] = useState(false);
   const [hiddenCount, setHiddenCount] = useState(0);
   // The count as last set: an unchanged count sets no state, as a functional update right after a commit renders the
   // strip again to find it unchanged.
   const counted = useRef(0);
+  // The room (`roomOf`) the overflow button last came in, measured without it.
+  const cameIn = useRef<string | null>(null);
   const measure = () => {
     const el = strip.current;
     if (!el) return;
@@ -88,12 +125,32 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
       el.style.setProperty("--jali-shown-tab", `${want}px`);
     const box = el.getBoundingClientRect();
     let n = 0;
-    // Out of view: tabs past either edge, but never the shown tab, which is revealed.
+    // Out of view: tabs past either edge, the shown tab too once you scroll it away.
     el.querySelectorAll<HTMLElement>("[data-tab]").forEach((t) => {
-      if (t === shown) return;
       const r = t.getBoundingClientRect();
       if (r.left < box.left - 1 || r.right > box.right + 1) n++;
     });
+    // Without the overflow button, the tabs overflow when they are wider than the strip. (Read from the page, not
+    // state: the resize observer calls the measure of the render it was set up in.)
+    const more = bar.current?.querySelector<HTMLElement>(":scope > .jali-tab-more");
+    const need = tabsExtent(el);
+    const room = bar.current ? roomOf(bar.current, shown) : "";
+    let over: boolean;
+    if (!more) {
+      over = need > el.clientWidth + 1;
+      if (over) cameIn.current = room;
+    } else {
+      // With it, the button's room is given back, so tabs that would fit without it let it go, instead of
+      // overflowing for ever by its own width. That overstates the strip's room where the strip couldn't give the
+      // button all of it (squeezed to its least, or to nothing): the button would go, the tabs overflow again, and it
+      // would come back, for ever. So in the room it came in, it stays; a change of room (the pane resized, a tab
+      // added, the fonts loaded) asks again.
+      const freed = more.offsetWidth + (parseFloat(getComputedStyle(bar.current!).columnGap) || 0);
+      over = cameIn.current === room || need > el.clientWidth + freed + 1;
+    }
+    setOverflowing(over);
+    // Never "+0" on a strip that overflows by less than a tab's rounding.
+    if (over) n = Math.max(n, 1);
     if (counted.current !== n) setHiddenCount((counted.current = n));
     // Fade an edge that has tabs past it, so a cut-off tab reads as "more this way" (like the shelf).
     // No fade while the shown tab fills the strip: it is shortened to fit, and a fade would hide its ×.
@@ -104,13 +161,41 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
   };
   // Measured again when what the strip lays out changes, not on every render (a resize of the frame is the observer's).
   const laidOut = `${group.active} ${tabs.map((t) => `${t.node.id}:${+!!t.node.pinned}${+t.tucked}${+t.folded}`)}`;
-  useLayoutEffect(measure, [laidOut, dropAt, dir, renaming, page, canRename, hiddenCount]);
+  useLayoutEffect(measure, [
+    laidOut,
+    dropAt,
+    dir,
+    renaming,
+    page,
+    canRename,
+    hiddenCount,
+    overflowing,
+  ]);
+  // Where the strip was scrolled to by us (revealing the shown tab), so a scroll elsewhere is known to be yours.
+  const placed = useRef<number | null>(null);
+  const onScroll = () => {
+    const el = strip.current;
+    if (el && placed.current !== null && Math.abs(el.scrollLeft - placed.current) > 1)
+      placed.current = null;
+    measure();
+  };
+  // The bar's width as last revealed for: the pane's size, which the overflow button and the count inside the strip
+  // do not change.
+  const barWidth = useRef(0);
   useEffect(() => {
     const el = strip.current;
     if (!el) return undefined;
-    // A strip that changes size (the header narrowed, a title grew) shows its shown tab again, then counts.
+    placed.current = el.scrollLeft;
+    // A strip that changes size (the header narrowed, a title grew) shows its shown tab again, then counts. Once you
+    // have scrolled it yourself it stays where you put it, until the pane is resized or another tab is shown: its own
+    // changes (the overflow count, the shown tab shortened to fit) do not scroll it back.
     const resized = () => {
-      revealTab(el.querySelector<HTMLDivElement>('[role="tab"][aria-selected="true"]'));
+      const w = bar.current?.clientWidth ?? 0;
+      if (placed.current !== null || w !== barWidth.current) {
+        revealTab(el.querySelector<HTMLDivElement>('[role="tab"][aria-selected="true"]'));
+        placed.current = el.scrollLeft;
+        barWidth.current = w;
+      }
       measure();
     };
     const shown = () => el.querySelector('[role="tab"][aria-selected="true"]')?.parentElement;
@@ -119,7 +204,6 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
     if (item) offs.push(observeResize(item, resized));
     return () => offs.forEach((off) => off());
   }, [group.active]);
-  const overflowing = hiddenCount > 0;
   // ← → Home End move focus along the tabs; Enter, Space or a click shows one (APG tabs, manual activation).
   const tabKeys = useRovingKeys(() => [
     ...(bar.current?.querySelectorAll<HTMLElement>('.jali-tablist [role="tab"]') ?? []),
@@ -159,7 +243,7 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
             {activeIn === "pinned" ? indicator : null}
           </div>
         ) : null}
-        <div className="jali-tabs" ref={strip} onScroll={measure}>
+        <div className="jali-tabs" ref={strip} onScroll={onScroll}>
           {scrolling.map(renderTab)}
           {folded.length && mine.length ? <span className="jali-tab-sep" aria-hidden /> : null}
           {folded.map(renderTab)}

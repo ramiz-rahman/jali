@@ -171,4 +171,147 @@ test.describe("tab overflow and marks", () => {
       })
       .toBeGreaterThanOrEqual(-1);
   });
+
+  test("a strip that has room for its tabs again lets the overflow button go, though the button took that room", async ({
+    app,
+    page,
+  }) => {
+    await app.open({ preset: "Stress: 10 panes", size: { width: 1280, height: 900 } });
+    await page.evaluate(() => {
+      const shown = [...document.querySelectorAll<HTMLElement>("section[data-pane]")].filter(
+        (e) => e.style.display !== "none",
+      );
+      (
+        window as unknown as { __jali: { actions: { tuck(id: string): void } } }
+      ).__jali.actions.tuck(shown.at(-1)!.dataset.pane!);
+    });
+    const bar = page
+      .locator(".jali-tabbar")
+      .filter({ has: page.locator(".jali-tab-item + .jali-tab-item") })
+      .first();
+    const tabs = bar.locator(".jali-tabs");
+    // The width the bar needs to show both tabs: theirs, and what else is in the bar beside them.
+    const need = await bar.evaluate((b) => {
+      const gap = parseFloat(getComputedStyle(b).columnGap) || 0;
+      const others = [...b.children].filter((c) => !c.classList.contains("jali-tablist"));
+      return (
+        b.querySelector(".jali-tabs")!.scrollWidth +
+        others.reduce((sum, c) => sum + c.getBoundingClientRect().width + gap, 0)
+      );
+    });
+    // Too narrow for them: the overflow button comes, as it can for a frame before the fonts load.
+    const narrow = await page.addStyleTag({
+      content: `.jali-tabbar { max-width: ${need - 40}px; }`,
+    });
+    await expect(bar.locator(".jali-tab-more")).toBeVisible();
+    // Room for both tabs, though not for both and the button: the button goes, and the tabs fit.
+    await narrow.evaluate((e) => (e as Element).remove());
+    await page.addStyleTag({ content: `.jali-tabbar { max-width: ${need + 12}px; }` });
+    await expect(bar.locator(".jali-tab-more")).toHaveCount(0);
+    await app.stable();
+    expect(await tabs.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test("a strip squeezed past its tabs settles: the overflow button never comes and goes for ever", async ({
+    app,
+    page,
+  }) => {
+    // The loop React stops with "Maximum update depth exceeded", which its error boundary turns into a blank pane.
+    const loops: string[] = [];
+    page.on("console", (m) => {
+      if (/Maximum update depth/.test(m.text())) loops.push(m.text());
+    });
+    page.on("pageerror", (e) => loops.push(e.message));
+    await app.open({ preset: "Stress: 10 panes", size: { width: 1280, height: 900 } });
+    await page.evaluate(() => {
+      const shown = [...document.querySelectorAll<HTMLElement>("section[data-pane]")].filter(
+        (e) => e.style.display !== "none",
+      );
+      (
+        window as unknown as { __jali: { actions: { tuck(id: string): void } } }
+      ).__jali.actions.tuck(shown.at(-1)!.dataset.pane!);
+    });
+    await app.stable();
+    const bar = page
+      .locator(".jali-tabbar")
+      .filter({ has: page.locator(".jali-tab-item + .jali-tab-item") })
+      .first();
+    await bar.evaluate((b) => b.setAttribute("data-squeezed", ""));
+    const squeezed = page.locator("[data-squeezed]");
+    // Narrows the bar a pixel at a time, from 240px to 60px, and returns the most times the button came or went at
+    // one width. Once is a change of mind about that width; more is the loop.
+    const squeeze = (tabStyle: string) =>
+      squeezed.evaluate(async (b, tabStyle) => {
+        const style = document.head.appendChild(document.createElement("style"));
+        let flips = 0,
+          worst = 0;
+        const seen = new MutationObserver((records) => {
+          for (const r of records)
+            for (const n of [...r.addedNodes, ...r.removedNodes])
+              if (n instanceof HTMLElement && n.matches(".jali-tab-more")) flips++;
+        });
+        seen.observe(b, { childList: true });
+        for (let w = 240; w >= 60; w--) {
+          style.textContent = `[data-squeezed] { max-width: ${w}px; } ${tabStyle}`;
+          flips = 0;
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          worst = Math.max(worst, flips);
+        }
+        seen.disconnect();
+        style.remove();
+        return worst;
+      }, tabStyle);
+    // Tabs drawn narrower than the button: giving the button's room back overstated the strip's, so the button went,
+    // the tabs overflowed, and it came back.
+    expect(
+      await squeeze(
+        "[data-squeezed] .jali-tabs > .jali-tab-item { width: 18px; max-width: 18px; overflow: hidden; }",
+      ),
+    ).toBeLessThanOrEqual(1);
+    // A pinned tab beside the shown one: the strip holds the shown tab alone, shortened to fit, which hides nothing.
+    await squeezed.evaluate((b) => {
+      const other = b.querySelector<HTMLElement>('[role="tab"]:not([aria-selected="true"])')!;
+      (
+        window as unknown as { __jali: { actions: { setPinned(id: string, on: boolean): void } } }
+      ).__jali.actions.setPinned(other.dataset.tab!, true);
+    });
+    await expect(squeezed.locator(".jali-tabs-pinned")).toBeAttached();
+    expect(await squeeze("")).toBeLessThanOrEqual(1);
+    expect(loops).toEqual([]);
+  });
+
+  test("a strip you scroll stays where you put it: its own overflow count does not scroll it back", async ({
+    app,
+    page,
+  }) => {
+    await app.open({ preset: "Stress: 10 panes", size: { width: 1280, height: 900 } });
+    // Two tabs in a bar too narrow for both, sized by the bar (not the strip), so the overflow button's coming and
+    // going, or its count's width, changes the strip's width: that resize used to scroll back to the shown tab.
+    await page.evaluate(() => {
+      const shown = [...document.querySelectorAll<HTMLElement>("section[data-pane]")].filter(
+        (e) => e.style.display !== "none",
+      );
+      (
+        window as unknown as { __jali: { actions: { tuck(id: string): void } } }
+      ).__jali.actions.tuck(shown.at(-1)!.dataset.pane!);
+    });
+    await page.addStyleTag({ content: ".jali-tabbar { max-width: 12rem; }" });
+    const bar = strip(page);
+    const tabs = bar.locator(".jali-tabs");
+    await expect(bar.locator(".jali-tab-more")).toBeVisible();
+    await app.stable();
+    const box = (await tabs.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const max = await tabs.evaluate((e) => e.scrollWidth - e.clientWidth);
+    expect(max).toBeGreaterThan(8);
+    // Scroll to the far end and back, a notch at a time, as a trackpad does; the strip goes where it is sent.
+    for (const dir of [1, -1]) {
+      for (let i = 0; i < 40; i++) await page.mouse.wheel(dir * 20, 0);
+      const want = dir > 0 ? max : 0;
+      await expect.poll(() => tabs.evaluate((e) => Math.round(e.scrollLeft))).toBe(want);
+      await page.waitForTimeout(300);
+      expect(await tabs.evaluate((e) => Math.round(e.scrollLeft))).toBe(want);
+      await expect(bar.locator(".jali-tab-more")).toBeVisible();
+    }
+  });
 });
