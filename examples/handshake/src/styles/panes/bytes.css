@@ -1,0 +1,838 @@
+/*
+ * The bytes, decoded. The header strip over the dump; the dump in a dark well with a bracket at each corner (the
+ * timeline's frame), each field's bytes a block in its layer's colour; the outline round the targeted field; and the
+ * decoder, a column beside the dump when the pane is wide and a fixed band under it when it isn't, so what it says
+ * never moves the bytes. Layer colours come in through --pk-layer (shared.css).
+ */
+@layer app {
+  .pk-bytes {
+    --pk-well: color-mix(in srgb, var(--cy-panel) 62%, #000);
+    --pk-bracket: var(--cy-line-ctl);
+    --pk-glide: 170ms var(--cy-ease-snap, cubic-bezier(0.2, 0.9, 0.2, 1));
+  }
+
+  [data-theme="light"] .pk-bytes {
+    --pk-well: color-mix(in srgb, var(--cy-ink-hi) 4%, var(--cy-panel));
+  }
+
+  /* The pane fills with the deck: the dump and the readout scroll on their own, so neither hides the other. */
+  .pk-bytes:has(> .pk-bytes-deck) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pk-bytes-deck {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .pk-bytes-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+
+  /* ── The header strip ─────────────────────────────────────────────────────────────────────────────────────── */
+
+  .pk-strip {
+    display: flex;
+    gap: 3px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pk-seg {
+    flex: 1 1 0;
+    min-width: max-content;
+  }
+
+  /* A short header's name and size keep clear of the next one's: the bands run nearly flush, 3px apart, but two names
+     3px apart read as one word ("ETHERNETIPV4"). The room counts in the segment's least width, not in its band. */
+  .pk-seg-name,
+  .pk-seg-meta {
+    padding-inline-end: 10px;
+  }
+
+  /* The packet's size, after its headers. */
+  .pk-strip-total {
+    flex: none;
+    align-self: end;
+    padding-inline-start: 6px;
+    color: var(--cy-ink);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .pk-seg > button,
+  .pk-seg-gap {
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    padding: 0 0 2px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+  }
+
+  .pk-seg > button {
+    cursor: pointer;
+  }
+
+  .pk-seg > button:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 2px;
+  }
+
+  .pk-seg-band {
+    position: relative;
+    height: 6px;
+    margin-block-end: 3px;
+    background: color-mix(in srgb, var(--cy-ink-mute) 18%, transparent);
+  }
+
+  .pk-seg-band > i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: var(--pk-layer, var(--cy-ink-mute));
+    opacity: 0.42;
+    transition: opacity var(--cy-t-fast, 120ms) linear;
+  }
+
+  .pk-seg-band > i[data-layer="crypt"] {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--pk-layer) 0 3px,
+      color-mix(in srgb, var(--pk-layer) 30%, transparent) 3px 6px
+    );
+  }
+
+  /* Where the targeted field sits in its header. */
+  /* Where the target sits in its header: that stretch of the band at full strength and a little taller, the rest
+     of the header's band held back. */
+  .pk-seg-band > b {
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    min-width: 3px;
+    background: var(--pk-layer, var(--cy-ink-hi));
+    box-shadow: 0 0 6px color-mix(in srgb, var(--pk-layer, var(--cy-ink-hi)) 70%, transparent);
+    transition:
+      left var(--pk-glide),
+      width var(--pk-glide);
+  }
+
+  .pk-seg[data-on] .pk-seg-band > i {
+    opacity: 1;
+  }
+
+  .pk-seg[data-on] .pk-seg-band:has(> b) > i {
+    opacity: 0.32;
+  }
+
+  @media (hover: hover) {
+    .pk-seg > button:hover .pk-seg-band > i {
+      opacity: 0.8;
+    }
+  }
+
+  .pk-seg-name {
+    color: var(--pk-layer, var(--cy-ink-mute));
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-title);
+    letter-spacing: var(--hs-tracking-label);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  .pk-seg-meta {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  /* Narrow, a segment keeps its name and size; the layer is in the readout's kicker and the button's label. */
+  @container (max-width: 640px) {
+    .pk-seg-layer {
+      display: none;
+    }
+  }
+
+  /* ── The dump ─────────────────────────────────────────────────────────────────────────────────────────────── */
+
+  .pk-bytes-deck {
+    min-height: 0;
+  }
+
+  /* Side by side, each column scrolls on its own. Stacked, the decoder is a band of fixed height under the dump, so
+     pointing from byte to byte never changes the dump's size under the pointer. */
+  .pk-bytes-main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .pk-bytes-deck:not([data-wide]) .pk-mx {
+    flex: 1 1 0;
+    min-height: 116px;
+  }
+
+  .pk-bytes-deck:not([data-wide]) .pk-ro {
+    flex: 0 0 clamp(150px, 46%, 340px);
+    min-height: 0;
+  }
+
+  .pk-bytes-deck[data-wide] {
+    max-width: var(--pk-deck-width);
+  }
+
+  .pk-bytes-deck[data-wide] .pk-bytes-main {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) var(--pk-ro-width, 340px);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .pk-mx {
+    --b: linear-gradient(var(--pk-bracket), var(--pk-bracket));
+
+    min-width: 0;
+    padding: 12px 14px;
+    background:
+      var(--b) left top / 10px 1px no-repeat,
+      var(--b) left top / 1px 10px no-repeat,
+      var(--b) right top / 10px 1px no-repeat,
+      var(--b) right top / 1px 10px no-repeat,
+      var(--b) left bottom / 10px 1px no-repeat,
+      var(--b) left bottom / 1px 10px no-repeat,
+      var(--b) right bottom / 10px 1px no-repeat,
+      var(--b) right bottom / 1px 10px no-repeat,
+      var(--pk-well);
+    outline: none;
+    overflow: auto;
+    min-height: 0;
+    scrollbar-width: thin;
+  }
+
+  .pk-mx:focus-visible {
+    --pk-bracket: var(--cy-signal);
+
+    box-shadow: 0 0 0 1px var(--cy-signal);
+  }
+
+  .pk-mx-well {
+    position: relative;
+    width: max-content;
+    font-family: var(--hs-mono);
+    font-size: var(--pk-mx-size, var(--hs-text-mono));
+    cursor: crosshair;
+  }
+
+  .pk-mx-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5ch;
+    height: 2.2em;
+    white-space: pre;
+  }
+
+  .pk-mx-off {
+    min-width: 4ch;
+    color: var(--cy-ink-mute);
+    transition: color var(--cy-t-fast, 120ms) linear;
+  }
+
+  .pk-mx-row[data-on] .pk-mx-off {
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-mx-hexes,
+  .pk-mx-ascii {
+    display: flex;
+    height: 100%;
+  }
+
+  /* A byte. Its field's bytes share a block of their layer's colour, rounded where the field starts and ends and
+     broken by a gap before the next, so a run of one layer still parts into its fields. */
+  .pk-c {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 3ch;
+    height: 100%;
+    color: color-mix(in srgb, var(--pk-layer, var(--cy-ink)) 62%, var(--cy-ink-hi));
+    transition: color 140ms linear;
+  }
+
+  .pk-c[data-half] {
+    margin-inline-start: 1ch;
+  }
+
+  .pk-c::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 3px 0;
+    background: color-mix(
+      in srgb,
+      var(--pk-layer, var(--cy-ink-mute)) var(--pk-block, 13%),
+      transparent
+    );
+    transition: background-color 140ms linear;
+  }
+
+  .pk-c:not([data-block])::before {
+    background: none;
+  }
+
+  .pk-c[data-fs]::before {
+    inset-inline-start: 3px;
+    border-start-start-radius: 3px;
+    border-end-start-radius: 3px;
+  }
+
+  .pk-c[data-fe]::before {
+    inset-inline-end: 3px;
+    border-start-end-radius: 3px;
+    border-end-end-radius: 3px;
+  }
+
+  .pk-mx-hexes {
+    isolation: isolate;
+  }
+
+  .pk-a {
+    display: inline-grid;
+    place-items: center;
+    width: 1ch;
+    height: 100%;
+    color: color-mix(in srgb, var(--pk-layer, var(--cy-ink)) 45%, var(--cy-ink));
+    transition: color 140ms linear;
+  }
+
+  /* A byte with no letter is a dot, in the muted ink: quieter than the text around it, and still readable. */
+  .pk-a[data-dot] {
+    color: var(--cy-ink-mute);
+  }
+
+  /* The target: its block at full strength, its bytes in full ink. Everything else steps back. */
+  .pk-c[data-on] {
+    --pk-block: 30%;
+
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-a[data-on] {
+    background: color-mix(in srgb, var(--pk-layer, var(--cy-signal)) 26%, transparent);
+    color: var(--cy-ink-hi);
+  }
+
+  /* Everything else steps back by colour: its bytes to the muted ink and its blocks to a trace of their colour. Not
+     by opacity, which took the bytes under the 4.5:1 that text needs; they are still the packet. */
+  .pk-mx[data-dim] .pk-c:not([data-on]) {
+    --pk-block: 6%;
+
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-mx[data-dim] .pk-a:not([data-on]) {
+    color: var(--cy-ink-mute);
+  }
+
+  /* The outline round the target, one shape however many rows it runs over: thin while pointed at, firm when held. */
+  .pk-outline {
+    --c: var(--pk-layer, var(--cy-ink-hi));
+
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .pk-outline path {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 1.25;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c) 55%, transparent));
+  }
+
+  .pk-outline[data-pinned] path {
+    stroke-width: 2;
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--c) 70%, transparent));
+  }
+
+  [data-theme="light"] .pk-outline path {
+    filter: none;
+  }
+
+  /* A new packet decodes in: bytes flicker up in reading order behind a sweep down the well. */
+  .pk-mx-sweep {
+    position: absolute;
+    inset-inline: -14px;
+    top: 0;
+    height: 48px;
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--cy-signal) 16%, transparent) 70%,
+      color-mix(in srgb, var(--cy-signal) 55%, transparent) 98%,
+      transparent
+    );
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-fx]:not([data-fx="off"]) .pk-mx-well[data-boot] .pk-mx-sweep {
+    animation: pk-sweep 620ms var(--cy-ease-snap, ease-out) both;
+  }
+
+  [data-fx]:not([data-fx="off"]) .pk-mx-well[data-boot] .pk-c {
+    animation: pk-boot 300ms steps(3, end) both;
+    animation-delay: min(calc(var(--i) * 3ms), 520ms);
+  }
+
+  @keyframes pk-sweep {
+    from {
+      top: -48px;
+      opacity: 1;
+    }
+    to {
+      top: 100%;
+      opacity: 0;
+    }
+  }
+
+  @keyframes pk-boot {
+    0% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+      color: var(--cy-ink-hi);
+    }
+  }
+
+  [data-fx="off"] .pk-seg-band > b {
+    transition: none;
+  }
+
+  @container (max-width: 380px) {
+    .pk-mx-ascii {
+      display: none;
+    }
+  }
+
+  /* ── The decoder ──────────────────────────────────────────────────────────────────────────────────────────── */
+
+  .pk-ro {
+    --pk-layer-ink: var(--pk-layer, var(--cy-ink-mute));
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+    padding: 12px 16px 16px;
+    border: 1px solid var(--cy-line-deco);
+    border-block-start: 2px solid var(--pk-layer-ink);
+    background: var(--cy-panel);
+    overflow: auto;
+    scrollbar-width: thin;
+    transition: border-color var(--cy-t-fast, 120ms) linear;
+  }
+
+  .pk-ro[data-idle] {
+    border-block-start-color: var(--cy-line-deco);
+  }
+
+  .pk-ro > * {
+    flex: none;
+    margin: 0;
+  }
+
+  .pk-ro {
+    container-type: inline-size;
+  }
+
+  .pk-ro-head {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 28px;
+  }
+
+  .pk-ro-name {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .pk-ro-name > * {
+    margin: 0;
+  }
+
+  .pk-ro-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    min-width: 0;
+    margin: 0;
+    color: var(--pk-layer-ink);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .pk-ro[data-idle] .pk-ro-kicker {
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-ro-kicker > span + span::before {
+    content: "›";
+    margin-inline-end: 6px;
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-ro-nav {
+    display: inline-flex;
+    flex: none;
+    gap: 4px;
+  }
+
+  .pk-ro-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--cy-ink-mute) 35%, transparent);
+    background: transparent;
+    color: var(--cy-ink);
+    cursor: pointer;
+    transition:
+      color var(--cy-t-fast, 120ms) linear,
+      border-color var(--cy-t-fast, 120ms) linear,
+      background-color var(--cy-t-fast, 120ms) linear;
+  }
+
+  @media (hover: hover) {
+    .pk-ro-btn:hover {
+      border-color: var(--cy-ink-mute);
+      background: color-mix(in srgb, var(--cy-ink-mute) 12%, transparent);
+      color: var(--cy-ink-hi);
+    }
+  }
+
+  .pk-ro-btn:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 1px;
+  }
+
+  .pk-ro-title {
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-title);
+    font-weight: var(--hs-weight-title);
+    line-height: 1.15;
+  }
+
+  .pk-ro-idle {
+    color: var(--cy-ink);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+
+  /* The bytes, each in a tile with what it reads as under it, then what they make: c6 33 64 0a = 198.51.100.10. */
+  .pk-ro-read {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+
+  .pk-ro-result {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-readout);
+    font-weight: var(--hs-weight-body);
+    overflow-wrap: anywhere;
+  }
+
+  .pk-ro-eq {
+    color: var(--cy-ink-mute);
+  }
+
+  .pk-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pk-tiles[data-grid] {
+    display: grid;
+    grid-auto-flow: row;
+    row-gap: 4px;
+  }
+
+  .pk-tile {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    min-width: 3.2ch;
+    padding: 3px 5px 4px;
+    border: 1px solid color-mix(in srgb, var(--pk-layer-ink) 45%, transparent);
+    background: color-mix(in srgb, var(--pk-layer-ink) 12%, transparent);
+    font-family: var(--hs-mono);
+    transition:
+      border-color 140ms linear,
+      background-color 140ms linear;
+  }
+
+  .pk-tile > b {
+    color: var(--cy-ink-hi);
+    font-size: var(--hs-text-body);
+    font-weight: var(--hs-weight-body);
+    line-height: 1.2;
+  }
+
+  .pk-tile > i {
+    color: var(--cy-ink-mute);
+    font-size: var(--hs-text-micro);
+    font-style: normal;
+    line-height: 1.2;
+  }
+
+  /* Out of the part in focus: by colour too, so its byte still reads. */
+  .pk-tile[data-dim] {
+    border-color: color-mix(in srgb, var(--pk-layer-ink) 20%, transparent);
+    background: none;
+  }
+
+  .pk-tile[data-dim] > b {
+    color: var(--cy-ink-mute);
+  }
+
+  /* A part over some of the bytes: a bracket under them, with its name. */
+  .pk-tile-span {
+    grid-row: 2;
+    padding-block-start: 5px;
+    border-block-start: 1px solid var(--cy-ink-mute);
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+    line-height: 1.1;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .pk-tile-span[data-focus] {
+    border-color: var(--pk-layer-ink);
+    color: var(--pk-layer-ink);
+  }
+
+  .pk-ro-more {
+    align-self: center;
+    padding-inline-start: 2px;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+  }
+
+  /* The value, once, and the gloss under it. */
+  .pk-ro-meaning {
+    display: grid;
+    gap: 2px;
+  }
+
+  .pk-ro-meaning > p {
+    margin: 0;
+  }
+
+  .pk-ro-value {
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-readout);
+    font-weight: var(--hs-weight-body);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .pk-ro-gloss {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+
+  /* Bit by bit, as Wireshark draws it: the field's bits among dots, its name, its value. A row is a button that
+     picks the field out. */
+  .pk-ro-bits,
+  .pk-ro-holds {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-block-start: 1px solid var(--cy-line-deco);
+  }
+
+  .pk-ro-bits button,
+  .pk-ro-holds button {
+    display: grid;
+    align-items: baseline;
+    gap: 12px;
+    width: 100%;
+    padding: 5px 6px;
+    border: 0;
+    border-block-end: 1px solid color-mix(in srgb, var(--cy-line-deco) 60%, transparent);
+    background: none;
+    color: var(--cy-ink);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .pk-ro-bits button {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+  }
+
+  .pk-ro-holds button {
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  }
+
+  @media (hover: hover) {
+    .pk-ro-bits button:hover,
+    .pk-ro-holds button:hover {
+      background: color-mix(in srgb, var(--pk-layer-ink) 10%, transparent);
+      color: var(--cy-ink-hi);
+    }
+  }
+
+  .pk-ro-bits button:focus-visible,
+  .pk-ro-holds button:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: -2px;
+  }
+
+  /* In a narrow decoder a row's bits go over its name and value, and the name is set smaller. */
+  @container (max-width: 330px) {
+    .pk-ro-title {
+      font-size: var(--hs-text-body);
+    }
+
+    .pk-ro-bits button {
+      grid-template-columns: minmax(0, 1fr) max-content;
+      gap: 0 12px;
+    }
+
+    .pk-ro-bits code {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .pk-ro-bits code {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    white-space: pre;
+  }
+
+  .pk-ro-bit-name,
+  .pk-ro-holds button > span:first-child {
+    min-width: 0;
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: 1.35;
+  }
+
+  .pk-ro-bit-value,
+  .pk-ro-holds button > span:nth-child(2) {
+    overflow: hidden;
+    color: var(--cy-ink);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pk-ro-holds button > span:nth-child(2) {
+    max-width: 22ch;
+    color: var(--cy-ink-mute);
+  }
+
+  /* A flag that is set: its bit and its name in full ink, its bit in the layer's colour. */
+  .pk-ro-bits button[data-set] {
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-ro-bits button[data-set] code,
+  .pk-ro-bits button[data-set] .pk-ro-bit-value {
+    color: var(--pk-layer-ink);
+    font-weight: var(--hs-weight-title);
+  }
+
+  .pk-ro-bits button[data-focus] {
+    background: color-mix(in srgb, var(--pk-layer-ink) 16%, transparent);
+    box-shadow: inset 2px 0 0 var(--pk-layer-ink);
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-ro-bits button[data-focus] code {
+    color: var(--cy-ink-hi);
+  }
+
+  .pk-ro-why {
+    color: var(--cy-ink);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+
+  .pk-ro-where {
+    padding-block-start: 2px;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+
+  .pk-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
