@@ -2,7 +2,7 @@ import { context as ctx, stripBase, fit, freeze, layout, pane, view } from "./fi
 import { describe, expect, it } from "vite-plus/test";
 import * as core from "..";
 import { find } from "../tree/tree";
-import type { PaneNode } from "../types";
+import type { Layout, PaneNode, ResolvedLayout } from "../types";
 
 describe("dividers", () => {
   it("remembers pre-drag preset proportions for double-click reset", () => {
@@ -118,4 +118,80 @@ describe("dividers", () => {
     expect(core.resizeDivider(tree, "root", 0, NaN, ctx(fit()))).toEqual(tree);
     expect(core.resetDivider(tree, "missing", 0, ctx())).toEqual(tree);
   });
+});
+
+describe("a divider beside a tucked stack", () => {
+  const column = (...children: PaneNode[]): Layout => ({
+    version: 1,
+    root: { id: "root", type: "column", size: { weight: 1 }, children },
+  });
+  const tucked = (tree: Layout, ...tucks: [pane: string, home: string][]): Layout => ({
+    ...tree,
+    overlay: {
+      tucks: tucks.map(([p, home], i) => ({ pane: p, home, seq: i + 1 })),
+      folds: [],
+      shown: {},
+    },
+  });
+  const box = (r: ResolvedLayout, id: string) => r.panes.find((p) => p.id === id && !p.hidden)!.rect;
+
+  // The column people get from splitting the course's tabs: four panes whose minimums don't fit its height, two of
+  // them tucked behind the second, one of those from beyond the pane under the stack.
+  it("moves with the pointer in a column whose panes don't fit untucked", () => {
+    const f = fit(1000, 700);
+    const tree = freeze(
+      tucked(
+        column(pane("a", "record"), pane("b", "record"), pane("c", "record"), pane("d", "record")),
+        ["d", "b"],
+        ["a", "b"],
+      ),
+    );
+    const before = core.resolve(tree, view("b"), ctx(f));
+    const d = before.dividers.find((v) => v.parentId === "root")!;
+    expect(d.neighbours).toEqual([["a", "b", "d"], ["c"]]);
+    for (const delta of [-3, -60, -200]) {
+      const after = core.resolve(
+        core.resizeDivider(tree, "root", d.index, delta, ctx(f)),
+        view("b"),
+        ctx(f),
+      );
+      expect(box(after, "b").height, `stack after ${delta}`).toBeCloseTo(
+        box(before, "b").height + delta,
+        6,
+      );
+      expect(box(after, "c").height, `below after ${delta}`).toBeCloseTo(
+        box(before, "c").height - delta,
+        6,
+      );
+    }
+  });
+
+  it("starts where it is drawn: no jump on the first pixel of a drag", () => {
+    const f = fit(1400, 800);
+    const tree = freeze(
+      tucked(layout(pane("a", "list"), pane("b", "list", { size: { weight: 2 } }), pane("c", "list")), [
+        "a",
+        "b",
+      ]),
+    );
+    const before = core.resolve(tree, view("b"), ctx(f));
+    const d = before.dividers.find((v) => v.parentId === "root")!;
+    expect(d.neighbours).toEqual([["a", "b"], ["c"]]);
+    for (const delta of [-3, 3, -120]) {
+      const after = core.resolve(
+        core.resizeDivider(tree, "root", d.index, delta, ctx(f)),
+        view("b"),
+        ctx(f),
+      );
+      expect(box(after, "b").width, `stack after ${delta}`).toBeCloseTo(
+        box(before, "b").width + delta,
+        6,
+      );
+      expect(box(after, "c").width, `beside after ${delta}`).toBeCloseTo(
+        box(before, "c").width - delta,
+        6,
+      );
+    }
+  });
+
 });

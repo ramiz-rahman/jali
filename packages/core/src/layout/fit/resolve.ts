@@ -16,6 +16,9 @@ import { allPanes, choose, overlayOf, type Projected } from "./overlay";
 import { fold, replay } from "./replay";
 import { chooseFold } from "./priority";
 import { checkContext, misfit } from "./context";
+/** Sized in weights all through: a stack's panes too, so their weights add up to the stack's (no px among them). */
+const weighted = (n: Projected): boolean =>
+  n.type === "auto" ? n.children.every(weighted) : "weight" in n.size;
 function build(layout: Layout, ctx: LayoutContext): Projected {
   const { fit, paneCap } = ctx;
   const replayed = replay(layout, layout.overlay?.folds ?? [], fit);
@@ -41,12 +44,18 @@ export function resolve(layout: Layout, view: ViewState, ctx: LayoutContext): Re
     );
     function allocate(n: Projected): void {
       if (n.type !== "row" && n.type !== "column") return;
+      // A split the person sized in weights keeps them: the stack a tuck made carries its panes' weights added up, so
+      // a divider beside it lands where the pointer is. Its panes' own slots would clamp each at its minimum (or not
+      // fit at all), and the divider would jump or not move.
+      const own = n.children.some((c) => c.userSized) && n.children.every(weighted);
       for (const child of n.children) {
-        const extent = extentIn(
-          reference,
-          allPanes(child).map((p) => p.id),
-          n.type,
-        );
+        const extent = own
+          ? 0
+          : extentIn(
+              reference,
+              allPanes(child).map((p) => p.id),
+              n.type,
+            );
         // Exact extents: the split keeps them as weights rather than re-sharing by the share rule.
         if (extent > 0) {
           child.size = { weight: extent };
