@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { lessonById } from "./lessons";
-import { clampStep, coursePercent, firstOpen, isCheck, pagesOf, pagesRead, resume } from "./pages";
+import {
+  clampStep,
+  coursePercent,
+  firstOpen,
+  isCheck,
+  pagesOf,
+  pagesRead,
+  resume,
+  stepsRead,
+} from "./pages";
 
 const tcp = lessonById("tcp")!;
 
@@ -32,6 +41,8 @@ describe("pages", () => {
 
   it("count what has been read, never past a lesson", () => {
     expect(pagesRead({ tcp: { step: 40, read: [0, 10, 40] } }, tcp)).toBe(2);
+    // Steps, not pages: the check (the page after the last step) is not one.
+    expect(stepsRead({ tcp: { step: 10, read: [0, 3, 10] } }, tcp)).toBe(2);
     expect(coursePercent({})).toBe(0);
     expect(coursePercent({ tcp: { step: 10, read: [0, 10] } })).toBe(2);
   });

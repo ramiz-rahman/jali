@@ -8,7 +8,7 @@ import { definePane, useJaliState, type PaneProps } from "jali-layout/react";
 import { ItemList } from "#src/vendor/cyberspec/components/ui/item-list.tsx";
 import { Progress } from "#src/vendor/cyberspec/components/ui/progress.tsx";
 import { LESSONS, lessonById } from "#src/course/lessons/index.ts";
-import { coursePercent, firstOpen, pagesOf, pagesRead, resume } from "#src/course/pages.ts";
+import { coursePercent, firstOpen, resume, stepsRead } from "#src/course/pages.ts";
 import { progressStore, type Progress as Read } from "#src/course/progress.ts";
 import type { Lesson } from "#src/course/types.ts";
 import { listMove } from "#src/ui/lib/keys.ts";
@@ -69,12 +69,12 @@ function Lessons({ node, select, openBeside }: PaneProps) {
             if (next && next !== current) select(resumed(progress, next));
           }}
           items={LESSONS.map((l) => {
-            const read = pagesRead(progress, l);
-            return {
-              value: l.id,
-              label: l.title,
-              meta: `${l.minutes} min · ${l.steps.length} steps${read ? ` · ${read}/${pagesOf(l)} read` : ""}`,
-            };
+            // In steps, as the lesson counts them: "8 steps", then "3 of 8 steps read".
+            const read = stepsRead(progress, l);
+            const n = l.steps.length;
+            const steps =
+              read === 0 ? `${n} steps` : read < n ? `${read} of ${n} steps read` : `all ${n} steps read`;
+            return { value: l.id, label: l.title, meta: `${l.minutes} min · ${steps}` };
           })}
         />
       </div>

@@ -26,6 +26,10 @@ export function resume(progress: Progress, lesson: Lesson): number {
 export const pagesRead = (progress: Progress, lesson: Lesson) =>
   readCount(progress, lesson.id, pagesOf(lesson));
 
+/** How many of a lesson's steps the person has opened: its check is a page, not a step. */
+export const stepsRead = (progress: Progress, lesson: Lesson) =>
+  readCount(progress, lesson.id, lesson.steps.length);
+
 /** The lesson to start on: the first one not yet finished, else the first. */
 export function firstOpen(progress: Progress): Lesson | undefined {
   return LESSONS.find((l) => fraction(progress, l.id, pagesOf(l)) < 1) ?? LESSONS[0];
