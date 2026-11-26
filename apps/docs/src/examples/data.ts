@@ -40,12 +40,12 @@ export const EXAMPLES: ExampleApp[] = [
     summary:
       "A database browser where the person builds the layout: tables, records, related records, SQL queries and charts, each in a pane.",
     port: 5300,
-    data: "A sample database of shop orders and a home-lending book, running in the browser (PGlite), with no backend.",
+    data: "Every orbital launch attempt since Sputnik, the satellites they carried, and the rockets, launch sites and organisations behind them: real data from Jonathan McDowell's GCAT (CC BY 4.0), running in the browser (PGlite), with no backend.",
     shows: [
       {
         title: "A list and the detail that follows it",
-        text: "Move through the orders with J and K. The order beside the list follows, and its customer follows the order.",
-        link: "?preset=order-chain",
+        text: "Move through the launches with J and K. The launch beside the list follows, and its rocket follows the launch.",
+        link: "?preset=launch-chain",
         learn: "/learn/following",
       },
       {

@@ -19,15 +19,15 @@ interface Item {
 
 const NEW_QUERY: ObjectRef = { kind: "query", params: {} };
 
-/** "orders 12", "customer #3": a direct jump to a record when the words name a table. */
+/** "launch 1957 ALP", "satellite S00002", "organisation #NASA": a direct jump to a record when a word names a table. */
 function recordJump(q: string, tables: TableInfo[]): ObjectRef | null {
-  const m = /^([a-z_]+)\s*#?\s*(\d+)$/i.exec(q.trim());
+  const m = /^([a-z_]+)\s+#?\s*(\S.*)$/i.exec(q.trim());
   if (!m) return null;
   const word = m[1]!.toLowerCase();
   const t =
     tables.find((t) => t.name === word || singular(t.name) === word) ??
     tables.find((t) => t.name.startsWith(word));
-  return t ? recordRef(t.name, Number(m[2])) : null;
+  return t ? recordRef(t.name, m[2]!.trim()) : null;
 }
 
 /**
@@ -47,7 +47,8 @@ export function LauncherPane({ node, focused, paused, openHere, dismiss }: PaneP
     const hit = (s: string) => !t || s.toLowerCase().includes(t);
     const tables = catalog.data ?? [];
     const out: Item[] = [];
-    const jump = t ? recordJump(t, tables) : null;
+    // Ids keep their case ("NASA", "S00002"): the jump reads the query as typed.
+    const jump = t ? recordJump(q, tables) : null;
     if (jump)
       out.push({
         key: "jump",

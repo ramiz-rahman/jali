@@ -23,18 +23,19 @@ import { chartRef } from "@jali-examples/shared/panes/shared/refs";
 import { Empty, ErrorState, Loading, Shell } from "@jali-examples/shared/panes/shared/states";
 import { useResultWindow } from "@jali-examples/shared/panes/grid/useWindow";
 
+/** What a new query starts with: how orbital launches have ended. */
 export const DEFAULT_SQL =
-  "SELECT region, SUM(amount_cents) AS amount_cents\nFROM sample_orders\nGROUP BY region\nORDER BY amount_cents DESC";
-/** The "Query + chart + inspector" preset's query. */
-export const ORDERS_BY_STATUS_SQL =
-  "SELECT status, count(*)::int AS orders, sum(total_cents)::int AS total_cents\nFROM orders\nGROUP BY status\nORDER BY orders DESC";
+  "SELECT outcome, count(*)::int AS launches\nFROM launches\nGROUP BY outcome\nORDER BY launches DESC";
+/** The "Query + chart + inspector" preset's query: orbital launch attempts in each decade since 1957. */
+export const LAUNCHES_BY_DECADE_SQL =
+  "SELECT substr(launched_at, 1, 3) || '0s' AS decade, count(*)::int AS launches\nFROM launches\nGROUP BY decade\nORDER BY decade";
 
 /**
  * The only SQL that runs without a press of Run: the app's own. `autorun` is app-only (`appOnly`), so a link never
  * carries or sets it: only a preset or the app's own code asks a query to run as it opens. This check is a second line
  * behind that: `autorun` runs the app's own queries only, and any other SQL waits, shown, for the person to run.
  */
-const OWN_SQL: ReadonlySet<string> = new Set([DEFAULT_SQL, ORDERS_BY_STATUS_SQL]);
+const OWN_SQL: ReadonlySet<string> = new Set([DEFAULT_SQL, LAUNCHES_BY_DECADE_SQL]);
 
 /** SQL that changes the data or its tables, rather than reading it. */
 export const changesData = (sql: string) =>

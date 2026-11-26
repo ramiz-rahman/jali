@@ -1,0 +1,547 @@
+ADD TV2	ADD TV2	\N	ADD-SLV	ADD	3	20.6	2.2	20	\N	\N
+ARPA Taurus	ARPA Taurus	\N	MX	OSCC	4	27.2	2.35	73	1320	\N
+ASLV	ASLV	\N	ASLV	ISRO	4	23.6	1	39	150	\N
+Angara A5	Angara A5	\N	Angara	KHRU	3	42.8	2.9	773	24500	5400
+Angara A5/Orion	Angara A5/Orion	\N	Angara	KHRU	3	42.8	2.9	773	24500	5400
+Angara A5/Persei	Angara A5/Persei	\N	Angara	KHRU	3	42.8	2.9	773	24500	5400
+Angara-1.2	Angara-1.2	\N	Angara	KHRU	3	42.8	2.9	171	\N	\N
+Antares 110	Antares 110	\N	Zenit	OSCW	2	40.5	3.9	282	4600	1800
+Antares 120	Antares 120	\N	Zenit	OSCW	2	40.5	3.9	282	4600	1800
+Antares 130	Antares 130	\N	Zenit	OSCW	2	40.5	3.9	282	5100	1800
+Antares 230	Antares 230	\N	Zenit	OSCW	2	42.5	3.9	290	6250	1800
+Antares 230+	Antares 230+	\N	Zenit	OSCW	2	42.5	3.9	290	6250	1800
+Ariane 1	Ariane 1	\N	Ariane	AELM	3	47.4	3.8	210	\N	1400
+Ariane 2	Ariane 2	\N	Ariane	AELM	3	49	3.8	217	\N	2175
+Ariane 3	Ariane 3	\N	Ariane	AELM	3	49	3.8	237	\N	2700
+Ariane 40 40	Ariane 40	40	Ariane	AELM	3	58.4	3.8	243	2700	1900
+Ariane 40 40+	Ariane 40	40+	Ariane	AELM	3	58.4	3.8	245	2740	\N
+Ariane 40 40-3	Ariane 40	40-3	Ariane	AELM	3	58.4	3.8	245	2740	\N
+Ariane 42L 42L	Ariane 42L	42L	Ariane	AELM	3	58.4	3.8	363	\N	2800
+Ariane 42L 42L+	Ariane 42L	42L+	Ariane	AELM	3	58.4	3.8	363	\N	3350
+Ariane 42L 42L-3	Ariane 42L	42L-3	Ariane	AELM	3	58.4	3.8	363	\N	3480
+Ariane 42P 42P	Ariane 42P	42P	Ariane	AELM	3	58.4	3.8	320	\N	2600
+Ariane 42P 42P+	Ariane 42P	42P+	Ariane	AELM	3	58.4	3.8	324	\N	2740
+Ariane 42P 42P-3	Ariane 42P	42P-3	Ariane	AELM	3	58.4	3.8	324	\N	2930
+Ariane 44L 44L	Ariane 44L	44L	Ariane	AELM	3	58.4	3.8	470	\N	4200
+Ariane 44L 44L+	Ariane 44L	44L+	Ariane	AELM	3	58.4	3.8	484	\N	4460
+Ariane 44L 44L-3	Ariane 44L	44L-3	Ariane	AELM	3	58.4	3.8	484	\N	4820
+Ariane 44LP 44LP	Ariane 44LP	44LP	Ariane	AELM	3	58.4	3.8	418.5	\N	3700
+Ariane 44LP 44LP+	Ariane 44LP	44LP+	Ariane	AELM	3	58.4	3.8	421	\N	4030
+Ariane 44LP 44LP-3	Ariane 44LP	44LP-3	Ariane	AELM	3	58.4	3.8	421	\N	4220
+Ariane 44P 44P	Ariane 44P	44P	Ariane	AELM	3	58.4	3.8	355	\N	3000
+Ariane 44P 44P-3	Ariane 44P	44P-3	Ariane	AELM	3	58.4	3.8	356	\N	3465
+Ariane 5ECA	Ariane 5ECA	\N	Ariane5	EADSL	2	57.7	5.4	780	10000	10000
+Ariane 5ECA+	Ariane 5ECA+	\N	Ariane5	EADSL	2	57.7	5.4	780	10000	10000
+Ariane 5ES	Ariane 5ES	\N	Ariane5	EADSL	2	45.7	5.4	746	20000	6200
+Ariane 5ES/ATV	Ariane 5ES/ATV	\N	Ariane5	EADSL	2	45.7	5.4	746	20000	6200
+Ariane 5G	Ariane 5G	\N	Ariane5	EADSL	2	45.7	5.4	746	10000	6200
+Ariane 5G+	Ariane 5G+	\N	Ariane5	EADSL	2	45.7	5.4	746	10000	6200
+Ariane 5GS	Ariane 5GS	\N	Ariane5	EADSL	2	45.7	5.4	746	10000	6200
+Ariane 62	Ariane 62	\N	Ariane5	ARIG	2	60	5.4	530	\N	5000
+Ariane 64	Ariane 64	\N	Ariane5	ARIG	2	60	5.4	850	\N	11500
+Ariane 64 1	Ariane 64	1	Ariane5	ARIG	2	60	5.4	850	\N	11500
+Astra Rocket 3.1	Astra Rocket 3.1	\N	Astra	ASTRV	2	11.6	1.32	11	10	\N
+Astra Rocket 3.2	Astra Rocket 3.2	\N	Astra	ASTRV	2	11.6	1.32	11	10	\N
+Astra Rocket 3.3	Astra Rocket 3.3	\N	Astra	ASTRV	2	11.8	1.32	11	10	\N
+Athena-1	Athena-1	\N	MX	LMSC	3	18.9	2.3	66.3	820	\N
+Athena-2	Athena-2	\N	MX	LMSC	4	28.2	2.3	120.7	2065	\N
+Atlas 3A	Atlas 3A	\N	Atlas	LMA	2	52.8	3.05	225	8620	4060
+Atlas 3B DEC	Atlas 3B	DEC	Atlas	LMA	2	53.6	3.05	225	8620	4060
+Atlas 3B SEC	Atlas 3B	SEC	Atlas	LMA	2	53.6	3.05	225	8620	4060
+Atlas Able	Atlas Able	\N	Atlas	GDA	3	35	3.05	120	\N	\N
+Atlas Agena A	Atlas Agena A	\N	Atlas	GDA	2	30	3.05	124	\N	\N
+Atlas Agena B	Atlas Agena B	\N	Atlas	GDA	2	32.1	3.05	130	\N	\N
+Atlas Agena D	Atlas Agena D	\N	Atlas	GDA	2	32.1	3.05	130	\N	800
+Atlas B	Atlas B	\N	Atlas	GDA	1	22	3.05	112.5	68	\N
+Atlas Burner 2	Atlas Burner 2	\N	Atlas	GDA	2	28.9	3.05	130	\N	\N
+Atlas C Able	Atlas C Able	\N	Atlas	GDA	3	28	3.05	120	170	\N
+Atlas Centaur	Atlas Centaur	\N	Atlas	GDA	2	33	3.05	136.1	\N	1700
+Atlas Centaur D	Atlas Centaur D	\N	Atlas	GDA	2	33	3.05	136.1	\N	1700
+Atlas D	Atlas D	\N	Atlas	GDA	1	24	3.05	119	1400	\N
+Atlas E	Atlas E	\N	Atlas	GDA	1	20	3.05	121	1700	\N
+Atlas E Altair	Atlas E Altair	\N	Atlas	GDA	2	27.3	3.05	125	\N	\N
+Atlas E/MSD	Atlas E/MSD	\N	Atlas	GDA	2	27.3	3.05	122	1200	\N
+Atlas E/OIS	Atlas E/OIS	\N	Atlas	GDA	2	28.7	3.05	120	\N	\N
+Atlas E/SGS-2	Atlas E/SGS-2	\N	Atlas	GDA	3	32.1	3.05	125	861	\N
+Atlas E/SVS	Atlas E/SVS	\N	Atlas	GDA	3	29.2	3.05	125	700	\N
+Atlas F	Atlas F	\N	Atlas	GDA	1	20	3.05	121	1700	\N
+Atlas F/Agena D	Atlas F/Agena D	\N	Atlas	GDA	2	34.6	3.05	130	\N	\N
+Atlas F/MSD	Atlas F/MSD	\N	Atlas	GDA	2	27.3	3.05	122	1200	\N
+Atlas F/OIS	Atlas F/OIS	\N	Atlas	GDA	2	32.1	3.05	120	\N	\N
+Atlas F/PTS	Atlas F/PTS	\N	Atlas	GDA	2	29.2	3.05	125	295	295
+Atlas F/SVS	Atlas F/SVS	\N	Atlas	GDA	3	29.2	3.05	125	700	\N
+Atlas G Centaur	Atlas G Centaur	\N	Atlas	GDA	2	41.8	3.05	166.1	3630	2400
+Atlas H	Atlas H	\N	Atlas	GDA	1	27.4	3.05	150.5	2000	\N
+Atlas I	Atlas I	\N	Atlas	LMA	2	41.8	3.05	166.1	\N	2250
+Atlas II	Atlas II	\N	Atlas	LMA	2	45	3.05	187	6580	2770
+Atlas IIA	Atlas IIA	\N	Atlas	LMA	2	47.4	3.05	187.5	7316	3066
+Atlas IIAS	Atlas IIAS	\N	Atlas	LMA	2	47.4	3.05	237.2	8618	3719
+Atlas SLV-3	Atlas SLV-3	\N	Atlas	GDA	1	21	3.05	120	\N	\N
+Atlas SLV-3 Agena B	Atlas SLV-3 Agena B	\N	Atlas	GDA	2	32.1	3.05	140	\N	\N
+Atlas SLV-3 Agena D	Atlas SLV-3 Agena D	\N	Atlas	GDA	2	32.1	3.05	140	\N	850
+Atlas SLV-3A Agena D	Atlas SLV-3A Agena D	\N	Atlas	GDA	2	36	3.05	155	\N	1000
+Atlas SLV-3C Centaur	Atlas SLV-3C Centaur	\N	Atlas	GDA	2	40.2	3.05	148.4	\N	1800
+Atlas SLV-3D Centaur	Atlas SLV-3D Centaur	\N	Atlas	GDA	2	40.3	3.05	149	\N	1900
+Atlas V 401	Atlas V 401	\N	Atlas5	LMA	2	58.3	3.8	334.5	\N	4750
+Atlas V 401 C	Atlas V 401	C	Atlas5	LMA	2	58.3	3.8	334.5	\N	4750
+Atlas V 411	Atlas V 411	\N	Atlas5	LMA	2	58.3	3.8	386.8	\N	5950
+Atlas V 411 C	Atlas V 411	C	Atlas5	LMA	2	58.3	3.8	386.8	\N	5950
+Atlas V 421	Atlas V 421	\N	Atlas5	LMA	2	58.3	3.8	433.8	\N	6890
+Atlas V 421 C	Atlas V 421	C	Atlas5	LMA	2	58.3	3.8	433.8	\N	6890
+Atlas V 421 C1	Atlas V 421	C1	Atlas5	LMA	2	58.3	3.8	433.8	\N	6890
+Atlas V 421 G1	Atlas V 421	G1	Atlas5	LMA	2	58.3	3.8	433.8	\N	6890
+Atlas V 431	Atlas V 431	\N	Atlas5	LMA	2	59.1	3.8	479.7	\N	7700
+Atlas V 431 C	Atlas V 431	C	Atlas5	LMA	2	59.1	3.8	479.7	\N	7700
+Atlas V 501	Atlas V 501	\N	Atlas5	LMA	2	58.3	3.8	334.5	\N	3775
+Atlas V 501 C	Atlas V 501	C	Atlas5	LMA	2	58.3	3.8	334.5	\N	3775
+Atlas V 511 G	Atlas V 511	G	Atlas5	LMA	2	59.7	3.8	433.5	14000	6475
+Atlas V 521	Atlas V 521	\N	Atlas5	LMA	2	59.7	3.8	433.5	14000	6475
+Atlas V 531	Atlas V 531	\N	Atlas5	LMA	2	60	3.8	479.7	\N	7700
+Atlas V 531 G	Atlas V 531	G	Atlas5	LMA	2	60	3.8	479.7	\N	7700
+Atlas V 531 G1	Atlas V 531	G1	Atlas5	LMA	2	60	3.8	479.7	\N	7700
+Atlas V 541	Atlas V 541	\N	Atlas5	LMA	2	60	3.8	479.7	\N	7700
+Atlas V 541 C	Atlas V 541	C	Atlas5	LMA	2	60	3.8	479.7	\N	7700
+Atlas V 541 G	Atlas V 541	G	Atlas5	LMA	2	60	3.8	479.7	\N	7700
+Atlas V 551	Atlas V 551	\N	Atlas5	LMA	2	59.7	3.8	573.2	\N	8900
+Atlas V 551 C	Atlas V 551	C	Atlas5	LMA	2	59.7	3.8	573.2	\N	8900
+Atlas V 551 G	Atlas V 551	G	Atlas5	LMA	2	59.7	3.8	573.2	\N	8900
+Atlas V N22	Atlas V N22	\N	Atlas5	LMA	2	52.4	3.8	444.2	\N	6890
+Black Arrow	Black Arrow	\N	BlackArrow	RAE	3	12.9	2	18.1	75	\N
+Blue Scout II	Blue Scout II	\N	Scout	LTV	4	21.7	1.02	16.9	50	\N
+Chang Zheng 1	Chang Zheng 1	\N	DF3	CALT	3	29.5	2.25	81.5	250	\N
+Chang Zheng 10B 1	Chang Zheng 10B	1	CZ5	CALT	2	70.2	5	756	\N	\N
+Chang Zheng 11	Chang Zheng 11	\N	DF-31	CALT	4	20	2.2	58	500	\N
+Chang Zheng 11 H	Chang Zheng 11	H	DF-31	CALT	4	20	2.2	58	500	\N
+Chang Zheng 12	Chang Zheng 12	\N	CZ12	SAST	2	62	3.8	433	\N	6000
+Chang Zheng 12A	Chang Zheng 12A	\N	CZ12	SAST	2	69	3.8	433	\N	6000
+Chang Zheng 12B	Chang Zheng 12B	\N	CZ12B	ZHSH	2	72	4.37	450	20000	\N
+Chang Zheng 2	Chang Zheng 2	\N	DF5	CALT	2	31.2	3.35	190	2200	\N
+Chang Zheng 2C	Chang Zheng 2C	\N	DF5	CALT	2	35.2	3.35	192	2800	\N
+Chang Zheng 2C SM	Chang Zheng 2C	SM	DF5	CALT	3	37.2	3.35	213	2800	\N
+Chang Zheng 2C SMA	Chang Zheng 2C	SMA	DF5	CALT	3	37.2	3.35	245	2800	\N
+Chang Zheng 2C a	Chang Zheng 2C	a	DF5	CALT	2	37.2	3.35	213	2800	\N
+Chang Zheng 2C b	Chang Zheng 2C	b	DF5	CALT	2	41.9	3.35	245	2800	\N
+Chang Zheng 2C-III/SD	Chang Zheng 2C-III/SD	\N	DF5	CALT	3	39.9	3.35	213	2800	\N
+Chang Zheng 2C/YZ-1S	Chang Zheng 2C/YZ-1S	\N	DF5	CALT	3	41	3.35	213	2800	\N
+Chang Zheng 2D	Chang Zheng 2D	\N	DF5	SAST	2	38.3	3.35	232	3400	\N
+Chang Zheng 2D a	Chang Zheng 2D	a	DF5	SAST	2	38.3	3.35	232	3400	\N
+Chang Zheng 2D b	Chang Zheng 2D	b	DF5	SAST	2	38.3	3.35	232	3400	\N
+Chang Zheng 2D/YZ-3	Chang Zheng 2D/YZ-3	\N	DF5	SAST	3	38.3	3.35	232	3400	\N
+Chang Zheng 2E	Chang Zheng 2E	\N	DF5	CALT	2	51.2	3.35	464	9200	3500
+Chang Zheng 2F	Chang Zheng 2F	\N	DF5	CALT	2	51.2	3.35	464	9200	3500
+Chang Zheng 2F G	Chang Zheng 2F	G	DF5	CALT	2	51.2	3.35	464	9200	3500
+Chang Zheng 2F T	Chang Zheng 2F	T	DF5	CALT	2	51.2	3.35	480	9200	3500
+Chang Zheng 3	Chang Zheng 3	\N	DF5	CALT	3	43.9	3.35	202	\N	1400
+Chang Zheng 3A	Chang Zheng 3A	\N	DF5	CALT	3	52.5	3.35	240	\N	2300
+Chang Zheng 3B	Chang Zheng 3B	\N	DF5	CALT	3	54.8	3.35	425.8	\N	4800
+Chang Zheng 3B G1	Chang Zheng 3B	G1	DF5	CALT	3	56.5	3.35	457	\N	5400
+Chang Zheng 3B G2	Chang Zheng 3B	G2	DF5	CALT	3	56.5	3.35	457	\N	5400
+Chang Zheng 3B G3	Chang Zheng 3B	G3	DF5	CALT	3	56.5	3.35	457	\N	5400
+Chang Zheng 3B G5	Chang Zheng 3B	G5	DF5	CALT	3	58	3.35	456	\N	5400
+Chang Zheng 3B/YZ-1 G3Z	Chang Zheng 3B/YZ-1	G3Z	DF5	CALT	4	54.8	3.35	345	\N	4800
+Chang Zheng 3C	Chang Zheng 3C	\N	DF5	CALT	3	54.8	3.35	345	\N	4800
+Chang Zheng 3C G2	Chang Zheng 3C	G2	DF5	CALT	3	54.8	3.35	345	\N	4800
+Chang Zheng 3C/YZ-1	Chang Zheng 3C/YZ-1	\N	DF5	CALT	4	54.8	3.35	345	\N	4800
+Chang Zheng 4	Chang Zheng 4	\N	DF5	SAST	3	42	3.35	249	1650	\N
+Chang Zheng 4B	Chang Zheng 4B	\N	DF5	SAST	3	43.1	3.35	254.4	2800	1500
+Chang Zheng 4C	Chang Zheng 4C	\N	DF5	SAST	3	43.1	3.35	254.4	2800	1500
+Chang Zheng 5	Chang Zheng 5	\N	CZ5	CALT	2	59.5	5	643	25000	14000
+Chang Zheng 5/YZ-2	Chang Zheng 5/YZ-2	\N	CZ5	CALT	3	59.5	5	643	25000	14000
+Chang Zheng 5B	Chang Zheng 5B	\N	CZ5	CALT	1	59.5	5	643	25000	14000
+Chang Zheng 5B/YZ-2	Chang Zheng 5B/YZ-2	\N	CZ5	CALT	2	59.5	5	643	25000	14000
+Chang Zheng 6	Chang Zheng 6	\N	DF5	SAST	3	29	3.35	103	1000	\N
+Chang Zheng 6A	Chang Zheng 6A	\N	DF5	SAST	2	50	3.35	530	1000	\N
+Chang Zheng 6C	Chang Zheng 6C	\N	DF5	SAST	2	29	3.35	103	1000	\N
+Chang Zheng 7	Chang Zheng 7	\N	DF5	CALT	2	53.1	3.35	594	13500	7000
+Chang Zheng 7/YZ-1A	Chang Zheng 7/YZ-1A	\N	DF5	CALT	3	53.1	3.35	594	13500	7000
+Chang Zheng 7A	Chang Zheng 7A	\N	DF5	CALT	3	55	3.35	615	13500	7000
+Chang Zheng 8	Chang Zheng 8	\N	DF5	CALT	2	53.1	3.35	594	8400	2800
+Chang Zheng 8 0	Chang Zheng 8	0	DF5	CALT	2	53.1	3.35	594	8400	2800
+Chang Zheng 8A	Chang Zheng 8A	\N	DF5	CALT	2	50.5	3.35	371	8400	2800
+Cheonlima-1	Cheonlima-1	\N	Hwasong-15	NADA	3	25	2.4	100	50	\N
+Commercial Titan 3	Commercial Titan 3	\N	Titan	MMD	2	47.3	3.05	680	14515	1850
+Conestoga 1620	Conestoga 1620	\N	Castor4	EERSSI	3	15.2	1.02	87.4	900	\N
+Delta 0300	Delta 0300	\N	Thor	MDAC	2	34	2.44	90.1	1000	\N
+Delta 0900	Delta 0900	\N	Thor	MDAC	2	34	2.44	116.5	1300	\N
+Delta 1410	Delta 1410	\N	Thor	MDAC	2	35	2.44	110	1000	\N
+Delta 1604	Delta 1604	\N	Thor	MDAC	3	35	2.44	118	\N	600
+Delta 1900	Delta 1900	\N	Thor	MDAC	2	35	2.44	130	\N	\N
+Delta 1910	Delta 1910	\N	Thor	MDAC	2	35	2.44	130	\N	\N
+Delta 1914	Delta 1914	\N	Thor	MDAC	3	35	2.44	130.3	\N	\N
+Delta 2310	Delta 2310	\N	Thor	MDAC	2	35	2.44	131	\N	\N
+Delta 2313	Delta 2313	\N	Thor	MDAC	3	35	2.44	131	1540	500
+Delta 2910	Delta 2910	\N	Thor	MDAC	2	35	2.44	131	\N	\N
+Delta 2913	Delta 2913	\N	Thor	MDAC	3	35	2.44	131.8	2000	700
+Delta 2914	Delta 2914	\N	Thor	MDAC	3	35	2.44	130.4	2000	724
+Delta 2914 C	Delta 2914	C	Thor	MDAC	3	35	2.44	130.4	2000	724
+Delta 3910	Delta 3910	\N	Thor	MDAC	2	35	2.44	190	\N	\N
+Delta 3910/PAM	Delta 3910/PAM	\N	Thor	MDAC	3	35	2.44	191.6	\N	1087
+Delta 3913	Delta 3913	\N	Thor	MDAC	3	35	2.44	190	\N	\N
+Delta 3914	Delta 3914	\N	Thor	MDAC	3	35	2.44	190.3	2700	951
+Delta 3920	Delta 3920	\N	Thor	MDAC	2	36	2.44	191	\N	\N
+Delta 3920-8	Delta 3920-8	\N	Thor	MDAC	2	36	2.44	190	\N	\N
+Delta 3920/PAM	Delta 3920/PAM	\N	Thor	MDAC	3	36	2.44	191.6	\N	1280
+Delta 3924	Delta 3924	\N	Thor	MDAC	3	36	2.44	191	\N	\N
+Delta 4925-8	Delta 4925-8	\N	Thor	MDAC	3	34	2.44	200.7	\N	1200
+Delta 4H	Delta 4H	\N	Delta4	BOHB	2	70.7	5	733.4	\N	\N
+Delta 4H A	Delta 4H	A	Delta4	BOHB	2	70.7	5	733.4	28800	14200
+Delta 4H B	Delta 4H	B	Delta4	BOHB	2	70.7	5	733.4	\N	\N
+Delta 4M	Delta 4M	\N	Delta4	BOHB	2	63	5	249.5	8120	4210
+Delta 4M+(4,2)	Delta 4M+(4,2)	\N	Delta4	BOHB	2	66.2	5	292.7	10430	5845
+Delta 4M+(4,2) A	Delta 4M+(4,2)	A	Delta4	BOHB	2	66.2	5	292.7	10430	5845
+Delta 4M+(5,2)	Delta 4M+(5,2)	\N	Delta4	BOHB	2	70.7	5	404.6	11700	6565
+Delta 4M+(5,2) A	Delta 4M+(5,2)	A	Delta4	BOHB	2	70.7	5	404.6	11700	6565
+Delta 4M+(5,4)	Delta 4M+(5,4)	\N	Delta4	BOHB	2	70.7	5	404.6	11700	6565
+Delta 4M+(5,4) A	Delta 4M+(5,4)	A	Delta4	BOHB	2	70.7	5	404.6	11700	6565
+Delta 5920-8	Delta 5920-8	\N	Thor	MDAC	2	34	2.44	201.6	3850	\N
+Delta 6920-10	Delta 6920-10	\N	Thor	MDAC	2	39	2.44	219	\N	\N
+Delta 6920-8	Delta 6920-8	\N	Thor	MDAC	2	39	2.44	219	\N	\N
+Delta 6925	Delta 6925	\N	Thor	MDAC	3	39	2.44	219	\N	1445
+Delta 6925-8	Delta 6925-8	\N	Thor	MDAC	3	39	2.44	219	\N	1500
+Delta 7320-10	Delta 7320-10	\N	Thor	MDAC	2	38.9	2.44	151.7	\N	\N
+Delta 7320-10C	Delta 7320-10C	\N	Thor	MDAC	2	38.9	2.44	151.7	\N	\N
+Delta 7326-9.5	Delta 7326-9.5	\N	Thor	MDAC	3	38.4	2.44	155	\N	\N
+Delta 7420-10C	Delta 7420-10C	\N	Thor	MDAC	2	39	2.44	165	\N	\N
+Delta 7920-10	Delta 7920-10	\N	Thor	MDAC	2	39	2.44	220	5118	\N
+Delta 7920-10C	Delta 7920-10C	\N	Thor	MDAC	2	39	2.44	232	\N	\N
+Delta 7920-10L	Delta 7920-10L	\N	Thor	MDAC	2	40	2.44	232	\N	\N
+Delta 7920H	Delta 7920H	\N	Thor	MDAC	2	39.7	2.44	283	\N	1816
+Delta 7925	Delta 7925	\N	Thor	MDAC	3	39.7	2.44	219.9	\N	1816
+Delta 7925-10	Delta 7925-10	\N	Thor	MDAC	3	38.9	2.44	231.9	\N	\N
+Delta 7925-8	Delta 7925-8	\N	Thor	MDAC	3	38.2	2.44	220	\N	\N
+Delta 7925-9.5	Delta 7925-9.5	\N	Thor	MDAC	3	39	2.44	231	\N	\N
+Delta 8930	Delta 8930	\N	Thor	BOHB	2	39.1	2.44	301.5	8280	3800
+Diamant A	Diamant A	\N	Emeraude	SEREB	3	18.9	1.4	18.5	40	\N
+Diamant B	Diamant B	\N	Emeraude	SEREB	3	23.5	1.4	24.6	115	\N
+Diamant BP.4	Diamant BP.4	\N	Emeraude	SEREB	3	21.6	1.4	26.3	150	\N
+Dnepr	Dnepr	\N	R-36	YUZH	3	34.3	3	211	4500	\N
+Electron	Electron	\N	Electron	RLABN	3	17	1.2	12.6	150	\N
+Electron 2	Electron	2	Electron	RLABN	2	17	1.2	12.6	150	\N
+Energiya	Energiya	\N	Energiya	NPOE	1	58.7	7.75	2524	88000	\N
+Energiya/Buran	Energiya/Buran	\N	Energiya	NPOE	1	58.7	7.75	2524	88000	\N
+Epsilon	Epsilon	\N	H2.SRB	JAXA	4	24.4	2.5	91	\N	450
+Epsilon 2	Epsilon	2	H2.SRB	JAXA	3	26	2.5	95.4	\N	500
+Epsilon 2PBS	Epsilon	2PBS	H2.SRB	JAXA	4	26	2.5	95.7	\N	500
+Eris Block 1	Eris Block 1	\N	Eris	GILM	3	25	2	35	300	\N
+Europa I	Europa I	\N	BlueStreak	ELDO	3	31.7	3.05	104.6	1000	200
+Europa II	Europa II	\N	BlueStreak	ELDO	4	31.7	3.05	111.7	1160	360
+Falcon 1	Falcon 1	\N	Falcon1	SPX	2	21.3	1.7	27.2	600	\N
+Falcon 9	Falcon 9	\N	Falcon9	SPX	2	54.9	3.65	333.4	9300	3400
+Falcon 9 1.1	Falcon 9	1.1	Falcon9	SPX	2	71	3.65	480	13150	4850
+Falcon 9 FT3	Falcon 9	FT3	Falcon9	SPX	2	71	3.65	480	22800	8300
+Falcon 9 FT3/4	Falcon 9	FT3/4	Falcon9	SPX	2	71	3.65	480	13150	4850
+Falcon 9 FT4	Falcon 9	FT4	Falcon9	SPX	2	71	3.65	480	22800	8300
+Falcon 9 FT4/5	Falcon 9	FT4/5	Falcon9	SPX	2	68.4	3.65	480	13150	4850
+Falcon 9 FT5	Falcon 9	FT5	Falcon9	SPX	2	68.4	3.65	480	13150	4850
+Falcon Heavy	Falcon Heavy	\N	Falcon9	SPX	2	69.2	3.65	1400	54400	22200
+Feng Bao 1	Feng Bao 1	\N	DF5	SBA	2	32.6	3.35	192	2200	\N
+Firefly Alpha I	Firefly Alpha	I	Alpha	FFLY	2	29.8	1.82	54.1	1000	\N
+GSLV Mk I a	GSLV Mk I	a	PSLV	VSSC	3	49	2.8	401	\N	2500
+GSLV Mk I b	GSLV Mk I	b	PSLV	VSSC	3	49	2.8	401	\N	2500
+GSLV Mk I c	GSLV Mk I	c	PSLV	VSSC	3	49	2.8	401	\N	2500
+GSLV Mk II	GSLV Mk II	\N	PSLV	VSSC	3	49	2.8	401	\N	2500
+GSLV Mk II b	GSLV Mk II	b	PSLV	VSSC	3	49.1	2.8	415.6	\N	2500
+GSLV Mk II c	GSLV Mk II	c	PSLV	VSSC	3	50.1	2.8	415.6	\N	2500
+GSLV Mk III	GSLV Mk III	\N	GSLV3	ISRO	2	42.4	4	629	\N	4000
+GSLV Mk III a	GSLV Mk III	a	GSLV3	ISRO	2	42.4	4	629	\N	4000
+Gushenxing 1	Gushenxing 1	\N	DF-21	XIDO	4	19	1.4	30	350	\N
+Gushenxing 1 1	Gushenxing 1	1	DF-21	XIDO	4	20	1.4	33	350	\N
+Gushenxing 1 S	Gushenxing 1	S	DF-21	XIDO	4	20	1.4	33	350	\N
+Gushenxing-2	Gushenxing-2	\N	GSX2	XIDO	4	26	2.35	100	1600	\N
+H-1 (2)	H-1	(2)	Thor	MHITO	2	42	2.44	142	\N	\N
+H-1	H-1	\N	Thor	MHITO	3	42	2.44	142	3200	1100
+H-1 6R	H-1	6R	Thor	MHITO	3	42	2.44	145	\N	\N
+H-II (2S)	H-II	(2S)	H2	MHITO	2	49	4	281	10060	3930
+H-II	H-II	\N	H2	MHITO	2	49	4	260	10060	3930
+H-IIA 202	H-IIA 202	\N	H2	NASDA	2	53	4	285	10000	4100
+H-IIA 202 1	H-IIA 202	1	H2	NASDA	2	53	4	285	10000	4100
+H-IIA 2022	H-IIA 2022	\N	H2	NASDA	2	57	4	348	\N	5000
+H-IIA 2024	H-IIA 2024	\N	H2	NASDA	2	57	4	348	\N	5000
+H-IIA 2024 1	H-IIA 2024	1	H2	NASDA	2	57	4	348	\N	5000
+H-IIA 204	H-IIA 204	\N	H2	NASDA	2	53	4	285	10000	4100
+H-IIA 204 2	H-IIA 204	2	H2	NASDA	2	53	4	285	10000	4100
+H-IIB	H-IIB	\N	H2B	JAXA	2	56.6	5.2	551	19000	8000
+H3-22S	H3-22S	\N	H2B	JAXA	2	57	5.2	419	\N	\N
+H3-24W	H3-24W	\N	H2B	JAXA	2	63	5.2	572	\N	6500
+H3-30S	H3-30S	\N	H2B	JAXA	2	57	5.2	270	4000	\N
+HANBIT-NANO L	HANBIT-NANO	L	HANBIT	INNOSP	2	21.8	1.4	15	90	\N
+HASTE	HASTE	\N	Electron	RLABN	3	17	1.2	12.6	150	\N
+Jielong-1	Jielong-1	\N	JL1	CZHJ	4	19.5	1.2	19.5	150	\N
+Jielong-3	Jielong-3	\N	ZK-1	CZHJ	4	31	2.65	140	1500	\N
+Juno II (3)	Juno II	(3)	Jupiter	CHRY	3	23.4	2.67	55.3	50	\N
+Juno II	Juno II	\N	Jupiter	CHRY	4	23.4	2.67	55.3	50	\N
+Jupiter C JunoI	Jupiter C	JunoI	Redstone	ABMA	4	21.2	1.78	28.5	11	\N
+K65M-RB	K65M-RB	\N	R-14	POL	2	32.4	2.4	109	1500	\N
+KT-1	KT-1	\N	DF-21	CASIC4A	4	11	1.35	20	50	\N
+KT-2	KT-2	\N	DF-31	CASIC4A	3	20	2.2	30	250	\N
+Kairos	Kairos	\N	Kairos	SPONE	4	18	1.35	23	250	\N
+Kosmos 11K63	Kosmos 11K63	\N	R-12	OKB586	2	31.5	1.65	48.1	500	\N
+Kosmos 11K65	Kosmos 11K65	\N	R-14	OKB586	2	32.4	2.4	109	1500	\N
+Kosmos 11K65M	Kosmos 11K65M	\N	R-14	POL	2	32.4	2.4	109	1500	\N
+Kosmos 63S1	Kosmos 63S1	\N	R-12	OKB586	2	31.5	1.65	48.1	500	\N
+Kosmos 65S3	Kosmos 65S3	\N	R-14	OKB586	2	32.4	2.4	109	1500	\N
+Kuaizhou	Kuaizhou	\N	DF-21	CASIC4A	4	20	1.35	30	250	\N
+Kuaizhou-11	Kuaizhou-11	\N	DF-31	ARMT	3	11	2.2	78	\N	\N
+Kuaizhou-1A	Kuaizhou-1A	\N	DF-21	CASIC4A	4	20	1.35	30	250	\N
+Kuaizhou-1A E	Kuaizhou-1A	E	DF-21	CASIC4A	4	20	1.35	30	250	\N
+Kwangmyongsong	Kwangmyongsong	\N	Unha	KPA	3	30	2.4	85	50	\N
+LLV-1	LLV-1	\N	MX	LMSC	3	18.9	2.3	66.3	820	\N
+LMLV-1	LMLV-1	\N	MX	LMSC	3	18.9	2.3	66.3	820	\N
+LVM3	LVM3	\N	GSLV3	ISRO	2	42.4	4	629	\N	4000
+Lambda 4S	Lambda 4S	\N	Lambda	ISAS	4	16.5	0.74	9.4	26	\N
+LauncherOne	LauncherOne	\N	LauncherOne	VORB	2	20	1.83	24.4	500	\N
+Lijian-1	Lijian-1	\N	ZK-1	CASIOM	4	50	2.65	135	\N	\N
+Lijian-2	Lijian-2	\N	TL2	ZKYT	2	56	3.35	625	22000	\N
+M-V	M-V	\N	MV	NISST	3	30.7	2.5	139	1800	\N
+M-V 1	M-V	1	MV	NISST	3	30.7	2.5	139	1800	\N
+Minotaur I	Minotaur I	\N	Minuteman	OSCC	4	19.2	1.68	36.3	340	\N
+Minotaur IV	Minotaur IV	\N	MX	OSCC	4	23.9	2.35	36.2	1735	\N
+Minotaur IV 2	Minotaur IV	2	MX	OSCC	5	23.9	2.35	36.2	1735	\N
+Minotaur IV H	Minotaur IV	H	MX	OSCC	5	23.9	2.35	36.2	1735	\N
+Minotaur IV+	Minotaur IV+	\N	MX	OSCC	4	23.9	2.35	36.2	1735	\N
+Minotaur V	Minotaur V	\N	MX	OSCC	5	23.9	2.35	36.2	1735	\N
+Minotaur-C 3210	Minotaur-C 3210	\N	MX	OSCC	4	31.6	2.35	73	1380	\N
+Molniya 8K78	Molniya 8K78	\N	R-7	OKB1	3	44	2.95	305.5	\N	\N
+Molniya 8K78 E6	Molniya 8K78	E6	R-7	OKB1	3	44.4	2.95	306.2	\N	\N
+Molniya 8K78 M	Molniya 8K78	M	R-7	OKB1	3	44.4	2.95	306.2	\N	\N
+Molniya 8K78M	Molniya 8K78M	\N	R-7	PROG	3	42.8	2.95	305.5	\N	\N
+Molniya 8K78M 2BL	Molniya 8K78M	2BL	R-7	PROG	3	43.4	2.95	305	\N	2000
+Molniya 8K78M M1M	Molniya 8K78M	M1M	R-7	PROG	3	42.8	2.95	305.5	\N	\N
+Molniya 8K78M ML	Molniya 8K78M	ML	R-7	PROG	3	43.4	2.95	305	\N	2000
+Molniya 8K78M MVL	Molniya 8K78M	MVL	R-7	PROG	3	43.4	2.95	305	\N	2000
+Molniya 8K78M SOL	Molniya 8K78M	SOL	R-7	PROG	3	43.4	2.95	305	\N	2000
+Molniya 8K78M VL	Molniya 8K78M	VL	R-7	PROG	3	43.4	2.95	305	\N	2000
+Molniya 8K78M-PVB 2BL	Molniya 8K78M-PVB	2BL	R-7	PROG	3	43.4	2.95	305	\N	2000
+Molniya 8K78M-PVB ML	Molniya 8K78M-PVB	ML	R-7	PROG	3	43.4	2.95	305	\N	2000
+Mu-3C	Mu-3C	\N	Mu	NISST	3	20.2	1.41	41.6	195	\N
+Mu-3H	Mu-3H	\N	Mu	NISST	4	23.8	1.41	44.7	300	\N
+Mu-3S	Mu-3S	\N	Mu	NISST	3	23.8	1.41	49.3	300	\N
+Mu-3S-II	Mu-3S-II	\N	Mu	NISST	3	27.8	1.41	61.7	800	\N
+Mu-4S	Mu-4S	\N	Mu	NISST	4	23.6	1.41	43.6	180	\N
+N-1	N-1	\N	Thor	MHITO	3	33	2.44	90	1200	360
+N-1 11A52	N-1 11A52	\N	N-1	OKB1	3	105.3	14	2788	70000	\N
+N-2 (2)	N-2	(2)	Thor	MHITO	2	35	2.44	133	\N	\N
+N-2	N-2	\N	Thor	MHITO	3	35	2.44	135	2000	730
+NK Kerolox LV	NK Kerolox LV	\N	Hwasong-15	NADA	3	25	2.4	100	50	\N
+NOTS EV1	NOTS EV1	\N	HOTROC	NOTS	5	4.4	0.76	0.9	1	\N
+Naro-1	Naro-1	\N	Angara	KARI	2	33.5	2.9	140	100	\N
+New Glenn 7x2 1	New Glenn 7x2	1	NewGlenn	BLORCC	2	98	7	1050	\N	\N
+New Glenn 7x2 2	New Glenn 7x2	2	NewGlenn	BLORCC	2	98	7	1050	\N	\N
+Nuri	Nuri	\N	KSLV2	KARI	3	47.2	3.5	200	\N	\N
+OS-M1	OS-M1	\N	DF-11	LYK	4	19	0.88	20	\N	200
+PSLV	PSLV	\N	PSLV	VSSC	4	44.4	2.8	294	1600	800
+PSLV C	PSLV	C	PSLV	VSSC	4	44.4	2.8	294	1600	1000
+PSLV CA	PSLV	CA	PSLV	VSSC	4	44.4	2.8	230	1300	1000
+PSLV-DL	PSLV-DL	\N	PSLV	VSSC	4	44.4	2.8	230	1300	1000
+PSLV-QL	PSLV-QL	\N	PSLV	VSSC	4	44.4	2.8	230	1300	1000
+PSLV-XL	PSLV-XL	\N	PSLV	VSSC	4	44.4	2.8	230	1800	1000
+Paektusan 1	Paektusan 1	\N	Nodong	KPA	3	25.8	1.25	33.4	50	\N
+Pegasus	Pegasus	\N	Pegasus	OSCC	3	15.5	1.28	18.5	350	\N
+Pegasus H	Pegasus H	\N	Pegasus	OSCC	3	15.5	1.28	18.5	350	\N
+Pegasus XL	Pegasus XL	\N	Pegasus	OSCC	3	17.4	1.28	23	440	\N
+Pegasus XL/HAPS	Pegasus XL/HAPS	\N	Pegasus	OSCC	4	17.4	1.28	23	350	\N
+Pegasus/HAPS	Pegasus/HAPS	\N	Pegasus	OSCC	4	15.5	1.28	18.5	250	\N
+Polyot 11A59	Polyot 11A59	\N	R-7	OKB1	1	34.5	2.95	275.3	2250	\N
+Proton-K	Proton-K	\N	Proton	KHRU	3	50	7.4	694	21000	\N
+Proton-K/17S40 DM-5	Proton-K/17S40	DM-5	Proton	KHRU	4	57.2	7.4	691.5	5000	4350
+Proton-K/17S40 DM2	Proton-K/17S40	DM2	Proton	KHRU	4	57.2	7.4	691.5	5000	4350
+Proton-K/Briz-M	Proton-K/Briz-M	\N	Proton	KHRU	4	53	7.4	700	21000	4500
+Proton-K/D	Proton-K/D	\N	Proton	KHRU	4	55.4	7.4	691.5	5000	4350
+Proton-K/D-1	Proton-K/D-1	\N	Proton	KHRU	4	55.4	7.4	691.5	5000	4350
+Proton-K/D-2	Proton-K/D-2	\N	Proton	KHRU	4	55.4	7.4	691.5	5000	4350
+Proton-K/DM	Proton-K/DM	\N	Proton	KHRU	4	57.2	7.4	691.5	5000	4350
+Proton-K/DM-2	Proton-K/DM-2	\N	Proton	KHRU	4	57.2	7.4	691.5	5000	4350
+Proton-K/DM-2 DM1	Proton-K/DM-2	DM1	Proton	KHRU	4	57.2	7.4	691.5	5000	4350
+Proton-K/DM-2M DM-2M	Proton-K/DM-2M	DM-2M	Proton	KHRU	4	57.2	7.4	691.5	5000	4350
+Proton-K/DM-2M DM3	Proton-K/DM-2M	DM3	Proton	KHRU	4	57.2	7.4	691.5	5000	4350
+Proton-K/DM-2M DM4	Proton-K/DM-2M	DM4	Proton	KHRU	4	57.2	7.4	691.5	5000	4350
+Proton-M 1	Proton-M	1	Proton	KHRU	3	53	7.4	712.8	21000	4500
+Proton-M/Briz-M	Proton-M/Briz-M	\N	Proton	KHRU	4	53	7.4	712.8	21000	4500
+Proton-M/Briz-M I	Proton-M/Briz-M	I	Proton	KHRU	4	53	7.4	712.8	21000	5500
+Proton-M/Briz-M II	Proton-M/Briz-M	II	Proton	KHRU	4	53	7.4	712.8	21000	6000
+Proton-M/Briz-M III	Proton-M/Briz-M	III	Proton	KHRU	4	53	7.4	712.8	21000	6150
+Proton-M/Briz-M IV	Proton-M/Briz-M	IV	Proton	KHRU	4	53	7.4	712.8	21000	6320
+Proton-M/DM-2	Proton-M/DM-2	\N	Proton	KHRU	4	53	7.4	712.8	21000	4500
+Proton-M/DM-3	Proton-M/DM-3	\N	Proton	KHRU	4	53	7.4	712.8	21000	4500
+Qaem-100	Qaem-100	\N	Qaem	IRGC	3	15	1.25	40	\N	\N
+Qased	Qased	\N	Nodong	IR	3	18	1.25	19.4	\N	\N
+R-36O 8K69	R-36O 8K69	\N	R-36	OKB586	2	35	3	180	\N	\N
+R-36O 8K69M	R-36O 8K69M	\N	R-36	OKB586	2	35	3	180	\N	\N
+RS1	RS1	\N	RS1	ABLSS	2	27	1.83	50	1300	\N
+Rokot	Rokot	\N	UR-100N	KHRU	3	29	2.5	107	1850	\N
+Rokot K	Rokot	K	UR-100N	KHRU	3	29	2.5	107	1850	\N
+SLV-3	SLV-3	\N	ASLV	ISRO	4	23.6	1	17	42	\N
+SLV-3 D4	SLV-3	D4	ASLV	ISRO	4	23.6	1	17	42	\N
+SPARTA	SPARTA	\N	Redstone	CHRY	3	21.8	1.78	30	45	\N
+SS-520 4	SS-520	4	S-520	NISST	3	9.7	0.52	2.6	\N	\N
+SSLV	SSLV	\N	SSLV	ISRO	4	34	2	120	500	\N
+Safir	Safir	\N	Nodong	IR	2	22	1.25	26	\N	\N
+Saturn I Blk2	Saturn I	Blk2	Saturn	MSFC	2	58	6.53	508	9000	\N
+Saturn IB	Saturn IB	\N	Saturn	MSFC	2	68.1	6.53	587.3	\N	\N
+Saturn V	Saturn V	\N	SaturnV	MSFC	3	110.6	10.06	2913	118000	\N
+Saturn V 2	Saturn V	2	SaturnV	MSFC	2	104.8	10.06	2822	75000	\N
+Scout A	Scout A	\N	Scout	LTV	4	22	1.02	17.9	121	\N
+Scout A-1	Scout A-1	\N	Scout	LTV	4	22	1.02	17.9	121	\N
+Scout B	Scout B	\N	Scout	LTV	4	22.4	1.02	17.9	143	\N
+Scout B-1	Scout B-1	\N	Scout	LTV	4	22	1.02	17.5	143	\N
+Scout B-1 F	Scout B-1	F	Scout	LTV	4	22	1.02	17.9	143	\N
+Scout D-1	Scout D-1	\N	ScoutD	LTV	4	25	1.14	21.3	183	\N
+Scout D-1 F	Scout D-1	F	ScoutD	LTV	4	25	1.14	21.3	183	\N
+Scout E-1	Scout E-1	\N	ScoutD	LTV	5	25	1.14	20.6	200	\N
+Scout F-1	Scout F-1	\N	ScoutD	LTV	4	25	1.14	20.6	192	\N
+Scout G-1	Scout G-1	\N	ScoutD	LTV	4	25	1.14	23.8	205	\N
+Scout X-1	Scout X-1	\N	Scout	LTV	4	21.6	1.02	16.7	59	\N
+Scout X-2	Scout X-2	\N	Scout	LTV	4	22	1.02	17	76	\N
+Scout X-2B	Scout X-2B	\N	Scout	LTV	4	22	1.02	17	90	\N
+Scout X-2M	Scout X-2M	\N	Scout	LTV	4	22	1.02	17	90	\N
+Scout X-3	Scout X-3	\N	Scout	LTV	4	22	1.02	17	87	\N
+Scout X-3M	Scout X-3M	\N	Scout	LTV	4	22	1.02	17	90	\N
+Scout X-4	Scout X-4	\N	Scout	LTV	4	22	1.02	17.5	103	\N
+Shavit	Shavit	\N	Jericho	IAI	3	17	1.35	26	200	\N
+Shavit 1	Shavit 1	\N	Jericho	IAI	3	18	1.35	30	230	\N
+Shavit 2	Shavit 2	\N	Jericho	IAI	3	18	1.35	30	230	\N
+Shtil'-1	Shtil'-1	\N	R-29	MAK	3	14.8	1.9	40	430	\N
+Shuang Quxian 1	Shuang Quxian 1	\N	DF-21	XJRY	4	24	1.4	31	280	\N
+Shuang Quxian 1 2	Shuang Quxian 1	2	DF-21	XJRY	4	24	1.4	42	300	\N
+Shuang Quxian 1 3	Shuang Quxian 1	3	DF-21	XJRY	4	24	1.4	42	300	\N
+Simorgh	Simorgh	\N	Unha	IR	2	27	2.4	85	50	\N
+Simorgh 3	Simorgh	3	Unha	IR	3	27	2.4	85	50	\N
+Soyuz 11A511	Soyuz 11A511	\N	R-7	PROG	2	50	2.95	300	6500	\N
+Soyuz 11A511L	Soyuz 11A511L	\N	R-7	PROG	2	50	2.95	300	6500	\N
+Soyuz 11A511M	Soyuz 11A511M	\N	R-7	PROG	2	50	2.95	300	6500	\N
+Soyuz-2-1A	Soyuz-2-1A	\N	R-7	PROG	2	50.7	2.95	313	7600	\N
+Soyuz-2-1A Fregat	Soyuz-2-1A	Fregat	R-7	PROG	3	50.7	2.95	313	7600	\N
+Soyuz-2-1A Volga	Soyuz-2-1A	Volga	R-7	PROG	3	50.7	2.95	313	7600	\N
+Soyuz-2-1B	Soyuz-2-1B	\N	R-7	PROG	2	50.7	2.95	313	7600	\N
+Soyuz-2-1B Fregat	Soyuz-2-1B	Fregat	R-7	PROG	3	50.7	2.95	313	7600	\N
+Soyuz-2-1B Volga	Soyuz-2-1B	Volga	R-7	PROG	3	50.7	2.95	313	7600	\N
+Soyuz-2-1V	Soyuz-2-1V	\N	Blok-A	PROG	2	41.1	2.95	160	2800	\N
+Soyuz-2-1V Volga	Soyuz-2-1V	Volga	Blok-A	PROG	3	41.1	2.95	160	2800	\N
+Soyuz-FG	Soyuz-FG	\N	R-7	PROG	2	46	2.95	308	7200	\N
+Soyuz-FG Fregat	Soyuz-FG	Fregat	R-7	PROG	3	46	2.95	308	7200	\N
+Soyuz-ST-A Fregat	Soyuz-ST-A	Fregat	R-7	PROG	3	50.7	2.95	313	7600	\N
+Soyuz-ST-B Fregat	Soyuz-ST-B	Fregat	R-7	PROG	3	50.7	2.95	313	7600	\N
+Soyuz-U	Soyuz-U	\N	R-7	PROG	2	50.7	2.95	310	7200	\N
+Soyuz-U-PVB	Soyuz-U-PVB	\N	R-7	PROG	2	50.7	2.95	310	7200	\N
+Soyuz-U-PVB Fregat	Soyuz-U-PVB	Fregat	R-7	PROG	3	42.5	2.95	308	5000	\N
+Soyuz-U-PVB Ikar	Soyuz-U-PVB	Ikar	R-7	PROG	3	43.4	2.95	305	4100	\N
+Soyuz-U2	Soyuz-U2	\N	R-7	PROG	2	50.7	2.95	310	7200	\N
+Space Shuttle	Space Shuttle	\N	SRB	RWI	2	38.1	8.4	2040	24400	\N
+Spectrum	Spectrum	\N	Spectrum	ISAR	2	28	2	100	1000	\N
+Sputnik 8A91	Sputnik 8A91	\N	R-7	OKB1	1	29.2	2.95	268.6	500	\N
+Sputnik 8K71PS	Sputnik 8K71PS	\N	R-7	OKB1	1	29.2	2.95	265	500	\N
+Starship V1.0	Starship V1.0	\N	Starship	SPX	2	121.3	9	5020	100000	\N
+Starship V2 R2	Starship V2	R2	Starship	SPX	2	121.4	9	5200	100000	\N
+Starship V3	Starship V3	\N	Starship	SPX	2	123	9	5500	100000	\N
+Start	Start	\N	Topol	MITT	6	28.9	1.8	60	650	\N
+Start-1	Start-1	\N	Topol	MITT	5	22.7	1.8	47	500	\N
+Start-1.2	Start-1.2	\N	Topol	MITT	5	22.7	1.8	47	500	\N
+Strela	Strela	\N	UR-100N	NPOMA	3	29.2	2.5	105	1400	\N
+Super Strypi	Super Strypi	\N	LEO-46	SAND	3	20.6	1.17	24	300	\N
+Taurus 1110	Taurus 1110	\N	MX	OSCC	4	27.9	2.35	73	1320	\N
+Taurus 2110	Taurus 2110	\N	MX	OSCC	4	27.9	2.35	73	1380	\N
+Taurus 2210	Taurus 2210	\N	MX	OSCC	4	29.7	2.35	73	1380	\N
+Taurus 3110	Taurus 3110	\N	MX	OSCC	4	31.6	2.35	73	1380	\N
+Taurus 3210	Taurus 3210	\N	MX	OSCC	4	31.6	2.35	73	1380	\N
+Terran 1	Terran 1	\N	Terran1	RELSP	2	35.2	2.3	77.1	1500	\N
+Thor Able I	Thor Able I	\N	Thor	DACM	3	26.9	2.44	52	50	\N
+Thor Able II M1	Thor Able II	M1	Thor	DACM	3	27.8	2.44	52	50	\N
+Thor Able III	Thor Able III	\N	Thor	DACM	3	27.4	2.44	52	100	\N
+Thor Ablestar	Thor Ablestar	\N	Thor	DACM	2	23.5	2.44	53	150	\N
+Thor Ablestar 2	Thor Ablestar	2	Thor	DACM	2	23.8	2.44	53	150	\N
+Thor Agena A	Thor Agena A	\N	Thor	DACM	2	24	2.44	53.1	250	\N
+Thor Agena B	Thor Agena B	\N	Thor	DACM	2	23.4	2.44	56.5	\N	\N
+Thor Agena D	Thor Agena D	\N	Thor	DACM	2	23.4	2.44	56.5	\N	\N
+Thor Burner 1	Thor Burner 1	\N	Thor	DACM	2	23	2.44	50	200	\N
+Thor Burner 2	Thor Burner 2	\N	Thor	DACM	2	22.4	2.44	50	500	\N
+Thor Burner 2A	Thor Burner 2A	\N	Thor	MDAC	3	23	2.44	50	500	\N
+Thor DSV-2U	Thor DSV-2U	\N	Thor	DACM	2	23	2.44	49.5	500	\N
+Thor Delta	Thor Delta	\N	Thor	DACM	3	27.5	2.44	50.7	226	\N
+Thor Delta A	Thor Delta A	\N	Thor	DACM	3	27.5	2.44	51	250	\N
+Thor Delta B	Thor Delta B	\N	Thor	DACM	3	27.5	2.44	51.8	370	\N
+Thor Delta C	Thor Delta C	\N	Thor	DACM	3	27.5	2.44	52	400	81
+Thor Delta C1	Thor Delta C1	\N	Thor	DACM	3	27.5	2.44	52	400	81
+Thor Delta D	Thor Delta D	\N	Thor	DACM	3	27.5	2.44	64.7	450	104
+Thor Delta E	Thor Delta E	\N	Thor	DACM	3	28	2.44	68	540	150
+Thor Delta E1	Thor Delta E1	\N	Thor	DACM	3	28	2.44	68	540	150
+Thor Delta G	Thor Delta G	\N	Thor	DACM	2	28	2.44	65	\N	\N
+Thor Delta J	Thor Delta J	\N	Thor	DACM	3	28	2.44	65	\N	260
+Thor Delta L	Thor Delta L	\N	Thor	DACM	3	34	2.44	89.9	\N	300
+Thor Delta M	Thor Delta M	\N	Thor	DACM	3	32.4	2.44	91	\N	355
+Thor Delta M6	Thor Delta M6	\N	Thor	DACM	3	32.4	2.44	103.7	\N	450
+Thor Delta N	Thor Delta N	\N	Thor	DACM	2	33	2.44	90	\N	\N
+Thor Delta N6	Thor Delta N6	\N	Thor	DACM	2	33	2.44	102.9	\N	\N
+Thor MG-18	Thor MG-18	\N	Thor	DACM	2	23	2.44	50	200	\N
+Thor SLV-2 Agena B	Thor SLV-2 Agena B	\N	Thor	DACM	2	27.2	2.44	56.5	\N	\N
+Thor SLV-2 Agena D	Thor SLV-2 Agena D	\N	Thor	DACM	2	27.2	2.44	56.5	\N	\N
+Thor SLV-2A Agena B	Thor SLV-2A Agena B	\N	Thor	DACM	2	27.2	2.44	67.8	\N	\N
+Thor SLV-2A Agena D	Thor SLV-2A Agena D	\N	Thor	DACM	2	27.2	2.44	67.8	\N	\N
+Thor SLV-2A Agena D 2	Thor SLV-2A Agena D	2	Thor	DACM	2	27.2	2.44	67.8	\N	\N
+Thorad SLV-2G Agena D	Thorad SLV-2G Agena D	\N	Thor	DACM	2	32.9	2.44	91.4	1500	\N
+Thorad SLV-2H Agena D	Thorad SLV-2H Agena D	\N	Thor	DACM	2	32.9	2.44	91.4	1500	\N
+Tianlong-2	Tianlong-2	\N	TL2	TIANB	3	32.8	3.35	150	2000	\N
+Tianlong-3	Tianlong-3	\N	TL3	TIANB	2	71	3.8	590	\N	17000
+Titan 23B	Titan 23B	\N	Titan	MMD	3	45	3.05	165	3600	\N
+Titan 24B	Titan 24B	\N	Titan	MMD	3	45	3.05	170	3600	\N
+Titan 33B	Titan 33B	\N	Titan	MMD	3	45	3.05	185	3600	\N
+Titan 34B	Titan 34B	\N	Titan	MMD	3	45.5	3.05	188.5	3600	\N
+Titan 34D	Titan 34D	\N	Titan	MMD	2	50	3.05	723.5	15350	\N
+Titan 34D/IUS	Titan 34D/IUS	\N	Titan	MMD	4	52.4	3.05	725	\N	5000
+Titan 34D/Transtage	Titan 34D/Transtage	\N	Titan	MMD	3	50	3.05	720	\N	5000
+Titan 401A/Centaur	Titan 401A/Centaur	\N	Titan	LMA	3	63.1	3.05	868	\N	\N
+Titan 401B/Centaur	Titan 401B/Centaur	\N	Titan	LMA	3	62.2	3.05	939	\N	9000
+Titan 402A/IUS	Titan 402A/IUS	\N	Titan	LMA	4	54	3.05	910	\N	\N
+Titan 402B/IUS	Titan 402B/IUS	\N	Titan	LMA	4	54	3.05	925	\N	\N
+Titan 403A	Titan 403A	\N	Titan	LMA	2	54	3.05	906	17700	\N
+Titan 403B	Titan 403B	\N	Titan	LMA	2	54	3.05	910	21680	\N
+Titan 404A	Titan 404A	\N	Titan	LMA	2	54	3.05	906	17700	\N
+Titan 404B	Titan 404B	\N	Titan	LMA	2	54	3.05	910	21680	\N
+Titan 405A	Titan 405A	\N	Titan	LMA	2	54	3.05	906	17700	\N
+Titan 405B	Titan 405B	\N	Titan	LMA	2	54	3.05	910	21680	\N
+Titan II GLV	Titan II GLV	\N	Titan	MARTD	2	32.8	3.05	150	3600	\N
+Titan II SLV	Titan II SLV	\N	Titan	MARTD	2	34.6	3.05	155	1900	\N
+Titan IIIA	Titan IIIA	\N	Titan	MARTD	3	42	3.05	161.7	4100	\N
+Titan IIIB	Titan IIIB	\N	Titan	MMD	3	45	3.05	156.5	3700	\N
+Titan IIIC	Titan IIIC	\N	Titan	MMD	3	38.3	3.05	626.2	13300	3000
+Titan IIID	Titan IIID	\N	Titan	MMD	2	36	3.05	613	11200	\N
+Titan IIIE	Titan IIIE	\N	Titan	MMD	3	48.8	3.05	633	14000	\N
+Tsiklon-2	Tsiklon-2	\N	R-36	OKB586	2	35.5	3	180	3350	\N
+Tsiklon-2A	Tsiklon-2A	\N	R-36	OKB586	2	39.7	3	180	3000	\N
+Tsiklon-3	Tsiklon-3	\N	R-36	YUZH	3	39.3	3	190	4100	\N
+UR-500	UR-500	\N	Proton	KHRU	2	39	7.4	595	8400	\N
+Unha-2	Unha-2	\N	Unha	KPA	3	30	2.4	85	50	\N
+Unha-3	Unha-3	\N	Unha	KPA	3	30	2.4	85	50	\N
+Uprated Saturn I	Uprated Saturn I	\N	Saturn	MSFC	2	68.1	6.53	587.3	\N	\N
+VLS-1	VLS-1	\N	S-40	INPE	3	19.5	1.01	50.7	120	\N
+Vanguard	Vanguard	\N	Viking	NRL	3	22.1	1.14	10	20	\N
+Vanguard X-248	Vanguard	X-248	Viking	NRL	3	22.1	1.14	10	20	\N
+Vega	Vega	\N	Vega	ELV	4	30.1	3	136.7	1500	\N
+Vega 1	Vega	1	Vega	ELV	4	30.1	3	136.7	1500	\N
+Vega C	Vega C	\N	VegaC	AVIO	4	35	3.4	210	\N	3300
+Vikram-1	Vikram-1	\N	Vikram	SKYRT	4	24	1.7	40	\N	\N
+Volna	Volna	\N	R-29	MAK	2	14.1	1.9	35.3	\N	\N
+Voskhod 11A57	Voskhod 11A57	\N	R-7	OKB1	2	44	2.95	305.1	5600	\N
+Vostok 8A92	Vostok 8A92	\N	R-7	OKB1	2	38.4	2.95	285.9	4750	\N
+Vostok 8A92M	Vostok 8A92M	\N	R-7	PROG	2	38.8	2.95	283.1	1280	\N
+Vostok 8K72	Vostok 8K72	\N	R-7	OKB1	2	38.4	2.95	283.5	4500	\N
+Vostok 8K72 K	Vostok 8K72	K	R-7	OKB1	2	38.4	2.95	287	4700	\N
+Vostok-2A 11A510	Vostok-2A 11A510	\N	R-7	OKB1	1	37.9	2.95	280.7	3600	\N
+Vostok-L 8K72	Vostok-L 8K72	\N	R-7	OKB1	2	33.5	2.95	279.1	4000	\N
+Vulcan Centaur VC4S	Vulcan Centaur VC4S	\N	Vulcan	ULAD	2	67	5.4	804.8	27200	15300
+Vulcan Centaur VC6L	Vulcan Centaur VC6L	\N	Vulcan	ULAD	2	65.5	5.4	910.8	27200	15300
+Yinli-1	Yinli-1	\N	ZK-1	DFK	3	29	2.65	400	6500	\N
+Zenit-2	Zenit-2	\N	Zenit	YUZH	2	57	3.9	459	13500	\N
+Zenit-2 11K77.05	Zenit-2 11K77.05	\N	Zenit	YUZH	2	57	3.9	459	13500	\N
+Zenit-2M	Zenit-2M	\N	Zenit	YUZH	2	57	3.9	459	13500	\N
+Zenit-2SB	Zenit-2SB	\N	Zenit	YUZH	2	59.6	3.9	471	\N	5000
+Zenit-3SL	Zenit-3SL	\N	Zenit	YUZH	3	59.6	3.9	471	\N	5000
+Zenit-3SLB	Zenit-3SLB	\N	Zenit	YUZH	3	59.6	3.9	471	\N	5000
+Zenit-3SLBF	Zenit-3SLBF	\N	Zenit	YUZH	3	59.6	3.9	471	\N	5000
+Zhishenxing-1	Zhishenxing-1	\N	Pallas1	XIDO	2	42	3.35	283	7000	\N
+Zhuque-1	Zhuque-1	\N	DF-21	CASIC4A	3	19	1.35	27	400	\N
+Zhuque-2	Zhuque-2	\N	ZQ-2	LANDSP	2	49.5	3.35	216	\N	\N
+Zhuque-2E	Zhuque-2E	\N	ZQ-2	LANDSP	2	49.5	3.35	229	\N	\N
+Zhuque-2E 1	Zhuque-2E	1	ZQ-2	LANDSP	2	47.3	3.35	219	4000	\N
+Zhuque-2E 2	Zhuque-2E	2	ZQ-2	LANDSP	2	55.9	3.35	267	4000	\N
+Zhuque-3	Zhuque-3	\N	ZQ-3	LANDSP	2	66.1	4.5	570	12000	\N
+Zoljanah	Zoljanah	\N	Zoljanah	IR	3	25.5	1.5	40	220	\N

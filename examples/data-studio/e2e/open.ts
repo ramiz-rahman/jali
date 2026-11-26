@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 
 export const PRESETS = [
   "One table",
-  "Order → customer chain",
+  "Launch → rocket chain",
   "Query + chart + inspector",
   "Ten panes",
 ] as const;

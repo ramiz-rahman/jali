@@ -25,13 +25,13 @@ describe("Data Studio's workspace", () => {
     first.jali.start();
     first.jali.actions.preset("query-chart");
     // What the query's editor keeps as the person types (panes/kinds/query.tsx): its draft, in pane state.
-    reportPaneState(first.jali, "query", "sql", "SELECT count(*) FROM orders");
+    reportPaneState(first.jali, "query", "sql", "SELECT count(*) FROM satellites");
     first.jali.destroy();
 
     // The same address and the same storage: a reload.
     const { jali } = open(first.location, first.storage);
     expect(jali.get().presetId).toBe("query-chart");
-    expect(paneStateOf(jali, "query")?.sql).toBe("SELECT count(*) FROM orders");
+    expect(paneStateOf(jali, "query")?.sql).toBe("SELECT count(*) FROM satellites");
   });
 
   it("starts from its preset when this browser keeps nothing", () => {
@@ -43,15 +43,15 @@ describe("Data Studio's workspace", () => {
   it("offers a table's structure and a query of it from its tab's menu, beside it", () => {
     const { jali } = open();
     jali.actions.preset("one-table");
-    const menu = tableMenu(() => jali)({ id: "orders", ref: tableRef("orders") }) ?? [];
+    const menu = tableMenu(() => jali)({ id: "launches", ref: tableRef("launches") }) ?? [];
     expect(menu.map((i) => i.title)).toEqual(["Show its structure", "Query this table"]);
-    menu[0]!.run({ id: "orders", ref: tableRef("orders") });
-    menu[1]!.run({ id: "orders", ref: tableRef("orders") });
+    menu[0]!.run({ id: "launches", ref: tableRef("launches") });
+    menu[1]!.run({ id: "launches", ref: tableRef("launches") });
     const opened = jali.model().panes.map((p) => p.ref);
-    expect(opened).toContainEqual({ kind: "structure", params: { table: "orders" } });
+    expect(opened).toContainEqual({ kind: "structure", params: { table: "launches" } });
     expect(opened).toContainEqual({
       kind: "query",
-      params: { sql: "SELECT *\nFROM orders\nLIMIT 100" },
+      params: { sql: "SELECT *\nFROM launches\nLIMIT 100" },
     });
     // Other kinds keep Jali's items only.
     expect(tableMenu(() => jali)({ id: "catalog", ref: { kind: "catalog", params: {} } })).toBe(

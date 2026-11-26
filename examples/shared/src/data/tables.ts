@@ -18,10 +18,4 @@ export const SAMPLE_TABLES = [
   "loan_officers",
 ] as const;
 
-import { singular } from "./labels";
 export { singular } from "./labels";
-
-/** The sample table an audit entry names ("order" is orders), for Data Studio's audit log. */
-export function entityTable(type: string): string | undefined {
-  return SAMPLE_TABLES.find((table) => singular(table) === type || table === type);
-}
