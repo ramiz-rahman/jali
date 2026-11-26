@@ -14,6 +14,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerE
 import { useJaliTheme } from "jali-layout/react";
 import { topLayer } from "#src/packets/fields.ts";
 import type { Layer, Packet } from "#src/packets/types.ts";
+import { FLAG_MEANS } from "#src/packets/tcp-analysis.ts";
 import { useWidth } from "#src/ui/lib/use-width.ts";
 import { runKey } from "#src/ui/lib/keys.ts";
 import { cssColor, fitCanvas } from "./canvas";
@@ -288,7 +289,7 @@ export function PacketTimeline({
             </span>
           ) : null}
           {flagged ? (
-            <span className="pk-tl-key" data-key="flag">
+            <span className="pk-tl-key" data-key="flag" title={FLAG_MEANS}>
               <i />
               Flagged
             </span>

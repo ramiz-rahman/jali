@@ -21,16 +21,34 @@
     flex: 1;
   }
 
+  /* The capture, the filter, and what the filter leaves with Open beside it: one row, so the rows get the height. */
   .pk-toolbar {
     display: grid;
-    grid-template-columns: minmax(180px, 300px) minmax(200px, 1fr);
+    grid-template-columns: minmax(180px, 300px) minmax(200px, 1fr) auto;
     align-items: end;
     gap: 8px 12px;
   }
 
+  /* Narrower, the capture keeps a line of its own, so its name isn't cut, and the filter shares the next with what it
+     leaves. A phone stacks all three, the count and Open on a slim line. */
   @container (max-width: 640px) {
     .pk-toolbar {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .pk-toolbar > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container (max-width: 400px) {
+    .pk-toolbar {
       grid-template-columns: 1fr;
+    }
+
+    .pk-toolbar .pk-about {
+      justify-content: space-between;
+      min-height: 0;
     }
   }
 
@@ -41,11 +59,17 @@
     white-space: nowrap;
   }
 
+  /* Level with the fields' boxes, not their labels. */
   .pk-about {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: 6px 10px;
+    gap: 10px;
+    min-height: 36px;
+  }
+
+  .pk-notes {
+    display: grid;
+    gap: 4px;
   }
 
   .pk-summary {
@@ -96,10 +120,11 @@
     grid-template-columns: 5ch 9ch minmax(0, 1fr);
   }
 
+  /* At least four rows (two when they fold onto two lines), on the rows' own grid. */
   .pk-rows {
     position: relative;
     flex: 1 1 auto;
-    min-height: 120px;
+    min-height: calc(var(--pk-row) * 4);
     overflow-x: hidden;
     overflow-y: auto;
     outline: none;
@@ -200,23 +225,6 @@
     color: var(--cy-ink);
   }
 
-  .pk-legend {
-    margin: 0;
-    color: var(--cy-ink-mute);
-    font-size: var(--hs-text-label);
-    font-family: var(--hs-read);
-    font-weight: var(--hs-weight-regular);
-    line-height: var(--hs-leading-body);
-  }
-
-  .pk-foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px 12px;
-  }
-
   /* The help opens under the list and scrolls on its own, so the list keeps some rows in view. */
   .pk-list > [data-kit="collapsible"] {
     flex: none;
@@ -246,11 +254,9 @@
       grid-template-columns: 1fr;
     }
 
-    /* A phone: the rows get the lines. The capture's file format and what the flag stands for are particulars (the
-       flagged rows say which flag in their own words), so provenance, count and Open share one line, and the legend
-       is one line too. */
-    .pk-format,
-    .pk-legend-more {
+    /* A phone: the rows get the lines. The capture's file format is a particular, so the count and Open share one
+       short line. */
+    .pk-format {
       display: none;
     }
   }

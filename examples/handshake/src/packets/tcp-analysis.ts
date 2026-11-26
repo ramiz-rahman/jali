@@ -63,6 +63,9 @@ interface Stream {
 export const isRetransmission = (p: Pick<Packet, "analysis">) =>
   p.analysis.some((a) => a.kind === "retransmission" || a.kind === "fast-retransmission");
 
+/** What a flag on a packet stands for, said where its mark is (a list row's "!", the timeline's key). */
+export const FLAG_MEANS = "TCP analysis flag: a retransmission, duplicate ACK or window change";
+
 /** Sequence numbers wrap at 2^32: a is before b when the signed 32-bit difference is negative. */
 const before = (a: number, b: number) => ((a - b) | 0) < 0;
 

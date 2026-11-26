@@ -25,13 +25,12 @@ import { CAPTURES, captureTitle, DEFAULT_COMPARISON } from "#src/packets/capture
 import { topLayer } from "#src/packets/fields.ts";
 import { parseFilter } from "#src/packets/filter.ts";
 import type { Capture, Packet } from "#src/packets/types.ts";
-import { isRetransmission } from "#src/packets/tcp-analysis.ts";
+import { FLAG_MEANS, isRetransmission } from "#src/packets/tcp-analysis.ts";
 import { bare, listMove } from "#src/ui/lib/keys.ts";
 import { Empty } from "#src/ui/molecules/states.tsx";
 import {
   CaptureGate,
   OpenButton,
-  Provenance,
   RecordSteps,
   useOpenCapture,
   type OpenCapture,
@@ -198,10 +197,11 @@ function ListBody({
   const cursorRow = rows[at];
   const optionId = (n: number) => `${node.id}-pk-${n}`;
   const options = [
-    ...CAPTURES.map((c) => ({ value: c.id, label: c.title, code: "GEN" })),
+    // Every built-in capture is generated, so a tag on each would say nothing; a file of your own is the one marked.
+    ...CAPTURES.map((c) => ({ value: c.id, label: c.title })),
     ...(capture.madeUp
       ? []
-      : [{ value: capture.id, label: capture.fileName ?? "Your file", code: "FILE" }]),
+      : [{ value: capture.id, label: capture.fileName ?? "Your file", code: "Your file" }]),
   ];
   const count = (n: number) => n.toLocaleString("en");
 
@@ -223,32 +223,36 @@ function ListBody({
           error={filter.ok ? undefined : filter.error}
           className="pk-filter"
         />
+        {/* What the filter leaves, beside it. A filter that doesn't parse filters nothing: the count says so. Where
+            the capture came from is the picker's to say (a file of your own is tagged), and the dissection's. */}
+        <div className="pk-about">
+          <span className="pk-count" aria-live="polite">
+            {rows.length === capture.packets.length
+              ? `${count(capture.packets.length)} packets`
+              : `${count(rows.length)} of ${count(capture.packets.length)} packets`}
+            {filter.ok ? (
+              <span className="pk-format"> · {capture.format}</span>
+            ) : (
+              " · filter not applied"
+            )}
+          </span>
+          <OpenButton file={file} />
+        </div>
       </div>
-      <div className="pk-about">
-        <Provenance capture={capture} />
-        {/* A filter that doesn't parse filters nothing: the count says so, beside the field's error. */}
-        <span className="pk-count" aria-live="polite">
-          {rows.length === capture.packets.length
-            ? `${count(capture.packets.length)} packets`
-            : `${count(rows.length)} of ${count(capture.packets.length)} packets`}
-          {filter.ok ? (
-            <span className="pk-format"> · {capture.format}</span>
-          ) : (
-            " · filter not applied"
-          )}
-        </span>
-        <OpenButton file={file} />
-        {file.error ? (
-          <p className="pk-error" role="alert">
-            {file.error}
-          </p>
-        ) : null}
-        {capture.warnings.map((w) => (
-          <p key={w} className="pk-warning">
-            {w}
-          </p>
-        ))}
-      </div>
+      {file.error || capture.warnings.length ? (
+        <div className="pk-notes">
+          {file.error ? (
+            <p className="pk-error" role="alert">
+              {file.error}
+            </p>
+          ) : null}
+          {capture.warnings.map((w) => (
+            <p key={w} className="pk-warning">
+              {w}
+            </p>
+          ))}
+        </div>
+      ) : null}
       {capture.packets.length > 1 ? (
         <PacketTimeline
           packets={capture.packets}
@@ -341,19 +345,6 @@ function ListBody({
           </div>
         )}
       </div>
-      <div className="pk-foot">
-        {capture.packets.some(isFlagged) ? (
-          <p className="pk-legend">
-            <span className="pk-flag" aria-hidden>
-              !
-            </span>
-            TCP analysis flag
-            <span className="pk-legend-more">
-              : a retransmission, duplicate ACK or window change
-            </span>
-          </p>
-        ) : null}
-      </div>
       <ListHelp summary={capture.summary} />
     </>
   );
@@ -390,7 +381,7 @@ function PacketRow({
   const info = (
     <span className="pk-c-info">
       {flagged ? (
-        <span className="pk-flag" aria-hidden>
+        <span className="pk-flag" aria-hidden title={FLAG_MEANS}>
           !
         </span>
       ) : null}
