@@ -578,6 +578,11 @@
   .glossary-def {
     margin: 0;
   }
+  /* A term is a name: set as it is written ("OSI model", "TCP/IP model"), not in the kit's tracked capitals. */
+  .glossary-entry [data-kit="panel-title"] {
+    letter-spacing: normal;
+    text-transform: none;
+  }
   .glossary-ref {
     margin: 12px 0 0;
     color: var(--cy-ink-mute);

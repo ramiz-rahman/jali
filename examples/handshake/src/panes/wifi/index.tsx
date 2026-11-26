@@ -312,7 +312,11 @@ function BandView({ report }: { report: BandReport }) {
                   data-at={stops[at]?.primary === bestAtWidth.primary ? "" : undefined}
                   onClick={() => setTuned(bestAtWidth.primary)}
                 >
-                  Best at {width} MHz
+                  {/* One flex item, so the button's gap doesn't open between the figure and its unit. */}
+                  <span>
+                    Best at {width}
+                    <span className="hs-unit">{"\u00a0"}MHz</span>
+                  </span>
                 </Button>
               ) : null}
             </div>

@@ -149,9 +149,15 @@
   [data-kit="readout-unit"],
   [data-kit="data-table-cell"],
   [data-kit="select-value-text"],
-  [data-kit="item-list-meta"] {
+  [data-kit="select-item-text"],
+  [data-kit="item-list-meta"],
+  .hs-unit {
     text-transform: none;
     letter-spacing: normal;
+  }
+  /* A control whose every option is a figure and its unit (a band, a channel width) says it as written. */
+  .wifi :is([data-kit="tabs-tab"], [data-kit="segmented-control-item"]) {
+    text-transform: none;
   }
   [data-kit="item-list-meta"],
   [data-kit="select-value-code"],

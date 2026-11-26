@@ -54,13 +54,12 @@
     color: var(--cy-ink-mute);
   }
 
+  /* A group is a pane's title ("Packets · A TCP connection, start to finish") or a word: set as written. */
   .jali-palette-group,
   .jali-palette-id {
     color: var(--cy-ink-mute);
     font-family: var(--hs-mono);
     font-size: var(--hs-text-micro);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
 
   .jali-palette-item kbd {
