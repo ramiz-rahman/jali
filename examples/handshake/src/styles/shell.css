@@ -129,6 +129,21 @@ body {
     font-size: var(--hs-text-label);
   }
 
+  /* The palette's button shows its keys where there is a keyboard, and a search glass on a touch screen. */
+  .topbar-touch {
+    display: none;
+  }
+
+  @media (hover: none) and (pointer: coarse) {
+    .topbar-keys {
+      display: none;
+    }
+
+    .topbar-touch {
+      display: block;
+    }
+  }
+
   /* Narrow: the layouts in a select, so the bar never scrolls sideways. */
   @media (width < 900px) {
     .topbar-presets {

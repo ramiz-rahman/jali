@@ -4,7 +4,7 @@
  * change.
  */
 import { keyHint } from "jali-layout";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Search, Sun } from "lucide-react";
 import { useJali, useJaliShortcut, useJaliState, useJaliTheme } from "jali-layout/react";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { Select } from "#src/vendor/cyberspec/components/ui/select.tsx";
@@ -48,12 +48,12 @@ export function TopBar() {
         />
       </div>
       <div className="topbar-end">
-        {/* An icon, so the layouts keep the room on a phone; named for what it switches to. */}
+        {/* An icon, so the layouts keep the room on a phone; named for what pressing it does. */}
         <Button
           size="sm"
           tone="ghost"
           icon
-          aria-label={theme === "dark" ? "Daylight" : "Night"}
+          aria-label={theme === "dark" ? "Switch to daylight" : "Switch to night"}
           title={theme === "dark" ? "Switch to daylight" : "Switch to night"}
           onClick={() =>
             jali.actions.changeSettings({ theme: theme === "dark" ? "light" : "dark" })
@@ -68,7 +68,9 @@ export function TopBar() {
           aria-label={`Commands ${palette}`}
           onClick={() => jali.dialogs.openPalette()}
         >
-          <kbd>{palette}</kbd>
+          {/* The keys, where there is a keyboard; a touch screen has none, so it shows what the palette does. */}
+          <kbd className="topbar-keys">{palette}</kbd>
+          <Search className="topbar-touch" aria-hidden size={16} />
         </Button>
       </div>
     </header>
