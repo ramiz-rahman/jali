@@ -9,13 +9,16 @@ export interface StatusWords {
   warn?: boolean;
 }
 
-/** An application's decision, in the order the queue lists them: what waits for one first, what is cleared last. */
+/**
+ * An application's decision, in the order the queue lists them: what waits for one first, what is cleared last.
+ * `short` is what the queue's narrow rail says.
+ */
 export const APPLICATION_STATUS = {
-  pending: { label: "In review", waiting: true },
-  conditions: { label: "Approved with conditions", waiting: false },
-  suspended: { label: "Suspended", waiting: false },
-  approved: { label: "Clear to close", waiting: false },
-} as const satisfies Record<string, StatusWords & { waiting: boolean }>;
+  pending: { label: "In review", short: "In review", waiting: true },
+  conditions: { label: "Approved with conditions", short: "Conditional", waiting: false },
+  suspended: { label: "Suspended", short: "Suspended", waiting: false },
+  approved: { label: "Clear to close", short: "Clear to close", waiting: false },
+} as const satisfies Record<string, StatusWords & { short: string; waiting: boolean }>;
 
 /** A mortgage's standing: open while it is still being paid. */
 export const MORTGAGE_STATUS = {

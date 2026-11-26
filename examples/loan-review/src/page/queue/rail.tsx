@@ -45,7 +45,9 @@ export function QueueRail({
         <div className="rail-title">
           <b>Underwriting queue</b>
           <span className="pk-meta">
-            <span className="rail-count">{waiting}</span> in review · J/K to move
+            <span className="rail-count">{waiting}</span> waiting
+            {/* J/K are keys: a phone's sheet is touched. */}
+            {sheet ? null : " · J/K to move"}
           </span>
         </div>
         {sheet ? null : (
@@ -100,7 +102,7 @@ function QueueItem({
   onChoose: () => void;
 }) {
   const who = `${borrower}, ${usdShort(app.amount_cents)} ${app.program} ${purposeShort(app.purpose)}`;
-  const status = APPLICATION_STATUS[app.status].label;
+  const { label: status, short } = APPLICATION_STATUS[app.status];
   return (
     <div
       role="option"
@@ -125,9 +127,13 @@ function QueueItem({
               </span>{" "}
               {purposeShort(app.purpose)}
             </span>
-            <span className="rq-status">
-              {isWaiting(app) ? monthDay(app.submitted_at) : status}
-            </span>
+            {isWaiting(app) ? (
+              <span className="rq-status">{monthDay(app.submitted_at)}</span>
+            ) : (
+              <span className="rq-status" title={status}>
+                {short}
+              </span>
+            )}
           </div>
         </>
       )}
