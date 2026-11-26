@@ -339,7 +339,7 @@ test.describe("the shelf", () => {
 
   test("overflow: many chips scroll with a +N menu", async ({ app, page }) => {
     await app.open({ size: { width: 1024, height: 900 } });
-    await app.preset("Stress: 10 panes");
+    await app.preset("Ten panes");
     for (let i = 0; i < 8; i++) {
       const b = app.firstTuckable();
       if (!(await b.count())) break;

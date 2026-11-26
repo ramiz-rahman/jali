@@ -150,7 +150,7 @@ test.describe("Palette", () => {
     await page.keyboard.type("stress");
     await page.keyboard.press("Enter");
     await expect(dlg).toBeHidden();
-    await expect(page.getByRole("button", { name: "Stress: 10 panes" })).toHaveAttribute(
+    await expect(page.getByRole("button", { name: "Ten panes" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );

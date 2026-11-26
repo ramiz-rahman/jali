@@ -12,7 +12,7 @@ test.describe("tab overflow and marks", () => {
     app,
     page,
   }) => {
-    await app.open({ preset: "Stress: 10 panes", size: { width: 1280, height: 900 } });
+    await app.open({ preset: "Ten panes", size: { width: 1280, height: 900 } });
     // No folded tabs: the strip is yours. The chip counts the rest.
     await expect(page.locator('[role="tab"][data-folded]')).toHaveCount(0);
     const chip = page.locator(".jali-tab-folded").first();
@@ -46,7 +46,7 @@ test.describe("tab overflow and marks", () => {
     app,
     page,
   }) => {
-    await app.open({ preset: "Stress: 10 panes", size: { width: 1280, height: 900 } });
+    await app.open({ preset: "Ten panes", size: { width: 1280, height: 900 } });
     // Two tabs of yours (tuck the last pane into its neighbour), in a strip too narrow for them.
     await page.evaluate(() => {
       const shown = [...document.querySelectorAll<HTMLElement>("section[data-pane]")].filter(
@@ -108,7 +108,7 @@ test.describe("tab overflow and marks", () => {
     app,
     page,
   }) => {
-    await app.open({ preset: "Stress: 10 panes", size: { width: 1440, height: 900 } });
+    await app.open({ preset: "Ten panes", size: { width: 1440, height: 900 } });
     const tab = page.locator('[role="tab"]').first();
     const before = (await tab.boundingBox())!.width;
     await tab.hover();
@@ -131,7 +131,7 @@ test.describe("tab overflow and marks", () => {
     app,
     page,
   }) => {
-    await app.open({ preset: "Stress: 10 panes", size: { width: 1280, height: 900 } });
+    await app.open({ preset: "Ten panes", size: { width: 1280, height: 900 } });
     for (const width of [1280, 1100, 900, 800]) {
       await page.setViewportSize({ width, height: 900 });
       await app.stable();
@@ -176,7 +176,7 @@ test.describe("tab overflow and marks", () => {
     app,
     page,
   }) => {
-    await app.open({ preset: "Stress: 10 panes", size: { width: 1280, height: 900 } });
+    await app.open({ preset: "Ten panes", size: { width: 1280, height: 900 } });
     await page.evaluate(() => {
       const shown = [...document.querySelectorAll<HTMLElement>("section[data-pane]")].filter(
         (e) => e.style.display !== "none",
@@ -222,7 +222,7 @@ test.describe("tab overflow and marks", () => {
       if (/Maximum update depth/.test(m.text())) loops.push(m.text());
     });
     page.on("pageerror", (e) => loops.push(e.message));
-    await app.open({ preset: "Stress: 10 panes", size: { width: 1280, height: 900 } });
+    await app.open({ preset: "Ten panes", size: { width: 1280, height: 900 } });
     await page.evaluate(() => {
       const shown = [...document.querySelectorAll<HTMLElement>("section[data-pane]")].filter(
         (e) => e.style.display !== "none",
@@ -284,7 +284,7 @@ test.describe("tab overflow and marks", () => {
     app,
     page,
   }) => {
-    await app.open({ preset: "Stress: 10 panes", size: { width: 1280, height: 900 } });
+    await app.open({ preset: "Ten panes", size: { width: 1280, height: 900 } });
     // Two tabs in a bar too narrow for both, sized by the bar (not the strip), so the overflow button's coming and
     // going, or its count's width, changes the strip's width: that resize used to scroll back to the shown tab.
     await page.evaluate(() => {

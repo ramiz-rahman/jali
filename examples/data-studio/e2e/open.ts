@@ -5,7 +5,7 @@ export const PRESETS = [
   "One table",
   "Order → customer chain",
   "Query + chart + inspector",
-  "Stress: 10 panes",
+  "Ten panes",
 ] as const;
 
 /** Waits until no pane on screen is loading. */

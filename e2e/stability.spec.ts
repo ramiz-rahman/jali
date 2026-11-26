@@ -13,7 +13,7 @@ for (const size of SIZES) {
   test.describe(`stress ${size.width}x${size.height}`, () => {
     test("clicking any tab changes only its own group", async ({ app }) => {
       await app.open({ size });
-      await app.preset("Stress: 10 panes");
+      await app.preset("Ten panes");
       const base = await app.snap();
       const groupKeys = Object.keys(base.rects).filter((k) => k.startsWith("tabs:"));
       expect(
@@ -42,7 +42,7 @@ for (const size of SIZES) {
 
     test("F6 through every pane changes nothing", async ({ app, page }) => {
       await app.open({ size });
-      await app.preset("Stress: 10 panes");
+      await app.preset("Ten panes");
       const base = await app.snap();
       for (let i = 0; i < 14; i++) {
         await page.keyboard.press("F6");
@@ -55,7 +55,7 @@ for (const size of SIZES) {
 
 test("resize 1920 -> 1024 -> 1920 restores rects and membership", async ({ app, page }) => {
   await app.open({ size: { width: 1920, height: 1080 } });
-  await app.preset("Stress: 10 panes");
+  await app.preset("Ten panes");
   const a = await app.snap();
   const wide = await app.visibleCount();
   await page.setViewportSize({ width: 1024, height: 1080 });

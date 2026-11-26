@@ -9,10 +9,12 @@ vp dev examples/data-studio  # http://localhost:5300, or the next free port
 
 ## What to try
 
-- Choose a preset in the top bar: "One table", "Order → customer chain", "Query + chart + inspector", or the ten-pane stress test.
-- Move through orders with J and K: the order beside the list follows.
+- Choose a preset in the top bar: "One table", "Order → customer chain", "Query + chart + inspector", or "Ten panes".
+- Pick a table in Tables: the table beside it follows (`selects: "table"`).
+- Move through orders with J and K: the order beside the list follows, and the customer beside the order follows the order. A record is a list of its links: the one opened from it is its selection (`select`), so a chain of panes moves as one.
+- Type in a column's filter: text columns match what they contain, as you type.
 - Follow relations to build a long chain (an order, its customer, their orders), and watch panes fold into tabs when they don't fit.
-- Edit the SQL in a query pane: the draft is pane state, an edit that has not run is unsaved work (Jali's question says so in Data Studio's words), and ⌘K has "Run query" and "Chart this result", which is also in the pane's header.
+- Edit the SQL in a query pane: the draft is pane state, an edit that has not run is unsaved work (Jali's question says so in Data Studio's words), and ⌘K has "Run query" and "Chart this result", which is also in the pane's header. The chart follows its query: the query selects each result it runs, so running it again redraws the chart.
 - Write SQL that changes data (`UPDATE`, `DELETE`, …): the query is marked with a warning edge on its header, its tab and its shelf chip (`usePaneAttributes`).
 - Right-click a table's tab: "Show its structure" and "Query this table" open beside it (`tabMenu`).
 - Copy the link and open it in another window: the address keeps every size (`sizes: "link"`), so it reopens exactly.

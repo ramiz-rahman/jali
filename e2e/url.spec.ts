@@ -7,7 +7,7 @@ test.describe("URL round-trip", () => {
     page,
   }) => {
     await app.open();
-    await app.preset("Stress: 10 panes");
+    await app.preset("Ten panes");
     // What Copy link writes, read as it is written: WebKit lets a click write the clipboard but not a script read it.
     await page.evaluate(() => {
       const write = navigator.clipboard.writeText.bind(navigator.clipboard);

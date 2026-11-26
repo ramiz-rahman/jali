@@ -22,7 +22,7 @@ export const dataStudioPresets: PresetOptions[] = [
       row(
         { id: "r" },
         pane(catalogKind(), { id: "catalog", px: 280 }),
-        pane(table("orders"), { id: "orders", linkedTo: "catalog" }),
+        pane(table("orders"), { id: "orders", linkedTo: "catalog", follows: true }),
       ),
   },
   {
@@ -33,7 +33,7 @@ export const dataStudioPresets: PresetOptions[] = [
         { id: "r" },
         pane(table("orders"), { id: "orders", weight: 1.4 }),
         pane(record("orders", 1), { id: "order", linkedTo: "orders", follows: true }),
-        pane(record("customers", 1), { id: "customer", linkedTo: "order" }),
+        pane(record("customers", 1), { id: "customer", linkedTo: "order", follows: true }),
       ),
   },
   {
@@ -45,14 +45,14 @@ export const dataStudioPresets: PresetOptions[] = [
         column(
           { id: "c", weight: 1.6 },
           pane(queryKind({ sql: ORDERS_BY_STATUS_SQL, autorun: true }), { id: "query" }),
-          pane(chartKind({ runId: "" }), { id: "chart", linkedTo: "query" }),
+          pane(chartKind({ runId: "" }), { id: "chart", linkedTo: "query", follows: true }),
         ),
-        pane(structureKind({ table: "sample_orders" }), { id: "inspector" }),
+        pane(structureKind({ table: "orders" }), { id: "inspector" }),
       ),
   },
   {
     id: "stress-10",
-    label: "Stress: 10 panes",
+    label: "Ten panes",
     layout: () =>
       row(
         { id: "r" },

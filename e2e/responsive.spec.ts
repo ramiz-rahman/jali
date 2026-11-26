@@ -14,7 +14,7 @@ test("responsive: stress preset folds step by step and never scrolls sideways", 
   const counts: number[] = [];
   const report: string[] = [];
   await app.open({ size: SIZES[0] });
-  await app.preset("Stress: 10 panes");
+  await app.preset("Ten panes");
   for (const size of SIZES) {
     await page.setViewportSize(size);
     await app.stable();
@@ -68,7 +68,7 @@ test("responsive: single view has a pane switcher that switches panes and restor
   page,
 }) => {
   await app.open({ size: { width: 1440, height: 900 } });
-  await app.preset("Stress: 10 panes");
+  await app.preset("Ten panes");
   const urlBefore = new URL(page.url()).search;
   const wide = await app.visibleIds();
   await page.setViewportSize({ width: 390, height: 844 });

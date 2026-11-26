@@ -5,7 +5,7 @@
 import { test, expect } from "./fixtures/app";
 
 for (const mode of ["light", "dark"] as const) {
-  for (const preset of ["Chain", "Stress: 10 panes"]) {
+  for (const preset of ["Chain", "Ten panes"]) {
     for (const size of [
       { width: 1920, height: 1080 },
       { width: 1440, height: 900 },

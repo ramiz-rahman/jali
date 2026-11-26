@@ -6,7 +6,7 @@ test.describe("Accessibility", () => {
     page,
   }) => {
     await app.open({ size: { width: 1920, height: 1000 } });
-    await app.preset("Stress: 10 panes");
+    await app.preset("Ten panes");
     const regions = page.locator("section[data-pane]");
     const n = await regions.count();
     expect(n).toBe(10);
