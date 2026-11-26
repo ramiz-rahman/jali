@@ -1,0 +1,636 @@
+/*
+ * The probe's DNS console (panes/probe/dns.tsx), set out like a zone file: one row per record type, its
+ * answer in plain view, agreement and cache time at the right edge. A row locks on when picked and opens beneath.
+ * CyberSpec's colours only: cyan (signal) is an answer in hand, yellow (flag) the thing to look at (resolvers that
+ * disagree, a failure, an expired cache), the accent the locked row. Motion follows CyberSpec's --cy-fx-* tokens, so
+ * it calms or stops with the FX level. Imported at the top of live.css.
+ */
+@layer app {
+  .dnsz {
+    --dnsz-type: 8.5rem;
+    --dnsz-pad: 12px;
+    container-type: inline-size;
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* The kit sets every list in a panel with dashes and padding; these lists draw their own. */
+  .hs-measure .dnsz .dnsz-zone > li {
+    padding-inline: 0;
+  }
+  .hs-measure .dnsz :is(.dnsz-zone, .dnsz-recs, .dnsz-hints ul) > li:not([data-open])::before {
+    content: none;
+  }
+  .hs-measure .dnsz :is(p, .dnsz-why) {
+    max-width: none;
+  }
+
+  /* ---------------------------------------------------------------- summary */
+  .dnsz-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  .dnsz-summary > p {
+    color: var(--cy-ink);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+  .dnsz-summary strong {
+    color: var(--cy-ink-hi);
+    font-weight: 700;
+  }
+  .dnsz-summary strong[data-tone="flag"] {
+    color: var(--cy-flag);
+  }
+  .dnsz-count {
+    margin-inline-start: 8px;
+    color: var(--cy-signal);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    font-variant-numeric: tabular-nums;
+    animation: var(--cy-fx-pulse, none) 1.2s ease-in-out infinite;
+  }
+  .dnsz-dnssec {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border: 1px solid var(--cy-line-deco);
+    background: none;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: 0.03em;
+    cursor: pointer;
+  }
+  .dnsz-dnssec[data-dnssec="all"] {
+    color: var(--cy-signal);
+  }
+  .dnsz-dnssec[data-dnssec="some"] {
+    color: var(--cy-flag);
+  }
+  .dnsz-dnssec:hover {
+    border-color: var(--cy-line-ctl);
+    background: var(--cy-fill-hover);
+    color: var(--cy-ink-hi);
+  }
+  .dnsz-dnssec[aria-expanded="true"] {
+    border-color: var(--cy-line-hot);
+  }
+  .dnsz-dnssec:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: 2px;
+  }
+  .dnsz-tools {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  /* Watching is on: cyan, the colour of what you have set going. */
+  .dnsz-watch[aria-pressed="true"] {
+    border-color: var(--cy-signal);
+    color: var(--cy-signal);
+  }
+  .dnsz-why {
+    padding-inline-start: 12px;
+    border-inline-start: 2px solid var(--cy-line-ctl);
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+    animation: var(--cy-fx-in, none) 220ms var(--cy-ease-snap) backwards;
+  }
+  .dnsz-lock {
+    flex: none;
+    width: 11px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5px;
+  }
+
+  /* ---------------------------------------------------------------- the zone */
+  .dnsz-zone {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid var(--cy-line-deco);
+    list-style: none;
+  }
+  .dnsz-row {
+    position: relative;
+    border-block-end: 1px solid var(--cy-line-deco);
+  }
+  .dnsz-head {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--dnsz-type) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 16px;
+    width: 100%;
+    min-height: 46px;
+    padding: 7px var(--dnsz-pad);
+    border: 0;
+    background: none;
+    color: var(--cy-ink);
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--cy-t-fast) linear;
+  }
+  /* Scan: a tick on the leading edge follows the pointer down the zone. */
+  .dnsz-head::before {
+    content: "";
+    position: absolute;
+    inset-block: 8px;
+    inset-inline-start: 0;
+    width: 2px;
+    background: var(--cy-signal);
+    opacity: 0;
+    transition: opacity var(--cy-t-fast) linear;
+  }
+  .dnsz-head:hover {
+    background: var(--cy-fill-hover);
+  }
+  .dnsz-head:hover::before {
+    opacity: 1;
+  }
+  .dnsz-head:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: -2px;
+  }
+
+  .dnsz-type {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-lead);
+    font-weight: var(--hs-weight-title);
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+  }
+  .dnsz-type > small {
+    overflow: hidden;
+    color: var(--cy-ink-mute);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-body);
+    letter-spacing: 0.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dnsz-values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 20px;
+    min-width: 0;
+  }
+  .dnsz-value {
+    overflow: hidden;
+    max-width: 100%;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dnsz-value[data-only] {
+    color: var(--cy-flag);
+  }
+  .dnsz-more {
+    color: var(--cy-signal);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+  .dnsz-none,
+  .dnsz-what {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+  .dnsz-what {
+    color: var(--cy-ink);
+  }
+
+  /* The right edge: lock, CF = G, and the cache draining. Fixed widths so the column lines up down the zone. */
+  .dnsz-meta {
+    display: grid;
+    grid-template-columns: 11px 6ch 13ch;
+    align-items: center;
+    gap: 14px;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .dnsz-meta > .dnsz-lock {
+    grid-column: 1;
+    color: var(--cy-signal);
+  }
+  .dnsz-cmp {
+    grid-column: 2;
+    text-align: center;
+  }
+  .dnsz-cmp[data-tone="flag"] {
+    color: var(--cy-flag);
+  }
+  .dnsz-ttl {
+    grid-column: 3;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    align-items: center;
+    gap: 8px;
+    color: var(--cy-ink);
+    text-align: end;
+  }
+  .dnsz-ttl > i {
+    width: 28px;
+    height: 3px;
+    background: var(--cy-line-deco);
+  }
+  .dnsz-ttl > i > b {
+    display: block;
+    height: 100%;
+    background: var(--cy-signal);
+  }
+  .dnsz-ttl[data-expired] {
+    color: var(--cy-flag);
+  }
+
+  /* Nothing here: the row stays, quieter, so the types that hold something stand out. */
+  .dnsz-row[data-empty]:not([data-open]) .dnsz-head {
+    min-height: 40px;
+  }
+  .dnsz-row[data-empty]:not([data-open]) .dnsz-type {
+    color: var(--cy-ink-mute);
+  }
+  .dnsz-row[data-empty]:not([data-open]) .dnsz-type > small {
+    color: color-mix(in srgb, var(--cy-ink-mute) 70%, transparent);
+  }
+
+  /* Asking: a light sweeps along the row until both answers are in; then the row decodes into place. */
+  .dnsz-row[data-state="loading"] .dnsz-head {
+    background-image: linear-gradient(
+      90deg,
+      transparent 30%,
+      color-mix(in srgb, var(--cy-signal) 12%, transparent) 50%,
+      transparent 70%
+    );
+    background-size: 300% 100%;
+    animation: var(--cy-fx-sweep, none) 1.1s linear infinite;
+  }
+  .dnsz-row[data-state="loading"] :is(.dnsz-none, .dnsz-cmp) {
+    animation: var(--cy-fx-pulse, none) 0.9s ease-in-out infinite;
+  }
+  .dnsz-row:is([data-state="ready"], [data-state="failed"]) .dnsz-values {
+    animation: var(--cy-fx-in, none) 260ms var(--cy-ease-snap) backwards;
+  }
+
+  /* Locked: the accent rail, a faint wash, and lock-on corners standing just off the row. */
+  .dnsz-row[data-open] {
+    background: color-mix(in srgb, var(--cy-accent) 6%, transparent);
+  }
+  .dnsz-row[data-open] > .dnsz-head::before {
+    inset-block: 0;
+    width: 2px;
+    background: var(--cy-accent);
+    opacity: 1;
+  }
+  .dnsz-row[data-open]::before,
+  .dnsz-row[data-open]::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    width: 8px;
+    height: 8px;
+    border: 0 solid var(--cy-accent);
+    pointer-events: none;
+  }
+  .dnsz-row[data-open]::before {
+    inset: -4px auto auto -4px;
+    border-block-start-width: 2px;
+    border-inline-start-width: 2px;
+  }
+  .dnsz-row[data-open]::after {
+    inset: auto -4px -4px auto;
+    border-block-end-width: 2px;
+    border-inline-end-width: 2px;
+  }
+  .dnsz-row[data-open]:has(+ .dnsz-row) {
+    z-index: 1;
+  }
+
+  /* ---------------------------------------------------------------- an open row */
+  .dnsz-detail {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    padding: 2px var(--dnsz-pad) 16px calc(var(--dnsz-type) + var(--dnsz-pad) + 16px);
+    animation: var(--cy-fx-in, none) 220ms var(--cy-ease-snap) backwards;
+  }
+
+  .dnsz-recs {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dnsz-recs > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 2px 12px;
+    padding: 6px 10px;
+    border-inline-start: 2px solid color-mix(in srgb, var(--cy-signal) 55%, transparent);
+    background: color-mix(in srgb, var(--cy-signal) 4%, transparent);
+  }
+  .dnsz-recs > li[data-only] {
+    border-inline-start-color: var(--cy-flag);
+  }
+  .dnsz-rec-value {
+    min-width: 0;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    overflow-wrap: anywhere;
+  }
+  .dnsz-rec-by {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    white-space: nowrap;
+  }
+  [data-only] > .dnsz-rec-by {
+    color: var(--cy-flag);
+  }
+  .dnsz-rec-note {
+    grid-column: 1 / -1;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    overflow-wrap: anywhere;
+  }
+  .dnsz-all {
+    justify-self: start;
+  }
+
+  .dnsz-hints {
+    display: grid;
+    gap: 6px;
+  }
+  .dnsz-hints ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hs-measure .dnsz .dnsz-hints ul > li {
+    display: inline-flex;
+    gap: 6px;
+    padding: 3px 8px;
+    border: 1px solid var(--cy-line-ctl);
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+  .dnsz-hints li > span {
+    color: var(--cy-ink-mute);
+  }
+  .hs-measure .dnsz .dnsz-hints li[data-tone="signal"] {
+    border-color: var(--cy-signal);
+    color: var(--cy-signal);
+  }
+  .dnsz-hints > p {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+  }
+
+  /* The question and both resolvers' responses: one small table, resolver by property. */
+  .dnsz-ask {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .dnsz-question {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+  }
+  .dnsz-question > span,
+  .dnsz-resolvers tbody th {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: 0.02em;
+  }
+  .hs-measure .dnsz-question code {
+    color: var(--cy-ink-hi);
+    font-size: var(--hs-text-mono);
+  }
+  .dnsz-question code::after {
+    content: "";
+    display: inline-block;
+    width: 7px;
+    height: 13px;
+    margin-inline-start: 3px;
+    vertical-align: -2px;
+    background: var(--cy-signal);
+    animation: var(--cy-fx-blink, none) 1.1s step-end infinite;
+  }
+  .dnsz-resolvers {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+  .dnsz-resolvers :is(th, td) {
+    padding: 5px 12px 5px 0;
+    border-block-end: 1px solid var(--cy-line-deco);
+    text-align: start;
+    vertical-align: baseline;
+    overflow-wrap: anywhere;
+  }
+  .dnsz-resolvers tr > :first-child {
+    width: 6.5rem;
+  }
+  .dnsz-resolvers thead th {
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-title);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+  }
+  .dnsz-resolvers thead small {
+    margin-inline-start: 8px;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .dnsz-resolvers td {
+    color: var(--cy-ink);
+  }
+  .dnsz-resolvers [data-tone="ok"] {
+    color: var(--cy-signal);
+  }
+  .dnsz-resolvers [data-tone="flag"] {
+    color: var(--cy-flag);
+  }
+  .dnsz-dim,
+  .dnsz-wait {
+    color: var(--cy-ink-mute);
+  }
+  .dnsz-wait {
+    animation: var(--cy-fx-pulse, none) 1.2s ease-in-out infinite;
+  }
+  .dnsz-failed {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+  }
+  .dnsz-cache {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .dnsz-cache-bar {
+    flex: 1 1 auto;
+    max-width: 160px;
+    height: 3px;
+    background: var(--cy-line-deco);
+  }
+  .dnsz-cache-bar > i {
+    display: block;
+    height: 100%;
+    background: var(--cy-signal);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.dnsz-cache-bar > i, .dnsz-ttl b) {
+      transition: width 1s linear;
+    }
+  }
+  .dnsz-cache-time {
+    color: var(--cy-ink-hi);
+    white-space: nowrap;
+  }
+  .dnsz-cache-time small {
+    color: var(--cy-ink-mute);
+    font-size: inherit;
+  }
+  .dnsz-cache[data-expired] .dnsz-cache-time {
+    color: var(--cy-flag);
+  }
+
+  .dnsz-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  /* A type whose answer changed since the one before: yellow, the colour of the thing to look at. */
+  .dnsz-changed {
+    color: var(--cy-flag);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+  .dnsz-change {
+    padding-inline-start: 10px;
+    border-inline-start: 2px solid var(--cy-flag);
+    color: var(--cy-ink);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+    overflow-wrap: anywhere;
+    animation: var(--cy-fx-in, none) 220ms var(--cy-ease-snap) backwards;
+  }
+  .dnsz-change code {
+    margin-inline-start: 12px;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+    white-space: nowrap;
+  }
+  .dnsz-change code[data-change="removed"] {
+    color: var(--cy-ink-mute);
+    text-decoration: line-through;
+  }
+  .dnsz-verdict {
+    flex: 1 1 280px;
+    padding-inline-start: 10px;
+    border-inline-start: 2px solid var(--cy-line-ctl);
+    color: var(--cy-ink);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+  .dnsz-verdict[data-tone="ok"] {
+    border-color: var(--cy-signal);
+  }
+  .dnsz-verdict[data-tone="flag"] {
+    border-color: var(--cy-flag);
+  }
+
+  /* ---------------------------------------------------------------- narrow: the meta drops under the type */
+  @container (max-width: 520px) {
+    .dnsz {
+      --dnsz-pad: 8px;
+    }
+    .dnsz-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+    }
+    .dnsz-type {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .dnsz-values {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .dnsz-meta {
+      grid-row: 1;
+      grid-column: 2;
+    }
+    .dnsz-meta {
+      grid-template-columns: 11px auto 7ch;
+      gap: 10px;
+    }
+    .dnsz-ttl {
+      grid-template-columns: 1fr;
+    }
+    .dnsz-ttl > i {
+      display: none;
+    }
+    .dnsz-detail {
+      padding-inline-start: var(--dnsz-pad);
+    }
+    .dnsz-resolvers tr > :first-child {
+      width: 5rem;
+    }
+    .dnsz-resolvers thead small {
+      display: none;
+    }
+  }
+}
