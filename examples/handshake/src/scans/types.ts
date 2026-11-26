@@ -85,9 +85,16 @@ export type FormatId =
   | "path-tracert"
   | "path-mtr";
 
+/** The channels a radio may use, per band, as its OS reports them for the country it is in. */
+export type AllowedChannels = Partial<Record<Band, number[]>>;
+
 export interface WifiScan {
   kind: "wifi";
   networks: WifiNetwork[];
+  /** The channels this computer may use where it is (macOS lists them); absent when the tool does not say. */
+  allowed?: AllowedChannels;
+  /** The regulatory country the radio is set to, such as `GB` or `BD`, when the tool says. */
+  country?: string;
 }
 export interface DevicesScan {
   kind: "devices";

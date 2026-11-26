@@ -2,6 +2,7 @@
  * What the app says about each kind of scan, in one table: its name, how much it holds, a few words on what is in
  * it, and its title. Lists, titles, the paste preview and the scan panes all read it, so a new kind is one entry.
  */
+import { plural } from "#src/format.ts";
 import type { ScanData, ScanKind } from "./types";
 
 export type ScanOf<K extends ScanKind> = Extract<ScanData, { kind: K }>;
@@ -17,9 +18,7 @@ interface KindInfo<K extends ScanKind> {
   title: (scan: ScanOf<K>) => string;
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
-const SCAN_KINDS: { [K in ScanKind]: KindInfo<K> } = {
+const KIND_INFO: { [K in ScanKind]: KindInfo<K> } = {
   wifi: {
     name: "Wi-Fi",
     count: (s) => plural(s.networks.length, "network"),
@@ -42,9 +41,16 @@ const SCAN_KINDS: { [K in ScanKind]: KindInfo<K> } = {
   },
 };
 
+/** The kinds of scan, in the order the app lists them. */
+export const SCAN_KINDS = Object.keys(KIND_INFO) as ScanKind[];
+
+/** `value` as a kind of scan, if it is one (a pane's stored choice, a ref's kind). */
+export const scanKindOf = (value: unknown): ScanKind | undefined =>
+  SCAN_KINDS.find((k) => k === value);
+
 /** The name of a kind of scan: "Wi-Fi". */
-export const kindName = (kind: ScanKind) => SCAN_KINDS[kind].name;
+export const kindName = (kind: ScanKind) => KIND_INFO[kind].name;
 
 /** What the app says about this scan. The one cast: TypeScript cannot pair a union's kind with its own entry. */
 export const describeScan = <S extends ScanData>(scan: S) =>
-  SCAN_KINDS[scan.kind] as unknown as KindInfo<S["kind"]>;
+  KIND_INFO[scan.kind] as unknown as KindInfo<S["kind"]>;

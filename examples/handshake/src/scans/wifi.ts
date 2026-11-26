@@ -5,7 +5,15 @@
  * which no one-line command reports on Windows or Linux and which is guessed and marked as estimated.
  */
 import { bandOfChannel, channelOfFrequency, dbmOfQuality, guessWidth } from "./net";
-import { fail, ok, type Band, type ParseResult, type WifiNetwork, type WifiScan } from "./types";
+import {
+  fail,
+  ok,
+  type AllowedChannels,
+  type Band,
+  type ParseResult,
+  type WifiNetwork,
+  type WifiScan,
+} from "./types";
 
 const REDACTED = "<redacted>";
 
@@ -79,6 +87,43 @@ function macNetwork(name: string, a: MacAttrs, current: boolean): WifiNetwork {
   });
 }
 
+/**
+ * macOS's list of the channels the radio may use where it is: "1 (2GHz), 2 (2GHz), …, 149 (5GHz), 1 (6GHz)" (text
+ * form, and each item of the JSON array). An item without a band, as older versions print, takes the band its number
+ * implies. Undefined when there is no list.
+ */
+export function parseSupportedChannels(raw: unknown): AllowedChannels | undefined {
+  const items = Array.isArray(raw)
+    ? raw.filter((v): v is string | number => typeof v === "string" || typeof v === "number")
+    : typeof raw === "string"
+      ? raw.split(",")
+      : [];
+  const out: AllowedChannels = {};
+  for (const item of items) {
+    const text = String(item);
+    const ch = /^\s*(\d+)/.exec(text);
+    if (!ch?.[1]) continue;
+    const channel = Number(ch[1]);
+    const band = bandOfText(text) ?? bandOfChannel(channel);
+    const list = (out[band] ??= []);
+    if (!list.includes(channel)) list.push(channel);
+  }
+  for (const list of Object.values(out)) list.sort((a, b) => a - b);
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** The scan, with what the radio may use where it is, when the output said. */
+const wifiScan = (
+  networks: WifiNetwork[],
+  allowed: AllowedChannels | undefined,
+  country: string | undefined,
+): WifiScan => ({
+  kind: "wifi",
+  networks,
+  ...(allowed ? { allowed } : {}),
+  ...(country ? { country } : {}),
+});
+
 /** `system_profiler SPAirPortDataType -json`. */
 export function parseMacosJson(text: string): ParseResult<WifiScan> {
   let root: unknown;
@@ -116,20 +161,32 @@ export function parseMacosJson(text: string): ParseResult<WifiScan> {
   const top = asRecord(root)?.SPAirPortDataType;
   if (!Array.isArray(top))
     return fail("This JSON has no SPAirPortDataType: it is not system_profiler's Wi-Fi output.");
+  // The allowed channels come from the interface that scanned (the first with networks), else the first that lists any.
+  let allowed: AllowedChannels | undefined;
+  let country: string | undefined;
+  let fromScanner = false;
   for (const section of top) {
     const interfaces = asRecord(section)?.spairport_airport_interfaces;
     if (!Array.isArray(interfaces)) continue;
     for (const itf of interfaces) {
       const r = asRecord(itf);
       if (!r) continue;
+      const before = networks.length;
       if (r.spairport_current_network_information)
         fromEntry(r.spairport_current_network_information, true);
       const others = r.spairport_airport_other_local_wireless_networks;
       if (Array.isArray(others)) for (const o of others) fromEntry(o, false);
+      const scanned = networks.length > before;
+      const list = parseSupportedChannels(r.spairport_supported_channels);
+      if (list && (!allowed || (scanned && !fromScanner))) {
+        allowed = list;
+        country = str(r.spairport_wireless_country_code) ?? country;
+        fromScanner = scanned;
+      }
     }
   }
   return networks.length
-    ? ok({ kind: "wifi", networks })
+    ? ok(wifiScan(networks, allowed, country))
     : fail(
         "No networks in this output. Is Wi-Fi on? On macOS the list is empty while Wi-Fi is off.",
       );
@@ -141,8 +198,16 @@ const indentOf = (line: string) => line.length - line.trimStart().length;
 export function parseMacosText(text: string): ParseResult<WifiScan> {
   const lines = text.split(/\r?\n/);
   const networks: WifiNetwork[] = [];
+  // The first interface's list and country, which come before its networks (a network's own Country Code is skipped
+  // because it is read inside the network sections below).
+  let allowed: AllowedChannels | undefined;
+  let country: string | undefined;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? "";
+    const supported = /^\s*Supported Channels:\s*(.+)$/.exec(line);
+    if (supported?.[1] && !allowed) allowed = parseSupportedChannels(supported[1]);
+    const cc = /^\s*Country Code:\s*(\S+)\s*$/.exec(line);
+    if (cc?.[1] && !country) country = cc[1];
     const header = /^\s*(Current Network Information|Other Local Wi-Fi Networks):\s*$/.exec(line);
     if (!header) continue;
     const current = header[1] === "Current Network Information";
@@ -188,7 +253,7 @@ export function parseMacosText(text: string): ParseResult<WifiScan> {
     i = end - 1;
   }
   return networks.length
-    ? ok({ kind: "wifi", networks })
+    ? ok(wifiScan(networks, allowed, country))
     : fail("No networks found under 'Other Local Wi-Fi Networks'. Is Wi-Fi on?");
 }
 

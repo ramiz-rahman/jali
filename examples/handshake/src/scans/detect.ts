@@ -49,7 +49,7 @@ export const FORMATS: FormatInfo[] = [
     id: "devices-nmap",
     kind: "devices",
     label: "nmap XML",
-    command: "nmap -sn -oX - 192.168.1.0/24",
+    command: "nmap -sn -oX - <your subnet>",
   },
   {
     id: "path-traceroute",
@@ -58,7 +58,7 @@ export const FORMATS: FormatInfo[] = [
     command: "traceroute example.com",
   },
   { id: "path-tracert", kind: "path", label: "tracert (Windows)", command: "tracert example.com" },
-  { id: "path-mtr", kind: "path", label: "mtr report", command: "mtr --report example.com" },
+  { id: "path-mtr", kind: "path", label: "mtr report", command: "mtr --report -c 10 example.com" },
 ];
 
 export const formatInfo = (id: FormatId): FormatInfo =>

@@ -19,31 +19,38 @@ export interface IpInfo {
   cls: IpClass;
   /** Short badge text. */
   label: string;
-  /** One line on what the range is. */
+  /** One line on what the range means. */
   note: string;
+  /** The blocks it covers and the RFC that sets them aside, where there is one. */
+  range?: string;
 }
 
 const INFO: Record<IpClass, Omit<IpInfo, "cls">> = {
   private: {
     label: "Private",
-    note: "RFC 1918 (10/8, 172.16/12, 192.168/16): only routable inside a network like yours.",
+    note: "Only routable inside a network like yours.",
+    range: "10/8, 172.16/12, 192.168/16 (RFC 1918)",
   },
   cgnat: {
     label: "CGNAT",
-    note: "100.64.0.0/10 (RFC 6598): your ISP's carrier-grade NAT. Many subscribers share one public IPv4 address.",
+    note: "Your ISP's carrier-grade NAT: many subscribers share one public IPv4 address.",
+    range: "100.64/10 (RFC 6598)",
   },
   documentation: {
     label: "Documentation",
-    note: "192.0.2/24, 198.51.100/24 and 203.0.113/24 (RFC 5737) are reserved for examples. Real traffic never uses them: this is a made-up or redacted trace.",
+    note: "Reserved for examples. Real traffic never uses these addresses: this is a made-up or redacted trace.",
+    range: "192.0.2/24, 198.51.100/24, 203.0.113/24 (RFC 5737)",
   },
-  loopback: { label: "Loopback", note: "127/8: this machine." },
+  loopback: { label: "Loopback", note: "This machine.", range: "127/8" },
   "link-local": {
     label: "Link-local",
-    note: "169.254/16: self-assigned when DHCP fails; not routed.",
+    note: "Self-assigned when DHCP fails; not routed.",
+    range: "169.254/16",
   },
   benchmark: {
     label: "Benchmark",
-    note: "198.18/15 (RFC 2544): reserved for lab testing; some ISPs and VPNs use it internally.",
+    note: "Reserved for lab testing; some ISPs and VPNs use it internally.",
+    range: "198.18/15 (RFC 2544)",
   },
   reserved: { label: "Reserved", note: "Multicast or otherwise not a normal unicast address." },
   public: {
@@ -192,17 +199,13 @@ export function analysePath(scan: PathScan): PathSummary {
     const n = r.notes;
     if (r.isGateway)
       n.push(
-        "Your router: the default gateway. Latency here is your Wi-Fi or cable to it, before the internet is involved.",
+        "The default gateway. Its round trip is your Wi-Fi or cable alone, before the internet is involved: if it is slow, the problem is at home.",
       );
     if (r.ip?.cls === "cgnat") {
       n.push(
-        "Carrier-grade NAT. Your ISP translates many homes onto few public IPv4 addresses, so inbound connections (port forwarding, self-hosting) cannot reach you over IPv4. IPv6, if you have it, is not affected.",
+        "Port forwarding and self-hosting over IPv4 cannot work from behind it. IPv6, if you have it, is not affected.",
       );
     }
-    if (r.isFirstPublic)
-      n.push(
-        "First public address: your traffic has left your ISP's internal network, or reached its edge.",
-      );
     if (r.ip?.cls === "documentation") n.push(INFO.documentation.note);
     if (r.silent) {
       n.push(
@@ -235,7 +238,7 @@ export function analysePath(scan: PathScan): PathSummary {
       );
     if (r.hop.note?.startsWith("!"))
       n.push(
-        `Probe returned ${r.hop.note}: ${ANNOTATIONS[r.hop.note] ?? "an ICMP error from this router"}.`,
+        `Probe returned ${r.hop.note}: ${ANNOTATIONS[r.hop.note]?.toLowerCase() ?? "an ICMP error from this router"}.`,
       );
     else if (r.hop.note && !r.silent) n.push(r.hop.note);
   });
@@ -255,11 +258,12 @@ export function analysePath(scan: PathScan): PathSummary {
   };
 }
 
-const ANNOTATIONS: Record<string, string> = {
-  "!H": "host unreachable",
-  "!N": "network unreachable",
-  "!P": "protocol unreachable",
-  "!X": "administratively prohibited",
-  "!F": "fragmentation needed",
-  "!S": "source route failed",
+/** What a traceroute annotation means, in a few words. */
+export const ANNOTATIONS: Record<string, string> = {
+  "!H": "Host unreachable",
+  "!N": "Network unreachable",
+  "!P": "Protocol unreachable",
+  "!X": "Administratively prohibited",
+  "!F": "Fragmentation needed",
+  "!S": "Source route failed",
 };

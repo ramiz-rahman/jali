@@ -1,112 +1,148 @@
 /**
- * The commands that make a scan, per operating system: what to run, what it shows, and what it cannot. Each is a
- * single line the person copies; none needs more than the OS provides, except nmap, which is optional.
+ * The commands that make a scan, per operating system and per kind of scan. Each kind has a way that needs nothing
+ * the OS does not ship, and some have a thorough way that needs a tool installed first. Every command is one line
+ * the person copies and runs as is: where it needs their subnet, the line works it out itself (macOS, Linux) or the
+ * note says exactly what to change (Windows).
+ *
+ * Checked on macOS 26 (system_profiler, arp, traceroute; nmap 7.99 and mtr 0.96 from Homebrew) and Ubuntu 24.04
+ * (iproute2, traceroute, mtr-tiny, nmap). The outputs were read back through the parsers in detect.ts.
  */
 import type { ScanKind } from "./types";
 
 export type Os = "macos" | "windows" | "linux";
 
+/** One way to make a scan. */
+export interface ScanWay {
+  command: string;
+  /** What it needs beyond the OS: run once, before the command. */
+  install?: { command: string; label?: string } | { href: string; label: string };
+  /** It asks for the password (sudo) or an Administrator terminal. */
+  admin?: boolean;
+  /** What to know, in a sentence or two. */
+  note?: string;
+}
+
 export interface ScanCommand {
   kind: ScanKind;
-  title: string;
-  /** What it reads, in one line. */
+  /** What it shows, in one line. */
   what: string;
-  command: string;
-  /** A second way, shown after the first. */
-  alternative?: { command: string; label: string };
-  /** What to know before running it. */
-  caveat?: string;
+  /** Needs nothing the OS does not ship. */
+  builtIn: ScanWay;
+  /** Sees more, and needs a tool. */
+  thorough?: ScanWay & { gain: string; tool: string };
 }
 
 export const OS_LABEL: Record<Os, string> = { macos: "macOS", windows: "Windows", linux: "Linux" };
+
+const MTR_GAIN = "Loss and jitter at every hop, from ten probes each. Takes about ten seconds.";
+const NMAP_GAIN =
+  "Asks every address on your subnet, so it finds devices that have been quiet, with their MACs.";
 
 export const COMMANDS: Record<Os, ScanCommand[]> = {
   macos: [
     {
       kind: "wifi",
-      title: "Wi-Fi networks nearby",
       what: "Every network your Mac can hear: channel, width, signal and noise.",
-      command: "system_profiler SPAirPortDataType -json",
-      caveat:
-        "Without Location Services permission for your terminal, macOS prints every network name as <redacted>. Channels and signals still come through, which is all the channel map needs.",
+      builtIn: {
+        command: "system_profiler SPAirPortDataType -json",
+        note: "Names show as `<redacted>`: macOS only reveals them to an app with Location Services, and on macOS 26 a terminal cannot get it. Channels, signal and the channels your Mac may use come through either way, and they are all the channel map needs.",
+      },
     },
     {
       kind: "devices",
-      title: "Devices your Mac has talked to",
-      what: "The ARP cache: every address on your subnet this Mac has exchanged packets with lately.",
-      command: "arp -a",
-      alternative: {
-        label: "A sweep that finds the quiet ones too (needs nmap)",
-        command: "nmap -sn -oX - 192.168.1.0/24",
+      what: "The devices this Mac has talked to lately: its ARP cache.",
+      builtIn: { command: "arp -a" },
+      thorough: {
+        tool: "nmap",
+        gain: NMAP_GAIN,
+        command: 'sudo nmap -sn -oX - "$(ipconfig getifaddr en0 || ipconfig getifaddr en1)/24"',
+        install: { command: "brew install nmap" },
+        admin: true,
+        note: "The `$(…)` part fills in your Mac's address, and `/24` widens it to the subnet. `sudo` lets nmap use ARP; without it nmap finds fewer devices and no MACs.",
       },
-      caveat: "Replace 192.168.1.0/24 with your network (ifconfig shows your address and mask).",
     },
     {
       kind: "path",
-      title: "The path to a host",
-      what: "Each router between you and the destination, with three round-trip times.",
-      command: "traceroute example.com",
-      alternative: {
-        label: "Loss per hop over ten probes (needs mtr)",
-        command: "mtr --report -c 10 example.com",
+      what: "Each router between you and a site, with three round-trip times each.",
+      builtIn: { command: "traceroute example.com" },
+      thorough: {
+        tool: "mtr",
+        gain: MTR_GAIN,
+        command: "sudo mtr --report -c 10 example.com",
+        install: { command: "brew install mtr" },
+        admin: true,
+        note: "On macOS mtr can only send its probes as root, so without `sudo` it stops with “Failure to open IPv4 sockets”.",
       },
     },
   ],
   windows: [
     {
       kind: "wifi",
-      title: "Wi-Fi networks nearby",
-      what: "Every network and each access point (BSSID) with signal, radio type, band and channel.",
-      command: "netsh wlan show networks mode=bssid",
-      caveat:
-        "Windows reports signal as a percentage, and no channel width: the map assumes a typical one and marks it as a guess.",
+      what: "Every network and access point: signal, radio type, band and channel.",
+      builtIn: {
+        command: "netsh wlan show networks mode=bssid",
+        note: "Windows 11 lists networks only when Location is on (Settings › Privacy & security › Location). It reports signal as a percentage and no channel width, so the map marks the width as a guess.",
+      },
     },
     {
       kind: "devices",
-      title: "Devices your PC has talked to",
-      what: "The ARP cache: every address on your subnet this PC has exchanged packets with lately.",
-      command: "arp -a",
-      alternative: {
-        label: "A sweep that finds the quiet ones too (needs nmap)",
-        command: "nmap -sn -oX - 192.168.1.0/24",
+      what: "The devices this PC has talked to lately: its ARP cache.",
+      builtIn: {
+        command: "arp -a",
+        note: "Each network adapter is listed separately, virtual ones included.",
       },
-      caveat: "Windows lists each network adapter separately, including virtual ones.",
+      thorough: {
+        tool: "nmap",
+        gain: NMAP_GAIN,
+        command: "nmap -sn -oX - 192.168.1.0/24",
+        install: {
+          href: "https://nmap.org/download.html#windows",
+          label: "Get the installer at nmap.org",
+        },
+        admin: true,
+        note: "Change `192.168.1.0/24` to your subnet: if `ipconfig` shows your IPv4 address as 192.168.0.23, it is `192.168.0.0/24`. Without Administrator rights it reports no MACs.",
+      },
     },
     {
       kind: "path",
-      title: "The path to a host",
-      what: "Each router between you and the destination, with three round-trip times.",
-      command: "tracert example.com",
+      what: "Each router between you and a site, with three round-trip times each.",
+      builtIn: { command: "tracert example.com" },
     },
   ],
   linux: [
     {
       kind: "wifi",
-      title: "Wi-Fi networks nearby",
-      what: "Every network and access point with channel, frequency, rate, signal and security.",
-      command: "nmcli -f IN-USE,SSID,BSSID,CHAN,FREQ,RATE,SIGNAL,SECURITY dev wifi list",
-      alternative: {
-        label: "Terse form",
-        command: "nmcli -t -f IN-USE,SSID,BSSID,CHAN,FREQ,RATE,SIGNAL,SECURITY dev wifi list",
+      what: "Every network and access point: channel, frequency, rate, signal and security.",
+      builtIn: {
+        command: "nmcli -f IN-USE,SSID,BSSID,CHAN,FREQ,RATE,SIGNAL,SECURITY dev wifi list",
+        note: "Needs NetworkManager. It reports signal as a 0 to 100 quality and no channel width, so the map marks the width as a guess.",
       },
-      caveat:
-        "NetworkManager reports signal as a 0 to 100 quality, and no channel width: the map marks the width as a guess.",
     },
     {
       kind: "devices",
-      title: "Devices this machine has talked to",
-      what: "The neighbour cache: every address on your subnet this machine has exchanged packets with lately.",
-      command: "ip neigh",
-      alternative: { label: "Or the older form, or a sweep (needs nmap)", command: "arp -a" },
+      what: "The devices this machine has talked to lately: its neighbour cache.",
+      builtIn: { command: "ip neigh" },
+      thorough: {
+        tool: "nmap",
+        gain: NMAP_GAIN,
+        command: "sudo nmap -sn -oX - \"$(hostname -I | cut -d' ' -f1)/24\"",
+        install: { command: "sudo apt install nmap", label: "Debian, Ubuntu" },
+        admin: true,
+        note: "The `$(…)` part fills in your first address, and `/24` widens it to the subnet. `sudo` lets nmap use ARP; without it nmap finds fewer devices and no MACs.",
+      },
     },
     {
       kind: "path",
-      title: "The path to a host",
-      what: "Each router between you and the destination, with three round-trip times.",
-      command: "traceroute example.com",
-      alternative: {
-        label: "Loss per hop over ten probes (needs mtr)",
+      what: "Each router between you and a site, with three round-trip times each.",
+      builtIn: {
+        command: "traceroute example.com",
+        note: "Some distributions leave it out: `sudo apt install traceroute` adds it on Debian and Ubuntu.",
+      },
+      thorough: {
+        tool: "mtr",
+        gain: MTR_GAIN,
         command: "mtr --report -c 10 example.com",
+        install: { command: "sudo apt install mtr-tiny", label: "Debian, Ubuntu" },
       },
     },
   ],

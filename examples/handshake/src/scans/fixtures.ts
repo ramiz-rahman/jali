@@ -44,11 +44,54 @@ export const MACOS_JSON_REDACTED = `{
               "spairport_signal_noise" : "-66 dBm / -95 dBm"
             }
           ],
-          "spairport_status_information" : "spairport_status_connected"
+          "spairport_status_information" : "spairport_status_connected",
+          "spairport_supported_channels" : [
+            "1 (2GHz)",
+            "2 (2GHz)",
+            "3 (2GHz)",
+            "4 (2GHz)",
+            "5 (2GHz)",
+            "6 (2GHz)",
+            "7 (2GHz)",
+            "8 (2GHz)",
+            "9 (2GHz)",
+            "10 (2GHz)",
+            "11 (2GHz)",
+            "12 (2GHz)",
+            "13 (2GHz)",
+            "36 (5GHz)",
+            "40 (5GHz)",
+            "44 (5GHz)",
+            "48 (5GHz)",
+            "52 (5GHz)",
+            "56 (5GHz)",
+            "60 (5GHz)",
+            "64 (5GHz)",
+            "100 (5GHz)",
+            "104 (5GHz)",
+            "108 (5GHz)",
+            "112 (5GHz)",
+            "116 (5GHz)",
+            "120 (5GHz)",
+            "124 (5GHz)",
+            "128 (5GHz)",
+            "132 (5GHz)",
+            "136 (5GHz)",
+            "140 (5GHz)",
+            "149 (5GHz)",
+            "153 (5GHz)",
+            "157 (5GHz)",
+            "161 (5GHz)",
+            "165 (5GHz)"
+          ],
+          "spairport_wireless_country_code" : "GB"
         },
         {
           "_name" : "awdl0",
-          "spairport_card_type" : "spairport_wireless_card_type_wifi (0x14E4, 0x4387)"
+          "spairport_card_type" : "spairport_wireless_card_type_wifi (0x14E4, 0x4387)",
+          "spairport_supported_channels" : [
+            "6 (2GHz)"
+          ]
         }
       ],
       "spairport_software_information" : {
@@ -72,7 +115,7 @@ export const MACOS_TEXT = `Wi-Fi:
           Locale: ETSI
           Country Code: GB
           Supported PHY Modes: 802.11 a/b/g/n/ac/ax
-          Supported Channels: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 36, 40, 44, 48
+          Supported Channels: 1 (2GHz), 2 (2GHz), 3 (2GHz), 4 (2GHz), 5 (2GHz), 6 (2GHz), 7 (2GHz), 8 (2GHz), 9 (2GHz), 10 (2GHz), 11 (2GHz), 12 (2GHz), 13 (2GHz), 36 (5GHz), 40 (5GHz), 44 (5GHz), 48 (5GHz), 1 (6GHz), 5 (6GHz)
           Wake On Wireless: Supported
           Status: Connected
           Current Network Information:

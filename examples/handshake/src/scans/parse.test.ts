@@ -11,6 +11,7 @@ import {
   parseNetsh,
   parseNmcli,
   parseNmcliTerse,
+  parseSupportedChannels,
   splitTerse,
 } from "./wifi";
 import type { Hop, ParseResult, WifiNetwork } from "./types";
@@ -29,6 +30,37 @@ describe("mac addresses", () => {
     expect(normaliseMac("a86bad3c112f")).toBe("a8:6b:ad:3c:11:2f");
     expect(normaliseMac("(incomplete)")).toBeUndefined();
     expect(normaliseMac("1:2:3")).toBeUndefined();
+  });
+});
+
+describe("the channels macOS says the radio may use", () => {
+  it("reads the scanning interface's list and country from the JSON, not awdl0's", () => {
+    const scan = need(parseMacosJson(fx.MACOS_JSON_REDACTED));
+    expect(scan.country).toBe("GB");
+    expect(scan.allowed?.["2.4"]).toHaveLength(13);
+    expect(scan.allowed?.["5"]?.slice(0, 3)).toEqual([36, 40, 44]);
+    expect(scan.allowed?.["5"]).toContain(165);
+    expect(scan.allowed?.["6"]).toBeUndefined();
+  });
+  it("reads the text form's list, per band, and the interface's country", () => {
+    const scan = need(parseMacosText(fx.MACOS_TEXT));
+    expect(scan.country).toBe("GB");
+    expect(scan.allowed).toEqual({
+      "2.4": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+      "5": [36, 40, 44, 48],
+      "6": [1, 5],
+    });
+  });
+  it("places a channel with no band by its number, and says nothing for no list", () => {
+    expect(parseSupportedChannels("1, 6, 11, 149, 153")).toEqual({
+      "2.4": [1, 6, 11],
+      "5": [149, 153],
+    });
+    expect(parseSupportedChannels(undefined)).toBeUndefined();
+    expect(parseSupportedChannels([])).toBeUndefined();
+  });
+  it("leaves the list out for tools that do not print one", () => {
+    expect(need(parseNetsh(fx.NETSH)).allowed).toBeUndefined();
   });
 });
 

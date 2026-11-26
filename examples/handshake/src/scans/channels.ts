@@ -11,10 +11,12 @@
  *   fully) and to how loud the neighbour is. Partial overlap costs 25% more than the same overlap would as
  *   co-channel, because overlapping neighbours cannot decode each other's preambles to take turns.
  * - Your own network is left out of the score: moving it takes it away.
- * It does not know your country's allowed channels, radar events, or how much traffic each neighbour carries.
+ * - When the scan lists the channels this computer may use where it is (macOS does), only blocks made wholly of
+ *   those are ranked. Other tools do not say, and then every block is.
+ * It does not know about radar events, or how much traffic each neighbour carries.
  */
 import { centreMHz } from "./net";
-import type { Band, WifiNetwork } from "./types";
+import type { AllowedChannels, Band, WifiNetwork } from "./types";
 
 export interface Span {
   lowMHz: number;
@@ -73,6 +75,33 @@ export function blocks(band: Band, widthMHz: number): Block[] {
   return out;
 }
 
+/** The 20 MHz channels a block is made of. */
+export const channelsOf = (b: Block): number[] =>
+  b.primary === b.last
+    ? [b.primary]
+    : Array.from({ length: (b.last - b.primary) / 4 + 1 }, (_, i) => b.primary + 4 * i);
+
+/** Whether a block may be used where you are: every channel of it is on the band's list. No list allows all. */
+export const isAllowed = (b: Block, allowed: number[] | undefined): boolean =>
+  !allowed || channelsOf(b).every((c) => allowed.includes(c));
+
+/** Channels as people read them: "149 to 165" for an unbroken run, else "1, 6 and 11". */
+export function channelList(band: Band, channels: number[]): string {
+  const step = band === "2.4" ? 1 : 4;
+  const runs: [number, number][] = [];
+  for (const c of [...channels].sort((a, b) => a - b)) {
+    const last = runs[runs.length - 1];
+    if (last && c === last[1] + step) last[1] = c;
+    else runs.push([c, c]);
+  }
+  const parts = runs.flatMap(([a, b]) =>
+    a === b ? [String(a)] : b === a + step ? [String(a), String(b)] : [`${a} to ${b}`],
+  );
+  return parts.length > 1
+    ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
+    : (parts[0] ?? "");
+}
+
 /** The widths a band's blocks come in. */
 export const WIDTHS: Record<Band, number[]> = {
   "2.4": [20],
@@ -119,9 +148,27 @@ export interface Candidate {
 
 export const congestionOf = (load: number): number => Math.round(100 * (1 - Math.exp(-load / 1.5)));
 
-export type CongestionLabel = "Clear" | "Light" | "Busy" | "Congested";
+/** How busy a block is, in four steps, from its congestion percentage. */
+export type CongestionLevel = "clear" | "light" | "busy" | "congested";
+export const CONGESTION_LEVELS: readonly CongestionLevel[] = [
+  "clear",
+  "light",
+  "busy",
+  "congested",
+];
+export const congestionLevel = (congestion: number): CongestionLevel =>
+  congestion < 15 ? "clear" : congestion < 40 ? "light" : congestion < 65 ? "busy" : "congested";
+
+const LEVEL_LABEL = {
+  clear: "Clear",
+  light: "Light",
+  busy: "Busy",
+  congested: "Congested",
+} as const;
+export type CongestionLabel = (typeof LEVEL_LABEL)[CongestionLevel];
+export const levelLabel = (level: CongestionLevel): CongestionLabel => LEVEL_LABEL[level];
 export const congestionLabel = (congestion: number): CongestionLabel =>
-  congestion < 15 ? "Clear" : congestion < 40 ? "Light" : congestion < 65 ? "Busy" : "Congested";
+  levelLabel(congestionLevel(congestion));
 
 /** How badly the networks in `others` crowd a block. `others` should exclude the network being moved. */
 export function scoreBlock(block: Block, others: WifiNetwork[]): Candidate {
@@ -157,6 +204,10 @@ export interface Recommendation {
   current?: Candidate;
   /** You are already on the best one (or within a hair of it). */
   alreadyBest: boolean;
+  /** On 5 GHz, when the best block is on DFS channels (which some older devices cannot join): the best without. */
+  nonDfs?: Candidate;
+  /** How many blocks at this width you may use where you are; ranked holds at most four of them. */
+  choices: number;
   reasons: string[];
 }
 
@@ -168,6 +219,10 @@ export interface BandReport {
   label: CongestionLabel;
   /** What `congestion` measures, in words. */
   basis: string;
+  /** The channels you may use on this band, when the scan said; the tuner marks the rest. */
+  allowed?: number[];
+  /** The regulatory country the scan reported, for saying where the list comes from. */
+  country?: string;
   recommendation?: Recommendation;
 }
 
@@ -201,16 +256,34 @@ const rank = (a: Candidate, b: Candidate): number =>
     Number(isPsc(a.block.primary) && a.block.band === "6") ||
   a.block.primary - b.block.primary;
 
-function recommend(band: Band, all: WifiNetwork[], mine: WifiNetwork | undefined): Recommendation {
+/** Where the allowed list came from, in words: "your Mac's list for BD". */
+const listSource = (country: string | undefined) =>
+  `your computer's list for ${country ? country : "the country it is set to"}`;
+
+function recommend(
+  band: Band,
+  all: WifiNetwork[],
+  mine: WifiNetwork | undefined,
+  allowed: number[] | undefined,
+  country: string | undefined,
+): Recommendation | undefined {
   const others = all.filter((n) => n !== mine);
   const usual = band === "2.4" ? 20 : band === "5" ? 80 : 80;
-  const widthMHz = mine?.widthMHz && WIDTHS[band].includes(mine.widthMHz) ? mine.widthMHz : usual;
-  const scoreAll = (w: number) => blocks(band, w).map((b) => scoreBlock(b, others));
+  const scoreAll = (w: number) =>
+    blocks(band, w)
+      .filter((b) => isAllowed(b, allowed))
+      .map((b) => scoreBlock(b, others));
   // 2.4 GHz: only 1, 6 and 11 are candidates, whatever else is free.
   const forWidth = (w: number) => {
     const scored = scoreAll(w);
     return band === "2.4" ? scored.filter((c) => [1, 6, 11].includes(c.block.primary)) : scored;
   };
+  // Your width, or the usual one; where no block of it is allowed, the widest narrower one that has one.
+  const wanted = mine?.widthMHz && WIDTHS[band].includes(mine.widthMHz) ? mine.widthMHz : usual;
+  const widthMHz =
+    [...WIDTHS[band]].reverse().find((w) => w <= wanted && forWidth(w).length > 0) ??
+    WIDTHS[band].find((w) => forWidth(w).length > 0);
+  if (widthMHz === undefined) return undefined;
   const ranked = [...forWidth(widthMHz)].sort(rank);
   const best = ranked[0] as Candidate;
   const byWidth = WIDTHS[band]
@@ -230,6 +303,7 @@ function recommend(band: Band, all: WifiNetwork[], mine: WifiNetwork | undefined
           return scoreBlock(b, others);
         })()
       : undefined;
+  const nonDfs = band === "5" && best.block.dfs ? ranked.find((c) => !c.block.dfs) : undefined;
   const alreadyBest =
     current !== undefined &&
     current.load <= best.load + 0.05 &&
@@ -258,7 +332,6 @@ function recommend(band: Band, all: WifiNetwork[], mine: WifiNetwork | undefined
     );
     reasons.push(`${cap(describe(best))}.`);
     if (best.block.dfs) {
-      const nonDfs = ranked.find((c) => !c.block.dfs);
       reasons.push(
         `That block is on DFS channels (52 to 144): the router must listen for radar for about a minute before using it and leave if it hears any, which drops connections for a moment. Some older phones and IoT devices cannot join DFS channels at all.` +
           (nonDfs ? ` The best without DFS is ${describe(nonDfs)}.` : ""),
@@ -281,7 +354,9 @@ function recommend(band: Band, all: WifiNetwork[], mine: WifiNetwork | undefined
       );
     }
     reasons.push(
-      "Which channels you may use depends on your country's regulatory domain, which a scan cannot tell. Check the router's list.",
+      allowed
+        ? `Only channels ${channelList(band, allowed)} are allowed on 5 GHz by ${listSource(country)}, so only blocks made of those are ranked.`
+        : "Which channels you may use depends on your country's regulatory domain, which this scan does not say. Check the router's list.",
     );
   } else {
     reasons.push(
@@ -299,7 +374,12 @@ function recommend(band: Band, all: WifiNetwork[], mine: WifiNetwork | undefined
   }
   if (best.neighbours === 0 && band !== "2.4")
     reasons.push("Nothing overlaps this block in what you scanned: it is as clear as it gets.");
-  if (alreadyBest) reasons.push("You are already on the best one of these.");
+  if (alreadyBest)
+    reasons.push(
+      ranked.length === 1
+        ? `It is the only ${widthMHz} MHz block you may use here.`
+        : "You are already on the best one of these.",
+    );
   return {
     band,
     widthMHz,
@@ -308,19 +388,29 @@ function recommend(band: Band, all: WifiNetwork[], mine: WifiNetwork | undefined
     byWidth,
     current,
     alreadyBest,
+    nonDfs,
+    choices: ranked.length,
     reasons,
   };
 }
 
-/** One report per band that has networks with a known channel. */
-export function analyseWifi(networks: WifiNetwork[]): BandReport[] {
+/**
+ * One report per band that has networks with a known channel. `allowed` is the scan's list of the channels this
+ * computer may use; a band missing from it (or no list) is ranked over every channel.
+ */
+export function analyseWifi(
+  networks: WifiNetwork[],
+  allowed?: AllowedChannels,
+  country?: string,
+): BandReport[] {
   const out: BandReport[] = [];
   for (const band of BANDS) {
     const inBand = networks.filter((n) => n.band === band && n.channel !== undefined);
     if (!inBand.length) continue;
     const mine = inBand.find((n) => n.current);
-    const rec = recommend(band, inBand, mine);
-    const here = rec.current;
+    const list = allowed?.[band]?.length ? allowed[band] : undefined;
+    const rec = recommend(band, inBand, mine, list, country);
+    const here = rec?.current;
     const congestion = here
       ? here.congestion
       : Math.round(
@@ -337,6 +427,7 @@ export function analyseWifi(networks: WifiNetwork[]): BandReport[] {
       basis: here
         ? "on your channel, without your own network"
         : "averaged over the band's channels",
+      ...(list ? { allowed: list, country } : {}),
       recommendation: rec,
     });
   }
@@ -351,6 +442,10 @@ export interface Quality {
 }
 
 /** What a received signal strength buys, with the usual thresholds (-67 dBm is the figure vendors give for video and voice). */
+/** Signal strength as a phone shows it, 0 to 4 bars. */
+export const signalBars = (dbm: number): number =>
+  dbm >= -50 ? 4 : dbm >= -60 ? 3 : dbm >= -67 ? 2 : dbm >= -85 ? 1 : 0;
+
 export function signalQuality(dbm: number): Quality {
   if (dbm >= -50)
     return {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   analyseWifi,
   blocks,
+  channelList,
   congestionLabel,
   isDfs,
   overlapMHz,
@@ -157,6 +158,53 @@ describe("recommendations", () => {
     ]).find((b) => b.band === "6")!.recommendation!;
     expect(rec.best.block.band).toBe("6");
     expect(rec.reasons.join(" ")).toContain("WPA3");
+  });
+  describe("where only some channels are allowed (Bangladesh: 149 to 165 on 5 GHz)", () => {
+    const BD = { "5": [149, 153, 157, 161, 165] };
+    const nets = [
+      wifi(149, "5", 80, -56, { current: true }),
+      wifi(153, "5", 80, -74),
+      wifi(157, "5", 80, -74),
+      wifi(161, "5", 80, -88),
+    ];
+    it("never suggests a block it may not use, however quiet", () => {
+      expect(
+        analyseWifi(nets).find((b) => b.band === "5")!.recommendation!.best.block.primary,
+      ).toBe(36);
+      const five = analyseWifi(nets, BD, "BD").find((b) => b.band === "5")!;
+      const rec = five.recommendation!;
+      expect(rec.best.block.primary).toBe(149);
+      expect(rec.alreadyBest).toBe(true);
+      expect(rec.choices).toBe(1);
+      expect(rec.ranked.every((c) => c.block.primary >= 149)).toBe(true);
+      expect(five.allowed).toEqual(BD["5"]);
+      expect(five.country).toBe("BD");
+    });
+    it("drops widths with no allowed block, and says where the list came from", () => {
+      const rec = analyseWifi(nets, BD, "BD").find((b) => b.band === "5")!.recommendation!;
+      expect(rec.byWidth.map((c) => c.block.widthMHz)).toEqual([20, 40, 80]);
+      const text = rec.reasons.join(" ");
+      expect(text).toContain("Only channels 149 to 165 are allowed on 5 GHz");
+      expect(text).toContain("for BD");
+      expect(text).toContain("the only 80 MHz block you may use here");
+    });
+    it("ranks a narrower width when yours has no allowed block", () => {
+      const wide = [wifi(149, "5", 160, -56, { current: true }), wifi(36, "5", 20, -60)];
+      const rec = analyseWifi(wide, BD).find((b) => b.band === "5")!.recommendation!;
+      expect(rec.widthMHz).toBe(80);
+      expect(rec.best.block.primary).toBe(149);
+    });
+    it("ranks every block on a band the list does not cover", () => {
+      const rec = analyseWifi([wifi(6, "2.4", 20, -60)], BD).find((b) => b.band === "2.4")!;
+      expect(rec.allowed).toBeUndefined();
+      expect(rec.recommendation?.ranked).toHaveLength(3);
+    });
+  });
+  it("says channel lists the way people read them", () => {
+    expect(channelList("5", [149, 153, 157, 161, 165])).toBe("149 to 165");
+    expect(channelList("2.4", [1, 6, 11])).toBe("1, 6 and 11");
+    expect(channelList("5", [36, 40, 149, 153, 157])).toBe("36, 40 and 149 to 157");
+    expect(channelList("2.4", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13])).toBe("1 to 13");
   });
   it("analyses the sample: a busy 2.4 band, a better 5, and one 6 GHz network", () => {
     const r = parseScan(SAMPLE_WIFI);
@@ -361,7 +409,8 @@ describe("path analysis", () => {
   it("notes equal-cost paths and notes made-up documentation addresses", () => {
     const s = analysePath(path(fx.TRACEROUTE_MACOS));
     expect(s.rows[3]?.notes.join(" ")).toContain("equal-cost");
-    expect(s.rows[3]?.notes.join(" ")).toContain("RFC 5737");
+    expect(s.rows[3]?.notes.join(" ")).toContain("made-up or redacted");
+    expect(s.rows[3]?.ip?.range).toContain("RFC 5737");
   });
   it("handles an unreachable report in tracert", () => {
     const s = analysePath(path(fx.TRACERT_UNREACHABLE));
