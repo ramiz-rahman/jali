@@ -1,7 +1,7 @@
 /**
  * The ratios an application qualifies on (LTV, DTI, credit score, reserves), each against its program's limit and
- * said one way: the header's figures and the Qualifying gauges both draw these, so their names, limits and tones
- * never drift apart. Each ratio's tone is its signal's (signals/). Pure.
+ * said one way: the header's figures and the gauges (Overview's checks, the Application view) all draw these, so
+ * their names, limits and tones never drift apart. Each ratio's tone is its signal's (signals/). Pure.
  */
 import type { Case } from "./case";
 import { guidelines, isSecondLien, maxLtv } from "./programs";
