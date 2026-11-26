@@ -449,9 +449,18 @@ const FILTER_EXAMPLES: [string, string][] = [
 
 /** Under the list: what this capture shows, the filter syntax, and how to record a capture of your own. */
 function ListHelp({ summary }: { summary: string }) {
+  // Opened at the pane's foot, it would open out of sight: bring it into view once it has its height.
+  const help = useRef<HTMLDivElement>(null);
+  const reveal = (open: boolean) => {
+    if (open) setTimeout(() => help.current?.scrollIntoView({ block: "nearest" }), 220);
+  };
   return (
-    <Collapsible label={summary ? "About this capture" : "Filters and recording"} summary="Help">
-      <div className="pk-help">
+    <Collapsible
+      label={summary ? "About this capture" : "Filters and recording"}
+      summary="Help"
+      onOpenChange={reveal}
+    >
+      <div className="pk-help" ref={help}>
         {summary ? <p className="pk-summary">{summary}</p> : null}
         <h3 className="pk-section">Display filter</h3>
         <dl className="pk-syntax">

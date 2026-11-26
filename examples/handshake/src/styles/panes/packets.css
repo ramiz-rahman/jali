@@ -251,16 +251,20 @@
     color: var(--cy-ink);
   }
 
-  /* The help opens under the list and scrolls on its own, so the list keeps some rows in view. */
+  /* The help opens under the rows, which keep their four, and the pane scrolls while it is open: a laptop's pane has
+     no room for it beside the rows, and it was cut off at the edge, where nothing could reach it. Opening it brings it
+     into view (ListHelp). */
   .pk-list > [data-kit="collapsible"] {
     flex: none;
+  }
+
+  .pk-list:has(> [data-kit="collapsible"][data-open]) {
+    overflow-y: auto;
   }
 
   .pk-help {
     display: grid;
     gap: 8px;
-    max-height: 40vh;
-    overflow-y: auto;
   }
 
   .pk-syntax {
