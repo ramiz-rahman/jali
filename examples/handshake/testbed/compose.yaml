@@ -1,0 +1,75 @@
+# The connection test bed: a browser (client) on a home network, a router that is the bottleneck, and a stand-in for
+# Cloudflare's speed endpoints (server) on the far side. run.mjs shapes the router and the two ends per scenario.
+#
+#   client 10.231.1.10 ── lan ── 10.231.1.2 router 10.231.2.2 ── wan ── 10.231.2.10/.11/.12 server + ndt
+#
+# The router's egress toward the client is the download bottleneck; its egress toward the server is the upload one.
+# Each end's own egress adds half the round-trip delay and any loss.
+name: handshake-testbed
+
+networks:
+  lan:
+    ipam:
+      config: [{ subnet: 10.231.1.0/24 }]
+  wan:
+    ipam:
+      config: [{ subnet: 10.231.2.0/24 }]
+
+services:
+  router:
+    build: ./router
+    cap_add: [NET_ADMIN]
+    sysctls:
+      net.ipv4.ip_forward: 1
+    networks:
+      lan: { ipv4_address: 10.231.1.2 }
+      wan: { ipv4_address: 10.231.2.2 }
+    command: sleep infinity
+    init: true
+
+  server:
+    build: ./server
+    cap_add: [NET_ADMIN]
+    # Cloudflare's edge caps a connection's unsent data (their write-up: "Optimizing HTTP/2 prioritization with BBR
+    # and tcp_notsent_lowat"), so the stand-in does too.
+    sysctls:
+      net.ipv4.tcp_notsent_lowat: 16384
+    # .10 is speed.cloudflare.com (HTTP/1.1); start.sh adds .11 for the HTTP/2 hosts and .12 for the ndt service.
+    networks:
+      wan: { ipv4_address: 10.231.2.10 }
+    command: sh /srv/start.sh
+    init: true
+    depends_on: [router]
+
+  # M-Lab's ndt7 server, in the server's network (so behind the same router, with the same shaping), on .12. It
+  # starts once start.sh has added that address.
+  ndt:
+    build: ./ndt
+    network_mode: "service:server"
+    entrypoint:
+      - /ndt-server
+      - -cert=/certs/cert.pem
+      - -key=/certs/key.pem
+      - -ndt7_addr=10.231.2.12:443
+      - -ndt7_addr_cleartext=10.231.2.12:80
+      - -ndt5_addr=127.0.0.1:3001
+      - -ndt5_ws_addr=127.0.0.1:3002
+      - -ndt5_wss_addr=127.0.0.1:3010
+      - -health_addr=127.0.0.1:8000
+      - -prometheusx.listen-address=127.0.0.1:9990
+      - -datadir=/tmp/ndt
+    restart: on-failure
+    depends_on: [server]
+
+  client:
+    build: ./client
+    cap_add: [NET_ADMIN]
+    networks:
+      lan: { ipv4_address: 10.231.1.10 }
+    # Chromium needs more shared memory than Docker's 64 MB default.
+    shm_size: 1gb
+    volumes:
+      - ./harness/dist:/lab/harness:ro
+    command: sh -c "ip route replace 10.231.2.0/24 via 10.231.1.2 && exec sleep infinity"
+    init: true
+    depends_on: [server]
