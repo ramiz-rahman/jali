@@ -1,0 +1,713 @@
+/*
+ * The Path pane's route trace (panes/path/run.tsx): one wire from you to the target, hops as nodes on it, gates where
+ * the path changes hands. Colour says where you are: cyan is your network, yellow your ISP's carrier NAT, neutral the
+ * public internet, green the destination; yellow on the wire is a real jump, red is real loss, dashes are a stretch
+ * nothing measured. Words stay neutral ink; colour sits on the wire, the nodes and the small square before a tag.
+ * Imported by scans.css.
+ */
+@layer app {
+  .run {
+    --rail: 44px;
+    /* Where a hop's node sits: the middle of its first line. */
+    --node-y: 22px;
+    --run-net: color-mix(in srgb, var(--cy-ink-mute) 70%, transparent);
+    --run-grid: color-mix(in srgb, var(--cy-signal) 4%, transparent);
+    /* Past this the row's figure drifts away from its address: the content keeps to it, the bands stay full width. */
+    --run-measure: 760px;
+    --run-end-pad: max(14px, 100% - var(--run-measure));
+    position: relative;
+    display: grid;
+    min-width: 0;
+    border: 1px solid var(--cy-line-deco);
+    background-color: color-mix(in srgb, var(--cy-panel) 55%, transparent);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cy-cut)) 0,
+      100% var(--cy-cut),
+      100% 100%,
+      var(--cy-cut) 100%,
+      0 calc(100% - var(--cy-cut))
+    );
+  }
+
+  .run [data-zone="home"] {
+    --zone: var(--cy-signal);
+  }
+
+  .run [data-zone="carrier"] {
+    --zone: var(--cy-flag);
+  }
+
+  .run [data-zone="internet"] {
+    --zone: var(--cy-ink-mute);
+  }
+
+  .run [data-zone="destination"] {
+    --zone: var(--cy-ok);
+  }
+
+  .run-mono {
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-mono);
+  }
+
+  /* ---- The status strip ---- */
+  .run-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 4px 8px 4px 14px;
+    border-bottom: 1px solid var(--cy-line-deco);
+  }
+
+  .run-status-text {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    min-width: 0;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+  }
+
+  .run-status-text b {
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-title);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+  }
+
+  .run-status-text .run-mono {
+    color: var(--cy-signal);
+  }
+
+  /* ---- The track ---- */
+  .run-track {
+    position: relative;
+    padding: 8px 0 12px;
+    background-image:
+      linear-gradient(var(--run-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--run-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: calc(var(--rail) / 2 - 12px) 0;
+  }
+
+  .run-hops {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .run-hops:focus-visible {
+    outline: 2px solid var(--cy-signal);
+    outline-offset: -2px;
+  }
+
+  .run-step {
+    --w-in: var(--w-in-c);
+    --w-out: var(--w-out-c);
+    position: relative;
+    cursor: pointer;
+  }
+
+  .run-step[data-pending] {
+    --w-in: var(--cy-line-deco);
+    --w-out: var(--cy-line-deco);
+  }
+
+  .run-step:has(+ .run-step[data-pending]) {
+    --w-out: var(--cy-line-deco);
+  }
+
+  /* The wire: a 2px line down the rail through every block, in the colour of the stretch it is in. */
+  :is(.run-gate, .run-link, .run-hop, .run-inspect, .run-end) {
+    position: relative;
+  }
+
+  :is(.run-gate, .run-link, .run-hop, .run-inspect, .run-end)::before,
+  .run-hop::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--rail) / 2 - 1px);
+    width: 2px;
+    background: var(--w-in);
+  }
+
+  .run-hop::before,
+  .run-end::before {
+    bottom: auto;
+    height: var(--node-y);
+  }
+
+  .run-hop::after,
+  .run-inspect::before {
+    top: var(--node-y);
+    background: var(--w-out);
+  }
+
+  .run-inspect::before {
+    top: 0;
+  }
+
+  /* Unmeasured: dashed. Real loss: long red dashes. */
+  .run-step[data-in="gap"] :is(.run-gate, .run-link, .run-hop)::before,
+  .run-end::before {
+    background: repeating-linear-gradient(to bottom, var(--w-in) 0 3px, transparent 3px 8px);
+  }
+
+  .run-end {
+    --w-in: var(--cy-ink-mute);
+  }
+
+  .run-step[data-out="gap"] .run-hop::after,
+  .run-step[data-out="gap"] .run-inspect::before {
+    background: repeating-linear-gradient(to bottom, var(--w-out) 0 3px, transparent 3px 8px);
+  }
+
+  .run-step[data-in="loss"] :is(.run-gate, .run-link, .run-hop)::before {
+    background: repeating-linear-gradient(to bottom, var(--w-in) 0 8px, transparent 8px 12px);
+  }
+
+  .run-step[data-out="loss"] .run-hop::after,
+  .run-step[data-out="loss"] .run-inspect::before {
+    background: repeating-linear-gradient(to bottom, var(--w-out) 0 8px, transparent 8px 12px);
+  }
+
+  .run-you {
+    --w-in: transparent;
+    --w-out: var(--w-out-c);
+  }
+
+  /* ---- A hop ---- */
+  .run-hop {
+    display: grid;
+    grid-template-columns: var(--rail) 2.2ch minmax(0, 1fr) 7.5ch;
+    column-gap: 10px;
+    align-items: start;
+    padding: 10px var(--run-end-pad) 10px 0;
+    line-height: 24px;
+  }
+
+  .run-hop > .run-n {
+    grid-column: 2;
+  }
+
+  .run-step:hover .run-hop {
+    background: color-mix(in srgb, var(--cy-ink) 4%, transparent);
+  }
+
+  .run-step[data-selected] :is(.run-hop, .run-inspect) {
+    background: color-mix(in srgb, var(--cy-ink) 6%, transparent);
+  }
+
+  .run-n {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+
+  .run-step[data-selected] .run-n {
+    color: var(--cy-ink-hi);
+    font-weight: var(--hs-weight-title);
+  }
+
+  .run-who {
+    display: grid;
+    min-width: 0;
+  }
+
+  .run-addr {
+    overflow-wrap: anywhere;
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-note);
+  }
+
+  .run-step[data-kind="silent"] .run-addr {
+    color: var(--cy-ink-mute);
+    letter-spacing: 0.2em;
+  }
+
+  .run-step[data-kind="destination"] .run-addr {
+    color: var(--cy-ok);
+    font-weight: var(--hs-weight-strong);
+  }
+
+  .run-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    color: var(--cy-ink-mute);
+    line-height: 20px;
+  }
+
+  .run-sub > .run-mono {
+    font-size: var(--hs-text-micro);
+  }
+
+  .run-tag {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--tag, var(--cy-ink));
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: 0.02em;
+  }
+
+  .run-tag[data-tone="signal"] {
+    --tag: var(--cy-signal);
+  }
+
+  .run-tag[data-tone="flag"] {
+    --tag: var(--cy-flag);
+  }
+
+  .run-tag[data-tone="ok"] {
+    --tag: var(--cy-ok);
+  }
+
+  .run-tag[data-tone="accent"] {
+    --tag: var(--cy-accent);
+  }
+
+  .run-tag[data-tone="mute"] {
+    --tag: var(--cy-ink-mute);
+  }
+
+  .run-ms {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .run-ms b {
+    color: var(--cy-ink-hi);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-note);
+    font-weight: var(--hs-weight-strong);
+  }
+
+  .run-ms small {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-micro);
+  }
+
+  .run-step[data-kind="silent"] .run-ms b {
+    color: var(--cy-ink-mute);
+    font-weight: var(--hs-weight-regular);
+  }
+
+  /* The artefact's figure is real, but it is the router's reply time: underlined as not the path's. */
+  .run-step[data-kind="artefact"] .run-ms b {
+    text-decoration: underline dotted var(--cy-flag);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  /* ---- Nodes ---- */
+  .run-node {
+    position: absolute;
+    z-index: 1;
+    top: var(--node-y);
+    left: calc(var(--rail) / 2);
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    translate: -50% -50%;
+    background: var(--cy-panel);
+    border: 2px solid var(--zone, var(--cy-ink-mute));
+    border-radius: 50%;
+  }
+
+  .run-you .run-node {
+    border: 0;
+    border-radius: 0;
+    background: var(--cy-signal);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--cy-signal) 60%, transparent);
+  }
+
+  .run-step[data-kind="gateway"] .run-node,
+  .run-step[data-kind="cgnat"] .run-node {
+    width: 13px;
+    height: 13px;
+    border: 0;
+    border-radius: 0;
+    rotate: 45deg;
+    background: var(--zone);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--zone) 55%, transparent);
+  }
+
+  .run-step[data-kind="artefact"] .run-node {
+    border-color: var(--cy-flag);
+  }
+
+  .run-step[data-kind="silent"] .run-node {
+    width: 10px;
+    height: 10px;
+    border: 2px dotted var(--cy-ink-mute);
+  }
+
+  .run-step[data-kind="destination"] .run-node {
+    background: var(--cy-ok);
+    border-color: var(--cy-ok);
+    box-shadow:
+      0 0 0 4px var(--cy-panel),
+      0 0 0 5px var(--cy-ok),
+      0 0 16px 4px color-mix(in srgb, var(--cy-ok) 45%, transparent);
+  }
+
+  .run-step[data-pending] .run-node {
+    rotate: none;
+    width: 10px;
+    height: 10px;
+    background: var(--cy-panel);
+    border: 1px solid var(--cy-line-ctl);
+    border-radius: 50%;
+    box-shadow: none;
+  }
+
+  .run-end .run-node {
+    width: 18px;
+    height: 6px;
+    border: 0;
+    border-top: 2px solid var(--cy-flag);
+    border-bottom: 2px solid var(--cy-flag);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  /* The lock on the chosen hop: four corners round its node. */
+  .run-lock {
+    position: absolute;
+    z-index: 1;
+    top: var(--node-y);
+    left: calc(var(--rail) / 2);
+    width: 26px;
+    height: 26px;
+    translate: -50% -50%;
+    --c: var(--cy-accent);
+    background:
+      linear-gradient(var(--c) 0 0) top left / 7px 2px,
+      linear-gradient(var(--c) 0 0) top left / 2px 7px,
+      linear-gradient(var(--c) 0 0) top right / 7px 2px,
+      linear-gradient(var(--c) 0 0) top right / 2px 7px,
+      linear-gradient(var(--c) 0 0) bottom left / 7px 2px,
+      linear-gradient(var(--c) 0 0) bottom left / 2px 7px,
+      linear-gradient(var(--c) 0 0) bottom right / 7px 2px,
+      linear-gradient(var(--c) 0 0) bottom right / 2px 7px;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    animation: var(--cy-fx-in, none) 220ms var(--cy-ease-snap) backwards;
+  }
+
+  /* ---- Gates ---- */
+  .run-gate {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    padding: 16px var(--run-end-pad) 4px 0;
+  }
+
+  .run-gate-mark {
+    position: absolute;
+    z-index: 1;
+    top: 16px;
+    left: calc(var(--rail) / 2);
+    box-sizing: border-box;
+    width: 22px;
+    height: 7px;
+    translate: -50% -50%;
+    background: var(--cy-panel);
+    border-block: 2px solid var(--zone);
+  }
+
+  .run-gate-text {
+    display: grid;
+    grid-column: 2;
+    gap: 2px;
+    margin-left: -12px;
+    padding: 8px 0 0 12px;
+    border-top: 1px dashed color-mix(in srgb, var(--zone) 50%, transparent);
+  }
+
+  .run-gate-text b {
+    color: var(--zone);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-title);
+    letter-spacing: var(--hs-tracking-label);
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+
+  .run-step[data-zone="internet"] .run-gate-text b {
+    color: var(--cy-ink-hi);
+  }
+
+  .run-gate-text span {
+    max-width: 62ch;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+
+  /* ---- A long link ---- */
+  .run-jump {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--rail) + 2.2ch + 10px);
+    right: var(--run-end-pad);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 10px;
+    translate: 0 -50%;
+  }
+
+  .run-jump b {
+    color: var(--cy-flag);
+    font-family: var(--hs-mono);
+    font-size: var(--hs-text-body);
+    font-weight: var(--hs-weight-title);
+  }
+
+  /* Latency a hop adds without being a jump: said quietly beside the extra wire it earns. */
+  .run-jump[data-quiet] b {
+    color: var(--cy-ink-mute);
+    font-size: var(--hs-text-micro);
+    font-weight: var(--hs-weight-regular);
+  }
+
+  .run-jump span {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+  }
+
+  /* ---- The chosen hop, open ---- */
+  .run-inspect {
+    padding: 0 var(--run-end-pad) 14px calc(var(--rail) + 2.2ch + 20px);
+    cursor: auto;
+  }
+
+  .run-inspect-card {
+    display: grid;
+    gap: 10px;
+    padding: 10px 12px 12px 14px;
+    border-left: 2px solid var(--cy-accent);
+    background: color-mix(in srgb, var(--cy-panel) 70%, transparent);
+    color: var(--cy-ink);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+    animation: var(--cy-fx-in, none) 240ms var(--cy-ease-snap) backwards;
+  }
+
+  .run-notes {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 16px;
+  }
+
+  p.run-notes {
+    padding-left: 0;
+  }
+
+  .run-notes li::marker {
+    color: var(--cy-ink-mute);
+  }
+
+  .run-facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 4px 14px;
+    margin: 0;
+    padding-top: 10px;
+    border-top: 1px solid var(--cy-line-deco);
+  }
+
+  .run-facts dt {
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-strong);
+    letter-spacing: var(--hs-tracking-label);
+    line-height: 21px;
+    text-transform: uppercase;
+  }
+
+  .run-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .run-facts dd.run-mono {
+    line-height: 21px;
+  }
+
+  /* ---- Where a trace stops short ---- */
+  .run-end {
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    padding: 10px var(--run-end-pad) 4px 0;
+  }
+
+  .run-end-text {
+    display: grid;
+    grid-column: 2;
+    gap: 2px;
+    padding-top: 12px;
+  }
+
+  .run-end-text b {
+    color: var(--cy-flag);
+    font-family: var(--hs-font);
+    font-size: var(--hs-text-label);
+    font-weight: var(--hs-weight-title);
+    letter-spacing: var(--hs-tracking-label);
+    text-transform: uppercase;
+  }
+
+  .run-end-text span {
+    max-width: 62ch;
+    color: var(--cy-ink-mute);
+    font-family: var(--hs-read);
+    font-size: var(--hs-text-note);
+    line-height: var(--hs-leading-note);
+  }
+
+  /* ---- The sweep ---- */
+  /* A hop the sweep hasn't reached keeps its place, its number and its wire, so the path's length shows from the
+     start; what it says arrives with the sweep. Held back, not faded: faint text is text no one can read. */
+  .run-step[data-pending] :is(.run-gate-text, .run-jump, .run-hop > :not(.run-node, .run-n)) {
+    visibility: hidden;
+  }
+
+  .run[data-running] .run-step:not([data-pending]) .run-hop > :not(.run-node) {
+    animation: var(--cy-fx-in, none) 280ms var(--cy-ease-snap) backwards;
+  }
+
+  .run[data-running] .run-step:not([data-pending]) .run-node::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border: 2px solid var(--zone, var(--cy-signal));
+    border-radius: inherit;
+    animation: run-ping 600ms var(--cy-ease-out) forwards;
+  }
+
+  .run-beam {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 0;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .run-beam-dot {
+    position: absolute;
+    top: 0;
+    left: calc(var(--rail) / 2);
+    width: 8px;
+    height: 8px;
+    translate: -50% -50%;
+    background: var(--cy-signal);
+    border-radius: 50%;
+    box-shadow:
+      0 0 6px 1px var(--cy-signal),
+      0 0 18px 4px color-mix(in srgb, var(--cy-signal) 45%, transparent);
+  }
+
+  .run-beam-dot::before {
+    content: "";
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    width: 2px;
+    height: 56px;
+    translate: -50% 0;
+    background: linear-gradient(to top, var(--cy-signal), transparent);
+  }
+
+  .run-beam-scan {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: calc(var(--rail) / 2);
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--cy-signal) 80%, transparent),
+      transparent 80%
+    );
+    box-shadow: 0 0 8px color-mix(in srgb, var(--cy-signal) 50%, transparent);
+  }
+
+  /* A long link carries traffic: its wire flows, where CyberSpec's FX moves. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where([data-skin="cyber"]:not([data-fx="off"], [data-fx="calm"]))
+      .run-step[data-in="jump"]:not([data-pending])
+      .run-link::before {
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--w-in) 0 10px,
+        color-mix(in srgb, var(--w-in) 25%, transparent) 10px 14px
+      );
+      animation: run-flow 700ms linear infinite;
+    }
+  }
+
+  /* Narrow: a thinner rail. */
+  @container (max-width: 420px) {
+    .run {
+      --rail: 36px;
+    }
+
+    .run-hop {
+      grid-template-columns: var(--rail) 2.2ch minmax(0, 1fr) 7ch;
+      column-gap: 8px;
+    }
+
+    .run-inspect {
+      padding-left: calc(var(--rail) + 4px);
+    }
+
+    .run-jump {
+      left: calc(var(--rail) + 2.2ch + 8px);
+    }
+  }
+}
+
+@keyframes run-ping {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+
+@keyframes run-flow {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 14px;
+  }
+}
