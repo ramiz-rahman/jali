@@ -748,7 +748,7 @@ function resetPage(x: Snapshot): Outcome {
 }
 
 /** The page's commands, in the palette after the layout commands: back to the page, its modes, opening and leaving
- *  it. */
+ *  it. A page-only app (no presets) is always on its page with nowhere to leave to, so it lists neither of those. */
 function pageCommands(env: Env): CommandDef[] {
   const profile = env.profile;
   const { commands: t, commandGroups: g } = messagesOf(env);
@@ -758,8 +758,17 @@ function pageCommands(env: Env): CommandDef[] {
     { id: "page.reset", title: t.pageReset, group, step: "page.reset" },
     { id: "page.single", title: t.pageSingle, group, step: "page.setMode", args: () => ["single"] },
     { id: "page.split", title: t.pageSplit, group, step: "page.setMode", args: () => ["split"] },
-    { id: "page.open", title: t.pageOpen(profile?.name), group, step: "page.open" },
-    { id: "page.leave", title: t.pageLeave(env.name, profile?.name), group, step: "page.leave" },
+    ...(env.presets.length
+      ? ([
+          { id: "page.open", title: t.pageOpen(profile?.name), group, step: "page.open" },
+          {
+            id: "page.leave",
+            title: t.pageLeave(env.name, profile?.name),
+            group,
+            step: "page.leave",
+          },
+        ] satisfies CommandDef[])
+      : []),
   ];
 }
 

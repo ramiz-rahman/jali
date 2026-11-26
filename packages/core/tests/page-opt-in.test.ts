@@ -76,7 +76,11 @@ describe("a workspace with a page from definePage", () => {
     const jali = make({ page: definePage(desk) });
     expect(storeOf(jali).env.page).toBeDefined();
     expect(jali.get().page).toMatchObject({ profile: "desk", item: "t-1" });
-    expect(listCommands(jali).some((c) => c.id === "page.open")).toBe(true);
+    const ids = listCommands(jali).map((c) => c.id);
+    expect(ids).toContain("page.single");
+    // Page-only (no presets): always on its page, with nowhere to leave to.
+    expect(ids).not.toContain("page.open");
+    expect(ids).not.toContain("page.leave");
     expect(jali.messages.page).toEqual(en.page);
     expect(jali.messages.announcements.pageOpened).toBe(en.announcements.pageOpened);
   });
