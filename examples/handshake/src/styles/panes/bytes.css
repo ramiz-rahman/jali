@@ -724,8 +724,10 @@
     cursor: pointer;
   }
 
+  /* The name at its own width (never narrower than its longest word); the value in the rest, wrapping if a long one
+     ("0x4000, Don't fragment") doesn't fit, rather than squeezing the name under it. */
   .pk-ro-bits button {
-    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    grid-template-columns: max-content minmax(min-content, max-content) minmax(0, 1fr);
   }
 
   .pk-ro-holds button {
@@ -753,7 +755,7 @@
     }
 
     .pk-ro-bits button {
-      grid-template-columns: minmax(0, 1fr) max-content;
+      grid-template-columns: minmax(min-content, max-content) minmax(0, 1fr);
       gap: 0 12px;
     }
 
@@ -790,6 +792,12 @@
   .pk-ro-holds button > span:nth-child(2) {
     max-width: 22ch;
     color: var(--cy-ink-mute);
+  }
+
+  .pk-ro-bit-value {
+    overflow: visible;
+    text-align: end;
+    white-space: normal;
   }
 
   /* A flag that is set: its bit and its name in full ink, its bit in the layer's colour. */
