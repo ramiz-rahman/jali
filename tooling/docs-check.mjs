@@ -21,7 +21,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -30,6 +30,9 @@ const pagesDir = join(docsApp, "src/docs");
 const out = join(docsApp, "node_modules/.docs-check");
 const list = process.argv.includes("--list");
 
+/** A page's path under the pages folder, with "/" on every platform. */
+const pageRel = (p) => relative(pagesDir, p).split(sep).join("/");
+
 const walk = (dir) =>
   readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
@@ -37,7 +40,7 @@ const walk = (dir) =>
   });
 /** Published pages only: a draft (a file or folder starting with "_") is never built. */
 const pages = walk(pagesDir).filter((p) =>
-  relative(pagesDir, p)
+  pageRel(p)
     .split("/")
     .every((s) => !s.startsWith("_")),
 );
@@ -55,7 +58,7 @@ let checked = 0;
 const skipped = [];
 for (const page of pages) {
   const text = readFileSync(page, "utf8");
-  const rel = relative(pagesDir, page);
+  const rel = pageRel(page);
   let n = 0;
   for (const m of text.matchAll(/^([ \t]*)```(ts|tsx)\b([^\n]*)\n([\s\S]*?)^\1```/gm)) {
     n++;
@@ -226,9 +229,9 @@ function compareKeys(where, label, doc, real, { requiredCheck = true, restHtml =
   checks.push(id);
 }
 
-for (const page of pages.filter((p) => relative(pagesDir, p).startsWith("reference"))) {
+for (const page of pages.filter((p) => pageRel(p).startsWith("reference"))) {
   const text = readFileSync(page, "utf8");
-  const rel = relative(pagesDir, page);
+  const rel = pageRel(page);
   for (const t of tablesOf(text)) {
     const where = `apps/docs/src/docs/${rel}:${t.line}`;
     if (SKIP[t.entry]) {
@@ -336,13 +339,16 @@ writeFileSync(
 );
 let output = "";
 try {
+  // On Windows the binary is a .cmd shim, which only a shell runs.
+  const win = process.platform === "win32";
   execFileSync(
-    join(root, "node_modules/.bin/tsc"),
+    join(root, `node_modules/.bin/tsc${win ? ".cmd" : ""}`),
     ["--noEmit", "-p", join(out, "tsconfig.json")],
     {
       cwd: out,
       encoding: "utf8",
       stdio: "pipe",
+      shell: win,
     },
   );
 } catch (e) {

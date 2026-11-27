@@ -15,7 +15,7 @@
     "test": "vp test run && vp test run --config apps/docs/vitest.config.ts && node tooling/docs-check.mjs && node tooling/agent-docs.mjs --check",
     "e2e": "playwright test",
     "test:e2e": "playwright test",
-    "test:react18": "tooling/test-react18.sh",
+    "test:react18": "node tooling/test-react18.mjs",
     "screens": "SCREENS=1 playwright test",
     "build:packages": "pnpm -r --filter \"./packages/*\" build",
     "agent-docs": "node tooling/agent-docs.mjs",

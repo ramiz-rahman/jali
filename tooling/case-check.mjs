@@ -31,7 +31,7 @@ const names = (dir) => {
 const exact = (path) => {
   const rel = path.slice(root.length + 1);
   let dir = root;
-  for (const part of rel.split("/")) {
+  for (const part of rel.split(/[\\/]/)) {
     if (!names(dir).includes(part)) return false;
     dir = join(dir, part);
   }
@@ -41,7 +41,7 @@ const exact = (path) => {
 const loose = (path) => {
   const rel = path.slice(root.length + 1);
   let dir = root;
-  for (const part of rel.split("/")) {
+  for (const part of rel.split(/[\\/]/)) {
     const found = names(dir).find((n) => n.toLowerCase() === part.toLowerCase());
     if (!found) return false;
     dir = join(dir, found);

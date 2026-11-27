@@ -111,7 +111,11 @@ try {
   const link = (from, name) => {
     const to = join(app, "node_modules", name);
     mkdirSync(dirname(to), { recursive: true });
-    symlinkSync(join(from, "node_modules", name), to, "dir");
+    symlinkSync(
+      join(from, "node_modules", name),
+      to,
+      process.platform === "win32" ? "junction" : "dir",
+    );
   };
   for (const name of ["react", "react-dom", "@fontsource/atkinson-hyperlegible-next"])
     link(minimal, name);

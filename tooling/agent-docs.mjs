@@ -8,7 +8,7 @@
  *   pnpm agent-docs --check   fail if they are out of date (the docs test runs this)
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite-plus";
 // The docs site, for links to pages that aren't Markdown here (the home page, the examples).
@@ -41,7 +41,7 @@ export async function render() {
     // jali (and the workspace packages it is made of) from their source, as the site has them: without this the SSR
     // loader takes the packages' dist, which is only as fresh as the last build.
     ssr: {
-      noExternal: [/^@jali\//, /^jali(\/|$)/],
+      noExternal: [/^@jali\//, /^jali-layout(\/|$)/],
       resolve: { conditions: ["source"], externalConditions: ["source"] },
     },
   });
@@ -59,7 +59,7 @@ export async function render() {
         const m = /^(\/[^#?]*)(#.*)?$/.exec(href);
         // A page the docs don't have as Markdown (the home page, an example) keeps its site URL.
         if (!m || !known.has(m[1])) return href.startsWith("/") ? `${SITE_URL}${href}` : href;
-        return `${relative(here, fileOf(m[1])) || fileOf(m[1])}${m[2] ? `#${slug(m[2].slice(1))}` : ""}`;
+        return `${relative(here, fileOf(m[1])).split(sep).join("/") || fileOf(m[1])}${m[2] ? `#${slug(m[2].slice(1))}` : ""}`;
       };
       const md = toMarkdown(page, { link });
       files.set(fileOf(item.path), md);
@@ -89,6 +89,9 @@ export async function render() {
   }
 }
 
+/** A path under docs/, with "/" on every platform, as the pages are keyed. */
+const under = (p) => relative(OUT, p).split(sep).join("/");
+
 const walk = (dir) =>
   existsSync(dir)
     ? readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -99,23 +102,31 @@ const walk = (dir) =>
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = await render();
   if (process.argv.includes("--check")) {
+    // The skill sends an agent to pages by path: each `docs/….md` it names must be one the docs write.
+    const skill = readFileSync(join(root, "skills/jali/SKILL.md"), "utf8");
+    const missing = [...skill.matchAll(/`docs\/([\w/-]+\.md)`/g)]
+      .map((m) => m[1])
+      .filter((f) => !files.has(f));
+    if (missing.length) {
+      console.error(`skills/jali/SKILL.md names pages the docs don't have: ${missing.join(", ")}`);
+      process.exit(1);
+    }
     const stale = [...files].filter(([f, md]) => {
       const p = join(OUT, f);
       return !existsSync(p) || readFileSync(p, "utf8") !== md;
     });
-    const extra = walk(OUT).filter((p) => !files.has(relative(OUT, p)));
+    const extra = walk(OUT).filter((p) => !files.has(under(p)));
     if (stale.length || extra.length) {
       console.error(
-        `packages/jali/docs is out of date (${[...stale.map(([f]) => f), ...extra.map((p) => relative(OUT, p))].join(", ")}): run pnpm agent-docs`,
+        `packages/jali/docs is out of date (${[...stale.map(([f]) => f), ...extra.map(under)].join(", ")}): run pnpm agent-docs`,
       );
       process.exit(1);
     }
     console.log(`packages/jali/docs: ${files.size} files, up to date`);
   } else {
     // Files no page writes any more are reported, not removed: move them out by hand.
-    const extra = walk(OUT).filter((p) => !files.has(relative(OUT, p)));
-    if (extra.length)
-      console.warn(`not written by any page: ${extra.map((p) => relative(OUT, p)).join(", ")}`);
+    const extra = walk(OUT).filter((p) => !files.has(under(p)));
+    if (extra.length) console.warn(`not written by any page: ${extra.map(under).join(", ")}`);
     for (const [f, md] of files) {
       mkdirSync(dirname(join(OUT, f)), { recursive: true });
       writeFileSync(join(OUT, f), md);

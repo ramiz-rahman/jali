@@ -139,7 +139,7 @@ const GATES = [
   {
     name: "react18",
     full: true,
-    cmd: ["bash", "tooling/test-react18.sh"],
+    cmd: ["node", "tooling/test-react18.mjs"],
     detail: (log) => lastMatch(log, /^\s*Tests\s|^React \d/),
   },
   {

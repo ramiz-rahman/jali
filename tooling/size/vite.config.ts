@@ -1,4 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
+import { isAbsolute } from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite-plus";
 import react from "@vitejs/plugin-react";
@@ -7,7 +8,7 @@ import react from "@vitejs/plugin-react";
 // condition), with each package in a chunk of its own so its share can be measured. Run by tooling/size.mjs.
 const scenario = process.env.SIZE_SCENARIO ?? "minimal";
 const entry = process.env.SIZE_ENTRY ?? `${scenario}.tsx`;
-const input = entry.startsWith("/") ? entry : `${import.meta.dirname}/${entry}`;
+const input = isAbsolute(entry) ? entry : `${import.meta.dirname}/${entry}`;
 
 /** Hands the bundler the dist's own source maps, so the app's map points into packages/{core,react}/src and
  *  tooling/size.mjs can say which source files the shipped bytes come from. */

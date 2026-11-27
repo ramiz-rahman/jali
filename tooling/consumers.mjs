@@ -28,17 +28,14 @@
  * name is matched by what it resolves to, never by its spelling.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { homedir } from "node:os";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { API, SymbolFlags } from "typescript/unstable/sync";
 import { SyntaxKind } from "typescript/unstable/ast";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const DATA_STUDIO = join(
-  homedir(),
-  "Projects/Sixface-Initiate/sixface/products/data-studio/code/data-studio/packages/workbench/src",
-);
+// The real Data Studio's source, when this machine has it: set JALI_DATA_STUDIO to its workbench `src` folder.
+const DATA_STUDIO = process.env.JALI_DATA_STUDIO ? resolve(process.env.JALI_DATA_STUDIO) : "";
 
 const api = new API({ cwd: root });
 const project = api
@@ -49,7 +46,7 @@ const { checker, program } = project;
 
 // ---------- where things are ----------
 const lower = (p) => p.toLowerCase();
-const rel = (p) => relative(lower(root), lower(p));
+const rel = (p) => relative(lower(root), lower(p)).split(sep).join("/");
 const files = new Map(); // lowercased path → source file
 for (const name of program.getSourceFileNames()) {
   if (name.includes("/node_modules/")) continue;
@@ -291,7 +288,7 @@ const reached = new Set();
 // ---------- Real Data Studio, an extra witness ----------
 // Read as text (it is its own program, with its own copy of Jali): a value counts where a file that imports it from a
 // `jali-layout` entry uses it outside the import; an option, where a file that calls `createJali` or `definePane` gives it.
-const dataStudio = existsSync(DATA_STUDIO) ? [] : null;
+const dataStudio = DATA_STUDIO && existsSync(DATA_STUDIO) ? [] : null;
 if (dataStudio) {
   const read = (dir) => {
     for (const name of readdirSync(dir)) {
@@ -304,7 +301,7 @@ if (dataStudio) {
           .replace(/\/\/.*$/gm, "");
         const imported = new Set();
         for (const m of text.matchAll(
-          /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']jali(?:\/[\w-]+)?["']/g,
+          /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+["']jali(?:-layout)?(?:\/[\w-]+)?["']/g,
         ))
           for (const part of m[1].split(","))
             imported.add(
