@@ -136,6 +136,13 @@ const GATES = [
         "",
       ),
   },
+  // Architecture (zones, banned imports, cycles), dead code, duplication and complexity: nothing new beyond
+  // tooling/fallow's baselines, which only shrink (.fallowrc.json).
+  {
+    name: "fallow",
+    cmd: ["pnpm", "fallow"],
+    detail: (log) => lastMatch(log, /^\[X\] |^✗ /),
+  },
   {
     name: "react18",
     full: true,

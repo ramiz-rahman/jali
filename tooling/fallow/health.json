@@ -1,0 +1,2036 @@
+{
+  "kind": "health",
+  "finding_counts": {
+    "apps/docs/astro.config.mjs": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "apps/docs/scripts/measure.mjs": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/client/clipboard.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/client/dom.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/client/islands.ts": {
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "apps/docs/src/client/search.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "apps/docs/src/examples/showcase.client.ts": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/live/figures/Frame.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/live/figures/Spotlight.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/live/figures/TreeView.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/live/hero/Hero.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/live/hero/tour/driver.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/live/shop/panes/OrdersPane.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/live/tree/JsonView.tsx": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/live/tree/LayoutMap.tsx": {
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "apps/docs/src/reference/Entry.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/reference/Tokens.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/reference/markdown.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/reference/token-data.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/samples/concepts/support/ticket-list.tsx": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/samples/guides/pane-kinds/orders.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/shell/Page.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/shell/Shell.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/shell/mdx/choice.client.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/shell/mdx/code.client.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/shell/mdx/install.client.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "apps/docs/src/shell/mdx/media.client.ts": {
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/shell/search.client.ts": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/shell/theme.client.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/shell/toc.client.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/site/last-modified.mjs": {
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "apps/docs/src/site/markdown/index.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "apps/docs/src/site/search-index.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "e2e/site/links.spec.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "e2e/tab-indicator.spec.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/data-studio/scripts/build-gcat.mjs": {
+      "crap_high": {
+        "count": 3
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "examples/data-studio/src/panes/kinds/chart.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/data-studio/src/panes/kinds/launcher.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "examples/data-studio/src/panes/kinds/query.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/course/markup.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/live/connection.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/live/mlab.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/live/probe-insights.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "examples/handshake/src/live/probe-model.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/live/probe-trace.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/live/probe.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/dissect/arp.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/dissect/dhcp.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/dissect/dns.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "examples/handshake/src/packets/dissect/http.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/dissect/icmp.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/dissect/index.ts": {
+      "complexity_high": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "examples/handshake/src/packets/dissect/ip.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/dissect/ipv4.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/dissect/link.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/dissect/quic.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 2
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "examples/handshake/src/packets/dissect/tls.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 3
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 3
+      }
+    },
+    "examples/handshake/src/packets/dissect/transport.ts": {
+      "complexity_moderate": {
+        "count": 2
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "examples/handshake/src/packets/filter.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/generate/build.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/generate/scripts/tape.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/ladder-real.test.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/ladder.ts": {
+      "complexity_critical": {
+        "count": 4
+      },
+      "crap_critical": {
+        "count": 4
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "examples/handshake/src/packets/read.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/packets/tcp-analysis.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/bytes/decode.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/bytes/index.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/bytes/matrix.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/bytes/readout.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/connection/index.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/devices/index.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/devices/map.tsx": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/devices/readout.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/ladder/diagram.tsx": {
+      "complexity_critical": {
+        "count": 2
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "examples/handshake/src/panes/ladder/index.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/ladder/wire.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/layers/model.ts": {
+      "complexity_high": {
+        "count": 3
+      },
+      "crap_high": {
+        "count": 3
+      }
+    },
+    "examples/handshake/src/panes/layers/roles.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/layers/stack.tsx": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/lesson.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/packet/dissection-tree.tsx": {
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "examples/handshake/src/panes/packet/index.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/packets/index.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/packets/timeline.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/path/run-model.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/path/run.tsx": {
+      "complexity_critical": {
+        "count": 2
+      },
+      "complexity_high": {
+        "count": 2
+      },
+      "crap_critical": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/probe/dns-model.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 3
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/probe/dns.tsx": {
+      "complexity_high": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/probe/trace.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/prose.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/scans/index.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/scans/recipe.tsx": {
+      "complexity_moderate": {
+        "count": 2
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/wifi/index.tsx": {
+      "complexity_high": {
+        "count": 3
+      },
+      "crap_high": {
+        "count": 3
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/wifi/link-gauge.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/wifi/tuner-layout.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/wifi/tuner-readout.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/panes/wifi/tuner.tsx": {
+      "complexity_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/scans/channels.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/scans/detect.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/scans/devices-analysis.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/scans/devices.ts": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/scans/path-analysis.ts": {
+      "complexity_critical": {
+        "count": 2
+      },
+      "crap_critical": {
+        "count": 2
+      }
+    },
+    "examples/handshake/src/scans/path.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/scans/wifi.ts": {
+      "complexity_high": {
+        "count": 2
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/shell/top-bar.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/src/ui/lib/keys.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/testbed/client/measure.mjs": {
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "examples/handshake/testbed/harness/main.ts": {
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/handshake/testbed/server/server.mjs": {
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "examples/loan-review/src/model/signals/collateral.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/loan-review/src/model/signals/loan.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/loan-review/src/page/header.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/loan-review/src/views/overview/index.tsx": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "examples/loan-review/src/views/records/borrower.tsx": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/market/kraken/frames.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/market/kraken/index.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/market/sim/index.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/market/sim/model.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/market/sim/news.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/model/trading.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/blotter/Ticket.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/book.tsx": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/chart/Plot.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/chart/axes.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/chart/index.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "examples/markets/src/panes/news.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/quote/index.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/watchlist/index.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "examples/markets/src/shell/App.tsx": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/shell/Question.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/shell/TopBar.tsx": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/shared/e2e/quality.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/shared/src/data/entities.ts": {
+      "crap_high": {
+        "count": 2
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/shared/src/data/mortgage-book.ts": {
+      "complexity_critical": {
+        "count": 2
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/shared/src/panes/grid/Grid.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "examples/shared/src/panes/grid/useWindow.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/shared/src/panes/kinds/record.tsx": {
+      "complexity_high": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/shared/src/panes/kinds/table.tsx": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "examples/shared/src/panes/shared/useListKeys.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/shared/src/shell/StatusLine.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/shared/src/shell/TopBar.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/shared/src/start.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/studio/e2e/panes.spec.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/studio/e2e/slab.spec.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/audio/engine.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/audio/mediaKeys.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/audio/pitch.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/panes/clip/index.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/panes/library/Cartridge.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/panes/timeline/draw.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/panes/timeline/index.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/panes/transcript/Editor.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/panes/transcript/Segment.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/panes/transcript/index.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/shell/TopBar.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/studio/src/shell/Transport.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/trips/e2e/quality.spec.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/trips/scripts/photos.mjs": {
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "examples/trips/src/panes/day/day.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/panes/explore/explore.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/panes/map/controller.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/panes/map/map.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/panes/map/pins.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/panes/place/place.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/shell/app.tsx": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/shell/top-bar.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/state/plan-changes.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/state/plan-store.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/trip/optimise.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/trips/src/ui/cursor-list.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/actions/follow.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/actions/open.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/actions/page.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "packages/core/src/boot.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/commands/keyboard.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "packages/core/src/commands/keymap.ts": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/commands/tab-menu.ts": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/create-jali.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/dev-options.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/dividers/drag.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/dom/focus.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/features/url-sync.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/build.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/codec/codec.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/codec/validate.ts": {
+      "complexity_critical": {
+        "count": 2
+      },
+      "crap_critical": {
+        "count": 2
+      }
+    },
+    "packages/core/src/layout/fit/hold.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/fit/priority.ts": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/fit/refit.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/fit/resolve.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/ops/arrange.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "packages/core/src/layout/ops/close.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/ops/divider.ts": {
+      "complexity_moderate": {
+        "count": 2
+      }
+    },
+    "packages/core/src/layout/ops/focus.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/ops/move.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/ops/open.ts": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/ops/restore.ts": {
+      "complexity_critical": {
+        "count": 2
+      },
+      "crap_critical": {
+        "count": 2
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/ops/tuck.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/test/fit-equivalence.test.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/test/legacy-fit/priority.ts": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/test/legacy-fit/refit.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/layout/test/legacy-fit/resolve.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "packages/core/src/pane-kinds.ts": {
+      "complexity_high": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 2
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "packages/core/src/pane/buttons.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/state/apply.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "packages/core/src/state/events.ts": {
+      "complexity_high": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "packages/core/src/state/instance.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/src/state/model.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "packages/core/src/state/pane-state.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/state/store.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/url.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "packages/core/src/workspace/dnd.ts": {
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "packages/core/src/workspace/edge-scroll.ts": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/src/workspace/stack.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/tests/final-review.test.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/core/tests/fuzz.test.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "packages/core/tests/step-gate.test.ts": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/core/tests/tab-order.test.ts": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "packages/react/src/a11y/Menu.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/react/src/a11y/ModalDialog.tsx": {
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "packages/react/src/a11y/roving.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/chrome/Peek.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/chrome/Shelf.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/chrome/SwitcherItem.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/dividers/Divider.tsx": {
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "packages/react/src/features/pop-out.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/pane/FollowControl.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/pane/HeaderActions.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/pane/PaneBody.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/pane/PaneFrame.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/pane/TabItem.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/pane/TabOverflow.tsx": {
+      "complexity_high": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/react/src/pane/TabStrip.tsx": {
+      "complexity_high": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "packages/react/src/pane/header-width.ts": {
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "packages/react/src/pane/rename-session.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/state/react.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/workspace/DragLayer.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/src/workspace/Scroller.tsx": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "packages/react/src/workspace/Workspace.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "packages/react/src/workspace/fullscreen.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/tests/dom-port.test.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/tests/header-narrow.test.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "packages/react/tests/messages.test.tsx": {
+      "crap_moderate": {
+        "count": 2
+      }
+    },
+    "packages/react/tests/parts.test.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "tooling/agent-docs.mjs": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "tooling/consumers.mjs": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 2
+      },
+      "crap_high": {
+        "count": 5
+      },
+      "crap_moderate": {
+        "count": 4
+      }
+    },
+    "tooling/docs-check.mjs": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "tooling/public-types.mjs": {
+      "complexity_critical": {
+        "count": 3
+      },
+      "crap_critical": {
+        "count": 3
+      },
+      "crap_high": {
+        "count": 2
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "tooling/serve-site.mjs": {
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "tooling/showcase-shots.mjs": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "tooling/size.mjs": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 3
+      }
+    },
+    "tooling/verify.mjs": {
+      "crap_high": {
+        "count": 1
+      }
+    }
+  },
+  "runtime_coverage_findings": [],
+  "target_keys": [
+    "packages/core/src/actions/open.ts:circular dependency",
+    "packages/core/src/layout/codec/validate.ts:high impact",
+    "examples/data-studio/src/panes/kinds/query.tsx:dead code",
+    "apps/docs/src/samples/app.ts:dead code",
+    "packages/core/src/state/model.ts:high impact",
+    "packages/core/src/layout/fit/resolve.ts:high impact",
+    "packages/core/src/commands/keyboard.ts:high impact",
+    "examples/studio/src/audio/engine.ts:high impact",
+    "packages/core/src/actions/layout.ts:high impact",
+    "apps/docs/src/samples/guides/scrolling-rows/board.tsx:dead code",
+    "apps/docs/src/samples/reference/commands.ts:dead code",
+    "packages/core/src/layout/fit/refit.ts:high impact",
+    "examples/markets/src/panes/chart/index.tsx:high impact",
+    "apps/docs/src/samples/guides/agents/agent.ts:dead code",
+    "packages/core/src/state/pane-state.ts:high impact",
+    "packages/react/src/pane/PaneFrame.tsx:complexity",
+    "packages/react/src/workspace/Workspace.tsx:complexity",
+    "apps/docs/src/samples/guides/presets/store.ts:dead code",
+    "packages/core/src/layout/ops/close.ts:high impact",
+    "examples/shared/src/panes/shared/refs.ts:high impact",
+    "examples/trips/src/trip/nearby.ts:high impact",
+    "packages/core/src/layout/geometry/extent.ts:high impact",
+    "examples/data-studio/src/panes/kinds/chart.tsx:dead code",
+    "examples/handshake/src/scans/net.ts:high impact",
+    "packages/core/src/url.ts:high impact",
+    "packages/core/src/actions/close.ts:high impact",
+    "examples/handshake/src/scans/devices-analysis.ts:high impact",
+    "examples/handshake/src/packets/dissect/ip.ts:high impact",
+    "packages/core/src/layout/ops/tabs.ts:circular dependency",
+    "packages/core/src/state/settings.ts:high impact",
+    "packages/core/src/actions/page.ts:dead code",
+    "packages/core/src/layout/codec/codec.ts:high impact",
+    "packages/core/src/layout/ops/focus.ts:high impact",
+    "packages/core/src/dividers/resize.ts:high impact",
+    "packages/core/src/state/apply.ts:complexity",
+    "examples/markets/src/panes/watchlist/index.tsx:high impact",
+    "examples/markets/src/panes/quote/index.tsx:circular dependency",
+    "examples/shared/src/panes/kinds/table.tsx:high impact",
+    "packages/core/src/layout/fit/overlay.ts:high impact",
+    "apps/docs/src/samples/concepts/support/ticket-list.tsx:high impact",
+    "examples/shared/src/panes/format.ts:high impact",
+    "examples/markets/src/market/kraken/frames.ts:high impact",
+    "packages/core/src/actions/peek.ts:high impact",
+    "examples/studio/src/panes/links.ts:high impact",
+    "packages/react/src/pane/TabStrip.tsx:complexity",
+    "examples/trips/src/workspace/hub.ts:high impact",
+    "examples/handshake/src/packets/tcp-analysis.ts:high impact",
+    "examples/shared/src/panes/kinds/record.tsx:complexity",
+    "packages/core/src/boot.ts:high impact",
+    "packages/core/src/dom/focus.ts:high impact",
+    "packages/core/src/layout/tree/tree.ts:high impact",
+    "apps/docs/src/site/markdown/index.ts:high impact",
+    "packages/core/src/workspace/dnd.ts:high impact",
+    "packages/core/src/state/messages.ts:high impact",
+    "examples/shared/src/panes/grid/Grid.tsx:high impact",
+    "packages/core/src/actions/tuck.ts:high impact",
+    "packages/core/src/commands/keymap.ts:complexity",
+    "examples/shared/e2e/quality.ts:dead code",
+    "packages/core/src/features/url-sync.ts:high impact",
+    "examples/loan-review/src/kinds.tsx:dead code",
+    "examples/handshake/src/panes/bytes/index.tsx:complexity",
+    "examples/handshake/src/scans/path-analysis.ts:high impact",
+    "packages/core/src/layout/fit/hold.ts:high impact",
+    "packages/react/src/chrome/Shelf.tsx:hidden coupling",
+    "examples/markets/src/panes/news.tsx:circular dependency",
+    "examples/markets/src/market/kraken/index.ts:high impact",
+    "examples/handshake/src/panes/layers/model.ts:complexity",
+    "packages/core/src/layout/tree/insert.ts:high impact",
+    "packages/react/src/features/pressed.ts:high impact",
+    "apps/docs/src/client/islands.ts:untested risk",
+    "examples/trips/src/state/plan-store.ts:high impact",
+    "packages/core/src/layout/ops/tuck.ts:complexity",
+    "packages/core/src/layout/ops/restore.ts:complexity",
+    "packages/core/src/layout/ops/open.ts:circular dependency",
+    "packages/core/src/layout/fit/priority.ts:high impact",
+    "examples/markets/src/workspace/actions.ts:high impact",
+    "examples/studio/src/audio/react.ts:high impact",
+    "examples/handshake/src/packets/ladder.ts:high impact",
+    "examples/loan-review/src/model/rows.ts:dead code",
+    "packages/react/src/pane/TabItem.tsx:complexity",
+    "examples/handshake/src/packets/dissect/dns.ts:complexity",
+    "packages/core/src/dom/input.ts:high impact",
+    "packages/react/src/chrome/SwitcherItem.tsx:high impact",
+    "examples/handshake/src/panes/packets/index.tsx:complexity",
+    "examples/studio/src/ui/lib/input.ts:high impact",
+    "packages/core/src/workspace/frames.ts:high impact",
+    "packages/core/src/commands/tab-menu.ts:complexity",
+    "packages/core/src/layout/test/legacy-fit/resolve.ts:complexity",
+    "examples/handshake/src/panes/devices/map-model.ts:high impact",
+    "examples/markets/src/model/lists.ts:high impact",
+    "examples/markets/src/model/trading.ts:high impact",
+    "examples/trips/src/ui/drag.ts:high impact",
+    "packages/react/src/a11y/Menu.tsx:high impact",
+    "examples/handshake/src/panes/wifi/tuner-model.ts:high impact",
+    "examples/trips/src/panes/explore/explore.tsx:complexity",
+    "packages/core/src/commands/format.ts:high impact",
+    "examples/handshake/src/live/probe-model.ts:high impact",
+    "examples/markets/src/market/sim/model.ts:complexity",
+    "packages/react/src/a11y/ModalDialog.tsx:high impact",
+    "examples/studio/src/sessions/derive.ts:high impact",
+    "packages/core/src/layout/test/legacy-fit/overlay.ts:high impact",
+    "examples/loan-review/src/model/words.ts:high impact",
+    "examples/handshake/src/live/mlab.ts:high impact",
+    "examples/handshake/src/scans/path.ts:high impact",
+    "packages/core/src/dom/direction.ts:high impact",
+    "examples/markets/src/panes/blotter/Ticket.tsx:complexity",
+    "packages/core/src/actions/step.ts:high impact",
+    "packages/react/src/pane/TabOverflow.tsx:hidden coupling",
+    "examples/handshake/src/course/progress.ts:high impact",
+    "packages/core/src/layout/ops/arrange.ts:complexity",
+    "apps/docs/src/live/figures/Frame.tsx:complexity",
+    "packages/core/src/layout/geometry/shares.ts:high impact",
+    "examples/handshake/src/ui/lib/keys.ts:high impact",
+    "apps/docs/src/live/tree/nodes.ts:high impact",
+    "examples/handshake/src/scans/devices.ts:high impact",
+    "apps/docs/src/shell/mdx/media.client.ts:untested risk",
+    "examples/markets/src/panes/book.tsx:hidden coupling",
+    "packages/core/src/layout/build.ts:high impact",
+    "examples/trips/src/panes/day/day.tsx:complexity",
+    "packages/core/src/layout/geometry/scroll.ts:high impact",
+    "examples/markets/src/ui/format.ts:high impact",
+    "examples/handshake/src/packets/bytes.ts:high impact",
+    "examples/markets/src/market/react.tsx:high impact",
+    "apps/docs/src/shell/mdx/install.client.ts:untested risk",
+    "examples/handshake/src/panes/bytes/decode.ts:complexity",
+    "packages/core/src/dividers/drag.ts:untested risk",
+    "examples/trips/src/ui/cursor-list.ts:high impact",
+    "examples/handshake/src/course/pages.ts:high impact",
+    "examples/handshake/src/live/probe-trace.ts:complexity",
+    "examples/handshake/src/panes/packets/timeline.tsx:complexity",
+    "examples/handshake/src/packets/fields.ts:high impact",
+    "examples/shared/src/store.ts:high impact",
+    "examples/handshake/src/scans/kinds.ts:high impact",
+    "examples/studio/src/model/markers.ts:high impact",
+    "packages/core/src/state/events.ts:untested risk",
+    "packages/core/src/workspace/stack.ts:high impact",
+    "examples/markets/src/panes/chart/axes.ts:high impact",
+    "examples/handshake/src/panes/wifi/tuner-layout.ts:high impact",
+    "examples/markets/src/panes/tape.tsx:hidden coupling",
+    "packages/react/src/pane/popped.ts:high impact",
+    "e2e/fixtures/app.ts:high impact",
+    "packages/core/src/own.ts:high impact",
+    "examples/handshake/src/scans/channels.ts:high impact",
+    "packages/core/src/dom/scope.ts:high impact",
+    "examples/trips/src/state/saved.ts:high impact",
+    "examples/handshake/src/panes/bytes/units.ts:high impact",
+    "examples/shared/src/data/entities.ts:untested risk",
+    "packages/core/src/state/undo.ts:high impact",
+    "apps/docs/e2e/islands.ts:high impact",
+    "examples/handshake/src/packets/highlight.ts:high impact",
+    "examples/handshake/src/panes/wifi/tuner.tsx:complexity",
+    "examples/markets/src/panes/blotter/index.tsx:circular dependency",
+    "packages/react/src/workspace/Scroller.tsx:complexity",
+    "examples/handshake/src/panes/bytes/readout.tsx:complexity",
+    "examples/markets/src/market/sim/news.ts:complexity",
+    "apps/docs/src/examples/ExampleApp.tsx:hidden coupling",
+    "examples/handshake/src/panes/path/run-model.ts:complexity",
+    "examples/studio/src/shell/TopBar.tsx:hidden coupling",
+    "examples/shared/src/panes/grid/useWindow.ts:high impact",
+    "examples/handshake/src/packets/read.ts:complexity",
+    "packages/react/src/pane/FollowControl.tsx:hidden coupling",
+    "examples/shared/src/shell/StatusLine.tsx:complexity",
+    "examples/handshake/src/panes/ladder/diagram.tsx:complexity",
+    "packages/react/src/dom.ts:high impact",
+    "packages/core/src/layout/test/legacy-fit/priority.ts:high impact",
+    "examples/handshake/src/panes/path/run.tsx:complexity",
+    "packages/core/tests/fuzz.test.ts:complexity",
+    "packages/react/src/workspace/DropIndicator.tsx:hidden coupling",
+    "tooling/consumers.mjs:untested risk",
+    "examples/studio/e2e/slab.spec.ts:complexity",
+    "apps/docs/src/live/workspace/ClientOnly.tsx:high impact",
+    "examples/studio/e2e/panes.spec.ts:complexity",
+    "examples/handshake/src/course/markup.ts:high impact",
+    "tooling/public-types.mjs:untested risk",
+    "examples/markets/src/shell/TopBar.tsx:hidden coupling",
+    "examples/loan-review/src/page/header.tsx:hidden coupling",
+    "examples/handshake/src/panes/devices/readout.tsx:complexity",
+    "examples/handshake/src/packets/dissect/icmp.ts:complexity",
+    "examples/handshake/src/panes/devices/map.tsx:complexity",
+    "examples/handshake/src/panes/probe/dns.tsx:complexity",
+    "tooling/size.mjs:complexity",
+    "examples/handshake/src/packets/dissect/quic.ts:complexity",
+    "packages/react/tests/public-api.test.ts:hidden coupling",
+    "examples/shared/src/data/mortgage-book.ts:complexity"
+  ],
+  "file_lines_categories": true
+}
