@@ -1,15 +1,7 @@
 import { own } from "@jali/core/adapter";
 import type { PaneActivity } from "@jali/core";
 import type { Model, TuckedEntry } from "@jali/core/adapter";
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type RefObject,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 
@@ -52,8 +44,6 @@ export function Shelf() {
     </InstanceScope>
   );
 }
-
-type Ref<T> = RefObject<T | null>;
 
 /**
  * What it lists: the tucked panes (the model keeps the list until the layout changes), and their names and their
@@ -166,7 +156,8 @@ function ShelfMore(props: {
   hidden: TuckedEntry[];
   menu: MenuAt | null;
   setMenu: (at: MenuAt | null | ((v: MenuAt | null) => MenuAt | null)) => void;
-  more: Ref<HTMLButtonElement>;
+  // As useRef gives it: React 18's types and 19's differ on whether `current` may be null.
+  more: ReturnType<typeof useMoreButton>["more"];
   closeMenu: (refocus: boolean) => void;
   activity: ReturnType<typeof useShelfItems>["activity"];
   marks: ReturnType<typeof useShelfItems>["marks"];
