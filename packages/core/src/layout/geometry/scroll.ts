@@ -26,7 +26,10 @@ export function scrolled(
   const strips = new Map<NodeId, { s: ScrollerBox; shift: number }>();
   for (const s of resolved.scrollers) {
     const offset = clampOffset(s, offsets[s.id] ?? 0);
-    for (const id of s.paneIds) strips.set(id, { s, shift: dir === "rtl" ? offset : -offset });
+    // Right to left the content's start is its right end: at offset 0 that end meets the window's, so the content
+    // sits its overflow to the left, and each px of offset moves it back right.
+    const shift = dir === "rtl" ? offset - maxOffset(s) : -offset;
+    for (const id of s.paneIds) strips.set(id, { s, shift });
   }
   const move = (rect: Rect, shift: number): Rect => ({ ...rect, x: rect.x + shift });
   const panes = resolved.panes.map((b) => {

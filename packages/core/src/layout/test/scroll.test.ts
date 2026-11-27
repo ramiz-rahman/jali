@@ -8,7 +8,7 @@ import { column, pane as paneOf, row, toLayout } from "../build";
 import { decode, encode } from "../codec/codec";
 import type { KindRegistry, Layout, LayoutContext, ResolvedLayout } from "../types";
 import { folded } from "./fixtures";
-import { offsetToShow, scrolled } from "../geometry/scroll";
+import { inWindow, maxOffset, offsetToShow, scrolled } from "../geometry/scroll";
 
 const kinds: KindRegistry = {
   day: {
@@ -240,7 +240,27 @@ describe("a strip at a scroll position", () => {
 
   it("right to left, an offset moves the content right", () => {
     const rtl = place(toLayout(strip(7)), ctx(1440, 900, 10, "rtl"));
-    expect(rect(scrolled(rtl, { strip: 100 }, "rtl"), "d1").x).toBe(rect(rtl, "d1").x + 100);
+    const at = (offset: number) => rect(scrolled(rtl, { strip: offset }, "rtl"), "d1").x;
+    expect(at(100)).toBe(at(0) + 100);
+  });
+
+  it("right to left, at the start the first panes show, and at the end the last ones (#8)", () => {
+    const wide = { ...kinds, day: { ...kinds.day!, comfortableWidth: 400, maxWidth: 400 } };
+    const c = { ...ctx(1000, 900, 10, "rtl"), fit: { ...ctx().fit, width: 1000, kinds: wide } };
+    const rtl = place(toLayout(strip(6)), c);
+    const s = rtl.scrollers[0]!;
+    const shows = (r: ResolvedLayout, id: string) => {
+      const b = r.panes.find((p) => p.id === id)!;
+      return inWindow(b.rect, b.clip!);
+    };
+    const start = scrolled(rtl, {}, "rtl");
+    expect(rect(start, "d1").x + rect(start, "d1").width).toBeCloseTo(s.rect.x + s.rect.width);
+    expect(["d1", "d2"].map((id) => shows(start, id))).toEqual([true, true]);
+    expect(["d4", "d5", "d6"].map((id) => shows(start, id))).toEqual([false, false, false]);
+    const end = scrolled(rtl, { strip: maxOffset(s) }, "rtl");
+    expect(rect(end, "d6").x).toBeCloseTo(s.rect.x);
+    expect(["d5", "d6"].map((id) => shows(end, id))).toEqual([true, true]);
+    expect(["d1", "d2", "d3"].map((id) => shows(end, id))).toEqual([false, false, false]);
   });
 
   it("scrolls the least that shows a pane whole, and not at all when it shows", () => {
