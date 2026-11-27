@@ -8,31 +8,40 @@ function unpackSize(value: unknown): unknown {
   if (!Array.isArray(value) || value.length !== 2) return value;
   return value[0] === 0 ? { px: value[1] } : value[0] === 1 ? { weight: value[1] } : value;
 }
+/** A pane's optional fields, each with its letter in a link, in the order a link writes them. */
+const PANE_FIELDS = [
+  ["l", "linkedTo"],
+  ["p", "kept"],
+  ["h", "pinned"],
+  ["f", "follows"],
+  ["g", "born"],
+  ["e", "role"],
+  ["y", "priority"],
+] as const;
+/** Copy each pane field `from` has, from its letter (`0`) or its name (`1`), to the other. */
+function copyFields(from: Packed, to: Packed, at: 0 | 1): void {
+  for (const pair of PANE_FIELDS)
+    if (from[pair[at]] !== undefined) to[pair[1 - at]!] = from[pair[at]];
+}
+const TYPE_LETTER = { pane: "p", stack: "s", row: "r", column: "c" } as const;
+const LETTER_TYPE: Record<string, string> = { p: "pane", s: "stack", r: "row", c: "column" };
+
 function pack(node: LayoutNode): Packed {
-  const n: Packed = {
-    i: node.id,
-    t: { pane: "p", stack: "s", row: "r", column: "c" }[node.type],
-    s: packSize(node.size),
-  };
+  const n: Packed = { i: node.id, t: TYPE_LETTER[node.type], s: packSize(node.size) };
   if (node.userSized !== undefined) n.u = node.userSized;
   if (node.base !== undefined) n.b = packSize(node.base);
   if (node.type === "pane") {
     n.r = [node.ref.kind, node.ref.params];
-    if (node.linkedTo !== undefined) n.l = node.linkedTo;
-    if (node.kept !== undefined) n.p = node.kept;
-    if (node.pinned !== undefined) n.h = node.pinned;
-    if (node.follows !== undefined) n.f = node.follows;
-    if (node.born !== undefined) n.g = node.born;
-    if (node.role !== undefined) n.e = node.role;
-    if (node.priority !== undefined) n.y = node.priority;
-  } else {
-    n.n = node.children.map(pack);
-    if (node.type !== "stack" && node.scroll !== undefined) n.x = node.scroll;
-    if (node.type === "stack") {
-      n.a = node.active;
-      if (node.origin) n.o = node.origin;
-    }
+    copyFields(node as unknown as Packed, n, 1);
+    return n;
   }
+  n.n = node.children.map(pack);
+  if (node.type !== "stack") {
+    if (node.scroll !== undefined) n.x = node.scroll;
+    return n;
+  }
+  n.a = node.active;
+  if (node.origin) n.o = node.origin;
   return n;
 }
 /** A packed tree as the layout `validate` checks. A link past what one holds (limits.ts) stops here, before more of it is
@@ -41,32 +50,31 @@ function unpack(value: unknown, depth = 0, seen = { nodes: 0 }): unknown {
   if (depth > MAX_DEPTH || ++seen.nodes > MAX_NODES) throw new Error("Past what a link holds");
   if (!value || typeof value !== "object" || Array.isArray(value)) return value;
   const n = value as Packed;
-  const type = ({ p: "pane", s: "stack", r: "row", c: "column" } as Record<string, string>)[
-    String(n.t)
-  ];
-  const out: Packed = { id: n.i, type, size: unpackSize(n.s) };
+  const out = unpackNode(n);
+  if (out.type === "pane") unpackPane(n, out);
+  else unpackGroup(n, out, (c) => unpack(c, depth + 1, seen));
+  return out;
+}
+/** What every node has: its id, type and sizes. */
+function unpackNode(n: Packed): Packed {
+  const out: Packed = { id: n.i, type: LETTER_TYPE[String(n.t)], size: unpackSize(n.s) };
   if (n.u !== undefined) out.userSized = n.u;
   if (n.b !== undefined) out.base = unpackSize(n.b);
   // Old tucked and rail URLs are deliberately unsupported by this spike.
   if (n.k !== undefined || n.c !== undefined || n.d !== undefined) out.legacy = true;
-  if (type === "pane") {
-    out.ref = Array.isArray(n.r) && n.r.length === 2 ? { kind: n.r[0], params: n.r[1] } : n.r;
-    if (n.l !== undefined) out.linkedTo = n.l;
-    if (n.p !== undefined) out.kept = n.p;
-    if (n.h !== undefined) out.pinned = n.h;
-    if (n.f !== undefined) out.follows = n.f;
-    if (n.g !== undefined) out.born = n.g;
-    if (n.e !== undefined) out.role = n.e;
-    if (n.y !== undefined) out.priority = n.y;
-  } else {
-    out.children = Array.isArray(n.n) ? n.n.map((c) => unpack(c, depth + 1, seen)) : n.n;
-    if (n.x !== undefined) out.scroll = n.x;
-    if (type === "stack") {
-      out.active = n.a;
-      if (n.o) out.origin = n.o;
-    }
-  }
   return out;
+}
+function unpackPane(n: Packed, out: Packed): void {
+  out.ref = Array.isArray(n.r) && n.r.length === 2 ? { kind: n.r[0], params: n.r[1] } : n.r;
+  copyFields(n, out, 0);
+}
+function unpackGroup(n: Packed, out: Packed, child: (c: unknown) => unknown): void {
+  out.children = Array.isArray(n.n) ? n.n.map(child) : n.n;
+  if (n.x !== undefined) out.scroll = n.x;
+  if (out.type === "stack") {
+    out.active = n.a;
+    if (n.o) out.origin = n.o;
+  }
 }
 export function encode(layout: Layout): string {
   const bytes = new TextEncoder().encode(
