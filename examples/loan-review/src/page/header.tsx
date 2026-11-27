@@ -121,20 +121,14 @@ export function ApplicationHeader({ item }: { item: number }) {
         {figures.map((figure) => (
           <div key={figure.id} data-tone={figure.tone}>
             <dt>
-              {collapsed ? (
-                figure.short
-              ) : (
-                // A phone's ledger shows the short name; a screen reader always hears the full one.
-                <>
-                  <span className="item-label">{figure.label}</span>
-                  <span className="item-short" aria-hidden>
-                    {figure.short}
-                  </span>
-                </>
-              )}
+              {/* The one line and a phone's ledger show the short name; a screen reader always hears the full one. */}
+              <span className="item-label">{figure.label}</span>
+              <span className="item-short" aria-hidden>
+                {figure.short}
+              </span>
             </dt>
             <dd>{figure.value}</dd>
-            {collapsed ? null : <dd className="pk-meta">{figure.against}</dd>}
+            <dd className="pk-meta">{figure.against}</dd>
           </div>
         ))}
       </dl>

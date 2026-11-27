@@ -241,6 +241,21 @@
   letter-spacing: inherit;
   color: var(--tone);
 }
+/* The line names each figure shortly (a screen reader hears the full name) and drops what it is read against. */
+.item-head[data-compact] .item-short {
+  display: inline;
+}
+.item-head[data-compact] .item-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.item-head[data-compact] .item-facts dd.pk-meta {
+  display: none;
+}
 .item-head[data-compact] .item-state {
   order: 5;
   white-space: nowrap;
