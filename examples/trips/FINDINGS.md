@@ -48,6 +48,8 @@ It works, and it still runs through Jali's own selection and followers (the rest
 
 **Suggested change.** Say plainly that focus moves to `pane`, and add an option to leave focus alone: `openBeside(pane, ref, { focus: false })`.
 
+**Now (27 Nov 2026).** Fixed in Jali: the reference says focus goes to `pane`, and `openBeside(pane, ref, { focus: false })` leaves it where it is (a pane that opens in front of its source, or on a phone, still takes it). `selectPlace` passes it and no longer puts focus back itself.
+
 ## 5. The app's undo and Jali's undo are two separate things
 
 **Wanted.** One Undo for "Optimised Day 1", "Moved the Golden Mount to Day 2" and "Closed the budget pane".

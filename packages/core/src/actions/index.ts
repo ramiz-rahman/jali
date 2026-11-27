@@ -218,12 +218,19 @@ export const STEPS = /* @__PURE__ */ (() =>
     openBeside: onPane(
       [
         arg.ref,
-        arg.optional(arg.shape({ edge: arg.optional(arg.edge), noRoom: arg.optional(NO_ROOM) })),
+        arg.optional(
+          arg.shape({
+            edge: arg.optional(arg.edge),
+            noRoom: arg.optional(NO_ROOM),
+            focus: arg.optional(arg.bool),
+          }),
+        ),
       ],
       (x, id, ref, options) =>
         openBeside(x, id, ref, {
           ...(options?.edge ? { edge: options.edge } : {}),
           ...(options?.noRoom ? { noRoom: options.noRoom } : {}),
+          ...(options?.focus === false ? { focus: false as const } : {}),
         }),
     ),
     openHere: onPane([arg.ref], openHere),

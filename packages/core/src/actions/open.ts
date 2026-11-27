@@ -54,6 +54,9 @@ export interface OpenBesideOptions {
   edge?: Edge;
   /** What happens with no room for it, for this link: the instance's `noRoom` otherwise (default `"show"`). */
   noRoom?: NoRoom;
+  /** `false`: focus stays where it is, for code that opens a link for another pane than the person's. Default: focus
+   *  goes to the source. Either way, a pane that opens in front of its source, or on a phone, is focused. */
+  focus?: false;
 }
 
 /**
@@ -141,14 +144,16 @@ export function openBeside(
     opened = r.opened,
     sent: NodeId[] = [];
   // Focus stays in the source, so the person can open the next link from it, unless the opened pane is in front of
-  // the source (no room beside it) or a phone shows one pane at a time.
+  // the source (no room beside it) or a phone shows one pane at a time. With `focus: false` it stays where it was
+  // (the fit never folds the focused pane), for code opening a link for a pane the person isn't in.
   const forward = show && !page && (r.view.focused === r.opened || m.onePane);
+  const stay = opts.focus === false ? (s.view.focused ?? source) : source;
   let view: ViewState = forward
     ? core.focus(r.view, r.opened, ctx)
     : {
         ...r.view,
-        focused: source,
-        focusHistory: r.view.focusHistory.length ? r.view.focusHistory : [source],
+        focused: stay,
+        focusHistory: r.view.focusHistory.length ? r.view.focusHistory : [stay],
       };
   if (page && r.mode === "tab") ({ layout, view, opened, sent } = page.asTab(fromSelection));
   const openedKept =

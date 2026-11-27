@@ -98,11 +98,9 @@ export function selectPlace(
     return following.id;
   }
   if (!open && !kept.length) return undefined;
-  // Opening beside the map moves focus to it; give focus back to where the person was.
-  const was = jali.get().view.focused;
-  const opened = jali.actions.openBeside(hub.id, ref).pane;
+  // Opened beside the map for the person, who stays where they are unless they asked to see it.
+  const opened = jali.actions.openBeside(hub.id, ref, { focus: false }).pane;
   if (open && opened) jali.actions.focus(opened);
-  else if (was && jali.model().pane(was)) jali.actions.focus(was);
   return opened;
 }
 
