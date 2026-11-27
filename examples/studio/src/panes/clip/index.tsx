@@ -7,7 +7,7 @@
  * detail stays on its segment when the transcript moves on, and Jali says why.
  */
 import { useId } from "react";
-import { PauseIcon, PlayIcon, WaveformIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, PauseIcon, PlayIcon, WaveformIcon } from "@phosphor-icons/react";
 import { keyHint, type ObjectRef } from "jali-layout";
 import {
   definePane,
@@ -23,13 +23,13 @@ import type { SessionView } from "../../model/view";
 import { useServices } from "../../services";
 import { catalogueFor, catalogueOf } from "../../sessions/catalog";
 import { segmentById, trackById } from "../../sessions/derive";
-import { capitalise, clockTenths, pad } from "../../sessions/format";
+import { capitalise, clockTenths } from "../../sessions/format";
 import type { SessionId } from "../../sessions/ids";
 import { sessionById } from "../../sessions/load";
 import type { SegmentData } from "../../sessions/types";
 import { stringOrNull } from "../../storage";
 import { Key } from "../../ui/atoms/Key";
-import { Lamp } from "../../ui/atoms/Lamp";
+import { Picker } from "../../ui/molecules/Picker";
 import { usePaneActions } from "../actions";
 import { sessionOf } from "../refs";
 import { Missing, NotInTransport, SegmentMissing } from "../states";
@@ -78,7 +78,8 @@ function ClipBody({
   const noteId = useId();
 
   useTitle(`${Word} ${n} · ${view.speakerName(speaker)}`);
-  useUnsaved(dirty && `an unsaved note on ${word} ${n}`);
+  // After the pane's title in "Discard unsaved changes?", which names the segment.
+  useUnsaved(dirty && "an unsaved note");
   // Jali keeps a follower where it is while it has unsaved work, and its header still reads Following
   // (FINDINGS.md, 1). So the pane says it is held, and what lets it go.
   const listed = useJaliState((s) =>
@@ -116,10 +117,8 @@ function ClipBody({
 
   return (
     <div className="pane-body clip">
+      {/* Only the times: the pane's title already says which segment, and the transcript's counter where it sits. */}
       <header className="clip-head">
-        <span className="pane-label">
-          {Word} {pad(n)} of {session.segments.length}
-        </span>
         <span className="clip-range mono">
           {clockTenths(seg.start)} – {clockTenths(seg.end)}
         </span>
@@ -161,17 +160,19 @@ function ClipBody({
           <div>
             <dt>Speaker</dt>
             <dd>
-              <select
-                aria-label={`Who says this ${word}`}
+              <Picker
+                className="clip-speaker"
+                label={`Who says this ${word}`}
                 value={speaker}
-                onChange={(e) => setSpeaker(e.target.value)}
+                options={session.speakers.map((p) => ({
+                  value: p.id,
+                  label: view.speakerName(p.id),
+                }))}
+                onChange={setSpeaker}
               >
-                {session.speakers.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {view.speakerName(p.id)}
-                  </option>
-                ))}
-              </select>
+                <span className="clip-speaker-name">{view.speakerName(speaker)}</span>
+                <CaretDownIcon size={12} weight="bold" aria-hidden />
+              </Picker>
             </dd>
           </div>
           <div>
@@ -204,9 +205,10 @@ function ClipBody({
             }}
           />
           <div className="notepad-keys">
+            {/* Says only what nothing else does: that the page holds something not saved. An empty page says "no
+                note" with its placeholder, and the two keys go grey when there is nothing to keep or drop. */}
             <span className="notepad-state" role="status">
-              <Lamp on={dirty} />
-              {dirty ? "Not saved" : saved ? "Saved" : "No note"}
+              {dirty ? "Not saved" : ""}
             </span>
             <Key disabled={!dirty} onClick={() => setNote(null)}>
               Revert

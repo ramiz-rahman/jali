@@ -73,20 +73,33 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .clip-fields select {
+  /* The speaker: printed on the LCD like the track, with a caret; it opens a picker (ui/molecules/Picker.tsx). */
+  .clip-speaker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     max-width: 100%;
-    text-overflow: ellipsis;
     margin-left: -4px;
-    padding: 2px;
+    padding: 2px 4px;
     border: 0;
     border-radius: var(--corner);
     background: none;
     color: var(--lcd-ink);
-    font-family: var(--font-readout);
+    font: inherit;
     font-weight: 500;
+    text-align: left;
     cursor: pointer;
   }
-  .clip-fields select:hover {
+  .clip-speaker-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .clip-speaker svg {
+    flex: none;
+  }
+  .clip-speaker:is(:hover, [aria-expanded="true"]) {
     background: var(--lcd-ghost);
   }
   .clip-text {
@@ -182,13 +195,12 @@
   }
   .notepad-keys kbd {
     margin-left: 6px;
-    text-transform: none;
   }
   /* Nothing to save: the orange key goes grey with its neighbour, so orange here always means "press me". */
   .notepad-keys > .key-accent:disabled {
     filter: saturate(0);
   }
-  /* The state: a plain plate with a lamp, lit while the page holds something not saved. */
+  /* The state: a plain plate, with words only while the page holds something not saved. */
   .notepad-state {
     flex: 1;
     min-width: 0;

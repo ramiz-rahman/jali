@@ -17,8 +17,8 @@ import { copyLink, keyHint } from "jali-layout";
 import { useJali, useJaliShortcut, useJaliState, useJaliTheme } from "jali-layout/react";
 import { useServices } from "../services";
 import { PlanGlyph, StudioMark } from "../ui/atoms/glyphs";
-import { Lamp } from "../ui/atoms/Lamp";
 import { FaceKey } from "../ui/molecules/FaceKey";
+import { Picker } from "../ui/molecules/Picker";
 import { planOf } from "./layoutPlans";
 import { Transport } from "./Transport";
 import { useFit } from "./useFit";
@@ -64,22 +64,20 @@ function Layouts() {
             onClick={() => jali.actions.preset(p.id)}
           />
         ))}
-        {/* Narrower: the four become one key that opens a menu (a real <select> under its face). */}
-        <label className="key face layout-menu">
-          <Lamp on />
+        {/* Narrower: the four become one key that opens a picker of them. It needs no lamp: it always shows the
+            layout in use. */}
+        <Picker
+          className="key face layout-menu"
+          label="Layout"
+          value={current}
+          options={presets.map((p) => ({ value: p.id, label: p.label }))}
+          onChange={(id) => jali.actions.preset(id)}
+        >
           <PlanGlyph rects={planOf(current)} />
           <span className="face-legend" aria-hidden>
             {currentLabel.toLowerCase()} ▾
           </span>
-          <span className="sr-only">Layout</span>
-          <select value={current} onChange={(e) => jali.actions.preset(e.target.value)}>
-            {presets.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        </Picker>
       </nav>
     </div>
   );

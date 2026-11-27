@@ -173,9 +173,12 @@ for (const dark of [false, true]) {
         await page.goto(`/?preset=${preset}`);
         await expect(page.locator(".jali-pane").first()).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
-        const select = page.locator(".layout-menu select");
-        if (await select.isVisible()) await select.selectOption(preset);
-        else
+        // Narrow, the four layout keys are one key that opens a picker.
+        const menu = page.locator(".layout-menu");
+        if (await menu.isVisible()) {
+          await menu.click();
+          await page.getByRole("option", { name: new RegExp(`^${preset}$`, "i") }).click();
+        } else
           await page
             .getByRole("navigation", { name: "Layouts" })
             .getByRole("button", { name: new RegExp(preset, "i") })

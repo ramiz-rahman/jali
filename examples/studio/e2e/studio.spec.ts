@@ -121,10 +121,10 @@ test("renaming a speaker in the transcript renames them everywhere", async ({ pa
   await field.fill("Charlie Duke");
   await page.keyboard.press("Enter");
   // The transcript keeps the callsign before the new name; the segment detail's speaker says it too.
-  await expect(page.locator(".tr-speaker-name").first()).toHaveText("CCCharlie Duke");
+  await expect(page.locator(".tr-speaker-name").first()).toHaveText("CC Charlie Duke");
   await expect(
-    page.getByRole("combobox", { name: "Who says this segment" }).locator("option:checked"),
-  ).toHaveText("Charlie Duke");
+    page.getByRole("button", { name: "Who says this segment: Charlie Duke" }),
+  ).toBeVisible();
 });
 
 test("the scrub dial turns round its centre: a quarter turn is 2.5 seconds, and playback goes on", async ({

@@ -55,9 +55,12 @@ async function stage(
       .getByRole("group", { name: "Transport" })
       .getByRole("button", { name: "Play", exact: true }),
   ).toBeEnabled({ timeout: 20_000 });
-  const select = page.locator(".layout-menu select");
-  if (await select.isVisible()) await select.selectOption(preset);
-  else
+  // Narrow, the four layout keys are one key that opens a picker.
+  const menu = page.locator(".layout-menu");
+  if (await menu.isVisible()) {
+    await menu.click();
+    await page.getByRole("option", { name: new RegExp(`^${preset}$`, "i") }).click();
+  } else
     await page
       .getByRole("navigation", { name: "Layouts" })
       .locator("button")

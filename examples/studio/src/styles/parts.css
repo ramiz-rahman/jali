@@ -763,4 +763,41 @@
     background: var(--lcd-field);
     color: var(--lcd-ink);
   }
+
+  /* ---------- picker: a short list a key opens (ui/molecules/Picker.tsx) ---------- */
+  /* The list: a small device panel over everything, its rows printed like a menu's. The row under the pointer or the
+     keys sits in a tray; the chosen one prints in bold. No lamps: the tray and the weight say it. */
+  .picker-list {
+    position: fixed;
+    z-index: 1000;
+    box-sizing: border-box;
+    min-width: 160px;
+    padding: 6px;
+    overflow-y: auto;
+    outline: none;
+    color: var(--ink);
+  }
+  .picker-option {
+    display: flex;
+    align-items: center;
+    min-height: var(--h-row);
+    padding-inline: 12px;
+    border-radius: var(--corner);
+    font-family: var(--jali-font);
+    font-size: var(--type-body);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .picker-option[data-active] {
+    background: light-dark(var(--shade-2), var(--shade-6));
+    box-shadow: var(--sunk);
+  }
+  .picker-option[aria-selected="true"] {
+    font-weight: 600;
+  }
+  .picker-list:focus-visible .picker-option[data-active] {
+    box-shadow:
+      var(--sunk),
+      inset 0 0 0 1.5px var(--focus);
+  }
 }
