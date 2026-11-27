@@ -78,6 +78,8 @@ function ExplorePane({ params, node, paused, peek, inPeek }: PaneProps<typeof ex
 
   const rows = useMemo(
     () => search(filters, anchor?.at ?? null, filters.near === "place" ? current : null),
+    // Searches again when the anchor moves (its coordinates), not when a new object holds the same place.
+    // oxlint-disable-next-line react/exhaustive-deps
     [filters, anchor?.at.lat, anchor?.at.lng, current],
   );
 

@@ -38,7 +38,7 @@ export function RecordPane({
   openBeside: openLink,
   select,
 }: PaneProps<typeof recordParams>) {
-  const table = params.table as TableName;
+  const table = params.table;
   const id = String(params.id);
   const cat = useTableInfo(table, paused);
   const rec = useRecord(table, id, { paused });

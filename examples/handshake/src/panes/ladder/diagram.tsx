@@ -239,6 +239,8 @@ export function LadderDiagram({
     const bottom = edge.bottom - 8;
     if (r.top < top) scroller.scrollTop -= top - r.top;
     else if (r.bottom > bottom) scroller.scrollTop += Math.min(r.bottom - bottom, r.top - top);
+    // A ref's object never changes; the effect follows the arrow and the start.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [at, start]);
 
   const { ys } = geo;

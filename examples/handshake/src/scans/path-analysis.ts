@@ -70,6 +70,8 @@ export function classifyIp(ip: string): IpInfo {
       if (t === "::1") return "loopback";
       return "public";
     }
+    // An address may have fewer parts than the type says.
+    // oxlint-disable-next-line typescript/no-useless-default-assignment
     const [a = 0, b = 0, c = 0] = o;
     if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168)) return "private";
     if (a === 100 && b >= 64 && b <= 127) return "cgnat";

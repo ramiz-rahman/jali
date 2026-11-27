@@ -133,6 +133,8 @@ export function Grid(p: Props) {
     const ro = new ResizeObserver(() => setHeight(el.clientHeight));
     ro.observe(el);
     return () => ro.disconnect();
+    // The body's ref is the same object every render.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
   const first = Math.max(0, Math.floor(scrollTop / ROW_H) - OVERSCAN_ROWS);
@@ -151,6 +153,8 @@ export function Grid(p: Props) {
     if (top < el.scrollTop) el.scrollTop = top;
     else if (top + ROW_H + headerH > el.scrollTop + el.clientHeight)
       el.scrollTop = top + ROW_H + headerH - el.clientHeight;
+    // The body's ref is the same object every render.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [p.selected]);
 
   const [menu, setMenu] = useState<MenuState | null>(null);

@@ -1,6 +1,5 @@
 import { TreeViewIcon } from "@phosphor-icons/react/dist/csr/TreeView";
 import { definePane, type PaneProps } from "jali-layout/react";
-import type { TableName } from "@jali-examples/shared/data/types";
 import { useCatalog } from "@jali-examples/shared/data/hooks";
 import { formatCount } from "@jali-examples/shared/panes/format";
 import { erRef, tableInfoOf, tableRef } from "@jali-examples/shared/panes/shared/refs";
@@ -8,7 +7,7 @@ import { NullChip, Shell } from "@jali-examples/shared/panes/shared/states";
 import { PaneGate } from "@jali-examples/shared/panes/shared/PaneGate";
 
 function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
-  const table = params.table as TableName;
+  const table = params.table;
   const cat = useCatalog({ paused });
   const info = tableInfoOf(cat.data, table);
   if (!info || cat.isError)

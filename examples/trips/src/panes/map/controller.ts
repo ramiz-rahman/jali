@@ -225,8 +225,8 @@ export class TripMap {
   }
 
   private drawRoutes() {
-    const src = this.map.getSource(ROUTES) as GeoJSONSource | undefined;
-    if (src && this.routes) src.setData(this.routes);
+    const src = this.map.getSource<GeoJSONSource>(ROUTES);
+    if (src && this.routes) void src.setData(this.routes);
   }
 
   /** The pins, and the place selected among them. */

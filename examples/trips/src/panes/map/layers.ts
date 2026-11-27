@@ -3,7 +3,7 @@
  * little to Nava's zinc, and one line layer per mode for the routes (dots for walking, a line for transit, dashes for
  * a taxi).
  */
-import type { Map as MapLibre } from "maplibre-gl";
+import type { LineLayerSpecification, Map as MapLibre } from "maplibre-gl";
 import type { Mode } from "../../trip/modes";
 import type { Theme } from "./features";
 
@@ -31,8 +31,6 @@ const LINES: Record<Mode, { width: number; dash?: number[]; butt?: boolean }> = 
   flight: { width: 2.5, dash: [1, 2], butt: true },
 };
 
-type LayerSpec = Parameters<MapLibre["addLayer"]>[0];
-
 /** Recolour the base style and add the route layers (again, after a theme swaps the style). */
 export function addTripLayers(map: MapLibre, theme: Theme) {
   const tune = TUNE[theme];
@@ -46,8 +44,8 @@ export function addTripLayers(map: MapLibre, theme: Theme) {
 
   if (!map.getSource(ROUTES))
     map.addSource(ROUTES, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-  const line = (id: string, spec: Omit<LayerSpec, "id" | "type" | "source">) => {
-    if (!map.getLayer(id)) map.addLayer({ id, type: "line", source: ROUTES, ...spec } as LayerSpec);
+  const line = (id: string, spec: Omit<LineLayerSpecification, "id" | "type" | "source">) => {
+    if (!map.getLayer(id)) map.addLayer({ id, type: "line", source: ROUTES, ...spec });
   };
   const round = { "line-cap": "round", "line-join": "round" } as const;
   line("route-casing", {

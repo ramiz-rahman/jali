@@ -38,7 +38,7 @@ export const distance = (km: number) =>
 /** An ISO date as a calendar date in the local day, not a moment (which a time zone could move a day). */
 function calendarDate(iso: string): Date {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y!, m! - 1, d!);
+  return new Date(y!, m! - 1, d);
 }
 
 /** "Thu 15 Apr", from an ISO date. */

@@ -145,7 +145,7 @@ export function Scale({ g, gid, noiseDbm }: G & { gid: string; noiseDbm?: number
 export function WindowFill({ g, gid }: G & { gid: string }) {
   const { x0, width, top, bottom } = g.window;
   return (
-    <g className="tuner-window-fill" style={{ transform: `translateX(${x0}px)` } as CSSProperties}>
+    <g className="tuner-window-fill" style={{ transform: `translateX(${x0}px)` }}>
       <rect x={0} y={top} width={width} height={bottom - top} fill={`url(#${gid}-win)`} />
       <line x1={0} x2={0} y1={top} y2={bottom} className="tuner-window-rail" />
       <line x1={width} x2={width} y1={top} y2={bottom} className="tuner-window-rail" />
@@ -338,7 +338,7 @@ export function ChannelAxis({ g, gid, block }: G & { gid: string; block: Block }
         x2={g.window.width}
         y1={base + 13.5}
         y2={base + 13.5}
-        style={{ transform: `translateX(${g.window.x0}px)` } as CSSProperties}
+        style={{ transform: `translateX(${g.window.x0}px)` }}
       />
       {g.ticks.map((t) =>
         t.label ? (
@@ -422,7 +422,7 @@ export function ChannelAxis({ g, gid, block }: G & { gid: string; block: Block }
 export function Reticle({ g, block }: G & { block: Block }) {
   const { x0, width, top, bottom } = g.window;
   return (
-    <g className="tuner-window" style={{ transform: `translateX(${x0}px)` } as CSSProperties}>
+    <g className="tuner-window" style={{ transform: `translateX(${x0}px)` }}>
       <line className="tuner-window-top" x1={0} x2={width} y1={top} y2={top} />
       <polygon
         className="tuner-window-caret"

@@ -35,8 +35,8 @@ import {
   type GateZone,
   type RunStep,
   type WireKind,
+  type Zone,
 } from "./run-model";
-import type { Zone } from "./run-model";
 
 /** Scans whose sweep has run in this visit: it plays once on first sight, then only on Replay. */
 const played = new Set<string>();

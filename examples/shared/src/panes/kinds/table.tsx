@@ -154,7 +154,7 @@ export function TableGrid({
 }
 
 export function TablePane(p: PaneProps<{ table: string }>) {
-  const table = p.params.table as TableName;
+  const table = p.params.table;
   const { node, select } = p;
   // A table that follows a catalog shows another table in the same pane. Its own selection was a row of the last
   // one: it lets go, so a detail following it holds rather than showing a row of a table no longer on screen.

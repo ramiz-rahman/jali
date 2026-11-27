@@ -133,6 +133,8 @@ function Inspector({ p, field }: { p: Packet; field: Field | undefined }) {
       ro.disconnect();
       scroller.style.removeProperty("scroll-padding-bottom");
     };
+    // A ref's object never changes; the effect follows the field.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [field]);
 
   if (!field) {

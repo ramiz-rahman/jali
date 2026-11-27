@@ -62,6 +62,6 @@ export const repairStyle: TransformStyleFunction = (_previous, next) => ({
     if (layout && isBilingual(layout["text-field"]))
       mended.layout = { ...layout, "text-field": LABEL };
     if (mended.paint) mended.paint = withoutMissing(mended.paint);
-    return mended as typeof layer;
+    return mended;
   }),
 });

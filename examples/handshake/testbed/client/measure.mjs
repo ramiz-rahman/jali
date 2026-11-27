@@ -30,6 +30,8 @@ const scenario = JSON.parse(process.argv[2] ?? "{}");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 
 function serveHarness() {
+  // Node's server ignores what the handler returns; the handler answers every request itself, failures too.
+  // oxlint-disable-next-line typescript/no-misused-promises
   const server = createServer(async (req, res) => {
     const path =
       normalize(new URL(req.url, "http://x").pathname).replace(/^\/+/, "") || "index.html";

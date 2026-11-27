@@ -174,5 +174,5 @@ export const ohlcUrl = (rest: string, pair: string, interval: number) =>
 /** Kraken's own error text in a REST answer, if it gave one. */
 export const restError = (body: unknown) =>
   isObject(body) && Array.isArray(body.error) && body.error.every((e) => typeof e === "string")
-    ? (body.error as string[]).join(", ")
+    ? body.error.join(", ")
     : "";

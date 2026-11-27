@@ -97,7 +97,7 @@ export interface Q<T> {
   isLoading?: boolean | undefined;
   isPending?: boolean | undefined;
   isError?: boolean | undefined;
-  error?: unknown | undefined;
+  error?: unknown;
   isFetching?: boolean | undefined;
 }
 export const isLoading = (q: Q<unknown>) => !!(q.isLoading ?? q.isPending) && q.data === undefined;

@@ -2,7 +2,6 @@ import { LinkSimpleHorizontalIcon } from "@phosphor-icons/react/dist/csr/LinkSim
 import type { Params } from "jali-layout";
 import { definePane, type PaneProps } from "jali-layout/react";
 import { useMemo } from "react";
-import type { TableName } from "../../data/types";
 import { TableGrid } from "./table";
 
 export function RelatedPane(p: PaneProps) {
@@ -11,7 +10,7 @@ export function RelatedPane(p: PaneProps) {
   return (
     <TableGrid
       {...p}
-      table={String(table) as TableName}
+      table={String(table)}
       fixedWhere={where}
       label={String(label ?? "Related rows")}
     />

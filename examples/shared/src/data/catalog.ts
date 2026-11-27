@@ -87,12 +87,12 @@ export function createCatalog(
             primaryKey: cs.some((x) => x.constraint_type === "PRIMARY KEY"),
           };
           if (fk?.foreign_table && fk.foreign_column)
-            col.references = { table: fk.foreign_table as TableName, column: fk.foreign_column };
+            col.references = { table: fk.foreign_table, column: fk.foreign_column };
           return col;
         }),
       referencedBy: constraints.rows
         .filter((c) => c.foreign_table === name)
-        .map((c) => ({ table: c.table_name as TableName, column: c.column_name })),
+        .map((c) => ({ table: c.table_name, column: c.column_name })),
     }));
     return metadata;
   };

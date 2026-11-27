@@ -39,22 +39,22 @@ async function check(page: Page) {
       .filter(([, el]) => el && visible(el)) as [string, Element][];
     for (let i = 0; i < parts.length; i++)
       for (let j = i + 1; j < parts.length; j++) {
-        const a = r(parts[i]![1]);
-        const b = r(parts[j]![1]);
+        const a = r(parts[i][1]);
+        const b = r(parts[j][1]);
         const overlap =
           a.left < b.right - 0.5 &&
           b.left < a.right - 0.5 &&
           a.top < b.bottom - 0.5 &&
           b.top < a.bottom - 0.5;
-        if (overlap) problems.push(`${parts[i]![0]} overlaps ${parts[j]![0]}`);
+        if (overlap) problems.push(`${parts[i][0]} overlaps ${parts[j][0]}`);
       }
     // Adjacent groups in the same tier: at least the minimum gap.
     const sorted = parts
       .map(([sel, el]) => [sel, r(el)] as const)
       .sort((a, b) => a[1].top - b[1].top || a[1].left - b[1].left);
     for (let i = 1; i < sorted.length; i++) {
-      const [pa, a] = sorted[i - 1]!;
-      const [pb, b] = sorted[i]!;
+      const [pa, a] = sorted[i - 1];
+      const [pb, b] = sorted[i];
       if (Math.abs(a.top - b.top) < 4 && b.left - a.right < minGap - 0.5)
         problems.push(`${pa} and ${pb} only ${(b.left - a.right).toFixed(1)}px apart`);
     }

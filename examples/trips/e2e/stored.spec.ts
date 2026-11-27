@@ -141,7 +141,7 @@ async function damagePaneState(page: Page) {
   const raw = await page.evaluate((k) => localStorage.getItem(k) ?? "{}", PANE_STATE);
   const withValues = (d: Record<string, unknown>) => {
     const r = JSON.parse(raw) as { panes: Record<string, { values: unknown }> };
-    for (const [id, values] of Object.entries(d)) r.panes[id]!.values = values;
+    for (const [id, values] of Object.entries(d)) r.panes[id].values = values;
     return r;
   };
   const damaged = Object.fromEntries(

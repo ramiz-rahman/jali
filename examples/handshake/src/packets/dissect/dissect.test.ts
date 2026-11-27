@@ -86,6 +86,8 @@ describe("link layer", () => {
       new W().u8(8, 0).u16(0xf7ff).u32(0).out(),
     );
     const tagged = new W()
+      // Two MAC addresses, written apart.
+      // oxlint-disable-next-line eslint/no-useless-concat
       .bytes(fromHex("50c7bf127c10" + "3c22fb4a9e01"))
       .u16(0x8100)
       .u16((5 << 13) | 20)

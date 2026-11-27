@@ -63,6 +63,8 @@ export function bandAxis(band: Band, left: number, right: number, gap = 18): Ban
   const x = (f: number): number => {
     // The last segment starting at or below f (or the first), with f clamped into it: a frequency in a hole sits
     // at the end of the range below it.
+    // tsc needs the cast (an index may be past the end); the rule reads the type without it.
+    // oxlint-disable-next-line typescript/no-unnecessary-type-assertion
     const s = segments.filter((g) => g.lowMHz <= f).pop() ?? (segments[0] as AxisSegment);
     return s.x0 + (Math.min(s.highMHz, Math.max(s.lowMHz, f)) - s.lowMHz) * scale;
   };

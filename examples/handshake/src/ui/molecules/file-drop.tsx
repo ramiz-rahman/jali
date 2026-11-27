@@ -30,13 +30,14 @@ export function useFileDrop({
   multiple?: boolean;
   /** What the hidden input is called, for assistive technology that finds it anyway. */
   label: string;
-  onFiles: (files: File[]) => void;
+  /** What takes the files; one that is async reports its own failures. */
+  onFiles: (files: File[]) => void | Promise<void>;
 }): FileDrop {
   const ref = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const take = (list: FileList | null) => {
     const files = Array.from(list ?? []);
-    if (files.length) onFiles(multiple ? files : files.slice(0, 1));
+    if (files.length) void onFiles(multiple ? files : files.slice(0, 1));
   };
   return {
     pick: () => ref.current?.click(),

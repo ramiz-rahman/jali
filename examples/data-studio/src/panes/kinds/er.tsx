@@ -12,7 +12,7 @@ const BW = 150,
   LINE = 15;
 
 function ErPane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
-  const table = params.table as TableName;
+  const table = params.table;
   const cat = useCatalog({ paused });
   const info = tableInfoOf(cat.data, table);
   if (!info || cat.isError)

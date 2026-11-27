@@ -40,11 +40,7 @@ const TITLES: Record<Session, string> = {
   dinner: "Never had an orange",
 };
 
-async function stage(
-  page: Page,
-  preset: string,
-  { dark = false, session = "apollo" as Session } = {},
-) {
+async function stage(page: Page, preset: string, { dark = false, session = "apollo" } = {}) {
   await page.emulateMedia({
     colorScheme: dark ? "dark" : "light",
     reducedMotion: "reduce",

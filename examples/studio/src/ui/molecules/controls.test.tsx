@@ -7,18 +7,17 @@ import { dbToFader, Fader, faderToDb, settle } from "./Fader";
 
 describe("the rotary controls are real sliders", () => {
   const box = (el: Element) => {
-    (el as HTMLElement).getBoundingClientRect = () =>
-      ({
-        left: 0,
-        top: 0,
-        width: 100,
-        height: 100,
-        right: 100,
-        bottom: 100,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      }) as DOMRect;
+    (el as HTMLElement).getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 100,
+      right: 100,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON() {},
+    });
   };
 
   it("the jog dial follows the pointer round its centre: one full turn is ten seconds", () => {
@@ -97,18 +96,17 @@ describe("the speed dial snaps to its detents", () => {
   it("points where the pointer is and snaps to the nearest detent; a double-click resets to 1×", () => {
     const { dial, onChange } = setup(0.75);
     const body = dial.querySelector(".dial-body")!;
-    (body as HTMLElement).getBoundingClientRect = () =>
-      ({
-        left: 0,
-        top: 0,
-        width: 100,
-        height: 100,
-        right: 100,
-        bottom: 100,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      }) as DOMRect;
+    (body as HTMLElement).getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 100,
+      right: 100,
+      bottom: 100,
+      x: 0,
+      y: 0,
+      toJSON() {},
+    });
     // Detents 60° apart, 1.25× at 12 o'clock.
     fireEvent.pointerDown(dial, { button: 0, clientX: 52, clientY: 0, pointerId: 1 });
     expect(onChange).toHaveBeenLastCalledWith(1.25);
@@ -128,18 +126,17 @@ describe("the speed dial snaps to its detents", () => {
 });
 
 const square = (el: Element, size = 100) => {
-  (el as HTMLElement).getBoundingClientRect = () =>
-    ({
-      left: 0,
-      top: 0,
-      width: size,
-      height: size,
-      right: size,
-      bottom: size,
-      x: 0,
-      y: 0,
-      toJSON() {},
-    }) as DOMRect;
+  (el as HTMLElement).getBoundingClientRect = () => ({
+    left: 0,
+    top: 0,
+    width: size,
+    height: size,
+    right: size,
+    bottom: size,
+    x: 0,
+    y: 0,
+    toJSON() {},
+  });
 };
 
 describe("the pan dial", () => {
@@ -206,18 +203,17 @@ describe("the fader", () => {
     render(<Fader label="Level" value={value} onChange={onChange} />);
     const fader = screen.getByRole("slider", { name: "Level" });
     const travel = fader.querySelector(".fader-travel")!;
-    (travel as HTMLElement).getBoundingClientRect = () =>
-      ({
-        left: 0,
-        top: 0,
-        width: 30,
-        height: 200,
-        right: 30,
-        bottom: 200,
-        x: 0,
-        y: 0,
-        toJSON() {},
-      }) as DOMRect;
+    (travel as HTMLElement).getBoundingClientRect = () => ({
+      left: 0,
+      top: 0,
+      width: 30,
+      height: 200,
+      right: 30,
+      bottom: 200,
+      x: 0,
+      y: 0,
+      toJSON() {},
+    });
     return { fader, onChange };
   };
 

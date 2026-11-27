@@ -2,8 +2,7 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
 import { createDataLayer } from "./index";
-import { useRecord } from "./hooks";
-import { isLoading } from "./hooks";
+import { useRecord, isLoading } from "./hooks";
 import { DataLayerProvider } from "./react";
 
 const layer = createDataLayer();

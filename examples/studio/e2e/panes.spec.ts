@@ -84,10 +84,7 @@ async function check(page: Page) {
         for (const set of body.querySelectorAll(".keyset")) {
           const keys = [...set.querySelectorAll(":scope > .key")].filter(visible).map(r);
           for (let i = 1; i < keys.length; i++)
-            if (
-              keys[i]!.left < keys[i - 1]!.right - 0.5 &&
-              keys[i]!.top < keys[i - 1]!.bottom - 0.5
-            )
+            if (keys[i].left < keys[i - 1].right - 0.5 && keys[i].top < keys[i - 1].bottom - 0.5)
               problems.push(`${kind}: keys overlap in a keyset`);
         }
         // A control row: every cap in it (keys, latches, LCD and readout windows) one height and one top, measured
@@ -105,8 +102,8 @@ async function check(page: Page) {
           }
           for (const line of lines.values()) {
             const boxes = line.map(r).sort((p, q) => p.left - q.left);
-            const h = boxes[0]!.height;
-            const top = boxes[0]!.top;
+            const h = boxes[0].height;
+            const top = boxes[0].top;
             for (const [i, b] of boxes.entries()) {
               if (Math.abs(b.height - h) > 0.5 || Math.abs(b.top - top) > 0.5)
                 problems.push(
@@ -115,7 +112,7 @@ async function check(page: Page) {
             }
             const gaps = new Set<number>();
             for (let i = 1; i < boxes.length; i++)
-              gaps.add(Math.round((boxes[i]!.left - boxes[i - 1]!.right) * 2) / 2);
+              gaps.add(Math.round((boxes[i].left - boxes[i - 1].right) * 2) / 2);
             if (gaps.size > 2)
               problems.push(
                 `${kind}: gaps in a row take ${gaps.size} values: ${[...gaps].join(", ")}`,

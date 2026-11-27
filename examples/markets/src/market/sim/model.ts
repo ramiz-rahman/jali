@@ -303,9 +303,7 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     const events = eventsOn(seed, day);
     const bond = isBond(inst);
     const sd =
-      inst.assetClass === "equity" || inst.assetClass === "fx"
-        ? dayVol(inst.vol)
-        : yieldDay(inst as Bond);
+      inst.assetClass === "equity" || inst.assetClass === "fx" ? dayVol(inst.vol) : yieldDay(inst);
     const [f1, f2, b1, b2, b3] =
       inst.assetClass === "equity"
         ? [

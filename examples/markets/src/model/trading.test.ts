@@ -11,10 +11,10 @@ function marketWith(symbol: string, quote: Partial<Quote> | null): MarketData {
     ...base,
     instruments: base.instruments,
     instrument: (s) => base.instrument(s),
-    snapshot: ((topic) =>
+    snapshot: (topic) =>
       topic.channel === "quote" && topic.symbol === symbol
         ? quote && { ...(base.snapshot(topic) as Quote), ...quote }
-        : base.snapshot(topic)) as MarketData["snapshot"],
+        : base.snapshot(topic),
     subscribe: (topic, onData) => base.subscribe(topic, onData),
   };
 }
