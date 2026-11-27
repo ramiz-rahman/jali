@@ -17,6 +17,84 @@ export function chooseFold(
   return rankFolds(root, view, order)[0];
 }
 
+type LinkOf = ReturnType<typeof links>;
+
+/** With no focus yet (boot, a shared link), the first pane in reading order counts as focused: apps focus it first. */
+function focusedOf(view: ViewState, ids: Set<string>, order: Map<string, number>) {
+  if (view.focused && ids.has(view.focused)) return view.focused;
+  return [...ids].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))[0];
+}
+
+/** The focused pane, its source and the panes it opened: they fold last but for kept panes. */
+function protectedOf(panes: Projected[], linkOf: LinkOf, focused: string): Set<string> {
+  const ids = new Set<string>([focused]);
+  const source = linkOf(panes.find((p) => p.id === focused)!);
+  if (source) ids.add(source);
+  for (const p of panes) if (linkOf(p) === focused) ids.add(p.id);
+  return ids;
+}
+
+/** Undirected link distance from the focused pane; unreachable chains are infinitely far (absent). */
+function distancesFrom(panes: Projected[], linkOf: LinkOf, focused: string): Map<string, number> {
+  const near = new Map<string, string[]>();
+  const join = (a: string, b: string) => {
+    const list = near.get(a);
+    if (list) list.push(b);
+    else near.set(a, [b]);
+  };
+  for (const p of panes) {
+    const source = linkOf(p);
+    if (!source) continue;
+    join(source, p.id);
+    join(p.id, source);
+  }
+  const distance = new Map<string, number>([[focused, 0]]);
+  const queue = [focused];
+  for (let head = 0; head < queue.length; head++) {
+    const id = queue[head]!;
+    for (const next of near.get(id) ?? []) {
+      if (distance.has(next)) continue;
+      distance.set(next, distance.get(id)! + 1);
+      queue.push(next);
+    }
+  }
+  return distance;
+}
+
+/** How a slot ranks for folding, on what it holds. */
+interface Ranking {
+  focused: string | undefined;
+  protectedIds: Set<string>;
+  linkedIds: Set<string>;
+  distance: Map<string, number>;
+  /** Each pane's place in the focus history, most recent first. */
+  recency: Map<string, number>;
+  order: Map<string, number>;
+}
+
+/** The focused pane's slot folds last; a supporting one first; then a primary pane or a row that scrolls; then the
+ *  protected ones, and kept ones above the rest. */
+function tierOf(r: Ranking, slot: Projected, members: Projected[]): number {
+  const kept = Number(members.some((p) => p.pane!.kept));
+  if (members.some((p) => p.id === r.focused)) return 4;
+  if (members.every((p) => p.pane!.priority === "supporting")) return -1;
+  if (members.some((p) => p.pane!.priority === "primary") || slot.scroll) return 3.5;
+  return members.some((p) => r.protectedIds.has(p.id)) ? 2 + kept : kept;
+}
+
+function score(r: Ranking, slot: Projected) {
+  const members = allPanes(slot);
+  return {
+    slot,
+    tier: tierOf(r, slot, members),
+    linked: Number(members.some((p) => r.linkedIds.has(p.id))),
+    depth: Math.max(...members.map((p) => r.distance.get(p.id) ?? Infinity)),
+    recent: Math.min(...members.map((p) => r.recency.get(p.id) ?? Infinity)),
+    width: slot.bounds.width,
+    order: Math.min(...members.map((p) => r.order.get(p.id) ?? Infinity)),
+  };
+}
+
 /** Every displayed slot, the one to fold first at the front (`chooseFold`'s order). Empty below two slots. */
 export function rankFolds(
   root: Projected,
@@ -26,80 +104,22 @@ export function rankFolds(
   const displayed = slots(root);
   if (displayed.length < 2) return [];
   const panes = allPanes(root);
-  const ids = new Set(panes.map((p) => p.id));
   const linkOf = links(root);
-  // With no focus yet (boot, a shared link), the first pane in reading order counts as focused: apps focus it first.
-  const focused =
-    view.focused && ids.has(view.focused)
-      ? view.focused
-      : [...ids].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))[0];
-  const protectedIds = new Set<string>();
-  if (focused) {
-    protectedIds.add(focused);
-    const source = linkOf(panes.find((p) => p.id === focused)!);
-    if (source) protectedIds.add(source);
-    for (const p of panes) if (linkOf(p) === focused) protectedIds.add(p.id);
-  }
-  // Undirected link distance from the focused pane; unreachable chains are infinitely far.
-  const distance = new Map<string, number>();
-  if (focused) {
-    const near = new Map<string, string[]>();
-    const join = (a: string, b: string) => {
-      const list = near.get(a);
-      if (list) list.push(b);
-      else near.set(a, [b]);
-    };
-    for (const p of panes) {
-      const source = linkOf(p);
-      if (source) {
-        join(source, p.id);
-        join(p.id, source);
-      }
-    }
-    distance.set(focused, 0);
-    const queue = [focused];
-    for (let head = 0; head < queue.length; head++) {
-      const id = queue[head]!;
-      for (const next of near.get(id) ?? []) {
-        if (!distance.has(next)) {
-          distance.set(next, distance.get(id)! + 1);
-          queue.push(next);
-        }
-      }
-    }
-  }
-  const linkedIds = new Set(panes.flatMap((p) => (linkOf(p) ? [p.id, linkOf(p)!] : [])));
+  const focused = focusedOf(view, new Set(panes.map((p) => p.id)), order);
   const recency = new Map<string, number>();
   view.focusHistory.forEach((id, i) => {
     if (!recency.has(id)) recency.set(id, i);
   });
-  const rank = (id: string) => recency.get(id) ?? Infinity;
-  const score = (slot: Projected) => {
-    const members = allPanes(slot);
-    const kept = members.some((p) => p.pane!.kept);
-    const supporting = members.every((p) => p.pane!.priority === "supporting");
-    const primary = members.some((p) => p.pane!.priority === "primary");
-    const tier = members.some((p) => p.id === focused)
-      ? 4
-      : supporting
-        ? -1
-        : primary || slot.scroll
-          ? 3.5
-          : members.some((p) => protectedIds.has(p.id))
-            ? 2 + Number(kept)
-            : Number(kept);
-    return {
-      slot,
-      tier,
-      linked: Number(members.some((p) => linkedIds.has(p.id))),
-      depth: Math.max(...members.map((p) => distance.get(p.id) ?? Infinity)),
-      recent: Math.min(...members.map((p) => rank(p.id))),
-      width: slot.bounds.width,
-      order: Math.min(...members.map((p) => order.get(p.id) ?? Infinity)),
-    };
+  const r: Ranking = {
+    focused,
+    protectedIds: focused ? protectedOf(panes, linkOf, focused) : new Set(),
+    linkedIds: new Set(panes.flatMap((p) => (linkOf(p) ? [p.id, linkOf(p)!] : []))),
+    distance: focused ? distancesFrom(panes, linkOf, focused) : new Map(),
+    recency,
+    order,
   };
   return displayed
-    .map(score)
+    .map((slot) => score(r, slot))
     .sort(
       (a, b) =>
         cmp(a.tier, b.tier) ||
@@ -109,5 +129,5 @@ export function rankFolds(
         cmp(a.width, b.width) ||
         cmp(a.order, b.order),
     )
-    .map((r) => r.slot);
+    .map((s) => s.slot);
 }
