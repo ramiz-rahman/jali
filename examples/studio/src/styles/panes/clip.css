@@ -5,7 +5,7 @@
   .clip {
     overflow: auto;
     gap: 12px;
-    padding: 0 0 16px;
+    padding: 12px 0 16px;
     container: clip / inline-size;
   }
   .clip > * {
@@ -15,23 +15,25 @@
   .clip > .not-live {
     margin-inline: 10px;
   }
-  .clip-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px;
-    padding-top: 12px;
-  }
-  .clip-range {
-    font-size: var(--type-legend);
-    color: var(--legend);
-    font-family: var(--font-readout);
-  }
+  /* The waveform's glass, a display: its top line the segment's in and out, then the plot. */
   .clip-wave {
-    padding: 0 8px;
+    display: grid;
+    grid-template-rows: auto 88px;
+    gap: 2px;
+    padding: 8px 8px 0;
+  }
+  .clip-wave-range {
+    padding-inline: 2px;
+    font-family: var(--font-readout);
+    font-size: var(--type-fine);
+    letter-spacing: var(--track-readout);
+    font-variant-numeric: tabular-nums;
+    color: var(--scr-dim);
+  }
+  .clip-wave-plot {
+    min-width: 0;
     cursor: pointer;
     touch-action: none;
-    height: 96px;
   }
   .clip-controls {
     display: grid;
@@ -126,7 +128,6 @@
   }
   .clip-row {
     display: flex;
-    flex-wrap: wrap;
     gap: 10px;
     align-items: stretch;
   }
@@ -134,8 +135,27 @@
     flex: none;
   }
   .clip-row > .clip-fields {
-    flex: 1 1 220px;
+    flex: 1 1 0;
+    min-width: 0;
     margin: 0;
+  }
+  /* Narrow: the keys span the pane over the LCD, two halves of one strip, not a small pocket left on its own. */
+  @container clip (width < 420px) {
+    .clip-row {
+      flex-direction: column;
+    }
+    .clip-row > .clip-controls {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .clip-row .keyset {
+      height: var(--h-key);
+    }
+    .clip-row .keyset > .key {
+      flex: 1 1 0;
+    }
+    .clip-row .keyset > .key-square {
+      width: auto;
+    }
   }
   .clip-row .keyset {
     height: 100%;

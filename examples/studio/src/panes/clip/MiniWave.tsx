@@ -2,7 +2,7 @@
  * The segment's own waveform, a little either side of it, with the playhead when it is inside. Click to play from a
  * point.
  *
- * One clean glass, no fill. The segment's range is marked with lines: an in and an out line with flags at the top,
+ * One clean glass, no fill, its top line the segment's in and out times. The segment's range is marked with lines: an in and an out line with flags at the top,
  * and a fine baseline between them. State lives in the bars: the context outside the segment dim, the segment's own
  * bars bright, the played part orange. A loop over the segment is a second bracket at the foot.
  */
@@ -10,6 +10,7 @@ import { useRef, useState, type PointerEvent } from "react";
 import { useFrame } from "../../audio/react";
 import { useServices } from "../../services";
 import { envelopeOf, trackById } from "../../sessions/derive";
+import { clockTenths } from "../../sessions/format";
 import type { SegmentData, SessionData } from "../../sessions/types";
 import { prepare, screenPalette, useSize } from "../../ui/lib/canvas";
 import { drawBars } from "../../ui/lib/waveform";
@@ -93,17 +94,25 @@ export function MiniWave({
     [width, height, seg, hover, inTransport, looping],
   );
 
+  // The glass is a display: the segment's in and out on its top line, as the transport's display prints its time.
   return (
     <div
-      ref={box}
       className="clip-wave screen"
       role="img"
-      aria-label={`Waveform of the segment, ${(seg.end - seg.start).toFixed(1)} seconds. Click to play from a point.`}
-      onPointerDown={(e) => engine.cue(session.id, timeAt(xAt(e)), engine.get().playing)}
-      onPointerMove={(e) => setHover(xAt(e))}
-      onPointerLeave={() => setHover(null)}
+      aria-label={`Waveform of the segment, ${clockTenths(seg.start)} to ${clockTenths(seg.end)}, ${(seg.end - seg.start).toFixed(1)} seconds. Click to play from a point.`}
     >
-      <canvas ref={canvas} />
+      <span className="clip-wave-range" aria-hidden>
+        {clockTenths(seg.start)} – {clockTenths(seg.end)}
+      </span>
+      <div
+        ref={box}
+        className="clip-wave-plot"
+        onPointerDown={(e) => engine.cue(session.id, timeAt(xAt(e)), engine.get().playing)}
+        onPointerMove={(e) => setHover(xAt(e))}
+        onPointerLeave={() => setHover(null)}
+      >
+        <canvas ref={canvas} />
+      </div>
     </div>
   );
 }

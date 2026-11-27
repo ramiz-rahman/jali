@@ -23,7 +23,7 @@ import type { SessionView } from "../../model/view";
 import { useServices } from "../../services";
 import { catalogueFor, catalogueOf } from "../../sessions/catalog";
 import { segmentById, trackById } from "../../sessions/derive";
-import { capitalise, clockTenths } from "../../sessions/format";
+import { capitalise } from "../../sessions/format";
 import type { SessionId } from "../../sessions/ids";
 import { sessionById } from "../../sessions/load";
 import type { SegmentData } from "../../sessions/types";
@@ -117,12 +117,6 @@ function ClipBody({
 
   return (
     <div className="pane-body clip">
-      {/* Only the times: the pane's title already says which segment, and the transcript's counter where it sits. */}
-      <header className="clip-head">
-        <span className="clip-range mono">
-          {clockTenths(seg.start)} – {clockTenths(seg.end)}
-        </span>
-      </header>
       {!inTransport && !inPeek ? <NotInTransport session={session.id} /> : null}
       {held ? (
         <div className="not-live" role="status">
@@ -136,7 +130,7 @@ function ClipBody({
         inTransport={inTransport}
         looping={looping}
       />
-      {/* The keys and the speaker/track LCD on one row when there is room; stacked when narrow. */}
+      {/* The keys and the speaker/track LCD on one row when there is room; narrow, the keys span the pane over it. */}
       <div className="clip-row">
         <div className="clip-controls">
           <span className="keyset">
