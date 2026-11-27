@@ -122,12 +122,15 @@
     border-radius: calc(var(--jali-radius-chip) * 1.25);
     border-radius: round(down, var(--jali-radius-chip) * 1.25, 1px);
     cursor: pointer;
+    /* Collapsed, its icon and hit area take no room: the shelf would scroll by them. */
+    overflow: hidden;
     opacity: 0;
     pointer-events: none;
   }
   .jali-shelf-chip:hover .jali-shelf-chip-put,
   .jali-shelf-chip:focus-within .jali-shelf-chip-put {
     width: 1.25rem;
+    overflow: visible;
     opacity: 1;
     pointer-events: auto;
     margin-inline-end: 1px;
