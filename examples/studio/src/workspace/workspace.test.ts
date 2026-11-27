@@ -77,7 +77,7 @@ describe("the studio workspace", () => {
     jali.actions.preset("edit");
     jali.actions.preset("mix");
     expect(ids(jali), "Mix as it was left").not.toContain("markers");
-    await run(jali, "studio.reset");
+    await run(jali, "layout.reset");
     expect(jali.get().presetId).toBe("mix");
     expect(ids(jali), "Mix as designed").toContain("markers");
     jali.actions.preset("edit");

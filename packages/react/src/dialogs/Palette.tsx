@@ -14,6 +14,20 @@ export function Palette() {
   return open ? <PaletteDialog /> : null;
 }
 
+/**
+ * Where a match goes, lowest first: its title starts with the text, a word in it does, the title has it inside a
+ * word, or only the id or group matches. Without it "reset" put "Layout: Edit" (`layout.preset.edit`) first.
+ */
+function rankCommand(c: ListedCommand, t: string) {
+  const title = c.title.toLowerCase();
+  const at = title.indexOf(t);
+  if (at === 0) return 0;
+  if (at < 0) return 3;
+  for (let i = at; i > 0; i = title.indexOf(t, i + 1))
+    if (!/[\p{L}\p{N}]/u.test(title[i - 1]!)) return 1;
+  return 2;
+}
+
 function PaletteDialog() {
   const store = useStore();
   // The same array until something it lists changes: focus, the layout, what each pane reports.
@@ -36,6 +50,7 @@ function PaletteDialog() {
       matches={(c, t) =>
         c.title.toLowerCase().includes(t) || c.key.includes(t) || c.group.toLowerCase().includes(t)
       }
+      rank={rankCommand}
       itemClass="jali-palette-item"
       itemProps={(c) => ({ "data-command-id": c.id ?? c.key, title: c.reason })}
       disabled={(c) => c.disabled}

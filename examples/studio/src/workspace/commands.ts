@@ -130,8 +130,9 @@ export function studioCommands({ engine, edits, layouts, settings, notify }: Ser
       group: "Studio",
       run: (jali) => show(jali, credits()),
     },
+    // Jali's id, so this takes the place of Jali's "Reset layout", which would leave the kept copy to come back.
     {
-      id: "studio.reset",
+      id: "layout.reset",
       title: "Reset this layout to its design",
       group: "Studio",
       run: (jali) => layouts.reset(jali),

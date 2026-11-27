@@ -82,11 +82,16 @@ describe("an app command's keys", () => {
     expect(listed(store, "pane.split.right").keys).toBe("");
   });
 
-  it("go with the command: one that repeats a Jali id is dropped, keys and all", () => {
+  it("go with the command: one that repeats a Jali id replaces Jali's, with its keys and Jali's", () => {
     const store = setup([queue({ id: "pane.zoom" })]);
-    expect(listed(store, "pane.zoom").title).not.toBe("Collapse the queue");
+    expect(listCommands(store.jali).filter((c) => c.id === "pane.zoom")).toHaveLength(1);
+    expect(listed(store, "pane.zoom")).toMatchObject({
+      title: "Collapse the queue",
+      group: "View",
+    });
+    expect(listed(store, "pane.zoom").keys).toContain("⌘B");
     pressModB();
-    expect(ranWith).not.toHaveBeenCalled();
+    expect(ranWith).toHaveBeenCalledTimes(1);
   });
 });
 

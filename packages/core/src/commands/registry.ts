@@ -65,7 +65,9 @@ function buildCommands(env: Env): CommandDef[] {
   const { commands: t, commandGroups: g } = messagesOf(env);
   const has = (id: FeatureId) => !!env.features?.some((f) => f.id === id);
   const popOut = serviceOf(env, "popOutWindow");
-  return [
+  const host = env.commands ?? [];
+  const replaced = new Set(host.map((c) => c.id));
+  const jali: CommandDef[] = [
     // F6 visits the panes, then the shelf and the host's regions (commands/regions.ts).
     {
       id: "pane.focus.next",
@@ -210,9 +212,11 @@ function buildCommands(env: Env): CommandDef[] {
       group: g.settings,
       step: "toggleCentreDrop",
     },
-
-    // The host's own, last (a Jali id wins if a host repeats one).
-    ...(env.commands ?? []).map((c): CommandDef => {
+  ];
+  // The host's own, last. One with a Jali id replaces Jali's command: ⌘K lists the host's, and the id's keys run it.
+  return [
+    ...jali.filter((c) => !replaced.has(c.id)),
+    ...host.map((c): CommandDef => {
       const { disabled } = c;
       return {
         id: c.id,
@@ -246,7 +250,7 @@ const forEnv = (env: Env) => {
 
 /**
  * The app's commands' own keys, as keymap overrides the app's `keyboard.keymap` goes over. Only the commands the
- * registry kept: an app command that repeats a Jali id is dropped, keys and all.
+ * registry kept: of two app commands with one id, the first.
  */
 export const commandKeys = (store: Pick<JaliStore, "env">): KeymapOverrides =>
   Object.fromEntries(

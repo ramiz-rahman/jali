@@ -115,7 +115,7 @@ Commands that belong to your app rather than to one pane, such as "Refresh order
 
 <Code code={hostCommands} filename="src/jali.ts" />
 
-Give them ids of your own (`orders.refresh`), not one of Jali's prefixes. If an id repeats one of Jali's, Jali's wins, and the app command's keys are dropped with it. Your keys win over Jali's defaults: a command of yours on ⌘\\ takes it from Split right, which then has no key, and `keyboard.onInvalid` hears about it (by default, a console warning). Between two of your own commands on the same keys, the first keeps them and the second is reported.
+Give them ids of your own (`orders.refresh`), not one of Jali's prefixes. To replace one of Jali's commands, give yours its id (`layout.reset`): ⌘K lists yours in place of Jali's, and Jali's keys for it run yours, as well as any `keys` of your own. Jali's own buttons and menus still run Jali's action. Your keys win over Jali's defaults: a command of yours on ⌘\\ takes it from Split right, which then has no key, and `keyboard.onInvalid` hears about it (by default, a console warning). Between two of your own commands on the same keys, the first keeps them and the second is reported.
 
 ### Commands that ask for something
 

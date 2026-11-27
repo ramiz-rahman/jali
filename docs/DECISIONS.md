@@ -2545,3 +2545,17 @@ who has read one example finds their way in another, and can tell what a part ma
   rules for the pane actions, a scoped `box-sizing` and the stacking tokens: 8.8 KB gzipped, over the 8.7 set in
   stabilisation step 8. Each rule was shortened (`:is()`, one forced-colours colour) before the budget moved.
 - **Now:** 8.9 KB for every scenario in `tooling/size.mjs`, leaving 0.1 KB of room. The JS budgets are unchanged.
+
+## 27 Nov 2026 · ⌘K ranks what it finds, and an app command can take a Jali command's place (Studio FINDINGS)
+
+- **Why:** ⌘K kept every command whose title, id or group had the text, in its own order, so `reset` put "Layout:
+  Edit" (`layout.preset.edit`) above "Reset layout", and Enter switched layouts. And an app that resets its own way
+  (Studio forgets the kept copy of a layout) could only list its reset beside Jali's, which an app can't hide.
+- **Now:** ⌘K orders its matches: the title starts with the text, then a word in the title does, then the title has
+  it inside a word, then only the id or group matches; each keeps the palette's order. An app command with one of
+  Jali's ids replaces Jali's: ⌘K lists the app's (where the app's commands are, in its group), and the id's keys run
+  it, with Jali's default keys and the command's own. Before, Jali's won and the app's was dropped, which no app could
+  want. Jali's own buttons and menus still run Jali's action: the replacement is the command, not the action.
+- **Not added:** hiding a command without replacing it. No app has asked for it on its own; Studio's want was a
+  replacement. If one does, `commands: [{ id, hidden: true }]` is the shape to look at first.
+- **Tests:** `packages/react/tests/palette-rank.test.tsx`, `packages/core/tests/command-keys.test.ts`.
