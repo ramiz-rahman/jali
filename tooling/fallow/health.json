@@ -1222,21 +1222,7 @@
         "count": 1
       }
     },
-    "packages/core/src/actions/open.ts": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
     "packages/core/src/actions/page.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
       "crap_moderate": {
         "count": 2
       }
@@ -1247,24 +1233,8 @@
       }
     },
     "packages/core/src/commands/keyboard.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
       "crap_moderate": {
         "count": 2
-      }
-    },
-    "packages/core/src/commands/keymap.ts": {
-      "complexity_high": {
-        "count": 1
-      }
-    },
-    "packages/core/src/commands/tab-menu.ts": {
-      "complexity_high": {
-        "count": 1
       }
     },
     "packages/core/src/create-jali.ts": {
@@ -1277,58 +1247,9 @@
         "count": 1
       }
     },
-    "packages/core/src/dividers/drag.ts": {
-      "complexity_high": {
-        "count": 1
-      },
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "packages/core/src/dom/focus.ts": {
       "complexity_moderate": {
         "count": 1
-      }
-    },
-    "packages/core/src/features/url-sync.ts": {
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "packages/core/src/layout/build.ts": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "packages/core/src/layout/codec/codec.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "packages/core/src/layout/codec/validate.ts": {
-      "complexity_critical": {
-        "count": 2
-      },
-      "crap_critical": {
-        "count": 2
       }
     },
     "packages/core/src/layout/fit/hold.ts": {
@@ -1336,50 +1257,12 @@
         "count": 1
       }
     },
-    "packages/core/src/layout/fit/priority.ts": {
-      "complexity_high": {
-        "count": 1
-      }
-    },
-    "packages/core/src/layout/fit/refit.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
-    "packages/core/src/layout/fit/resolve.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
     "packages/core/src/layout/ops/arrange.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
       "complexity_moderate": {
-        "count": 1
-      },
-      "crap_critical": {
         "count": 1
       },
       "crap_moderate": {
         "count": 2
-      }
-    },
-    "packages/core/src/layout/ops/close.ts": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
       }
     },
     "packages/core/src/layout/ops/divider.ts": {
@@ -1400,29 +1283,7 @@
         "count": 1
       }
     },
-    "packages/core/src/layout/ops/open.ts": {
-      "complexity_high": {
-        "count": 1
-      }
-    },
-    "packages/core/src/layout/ops/restore.ts": {
-      "complexity_critical": {
-        "count": 2
-      },
-      "crap_critical": {
-        "count": 2
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "packages/core/src/layout/ops/tuck.ts": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      },
       "crap_moderate": {
         "count": 1
       }
@@ -1460,12 +1321,6 @@
       }
     },
     "packages/core/src/pane-kinds.ts": {
-      "complexity_high": {
-        "count": 2
-      },
-      "crap_high": {
-        "count": 2
-      },
       "crap_moderate": {
         "count": 2
       }
@@ -1473,28 +1328,6 @@
     "packages/core/src/pane/buttons.ts": {
       "complexity_moderate": {
         "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "packages/core/src/state/apply.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
-    "packages/core/src/state/events.ts": {
-      "complexity_high": {
-        "count": 2
-      },
-      "crap_high": {
-        "count": 2
       }
     },
     "packages/core/src/state/instance.ts": {
@@ -1503,13 +1336,7 @@
       }
     },
     "packages/core/src/state/model.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
       "complexity_moderate": {
-        "count": 1
-      },
-      "crap_critical": {
         "count": 1
       },
       "crap_moderate": {
@@ -1517,52 +1344,13 @@
       }
     },
     "packages/core/src/state/pane-state.ts": {
-      "complexity_high": {
-        "count": 1
-      },
       "complexity_moderate": {
         "count": 2
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "packages/core/src/state/store.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
       }
     },
     "packages/core/src/url.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
       "crap_moderate": {
         "count": 2
-      }
-    },
-    "packages/core/src/workspace/dnd.ts": {
-      "crap_high": {
-        "count": 2
-      }
-    },
-    "packages/core/src/workspace/edge-scroll.ts": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
       }
     },
     "packages/core/src/workspace/stack.ts": {
