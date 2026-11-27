@@ -56,6 +56,8 @@ export const mixer = defineSessionPane("mixer", {
   name: "Mixer",
   icon: SlidersHorizontalIcon,
   width: { min: 420, comfortable: 640 },
-  height: { min: 340 },
+  // Enough for a fader worth moving in the very short mixer (styles/panes/mixer.css), and little enough that Mix keeps
+  // its timeline, mixer and markers together on a 1440 × 700 window, beside a timeline at its own minimum.
+  height: { min: 300 },
   Body: Mixer,
 });

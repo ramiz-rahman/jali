@@ -341,6 +341,60 @@
       display: none;
     }
   }
+  /*
+   * Very short (Mix on a laptop window under about 800 pixels tall): every row but the fader's gives up room, so the
+   * fader keeps a throw worth moving. A smaller dial, cap and readout, tighter seams; the scale keeps only its 0, the
+   * one number that never meets another.
+   */
+  @container mixer (max-height: 340px) {
+    .mx-modules {
+      padding-block: 6px;
+    }
+    .mx-module {
+      --mx-dial: 28px;
+      gap: 4px;
+      padding-block: 6px;
+    }
+    .mx-pan {
+      margin-bottom: 0;
+    }
+    .mx-fader-row {
+      --cap-h: 26px;
+    }
+    .mx-db {
+      padding-block: 2px;
+    }
+    .mx-keys .mx-btn {
+      height: 26px;
+    }
+    .mx-scale li:not([data-zero]) span {
+      display: none;
+    }
+  }
+  /* Shortest (Mix on a 700-pixel window): the readout goes too, and the fader takes its row. Its level stays on the
+     fader for a screen reader ("−6.0 dB") and in where its cap stands against the 0. */
+  @container mixer (max-height: 280px) {
+    .mx-db {
+      display: none;
+    }
+  }
+  /*
+   * Narrow (Mix at 1024 pixels): modules slim down so a desk of three or four channels fits beside its master
+   * without scrolling; seven or eight still scroll under it.
+   */
+  @container mixer (max-width: 520px) {
+    .mx-modules {
+      gap: 4px;
+    }
+    .mx-module:not(.mx-master) {
+      min-width: 66px;
+      padding-inline: 6px;
+    }
+    .mx-master {
+      min-width: 104px;
+      margin-left: 2px;
+    }
+  }
   /* Slim: modules narrower than about 110px drop the words on their keys. */
   @container mixer (max-width: 620px) {
     .mx-keys .mx-btn {
