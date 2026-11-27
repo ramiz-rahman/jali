@@ -60,7 +60,7 @@ The repo is a pnpm workspace:
 
 The public site, jali.ramizrahman.com, is the docs with every example app under `/apps/<name>/`, built into `site/` by `pnpm build:site` from one commit. `pnpm preview:site` serves it as Netlify does (port 5480). Netlify builds it from `netlify.toml` on every push, and every pull request gets a Deploy Preview.
 
-CI (`.github/workflows/ci.yml`) runs the gates that need no browser on Linux, where case matters, and checks the workflows themselves (actionlint and zizmor), on every push and pull request. Its last job, **CI passed**, passes when every other job did; it is the check master's ruleset requires.
+CI (`.github/workflows/ci.yml`) runs the gates that need no browser on Linux, macOS and Windows (Windows reports without blocking until it has run green once), the Chrome and WebKit suites of Jali and the docs with the React 18 check on Linux, the same suite in Firefox (`JALI_FIREFOX=1`, which `pnpm verify` leaves off to stay quick; it reports without blocking), and checks the workflows themselves (actionlint and zizmor), on every push and pull request. Its last job, **CI passed**, passes when every other blocking job did; it is the check master's ruleset requires.
 
 On their own: `pnpm test`, `pnpm e2e`, `pnpm exec playwright test -c examples/<name>` or `-c apps/docs`, `pnpm typecheck`, `pnpm size`, `pnpm docs-check`, `pnpm test:react18`, `pnpm pack-check`.
 

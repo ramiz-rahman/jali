@@ -220,6 +220,8 @@ function run(gate, extra) {
       cwd: root,
       env: { ...env, ...(gate.browser ? ports : {}), ...extra },
       stdio: ["ignore", "pipe", "pipe"],
+      // pnpm is a .cmd shim on Windows, which only a shell runs.
+      shell: process.platform === "win32",
     });
     child.stdout.pipe(out, { end: false });
     child.stderr.pipe(out, { end: false });

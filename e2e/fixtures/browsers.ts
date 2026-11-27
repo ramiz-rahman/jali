@@ -2,6 +2,8 @@
  * The browsers every Playwright suite runs in, as projects: installed Chrome, and WebKit, Safari's engine as Playwright
  * builds it (`pnpm exec playwright install webkit`). `--project chrome` or `--project webkit` runs one of them.
  * `chrome` and `webkit` take what only that browser is given: Chrome's flags and permissions, which WebKit refuses.
+ * Firefox, which the docs promise (120 and up), is a third project only when `JALI_FIREFOX=1`, so `pnpm verify` stays
+ * as fast as it was; CI sets it (`pnpm exec playwright install firefox`, then `--project firefox`).
  */
 import type { PlaywrightTestProject } from "@playwright/test";
 
@@ -17,4 +19,7 @@ export const WORKERS = 4;
 export const browsers = ({ chrome, webkit }: { chrome?: Use; webkit?: Use } = {}) => [
   { name: "chrome", use: { channel: "chrome", ...chrome } },
   { name: "webkit", use: { browserName: "webkit" as const, ...webkit } },
+  ...(process.env.JALI_FIREFOX
+    ? [{ name: "firefox", use: { browserName: "firefox" as const } }]
+    : []),
 ];
