@@ -54,8 +54,8 @@ const make = (
 };
 type Made = ReturnType<typeof make>;
 const tree = (m: Made) => m.jali.getLayout().root;
-const node = (m: Made, id: string) => L.tree.find(m.jali.getLayout().root as never, id);
-const parentOf = (m: Made, id: string) => L.tree.parent(m.jali.getLayout().root as never, id);
+const node = (m: Made, id: string) => L.tree.find(m.jali.getLayout().root, id);
+const parentOf = (m: Made, id: string) => L.tree.parent(m.jali.getLayout().root, id);
 const ids = (m: Made) => L.tree.panes(tree(m) as never).map((p) => p.id);
 const refs = (m: Made) => L.tree.panes(tree(m) as never).map((p) => p.ref);
 
@@ -126,7 +126,7 @@ describe("an undone close puts the pane back in its slot, and keeps what happene
         pane(rec(4), { id: "d" }),
       ),
     );
-    const shape = L.tree.shape(tree(m) as never);
+    const shape = L.tree.shape(tree(m));
     m.a.closeOthers("d");
     expect(ids(m)).toEqual(["d"]);
     m.a.undo();

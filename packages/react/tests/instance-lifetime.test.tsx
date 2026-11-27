@@ -82,7 +82,7 @@ beforeAll(() => {
     observe() {}
     unobserve() {}
     disconnect() {}
-  } as unknown as typeof ResizeObserver;
+  };
   Object.defineProperty(window, "isSecureContext", { value: true, configurable: true });
   window.matchMedia ??= (() => ({
     matches: false,
@@ -133,8 +133,8 @@ describe("an instance's content hosts", () => {
     expect(panes(j2)).toBe(before + 1);
     expect(panes(j1)).toBe(before);
 
-    await act(async () => void (await j1.actions.focus("b")));
-    await act(async () => void (await j2.actions.focus("b")));
+    await act(async () => void j1.actions.focus("b"));
+    await act(async () => void j2.actions.focus("b"));
     act(() => void fireEvent.pointerDown(counter(), { button: 0, isPrimary: true }));
     expect(j2.get().view.focused).toBe("a");
     expect(j1.get().view.focused).toBe("b");
@@ -212,7 +212,7 @@ describe("a floating window the browser hands back late", () => {
   it("is dropped when its instance stopped and started again meanwhile; a new request still opens", async () => {
     const jali = make();
     const first = render(<JaliRoot jali={jali} />);
-    await act(async () => void (await jali.actions.focus("a")));
+    await act(async () => void jali.actions.focus("a"));
     hold = true;
     await act(async () => {
       fireEvent.click(first.container.querySelector('[aria-label="Pop out Note 1"]')!);
@@ -230,7 +230,7 @@ describe("a floating window the browser hands back late", () => {
     expect(container.querySelector(".jali-popped-out")).toBeNull();
 
     hold = false;
-    await act(async () => void (await jali.actions.focus("a")));
+    await act(async () => void jali.actions.focus("a"));
     await act(async () => {
       fireEvent.click(container.querySelector('[aria-label="Pop out Note 1"]')!);
       await new Promise((r) => setTimeout(r, 0));
@@ -273,7 +273,7 @@ describe("data-pressed", () => {
   it("is on its controls in a popped-out pane too, in the floating window's own document", async () => {
     const jali = make();
     const { container } = render(<JaliRoot jali={jali} />);
-    await act(async () => void (await jali.actions.focus("a")));
+    await act(async () => void jali.actions.focus("a"));
     await act(async () => {
       fireEvent.click(container.querySelector('[aria-label="Pop out Note 1"]')!);
       await new Promise((r) => setTimeout(r, 0));

@@ -284,7 +284,7 @@ describe("C3: names on Object.prototype", () => {
       size: { width: 1200, height: 800 },
       moveFocus: false,
     });
-    smuggle(jali as never, "first", "constructor");
+    smuggle(jali, "first", "constructor");
     render(<JaliRoot jali={jali} />);
     expect(seen.length).toBeGreaterThan(0);
     for (let i = 0; i < seen.length; i += 2) {

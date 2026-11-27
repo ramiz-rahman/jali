@@ -615,7 +615,7 @@ describe("beforeClose: the host is asked before panes go", () => {
     const jali = make({ beforeClose: () => new Promise<boolean>((r) => (answer = r)) });
     const heard = record(jali);
     const r = jali.actions.close("order-2");
-    expect(r.ok === false && r.reason).toBe("pending");
+    expect(!r.ok && r.reason).toBe("pending");
     expect(ids(jali)).toContain("order-2");
     expect(heard).toEqual([]);
     answer(true);

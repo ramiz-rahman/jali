@@ -6,10 +6,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createJali, memoryLocation, memoryStorage, pane, row, runCommand, tabs } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import type { JaliOptions, LayoutInput } from "@jali/core";
+import type { JaliOptions, LayoutInput, Rename } from "@jali/core";
 import { JaliRoot, definePane, useTitle, useUnsaved } from "@jali/react";
 import { defaultFeatures, rename, urlSync } from "./features";
-import type { Rename } from "@jali/core";
 
 beforeAll(() => {
   globalThis.ResizeObserver ??= class {
@@ -365,8 +364,8 @@ describe("a tab's menu", () => {
     const tabMenu = vi.fn(() => [{ id: "dup", title: "Duplicate", run: () => {} }]);
     const jali = group({ tabMenu });
     render(<JaliRoot jali={jali} />);
-    await act(async () => void (await jali.actions.focus("z")));
-    await act(async () => void (await jali.actions.focus("a")));
+    await act(async () => void jali.actions.focus("z"));
+    await act(async () => void jali.actions.focus("a"));
     expect(tabMenu).not.toHaveBeenCalled();
     fireEvent.contextMenu(tab("Note 2").parentElement!);
     expect(items().at(-1)).toBe("Duplicate");
@@ -481,7 +480,7 @@ describe("renaming in place", () => {
       size: { width: 1200, height: 600 },
       moveFocus: false,
     });
-  const field = () => screen.getByRole("textbox") as HTMLInputElement;
+  const field = () => screen.getByRole<HTMLInputElement>("textbox");
 
   it("opens on a tab's double-click with the title selected; Enter saves through the app, focus back on the tab", async () => {
     const saved: string[] = [];

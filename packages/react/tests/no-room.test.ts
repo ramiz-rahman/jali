@@ -95,7 +95,7 @@ describe("a link with no room for it, by default", () => {
   it("closed, the panes that made room come back", () => {
     const jali = make(1000, 2);
     const r = jali.actions.openBeside("l", record({ id: 1 }));
-    jali.actions.close(r.pane!);
+    jali.actions.close(r.pane);
     expect([where(jali, "l"), where(jali, "n1"), where(jali, "n2")]).toEqual([
       "shown",
       "shown",

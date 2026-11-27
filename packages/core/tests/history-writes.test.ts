@@ -427,7 +427,7 @@ describe("the writer", () => {
     const b = jali.actions.openBeside("a", c(2));
     expect(a.ok && b.ok).toBe(true);
     expect(heard).toEqual([a.pane, b.pane]);
-    expect(jali.model().pane(b.pane!)?.ref).toEqual(c(2));
+    expect(jali.model().pane(b.pane)?.ref).toEqual(c(2));
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
   });

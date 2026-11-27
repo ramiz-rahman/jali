@@ -101,7 +101,7 @@ describe("a pane that throws", () => {
   it("lists Retry in ⌘K for the focused failed pane, and it works", () => {
     const jali = make([order], pane(order({ id: 1 }), { id: "b" }), () => {});
     render(<JaliRoot jali={jali} />);
-    act(() => jali.actions.focus("b"));
+    act(() => void jali.actions.focus("b"));
     const retry = listCommands(jali).find((c) => c.key === "pane:retry");
     expect(retry).toMatchObject({ title: "Retry", group: "Order 1", disabled: false });
     failing = false;
@@ -125,7 +125,7 @@ describe("a pane that throws", () => {
     const jali = make([order], pane(order({ id: 1 }), { id: "b" }), () => {});
     render(<JaliRoot jali={jali} />);
     expect(screen.getByRole("alert", { hidden: true })).toBeTruthy();
-    act(() => jali.actions.openHere("b", order({ id: 2 })));
+    act(() => void jali.actions.openHere("b", order({ id: 2 })));
     expect(screen.getByText("order body 2")).toBeTruthy();
     expect(screen.queryByRole("alert", { hidden: true })).toBeNull();
   });
@@ -240,9 +240,9 @@ describe("useTitle", () => {
   it("follows the object the pane shows", () => {
     const jali = make([customer], pane(customer({ id: 1 }), { id: "c" }));
     render(<JaliRoot jali={jali} />);
-    act(() => jali.actions.openHere("c", customer({ id: 2 })));
+    act(() => void jali.actions.openHere("c", customer({ id: 2 })));
     expect(heading()).toBe("Birch & Co");
-    act(() => jali.actions.openHere("c", customer({ id: 5 })));
+    act(() => void jali.actions.openHere("c", customer({ id: 5 })));
     expect(heading()).toBe("Customer 5");
     expect(storeOf(jali).get().titles).toEqual({});
   });
@@ -253,16 +253,16 @@ describe("useTitle", () => {
       row(pane(note({ id: 1 }), { id: "a" }), pane(customer({ id: 1 }), { id: "c" })),
     );
     render(<JaliRoot jali={jali} />);
-    act(() => jali.actions.toggleZoom("c"));
+    act(() => void jali.actions.toggleZoom("c"));
     expect(storeOf(jali).get().announcement.text).toContain("Acme Ltd");
-    act(() => jali.actions.close("c"));
+    act(() => void jali.actions.close("c"));
     expect(storeOf(jali).get().titles).toEqual({});
   });
 
   it("in the peek sheet names the sheet only, and no pane", () => {
     const jali = make([note, customer], pane(note({ id: 1 }), { id: "a" }));
     render(<JaliRoot jali={jali} />);
-    act(() => jali.actions.peek("a", customer({ id: 1 })));
+    act(() => void jali.actions.peek("a", customer({ id: 1 })));
     expect(screen.getByTestId("peek").getAttribute("aria-label")).toBe("Peek: Acme Ltd");
     expect(storeOf(jali).get().titles).toEqual({});
   });

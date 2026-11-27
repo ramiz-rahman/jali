@@ -194,13 +194,13 @@ describe("the pane's header and menu, from one set of actions", () => {
     await popOutA();
     popOutOn = false;
     // Something else changes, so the header works itself out again with the new rule.
-    await act(async () => void (await jali.actions.focus("b")));
+    await act(async () => void jali.actions.focus("b"));
     expect(popButton("a")!.getAttribute("aria-label")).toBe("Bring back Note 1");
     expect(popButton("b")).toBeNull();
     fireEvent.click(popButton("a")!);
     expect(open()).toHaveLength(0);
     // Back home, the rule applies again: no button, and nothing in ⋯.
-    await act(async () => void (await jali.actions.focus("a")));
+    await act(async () => void jali.actions.focus("a"));
     expect(popButton("a")).toBeNull();
   });
 });

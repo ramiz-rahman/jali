@@ -85,7 +85,7 @@ describe("an identity", () => {
   });
 
   it("is compared as JSON when it can be written", () => {
-    const kinds = kind((p: { id: number }) => ({ object: "order", id: p.id }) as never);
+    const kinds = kind((p: { id: number }) => ({ object: "order", id: p.id }));
     expect(kinds.sameObject(a, { kind: "x", params: { id: 1 } })).toBe(true);
     expect(kinds.identityOf(a)).toBe('{"object":"order","id":1}');
   });

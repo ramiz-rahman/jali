@@ -22,7 +22,7 @@ beforeAll(() => {
     observe() {}
     unobserve() {}
     disconnect() {}
-  } as unknown as typeof ResizeObserver;
+  };
   for (const [k, v] of Object.entries(size))
     Object.defineProperty(HTMLElement.prototype, k, { configurable: true, get: () => v });
 });

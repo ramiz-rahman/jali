@@ -89,7 +89,7 @@ describe("the address after a refit", () => {
     jali.start();
     const entries = location.entries.length;
     const store = storeOf(jali);
-    if ("area" in change) store.set({ area: change.area! });
+    if ("area" in change) store.set({ area: change.area });
     else jali.actions.changeSettings({ paneCap: change.cap });
     vi.advanceTimersByTime(1000);
     expect(geometry(reopen(jali))).toBe(geometry(jali));

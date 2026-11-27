@@ -4,9 +4,8 @@
  * the person never saves "Order 1"'s new name onto Order 2.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import type { ObjectRef } from "../src/layout/types";
+import type { ObjectRef, Layout, PaneNode } from "../src/layout/types";
 import { FOLLOW_MS } from "../src/actions/follow";
-import type { Layout, PaneNode } from "../src/layout/types";
 import { tree } from "../src/layout/engine";
 import { restoreLayout } from "../src/actions/layout";
 import { createTestStore } from "./fixtures/workspace";
@@ -56,7 +55,7 @@ describe("the rename state", () => {
 
   it("ends when a layout arrives with another object there (setLayout, a link, Back)", () => {
     store.actions.startRename("order");
-    const layout = structuredClone(store.get().layout) as Layout;
+    const layout = structuredClone<Layout>(store.get().layout);
     (tree.panes(layout.root).find((p) => p.id === "order") as PaneNode).ref = order(7);
     expect(store.apply((x) => restoreLayout(x, layout), "setLayout").ok).toBe(true);
     expect(store.get().renaming).toBeNull();

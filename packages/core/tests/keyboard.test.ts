@@ -302,7 +302,7 @@ describe("the keymap", () => {
     for (const [id, seqs] of km.entries)
       for (const seq of seqs)
         for (const c of seq) {
-          expect(banned, `${id}`).not.toContain(norm(c));
+          expect(banned, id).not.toContain(norm(c));
           expect(
             !!(c.mod && c.alt) || !!(c.ctrl && c.alt),
             `${id}: Ctrl+Alt is AltGr on Windows, ⌃⌥ is VoiceOver`,

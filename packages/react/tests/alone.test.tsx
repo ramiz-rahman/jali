@@ -72,7 +72,7 @@ describe("a lone pane", () => {
     const jali = make(note({ id: 1 }));
     const { container } = render(<JaliRoot jali={jali} />);
     act(() => void jali.actions.openBeside(storeOf(jali).model().visible[0]!, note({ id: 2 })));
-    act(() => void jali.actions.toggleZoom(storeOf(jali).model().visible[0]!));
+    act(() => void jali.actions.toggleZoom(storeOf(jali).model().visible[0]));
     expect(container.querySelector("[data-alone]")).toBeNull();
     expect(container.querySelector(".jali-pane[data-zoomed] .jali-act-zoom")).not.toBeNull();
   });

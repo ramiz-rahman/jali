@@ -34,13 +34,13 @@ const ids = (j: ReturnType<typeof make>) =>
 
 describe("one notification per action", () => {
   it.each([
-    ["close", (j: ReturnType<typeof make>) => j.actions.close(ids(j)[1]!)],
+    ["close", (j: ReturnType<typeof make>) => j.actions.close(ids(j)[1])],
     ["openBeside", (j: ReturnType<typeof make>) => j.actions.openBeside(ids(j)[0]!, ref(9))],
-    ["closeOthers", (j: ReturnType<typeof make>) => j.actions.closeOthers(ids(j)[0]!)],
+    ["closeOthers", (j: ReturnType<typeof make>) => j.actions.closeOthers(ids(j)[0])],
     [
       "undo",
       (j: ReturnType<typeof make>) => {
-        j.actions.close(ids(j)[1]!);
+        j.actions.close(ids(j)[1]);
         heard.length = 0;
         return j.actions.undo();
       },
@@ -71,7 +71,7 @@ describe("events in the order changes were made", () => {
       order.push(`layout:${e.action}`);
       layouts.push(e.layout);
     });
-    jali.actions.close(b!);
+    jali.actions.close(b);
     expect(order).toEqual(["close", "layout:close", "pin", "layout:setPinned"]);
     expect(layouts.at(-1)).toBe(jali.getLayout());
     expect(a).toBeDefined();
@@ -107,7 +107,7 @@ describe("a batch's events", () => {
     jali.on("toast", () => order.push("toast"));
     jali.on("close", () => order.push("close"));
     jali.on("layout", () => order.push("layout"));
-    jali.actions.close(ids(jali)[1]!);
+    jali.actions.close(ids(jali)[1]);
     expect(order).toEqual(["close", "layout", "toast"]);
   });
 
@@ -125,7 +125,7 @@ describe("a batch's events", () => {
     const reported: unknown[] = [];
     console.error = (e: unknown) => reported.push(e);
     try {
-      expect(jali.actions.close(ids(jali)[1]!).ok).toBe(true);
+      expect(jali.actions.close(ids(jali)[1]).ok).toBe(true);
     } finally {
       console.error = error;
     }
@@ -149,7 +149,7 @@ describe("a change made on a later yes", () => {
     const inputs: string[] = [];
     jali.on("close", (e) => inputs.push(e.input));
     jali.on("layout", (e) => inputs.push(e.input));
-    withInput("keyboard", () => jali.actions.close(ids(jali)[1]!));
+    withInput("keyboard", () => jali.actions.close(ids(jali)[1]));
     answer(true);
     await new Promise((r) => setTimeout(r, 0));
     expect(jali.model().panes).toHaveLength(1);
@@ -180,7 +180,7 @@ describe("an address writer that throws", () => {
     jali.on("layout", (e) => seen.push(e));
     jali.subscribe(() => heard++);
     boom = true;
-    expect(() => jali.actions.close(ids(jali)[1]!)).toThrow("router error");
+    expect(() => jali.actions.close(ids(jali)[1])).toThrow("router error");
     // The close is made, and told.
     expect(seen).toHaveLength(1);
     expect(heard).toBe(1);

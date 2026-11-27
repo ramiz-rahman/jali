@@ -5,7 +5,7 @@
  * core/src/dev-options.ts in every scenario.
  */
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { createJali, memoryStorage, row, type JaliOptions } from "@jali/core";
+import { createJali, memoryStorage, row } from "@jali/core";
 import { definePage, definePane } from "@jali/react";
 import { urlSync } from "./features";
 
@@ -18,7 +18,7 @@ const make = (extra: Record<string, unknown>) =>
     storage: memoryStorage(),
     moveFocus: false,
     ...extra,
-  } as JaliOptions);
+  });
 
 afterEach(() => vi.restoreAllMocks());
 

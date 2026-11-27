@@ -58,17 +58,23 @@ describe("focus never leaves an open dialog", () => {
     // The browser's own Tab moves on out of the dialog (nothing in jsdom does it: the test does).
     fireEvent.keyDown(document.activeElement!, { key: "Tab" });
     act(() => (document.activeElement as HTMLElement).blur());
-    await act(async () => void (await Promise.resolve()));
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(inside()).toBe(true);
     // ⇧Tab: back in at the last stop.
     fireEvent.keyDown(document.activeElement!, { key: "Tab", shiftKey: true });
     act(() => (document.activeElement as HTMLElement).blur());
-    await act(async () => void (await Promise.resolve()));
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(inside()).toBe(true);
     // Without a Tab behind it, a blur (a click on nothing) is left alone.
     await act(async () => void (await new Promise((r) => setTimeout(r))));
     act(() => (document.activeElement as HTMLElement).blur());
-    await act(async () => void (await Promise.resolve()));
+    await act(async () => {
+      await Promise.resolve();
+    });
     expect(inside()).toBe(false);
   });
 });
@@ -253,7 +259,9 @@ describe("review fixes", () => {
         shiftKey: n % 2 === 1,
       });
       act(() => (document.activeElement as HTMLElement | null)?.blur());
-      await act(async () => void (await Promise.resolve()));
+      await act(async () => {
+        await Promise.resolve();
+      });
       expect(dialogs[1]!.contains(document.activeElement)).toBe(true);
     }
   });

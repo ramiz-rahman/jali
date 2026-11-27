@@ -103,7 +103,7 @@ describe("a curated page's tabs", () => {
       size: { width: 1200, height: 800 },
       moveFocus: false,
     });
-    jali.page!.open();
+    jali.page.open();
     render(
       <JaliRoot jali={jali}>
         <JaliView />

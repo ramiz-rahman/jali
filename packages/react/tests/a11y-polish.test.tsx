@@ -60,10 +60,10 @@ describe("small accessibility polish", () => {
     act(() => more.focus());
     act(() => void fireEvent.click(more));
     const items = [...document.querySelectorAll<HTMLElement>('[role^="menuitem"]')];
-    const target = items.find((el, n) => n > 0 && /^[a-z]/i.test(el.textContent!.trim()))!;
-    const letter = target.textContent!.trim()[0]!;
+    const target = items.find((el, n) => n > 0 && /^[a-z]/i.test(el.textContent.trim()))!;
+    const letter = target.textContent.trim()[0]!;
     const expected = items.find((el) =>
-      el.textContent!.trim().toLowerCase().startsWith(letter.toLowerCase()),
+      el.textContent.trim().toLowerCase().startsWith(letter.toLowerCase()),
     )!;
     act(() => void fireEvent.keyDown(document.activeElement!, { key: letter }));
     expect([expected, target]).toContain(document.activeElement);
@@ -94,7 +94,7 @@ describe("a curated page's tabs", () => {
       storage: memoryStorage(),
       moveFocus: false,
     });
-    jali.page!.open();
+    jali.page.open();
     const add = vi.spyOn(window, "addEventListener");
     const { JaliView } = await import("@jali/react");
     render(
@@ -105,7 +105,9 @@ describe("a curated page's tabs", () => {
     const keydowns = () => add.mock.calls.filter(([t]) => t === "keyup").length;
     const first = keydowns();
     for (const width of [900, 1000, 1100])
-      act(() => void storeOf(jali).set({ area: { width, height: 700 } }));
+      act(() => {
+        storeOf(jali).set({ area: { width, height: 700 } });
+      });
     expect(keydowns()).toBe(first);
     add.mockRestore();
   });

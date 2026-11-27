@@ -43,8 +43,8 @@ const make = () => {
     size: { width: 1200, height: 800 },
     moveFocus: false,
   });
-  jali.page!.open();
-  jali.page!.setMode("split");
+  jali.page.open();
+  jali.page.setMode("split");
   return jali;
 };
 const back = (c: HTMLElement) => c.querySelector<HTMLButtonElement>(".jali-inv-back")!;

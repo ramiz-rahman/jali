@@ -13,8 +13,7 @@ import {
   pane,
   type JaliOptions,
 } from "@jali/core";
-import { definePageEngine as definePage } from "@jali/core/adapter";
-import { storeOf } from "@jali/core/adapter";
+import { definePageEngine as definePage, storeOf } from "@jali/core/adapter";
 import { urlSync } from "../src/features/url-sync";
 
 const ticket = { kind: "ticket", title: "Ticket", params: { id: String } };

@@ -5,7 +5,7 @@
  */
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { createJali, en, memoryStorage, row, type JaliOptions } from "@jali/core";
+import { createJali, en, memoryStorage, row } from "@jali/core";
 import { Activity, JaliRoot, JaliView, definePane } from "@jali/react";
 import { storeOf } from "@jali/core/adapter";
 
@@ -18,7 +18,7 @@ const make = (extra: Record<string, unknown>) =>
     storage: memoryStorage(),
     moveFocus: false,
     ...extra,
-  } as JaliOptions);
+  });
 
 afterEach(() => {
   cleanup();

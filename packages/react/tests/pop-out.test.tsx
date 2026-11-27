@@ -71,7 +71,7 @@ beforeAll(() => {
     observe() {}
     unobserve() {}
     disconnect() {}
-  } as unknown as typeof ResizeObserver;
+  };
   Object.defineProperty(window, "isSecureContext", { value: true, configurable: true });
   window.matchMedia ??= (() => ({
     matches: false,
@@ -111,7 +111,7 @@ describe("Pop out, the workspace's own window", () => {
     fireEvent.click(counter());
     fireEvent.click(counter());
     expect(counter().textContent).toBe("a:2");
-    await act(async () => void (await jali.actions.focus("a")));
+    await act(async () => void jali.actions.focus("a"));
     await act(async () => {
       fireEvent.click(popOutButton(container, "Note 1") ?? container);
       await Promise.resolve();
@@ -128,8 +128,11 @@ describe("Pop out, the workspace's own window", () => {
     fireEvent.click(counter());
     expect(counter().textContent).toBe("a:3");
     // Bring back: the window closes, and the content is home, still at 3.
-    act(() =>
-      fireEvent.click(container.querySelector<HTMLButtonElement>(".jali-popped-out button")!),
+    act(
+      () =>
+        void fireEvent.click(
+          container.querySelector<HTMLButtonElement>(".jali-popped-out button")!,
+        ),
     );
     expect(open()).toHaveLength(0);
     expect(counter().ownerDocument).toBe(document);
@@ -246,8 +249,11 @@ describe("Pop out, the workspace's own window", () => {
     });
     const win = open()[0]!;
     const removed = vi.spyOn(win, "removeEventListener");
-    act(() =>
-      fireEvent.click(r.container.querySelector<HTMLButtonElement>(".jali-popped-out button")!),
+    act(
+      () =>
+        void fireEvent.click(
+          r.container.querySelector<HTMLButtonElement>(".jali-popped-out button")!,
+        ),
     );
     expect(removed.mock.calls.some(([type]) => type === "resize")).toBe(true);
   });

@@ -198,16 +198,16 @@ describe("one selection, followers of every kind", () => {
     jali.actions.select("watch", quote({ symbol: "ORBD" }));
     vi.advanceTimersByTime(FOLLOW_MS);
     const opened = jali.actions.openBeside("watch", chart({ symbol: "ORBD" }));
-    expect(jali.model().pane(opened.pane!)).toMatchObject({ linkedTo: "watch", follows: true });
+    expect(jali.model().pane(opened.pane)).toMatchObject({ linkedTo: "watch", follows: true });
     jali.actions.select("watch", quote({ symbol: "HRBK" }));
     vi.advanceTimersByTime(FOLLOW_MS);
     expect(shown(jali, opened.pane!)).toEqual(chart({ symbol: "HRBK" }));
     // Opening the chart it already shows keeps it, as for a follower of the selected kind.
     jali.actions.openBeside("watch", chart({ symbol: "HRBK" }));
-    expect(jali.model().pane(opened.pane!)).toMatchObject({ kept: true });
+    expect(jali.model().pane(opened.pane)).toMatchObject({ kept: true });
     // A chart of something else is a plain link, not the selection.
     const other = jali.actions.openBeside("watch", chart({ symbol: "KSTR" }));
-    expect(jali.model().pane(other.pane!)?.follows).toBe(false);
+    expect(jali.model().pane(other.pane)?.follows).toBe(false);
   });
 
   it("leaves the single-kind case as it was: a list of orders and its following order", () => {

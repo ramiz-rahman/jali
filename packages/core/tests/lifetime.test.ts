@@ -34,7 +34,7 @@ describe("destroy() ends everything pending", () => {
     const panes = storeOf(jali)
       .model()
       .resolved.panes.map((p) => p.id);
-    const r = jali.actions.close(panes[1]!);
+    const r = jali.actions.close(panes[1]);
     expect(r.reason).toBe("pending");
     const entries = location.entries.length;
     jali.destroy();

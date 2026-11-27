@@ -70,7 +70,7 @@ describe("Jali's buttons inside a host's form", () => {
     act(() => void jali.dialogs.openSettings());
     expect(untyped()).toEqual([]);
     act(() => void jali.dialogs.closeSettings());
-    act(() => void jali.page!.open());
+    act(() => void jali.page.open());
     expect(untyped()).toEqual([]);
   });
 

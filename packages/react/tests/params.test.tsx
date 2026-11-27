@@ -4,7 +4,19 @@
  * made before the change still opening as they did.
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { storeOf, toLayout, layout } from "@jali/core/adapter";
+import {
+  storeOf,
+  toLayout,
+  layout,
+  buildSearch,
+  createPaneKinds,
+  decodeRef,
+  encodeRef,
+  loadPrefs,
+  parseParams,
+  readSearch,
+  savePrefs,
+} from "@jali/core/adapter";
 import { afterEach, beforeAll, describe, expect, expectTypeOf, it } from "vite-plus/test";
 import {
   createJali,
@@ -17,16 +29,6 @@ import {
   type ObjectRef,
   type ParamsOf,
 } from "@jali/core";
-import {
-  buildSearch,
-  createPaneKinds,
-  decodeRef,
-  encodeRef,
-  loadPrefs,
-  parseParams,
-  readSearch,
-  savePrefs,
-} from "@jali/core/adapter";
 import {
   JaliRoot,
   definePane,
@@ -249,14 +251,14 @@ describe("a ref its kind can't read", () => {
     // It is inside the pane: the pane's hooks work there.
     expect(storeOf(jali).model().title("broken")).toBe("No such order");
     // A way on: show another order here, then the next one closes.
-    act(() => fireEvent.click(screen.getByRole("button", { name: "Order 7" })));
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "Order 7" })));
     expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toContain(
       "Order 7 summary any",
     );
     act(() => void jali.actions.openHere("broken", { kind: "order", params: {} } as never));
     expect(screen.getByRole("note")).toBeTruthy();
     expect(seen.at(-1)!.problems).toEqual([{ param: "id" }]);
-    act(() => fireEvent.click(screen.getByRole("button", { name: "Close" })));
+    act(() => void fireEvent.click(screen.getByRole("button", { name: "Close" })));
     expect(jali.model().pane("broken")).toBeUndefined();
   });
 

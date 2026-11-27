@@ -50,10 +50,10 @@ describe("into the free layout from a curated page", () => {
     ["a preset", (j: ReturnType<typeof make>["jali"]) => j.actions.preset("free")],
     ["Reset layout", (j: ReturnType<typeof make>["jali"]) => j.actions.resetLayout()],
     ["setLayout", (j: ReturnType<typeof make>["jali"]) => j.setLayout(free)],
-    ["page.leave", (j: ReturnType<typeof make>["jali"]) => j.page!.leave()],
+    ["page.leave", (j: ReturnType<typeof make>["jali"]) => j.page.leave()],
   ])("by %s closes the page, keeps its mode for next time, and drops its undo steps", (_, go) => {
     const { jali } = make();
-    expect(jali.page!.open().ok).toBe(true);
+    expect(jali.page.open().ok).toBe(true);
     const mode = jali.get().page!.mode;
     expect(go(jali).ok).toBe(true);
     expect(jali.get().page).toBeNull();
@@ -63,7 +63,7 @@ describe("into the free layout from a curated page", () => {
 
   it("by a preset writes a link to the free layout, which opens as it was left", () => {
     const { jali, location } = make();
-    jali.page!.open();
+    jali.page.open();
     jali.actions.preset("free");
     expect(location.search()).not.toContain("page=");
     const reopened = make(location.search()).jali;

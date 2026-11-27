@@ -10,8 +10,10 @@ import { urlSync } from "../src/features/url-sync";
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };
 const pane = (id: string, size: Layout["root"]["size"]) =>
   ({ type: "pane", id, size, ref: { kind: "item", params: { id: 1 } } }) as const;
-const rowOf = (...children: Layout["root"][]): Layout =>
-  ({ version: 1, root: { type: "row", id: "r", size: { weight: 1 }, children } }) as Layout;
+const rowOf = (...children: Layout["root"][]): Layout => ({
+  version: 1,
+  root: { type: "row", id: "r", size: { weight: 1 }, children },
+});
 
 const finite = (layout: Layout) => {
   const jali = createJali({

@@ -14,8 +14,7 @@ import {
   type ParamsOf,
   type UrlState,
 } from "@jali/core";
-import { definePageEngine as definePage, layout } from "@jali/core/adapter";
-import { encodeRef, storeOf } from "@jali/core/adapter";
+import { definePageEngine as definePage, layout, encodeRef, storeOf } from "@jali/core/adapter";
 import { definePane } from "@jali/react";
 import { defaultFeatures, urlSync } from "./features";
 
@@ -115,7 +114,7 @@ describe("a param only the app sets", () => {
     for (const p of layout.tree.panes(last.layout.root))
       expect(p.ref.params).not.toHaveProperty("autorun");
     // The workspace itself keeps them, and so does the undo of Back: the opened pane comes back as it was.
-    jali.page!.back();
+    jali.page.back();
     jali.actions.undo();
     for (const p of layout.tree.panes(jali.getLayout().root))
       expect(p.ref.params).toHaveProperty("autorun", true);

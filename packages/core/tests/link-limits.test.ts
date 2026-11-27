@@ -46,8 +46,8 @@ describe("a curated page's opened panes", () => {
   for (const url of [true, false])
     it(`32 open, the 33rd is refused, and opens once one closes (${url ? "with" : "without"} an address)`, () => {
       const { jali, location } = onPage({ url });
-      jali.page!.open();
-      jali.page!.setMode("split");
+      jali.page.open();
+      jali.page.setMode("split");
       for (let i = 1; i <= 32; i++) expect(jali.actions.addTab("main", n(i)).ok).toBe(true);
       expect(opened(jali)).toBe(32);
       const layout = jali.getLayout(),
@@ -77,8 +77,8 @@ describe("a curated page's opened panes", () => {
 
   it("the address with 32 reopens all 32, in a fresh instance", () => {
     const { jali, location } = onPage();
-    jali.page!.open();
-    jali.page!.setMode("split");
+    jali.page.open();
+    jali.page.setMode("split");
     for (let i = 1; i <= 32; i++) jali.actions.addTab("main", n(i));
     vi.useFakeTimers();
     vi.advanceTimersByTime(1000);

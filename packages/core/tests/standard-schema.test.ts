@@ -116,7 +116,7 @@ describe("params declared with a Standard Schema", () => {
       kind: "order",
       title: (p: never) => `Order ${(p as { id: number }).id}`,
       params: object({ id: number() }),
-    } as PaneKindBase & { kind: "order" });
+    });
     const kinds = createPaneKinds([order]);
     expect(kinds.title(order({ id: 4 }))).toBe("Order 4");
     expect(kinds.problems({ kind: "order", params: { id: "x" } })).toEqual([

@@ -61,7 +61,7 @@ describe("the peek and the address", () => {
 
   it("a page link holds no peek either", () => {
     const { jali, location } = make();
-    jali.page!.open();
+    jali.page.open();
     jali.actions.peek("main", c(3));
     expect(location.search()).toContain("page=p");
     expect(location.search()).not.toContain("peek");
@@ -71,7 +71,7 @@ describe("the peek and the address", () => {
     const old = `?page=p&item=1&tab=main&peek=${encodeURIComponent(encodeRef(c(9)))}`;
     const { jali, location } = make(memoryLocation(old));
     expect(jali.get().view.peek).toBeUndefined();
-    jali.page!.setMode("split");
+    jali.page.setMode("split");
     expect(location.search()).toContain("page=p");
     expect(location.search()).not.toContain("peek");
   });

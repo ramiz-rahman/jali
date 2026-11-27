@@ -112,7 +112,7 @@ describe("without the palette feature", () => {
   it("renders no palette", () => {
     const jali = make({ features: noUrl().filter((f) => f.id !== "palette") });
     const { container } = render(<JaliRoot jali={jali} />);
-    act(() => jali.dialogs.openPalette());
+    act(() => void jali.dialogs.openPalette());
     expect(document.querySelector(".jali-palette")).toBeNull();
     expect(container.querySelector("[data-jali]")).toBeTruthy();
   });
@@ -156,7 +156,7 @@ describe("listCommands", () => {
       </JaliRoot>,
     );
     expect(seen).toEqual(["Save note 1"]);
-    act(() => jali.actions.focus("note-2"));
+    act(() => void jali.actions.focus("note-2"));
     expect(seen).toEqual(["Save note 2"]);
     act(() =>
       listCommands(jali)

@@ -53,7 +53,7 @@ describe("a workspace without a launcher (finding 4)", () => {
     const store = make({ launcher: chooser });
     const opened = store.actions.split(undefined, "right");
     expect(opened).toBeDefined();
-    expect(store.model().pane(opened.pane!)?.ref.kind).toBe("chooser");
+    expect(store.model().pane(opened.pane)?.ref.kind).toBe("chooser");
   });
 });
 

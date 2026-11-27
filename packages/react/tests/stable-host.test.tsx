@@ -49,7 +49,7 @@ beforeAll(() => {
     observe() {}
     unobserve() {}
     disconnect() {}
-  } as unknown as typeof ResizeObserver;
+  };
   for (const [k, get] of Object.entries(size))
     Object.defineProperty(HTMLElement.prototype, k, { configurable: true, get });
   HTMLElement.prototype.scrollTo = () => {};

@@ -198,7 +198,7 @@ describe("server rendering", () => {
       expect(root.querySelector('[data-testid="slow"]')).toBe(serverSlow);
       expect(store.get().area).toEqual({ width: 0, height: 0 });
     } finally {
-      slow.ready();
+      void slow.ready();
       restore();
     }
   });
@@ -216,7 +216,7 @@ describe("server rendering", () => {
       expect(storeOf(client).get().area).toEqual({ width: 0, height: 0 });
       await act(async () => app.unmount());
     } finally {
-      slow.ready();
+      void slow.ready();
       restore();
     }
   });

@@ -80,7 +80,7 @@ describe("a divider drag's release", () => {
     const t = setup();
     const [a, b, c] = t.store.model().content.panes.map((p) => p.id);
     t.drag(60);
-    expect(t.jali.actions.close(c!).ok).toBe(true);
+    expect(t.jali.actions.close(c).ok).toBe(true);
     t.release();
     for (const id of [a!, b!]) expect(t.frames.get(id)!.style.width).toBe(t.committed(id));
   });

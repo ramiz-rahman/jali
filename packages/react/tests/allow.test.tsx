@@ -13,8 +13,8 @@ import {
   row,
   tabs,
   type Allow,
+  type Feature,
 } from "@jali/core";
-import type { Feature } from "@jali/core";
 import { can, storeOf, tabMenuOf } from "@jali/core/adapter";
 import { JaliRoot, definePane } from "@jali/react";
 import { defaultFeatures, popOut, urlSync } from "./features";

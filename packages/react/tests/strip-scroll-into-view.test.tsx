@@ -31,7 +31,7 @@ beforeAll(() => {
     observe() {}
     unobserve() {}
     disconnect() {}
-  } as unknown as typeof ResizeObserver;
+  };
   for (const [k, v] of Object.entries(size))
     Object.defineProperty(HTMLElement.prototype, k, { configurable: true, get: () => v });
   HTMLElement.prototype.scrollTo = vi.fn(function (
@@ -39,7 +39,7 @@ beforeAll(() => {
     o?: ScrollToOptions | number,
   ) {
     if (this.classList.contains("jali-strip-viewport") && typeof o === "object") scrolled.push(o);
-  }) as unknown as HTMLElement["scrollTo"];
+  });
 });
 afterAll(() => {
   for (const k of Object.keys(size))

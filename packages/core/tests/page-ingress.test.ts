@@ -40,9 +40,9 @@ describe("a page", () => {
   it("gets its bound refs copied: editing the app's cached ref changes nothing and throws nothing", () => {
     const cached = { main: { kind: "ticket", params: { id: "t-2" } } };
     const jali = make(page("main", cached));
-    jali.page!.open();
-    jali.page!.setMode("split");
-    jali.page!.showItem("t-2");
+    jali.page.open();
+    jali.page.setMode("split");
+    jali.page.showItem("t-2");
     expect(() => (cached.main.params.id = "t-99")).not.toThrow();
     expect(jali.model().pane("main")?.ref.params.id).toBe("t-2");
   });

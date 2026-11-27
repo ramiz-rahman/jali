@@ -394,6 +394,8 @@ describe("render counts", () => {
     expect(container.querySelector(`[data-tab="${behind}"]`)?.getAttribute("aria-label")).toBe(
       "Tab 4",
     );
+    // The same pair five times, read only.
+    // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type
     expect(counts.frame).toEqual(Array(5).fill([group, behind]).flat());
     expect(counts.body).toEqual([]);
 
@@ -469,7 +471,7 @@ describe("render counts", () => {
       }
       unobserve() {}
       disconnect() {}
-    } as unknown as typeof ResizeObserver;
+    };
     try {
       const jali = createJali({
         panes: [note],
@@ -508,7 +510,7 @@ describe("render counts", () => {
       }
       unobserve() {}
       disconnect() {}
-    } as unknown as typeof ResizeObserver;
+    };
     try {
       const jali = createJali({
         panes: [note],
@@ -557,7 +559,7 @@ describe("render counts", () => {
     const store = storeOf(jali);
     const tab = store.model().visible.find((id) => store.model().stackOf(id))!;
     const other = store.model().visible.find((id) => !store.model().stackOf(id))!;
-    await act(async () => void (await jali.actions.focus(other)));
+    await act(async () => void jali.actions.focus(other));
     const strip = container.querySelector<HTMLElement>(".jali-tabs")!;
     const header = strip.closest<HTMLElement>(".jali-pane-header")!;
     let strips = 0,
@@ -566,8 +568,8 @@ describe("render counts", () => {
     strip.style.getPropertyValue = (p) => (strips++, read(p));
     Object.defineProperty(header, "clientWidth", { get: () => (headers++, W) });
     reset();
-    await act(async () => void (await jali.actions.focus(tab)));
-    await act(async () => void (await jali.actions.focus(other)));
+    await act(async () => void jali.actions.focus(tab));
+    await act(async () => void jali.actions.focus(other));
     expect(counts.frame.length).toBeGreaterThan(0);
     expect({ strips, headers }).toEqual({ strips: 0, headers: 0 });
   });

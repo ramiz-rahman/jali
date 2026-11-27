@@ -58,7 +58,7 @@ describe("a pane's actions return results", () => {
       r = props.list!.openBeside(order({ id: 5 }));
     });
     expect(r?.ok).toBe(true);
-    expect(jali.model().pane(r!.pane!)?.ref).toEqual(order({ id: 5 }));
+    expect(jali.model().pane(r!.pane)?.ref).toEqual(order({ id: 5 }));
   });
 
   it("openBeside takes an edge, as jali.actions.openBeside does", () => {

@@ -43,7 +43,7 @@ describe("one pane at a time", () => {
     at(store, 400);
     expect(said(store)).toMatch(/^One pane at a time/);
     // The person chose another tab while one pane showed at a time.
-    await jali.actions.focus("b");
+    jali.actions.focus("b");
     expect(shown(store)).toBe("b");
     let heard = 0;
     const off = store.subscribe(() => heard++);

@@ -38,7 +38,7 @@ describe("the view mode switch", () => {
       size: { width: 1200, height: 800 },
       moveFocus: false,
     });
-    jali.page!.open();
+    jali.page.open();
     const { getAllByRole } = render(
       <JaliRoot jali={jali}>
         <JaliView />

@@ -181,8 +181,8 @@ describe("6. Back to the page with an opened pane the app keeps", () => {
       size: { width: 1400, height: 800 },
       moveFocus: false,
     });
-    jali.page!.open();
-    jali.page!.setMode("split");
+    jali.page.open();
+    jali.page.setMode("split");
     jali.actions.addTab("main", { kind: "kept", params: {} });
     expect(can(storeOf(jali), "page.back")).toMatchObject({ ok: false, reason: "not-allowed" });
   });
