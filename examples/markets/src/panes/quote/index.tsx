@@ -45,7 +45,7 @@ function QuoteBody({
 }: {
   inst: Instrument;
   paused: boolean;
-  from?: string;
+  from?: string | undefined;
   openChart: () => void;
 }) {
   const q = useTopic({ channel: "quote", symbol: inst.symbol }, paused);
@@ -118,7 +118,7 @@ function QuoteNumbers({
   inst: Instrument;
   q: Quote;
   paused: boolean;
-  trade?: (side: Side) => void;
+  trade?: ((side: Side) => void) | undefined;
   openChart: () => void;
 }) {
   const year = useYearRange(inst, paused);

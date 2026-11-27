@@ -16,7 +16,12 @@ function testJali({
   width = 1440,
   height = 900,
   ask,
-}: { search?: string; width?: number; height?: number; ask?: (q: Question) => boolean } = {}) {
+}: {
+  search?: string;
+  width?: number;
+  height?: number;
+  ask?: ((q: Question) => boolean) | undefined;
+} = {}) {
   const market = createSimulator({ seed: 3, start: new Date(2026, 10, 19, 11, 45).getTime() });
   const services = createServices(market, { persist: false });
   const { options, location } = testJaliOptions({ search, size: { width, height } });

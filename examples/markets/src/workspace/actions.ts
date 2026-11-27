@@ -14,7 +14,7 @@ import { BLOTTER, NEWS, WATCHLIST } from "../panes/kinds";
 export function show(
   jali: Jali,
   ref: ObjectRef,
-  { from, tabWith }: { from?: NodeId; tabWith?: NodeId } = {},
+  { from, tabWith }: { from?: NodeId | undefined; tabWith?: NodeId | undefined } = {},
 ): NodeId | undefined {
   const m = jali.model();
   const open = m.paneOf(ref);

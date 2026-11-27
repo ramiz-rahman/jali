@@ -165,7 +165,7 @@ interface Channels {
   trades: { topic: { symbol: string }; data: readonly Trade[] };
   bars: { topic: { symbol: string; range: Range }; data: readonly Bar[] };
   /** Headlines about one instrument, or every headline without `symbol`. */
-  news: { topic: { symbol?: string }; data: readonly Headline[] };
+  news: { topic: { symbol?: string | undefined }; data: readonly Headline[] };
   /** The market's clock, ms since the epoch. */
   clock: { topic: object; data: number };
 }

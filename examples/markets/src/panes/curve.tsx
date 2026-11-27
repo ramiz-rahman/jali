@@ -131,7 +131,7 @@ function CurvePlot({
   govts: Bond[];
   corps: Bond[];
   yieldOf: (b: Bond) => number;
-  selected?: string;
+  selected?: string | undefined;
   onPick: (b: Bond) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);

@@ -26,7 +26,7 @@ export function Row({
   focused: boolean;
   paused: boolean;
   /** The sector heading above this row, where a new one starts. */
-  group?: string;
+  group?: string | undefined;
   onSelect: () => void;
   onOpen: () => void;
 }) {

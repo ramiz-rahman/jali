@@ -29,7 +29,7 @@ type Options = Pick<
   notify?: (text: string) => void;
   /** Ask the person whether to let unsent work go (main.tsx: the app's dialog, shell/Question.tsx). Default: it
    *  goes, as in a test that doesn't ask. */
-  ask?: Ask;
+  ask?: Ask | undefined;
 };
 
 export function createMarketsJali(services: Services, options: Options = {}): Jali {

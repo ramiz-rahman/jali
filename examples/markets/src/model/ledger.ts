@@ -53,7 +53,7 @@ export interface OrderRequest {
   side: Side;
   qty: number;
   type: OrderType;
-  limit?: number;
+  limit?: number | undefined;
 }
 
 /** The demo's book before anyone trades: a few positions, long and short. */

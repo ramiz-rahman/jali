@@ -31,7 +31,7 @@ export function Plot({
   width: number;
   height: number;
   last: number;
-  prevClose?: number;
+  prevClose?: number | undefined;
   cursor: number | null;
   setCursor: (i: number | null) => void;
 }) {
