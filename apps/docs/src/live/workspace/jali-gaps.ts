@@ -1,3 +1,4 @@
+// fallow-ignore-file boundary-violation -- a gap: JaliProvider isn't public yet; this file is where the docs' gaps live
 /**
  * Everything the live parts need from Jali that its public API doesn't give yet, in one place. Each piece is a gap
  * recorded in ../FINDINGS.md; when Jali covers one, its piece here is deleted and its callers use Jali's instead.

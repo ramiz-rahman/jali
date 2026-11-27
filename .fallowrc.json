@@ -1,0 +1,69 @@
+// fallow (https://fallow.tools): the repo's architecture, dead code, duplication and complexity, from one import graph.
+// `pnpm verify fallow` runs it; see CONTRIBUTING.md, "Code quality". Findings that were here when fallow came in are
+// in tooling/fallow/baseline.json and are burned down from there: a new one fails the gate.
+{
+  "$schema": "./node_modules/fallow/schema.json",
+  // Scripts run by name (verify, package.json scripts), not imported: each is an entry, so what they import is used.
+  "entry": [
+    "tooling/*.mjs",
+    "tooling/size/*.{ts,tsx}",
+    "tooling/size/peers/**",
+    "**/scripts/**/*.{mjs,ts}",
+    "examples/handshake/testbed/**/*.{mjs,ts,js}"
+  ],
+  // CyberSpec's source as its shadcn registry writes it (vite.config.ts leaves it unformatted for the same reason).
+  "ignorePatterns": ["examples/handshake/src/vendor/**"],
+  // The photo and screenshot scripts call these from the system, not from npm.
+  "ignoreBinaries": ["cwebp", "vips"],
+  // The theming guide's Tailwind sample shows an app's `@import "tailwindcss"`; the docs don't build it.
+  "ignoreDependencies": ["tailwindcss"],
+  // agent-docs.mjs loads the docs' site modules through Vite's server, by their path from the docs root.
+  "ignoreUnresolvedImports": ["/src/site/**"],
+  // The rules that hold the packages' layering by import name: core never imports React.
+  "rulePacks": ["tooling/fallow/rules.json"],
+  "boundaries": {
+    "zones": [
+      // Framework-free: imports nothing of the repo's.
+      {
+        "name": "core",
+        "patterns": ["packages/core/src/**"],
+        "publicFiles": [
+          "packages/core/src/index.ts",
+          "packages/core/src/adapter.ts",
+          "packages/core/src/testing.ts"
+        ]
+      },
+      // The React adapter: core only through core's entries.
+      {
+        "name": "react",
+        "patterns": ["packages/react/src/**"],
+        "publicFiles": [
+          "packages/react/src/index.ts",
+          "packages/react/src/internal.ts",
+          "packages/react/src/styles/*.css"
+        ]
+      },
+      // jali-layout: re-exports the two.
+      { "name": "package", "patterns": ["packages/jali/src/**"] },
+      // The apps import jali-layout as an app outside the repo would. fallow follows its re-exports to the files that
+      // define them, so the apps may reach core and react, but only through their entries (jali-layout's own).
+      { "name": "apps", "patterns": ["examples/*/src/**", "apps/docs/src/**"] }
+    ],
+    "rules": [
+      { "from": "core", "allow": [] },
+      { "from": "react", "allow": ["core"] },
+      { "from": "package", "allow": ["core", "react"] },
+      { "from": "apps", "allow": ["package", "core", "react"] }
+    ]
+  },
+  // What was here when fallow came in. `pnpm fallow:prune` drops what has since been fixed; nothing is ever added.
+  "audit": {
+    "deadCodeBaseline": "tooling/fallow/dead-code.json",
+    "dupesBaseline": "tooling/fallow/dupes.json",
+    "healthBaseline": "tooling/fallow/health.json"
+  },
+  // The layout engine's previous fitter, kept beside the tests as the oracle the new one is compared with.
+  "duplicates": {
+    "ignore": ["packages/core/src/layout/test/legacy-fit/**"]
+  }
+}

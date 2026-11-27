@@ -22,3 +22,6 @@ apps/docs/.shots/
 
 # The size gate's generated per-feature scenarios (tooling/size.mjs)
 tooling/size/.entries
+
+# fallow's cache
+.fallow/

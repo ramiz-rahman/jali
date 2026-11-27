@@ -1,3 +1,4 @@
+// fallow-ignore-file boundary-violation -- the reference is drawn from Jali's source itself, so it can't drift
 /**
  * What the reference reads from Jali's own source rather than its public entries, in one place: the styling
  * contract (parts.ts) and the stylesheets, so the parts and tokens pages are drawn from the files themselves and can't

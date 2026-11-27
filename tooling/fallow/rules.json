@@ -1,0 +1,24 @@
+{
+  "$schema": "../../node_modules/fallow/rule-pack-schema.json",
+  "version": 1,
+  "name": "jali",
+  "description": "The layering the packages promise, by import name. Paths across zones are .fallowrc.json's boundaries.",
+  "rules": [
+    {
+      "id": "core-is-framework-free",
+      "kind": "banned-import",
+      "files": ["packages/core/src/**"],
+      "specifiers": ["react", "react-dom", "@jali/react"],
+      "message": "@jali/core is framework-free: React lives in @jali/react.",
+      "severity": "error"
+    },
+    {
+      "id": "apps-use-the-published-package",
+      "kind": "banned-import",
+      "files": ["examples/**", "apps/docs/src/**"],
+      "specifiers": ["@jali/core", "@jali/react"],
+      "message": "Apps import jali-layout and its subpaths, as an app outside the repo would.",
+      "severity": "error"
+    }
+  ]
+}
