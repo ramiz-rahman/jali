@@ -53,7 +53,13 @@ import { trackInput, type JaliInput } from "../dom/input";
 import { modelCache, type Model } from "./model";
 import type { Settings } from "./settings";
 import type { PagePrefs } from "./page-prefs";
-import { pageEngineOf, type ItemId, type ViewMode, type ProfileBase } from "../profile";
+import {
+  pageEngineOf,
+  type ItemId,
+  type PageEngine,
+  type ViewMode,
+  type ProfileBase,
+} from "../profile";
 import { presetById, PHONE_BELOW, startPane, type Env, type Preset } from "../env";
 import { browserStorage, type StoragePort } from "../ports";
 import { focusPane } from "../dom/focus";
@@ -373,67 +379,198 @@ export interface JaliStore {
   ended(): boolean;
 }
 
-export function createJaliStore(deps: JaliConfig): JaliStore {
-  const page = pageEngineOf(deps.profile);
-  if (deps.profile && !page)
-    throw new Error("Jali: make the page with `definePage`, which gives it the code that runs it");
+/** What of the options the env holds as they are: the rest the store resolves or keeps for itself. */
+type Shared = Omit<
+  JaliConfig,
+  | "preset"
+  | "url"
+  | "storage"
+  | "id"
+  | "initial"
+  | "focusPane"
+  | "unstable"
+  | "beforeClose"
+  | "settings"
+  | "messages"
+  | "keyboard"
+  | "gap"
+>;
+
+/** The env as the store holds it: its words resolved. */
+type StoreEnv = Env & { messages: Messages };
+
+/** The env holds the options it shares with the store as they were resolved, and what only the store can work out. */
+function envOf(
+  deps: JaliConfig,
+  shared: Shared,
+  page: PageEngine | undefined,
+  devPaneError: Env["onPaneError"],
+): StoreEnv {
   const messages = resolveMessages(
     deps.messages,
     page?.words,
     deps.features?.map((f) => f.words),
   );
-  const hasPalette = !!deps.features?.some((f) => f.id === "palette");
-  // Development-only defaults and checks (state/initial.ts); a production build drops them.
-  const { dev: DEV, paneError: devPaneError, unstable: devUnstable } = developmentChecks(deps);
-  // The env holds the options it shares with the store as they were resolved, and what only the store can work out.
-  const {
-    preset: presetId,
-    url,
-    storage: storagePort,
-    id = "jali",
-    initial,
-    focusPane: focusGiven,
-    unstable,
-    beforeClose,
-    settings,
-    messages: _words,
-    keyboard = {},
-    gap,
-    ...shared
-  } = deps;
-  const env: Env = {
+  const env: StoreEnv = {
     presets: [],
     commands: [],
     ...shared,
     profile: deps.profile ?? null,
-    palette: hasPalette,
+    palette: !!deps.features?.some((f) => f.id === "palette"),
     messages,
-    spacing: spacingOf({ gap }),
+    spacing: spacingOf({ gap: deps.gap }),
   };
   const onPaneError = deps.onPaneError ?? devPaneError;
   if (onPaneError) env.onPaneError = onPaneError;
   if (page) env.page = page;
-  const focusOf =
-    focusGiven === undefined ? (typeof document === "undefined" ? null : focusPane) : focusGiven;
+  return env;
+}
+
+/** How the instance moves DOM focus into a pane: the host's way, Jali's own, or none (no document, or `null`). */
+const focusMoverOf = (given: JaliConfig["focusPane"]) =>
+  given === undefined ? (typeof document === "undefined" ? null : focusPane) : given;
+
+/**
+ * The first state: the layout the instance opens on (`firstLayout`), what this device kept, and `initial` over it.
+ * `arrive`: it opens on its page, so the page arrives first.
+ */
+function firstStateOf(
+  env: Env,
+  deps: JaliConfig,
+  ports: { storage: StoragePort; paneStates: PaneStateSync },
+  dev: boolean,
+) {
+  const { initial } = deps;
+  const start = presetById(env, deps.preset);
+  // A page-only app (a page, no presets or layout) starts on its page.
+  const pageOnly = !initial?.layout && !start && !!env.profile;
+  const first = firstLayout(env, initial?.layout, start, dev);
+  const state = initialState({ env, ...ports, first, start, ...givenOf(deps) });
+  return {
+    state,
+    arrive: (pageOnly || !!first.page) && !initial?.page,
+    // On the preset's own layout, the pane it starts in: boot shows and focuses it, unless a link's layout came.
+    startsIn: first.preset && startPane(first.preset, first.layout),
+  };
+}
+
+/** What the options give of the first state, when they give it. */
+const givenOf = ({ settings, dir, initial }: JaliConfig) => ({
+  ...(settings ? { settings } : {}),
+  ...(dir ? { dir } : {}),
+  ...(initial ? { initial } : {}),
+});
+
+/** The keymap: the app's commands' own keys, under its keymap. Without Jali's palette, its key is the host's, unless
+ *  the host binds it on purpose. */
+function keymapOf(env: StoreEnv, keyboard: KeyboardOptions): Keymap {
+  const ownPalette = !env.palette && !(PALETTE_ID in (keyboard.keymap ?? {}));
+  return createKeymap(
+    {
+      ...commandKeys({ env }),
+      ...(ownPalette ? { [PALETTE_ID]: null } : {}),
+      ...keyboard.keymap,
+    },
+    { ...keyboard, words: keyboard.words ?? env.messages.keys },
+  );
+}
+
+/** The fitter's context for `s`. */
+const contextOf = (env: Env, s: UiState): LayoutContext => ({
+  fit: { ...s.area, gap: env.spacing.gap, kinds: env.kinds.registry() },
+  paneCap: s.settings.paneCap,
+  ...(s.dir === "rtl" ? { dir: s.dir } : {}),
+});
+
+/** A rename belongs to its object: the pane showing another one, or gone, ends it, however that came about. */
+function keptRenaming(env: Env, prev: UiState, next: UiState): UiState {
+  const r = next.renaming;
+  if (!r || (next.layout === prev.layout && r === prev.renaming)) return next;
+  const shown = core.tree.panes(next.layout.root).find((p) => p.id === r.pane);
+  return shown && objectKey(env.kinds, shown.ref) === r.object ? next : { ...next, renaming: null };
+}
+
+/** Resize mode is on the focused pane, as it was: focus moving on (the pane closed, tucked or left) or the maximised
+ *  pane changing ends it, else its capture-phase keys would outlive it. */
+function keptResizeMode(prev: UiState, next: UiState): UiState {
+  const { resizeMode } = next;
+  return resizeMode && (next.view.focused !== resizeMode || next.view.zoomed !== prev.view.zoomed)
+    ? { ...next, resizeMode: null }
+    : next;
+}
+
+/** Full screen is a pane maximised on the whole screen: the pane gone, or no longer maximised, ends it. */
+function keptFullScreen(prev: UiState, next: UiState): UiState {
+  const { fullScreen } = next;
+  if (!fullScreen || (next.layout === prev.layout && next.view === prev.view)) return next;
+  const gone = !core.tree.find(next.layout.root, fullScreen);
+  const unzoomed = prev.view.zoomed === fullScreen && next.view.zoomed !== fullScreen;
+  return gone || unzoomed ? { ...next, fullScreen: undefined } : next;
+}
+
+/** `s` refitted to its room, once every kind it shows is known. */
+function refitLayout(env: Env, s: UiState): UiState {
+  const known = env.kinds.registry();
+  if (!core.tree.panes(s.layout.root).every((p) => Object.hasOwn(known, p.ref.kind))) return s;
+  const layout = core.refit(s.layout, s.view, contextOf(env, s));
+  return layout === s.layout ? s : { ...s, layout };
+}
+
+/** On a phone (Single view) the address stays as it was: widen, and the arrangement comes back (19 Nov 2026). */
+const pastPhone = (env: Env, s: UiState) => s.area.width >= (env.phone?.below ?? PHONE_BELOW);
+
+/**
+ * Size and cap changes come from outside the layout, so they refit it. A refit's folds are part of what is on screen,
+ * so the address follows (once the size rests, `refit`): a link copied, or a reload at this size, reopens it. No
+ * history entry and no `layout` event: it is no change the person made.
+ */
+function refitted(env: Env, prev: UiState, next: UiState, patch: Partial<UiState>) {
+  const resized = prev.area.width !== next.area.width || prev.area.height !== next.area.height;
+  if (!resized && prev.settings.paneCap === next.settings.paneCap)
+    return { state: next, refit: false };
+  const state = refitLayout(env, next);
+  const refit =
+    state.layout !== patch.layout && state.layout !== prev.layout && pastPhone(env, state);
+  return { state, refit };
+}
+
+/** `prev` with `patch` over it. Size and cap changes come from outside the layout, so they refit it. Link arrivals
+ *  refit where they land. Computed whole, changing nothing, so a refit that throws leaves the state as it was. */
+function reduceState(env: Env, prev: UiState, patch: Partial<UiState>) {
+  const next = keptRenaming(env, prev, { ...prev, ...patch });
+  return refitted(env, prev, keptFullScreen(prev, keptResizeMode(prev, next)), patch);
+}
+
+export function createJaliStore(deps: JaliConfig): JaliStore {
+  const page = pageEngineOf(deps.profile);
+  if (deps.profile && !page)
+    throw new Error("Jali: make the page with `definePage`, which gives it the code that runs it");
+  // Development-only defaults and checks (state/initial.ts); a production build drops them.
+  const { dev: DEV, paneError: devPaneError, unstable: devUnstable } = developmentChecks(deps);
+  const {
+    preset: _preset,
+    url,
+    storage: storagePort,
+    id = "jali",
+    initial: _initial,
+    focusPane: focusGiven,
+    unstable,
+    beforeClose,
+    settings: _settings,
+    messages: _words,
+    keyboard = {},
+    gap: _gap,
+    ...shared
+  } = deps;
+  const env = envOf(deps, shared, page, devPaneError);
+  const { messages } = env;
+  const focusOf = focusMoverOf(focusGiven);
   const dom = createDom(id);
   // The id is the prefix: two instances with their own ids never overwrite each other ("jali" stays "jali").
   const storage = storagePort ?? browserStorage(id);
   const paneStates = paneStateSync(storage);
-  // The first state: the layout the instance opens on (`firstLayout`), what this device kept, and `initial` over it.
-  const start = presetById(env, presetId);
-  // A page-only app (a page, no presets or layout) starts on its page.
-  const pageOnly = !initial?.layout && !start && !!env.profile;
-  const first = firstLayout(env, initial?.layout, start, DEV);
-  let state: UiState = initialState({
-    env,
-    storage,
-    paneStates,
-    first,
-    start,
-    ...(settings ? { settings } : {}),
-    ...(deps.dir ? { dir: deps.dir } : {}),
-    ...(initial ? { initial } : {}),
-  });
+  const first = firstStateOf(env, deps, { storage, paneStates }, DEV);
+  let state: UiState = first.state;
   // `DEV` first: a page without `process` never reads it; a production build folds the test to false and drops it.
   if (DEV && process.env.NODE_ENV !== "production") {
     freezeTree(state.layout);
@@ -510,11 +647,7 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
     const el = dom.root();
     return el instanceof Element ? el : null;
   };
-  const ctxOf = (s: UiState): LayoutContext => ({
-    fit: { ...s.area, gap: env.spacing.gap, kinds: env.kinds.registry() },
-    paneCap: s.settings.paneCap,
-    ...(s.dir === "rtl" ? { dir: s.dir } : {}),
-  });
+  const ctxOf = (s: UiState): LayoutContext => contextOf(env, s);
   const ctx = () => ctxOf(state);
   const modelOf = (s: UiState) =>
     models({
@@ -527,49 +660,8 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
       ...(s.hinge ? { hinge: s.hinge } : {}),
     });
 
-  /** `prev` with `patch` over it. Size and cap changes come from outside the layout, so they refit it. Link arrivals
-   *  refit where they land. Computed whole, changing nothing, so a refit that throws leaves the state as it was. */
-  const reduce = (prev: UiState, patch: Partial<UiState>) => {
-    let next = { ...prev, ...patch };
-    // A rename belongs to its object: the pane showing another one, or gone, ends it, however that came about.
-    if (next.renaming && (next.layout !== prev.layout || next.renaming !== prev.renaming)) {
-      const shown = core.tree.panes(next.layout.root).find((p) => p.id === next.renaming!.pane);
-      if (!shown || objectKey(env.kinds, shown.ref) !== next.renaming.object)
-        next = { ...next, renaming: null };
-    }
-    // Resize mode is on the focused pane, as it was: focus moving on (the pane closed, tucked or left) or the maximised
-    // pane changing ends it, else its capture-phase keys would outlive it.
-    const { resizeMode, fullScreen } = next;
-    if (resizeMode && (next.view.focused !== resizeMode || next.view.zoomed !== prev.view.zoomed))
-      next = { ...next, resizeMode: null };
-    // Full screen is a pane maximised on the whole screen: the pane gone, or no longer maximised, ends it.
-    if (
-      fullScreen &&
-      (next.layout !== prev.layout || next.view !== prev.view) &&
-      (!core.tree.find(next.layout.root, fullScreen) ||
-        (prev.view.zoomed === fullScreen && next.view.zoomed !== fullScreen))
-    )
-      next = { ...next, fullScreen: undefined };
-    const resized = prev.area.width !== next.area.width || prev.area.height !== next.area.height;
-    const recapped = prev.settings.paneCap !== next.settings.paneCap;
-    const known = env.kinds.registry();
-    if (
-      (resized || recapped) &&
-      core.tree.panes(next.layout.root).every((p) => Object.hasOwn(known, p.ref.kind))
-    ) {
-      const layout = core.refit(next.layout, next.view, ctxOf(next));
-      if (layout !== next.layout) next = { ...next, layout };
-    }
-    // A refit's folds are part of what is on screen, so the address follows (once the size rests): a link copied, or
-    // a reload at this size, reopens it. No history entry and no `layout` event: it is no change the person made.
-    // On a phone (Single view) the address stays as it was: widen, and the arrangement comes back (19 Nov 2026).
-    const refit =
-      next.layout !== patch.layout &&
-      next.layout !== prev.layout &&
-      (resized || recapped) &&
-      next.area.width >= (env.phone?.below ?? PHONE_BELOW);
-    return { state: next, refit };
-  };
+  /** `prev` with `patch` over it (reduceState). */
+  const reduce = (prev: UiState, patch: Partial<UiState>) => reduceState(env, prev, patch);
   /** Put `next` in place: what changed is frozen in development, and subscribers hear it once the batch ends. */
   const put = (next: UiState) => {
     if (next === state) return;
@@ -650,7 +742,7 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
     // Once destroyed, a raw write lands nowhere either: a handle kept past the instance changes nothing.
     set: (patch) => (life.ended() ? undefined : batch(() => write(patch))),
     jali: undefined as unknown as Jali,
-    startsIn: first.preset && startPane(first.preset, first.layout),
+    startsIn: first.startsIn,
     guard: beforeClose,
     focusHeld: false,
     on: events.on,
@@ -704,16 +796,7 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
       return commit((x: Snapshot) => refusalOf(x, step, given) ?? step.run(x, ...given), as);
     },
     actions: undefined as unknown as Actions,
-    keymap: createKeymap(
-      // The app's commands' own keys, under its keymap. Without Jali's palette, its key is the host's, unless the
-      // host binds it on purpose.
-      {
-        ...commandKeys({ env }),
-        ...(!hasPalette && !(PALETTE_ID in (keyboard.keymap ?? {})) ? { [PALETTE_ID]: null } : {}),
-        ...keyboard.keymap,
-      },
-      { ...keyboard, words: keyboard.words ?? messages.keys },
-    ),
+    keymap: keymapOf(env, keyboard),
     env,
     dom,
     messages,
@@ -812,6 +895,6 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
   store.jali = createInstance(store);
   // As an arrival, which writes no history: the address still holds the link boot is about to read, and boot writes
   // the address itself once it has.
-  if ((pageOnly || first.page) && !initial?.page) store.run("arrivePage", { fromUrl: true });
+  if (first.arrive) store.run("arrivePage", { fromUrl: true });
   return store;
 }
