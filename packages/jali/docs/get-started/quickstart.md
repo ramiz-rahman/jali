@@ -81,8 +81,8 @@ The layout here is one pane, note 1. Several are written the same way: `row(note
 ```tsx
 import { createRoot } from "react-dom/client";
 import { JaliRoot } from "jali-layout/react";
+import "./app.css"; // first: it names the cascade layers
 import "jali-layout/styles.css";
-import "./app.css";
 import { jali } from "./jali";
 
 createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} className="app" />);
