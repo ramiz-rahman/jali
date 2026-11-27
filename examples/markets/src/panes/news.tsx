@@ -17,6 +17,7 @@ import { Empty } from "../ui/molecules/Empty";
 import { Segmented } from "../ui/molecules/Segmented";
 import { followSymbol } from "./instrument";
 import { listMove, scrollRowIntoView } from "./keys";
+import { NEWS } from "./kinds";
 import { quote } from "./quote";
 
 const FRESH_MS = 90_000;
@@ -139,7 +140,7 @@ function News({ params, paused, node, openBeside }: PaneProps<typeof newsParams>
   );
 }
 
-export const news = definePane("news", {
+export const news = definePane(NEWS, {
   params: newsParams,
   follow: followSymbol,
   title: ({ symbol }) => (symbol ? `${symbol} news` : "Market news"),

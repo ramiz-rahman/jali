@@ -26,6 +26,7 @@ import { chart } from "../chart";
 import { listMove, scrollRowIntoView } from "../keys";
 import { quote } from "../quote";
 import { Row } from "./Row";
+import { WATCHLIST } from "../kinds";
 import { LIST_ORDER, nextSort, parseSort, sortRows, type Sort, type SortBy } from "./sort";
 
 /** The kept cursor: a symbol, or none. */
@@ -231,7 +232,7 @@ function Watchlist({
   );
 }
 
-export const watchlist = definePane("watchlist", {
+export const watchlist = definePane(WATCHLIST, {
   params: watchlistParams,
   title: ({ list }) => listName(list),
   icon: ListBulletsIcon,

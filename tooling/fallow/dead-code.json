@@ -10,7 +10,9 @@
     "node_modules": "present"
   },
   "identity": "dc1",
-  "unused_files": ["unused-file:examples/handshake/src/styles/cyber.css"],
+  "unused_files": [
+    "unused-file:examples/handshake/src/styles/cyber.css"
+  ],
   "unused_exports": [
     "unused-export:apps/docs/src/live/index.ts:demoLayouts",
     "unused-export:apps/docs/src/live/shop/kinds.ts:activityKind",
@@ -252,10 +254,6 @@
     "unused-dev-dependency:packages/react/package.json:@phosphor-icons/react"
   ],
   "circular_dependencies": [
-    "circular-dependency:examples/markets/src/panes/blotter/index.tsx|examples/markets/src/panes/quote/index.tsx|examples/markets/src/workspace/actions.ts",
-    "circular-dependency:examples/markets/src/panes/news.tsx|examples/markets/src/panes/quote/index.tsx|examples/markets/src/workspace/actions.ts",
-    "circular-dependency:examples/markets/src/panes/quote/index.tsx|examples/markets/src/panes/watchlist/index.tsx|examples/markets/src/workspace/actions.ts",
-    "circular-dependency:examples/markets/src/panes/watchlist/index.tsx|examples/markets/src/workspace/actions.ts",
     "circular-dependency:packages/core/src/actions/open.ts|packages/core/src/actions/peek.ts",
     "circular-dependency:packages/core/src/layout/ops/open.ts|packages/core/src/layout/ops/tabs.ts"
   ],

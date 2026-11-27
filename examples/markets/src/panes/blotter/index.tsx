@@ -10,6 +10,7 @@ import { Segmented } from "../../ui/molecules/Segmented";
 import { quote } from "../quote";
 import { Summary } from "./Summary";
 import { Fills, Orders, Positions } from "./Tables";
+import { BLOTTER } from "../kinds";
 import { Ticket } from "./Ticket";
 
 type Tab = "positions" | "orders" | "fills";
@@ -51,7 +52,7 @@ function Blotter({ paused, openBeside }: PaneProps) {
   );
 }
 
-export const blotter = definePane("blotter", {
+export const blotter = definePane(BLOTTER, {
   title: "Blotter",
   icon: BriefcaseIcon,
   width: { min: 420, comfortable: 620 },
