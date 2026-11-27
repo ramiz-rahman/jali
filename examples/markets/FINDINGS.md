@@ -50,7 +50,7 @@ Markets is built on the public API alone (`@jali/core`, `@jali/react`). Each fin
 
 **What happened.** Markets kept its watchlists, paper book and desk layouts in local storage and trusted what it read back: `markets:lists = {}` crashed the watchlist (C13).
 
-**Now.** Every kept value goes through the shared store (`examples/shared/src/store.ts`): a version and a `parse` per store, falling back to defaults when the data is bad. Every `usePaneState` in Markets passes `parse`. The desks' saved layouts needed nothing extra, because Jali already checks any layout it is given. The docs could say so, so that apps don't add a second check.
+**Now.** Every kept value goes through the shared store (`examples/shared/src/store.ts`): a version and a `parse` per store, falling back to defaults when the data is bad. Every `usePaneState` in Markets passes `parse`. The desks' saved layouts needed nothing extra, because Jali already checks any layout it is given. The Layouts guide now says so (under "Keep each preset as it was left"), so that apps don't add a second check.
 
 ## 6. Nothing says when a revealed pane has taken focus
 

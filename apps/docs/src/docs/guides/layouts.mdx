@@ -49,7 +49,7 @@ Sizes are a starting point. With weights, each pane first gets its kind's `width
 
 Give a pane the same `id` in two presets, showing the same object, and it is the same pane in both. Switching between them keeps it mounted: its [pane state](/guides/unsaved-work-and-pane-state#keep-the-panes-own-state) and its unsaved work come along, and the switch doesn't ask, because nothing is lost. A half-written order ticket stays half-written when the person moves to another layout that has the ticket.
 
-If the other preset has that id showing another object, or doesn't have it, the switch asks first when the pane has unsaved work, and the pane starts afresh there.
+If the other preset has that id showing another object, or doesn't have it, the switch asks first when the pane has unsaved work, and the pane starts afresh there. "Afresh" means its pane state and unsaved work are dropped. Its component is the same one, reused and not mounted again, because the pane keeps its `id`: React state the component holds itself (a map's canvas, a scroll position) carries over. A component that wants a clean slate for the new object resets that state when the object in its params changes.
 
 A list that is in both presets keeps its selection. When the new preset puts a follower beside it, the list and the follower agree, and the preset wins. A follower of the selected item's kind sets the list's selection to what the preset gives it. The person sees the item the preset names. If the preset gives the list no follower of that kind, its followers show the list's selection. See [A new layout beside a list](/learn/following#a-new-layout-beside-a-list).
 
@@ -124,6 +124,8 @@ jali.on("layout", ({ layout, source }) => {
 ```
 
 A link opens what it holds, and the person's saved arrangement stays: choose the preset again and it comes back.
+
+You need not check a saved layout yourself. Jali checks every layout it is given, whether it is the `layout` option, a preset's `layout` or `saved`, or `jali.setLayout`: one that names a pane kind the app no longer has, holds two panes with one id, or is not a well-formed layout is not used. `setLayout` refuses it (`{ ok: false, reason: "invalid" }`), and at start-up the app opens on its first preset, the page or the launcher instead, with the reason on the console in development. Storage you read for the rest of your app is another matter: that is yours to check.
 
 - `saved` is asked every time the preset is chosen: from your menu, ⌘K or a key. Return `undefined` to build `layout`.
 - "Reset layout" (`jali.actions.resetLayout()`) always builds the preset's own `layout`, so the person can get back to it.

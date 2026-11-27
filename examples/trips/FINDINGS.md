@@ -100,6 +100,8 @@ What doesn't work: a day folded into a tab can't be a drop target. Its pane is m
 
 **Suggested change.** Say what "afresh" means: pane state (`usePaneState`) and unsaved work are dropped, but the component is reused, so its own React state carries over. If reuse is not intended, say so, because a map would then rebuild on every switch and would need an option to stay.
 
+**Now.** The Layouts guide says it ("A pane in more than one preset"): "afresh" drops pane state and unsaved work, the component is the same one (the workspace keys panes by their `id`), so React state it holds carries over, and a component that wants a clean slate resets it when its object changes. Reuse is intended, and a map rebuilds nothing.
+
 ## 10. What worked as hoped
 
 - **A pane that wants the room.** `width: { min: 360, comfortable: 640 }` on the map and smaller minimums elsewhere: at 1440 pixels Plan fits four panes; at 1024 the place folds behind the map it follows; on Days, the seven days keep their width in a row that scrolls sideways between the overview and the map. A ResizeObserver calling `map.resize()` kept the canvas the size of its box through divider drags and folds.
