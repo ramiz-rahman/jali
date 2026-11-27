@@ -1,14 +1,207 @@
 import { own } from "@jali/core/adapter";
-import type { NodeId } from "@jali/core";
+import type { Messages, NodeId, PaneActivity } from "@jali/core";
 import { useCallback, useRef, useState } from "react";
 import { useJaliIcons } from "../icons/context";
 import { Menu } from "../a11y/Menu";
 import type { Tab } from "@jali/core/adapter";
 import { cssString, mostPressing, roleOf, titleOf } from "@jali/core/adapter";
-import { useEntriesOf, useStore, useUi } from "../state/react";
+import { useEntriesOf, useStore, useUi, type ReactJaliStore } from "../state/react";
 import { KindIcon } from "./icons";
 import { Activity, shelfActivity } from "./Activity";
 import { ICON } from "../icons/sized";
+import type { JaliIcons } from "../icons/types";
+
+type TabWords = Messages["tabs"];
+
+/** Its own panes' live titles, data-* attributes and activity: it renders again when one of those changes, and for no
+ *  other pane's. */
+function useReports(tabs: Tab[]) {
+  const ids = tabs.map((t) => t.node.id);
+  const titles = useEntriesOf((s) => s.titles, ids);
+  const marks = useEntriesOf((s) => s.paneAttributes, ids);
+  const activity = useEntriesOf((s) => s.activity, ids);
+  return { titles, marks, activity };
+}
+
+/** Whether the menu is open, and the button that opens it. */
+function useOpen() {
+  const [open, setOpen] = useState(false);
+  const btn = useRef<HTMLButtonElement>(null);
+  return { open, setOpen, btn };
+}
+
+/** A folded pane goes on working behind the chip: the chip says so, with the most pressing of its panes' activities. */
+const behindChip = (folded: boolean, tabs: Tab[], reports: ReturnType<typeof useReports>) =>
+  folded ? mostPressing(tabs.map(({ node }) => own(reports.activity, node.id))) : undefined;
+
+/** The button's class, name, description, tooltip and count: the folded chip's, or the "+N"'s. */
+function buttonWords(
+  tw: TabWords,
+  folded: boolean,
+  n: number,
+  hidden: number,
+  behind?: PaneActivity,
+) {
+  if (folded)
+    return {
+      className: "jali-tab-folded",
+      label: tw.foldedChipLabel(n, behind),
+      description: tw.foldedDescription,
+      title: tw.foldedChipTip,
+      hiddenCount: undefined,
+    };
+  return {
+    className: "jali-tab-more",
+    label: tw.all(n, hidden),
+    description: undefined,
+    title: tw.allTip,
+    hiddenCount: hidden,
+  };
+}
+
+/** The menu's class, name and description: the folded chip's, with its note, or every tab's. */
+const menuWords = (words: Messages, folded: boolean) =>
+  folded
+    ? {
+        className: "jali-tab-menu jali-tab-menu-folded",
+        label: words.shelf.menuFolded,
+        description: words.tabs.foldedNote,
+      }
+    : { className: "jali-tab-menu", label: words.tabs.menuLabel, description: undefined };
+
+/** What the button shows: the folded chip's mark, words, count and activity, or the "+N". */
+function ButtonFace(props: {
+  icon: JaliIcons;
+  tw: TabWords;
+  folded: boolean;
+  count: number;
+  hiddenCount: number;
+  behind: PaneActivity | undefined;
+}) {
+  const { icon, tw, count } = props;
+  if (!props.folded)
+    return (
+      <>
+        <span className="tab-more-n">{tw.moreCount(props.hiddenCount)}</span>
+        <icon.more {...ICON.tabSmall} aria-hidden />
+      </>
+    );
+  return (
+    <>
+      <icon.fold {...ICON.tabSmall} aria-hidden />
+      <span className="jali-tab-folded-words">{tw.foldedChip(count)}</span>
+      {/* A narrow header shows the count alone (styles/tabs.css); the chip's name still says it in full. */}
+      <span className="jali-tab-folded-count" aria-hidden>
+        {count}
+      </span>
+      <Activity activity={props.behind} shape />
+    </>
+  );
+}
+
+/** A small mark after an item's title: folded, or tucked. */
+function ItemMark(props: { on: boolean; icon: JaliIcons["fold"]; text: string }) {
+  if (!props.on) return null;
+  return (
+    <small className="jali-tab-menu-mark">
+      <props.icon {...ICON.menuSmall} aria-hidden />
+      {props.text}
+    </small>
+  );
+}
+
+/** A data-* or ARIA flag: present when on, absent (not "false") when off. */
+const flag = (on: boolean) => on || undefined;
+
+/** What an item says it is beyond its name: folded, or tucked. */
+const itemDescription = (tw: TabWords, folded: boolean, tucked: boolean) =>
+  folded ? tw.foldedDescription : tucked ? tw.tuckedDescription : undefined;
+
+/** The column that marks the shown tab. */
+function CheckColumn(props: { on: boolean; current: boolean; icon: JaliIcons }) {
+  const { icon } = props;
+  if (!props.on) return null;
+  return (
+    <span className="jali-tab-menu-check" aria-hidden>
+      {props.current ? <icon.current {...ICON.menuMark} /> : null}
+    </span>
+  );
+}
+
+/** A role pane in a curated page shows its role's icon; anything else its kind's. */
+function ItemIcon(props: { store: ReactJaliStore; node: Tab["node"]; page: boolean }) {
+  const { node } = props;
+  const role = props.page && node.role ? roleOf(props.store.env.profile!, node.role) : undefined;
+  if (role) return <role.icon {...ICON.menu} aria-hidden />;
+  return <KindIcon kind={node.ref.kind} {...ICON.menu} />;
+}
+
+/** One of the menu's panes. */
+function OverflowItem(props: {
+  store: ReactJaliStore;
+  icon: JaliIcons;
+  tab: Tab;
+  active: NodeId;
+  /** The folded chip's menu lists only folded panes: no mark on each, and no column for the shown one's. */
+  chip: boolean;
+  page: boolean;
+  reports: ReturnType<typeof useReports>;
+  onChoose: (id: NodeId) => void;
+}) {
+  const { store, icon, chip, reports } = props;
+  const { node: t, tucked, folded } = props.tab;
+  const tw = store.messages.tabs;
+  const env = store.env;
+  const current = t.id === props.active;
+  return (
+    <button
+      type="button"
+      {...own(reports.marks, t.id)}
+      role="menuitem"
+      className={`jali-tab-menu-item${current ? " is-active" : ""}`}
+      data-item={t.id}
+      data-folded={flag(folded && !chip)}
+      data-tucked={flag(tucked)}
+      aria-current={flag(current)}
+      aria-description={itemDescription(tw, folded, tucked)}
+      tabIndex={-1}
+      onClick={() => props.onChoose(t.id)}
+    >
+      {/* The folded menu lists only panes not shown: no mark, so no column for one. */}
+      <CheckColumn on={!chip} current={current} icon={icon} />
+      <ItemIcon store={store} node={t} page={props.page} />
+      <span className="jali-tab-menu-title">{titleOf(env, t, reports.titles)}</span>
+      <Activity activity={own(reports.activity, t.id)} />
+      <ItemMark on={folded && !chip} icon={icon.fold} text={tw.folded} />
+      <ItemMark on={tucked} icon={icon.putBack} text={tw.tucked} />
+      {chip ? (
+        <span className="jali-tab-menu-hint" aria-hidden>
+          {tw.foldedShow}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+/** The folded menu's quiet heading naming what these are, and its foot saying nothing needs doing. */
+function FoldedHeading(props: { on: boolean; tw: TabWords }) {
+  if (!props.on) return null;
+  return (
+    <div className="jali-tab-menu-heading" aria-hidden>
+      {props.tw.foldedHeading}
+    </div>
+  );
+}
+function FoldedFoot(props: { on: boolean; tw: TabWords; icon: JaliIcons }) {
+  const { icon } = props;
+  if (!props.on) return null;
+  return (
+    <div className="jali-tab-menu-foot" aria-hidden>
+      <icon.fold {...ICON.menuSmall} aria-hidden />
+      <span>{props.tw.foldedFoot}</span>
+    </div>
+  );
+}
 
 /**
  * The "+N" at the end of a tab strip that overflows: opens a menu of every tab in the group, marks included. With
@@ -29,23 +222,13 @@ export function TabOverflow({
   onChoose: (id: NodeId) => void;
 }) {
   const store = useStore(),
-    env = store.env,
     words = store.messages,
     tw = words.tabs;
-  // The folded chip lists only folded panes: no need to mark each one.
-  const chip = folded;
   const icon = useJaliIcons();
-  const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLButtonElement>(null);
+  const { open, setOpen, btn } = useOpen();
   const page = useUi((s) => !!s.page);
-  // Its own panes' live titles, data-* attributes and activity: it renders again when one of those changes, and for no
-  // other pane's.
-  const ids = tabs.map((t) => t.node.id);
-  const titles = useEntriesOf((s) => s.titles, ids);
-  const marks = useEntriesOf((s) => s.paneAttributes, ids);
-  const activity = useEntriesOf((s) => s.activity, ids);
-  // A folded pane goes on working behind the chip: the chip says so, with the most pressing of its panes' activities.
-  const behind = folded ? mostPressing(tabs.map(({ node }) => own(activity, node.id))) : undefined;
+  const reports = useReports(tabs);
+  const behind = behindChip(folded, tabs, reports);
   const dir = useUi((s) => s.dir);
 
   const close = useCallback((refocus: boolean) => {
@@ -67,21 +250,21 @@ export function TabOverflow({
         ?.focus({ preventScroll: true }),
     );
   };
+  const said = buttonWords(tw, folded, tabs.length, hiddenCount, behind);
+  const menu = menuWords(words, folded);
 
   return (
     <>
       <button
         type="button"
         ref={btn}
-        className={folded ? "jali-tab-folded" : "jali-tab-more"}
+        className={said.className}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={
-          folded ? tw.foldedChipLabel(tabs.length, behind) : tw.all(tabs.length, hiddenCount)
-        }
-        aria-description={folded ? tw.foldedDescription : undefined}
-        title={folded ? tw.foldedChipTip : tw.allTip}
-        data-hidden-count={folded ? undefined : hiddenCount}
+        aria-label={said.label}
+        aria-description={said.description}
+        title={said.title}
+        data-hidden-count={said.hiddenCount}
         data-activity={shelfActivity(behind)?.state}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
@@ -96,22 +279,14 @@ export function TabOverflow({
           }
         }}
       >
-        {folded ? (
-          <>
-            <icon.fold {...ICON.tabSmall} aria-hidden />
-            <span className="jali-tab-folded-words">{tw.foldedChip(tabs.length)}</span>
-            {/* A narrow header shows the count alone (styles/tabs.css); the chip's name still says it in full. */}
-            <span className="jali-tab-folded-count" aria-hidden>
-              {tabs.length}
-            </span>
-            <Activity activity={behind} shape />
-          </>
-        ) : (
-          <>
-            <span className="tab-more-n">{tw.moreCount(hiddenCount)}</span>
-            <icon.more {...ICON.tabSmall} aria-hidden />
-          </>
-        )}
+        <ButtonFace
+          icon={icon}
+          tw={tw}
+          folded={folded}
+          count={tabs.length}
+          hiddenCount={hiddenCount}
+          behind={behind}
+        />
       </button>
       {open ? (
         <Menu
@@ -119,77 +294,28 @@ export function TabOverflow({
           onClose={close}
           trigger={btn}
           initial={(items) => items.find((el) => el.dataset.item === active)}
-          className={folded ? "jali-tab-menu jali-tab-menu-folded" : "jali-tab-menu"}
-          aria-label={folded ? words.shelf.menuFolded : tw.menuLabel}
-          aria-description={folded ? tw.foldedNote : undefined}
+          className={menu.className}
+          aria-label={menu.label}
+          aria-description={menu.description}
         >
           {/* Folded: a quiet heading naming what these are, the panes, then a foot saying nothing needs doing. The
               description above says the same for assistive technology, so these are hidden from it. Divs, not
               paragraphs: an app's own paragraph styles (a reset, a prose margin) never reach Jali's menu. */}
-          {folded ? (
-            <div className="jali-tab-menu-heading" aria-hidden>
-              {tw.foldedHeading}
-            </div>
-          ) : null}
-          {tabs.map(({ node: t, tucked, folded: isFolded }) => {
-            const folded = isFolded;
-            const role = page && t.role ? roleOf(env.profile!, t.role) : undefined;
-            return (
-              <button
-                type="button"
-                {...own(marks, t.id)}
-                key={t.id}
-                role="menuitem"
-                className={`jali-tab-menu-item${t.id === active ? " is-active" : ""}`}
-                data-item={t.id}
-                data-folded={(folded && !chip) || undefined}
-                data-tucked={tucked || undefined}
-                aria-current={t.id === active || undefined}
-                aria-description={
-                  folded ? tw.foldedDescription : tucked ? tw.tuckedDescription : undefined
-                }
-                tabIndex={-1}
-                onClick={() => choose(t.id)}
-              >
-                {/* The folded menu lists only panes not shown: no mark, so no column for one. */}
-                {chip ? null : (
-                  <span className="jali-tab-menu-check" aria-hidden>
-                    {t.id === active ? <icon.current {...ICON.menuMark} /> : null}
-                  </span>
-                )}
-                {role ? (
-                  <role.icon {...ICON.menu} aria-hidden />
-                ) : (
-                  <KindIcon kind={t.ref.kind} {...ICON.menu} />
-                )}
-                <span className="jali-tab-menu-title">{titleOf(env, t, titles)}</span>
-                <Activity activity={own(activity, t.id)} />
-                {folded && !chip ? (
-                  <small className="jali-tab-menu-mark">
-                    <icon.fold {...ICON.menuSmall} aria-hidden />
-                    {tw.folded}
-                  </small>
-                ) : null}
-                {tucked ? (
-                  <small className="jali-tab-menu-mark">
-                    <icon.putBack {...ICON.menuSmall} aria-hidden />
-                    {tw.tucked}
-                  </small>
-                ) : null}
-                {chip ? (
-                  <span className="jali-tab-menu-hint" aria-hidden>
-                    {tw.foldedShow}
-                  </span>
-                ) : null}
-              </button>
-            );
-          })}
-          {folded ? (
-            <div className="jali-tab-menu-foot" aria-hidden>
-              <icon.fold {...ICON.menuSmall} aria-hidden />
-              <span>{tw.foldedFoot}</span>
-            </div>
-          ) : null}
+          <FoldedHeading on={folded} tw={tw} />
+          {tabs.map((tab) => (
+            <OverflowItem
+              key={tab.node.id}
+              store={store}
+              icon={icon}
+              tab={tab}
+              active={active}
+              chip={folded}
+              page={page}
+              reports={reports}
+              onChoose={choose}
+            />
+          ))}
+          <FoldedFoot on={folded} tw={tw} icon={icon} />
         </Menu>
       ) : null}
     </>

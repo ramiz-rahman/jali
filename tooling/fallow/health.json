@@ -1437,14 +1437,6 @@
         "count": 1
       }
     },
-    "packages/react/src/pane/TabOverflow.tsx": {
-      "complexity_high": {
-        "count": 2
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
     "packages/react/src/pane/header-width.ts": {
       "crap_moderate": {
         "count": 2
