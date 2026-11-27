@@ -4,6 +4,9 @@ import type {
   LayoutContext,
   LayoutNode,
   NodeId,
+  PaneNode,
+  Size,
+  SplitNode,
   SizeChange,
   SlotLevel,
   CloseUndo,
@@ -106,32 +109,44 @@ function removeOne(next: Layout, target: NodeId, ctx: LayoutContext, keepSizes: 
   const victim = find(next.root, target);
   if (victim?.type !== "pane") return;
   const container = parent(next.root, target);
-  const index = container?.children.findIndex((c) => c.id === target) ?? -1;
-  if (container && isSplit(container) && !keepSizes) {
-    const opener = container.children.find((c) => c.id === victim.linkedTo);
-    const recipient = opener ?? container.children[index + 1] ?? container.children[index - 1];
-    if (recipient) {
-      const { fit } = ctx;
-      const victimFixed = "px" in victim.size;
-      const mixed = victimFixed !== "px" in recipient.size;
-      if (mixed && fit) {
-        const boxes = resolve(next, noFocus(), ctx);
-        const extent = (n: LayoutNode) =>
-          extentIn(
-            boxes,
-            panes(n).map((p) => p.id),
-            container.type,
-          );
-        recipient.size = { px: extent(recipient) + extent(victim) + fit.gap };
-      } else recipient.size = combined(recipient.size, victim.size);
-      // Preserve transferred space during autobalance; balance the other undragged siblings.
-      for (const sibling of container.children)
-        if (sibling !== recipient && sibling.id !== target && !sibling.userSized)
-          sibling.size = { weight: 1 };
-    }
-  }
+  if (container && isSplit(container) && !keepSizes) giveSpace(next, container, victim, ctx);
   next.root = remove(next.root, target)!;
   forget(next, [target]);
+}
+
+/** The closed pane's space goes to its opener, else the next sibling, else the previous; the other siblings nobody
+ *  sized share the rest again. */
+function giveSpace(next: Layout, container: SplitNode, victim: PaneNode, ctx: LayoutContext): void {
+  const index = container.children.indexOf(victim);
+  const opener = container.children.find((c) => c.id === victim.linkedTo);
+  const recipient = opener ?? container.children[index + 1] ?? container.children[index - 1];
+  if (!recipient) return;
+  recipient.size = sizeAfter(next, container, recipient, victim, ctx);
+  // Preserve transferred space during autobalance; balance the other undragged siblings.
+  for (const sibling of container.children)
+    if (sibling !== recipient && sibling !== victim && !sibling.userSized)
+      sibling.size = { weight: 1 };
+}
+
+/** The recipient's size with the closed pane's added: in px when one of them is in px and the other isn't. */
+function sizeAfter(
+  next: Layout,
+  container: SplitNode,
+  recipient: LayoutNode,
+  victim: PaneNode,
+  ctx: LayoutContext,
+): Size {
+  const { fit } = ctx;
+  const mixed = "px" in victim.size !== "px" in recipient.size;
+  if (!mixed || !fit) return combined(recipient.size, victim.size);
+  const boxes = resolve(next, noFocus(), ctx);
+  const extent = (n: LayoutNode) =>
+    extentIn(
+      boxes,
+      panes(n).map((p) => p.id),
+      container.type,
+    );
+  return { px: extent(recipient) + extent(victim) + fit.gap };
 }
 
 /**
