@@ -72,3 +72,13 @@ export function noise(...parts: number[]): number {
   }
   return (h >>> 0) / 4294967296;
 }
+
+/** A 32-bit seed fixed by its inputs: a stream of its own for one instrument's day, or one slot. */
+export const seedOf = (...parts: number[]): number => Math.floor(noise(...parts) * 4294967296);
+
+/** A standard normal fixed by its inputs, for a draw that must not depend on what was drawn before it. */
+export function gaussAt(...parts: number[]): number {
+  const u = 1 - noise(...parts, 1);
+  const v = noise(...parts, 2);
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}

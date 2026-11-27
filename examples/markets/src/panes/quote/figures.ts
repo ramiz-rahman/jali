@@ -17,10 +17,8 @@ export function figures(inst: Instrument, q: Quote, year: YearRange | null): Fig
     "52-week range",
     year ? `${p(year.low)} – ${p(year.high)}` : "Loading…",
   ];
-  const session: Figure[] = [
-    ["Open", p(q.open)],
-    ["Prev close", p(q.prevClose)],
-  ];
+  // The made-up markets trade around the clock, so a day opens where the last one closed: no separate open.
+  const session: Figure[] = [["Prev close", p(q.prevClose)]];
   switch (inst.assetClass) {
     case "crypto":
       return [

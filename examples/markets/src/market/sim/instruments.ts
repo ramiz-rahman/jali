@@ -1,66 +1,69 @@
 /**
  * The instruments of a made-up market: every company, ticker, issuer and index here is fictional. Prices, sizes and
- * volatilities are set to look like a real market's, so the demo reads true without anyone's data or licence.
+ * volatilities are set to look like a real market's, so the demo reads true without anyone's data or licence. Each
+ * price is yesterday's close on the anchor day (clock.ts); prices walk away from it from there (model.ts).
  */
 import type { Bond, Equity, Fx, Index, Instrument } from "../types";
 
 /** What the simulator makes up: everything but crypto, whose prices are real (kraken/). */
 export type SimInstrument = Exclude<Instrument, { assetClass: "crypto" }>;
 
+/** `vol`: annual volatility, as a real share of its size and kind has: a large, steady business about 0.2, a young
+ *  one 0.45 and more. */
 type EquityRow = [symbol: string, name: string, price: number, vol: number, sharesM: number];
 
 const SECTORS: Record<string, EquityRow[]> = {
   Technology: [
-    ["LMNA", "Lumina Systems", 182.4, 0.38, 2400],
-    ["QBTL", "Qubitline", 64.12, 0.55, 610],
-    ["ORBD", "Orbital Data", 241.85, 0.36, 1150],
-    ["HLXS", "Helix Semiconductor", 97.33, 0.48, 1820],
-    ["CRSW", "Crosswire Networks", 38.7, 0.34, 930],
-    ["PXLR", "Pixelry", 21.94, 0.52, 480],
-    ["NIMB", "Nimbus Cloud", 146.2, 0.42, 860],
-    ["VTRA", "Vantara Software", 73.58, 0.4, 720],
+    ["LMNA", "Lumina Systems", 182.4, 0.27, 2400],
+    ["QBTL", "Qubitline", 64.12, 0.5, 610],
+    ["ORBD", "Orbital Data", 241.85, 0.3, 1150],
+    ["HLXS", "Helix Semiconductor", 97.33, 0.42, 1820],
+    ["CRSW", "Crosswire Networks", 38.7, 0.3, 930],
+    ["PXLR", "Pixelry", 21.94, 0.48, 480],
+    ["NIMB", "Nimbus Cloud", 146.2, 0.36, 860],
+    ["VTRA", "Vantara Software", 73.58, 0.33, 720],
   ],
   Financials: [
     ["HRBK", "Harbour Bank", 52.1, 0.24, 3100],
     ["LDGR", "Ledgerline", 31.45, 0.3, 1240],
-    ["CPST", "Capstone Mutual", 88.6, 0.22, 640],
-    ["MRNT", "Meridian Trust", 44.25, 0.23, 1580],
-    ["FNCH", "Finch Payments", 119.3, 0.33, 520],
-    ["SLVR", "Silverfield Insurance", 67.8, 0.21, 410],
-    ["BRKW", "Brookwater Capital", 23.15, 0.29, 870],
+    ["CPST", "Capstone Mutual", 88.6, 0.21, 640],
+    ["MRNT", "Meridian Trust", 44.25, 0.22, 1580],
+    ["FNCH", "Finch Payments", 119.3, 0.32, 520],
+    ["SLVR", "Silverfield Insurance", 67.8, 0.19, 410],
+    ["BRKW", "Brookwater Capital", 23.15, 0.27, 870],
   ],
   "Health care": [
-    ["CLVR", "Clover Therapeutics", 58.9, 0.46, 390],
-    ["ADNA", "Adena Biosciences", 112.4, 0.41, 450],
-    ["PLSE", "Pulse Medical", 76.25, 0.27, 980],
-    ["MNTH", "Monarch Health", 39.6, 0.24, 1720],
-    ["GNVA", "Genova Labs", 204.1, 0.35, 310],
-    ["CRDX", "Cardex Devices", 27.85, 0.39, 260],
-    ["SANO", "Sanora Pharma", 91.7, 0.26, 1460],
+    ["CLVR", "Clover Therapeutics", 58.9, 0.45, 390],
+    ["ADNA", "Adena Biosciences", 112.4, 0.38, 450],
+    ["PLSE", "Pulse Medical", 76.25, 0.24, 980],
+    ["MNTH", "Monarch Health", 39.6, 0.21, 1720],
+    ["GNVA", "Genova Labs", 204.1, 0.33, 310],
+    ["CRDX", "Cardex Devices", 27.85, 0.35, 260],
+    ["SANO", "Sanora Pharma", 91.7, 0.22, 1460],
   ],
   Energy: [
-    ["TDLN", "Tideline Energy", 46.3, 0.31, 2050],
-    ["SLRK", "Solark Renewables", 18.65, 0.47, 690],
-    ["PTRX", "Petrex", 71.2, 0.33, 1330],
-    ["GRDL", "Gridline Utilities", 34.8, 0.19, 1150],
-    ["WNDM", "Windmere Power", 25.4, 0.36, 540],
-    ["BSLT", "Basalt Resources", 59.15, 0.38, 760],
+    ["TDLN", "Tideline Energy", 46.3, 0.29, 2050],
+    ["SLRK", "Solark Renewables", 18.65, 0.46, 690],
+    ["PTRX", "Petrex", 71.2, 0.3, 1330],
+    ["GRDL", "Gridline Utilities", 34.8, 0.16, 1150],
+    ["WNDM", "Windmere Power", 25.4, 0.34, 540],
+    ["BSLT", "Basalt Resources", 59.15, 0.36, 760],
   ],
   Consumer: [
-    ["HRTH", "Hearth & Co", 84.5, 0.22, 1270],
-    ["BLMS", "Bloomside Retail", 29.95, 0.31, 880],
-    ["KTLR", "Kettler Foods", 41.2, 0.18, 1040],
-    ["VYGE", "Voyage Travel", 17.4, 0.44, 720],
-    ["MSTL", "Mistral Apparel", 63.75, 0.32, 350],
-    ["CRMB", "Crumb Bakeries", 12.85, 0.37, 290],
+    ["HRTH", "Hearth & Co", 84.5, 0.2, 1270],
+    ["BLMS", "Bloomside Retail", 29.95, 0.3, 880],
+    ["KTLR", "Kettler Foods", 41.2, 0.17, 1040],
+    ["VYGE", "Voyage Travel", 17.4, 0.4, 720],
+    ["MSTL", "Mistral Apparel", 63.75, 0.31, 350],
+    ["CRMB", "Crumb Bakeries", 12.85, 0.34, 290],
   ],
   Industrials: [
-    ["ANVL", "Anvil Works", 128.6, 0.25, 840],
-    ["KSTR", "Kestrel Aerospace", 157.9, 0.3, 610],
-    ["RLWY", "Railway Holdings", 48.35, 0.21, 1090],
-    ["FRGE", "Forge Robotics", 36.2, 0.45, 430],
-    ["CNVY", "Convoy Logistics", 22.7, 0.34, 560],
-    ["STRT", "Strata Materials", 54.45, 0.28, 700],
+    ["ANVL", "Anvil Works", 128.6, 0.23, 840],
+    ["KSTR", "Kestrel Aerospace", 157.9, 0.27, 610],
+    ["RLWY", "Railway Holdings", 48.35, 0.2, 1090],
+    ["FRGE", "Forge Robotics", 36.2, 0.42, 430],
+    ["CNVY", "Convoy Logistics", 22.7, 0.32, 560],
+    ["STRT", "Strata Materials", 54.45, 0.26, 700],
   ],
 };
 

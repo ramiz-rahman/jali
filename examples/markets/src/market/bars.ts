@@ -20,10 +20,9 @@ export function aggregate(bars: readonly Bar[], size: number, origin: number): B
   return out;
 }
 
-/** How one day comes, for a 1D chart or a sparkline: a session is 390 one-minute bars from the simulator; a coin's
- *  day is the last 24 hours, in Kraken's 5-minute bars. */
-export const dayOf = (inst: Instrument) =>
-  facts(inst).continuous ? { minutes: 24 * 60, bar: 5 } : { minutes: SESSION_MINUTES, bar: 1 };
-
-/** A session: 6½ hours, as 09:30 to 16:00, of one-minute bars. */
-export const SESSION_MINUTES = 390;
+/** How one day comes, for a 1D chart or a sparkline: the simulator's day is midnight to midnight UTC in one-minute
+ *  bars; a coin's is the last 24 hours, in Kraken's 5-minute bars. */
+export const dayOf = (inst: Instrument) => ({
+  minutes: 24 * 60,
+  bar: facts(inst).continuous ? 5 : 1,
+});

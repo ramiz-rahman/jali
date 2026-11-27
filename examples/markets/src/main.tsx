@@ -19,11 +19,8 @@ import "@fontsource/atkinson-hyperlegible-mono/latin-400.css";
 import "@fontsource/atkinson-hyperlegible-mono/latin-500.css";
 import "./styles/app.css";
 
-// The same market all day for everyone: the seed is today's date.
-const today = new Date();
-const simulator = createSimulator({
-  seed: today.getFullYear() * 1e4 + (today.getMonth() + 1) * 100 + today.getDate(),
-});
+// The same market for everyone at every moment: its prices are a function of the time (market/sim/model.ts).
+const simulator = createSimulator();
 simulator.run();
 
 async function start() {

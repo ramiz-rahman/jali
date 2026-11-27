@@ -2,7 +2,7 @@
  * Where the chart's bars and labels go, as plain functions of the bars and the width: how many minutes a 1D bar
  * covers, how many slots the chart has, and which bars get a time on the axis.
  */
-import { aggregate, dayOf, MINUTE, SESSION_MINUTES } from "../../market/bars";
+import { aggregate, dayOf, MINUTE } from "../../market/bars";
 import type { Bar, Instrument, Range } from "../../market/types";
 import * as f from "../../ui/format";
 
@@ -11,13 +11,13 @@ export const AXIS_H = 20; // the time axis, below
 
 /** Minutes a 1D bar may cover: the fewest that keep a candle 5px wide. */
 const BUCKETS = [1, 2, 5, 10, 15, 30];
-/** Slots across a 5D chart: five sessions of 13 half hours. */
-const SLOTS_5D = 65;
+/** Slots across a 5D chart: five days of 48 half hours. */
+const SLOTS_5D = 5 * 48;
 
 /**
- * The bars to draw and the slots to draw them in. Today comes by the minute (390 bars a session): a narrow chart
- * merges them into wider bars that read better, and its slots are the whole session, so today's line fills in as
- * the day goes on.
+ * The bars to draw and the slots to draw them in. Today comes by the minute (up to 1,440 bars): a narrow chart merges
+ * them into wider bars that read better, and its slots are the whole day, so today's line fills in as the day goes
+ * on.
  */
 export function fit(raw: readonly Bar[], inst: Instrument, range: Range, width: number) {
   if (range !== "1D") return { bars: raw, slots: range === "5D" ? SLOTS_5D : raw.length };
@@ -61,8 +61,7 @@ export function fittingLabels<T extends { at: number }>(labels: readonly T[], wi
   return out;
 }
 
-/** Where the time axis gets a label: each hour today (every third over 24 hours), each day over 5D, each week or
- *  month beyond. */
+/** Where the time axis gets a label: every third hour today, each day over 5D, each week or month beyond. */
 export function timeLabels(
   bars: readonly Bar[],
   range: Range,
@@ -71,12 +70,12 @@ export function timeLabels(
 ): { i: number; label: string }[] {
   const out: { i: number; label: string }[] = [];
   const first = bars[0];
-  // Today: every hour of the session, including the ones still to come.
+  // Today: every third hour of the day, including the ones still to come.
   if (range === "1D") {
     if (!first) return out;
     const open = first.time;
     const perSlot = (dayMinutes / slots) * MINUTE;
-    const hours = dayMinutes > SESSION_MINUTES ? 3 : 1;
+    const hours = 3;
     const start = new Date(open);
     start.setMinutes(0, 0, 0);
     start.setHours(
