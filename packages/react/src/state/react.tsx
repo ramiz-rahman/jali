@@ -295,8 +295,8 @@ function useSelected<S, T>(
   return value;
 }
 
-/** One level of keys (or items) the same by `Object.is`: the equality for a selector that picks several values,
- *  `useJaliState((s) => ({ focused: s.view.focused, cap: s.settings.paneCap }), shallow)`. */
+/** One level of keys (or items) the same by `Object.is`: the equality for a selector that picks several values. Jali's
+ *  own components use it; it is not in `jali-layout/react`, so an app writes its own equality function. */
 export function shallow<T>(a: T, b: T): boolean {
   if (Object.is(a, b)) return true;
   if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
@@ -313,7 +313,7 @@ export function shallow<T>(a: T, b: T): boolean {
 
 /**
  * Part of the instance's state, re-rendering only when it changes: `useJaliState((s) => s.view.focused)`. A selector
- * may return a new object or array; give `isEqual` (`shallow`) to re-render only when what it picked changed.
+ * may return a new object or array; give your own `isEqual` (one that compares its values) to re-render only when what it picked changed.
  */
 export function useJaliState<T, J extends AnyJali = RegisteredJali>(
   select: (s: ReturnType<J["get"]>) => T,
