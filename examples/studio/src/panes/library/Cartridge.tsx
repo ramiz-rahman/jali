@@ -3,7 +3,7 @@
  * track's loudest at each moment); the running time, the track count and the licence printed on its foot. It is drawn
  * from the catalogue, so it shows before the session's data has loaded; only the tape's window waits for it.
  */
-import { Suspense, useRef } from "react";
+import { Fragment, Suspense, useRef } from "react";
 import { useFrame } from "../../audio/react";
 import { useSessionEdits } from "../../model/react";
 import { catalogueOf } from "../../sessions/catalog";
@@ -46,7 +46,15 @@ export function Cartridge({
     >
       <span className="lib-lamp" aria-hidden />
       <div className="lib-label">
-        <span className="lib-show">{cat.source}</span>
+        {/* Each part whole: a line breaks at a "·", never inside a name ("Pablo / C. Budassi"). */}
+        <span className="lib-show">
+          {cat.source.split(" · ").map((part, i) => (
+            <Fragment key={i}>
+              {i ? " · " : null}
+              <span>{part}</span>
+            </Fragment>
+          ))}
+        </span>
         <b className="lib-title">{cat.title}</b>
       </div>
       <Suspense fallback={<div className="lib-wave screen" aria-hidden />}>

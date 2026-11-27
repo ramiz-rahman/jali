@@ -89,6 +89,9 @@
     line-height: var(--lead-tight);
     text-wrap: balance;
   }
+  .lib-show > span {
+    white-space: nowrap;
+  }
   /* A session's name is never cut: it takes a second line when the pane is narrow. */
   .lib-title {
     font-weight: 600;
