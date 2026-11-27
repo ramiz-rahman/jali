@@ -14,7 +14,7 @@ export function Loaded<T>({
 }: {
   query: Read<T | null>;
   /** What a record that isn't there is called ("Borrower 4"). */
-  gone?: string;
+  gone?: string | undefined;
   /** The view, given the data. */
   children: (data: T) => ReactNode;
 }) {

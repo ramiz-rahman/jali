@@ -202,7 +202,7 @@ export interface Paid {
   late: number;
   missed: number;
   /** When the latest late or missed payment was due; undefined when every one was on time. */
-  lastOffDue?: string;
+  lastOffDue?: string | undefined;
 }
 
 export function paidOf(payments: Payment[]): Paid {

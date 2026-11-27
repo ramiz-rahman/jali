@@ -28,7 +28,7 @@ export function RefLink({
 }: {
   to: ObjectRef;
   children: ReactNode;
-  className?: string;
+  className?: string | undefined;
   name: string;
 }) {
   const { openBeside } = usePane();
@@ -59,7 +59,7 @@ function Related({
   icon,
   name,
 }: {
-  to?: ObjectRef;
+  to?: ObjectRef | undefined;
   label: ReactNode;
   note?: ReactNode;
   icon: ReactNode;

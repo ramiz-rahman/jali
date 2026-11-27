@@ -89,7 +89,7 @@ export function PaymentBreakdown({ housing }: { housing: Housing }) {
  * An officer's book in a few numbers. Its delinquent loans are other borrowers', so they are said plainly, not in
  * the colour that marks a problem with the application in review.
  */
-export function BookStats({ book, pipeline }: { book: Book; pipeline?: number }) {
+export function BookStats({ book, pipeline }: { book: Book; pipeline?: number | undefined }) {
   return (
     <dl className="rv-stats">
       {pipeline !== undefined ? (
@@ -146,7 +146,7 @@ export const Stat = ({
   label: string;
   value: ReactNode;
   note?: ReactNode;
-  tone?: Extract<Tone, "warn" | "risk">;
+  tone?: Extract<Tone, "warn" | "risk"> | undefined;
 }) => (
   <div data-tone={tone}>
     <dt>{label}</dt>

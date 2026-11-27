@@ -21,7 +21,7 @@ export interface Ratio {
   /** What it reads, as shown: "78.4%", "742"; "…" until what it needs has loaded. */
   value: string;
   /** Where it sits on its scale, in the scale's units; undefined until it has loaded. */
-  at?: number;
+  at?: number | undefined;
   /** Where the program's limit sits, in the same units. */
   limit: number;
   /** The scale's ends. */
@@ -29,9 +29,9 @@ export interface Ratio {
   /** The limit, said: "max 97%", "min 620", "need 2 mo". */
   limitLabel: string;
   /** Its signal's tone. */
-  tone?: Tone;
+  tone?: Tone | undefined;
   /** What it is read on: "on $485,000", "housing 28.1%". */
-  note?: string;
+  note?: string | undefined;
   /** One of the numbers an underwriter reads first, which the header shows. */
   headline: boolean;
 }

@@ -158,11 +158,12 @@ export function useOfficerBook(officer: number | undefined) {
 }
 
 /** An application's case as read so far, its loan officer, its payments by mortgage, and the case assessed. */
-export interface Assessed extends Partial<Case> {
-  officer?: Officer;
+export interface Assessed extends Partial<Omit<Case, "app">> {
+  app?: Case["app"] | undefined;
+  officer?: Officer | undefined;
   byMortgage: Map<number, Payment[]>;
   /** The case assessed (model/assessment.ts), once the application has loaded. */
-  assessment?: Assessment;
+  assessment?: Assessment | undefined;
 }
 
 /**

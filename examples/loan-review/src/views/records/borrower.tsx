@@ -113,7 +113,7 @@ const credit = (b: Borrower): Fact[] => [
 function record(
   b: Borrower,
   book: Book | undefined,
-  payments: { all?: Payment[]; paid?: Paid },
+  payments: { all?: Payment[] | undefined; paid?: Paid | undefined },
 ): Fact[] {
   const since: Fact = ["Customer since", day(b.customer_since)];
   if (book && !book.loans) return [since, ["Mortgages", "None yet"]];

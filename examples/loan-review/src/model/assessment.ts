@@ -10,7 +10,7 @@ import { bookOf, paidOf, qualify, type Book, type Paid, type Qualifying } from "
 
 export interface Assessment {
   /** How it qualifies, once the borrower, the home and the borrower's mortgages have loaded. */
-  qualifying?: Qualifying;
+  qualifying?: Qualifying | undefined;
   /** What to notice, most severe first. */
   signals: Signal[];
   /** Each signal's tone, by id: what a figure for the same number is marked with. */
@@ -20,9 +20,9 @@ export interface Assessment {
   /** LTV, DTI, credit score and reserves, each against its limit and toned as its signal. */
   ratios: Ratio[];
   /** The borrower's mortgages with us, summed up. */
-  book?: Book;
+  book?: Book | undefined;
   /** Their payments, summed up. */
-  paid?: Paid;
+  paid?: Paid | undefined;
 }
 
 /** Assesses a case: what has loaded of it is assessed, and what needs the rest waits for it. */
