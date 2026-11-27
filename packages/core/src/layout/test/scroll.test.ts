@@ -275,6 +275,41 @@ describe("a strip at a scroll position", () => {
   });
 });
 
+describe("a strip and the rest of the engine (#10)", () => {
+  const none = { focusHistory: [] };
+  const overview = paneOf({ kind: "list", params: {} }, { id: "overview" });
+
+  it("a pane in a strip isn't tucked, and isn't a tuck's home", () => {
+    const l = toLayout(row(overview, strip(3)));
+    expect(core.tuck(l, none, "d1", ctx())).toEqual({ ok: false, reason: "strip" });
+    expect(core.canTuck(l, "d2", ctx())).toEqual({ ok: false, reason: "strip" });
+    // The overview's only neighbour is the strip: nowhere to tuck it into.
+    expect(core.canTuck(l, "overview", ctx())).toEqual({ ok: false, reason: "last" });
+  });
+
+  it("a maximised pane from a scrolled strip covers the layout, and shows", () => {
+    const l = core.refit(toLayout(strip(7)), none, ctx());
+    const zoomed = { ...none, zoomed: "d1" };
+    const at = scrolled(core.resolve(l, zoomed, ctx()), { strip: 1200 });
+    const d1 = at.panes.find((p) => p.id === "d1")!;
+    expect(d1.rect).toEqual({ x: 0, y: 0, width: 1440, height: 900 });
+    expect(d1.clip).toBeUndefined();
+  });
+
+  it("a px past any screen stays a finite width, either way text runs", () => {
+    const huge = row(
+      { id: "strip", scroll: "x" },
+      paneOf({ kind: "day", params: { n: 1 } }, { id: "d1", px: 1e308 }),
+      paneOf({ kind: "day", params: { n: 2 } }, { id: "d2", px: 1e308 }),
+    );
+    for (const dir of [undefined, "rtl"] as const) {
+      const r = place(toLayout(huge), ctx(1440, 900, 10, dir));
+      expect(Number.isFinite(r.scrollers[0]!.contentWidth)).toBe(true);
+      for (const p of r.panes) expect(Number.isFinite(p.rect.x + p.rect.width), dir).toBe(true);
+    }
+  });
+});
+
 describe("moving a pane out of a strip", () => {
   const view = (focused: string) => ({ focused, focusHistory: [focused] });
   const ids = (n: any): any => (n.type === "pane" ? n.id : { [n.id]: n.children.map(ids) });

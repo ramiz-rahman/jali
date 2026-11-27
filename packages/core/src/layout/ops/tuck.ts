@@ -10,12 +10,20 @@ import type {
   TuckResult,
   ViewState,
 } from "../types";
-import { find, isSplit, noFocus, panes, parent, unzoom } from "../tree/tree";
+import { find, isSplit, noFocus, nodes, panes, parent, unzoom } from "../tree/tree";
 import { overlayOf, withOverlay, withTuck } from "../fit/overlay";
 import { resolve } from "../fit/resolve";
 import { fitLayout } from "../fit/refit";
 import { focus } from "./focus";
 const holds = (n: LayoutNode, id: string) => n.id === id || panes(n).some((p) => p.id === id);
+/** The panes in rows that scroll sideways. The fit never groups inside one (a strip is one slot to it), so a pane
+ *  there is neither tucked nor a tuck's home. */
+const inStrips = (root: LayoutNode) =>
+  new Set(
+    nodes(root)
+      .filter((n) => n.type === "row" && n.scroll === "x")
+      .flatMap((n) => panes(n).map((p) => p.id)),
+  );
 
 interface Geometry {
   boxes: Map<string, PaneBox>;
@@ -52,10 +60,11 @@ function chooseHome(layout: Layout, pane: PaneNode, g: Geometry): Home | undefin
   const own = shownFor(pane.id, g);
   const ownGroup = g.boxes.get(pane.id)?.stackId;
   const me = g.boxes.get(pane.id);
+  const strips = inStrips(layout.root);
   const candidates = (slot: LayoutNode) => {
     const ids = panes(slot)
       .map((p) => p.id)
-      .filter((id) => id !== pane.id);
+      .filter((id) => id !== pane.id && !strips.has(id));
     const shown = [
       ...new Set(ids.map((id) => shownFor(id, g)).filter((s): s is string => !!s && s !== own)),
     ].filter((s) => !ownGroup || g.boxes.get(s)?.stackId !== ownGroup);
@@ -78,7 +87,7 @@ function chooseHome(layout: Layout, pane: PaneNode, g: Geometry): Home | undefin
     const prev = level.children.slice(0, at).reverse(),
       next = level.children.slice(at + 1);
     let found: { shown: string; slot: LayoutNode } | undefined;
-    if (pane.linkedTo)
+    if (pane.linkedTo && !strips.has(pane.linkedTo))
       for (const slot of [prev[0], next[0]]) {
         if (
           !found &&
@@ -114,6 +123,7 @@ function check(layout: Layout, paneId: string, ctx: LayoutContext): TuckCheck {
   const container = parent(layout.root, paneId);
   if (!container) return { ok: false, reason: "last" };
   if (container.type === "stack") return { ok: false, reason: "tab" };
+  if (inStrips(layout.root).has(paneId)) return { ok: false, reason: "strip" };
   const g = geometry(layout, ctx);
   if (layout.overlay?.tucks.some((t) => t.pane === paneId || t.home === paneId))
     return { ok: false, reason: "tab" };

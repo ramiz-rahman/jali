@@ -1,4 +1,6 @@
-# Migrating to 0.1.1: core state and keyboard fixes
+# Migrating to 0.1.1
+
+## Core state and keyboard fixes
 
 Behaviour an app can see changed where a fix made a key, a mode or a stored draft end when it should. No name changed.
 
@@ -12,6 +14,20 @@ Behaviour an app can see changed where a fix made a key, a mode or a stored draf
 | ⌘K opened the palette behind "Discard unsaved changes?"                                                                                | does nothing while that question is open                                                                                                   |
 | Discard left a draft saved by an earlier page load in storage, so a reload brought it back                                             | removes it, whichever load saved it, while it is still of the same object                                                                  |
 | `browserStorage` and `memoryStorage` had no `remove`: the old `pane-state` and `pane-state-of` keys were written `"{}"` at every start | both have `remove`, and the old keys are removed. A port of your own without `remove` has them emptied once, then left alone               |
+
+## Layout engine fixes
+
+Fixes in the layout engine that an app can see. No name changed.
+
+| Before                                                                                      | After                                                                                   |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `tuck(id)` on a pane in a row that scrolls: `{ ok: true }`, with the pane left where it was | refused `blocked` ("… can't be tucked"); a pane in a row that scrolls is no tuck's home |
+
+### `jali-layout/adapter`
+
+| Before                                                    | After                                             |
+| --------------------------------------------------------- | ------------------------------------------------- |
+| `TuckRefusal`: `"missing" \| "tab" \| "hidden" \| "last"` | also `"strip"`: the pane is in a row that scrolls |
 
 # Migrating to the stabilisation's final review (23 Nov 2026)
 

@@ -22,7 +22,9 @@ export function scrolled(
   offsets: Offsets,
   dir: "ltr" | "rtl" = "ltr",
 ): ResolvedLayout {
-  if (!resolved.scrollers.length) return resolved;
+  // A maximised pane covers the layout from its corner, out of any strip it is in: nothing moves or is cut.
+  if (!resolved.scrollers.length || resolved.panes.some((b) => b.hidden === "zoom"))
+    return resolved;
   const strips = new Map<NodeId, { s: ScrollerBox; shift: number }>();
   for (const s of resolved.scrollers) {
     const offset = clampOffset(s, offsets[s.id] ?? 0);

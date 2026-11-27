@@ -13,7 +13,7 @@ export interface Share {
 
 /** The longest a fixed child is taken to be: far past any screen, and far from overflowing a sum of lengths. A link
  *  may hold any finite px (1e308 passes validation); multiplied, that was Infinity, then NaN. */
-const LENGTH_MAX = 1e7;
+export const LENGTH_MAX = 1e7;
 
 /**
  * How a split's children share its length.

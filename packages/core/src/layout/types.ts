@@ -266,7 +266,8 @@ export type UndoEntry =
   | { kind: "tuck"; tucked: NodeId };
 /** What undo reverses of a close. */
 export type CloseUndo = Exclude<UndoEntry, { kind: "tuck" }>;
-export type TuckRefusal = "missing" | "tab" | "hidden" | "last";
+/** Why a pane can't be tucked: gone, a tab already, off screen, the last on screen, or in a row that scrolls. */
+export type TuckRefusal = "missing" | "tab" | "hidden" | "last" | "strip";
 export type TuckCheck = { ok: true; home: NodeId } | { ok: false; reason: TuckRefusal };
 export type TuckResult =
   | { ok: true; layout: Layout; view: ViewState; home: NodeId; undo: UndoEntry & { kind: "tuck" } }

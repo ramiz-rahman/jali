@@ -2,7 +2,7 @@ import * as core from "../layout/engine";
 import type { NodeId, TuckRefusal } from "../layout/types";
 import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/apply";
 import type { Step } from "./step";
-import { say } from "../state/messages";
+import { messagesOf, say } from "../state/messages";
 import { forgetTuck, pushUndo, tuckOrder } from "../state/undo";
 
 const unzoomed = core.tree.unzoom;
@@ -13,6 +13,7 @@ function tuckRefusal({ m }: Snapshot, id: NodeId, reason: TuckRefusal): RefusalS
   if (reason === "tab")
     return refuse("blocked", say(m).alreadyTab(title, m.title(m.shownWith(id))));
   if (reason === "hidden") return refuse("blocked", say(m).notOnScreen(title));
+  if (reason === "strip") return refuse("blocked", messagesOf(m).pane.cantTuck(title));
   return refuse(
     "blocked",
     m.panes.length <= 1 ? say(m).onlyOpen(title) : say(m).onlyOnScreen(title),

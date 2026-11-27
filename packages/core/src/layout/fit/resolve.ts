@@ -8,7 +8,7 @@ import type {
   ScrollerBox,
 } from "../types";
 import type { ViewState } from "../types";
-import { shares } from "../geometry/shares";
+import { LENGTH_MAX, shares } from "../geometry/shares";
 import { extentIn } from "../geometry/extent";
 import { mirrorRect } from "../geometry/direction";
 import { noFocus, panes } from "../tree/tree";
@@ -135,7 +135,7 @@ export function resolve(layout: Layout, view: ViewState, ctx: LayoutContext): Re
     const own = scrolls
       ? n.children.map((c, i) =>
           "px" in c.size
-            ? Math.max(c.size.px, mins[i]!)
+            ? Math.max(Math.min(c.size.px, LENGTH_MAX), mins[i]!)
             : Math.min(Math.max(c.bounds.comfortable, mins[i]!), c.bounds.maxWidth),
         )
       : [];
