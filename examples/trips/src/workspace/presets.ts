@@ -21,7 +21,9 @@ export const presets: PresetOptions[] = [
     label: "Plan",
     layout: row(
       pane(tripRef(), { id: "overview", weight: 0.8 }),
-      pane(mapRef(1), { id: "map", ...followsOverview, weight: 2.2 }),
+      // The map is what Plan is for: on a narrow window the day and the place fold before it does, and the map's
+      // card shows the place picked.
+      pane(mapRef(1), { id: "map", ...followsOverview, weight: 2.2, priority: "primary" }),
       pane(dayRef(1), { id: "day", ...followsOverview, weight: 1 }),
       pane(placeRef("grand-palace"), { id: "place", ...followsMap, weight: 0.95 }),
     ),
