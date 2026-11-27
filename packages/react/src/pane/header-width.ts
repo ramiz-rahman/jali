@@ -82,8 +82,32 @@ export function useNarrowHeader(ref: RefObject<HTMLElement | null>, max: NarrowL
     }
   }, [ref]);
 
-  // After every render (a new title, tab or button), and whenever the header or the title changes size.
-  useLayoutEffect(check);
+  // After a render that changed the shown title (a new title or tab: its element or its text) or the step, and whenever
+  // the header or the title changes size (the observer below: a button that comes or goes resizes the title). A render
+  // that changed none of them (the focus moved, the pane was resized) reads no widths. Without an observer, every
+  // render checks.
+  const seen = useRef<{
+    title: Element | null;
+    text: string | null;
+    at: NarrowLevel;
+    max: number;
+  } | null>(null);
+  useLayoutEffect(() => {
+    const title = ref.current?.querySelector(TITLE) ?? null;
+    const now = { title, text: title?.textContent ?? null, at: level, max };
+    const was = seen.current;
+    seen.current = now;
+    if (
+      was &&
+      watched.current.ro &&
+      was.title === now.title &&
+      was.text === now.text &&
+      was.at === now.at &&
+      was.max === now.max
+    )
+      return;
+    check();
+  });
   useEffect(() => {
     const h = ref.current;
     if (!h || typeof ResizeObserver === "undefined") return;

@@ -168,7 +168,6 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
     dir,
     renaming,
     page,
-    canRename,
     hiddenCount,
     overflowing,
   ]);

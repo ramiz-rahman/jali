@@ -542,6 +542,36 @@ describe("render counts", () => {
     }
   });
 
+  it("a frame that renders again for focus doesn't measure its header or tab strip again", async () => {
+    // #32: a new rename check each render put the strip's measure in every render, and the header checked its width
+    // after every render; what they measure is the same when only the focus moved.
+    const jali = createJali({
+      panes: [note],
+      layout: row(tabs(note({ id: 1 }), note({ id: 2 })), note({ id: 3 })),
+      features: defaultFeatures(),
+      storage: memoryStorage(),
+      size: { width: W, height: H },
+      moveFocus: false,
+    });
+    const { container } = render(<JaliRoot jali={jali} />);
+    const store = storeOf(jali);
+    const tab = store.model().visible.find((id) => store.model().stackOf(id))!;
+    const other = store.model().visible.find((id) => !store.model().stackOf(id))!;
+    await act(async () => void (await jali.actions.focus(other)));
+    const strip = container.querySelector<HTMLElement>(".jali-tabs")!;
+    const header = strip.closest<HTMLElement>(".jali-pane-header")!;
+    let strips = 0,
+      headers = 0;
+    const read = strip.style.getPropertyValue.bind(strip.style);
+    strip.style.getPropertyValue = (p) => (strips++, read(p));
+    Object.defineProperty(header, "clientWidth", { get: () => (headers++, W) });
+    reset();
+    await act(async () => void (await jali.actions.focus(tab)));
+    await act(async () => void (await jali.actions.focus(other)));
+    expect(counts.frame.length).toBeGreaterThan(0);
+    expect({ strips, headers }).toEqual({ strips: 0, headers: 0 });
+  });
+
   it("an inline icons object doesn't re-render the frames", () => {
     const Close = () => <svg data-mine="" />;
     const jali = make();
@@ -712,6 +742,35 @@ describe("render counts", () => {
     markFive(store, other);
     expect(chip()?.textContent).toContain("Tucked 4");
     expect(chrome("shelf")).toBe(15);
+  });
+
+  it("the shelf measures its chips when they change, not on every render", () => {
+    // #32: it measured after every render; one of its host's re-renders changes none of its chips.
+    const { jali, store, other } = grouped();
+    let bump = () => {};
+    function Host() {
+      const [n, setN] = useState(0);
+      bump = () => setN(n + 1);
+      return (
+        <JaliRoot jali={jali} data-n={n}>
+          <JaliView />
+          <Shelf />
+        </JaliRoot>
+      );
+    }
+    const { container } = render(<Host />);
+    act(() => void store.actions.tuck(other));
+    const scroll = container.querySelector<HTMLElement>(".jali-shelf-scroll")!;
+    let measured = 0;
+    const box = scroll.getBoundingClientRect.bind(scroll);
+    scroll.getBoundingClientRect = () => (measured++, box());
+    reset();
+    for (let i = 0; i < 3; i++) act(() => bump());
+    expect(chrome("shelf")).toBe(3);
+    expect(measured).toBe(0);
+    // A chip's new title is measured.
+    act(() => void store.actions.setTitle(other, "A much longer title"));
+    expect(measured).toBe(1);
   });
 });
 

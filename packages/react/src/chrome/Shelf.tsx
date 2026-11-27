@@ -59,7 +59,10 @@ function ShelfBar() {
   // What it lists: the tucked panes (the model keeps the list until the layout changes), and their names and their
   // homes'. It renders again when one of those changes, never for another pane's title; the model is read as it renders.
   const tuckedItems = useModelValue((m) => m.shelf);
-  useModelValue((m) => m.shelf.flatMap((it) => [m.title(it.paneId), m.title(it.homeId)]), shallow);
+  const names = useModelValue(
+    (m) => m.shelf.flatMap((it) => [m.title(it.paneId), m.title(it.homeId)]),
+    shallow,
+  );
   const m = store.model();
   const items = tuckedItems;
   // And what its chips' panes report: unsaved marks, what they are doing, data-* attributes.
@@ -118,7 +121,9 @@ function ShelfBar() {
       setHiddenIds(out);
     }
   };
-  useLayoutEffect(measure);
+  // Measured again when what its chips show changes (and so their widths), or the +N list comes or goes beside them,
+  // not on every render; the scroller's own size is the observer's, and its scroll position the scroll event's.
+  useLayoutEffect(measure, [tuckedItems, names, unsaved, activity, marks, words, icon, hiddenIds]);
   useEffect(() => {
     const sc = scroller.current;
     return sc ? observeResize(sc, measure) : undefined;
