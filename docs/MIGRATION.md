@@ -38,6 +38,31 @@ Fixes in the layout engine that an app can see. No name changed.
 | Stacking fixed in CSS (dialogs 100, menus 60, full screen 50 inline)      | `--jali-z-dialog`, `--jali-z-menu`, `--jali-z-fullscreen` set them; a maximised pane in a strip is under the peek   |
 | The shelf's +N list was inside the shelf                                  | it is in the instance's layer, so a clipping status bar no longer hides it. Style it as before (`.jali-shelf-menu`) |
 
+# Migrating to 0.1.1: what the example apps asked for (27 Nov 2026)
+
+Additions, and four changes an app can see. Nothing is renamed or removed.
+
+## Added
+
+| Where                 | What                                                                                                                                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `jali-layout`         | `jali.model().isShown(id)`: whether a pane is on screen                                                                                                                  |
+| `jali-layout`         | `openBeside(pane, ref, { focus: false })`: focus stays where it is (`OpenBesideOptions.focus`)                                                                           |
+| `jali-layout`         | `messages.pane.plainName(list)`: the name of a plain link's toggle ("Opened from Orders")                                                                                |
+| `jali-layout/react`   | `useIsShown(id)` and `useFollowers(id)`                                                                                                                                  |
+| `jali-layout/react`   | `Menu`, with `MenuProps` and `MenuAt`: a menu of your own that works as Jali's do and opens in its layer                                                                 |
+| Parts                 | `.jali-pane[data-framed]`; `[data-jali][data-dragging]` (`pane`, `row` or `column`); `.jali-tab-menu-title`, `.jali-menu-keys`, `.jali-tab-menu-check`, `.jali-menu-sep` |
+| `jali-layout/adapter` | `DomPort.dragging(what, divider, root)`: the instance's root, as a third argument a port may ignore                                                                      |
+
+## Changed
+
+| Before                                                                             | After                                                                                                   |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| An app command with one of Jali's ids was dropped, keys and all                    | it replaces Jali's command in ⌘K and on its keys (Jali's buttons and menus still run Jali's action)     |
+| ⌘K listed what matched in its own order                                            | title start, then a word's start, then inside a word, then the id or group alone; each in its own order |
+| A plain link's follow toggle said **Following**                                    | the icon alone (`data-follow="plain"`, unchanged), named "Opened from …"                                |
+| A tab kept its whole title, and a short strip scrolled the others away behind "+N" | tabs share the strip down to 6rem each, the longest titles shortened first; then it scrolls             |
+
 # Migrating to the stabilisation's final review (23 Nov 2026)
 
 Behaviour an app can see changed where the final review's fixes made an action do what it says. No name changed.

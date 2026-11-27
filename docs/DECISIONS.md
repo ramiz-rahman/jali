@@ -2575,3 +2575,25 @@ who has read one example finds their way in another, and can tell what a part ma
   it came in) still settles. The shown tab's room in a strip beside pinned tabs is its whole width, title uncut.
 - **Tests:** `e2e/tab-overflow.spec.ts` ("a short strip shortens its tabs' titles…"); the tests of the button's
   coming and going hold their tabs at a fixed width, as tabs at their least are.
+
+## 27 Nov 2026 · What the example apps asked for: small public additions (FINDINGS)
+
+- **Added, each with the example that asked using it:** `Menu` (the docs' shop and the examples' shared grid, whose
+  row menus rebuilt it; this reverses "`JaliProvider`, … are internal" for `Menu` alone), the menu item's parts
+  (Studio), `.jali-pane[data-framed]` and `[data-jali][data-dragging]` (Handshake's frame, which read `.is-bare` and
+  `body.jali-pane-dragging`), `useFollowers` (Handshake's lab), `model().isShown` and `useIsShown` (Trips' map), and
+  `openBeside(…, { focus: false })` (Trips' `selectPlace`).
+- **`data-dragging` on the root:** the DOM port is told the root with each drag (`dragging(what, divider, root)`), so
+  the adapter marks the instance it belongs to, not only the page's body. The body's classes stay, as Jali's own.
+- **Not added:**
+  - `JaliProvider` stays internal. The docs' tree panels need it beside the root, but no example app renders Jali's
+    parts outside `<JaliRoot>`, and the `consumers` gate counts the examples only. Proposal: export it once an app
+    does, or count the docs' live parts as a consumer.
+  - The layer element as a hook: `Menu` opens there itself, which was all the shop needed it for.
+  - `--jali-tab-folded-style` (Studio theming 15): Studio keeps Jali's italics and adds a dotted rim, which needs no
+    token, so the token would have no consumer. `--jali-font-numeric` (theming 20): Jali's counts ("+2", "N folded",
+    the shelf's) already use tabular figures in the inherited face, as key hints use the inherited face; Studio said
+    it needs nothing today.
+  - The docs' other gaps: a reset action (new behaviour: what a reset clears), the drop under a point (Jali's rule
+    lives inside its drag's closure; exporting it is a refactor), and pane rects during a divider drag (the model
+    would have to change while a drag runs).
