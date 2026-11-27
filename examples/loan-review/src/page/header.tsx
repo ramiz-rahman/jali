@@ -8,7 +8,6 @@
  * (`data-compact`); header.css lays it out as a card or as the line.
  */
 import { useAssessment } from "../data";
-import { RoleSwitch } from "../role";
 import { APPLICATION_STATUS } from "../model/statuses";
 import {
   amountLabel,
@@ -24,6 +23,7 @@ import {
 } from "../model/words";
 import { useChrome } from "./chrome";
 import { CollapseToggle } from "./collapse-toggle";
+import { PersonaSwitch } from "./persona-switch";
 import { QueueSheet } from "./queue/sheet";
 
 /** One figure in the row: said in full on the card (with what it is read against), shortly on the line. */
@@ -112,7 +112,7 @@ export function ApplicationHeader({ item }: { item: number }) {
               {APPLICATION_STATUS[app.status].label}
             </span>
             <span className="item-submitted">Submitted {day(app.submitted_at)}</span>
-            <RoleSwitch />
+            <PersonaSwitch />
           </div>
         ) : null}
         <CollapseToggle part="header" collapsed={collapsed} className="item-toggle" />

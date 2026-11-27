@@ -10,12 +10,12 @@ import { useBookRecord } from "../../data";
 import type { BookRows } from "../../model/rows";
 import { counted, pluralOf } from "../../model/words";
 import { recordRef, refKey, TABLES, type ListRef } from "../../nav/refs";
-import { role } from "../../role";
+import { persona } from "../../persona";
 import { Avatar } from "./marks";
 
-/** How a link is followed here: a peek in Single view and for a processor (role.tsx), beside in Split view. */
+/** How a link is followed here: a peek in Single view and for a processor (persona.ts), beside in Split view. */
 function useLinkVerb() {
-  const peeks = role() === "processor";
+  const peeks = persona() === "processor";
   return useJaliState((s) => (s.page && (s.page.mode === "single" || peeks) ? "peek" : "beside"));
 }
 

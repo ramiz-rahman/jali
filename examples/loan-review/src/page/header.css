@@ -291,7 +291,7 @@
   }
 }
 
-/* The demo's persona switch (role.tsx): "As underwriter · Switch to processor". */
+/* The demo's persona switch (persona-switch.tsx): "As underwriter · Switch to processor". */
 .item-role {
   display: inline-flex;
   gap: 6px;
