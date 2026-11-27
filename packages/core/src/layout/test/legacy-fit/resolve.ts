@@ -8,8 +8,8 @@ import type {
   Rect,
   ResolvedLayout,
   ScrollerBox,
+  ViewState,
 } from "../../types";
-import type { ViewState } from "../../types";
 import { shares } from "../../geometry/shares";
 import { extentIn } from "../../geometry/extent";
 import { mirrorRect } from "../../geometry/direction";

@@ -186,7 +186,7 @@ describe("heights across a row, in tab groups and in rows that scroll", () => {
       column("c", [
         rowNode("s", [pane("a", "band"), pane("a2", "band")], {
           scroll: "x",
-        } as Partial<LayoutNode>),
+        }),
         pane("b", "plain"),
       ]),
     );
@@ -194,7 +194,7 @@ describe("heights across a row, in tab groups and in rows that scroll", () => {
     const inside = of(
       rowNode("s", [column("c", [pane("a", "band"), pane("b", "plain")]), pane("z", "plain")], {
         scroll: "x",
-      } as Partial<LayoutNode>),
+      }),
     );
     expect(heights(place(inside, 906))).toMatchObject({ a: 260, b: 640, z: 906 });
   });

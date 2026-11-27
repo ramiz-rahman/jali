@@ -1,11 +1,18 @@
-import { appMenuOf, can, chooseMenuItem, own } from "@jali/core/adapter";
-import { buttonsOf, tuckHome, type PaneButton } from "@jali/core/adapter";
+import {
+  appMenuOf,
+  can,
+  chooseMenuItem,
+  own,
+  buttonsOf,
+  tuckHome,
+  type Chrome,
+  type PaneButton,
+} from "@jali/core/adapter";
 import { useJaliIcons } from "../icons/context";
 import { useDerived, useStore, useUi } from "../state/react";
 import { useCanPopOut, usePoppedOut } from "./popped";
 import { paneActionsOf, popOutItem, type PaneActionId } from "./actions";
 import { useKeymap } from "../state/hydrated";
-import type { Chrome } from "@jali/core/adapter";
 import { ICON } from "../icons/sized";
 import type { NarrowLevel } from "./header-width";
 

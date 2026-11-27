@@ -161,6 +161,8 @@ function Root({
         data-jali=""
         ref={store.dom.attach}
       >
+        {/* A render prop the boundary calls, not a component. */}
+        {/* oxlint-disable-next-line react/no-unstable-nested-components */}
         <Guard onError={onError} fallback={(retry) => <Failed retry={retry} />}>
           {children}
         </Guard>

@@ -1,10 +1,9 @@
-import { cssString } from "@jali/core/adapter";
+import { cssString, can, scrolledFromStart, observeResize } from "@jali/core/adapter";
 import type { NodeId } from "@jali/core";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { Frame, JaliStore, Tab } from "@jali/core/adapter";
-import { can, scrolledFromStart, observeResize } from "@jali/core/adapter";
 import { useStore, useUi } from "../state/react";
 import { useCanRename } from "./rename";
 import { TabIndicator } from "./TabIndicator";
@@ -157,6 +156,8 @@ function useTabMenu(bar: Ref<HTMLDivElement>) {
       if (menu && refocus)
         bar.current?.querySelector<HTMLElement>(`[data-tab=${cssString(menu.pane)}]`)?.focus();
     },
+    // Made again when the menu changes; the bar is a ref.
+    // oxlint-disable-next-line react/exhaustive-deps
     [menu],
   );
   return { menu, setMenu, closeMenu };
@@ -189,6 +190,8 @@ function useOverflow(strip: Ref<HTMLDivElement>, bar: Ref<HTMLDivElement>, laidO
     if (counted.current !== n) setHiddenCount((counted.current = n));
     fadeEdges(el, !!shown && want >= el.clientWidth - 1);
   };
+  // Measures again when the tabs' sizes or what is hidden change; the strip and the bar are refs.
+  // oxlint-disable-next-line react/exhaustive-deps
   useIsomorphicLayoutEffect(measure, [...laidOut, hiddenCount, overflowing]);
   return { overflowing, hiddenCount, measure };
 }
@@ -233,6 +236,8 @@ function useRevealOnResize(
     const item = shown();
     if (item) offs.push(observeResize(item, resized));
     return () => offs.forEach((off) => off());
+    // Scrolls the active tab into view when it changes, not on every measure.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [active]);
   return onScroll;
 }

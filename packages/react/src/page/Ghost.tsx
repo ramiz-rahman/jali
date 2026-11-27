@@ -7,6 +7,8 @@ import { useModel, useStore } from "../state/react";
 export function Ghost({ role }: { role: string }) {
   const store = useStore();
   const m = useModel();
+  // The model stands for the layout the preview is made from: a new one makes it again.
+  // oxlint-disable-next-line react/exhaustive-deps
   const preview = useMemo(() => besidePreview(store.snapshot(), role), [store, role, m]);
   if (!preview) return null;
   const p = store.env.profile!;

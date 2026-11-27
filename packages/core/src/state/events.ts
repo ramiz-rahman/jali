@@ -176,10 +176,10 @@ export function createEvents(read: () => UiState, settle?: () => void): CommitEv
     on(event, handler) {
       let set = handlers.get(event);
       if (!set) handlers.set(event, (set = new Set()));
-      set.add(handler as (e: never) => void);
+      set.add(handler);
       if (event === "toast") for (const t of pendingToasts.splice(0)) emit("toast", t);
       return () => {
-        set.delete(handler as (e: never) => void);
+        set.delete(handler);
         if (!set.size) handlers.delete(event);
       };
     },

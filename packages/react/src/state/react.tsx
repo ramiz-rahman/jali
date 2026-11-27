@@ -1,4 +1,4 @@
-import { own } from "@jali/core/adapter";
+import { own, resolveTheme } from "@jali/core/adapter";
 /** React access to the store: one provider, and hooks that subscribe to exactly what a component reads. */
 import type {
   AnyJali,
@@ -32,7 +32,6 @@ import type {
   JaliStore,
 } from "@jali/core/adapter";
 import type { ReactEnv, Page } from "../define";
-import { resolveTheme } from "@jali/core/adapter";
 import { reactDom } from "../dom";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).

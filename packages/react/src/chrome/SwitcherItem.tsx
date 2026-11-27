@@ -1,6 +1,5 @@
-import { own } from "@jali/core/adapter";
+import { own, paneDomId } from "@jali/core/adapter";
 import type { PaneNode } from "@jali/core";
-import { paneDomId } from "@jali/core/adapter";
 import { Activity } from "../pane/Activity";
 import { KindIcon } from "../pane/icons";
 import { UnsavedMark, useUnsavedOf } from "../pane/Unsaved";

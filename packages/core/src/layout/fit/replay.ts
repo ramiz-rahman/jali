@@ -75,7 +75,7 @@ export function fold(
     return foldSlot(root, choice, fit, order, undefined, homes[0]);
   const tryAt = (home: Projected) => {
     const trial = copy(root);
-    return foldSlot(trial.root, trial.of.get(choice)!, fit, order, undefined, trial.of.get(home)!);
+    return foldSlot(trial.root, trial.of.get(choice)!, fit, order, undefined, trial.of.get(home));
   };
   const first = tryAt(homes[0]!);
   budget.left -= count;

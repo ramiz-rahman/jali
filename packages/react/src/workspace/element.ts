@@ -79,6 +79,8 @@ export function useMeasure(store: JaliStore) {
       posture?.removeEventListener("change", measure);
       folds.forEach((q) => q?.removeEventListener?.("change", measure));
     };
+    // Once per store: whether it was hydrating is read when the element attaches.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [store]);
   return ref;
 }

@@ -4,15 +4,7 @@
  * read-only) as well as one of the app's own. An app changes a layout with the operations (`layout.close`,
  * `layout.openBeside`, …) or `jali.actions`.
  */
-import type {
-  DeepReadonly,
-  Layout,
-  LayoutNode,
-  NodeId,
-  PaneNode,
-  SplitNode,
-  StackNode,
-} from "../types";
+import type { DeepReadonly, LayoutNode, NodeId, PaneNode, SplitNode, StackNode } from "../types";
 import * as draft from "./tree";
 
 /** A tree as given: the app's own, or one an instance gave (read-only). What comes back is read-only too. */
@@ -21,10 +13,7 @@ type Read<T> = DeepReadonly<T>;
 
 export { unzoom, noFocus } from "./tree";
 /** A deep copy, to edit: `clone(jali.getLayout())` is a layout of the app's own. */
-export const clone = draft.clone as {
-  (layout: DeepReadonly<Layout>): Layout;
-  <T>(value: T): T;
-};
+export const clone = draft.clone;
 /** Whether `node` is a row or a column. */
 export const isSplit = draft.isSplit as (node: Node) => node is Read<SplitNode>;
 /** Every node under `root` (itself first), in tree order. */

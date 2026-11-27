@@ -1,8 +1,7 @@
-import { own } from "@jali/core/adapter";
+import { own, can, sameRef, type PaneReportPatch, type Presentation } from "@jali/core/adapter";
 import type { NodeId, ObjectRef, PaneNode } from "@jali/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useJaliIcons } from "../icons/context";
-import { can, sameRef, type PaneReportPatch, type Presentation } from "@jali/core/adapter";
 import { KindIcon } from "../pane/icons";
 import { PaneBody, peekHost } from "../pane/PaneBody";
 import { UnsavedMark } from "../pane/Unsaved";

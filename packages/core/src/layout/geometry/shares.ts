@@ -108,7 +108,7 @@ function fill(
     }
     for (const i of freeze) {
       values[i] = low ? floor.get(i)! : cap(i);
-      total -= values[i]!;
+      total -= values[i];
     }
     pending = pending.filter((i) => !freeze.includes(i));
   }

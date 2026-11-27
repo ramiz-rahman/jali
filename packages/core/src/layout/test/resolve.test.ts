@@ -251,7 +251,7 @@ describe("resolve and fold", () => {
       function tree(depth: number): LayoutNode {
         const id = `n${nextId++}`;
         if (depth === 0 || random() < 0.3)
-          return pane(id, ["small", "list", "record", "inspector"][Math.floor(random() * 4)]!, {
+          return pane(id, ["small", "list", "record", "inspector"][Math.floor(random() * 4)], {
             size: random() < 0.25 ? { px: 200 + random() * 800 } : { weight: 0.5 + random() * 4 },
             ...(random() < 0.5 ? { linkedTo: "n1" } : {}),
           });
@@ -266,7 +266,7 @@ describe("resolve and fold", () => {
       const boxes = place(
         source,
         { focusHistory: [] },
-        fit([1920, 1440, 1280, 1024][sample % 4]!, 900),
+        fit([1920, 1440, 1280, 1024][sample % 4], 900),
       ).panes;
       const visible = boxes.filter((b) => !b.hidden);
       for (const b of boxes) {

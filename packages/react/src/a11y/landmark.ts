@@ -16,7 +16,8 @@ export const LabelContext = /* @__PURE__ */ createContext<{
 /** The instance's name, if it has one: `<JaliRoot>`'s, else `createJali({ label })`. */
 export function useWorkspaceLabel(): { label?: string | undefined; by?: string | undefined } {
   const named = useContext(LabelContext);
-  const label = named.label ?? useStore().env.label;
+  const store = useStore();
+  const label = named.label ?? store.env.label;
   return label === undefined ? named : { ...named, label };
 }
 

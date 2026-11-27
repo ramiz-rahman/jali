@@ -1,9 +1,8 @@
-import { own as ownOf } from "@jali/core/adapter";
+import { own as ownOf, chooseMenuItem, type TabMenuItem } from "@jali/core/adapter";
 import type { NodeId } from "@jali/core";
 import { useMemo } from "react";
 import { Menu, type MenuAt } from "../a11y/Menu";
 import { paneMenu } from "./actions";
-import { chooseMenuItem, type TabMenuItem } from "@jali/core/adapter";
 import { useJaliIcons } from "../icons/context";
 import { useModelValue, useStore } from "../state/react";
 import { ICON } from "../icons/sized";

@@ -1,12 +1,10 @@
-import { own } from "@jali/core/adapter";
+import { own, can, roleOf, titleOf, startPaneDrag } from "@jali/core/adapter";
 import { panelId, tabId, titleId } from "../ids";
 import type { Direction, NodeId, PaneNode } from "@jali/core";
 import { useRef, type KeyboardEvent } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { JaliStore, Tab, TabDrop } from "@jali/core/adapter";
-import { can } from "@jali/core/adapter";
-import { roleOf, titleOf, startPaneDrag } from "@jali/core/adapter";
 import { useEnv, usePaneAttributesOf, useStore, useUi } from "../state/react";
 import { Activity, activityLabel } from "./Activity";
 import { KindIcon } from "./icons";
@@ -56,6 +54,8 @@ function useTabReport(store: JaliStore, t: PaneNode, onLaidOut: () => void) {
   useIsomorphicLayoutEffect(() => {
     if (mounted.current) onLaidOut();
     mounted.current = true;
+    // Reports when what the tab shows changes; the parent's callback is read as it is then.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [title, marks, dirty]);
   return { title, marks, dirty, activity };
 }

@@ -1,10 +1,9 @@
-import { own } from "@jali/core/adapter";
+import { own, cssString, mostPressing, roleOf, titleOf } from "@jali/core/adapter";
 import type { Messages, NodeId, PaneActivity } from "@jali/core";
 import { useCallback, useRef, useState } from "react";
 import { useJaliIcons } from "../icons/context";
 import { Menu } from "../a11y/Menu";
 import type { Tab } from "@jali/core/adapter";
-import { cssString, mostPressing, roleOf, titleOf } from "@jali/core/adapter";
 import { useEntriesOf, useStore, useUi, type ReactJaliStore } from "../state/react";
 import { KindIcon } from "./icons";
 import { Activity, shelfActivity } from "./Activity";
@@ -234,6 +233,8 @@ export function TabOverflow({
   const close = useCallback((refocus: boolean) => {
     setOpen(false);
     if (refocus) btn.current?.focus();
+    // Made once: the button is a ref and setOpen a state setter.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, []);
   // Under the button, lined up with its end side: its right edge, or its left edge right to left.
   const at = () => {

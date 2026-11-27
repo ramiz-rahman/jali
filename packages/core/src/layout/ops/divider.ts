@@ -120,8 +120,8 @@ export function resetDivider(layout: Layout, parentId: string, index: number, ct
     // so the reset pair and its siblings share space in the same units again.
     for (const child of owner.children)
       if (!children.includes(child) && !child.userSized && child.base) {
-        changed ||= !sameSize(child.size, child.base!);
-        child.size = clone(child.base!);
+        changed ||= !sameSize(child.size, child.base);
+        child.size = clone(child.base);
       }
   }
   return changed ? next : layout;

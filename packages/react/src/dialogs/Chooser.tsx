@@ -1,9 +1,13 @@
 import { useMemo } from "react";
 import { useJaliIcons } from "../icons/context";
-import { mergeTargets, type MergeTarget } from "@jali/core/adapter";
+import {
+  mergeTargets,
+  type MergeTarget,
+  type ChooseOptions,
+  type ChooserState,
+} from "@jali/core/adapter";
 import { KindIcon } from "../pane/icons";
 import { bold, Parts, useModel, useStore, useUi } from "../state/react";
-import type { ChooseOptions, ChooserState } from "@jali/core/adapter";
 import { ListDialog } from "./ListDialog";
 import { closeThen } from "./close";
 

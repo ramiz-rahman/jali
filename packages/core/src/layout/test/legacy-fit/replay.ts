@@ -60,7 +60,7 @@ export function fold(
   if (homes.length < 2) return foldSlot(root, choice, fit, order);
   const tryAt = (home: Projected) => {
     const trial = copy(root);
-    return foldSlot(trial.root, trial.of.get(choice)!, fit, order, undefined, trial.of.get(home)!);
+    return foldSlot(trial.root, trial.of.get(choice)!, fit, order, undefined, trial.of.get(home));
   };
   const first = tryAt(homes[0]!);
   if (!tooSmall(first, fit)) return foldSlot(root, choice, fit, order, undefined, homes[0]);

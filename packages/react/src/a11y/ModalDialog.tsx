@@ -12,6 +12,8 @@ function tabStops(root: HTMLElement) {
       el.tabIndex >= 0 &&
       // Not one that isn't there to press: hidden, inert, or in something not displayed.
       !el.closest("[hidden], [inert]") &&
+      // Older browsers have no checkVisibility: undefined counts as visible.
+      // oxlint-disable-next-line typescript/no-unnecessary-boolean-literal-compare
       el.checkVisibility?.({ visibilityProperty: true }) !== false &&
       !(
         el instanceof HTMLInputElement &&

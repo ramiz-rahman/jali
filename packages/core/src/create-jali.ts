@@ -1,5 +1,5 @@
 import type { Allow } from "./actions/allow";
-import type { PhoneOptions } from "./env";
+import type { PhoneOptions, Preset } from "./env";
 import type { NoRoom } from "./actions/open";
 /**
  * `createJali`: one call from pane kinds and a layout to an instance that is ready to render.
@@ -28,7 +28,6 @@ import {
 } from "./pane-kinds";
 import { browserStorage, memoryStorage, type StoragePort } from "./ports";
 import type { ProfileBase } from "./profile";
-import type { Preset } from "./env";
 import type { BeforeClose } from "./state/apply";
 import type { Jali, PageOf } from "./state/instance";
 import { createJaliStore, type JaliConfig, type UrlWriter } from "./state/store";
@@ -295,7 +294,7 @@ export function createJali<
   } catch {
     /* no `process`: production */
   }
-  const store = createJaliStore(resolveOptions(options as JaliOptions));
+  const store = createJaliStore(resolveOptions(options));
   boot(store);
   // Only now: putting the first layout in place closes nothing the person had.
   store.guard = options.beforeClose;

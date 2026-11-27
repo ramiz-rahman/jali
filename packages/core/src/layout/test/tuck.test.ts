@@ -232,7 +232,7 @@ describe("tuck", () => {
     );
     const t = ok(core.tuck(tree, view("c"), "c", ctx(f)));
     // Something else removed the column: its only child (the home stack) took its place.
-    const gone = structuredClone(t.layout) as Layout;
+    const gone = structuredClone<Layout>(t.layout);
     const root = gone.root as { children: LayoutNode[] };
     const children = (root.children[1] as { children: LayoutNode[] }).children;
     root.children[1] = { id: "replacement", type: "column", size: { weight: 1 }, children };

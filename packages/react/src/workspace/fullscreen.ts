@@ -31,6 +31,8 @@ export function useFullScreen(store: JaliStore, m: ModelGeometry) {
       asked.current = false;
       document.exitFullscreen?.().catch(() => {});
     }
+    // Follows the full-screen pane only; the panes and the DOM are read as they are then.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [full]);
   useEffect(() => {
     const left = () => {

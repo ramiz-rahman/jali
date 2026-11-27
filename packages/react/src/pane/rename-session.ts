@@ -25,6 +25,8 @@ export function useRenameSession(pane: NodeId, title: string) {
       if (live.current) refocus();
       live.current = false;
     };
+    // Once, from mount to unmount: the cleanup is this session's own end.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, []);
 
   /** Puts focus back on the tab (or the pane), into the gap the field left. */

@@ -67,7 +67,7 @@ export function mergeReports(reports: readonly PaneReport[]) {
   const texts = [...new Set(ordered.flatMap((r) => (r.unsaved ? [r.unsaved] : [])))];
   const last = <K extends Field>(k: K) => ordered.findLast((r) => r[k] !== undefined)?.[k];
   return {
-    activity: mostPressing(ordered.map((r) => r.activity)) ?? ("idle" as PaneActivity),
+    activity: mostPressing(ordered.map((r) => r.activity)) ?? "idle",
     unsaved: texts.length ? texts.join(", ") : null,
     commands: commands.length ? commands : null,
     title: last("title") ?? null,
@@ -189,9 +189,9 @@ const ownName = (name: string) =>
  *  is left. */
 function ownAttributes(attributes: PaneAttributes | null): PaneAttributes | undefined {
   const kept = Object.entries(attributes ?? {}).filter(
-    ([k, v]) => ownName(k) && typeof v === "string",
+    (e): e is [string, string] => ownName(e[0]) && typeof e[1] === "string",
   );
-  return kept.length ? (Object.fromEntries(kept) as PaneAttributes) : undefined;
+  return kept.length ? Object.fromEntries(kept) : undefined;
 }
 
 const sameList = (a: readonly unknown[], b: readonly unknown[]) =>

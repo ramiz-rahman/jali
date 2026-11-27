@@ -1,5 +1,4 @@
-import type { HideResult, Layout, LayoutContext, ViewState } from "../types";
-import type { PaneNode } from "../types";
+import type { HideResult, Layout, LayoutContext, ViewState, PaneNode } from "../types";
 import { clone, find, noFocus, panes, parent, remove, unzoom } from "../tree/tree";
 import { beside } from "../tree/insert";
 import { hiddenOf, overlayOf, withOverlay } from "../fit/overlay";

@@ -1,4 +1,4 @@
-import { own } from "@jali/core/adapter";
+import { own, layout as core, type ModelGeometry, type ScrollerBox } from "@jali/core/adapter";
 /**
  * Rows that scroll sideways (`row({ scroll: "x" }, …)`, docs/research/scrolling-rows.md), on screen.
  *
@@ -19,7 +19,6 @@ import {
   type ReactNode,
 } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { layout as core, type ModelGeometry, type ScrollerBox } from "@jali/core/adapter";
 import { useGeometry, useStore, useUi } from "../state/react";
 import { STRIP_VIEWPORT } from "../dom";
 

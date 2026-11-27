@@ -372,7 +372,7 @@ function copyTree(n: LayoutNode, copy: (n: LayoutNode) => LayoutNode): LayoutNod
 export function splitPersonalSizes(layout: Layout): { layout: Layout; sizes: PersonalSizes } {
   const sizes: PersonalSizes = Object.create(null);
   const strip = (n: LayoutNode): LayoutNode => {
-    const out = { ...n } as LayoutNode;
+    const out = { ...n };
     if (n.base !== undefined || n.userSized) {
       sizes[n.id] = {
         size: n.size,
@@ -410,7 +410,7 @@ function sizesOf(entry: unknown): PersonalSizes[NodeId] | undefined {
 /** `layout` with the person's sizes put back on the nodes that still exist. Only sizes are taken from `sizes`, and
  *  only values a size can hold; anything else stored there is left out. */
 export function joinPersonalSizes(layout: Layout, sizes: PersonalSizes): Layout {
-  const put = (n: LayoutNode) => ({ ...n, ...sizesOf(ownOf(sizes, n.id)) }) as LayoutNode;
+  const put = (n: LayoutNode) => ({ ...n, ...sizesOf(ownOf(sizes, n.id)) });
   return { ...layout, root: copyTree(layout.root, put) };
 }
 

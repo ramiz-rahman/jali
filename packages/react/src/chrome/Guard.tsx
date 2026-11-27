@@ -28,6 +28,8 @@ export class Guard extends Component<Props, { failed: boolean }> {
   override componentDidUpdate() {
     if (this.seen !== this.context) {
       this.seen = this.context;
+      // A new retry context clears the failure: once, as it changes.
+      // oxlint-disable-next-line react/no-did-update-set-state
       if (this.state.failed) this.setState({ failed: false });
     }
   }

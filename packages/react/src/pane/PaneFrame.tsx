@@ -1,9 +1,5 @@
-import { own } from "@jali/core/adapter";
-import type { NodeId, PaneNode } from "@jali/core";
-import { memo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { PaneOutlet, usePaneParts } from "./content";
-import { TabMenu, type TabMenuAt } from "./TabMenu";
 import {
+  own,
   ALONE_CHROME,
   can,
   paneDomId,
@@ -13,11 +9,15 @@ import {
   sameFrame,
   type Frame,
   type JaliStore,
+  type Chrome,
 } from "@jali/core/adapter";
+import type { NodeId, PaneNode } from "@jali/core";
+import { memo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { PaneOutlet, usePaneParts } from "./content";
+import { TabMenu, type TabMenuAt } from "./TabMenu";
 import { usePaneAttributesOf, useStore, useUi, type ReactJaliStore } from "../state/react";
 import { DropZoneLabel } from "../workspace/DropIndicator";
 import { FollowControl, NotInResults } from "./FollowControl";
-import type { Chrome } from "@jali/core/adapter";
 import { PaneHeader } from "./PaneHeader";
 import { PaneTitle } from "./PaneTitle";
 import { TabStrip } from "./TabStrip";

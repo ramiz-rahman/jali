@@ -193,7 +193,7 @@ const badTuck = (t: unknown, tucked: Set<string>) =>
   t.pane === t.home ||
   !Number.isInteger(t.seq) ||
   (t.seq as number) < 0 ||
-  tucked.has(t.pane as string);
+  tucked.has(t.pane);
 
 function checkTucks(error: Walk["error"], tucks: unknown, cap: number): void {
   if (!Array.isArray(tucks) || tucks.length > cap) return error("overlay", "tucks must be records");

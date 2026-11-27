@@ -34,7 +34,7 @@ export function createHeaderSlot(): HeaderSlot {
     if (was.controls !== now.controls || was.el !== now.el) for (const fn of subs) fn();
   };
   const shown = (): ReactNode => {
-    const latest = Math.max(...[...owners].filter(([, c]) => c).map(([seq]) => seq));
+    const latest = Math.max(...[...owners].filter(([, c]) => !!c).map(([seq]) => seq));
     return owners.get(latest) ?? null;
   };
   return {

@@ -1,4 +1,4 @@
-import { own } from "@jali/core/adapter";
+import { own, cssString, flashTab, observeResize, scrolledFromStart } from "@jali/core/adapter";
 import type { PaneActivity } from "@jali/core";
 import type { Model, TuckedEntry } from "@jali/core/adapter";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
@@ -6,7 +6,6 @@ import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 
 import { useJaliShortcut } from "../commands/react";
-import { cssString, flashTab, observeResize, scrolledFromStart } from "@jali/core/adapter";
 import { useRovingKeys } from "../a11y/roving";
 import { Menu, type MenuAt } from "../a11y/Menu";
 import { Activity, shelfActivity } from "../pane/Activity";
@@ -132,10 +131,14 @@ function useShelfMeasure(
       setHiddenIds(out);
     }
   };
+  // Measures again when the shown items or the hidden ones change; the rest are refs and a setter.
+  // oxlint-disable-next-line react/exhaustive-deps
   useIsomorphicLayoutEffect(measure, [...shown, s.hiddenIds]);
   useEffect(() => {
     const sc = scroller.current;
     return sc ? observeResize(sc, measure) : undefined;
+    // Observes again when the count changes; the scroller is a ref.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [count]);
   return measure;
 }
@@ -146,6 +149,8 @@ function useMoreButton(setMenu: (at: MenuAt | null) => void) {
   const closeMenu = useCallback((refocus: boolean) => {
     setMenu(null);
     if (refocus) more.current?.focus();
+    // Made once: setMenu is a state setter.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, []);
   return { more, closeMenu };
 }

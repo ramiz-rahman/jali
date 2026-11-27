@@ -3,8 +3,13 @@
  * height the top one takes, and whether the on-screen keyboard is up (then the focused pane shows alone, so a field
  * in the lower pane isn't under the keyboard).
  */
-import { paneDomId, stackSplit, type Hinge, type JaliStore } from "@jali/core/adapter";
-import type { ModelGeometry } from "@jali/core/adapter";
+import {
+  paneDomId,
+  stackSplit,
+  type Hinge,
+  type JaliStore,
+  type ModelGeometry,
+} from "@jali/core/adapter";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { useModelValue, useStore } from "../state/react";
 
@@ -41,6 +46,8 @@ export function useStackAnnouncement(store: JaliStore, m: ModelGeometry, shown: 
       store.announce(m.stacked.hinge ? said.foldSplit(a, b) : said.stacked(a, b));
     }
     was.current = key;
+    // Says it once per pair of panes: the key names them.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [key]);
 }
 
