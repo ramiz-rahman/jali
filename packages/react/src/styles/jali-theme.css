@@ -1,5 +1,5 @@
 /*
- * Jali's default theme: Nil (Bengal indigo) on stone, the brand's warm ground (#EFEAE2). See docs/brand/README.md.
+ * Jali's default theme: Nil (Bengal indigo) on stone, the brand's warm ground (#EFEAE2).
  *
  * The --jali-* tokens are the only variables Jali's styles read. Jali declares each public one once, on the root, so a
  * host's own value wins wherever it is set: on :root, on any ancestor of the workspace, or on the Jali root

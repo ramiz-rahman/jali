@@ -3,14 +3,14 @@
  *
  *   @layer theme, base, jali, components, utilities;
  *   @import "tailwindcss";
- *   @import "@jali/react/styles.css";
- *   @import "@jali/react/tailwind.css";
+ *   @import "jali-layout/styles.css";
+ *   @import "jali-layout/tailwind.css";
  *
  * The layer line puts Jali above Tailwind's preflight and below your utilities, so a class on a Jali part
  * (data-[focused]:ring-2, say) wins without !important.
  *
- * It reads the semantic tokens of the host's @theme, with the same names as Chakni's token contract
- * (CHAKNI-INSTALLATION.md, "Token contract"), so an app themed for Chakni gets Jali in the same theme. Each one falls
+ * It reads the semantic tokens of the host's @theme, with the same names as Chakni's token contract,
+ * so an app themed for Chakni gets Jali in the same theme. Each one falls
  * back to Jali's own default for the current theme when the host does not define it. The host's tokens switch with its dark mode, so Jali
  * follows that switch. Tailwind drops theme variables nothing uses: this file uses them, so keep it in the build
  * Tailwind processes (or mark the theme `@theme static`).

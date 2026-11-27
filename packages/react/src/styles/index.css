@@ -1,7 +1,7 @@
 /*
  * Jali's styles: the default theme (the --jali-* tokens), then the workspace, all in the "jali" cascade layer. Declare
  * the layer order in your app so your own styles win, e.g. `@layer base, jali, components, utilities;`.
- * To retheme from a Tailwind theme, also import "@jali/react/tailwind.css".
+ * To retheme from a Tailwind theme, also import "jali-layout/tailwind.css".
  */
 @import "./jali-theme.css";
 @import "./workspace.css";

@@ -151,7 +151,7 @@ Jali's keys, in one place. See [`KeyboardOptions`](core/types.md#keyboardoptions
 
 ### actions
 
-*namespace*, from `jali (jali.actions)`
+*namespace*, from `jali-layout (jali.actions)`
 
 ```ts
 jali.actions.openBeside(pane: PaneTarget, ref: ObjectRef, options?: OpenBesideOptions): ActionResult

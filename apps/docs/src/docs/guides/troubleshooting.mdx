@@ -21,9 +21,9 @@ Each problem below starts with what you see, then says why and how to fix it. Qu
 
 ## Jali's styles are missing, or win over mine
 
-**Why:** the CSS cascade layers are in the wrong order, or `jali/styles.css` isn't imported.
+**Why:** the CSS cascade layers are in the wrong order, or `jali-layout/styles.css` isn't imported.
 
-**Fix:** import `jali/styles.css` once, and name the layer order before any of your styles: `@layer base, jali;` (with Tailwind 4, `@layer theme, base, jali, components, utilities;`). Styles in a later layer, or in no layer, win without `!important`. See [Theming](/guides/theming).
+**Fix:** import `jali-layout/styles.css` once, and name the layer order before any of your styles: `@layer base, jali;` (with Tailwind 4, `@layer theme, base, jali, components, utilities;`). Styles in a later layer, or in no layer, win without `!important`. See [Theming](/guides/theming).
 
 ## ⌘K does nothing
 

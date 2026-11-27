@@ -54,10 +54,10 @@ Jali does more than a splitter, and it weighs more. Measured with `pnpm size` in
 
 | What the app ships | Jali's core | Jali's React parts | Styles |
 | --- | --- | --- | --- |
-| The floor: one kind of pane, no features | 51.9 KB | 23.5 KB | 8.3 KB |
-| With `defaultFeatures()` | 55.4 KB | 26.2 KB | 8.3 KB |
-| Without React (`headless`) | 46.4 KB | | |
-| Only the layout tree (`row`, `column`, the `layout` namespace) | 10.3 KB | | |
+| The floor: one kind of pane, no features | 58.4 KB | 24.3 KB | 8.6 KB |
+| With `defaultFeatures()` | 62.6 KB | 27.3 KB | 8.6 KB |
+| Without React (`headless`) | 53.7 KB | | |
+| Only the layout tree (`row`, `column`, the `layout` namespace) | 10.9 KB | | |
 
 Each feature's own cost is on [Features](../guides/your-app.md#choose-features).
 

@@ -88,7 +88,7 @@ Jali's keys, in one place. See <Ref to="KeyboardOptions" page="/reference/core/t
 
 </Entry>
 
-<Entry name="actions" kind="namespace" from="jali (jali.actions)" note="A member of the instance, not an import" signature={`jali.actions.openBeside(pane: PaneTarget, ref: ObjectRef, options?: OpenBesideOptions): ActionResult`} example={readCode} exampleFile="actions.ts">
+<Entry name="actions" kind="namespace" from="jali-layout (jali.actions)" note="A member of the instance, not an import" signature={`jali.actions.openBeside(pane: PaneTarget, ref: ObjectRef, options?: OpenBesideOptions): ActionResult`} example={readCode} exampleFile="actions.ts">
 
 What an app asks the instance to do with panes and layouts; a curated page's actions are `jali.page` (<Ref to="JaliPage" page="/reference/core/types" />) and the dialogs' `jali.dialogs` (<Ref to="JaliDialogs" page="/reference/core/types" />). Each action reads the current state, makes its change once (layout, focus, address, announcement, toast) and returns what happened: `{ ok: true, pane }`, or `{ ok: false, reason }` with the reason it did not.
 

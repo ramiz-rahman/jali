@@ -94,7 +94,7 @@ Screen readers meet the panes as a region named "Panes", inside your page's own 
 
 ### Add the styles and the layer line
 
-`jali/styles.css` is Jali's default theme and the panes' layout. Every rule in it sits in a CSS cascade layer named `jali`.
+`jali-layout/styles.css` is Jali's default theme and the panes' layout. Every rule in it sits in a CSS cascade layer named `jali`.
 
 `app.css`
 
