@@ -239,62 +239,99 @@ export function readSearch(
   k: UrlKeys = urlKeys(),
 ): UrlRead | null {
   const q = new URLSearchParams(search);
-  const code = q.get(k.layout);
   // Longer than any address an instance writes: none of it is read (a layout link opens the fallback, a page link
   // opens the page without the panes it names).
   const tooLong = ownText(q, k) > MAX_LINK_TEXT;
-  // An older link's `peek=` is ignored: a peek is never in the address.
-  const view: Partial<ViewState> = {};
   // `?app=review` is the old combined lab app's form from before pages had ids (19 Nov 2026).
-  if (q.get(k.page) || (legacyKeys(k) && q.get("app") === "review")) {
-    const item = q.get(k.item) || undefined;
-    // Each object once, in the link's order, and at most OPEN_MAX: every one is a full open and fit.
-    const investigation: ObjectRef[] = [];
-    // The zoom's opened pane (`~N`, zoomText): followed through what the read leaves out, to its place among those read.
-    const zoom = q.get(k.zoom);
-    let place = (zoom?.startsWith("~") && Number(zoom.slice(1))) || 0,
-      zoomOpened = 0;
-    for (const text of tooLong ? [] : q.getAll(k.open)) {
-      place--;
-      // A hand-made link may name more than an instance writes: the first OPEN_MAX are read.
-      if (investigation.length >= OPEN_MAX) break;
-      const read = decodeRef(text);
-      if (!read || !Object.hasOwn(kinds, read.kind) || !readable(kinds, read)) continue;
-      // A link never sets a param only the app sets (`appOnly`): every ref read from it is without them.
-      const r = readRef(kinds, read);
-      // Each object once (`sameRef`: the same kind and params, in any key order); a scratch kind's panes are each
-      // their own, so each opened one comes back.
-      if (!kinds[r.kind]!.scratch && investigation.some((x) => sameRef(x, r))) continue;
-      investigation.push(r);
-      if (!place) zoomOpened = investigation.length;
-    }
-    const page = q.get(k.page) || undefined;
-    // Checked once the page's layout is built (`page.open`): only a pane it shows can be maximised.
-    if (zoom && (!zoom.startsWith("~") || zoom.startsWith("~~")))
-      view.zoomed = zoom.startsWith("~~") ? zoom.slice(1) : zoom;
-    return {
-      page: {
-        ...(page ? { page } : {}),
-        tab: q.get(k.tab) ?? "",
-        item,
-        investigation,
-        ...(zoomOpened ? { zoomOpened } : {}),
-      },
-      view,
-    };
+  if (q.get(k.page) || (legacyKeys(k) && q.get("app") === "review"))
+    return readPage(q, kinds, k, tooLong);
+  return readLayoutLink(q, kinds, k, tooLong);
+}
+
+/** A page link. An older link's `peek=` is ignored: a peek is never in the address. */
+function readPage(q: URLSearchParams, kinds: KindRegistry, k: UrlKeys, tooLong: boolean): UrlRead {
+  const zoom = q.get(k.zoom);
+  const { investigation, zoomOpened } = readOpened(q.getAll(k.open), kinds, zoom, tooLong);
+  const page = q.get(k.page) || undefined;
+  const view: Partial<ViewState> = pageZoom(zoom);
+  return {
+    page: {
+      ...(page ? { page } : {}),
+      tab: q.get(k.tab) ?? "",
+      item: q.get(k.item) || undefined,
+      investigation,
+      ...(zoomOpened ? { zoomOpened } : {}),
+    },
+    view,
+  };
+}
+
+/** A page link's maximised pane, by its id: checked once the page's layout is built (`page.open`), as only a pane it
+ *  shows can be maximised. `~N` names an opened pane (readOpened); `~~` starts an id that starts with `~`. */
+function pageZoom(zoom: string | null): Partial<ViewState> {
+  if (!zoom || (zoom.startsWith("~") && !zoom.startsWith("~~"))) return {};
+  return { zoomed: zoom.startsWith("~~") ? zoom.slice(1) : zoom };
+}
+
+/**
+ * The panes a page link opened: each object once, in the link's order, and at most OPEN_MAX (every one is a full open
+ * and fit). The zoom's opened pane (`~N`, zoomText) is followed through what the read leaves out, to its place among
+ * those read (`zoomOpened`, from 1; 0 for none).
+ */
+function readOpened(texts: string[], kinds: KindRegistry, zoom: string | null, tooLong: boolean) {
+  const investigation: ObjectRef[] = [];
+  let place = (zoom?.startsWith("~") && Number(zoom.slice(1))) || 0,
+    zoomOpened = 0;
+  for (const text of tooLong ? [] : texts) {
+    place--;
+    // A hand-made link may name more than an instance writes: the first OPEN_MAX are read.
+    if (investigation.length >= OPEN_MAX) break;
+    const r = readOpen(kinds, text, investigation);
+    if (!r) continue;
+    investigation.push(r);
+    if (!place) zoomOpened = investigation.length;
   }
+  return { investigation, zoomOpened };
+}
+
+/** One `open=` of a page link, unless it can't be read or names an object read already. */
+function readOpen(kinds: KindRegistry, text: string, read: ObjectRef[]): ObjectRef | undefined {
+  const ref = decodeRef(text);
+  if (!ref || !Object.hasOwn(kinds, ref.kind) || !readable(kinds, ref)) return undefined;
+  // A link never sets a param only the app sets (`appOnly`): every ref read from it is without them.
+  const r = readRef(kinds, ref);
+  // Each object once (`sameRef`: the same kind and params, in any key order); a scratch kind's panes are each
+  // their own, so each opened one comes back.
+  if (!kinds[r.kind]!.scratch && read.some((x) => sameRef(x, r))) return undefined;
+  return r;
+}
+
+/** A layout link, a code that could not be read, or a preset alone. */
+function readLayoutLink(
+  q: URLSearchParams,
+  kinds: KindRegistry,
+  k: UrlKeys,
+  tooLong: boolean,
+): UrlRead | null {
+  const code = q.get(k.layout);
   const preset = q.get(k.preset) || undefined;
   if (!code) return preset && !tooLong ? { openPreset: preset, view: {} } : null;
   const named = preset ? { preset } : {};
   const decoded = tooLong ? null : core.decode(code, kinds);
   if (!decoded) return { broken: code, view: {}, ...named };
   const layout = readLayout(kinds, decoded);
+  return { layout, view: layoutView(q, k, layout), ...named };
+}
+
+/** A layout link's view: its maximised pane and its scrolled rows. */
+function layoutView(q: URLSearchParams, k: UrlKeys, layout: Layout): Partial<ViewState> {
+  const view: Partial<ViewState> = {};
   const zoom = q.get(k.zoom);
   // Only a pane on screen can be maximised: one the layout hides is left unzoomed.
   if (zoomable(layout, zoom)) view.zoomed = zoom;
   const scroll = readScroll(q.get(k.scroll), layout);
   if (scroll) view.scroll = scroll;
-  return { layout, view, ...named };
+  return view;
 }
 
 /** `week:732,board:40`: offsets for rows of `layout` that scroll sideways. Anything else in it is left out. */
