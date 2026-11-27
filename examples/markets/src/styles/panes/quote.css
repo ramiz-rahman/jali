@@ -7,6 +7,10 @@
     padding: 10px 12px 12px;
     gap: 12px;
   }
+  /* More below what shows (ui/hooks/useMoreBelow.ts): the foot fades, so a row cut at the edge reads as more. */
+  .quote[data-more] {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  }
   .quote-head {
     display: flex;
     align-items: flex-start;
@@ -18,13 +22,8 @@
     min-width: 0;
   }
   .quote-id b {
-    font-family: var(--jali-font-mono);
-    font-weight: 500;
+    font-weight: 600;
     font-size: var(--mk-type-title);
-  }
-  .quote-id span {
-    color: var(--jali-text-subtle);
-    font-size: var(--mk-type-meta);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

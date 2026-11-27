@@ -2,7 +2,7 @@
  * One instrument's key figures: the price and today's change, the touch (Touch.tsx), the day's range (DayRange.tsx),
  * and what it is (figures.ts).
  */
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { InfoIcon } from "@phosphor-icons/react";
 import { definePane, useCommands, useJali, type PaneProps } from "jali-layout/react";
 import { facts } from "../../market/classes";
@@ -14,6 +14,7 @@ import * as f from "../../ui/format";
 import { Delta } from "../../ui/molecules/Delta";
 import { Empty } from "../../ui/molecules/Empty";
 import { Figures } from "../../ui/molecules/Figures";
+import { useMoreBelow } from "../../ui/hooks/useMoreBelow";
 import { prepareTicket } from "../../workspace/actions";
 import { chart } from "../chart";
 import { Known, symbolParams } from "../instrument";
@@ -55,6 +56,10 @@ function QuoteBody({
   const trade = (side: Side) => prepareTicket(jali, ticket, { symbol: inst.symbol, side }, from);
   const notTradable = tradable ? false : "Indices can't be traded";
 
+  // The quote scrolls when its pane is short; its foot fades while there is more below.
+  const body = useRef<HTMLDivElement>(null);
+  useMoreBelow(body);
+
   useCommands([
     { id: "buy", title: `Buy ${inst.symbol}`, disabled: notTradable, run: () => trade("buy") },
     { id: "sell", title: `Sell ${inst.symbol}`, disabled: notTradable, run: () => trade("sell") },
@@ -62,11 +67,11 @@ function QuoteBody({
   ]);
 
   return (
-    <div className="pane-body quote">
+    <div className="pane-body quote" ref={body}>
       <header className="quote-head">
+        {/* The header names the symbol ("BTCUSD quote"); the body leads with what it is. */}
         <div className="quote-id">
-          <b>{inst.symbol}</b>
-          <span>{inst.name}</span>
+          <b>{inst.name}</b>
         </div>
         <span className="chip">{label}</span>
         {inst.source ? (

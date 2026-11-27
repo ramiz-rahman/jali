@@ -19,7 +19,8 @@ test("moving through the watchlist moves the chart and the quote", async ({ page
   await expect(title(page, "chart")).toContainText("QBTL chart");
   await expect(title(page, "quote")).toContainText("QBTL quote");
   await expect(title(page, "book")).toContainText("QBTL book");
-  await expect(page.locator('.jali-pane[data-pane="quote"] .quote-id b')).toHaveText("QBTL");
+  // The header names the symbol; the body leads with what it is.
+  await expect(page.locator('.jali-pane[data-pane="quote"] .quote-id b')).toHaveText("Qubitline");
 });
 
 test("a desk switches the layout, and a reload keeps it from the address", async ({ page }) => {

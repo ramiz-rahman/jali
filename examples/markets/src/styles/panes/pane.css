@@ -4,7 +4,10 @@
  * columns appear as it widens and go as it narrows, before Jali folds it.
  */
 @layer app {
+  /* Its padding is inside its height, so a body that scrolls is the only thing that does: Jali's pane around it
+     never scrolls by the padding's few pixels as well. */
   .pane-body {
+    box-sizing: border-box;
     height: 100%;
     display: flex;
     flex-direction: column;
