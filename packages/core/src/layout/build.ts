@@ -126,6 +126,35 @@ export function tabs(...args: unknown[]): TabsDraft {
 const sizeOf = ({ px, weight }: SizeOptions): Size =>
   px !== undefined ? { px } : { weight: weight ?? 1 };
 
+/** A pane's options its node keeps, when given, in this order. */
+const PANE_FIELDS = ["linkedTo", "follows", "kept", "pinned", "role", "priority"] as const;
+
+function paneNode(id: NodeId, size: Size, d: PaneDraft): PaneNode {
+  const node: PaneNode = {
+    id,
+    type: "pane",
+    size,
+    ref: { kind: d.ref.kind, params: { ...d.ref.params } },
+  };
+  for (const key of PANE_FIELDS)
+    if (d.options[key] !== undefined) Object.assign(node, { [key]: d.options[key] });
+  return node;
+}
+
+const stackNode = (
+  id: NodeId,
+  size: Size,
+  children: PaneNode[],
+  active: NodeId | undefined,
+): LayoutNode => ({
+  id,
+  type: "stack",
+  size,
+  children,
+  active: active ?? children[0]?.id ?? "",
+  origin: "user",
+});
+
 /** The layout `input` stands for, with an id on every node. */
 export function toLayout(input: LayoutInput): Layout {
   if (isLayout(input)) return input as Layout;
@@ -160,32 +189,12 @@ export function toLayout(input: LayoutInput): Layout {
     const id = name(d);
     const size = sizeOf(d.options);
     if (d.type === "pane") {
-      const { hidden: off, linkedTo, follows, kept, pinned, role, priority } = d.options;
-      if (off) hidden.push(id);
-      const node: PaneNode = {
-        id,
-        type: "pane",
-        size,
-        ref: { kind: d.ref.kind, params: { ...d.ref.params } },
-      };
-      if (linkedTo !== undefined) node.linkedTo = linkedTo;
-      if (follows !== undefined) node.follows = follows;
-      if (kept !== undefined) node.kept = kept;
-      if (pinned !== undefined) node.pinned = pinned;
-      if (role !== undefined) node.role = role;
-      if (priority !== undefined) node.priority = priority;
-      return node;
+      if (d.options.hidden) hidden.push(id);
+      return paneNode(id, size, d);
     }
     if (d.type === "stack") {
       const children = d.children.map((c) => build(c) as PaneNode);
-      return {
-        id,
-        type: "stack",
-        size,
-        children,
-        active: d.options.active ?? children[0]?.id ?? "",
-        origin: "user",
-      };
+      return stackNode(id, size, children, d.options.active);
     }
     const split: SplitNode = { id, type: d.type, size, children: d.children.map(build) };
     if (d.type === "row" && d.options.scroll === "x") split.scroll = "x";
