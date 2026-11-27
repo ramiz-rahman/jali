@@ -11,7 +11,7 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: 12px 0 40vh;
+    padding: 12px 0 0;
     scroll-padding: 48px 0;
     margin: 0 12px 12px;
     background:
@@ -28,6 +28,13 @@
       inset 0 2px 4px var(--shade-3),
       0 0 0 3px var(--body-wall),
       0 1px 0 3px var(--seam-lit);
+  }
+  /* Room after the last line, so following playback can bring it up the sheet. Content, not padding: padding is a
+     floor the list can't shrink below, and a short pane would scroll the toolbar away instead. */
+  .tr-rows::after {
+    content: "";
+    display: block;
+    height: 40vh;
   }
   .tr-seg {
     position: relative;
