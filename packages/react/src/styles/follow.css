@@ -14,6 +14,14 @@
     border: 1px solid var(--jali-border);
     border-radius: var(--jali-radius-chip);
     cursor: pointer;
+    position: relative;
+  }
+  /* 20px to look at, 24px to hit (WCAG 2.5.8). */
+  .jali-follow-toggle::before {
+    content: "";
+    position: absolute;
+    inset-block: -0.125rem;
+    inset-inline: 0;
   }
   /* Drawn 20px tall, as a chip in the header; its hit area is 24px (WCAG 2.5.8). */
   .jali-follow-toggle {

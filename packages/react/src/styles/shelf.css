@@ -89,6 +89,16 @@
     cursor: pointer;
     border-radius: calc(var(--jali-radius-chip) * 1.25);
     border-radius: round(down, var(--jali-radius-chip) * 1.25, 1px);
+    position: relative;
+  }
+  /* The shelf's small controls are 20px to look at and 24px to hit (WCAG 2.5.8). */
+  .jali-shelf-chip-main::before,
+  .jali-shelf-more::before,
+  .jali-shelf-chip-put::before {
+    content: "";
+    position: absolute;
+    inset-block: -0.125rem;
+    inset-inline: 0;
   }
   .jali-shelf-chip-main:focus-visible {
     outline: 2px solid var(--jali-focus-ring);
@@ -101,6 +111,7 @@
   }
   .jali-shelf-chip-put {
     display: grid;
+    position: relative;
     place-items: center;
     width: 0;
     height: 1.125rem;
@@ -111,7 +122,6 @@
     border-radius: calc(var(--jali-radius-chip) * 1.25);
     border-radius: round(down, var(--jali-radius-chip) * 1.25, 1px);
     cursor: pointer;
-    overflow: hidden;
     opacity: 0;
     pointer-events: none;
   }
@@ -121,6 +131,11 @@
     opacity: 1;
     pointer-events: auto;
     margin-inline-end: 1px;
+  }
+  /* 18px tall inside the chip's border: the hit area reaches past it to 24 by 24. */
+  .jali-shelf-chip-put::before {
+    inset-block: -0.1875rem;
+    inset-inline: -0.125rem;
   }
   .jali-shelf-chip-put:hover {
     background: color-mix(in srgb, var(--jali-text) 10%, transparent);
@@ -141,6 +156,7 @@
     font: inherit;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
+    position: relative;
   }
   .jali-shelf-more:hover,
   .jali-shelf-more[aria-expanded="true"] {
@@ -179,6 +195,13 @@
   .jali-shelf-menu button:hover,
   .jali-shelf-menu button:focus-visible {
     background: var(--jali-hover);
+  }
+  /* The menu's buttons are unstyled, and a background-only focus mark is dropped in forced colours. */
+  @media (forced-colors: active) {
+    .jali-shelf-menu button:focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
   .jali-shelf-menu small {
     margin-inline-start: auto;

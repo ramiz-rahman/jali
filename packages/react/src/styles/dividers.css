@@ -39,6 +39,17 @@
     top: -0.1875rem;
     bottom: -0.1875rem;
   }
+  /* A finger needs more than 12px: 28px around the line. */
+  @media (pointer: coarse) {
+    .jali-divider-row::before {
+      left: -0.6875rem;
+      right: -0.6875rem;
+    }
+    .jali-divider-column::before {
+      top: -0.6875rem;
+      bottom: -0.6875rem;
+    }
+  }
   .jali-divider-line {
     position: absolute;
     background: transparent;
@@ -211,6 +222,25 @@
   }
   .jali-stack-divider:focus-visible::after {
     box-shadow: 0 0 0 3px var(--jali-accent-mid);
+  }
+
+  /* Forced colours drop backgrounds: a divider's line, handle, drag line and tick, the stacked grabber and a fold's
+     hinge are drawn in system colours instead. */
+  @media (forced-colors: active) {
+    .jali-divider:hover .jali-divider-line,
+    .jali-fold-line,
+    .jali-stack-divider::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    .jali-divider-handle,
+    .jali-divider-visual .jali-divider-line,
+    .jali-divider-tick,
+    .jali-stack-divider[data-dragging]::after,
+    .jali-stack-divider:focus-visible::after {
+      forced-color-adjust: none;
+      background: Highlight;
+    }
   }
 
   /* A fold's hinge: a hairline where the two halves meet. */

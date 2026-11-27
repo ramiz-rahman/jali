@@ -22,6 +22,7 @@ async function axe(page: Page) {
     "wcag2aa",
     "wcag21a",
     "wcag21aa",
+    "wcag22aa",
     "best-practice",
   ]);
   for (const s of JALI) if (await page.locator(s).count()) b = b.include(s);

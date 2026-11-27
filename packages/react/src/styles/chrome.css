@@ -208,6 +208,14 @@
     font-size: var(--jali-text-sm);
     font-weight: 500;
     cursor: pointer;
+    position: relative;
+  }
+  /* 22px to look at, 24px to hit (WCAG 2.5.8). */
+  .jali-inv-back::before {
+    content: "";
+    position: absolute;
+    inset-block: -0.0625rem;
+    inset-inline: 0;
   }
   .jali-inv-back:hover {
     border-color: var(--jali-text-muted);

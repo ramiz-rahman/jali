@@ -574,9 +574,14 @@
   /* Forced colours (Windows High Contrast) drop backgrounds, shadows and tints: the shown tab's underline is drawn
      in a system colour instead. */
   @media (forced-colors: active) {
-    .jali-tab-indicator {
+    .jali-tab-indicator,
+    .jali-tab-item[data-drop]::before {
       forced-color-adjust: none;
       background: Highlight;
+    }
+    .jali-unsaved {
+      forced-color-adjust: none;
+      background: CanvasText;
     }
   }
 }

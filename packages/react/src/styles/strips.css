@@ -86,6 +86,12 @@
   .jali-strip-thumb:active {
     cursor: grabbing;
   }
+  @media (forced-colors: active) {
+    .jali-strip-thumb {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .jali-strip-fade,
     .jali-strip-thumb {
