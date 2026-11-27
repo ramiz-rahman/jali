@@ -1,31 +1,28 @@
 /*
- * Loan review's own look, after Infisical's: black on white with hairline frames, square corners, Be Vietnam Pro, a
- * forest green for links and volt (#f7fe62) as a highlighter. Volt marks only what is waiting for a decision: the
- * queue's waiting count, an application waiting for review, its requested amount and "This request" on the ladder.
+ * Loan review's own look: a modern business app, in the family of a mail client or a CRM. White working surfaces on a
+ * light grey frame, hairline borders and soft corners, Be Vietnam Pro throughout, and one blue for what is chosen,
+ * focused, or the next thing to do (Approve). A status is a soft pill in its colour; what waits for a decision is amber.
  *
  * Set on Jali's own tokens so every part of Jali follows (dialogs, ⌘K, panes, the page's tabs), on the scopes Jali uses
  * for light and dark, unlayered, so they win over Jali's layer and the shared shell's. Imported last (main.tsx), so the
  * shared --type-* scale (unlayered too) is overridden here by source order. The app's own tokens are --lr-*.
  */
 :root {
-  --lr-volt: #f7fe62;
-  --lr-on-volt: #000000;
   --lr-font:
     "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
-  /* Headings: medium weight, drawn in tight, as Infisical sets its headlines. */
-  --lr-track-display: -0.025em;
-  --lr-track-title: -0.015em;
+  --lr-track-display: -0.02em;
+  --lr-track-title: -0.01em;
 
   --jali-font: var(--lr-font);
   /* No second face: figures line up by tabular numerals (font-variant-numeric), not by a monospace. */
   --jali-font-mono: var(--lr-font);
-  --jali-radius: 0;
-  --jali-radius-control: 0;
-  --jali-radius-menu: 0;
-  --jali-radius-chip: 2px;
+  --jali-radius: 10px;
+  --jali-radius-control: 8px;
+  --jali-radius-menu: 10px;
+  --jali-radius-chip: 999px;
+  --lr-radius-card: 12px;
 
-  /* A step up from the shared scale throughout: dense figures read at a glance only at a comfortable size. */
   --type-caption: 12px;
   --type-meta: 13px;
   --type-body: 14px;
@@ -42,105 +39,102 @@
 :root,
 .light,
 [data-theme="light"] {
-  --lr-link: #0b4f36;
-  --lr-paper-2: #fafafa;
-  /* The ground Overview's cards sit on: a step under them, in both themes, so a card reads as lifted. */
-  --lr-ground: #f4f4f4;
-  --lr-request-edge: #000000;
+  /* The frame the white surfaces sit in: Overview's ground, the page bar's recesses. */
+  --lr-ground: #f4f5f7;
+  --lr-paper-2: #f8f9fa;
+  --lr-link: #3451d1;
+  /* Waiting for a decision. */
+  --lr-waiting: #fdf0d9;
+  --lr-on-waiting: #8a4a06;
+  --lr-card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --lr-lift: 0 1px 2px rgba(16, 24, 40, 0.08), 0 0 0 1px rgba(16, 24, 40, 0.04);
 
-  --jali-canvas: #eeeeee;
+  --jali-canvas: #f4f5f7;
   --jali-surface: #ffffff;
   --jali-surface-raised: #ffffff;
-  --jali-border: #e2e2e2;
-  --jali-border-strong: #d1d1d1;
-  --jali-control: #6f6f6f;
-  --jali-hover: #f5f5f5;
-  --jali-text: #000000;
-  --jali-text-muted: #3b3b3b;
-  --jali-text-subtle: #555555;
-  --jali-text-faint: #949494;
-  /* Selection and focus are black, as Infisical's; the brand is its forest green. */
-  --jali-accent: #000000;
-  --jali-accent-soft: #f3f8e2;
+  --jali-border: #e7e8ec;
+  --jali-border-strong: #d5d7dd;
+  --jali-control: #8a8f9a;
+  --jali-hover: #f4f5f7;
+  --jali-text: #15171c;
+  --jali-text-muted: #3c404a;
+  --jali-text-subtle: #5e636f;
+  --jali-text-faint: #9a9faa;
+  /* Selection, focus and the next thing to do: one blue. */
+  --jali-accent: #3451d1;
+  --jali-accent-soft: #eef1fd;
+  --jali-accent-weak: #eef1fd;
   --jali-on-accent: #ffffff;
-  --jali-brand: #0b4f36;
-  --jali-working: #0b6197;
-  --jali-live: #416719;
-  --jali-blocked: #b45309;
-  --jali-done: #0f7a47;
-  --jali-failed: #b82924;
+  --jali-brand: #3451d1;
+  --jali-working: #6246d0;
+  --jali-live: #1a7f45;
+  --jali-blocked: #a85a07;
+  --jali-done: #1a7f45;
+  --jali-failed: #c4352b;
   --jali-on-status: #ffffff;
-  --jali-chip: #000000;
+  --jali-chip: #15171c;
   --jali-on-chip: #ffffff;
-  --jali-scrim: rgba(0, 0, 0, 0.2);
-  --jali-scrim-light: rgba(0, 0, 0, 0.08);
-  /* Panes opened while investigating: Infisical's info blue, apart from black focus and volt requests. */
-  --jali-opened-bg: #f3f9ff;
-  --jali-opened-line: #c4e2fb;
-  --jali-opened-mark: #147bbb;
-  --jali-opened-ink: #0b4c76;
-  /* Shadows only where something floats: dialogs, menus, a peek. Panes sit flat in their frames. */
-  --jali-shadow-dialog: 0 24px 64px -16px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.06);
-  --jali-shadow-menu: 0 12px 32px -8px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.04);
-  --jali-shadow-chip: 0 8px 24px -8px rgba(0, 0, 0, 0.28);
-  --jali-shadow-peek: -16px 0 40px -20px rgba(0, 0, 0, 0.22);
-  --jali-shadow-zoom: 0 16px 40px -16px rgba(0, 0, 0, 0.22);
+  --jali-scrim: rgba(16, 24, 40, 0.3);
+  --jali-scrim-light: rgba(16, 24, 40, 0.16);
+  /* Panes opened while investigating: a pale tint of the blue. */
+  --jali-opened-bg: #f3f5fe;
+  --jali-opened-line: #d6ddfa;
+  --jali-opened-mark: #3451d1;
+  --jali-opened-ink: #263e9e;
+  --jali-shadow-dialog: 0 24px 64px -16px rgba(16, 24, 40, 0.24), 0 0 0 1px rgba(16, 24, 40, 0.06);
+  --jali-shadow-menu: 0 12px 32px -8px rgba(16, 24, 40, 0.18), 0 0 0 1px rgba(16, 24, 40, 0.06);
+  --jali-shadow-chip: 0 8px 24px -8px rgba(16, 24, 40, 0.26);
+  --jali-shadow-peek: -16px 0 40px -20px rgba(16, 24, 40, 0.24);
+  --jali-shadow-zoom: 0 16px 40px -16px rgba(16, 24, 40, 0.24);
   --jali-shadow-raised: 0 0 #0000;
 }
 
 .dark,
 [data-theme="dark"] {
-  --lr-link: #c5df58;
-  --lr-paper-2: #15181e;
-  --lr-ground: #0b0d10;
-  --lr-request-edge: var(--lr-volt);
+  --lr-ground: #0e1013;
+  --lr-paper-2: #1a1d22;
+  --lr-link: #8da2f7;
+  --lr-waiting: #3a2a10;
+  --lr-on-waiting: #f5c66f;
+  --lr-card-shadow: 0 0 #0000;
+  --lr-lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px #30343c;
 
-  --jali-canvas: #0b0d10;
-  --jali-surface: #111419;
-  --jali-surface-raised: #1a1d22;
-  --jali-border: #26272b;
-  --jali-border-strong: #36383d;
-  --jali-control: #707174;
-  --jali-hover: #1e1f22;
-  --jali-text: #ebebeb;
-  --jali-text-muted: #cfd0d2;
-  --jali-text-subtle: #adaeb0;
-  --jali-text-faint: #707174;
-  /* Infisical's dark focus is volt. */
-  --jali-accent: var(--lr-volt);
-  --jali-accent-soft: #232c0e;
-  --jali-on-accent: #000000;
-  --jali-brand: #c5df58;
-  --jali-working: #71bef5;
-  --jali-live: #a6c83d;
-  --jali-blocked: #ffbd3d;
-  --jali-done: #a6c83d;
-  --jali-failed: #fca5a5;
-  --jali-on-status: #0b0d10;
-  --jali-chip: #ebebeb;
-  --jali-on-chip: #0b0d10;
+  --jali-canvas: #0e1013;
+  --jali-surface: #16181c;
+  --jali-surface-raised: #1d2025;
+  --jali-border: #262a30;
+  --jali-border-strong: #353a42;
+  --jali-control: #6f7580;
+  --jali-hover: #1f2228;
+  --jali-text: #eceef2;
+  --jali-text-muted: #c9ccd3;
+  --jali-text-subtle: #9ca1ab;
+  --jali-text-faint: #646a75;
+  --jali-accent: #8da2f7;
+  --jali-accent-soft: #1d2442;
+  --jali-accent-weak: #1d2442;
+  --jali-on-accent: #0e1013;
+  --jali-brand: #8da2f7;
+  --jali-working: #b4a2f5;
+  --jali-live: #5fcf95;
+  --jali-blocked: #eeab4e;
+  --jali-done: #5fcf95;
+  --jali-failed: #f2887e;
+  --jali-on-status: #0e1013;
+  --jali-chip: #eceef2;
+  --jali-on-chip: #0e1013;
   --jali-scrim: rgba(0, 0, 0, 0.6);
   --jali-scrim-light: rgba(0, 0, 0, 0.4);
-  --jali-opened-bg: #122129;
-  --jali-opened-line: #0d3b5a;
-  --jali-opened-mark: #379ddb;
-  --jali-opened-ink: #71bef5;
-  --jali-shadow-dialog: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px #36383d;
-  --jali-shadow-menu: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px #36383d;
+  --jali-opened-bg: #181d33;
+  --jali-opened-line: #29325a;
+  --jali-opened-mark: #8da2f7;
+  --jali-opened-ink: #b8c5fa;
+  --jali-shadow-dialog: 0 24px 64px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px #353a42;
+  --jali-shadow-menu: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px #353a42;
   --jali-shadow-chip: 0 8px 24px -8px rgba(0, 0, 0, 0.7);
   --jali-shadow-peek: -16px 0 40px -20px rgba(0, 0, 0, 0.8);
   --jali-shadow-zoom: 0 16px 40px -16px rgba(0, 0, 0, 0.8);
   --jali-shadow-raised: 0 0 #0000;
-}
-
-/* The highlighter: volt behind the words, square, as Infisical marks its headlines. */
-.lr-mark {
-  background: var(--lr-volt);
-  color: var(--lr-on-volt);
-  padding: 0 0.2em;
-  margin: 0 -0.2em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
 }
 
 /* ---------- the shared shell, in Loan review's look (the shell's own rules are in the "app" layer) ---------- */
@@ -151,8 +145,8 @@ body {
   gap: 1.25rem;
   padding: 0 1rem;
 }
-/* Loan review's own mark in the top bar: a black tile with one volt square, the application waiting. Jali's lockup
-   stays in the status line, which says the app is built with it. */
+/* Loan review's own mark in the top bar: a blue tile with a house's roofline. Jali's lockup stays in the status line,
+   which says the app is built with it. */
 .topbar .brand-lockup {
   display: none;
 }
@@ -162,16 +156,26 @@ body {
 .brand::before {
   content: "";
   flex: none;
-  width: 20px;
-  height: 20px;
-  background:
-    linear-gradient(var(--lr-volt), var(--lr-volt)) right 3px bottom 3px / 8px 8px no-repeat,
-    var(--jali-text);
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--jali-accent);
 }
-:is(.dark, [data-theme="dark"]) .brand::before {
-  background:
-    linear-gradient(#000, #000) right 3px bottom 3px / 8px 8px no-repeat,
-    var(--lr-volt);
+/* The house, cut from the tile's colour in the page's own (a mask, so it follows the theme). */
+.brand::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin-left: 5px;
+  background: var(--jali-on-accent);
+  -webkit-mask: var(--lr-house) center / contain no-repeat;
+  mask: var(--lr-house) center / contain no-repeat;
+  pointer-events: none;
+}
+.brand {
+  position: relative;
+  --lr-house: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.2 1 7.4l1.1 1.2.9-.8V14.5h3.8v-4h2.4v4H13V7.8l.9.8L15 7.4z'/%3E%3C/svg%3E");
 }
 .brand-name {
   font-size: 16px;
@@ -179,43 +183,50 @@ body {
   letter-spacing: var(--lr-track-title);
 }
 .sample-note {
-  padding: 2px 6px;
-  border: 1px dashed var(--jali-border-strong);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--jali-canvas);
   color: var(--jali-text-subtle);
+  font-size: var(--type-caption);
 }
 
-/* The page's mode, Single or Split: one framed control, the chosen side filled black (Infisical's primary). */
+/* The page's mode, Single or Split, and every other choice of a few (Settings): a grey track, the chosen side a white
+   tab lifted out of it. */
 .jali-page-bar [role="radiogroup"] {
-  gap: 0;
-  border: 1px solid var(--jali-border-strong);
+  gap: 2px;
+  padding: 2px;
+  border-radius: calc(var(--jali-radius-control) + 2px);
+  background: var(--jali-canvas);
 }
 .jali-page-bar [role="radio"] {
-  height: 30px;
+  height: 28px;
   padding: 0 12px;
   border: 0;
+  border-radius: var(--jali-radius-control);
   color: var(--jali-text-subtle);
   font-weight: 500;
 }
 .jali-page-bar [role="radio"]:hover {
-  background: var(--jali-hover);
   color: var(--jali-text);
 }
 .jali-page-bar [role="radio"][aria-checked="true"] {
-  background: var(--jali-text);
-  color: var(--jali-surface);
+  background: var(--jali-surface-raised);
+  color: var(--jali-text);
+  box-shadow: var(--lr-lift);
 }
 
-/* ⌘K: Infisical's grey secondary button. */
+/* ⌘K: a quiet grey key. */
 .kbd-btn {
-  height: 32px;
-  padding: 0 12px;
+  height: 30px;
+  padding: 0 10px;
   border: 0;
+  border-radius: var(--jali-radius-control);
   background: var(--jali-canvas);
-  color: var(--jali-text);
+  color: var(--jali-text-muted);
   font-weight: 500;
 }
 .kbd-btn:hover {
-  background: var(--jali-border-strong);
+  background: var(--jali-border);
   color: var(--jali-text);
 }
 .kbd-btn span {
@@ -237,6 +248,20 @@ body {
   .brand {
     gap: 0.5rem;
   }
+  /* A phone's top bar holds the mark, the name, the note and four buttons: the mark and the note give way first. */
+  .brand::before {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+  }
+  .brand::after {
+    width: 12px;
+    height: 12px;
+    margin-left: 4px;
+  }
+  .sample-note {
+    padding: 1px 6px;
+  }
   .kbd-btn {
     padding: 0 0.5rem;
   }
@@ -249,15 +274,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.toast {
-  border-radius: 0 !important;
-}
-
 /* ---------- Jali's page: its tabs and panes ---------- */
 .jali-page-tab {
   height: 2.75rem;
   padding: 0 0.75rem;
   color: var(--jali-text-subtle);
+  font-weight: 500;
 }
 /* Unlayered, this colour beats every state Jali's layer gives a tab, so the states are said again here. */
 .jali-page-tab:hover,
@@ -274,9 +296,9 @@ body {
 }
 
 /* ---------- Settings, in Loan review's look ----------
-   Jali's dialog is a plain list. Here: a sheet of short sections, each a title and its control. A choice is one framed
-   control, the chosen side filled, as the page bar's Single/Split; the pane cap a field with its rule beside; the keys a
-   quiet table of caps. Square, as every other frame in the app: its shadow, not its corners, says it floats. */
+   Jali's dialog is a plain list. Here: short sections, each a title and its control. A choice is a grey track with the
+   chosen side a white tab in it, as the page bar's Single/Split; the pane cap a field with its rule beside; the keys a
+   quiet table of caps. */
 .jali-settings {
   width: min(32rem, calc(100vw - 2rem));
   padding: 0 0 6px;
@@ -291,7 +313,8 @@ body {
   border-bottom: 1px solid var(--jali-border);
 }
 .jali-settings h2 {
-  font-size: var(--type-heading);
+  font-size: 20px;
+  font-weight: 600;
   letter-spacing: var(--lr-track-title);
 }
 .jali-settings fieldset {
@@ -309,8 +332,8 @@ body {
   color: var(--jali-text);
   margin-bottom: 10px;
 }
-/* A choice: one framed control, the chosen side filled. Each side as wide as its words where there is room (wrapping
-   only when narrow); Theme's three sides equal. The radio stays for keyboard and assistive technology, out of sight;
+/* A choice: a track, its sides as wide as their words where there is room (wrapping only when narrow), Theme's three
+   equal; the chosen side a white tab. The radio stays for keyboard and assistive technology, out of sight;
    the side itself shows the choice and, inside its edge, the focus. A checkbox row (the status line's) stays a row. */
 .jali-settings fieldset:has(> .jali-setting [type="radio"]) {
   grid-template-columns: repeat(2, auto);
@@ -321,12 +344,16 @@ body {
 .jali-settings fieldset:has(> .jali-setting [type="radio"]) legend {
   grid-column: 1 / -1;
 }
+/* Each side sits in the track's grey, edged by it, so together they read as one track; the chosen side is white inside
+   that edge. */
 .jali-settings .jali-setting:has([type="radio"]) {
   position: relative;
   justify-content: center;
   min-height: 36px;
-  padding: 6px 12px;
-  border: 1px solid var(--jali-border-strong);
+  padding: 5px 12px;
+  border: 2px solid var(--jali-canvas);
+  border-radius: 0;
+  background: var(--jali-canvas);
   color: var(--jali-text-subtle);
   font-weight: 500;
   line-height: 1.3;
@@ -335,16 +362,19 @@ body {
     background-color 120ms ease,
     color 120ms ease;
 }
-.jali-settings .jali-setting + .jali-setting:has([type="radio"]) {
-  border-left: 0;
+.jali-settings .jali-setting:has([type="radio"]):first-of-type {
+  border-radius: calc(var(--jali-radius-control) + 2px) 0 0 calc(var(--jali-radius-control) + 2px);
+}
+.jali-settings .jali-setting:has([type="radio"]):last-of-type {
+  border-radius: 0 calc(var(--jali-radius-control) + 2px) calc(var(--jali-radius-control) + 2px) 0;
 }
 .jali-settings .jali-setting:has([type="radio"]):hover {
-  background: var(--jali-hover);
   color: var(--jali-text);
 }
 .jali-settings .jali-setting:has([type="radio"]:checked) {
-  background: var(--jali-text);
-  color: var(--jali-surface);
+  background: var(--jali-surface-raised);
+  border-radius: calc(var(--jali-radius-control) + 2px);
+  color: var(--jali-text);
 }
 .jali-settings .jali-setting [type="radio"] {
   position: absolute;
@@ -355,13 +385,10 @@ body {
 }
 .jali-settings .jali-setting:has([type="radio"]:focus-visible) {
   outline: 2px solid var(--jali-accent);
-  outline-offset: -5px;
-}
-.jali-settings .jali-setting:has([type="radio"]:checked:focus-visible) {
-  outline-color: var(--jali-surface);
+  outline-offset: -2px;
 }
 .jali-settings .jali-setting [type="checkbox"] {
-  accent-color: var(--jali-text);
+  accent-color: var(--jali-accent);
 }
 .jali-settings .jali-setting:has([type="checkbox"]) {
   gap: 10px;

@@ -26,13 +26,14 @@
 }
 .rv-stats dd {
   margin: 2px 0 0;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 500;
   letter-spacing: var(--lr-track-title);
   font-variant-numeric: tabular-nums;
 }
 .rv-stats dd.rv-note {
   margin-top: 0;
+  font-family: inherit;
 }
 .rv-stats [data-tone="warn"] dd:not(.rv-note) {
   color: var(--warn);
@@ -92,8 +93,8 @@
   color: var(--text-2);
 }
 .rv-gauge-value {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 22px;
+  font-weight: 550;
   letter-spacing: var(--lr-track-title);
   font-variant-numeric: tabular-nums;
 }
@@ -108,12 +109,14 @@
   position: relative;
   height: 4px;
   margin: 10px 0 8px;
-  background: var(--hover);
+  border-radius: 2px;
+  background: var(--jali-canvas);
 }
-/* A ratio inside its limit fills in ink; only one outside the program's comfort takes its tone. */
+/* A ratio inside its limit fills in grey; only one outside the program's comfort takes its tone. */
 .rv-gauge-fill {
   position: absolute;
   inset: 0 auto 0 0;
+  border-radius: 2px;
   background: var(--text-3);
   transform-origin: left;
 }
@@ -138,23 +141,23 @@
 
 /* The payment: one stacked bar, then its lines with a swatch each. */
 .rv-pay {
-  /* An ink ramp for what every payment has; hues only for the lines some loans add. */
-  --pay-1: #1c1c1c;
-  --pay-2: #6e6e6e;
-  --pay-3: #b4b4b4;
-  --pay-4: #0b4f36;
-  --pay-5: #b45309;
-  --pay-6: #476a8c;
+  /* A blue ramp for what every payment has; other hues only for the lines some loans add. */
+  --pay-1: #24508a;
+  --pay-2: #7d9cc4;
+  --pay-3: #c3d2e4;
+  --pay-4: #3c6b35;
+  --pay-5: #b0661a;
+  --pay-6: #6b5a8e;
   display: grid;
   gap: 12px;
 }
 :is(.dark, [data-theme="dark"]) .rv-pay {
-  --pay-1: #e4e4e4;
-  --pay-2: #8f8f8f;
-  --pay-3: #4c4c4c;
-  --pay-4: #c5df58;
-  --pay-5: #ffbd3d;
-  --pay-6: #7fa3c7;
+  --pay-1: #9fbde6;
+  --pay-2: #5d7ea8;
+  --pay-3: #34465e;
+  --pay-4: #9cc48f;
+  --pay-5: #e6b35c;
+  --pay-6: #b3a3d6;
 }
 .rv-pay [data-line="principalInterest"] {
   --swatch: var(--pay-1);
@@ -178,6 +181,7 @@
   display: flex;
   gap: 2px;
   height: 10px;
+  border-radius: 3px;
   overflow: hidden;
   transform-origin: left;
 }
@@ -206,6 +210,7 @@
 .rv-pay-lines dt i {
   width: 10px;
   height: 10px;
+  border-radius: 2px;
   background: var(--swatch);
 }
 .rv-pay-lines dd {

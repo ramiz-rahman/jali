@@ -4,7 +4,7 @@
  * view never moves the queue); F6 reaches it (`data-pane-region`). Choosing one makes it the page's item.
  *
  * Collapsed (chrome.ts), it is a slim strip: where this application sits in the queue, and the queue as a column of
- * squares, one per application (volt while it waits, the open one in ink), still a listbox that J/K and clicks move:
+ * squares, one per application (amber while it waits, the open one in blue), still a listbox that J/K and clicks move:
  * each option is a row (`QueueRow`) or a square (`QueueDot`), and queue.css draws the list or the strip.
  */
 import { useEffect, useRef } from "react";

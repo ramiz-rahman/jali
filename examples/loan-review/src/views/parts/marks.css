@@ -1,27 +1,25 @@
 /* ---------- small marks: status, payments, a signal's tone (marks.tsx) ---------- */
 
-/* Status: the word, coloured by what it asks of the reviewer, on a square badge underlined in its colour (Infisical's
-   badges). Waiting for review is volt, as everything waiting for a decision is. */
+/* Status: the word, coloured by what it asks of the reviewer, on a soft tag in its colour. Waiting for review is the
+   manila tag, as everything waiting for a decision is. */
 .rv-status {
   --tone: var(--text-2);
   display: inline-flex;
   align-items: center;
   gap: 4px;
   flex: none;
-  height: 20px;
-  padding: 0 6px;
+  height: 22px;
+  padding: 0 8px;
   border-radius: var(--jali-radius-chip);
   font-size: var(--type-meta);
   font-weight: 500;
   white-space: nowrap;
   background: color-mix(in oklab, var(--tone) 12%, var(--island));
   color: var(--tone);
-  box-shadow: inset 0 -1.5px 0 color-mix(in oklab, var(--tone) 55%, transparent);
 }
 .rv-status[data-status="pending"] {
-  background: var(--lr-volt);
-  color: var(--lr-on-volt);
-  box-shadow: none;
+  background: var(--lr-waiting);
+  color: var(--lr-on-waiting);
 }
 .rv-status[data-status="current"],
 .rv-status[data-status="on time"],
@@ -42,7 +40,6 @@
 .rv-status[data-status="paid off"],
 .rv-status[data-status="refinanced"] {
   background: none;
-  box-shadow: none;
   padding: 0;
   color: var(--text-3);
 }
@@ -77,6 +74,7 @@
   place-items: center;
   width: 22px;
   height: 22px;
+  border-radius: 50%;
   background: var(--hover);
   color: var(--text-2);
 }

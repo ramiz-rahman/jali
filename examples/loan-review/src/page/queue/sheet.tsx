@@ -23,8 +23,9 @@ export function QueueSheet({ item }: { item: number }) {
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <FunnelSimpleIcon size={14} aria-hidden /> <span className="pk-mono">{waiting}</span>{" "}
-        waiting
+        <FunnelSimpleIcon size={14} aria-hidden /> <span className="pk-mono">{waiting}</span>
+        {/* The narrowest phones show the count alone, beside the decision; a screen reader hears it whole. */}
+        <span className="item-queue-word"> waiting</span>
       </button>
       {open ? (
         <div
