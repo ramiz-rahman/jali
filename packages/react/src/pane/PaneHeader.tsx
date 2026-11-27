@@ -1,6 +1,6 @@
 import type { PaneNode } from "@jali/core";
 import { startPaneDrag, type Chrome, type JaliStore } from "@jali/core/adapter";
-import type { ReactNode, RefObject, SyntheticEvent } from "react";
+import type { ReactNode, Ref, SyntheticEvent } from "react";
 import { useJaliIcons } from "../icons/context";
 import { ICON } from "../icons/sized";
 import type { HeaderSlot } from "./header-slot";
@@ -20,7 +20,8 @@ interface Props {
   /** A curated page in Single: the header is visually hidden and offers nothing. */
   bare: boolean;
   draggable: boolean;
-  headerRef: RefObject<HTMLDivElement | null>;
+  // React's own Ref: its 18 and 19 types differ on whether a RefObject's `current` may be null.
+  headerRef: Ref<HTMLDivElement>;
   header: HeaderSlot;
   /** The content has its own controls (useHeaderActions). */
   tools: boolean;
