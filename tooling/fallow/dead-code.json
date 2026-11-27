@@ -53,9 +53,7 @@
   "private_type_leaks": [],
   "deprecated_exports_in_use": [],
   "unused_dependencies": [],
-  "unused_dev_dependencies": [
-    "unused-dev-dependency:packages/react/package.json:@phosphor-icons/react"
-  ],
+  "unused_dev_dependencies": [],
   "circular_dependencies": [
     "circular-dependency:packages/core/src/actions/open.ts|packages/core/src/actions/peek.ts",
     "circular-dependency:packages/core/src/layout/ops/open.ts|packages/core/src/layout/ops/tabs.ts"
