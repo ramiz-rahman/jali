@@ -186,23 +186,26 @@ const withPrefix = (binding: KeyString, prefix: KeyString): KeyString =>
 const sameSequence = (a: KeySequence, b: KeySequence) =>
   a.length === b.length && a.every((c, i) => sameChord(c, b[i]!));
 
-export function createKeymap(overrides: KeymapOverrides = {}, opts: KeymapOptions = {}): Keymap {
-  const platform = opts.platform ?? detectPlatform();
-  const warn =
-    opts.onInvalid ??
-    ((id, b, why) => console.warn(`[pane keymap] ${id}: "${b}" ignored (${why})`));
-  const prefix = opts.prefix ?? DEFAULT_PREFIX;
+type Warn = NonNullable<KeymapOptions["onInvalid"]>;
+
+/** The host's reserved sequences: one that doesn't parse is reported and left out. */
+function reservedOf(list: readonly KeyString[], warn: Warn): KeySequence[] {
   const reserved: KeySequence[] = [];
-  for (const b of opts.reserved ?? []) {
+  for (const b of list) {
     try {
       reserved.push(parseKeys(b));
     } catch (err) {
       warn("keyboard.reserved", b, (err as Error).message);
     }
   }
-  // A binding clashes when it is a reserved sequence, or starts with a reserved single key.
-  const clash = (seq: KeySequence) =>
-    reserved.find((r) => sameSequence(r, seq) || (r.length === 1 && sameChord(r[0]!, seq[0]!)));
+  return reserved;
+}
+
+/** The defaults under the prefix, with the host's changes over them: `null` unbinds. */
+function mergedOf(
+  overrides: KeymapOverrides,
+  prefix: KeyString,
+): Map<string, readonly KeyString[]> {
   const merged = new Map<string, readonly KeyString[]>(
     Object.entries(DEFAULT_KEYMAP).map(([id, list]) => [
       id,
@@ -214,52 +217,95 @@ export function createKeymap(overrides: KeymapOverrides = {}, opts: KeymapOption
     if (v === null) merged.delete(id);
     else merged.set(id, typeof v === "string" ? [v] : v);
   }
-  const entries: [string, KeySequence[]][] = [];
-  // A key runs one command. The host's bindings (its overrides and its commands' keys) are placed first, so one on the
-  // same keys as a default of Jali's wins: the default gives up that binding, and the warning names both. Between two
-  // of the host's own, the first bound wins, and the second, which could never run, is refused and reported.
-  const owner = (seq: KeySequence) =>
-    entries.find(([, seqs]) => seqs.some((s) => sameSequence(s, seq)))?.[0];
+  return merged;
+}
+
+/** Binding the keymap: what it was given, and what it has bound so far. */
+interface Binding {
+  platform: Platform;
+  warn: Warn;
+  reserved: KeySequence[];
+  /** The ids the host bound (its overrides and its commands' keys). */
+  fromHost: ReadonlySet<string>;
+  entries: [string, KeySequence[]][];
+}
+
+/** A reserved sequence `seq` clashes with: the same one, or a single reserved key it starts with. */
+const clash = (k: Binding, seq: KeySequence) =>
+  k.reserved.find((r) => sameSequence(r, seq) || (r.length === 1 && sameChord(r[0]!, seq[0]!)));
+
+/** The command bound to `seq` already. */
+const owner = (k: Binding, seq: KeySequence) =>
+  k.entries.find(([, seqs]) => seqs.some((s) => sameSequence(s, seq)))?.[0];
+
+/** Why `seq` can't run `id`, or undefined when it can. */
+function refused(k: Binding, id: string, seq: KeySequence): string | undefined {
+  if (seq.length > 2) return "a binding has at most two steps";
+  if (seq.length === 1 && isCharacterKey(seq[0]!))
+    return "a single character key belongs to the focused content (WCAG 2.1.4)";
+  const taken = clash(k, seq);
+  if (taken) return `the host reserves ${formatKeys(taken, k.platform)} (keyboard.reserved)`;
+  const bound = owner(k, seq);
+  if (!bound) return undefined;
+  return k.fromHost.has(id)
+    ? `${formatKeys(seq, k.platform)} already runs ${bound}`
+    : `${formatKeys(seq, k.platform)} runs ${bound}, which the app bound`;
+}
+
+/** The sequences of `list` that `id` can run; the others are reported. */
+function bindOne(k: Binding, id: string, list: readonly KeyString[]): KeySequence[] {
+  const seqs: KeySequence[] = [];
+  for (const b of list) {
+    let seq: KeySequence;
+    try {
+      seq = parseKeys(b);
+    } catch (err) {
+      k.warn(id, b, (err as Error).message);
+      continue;
+    }
+    const why = refused(k, id, seq);
+    if (why) k.warn(id, b, why);
+    else seqs.push(seq);
+  }
+  return seqs;
+}
+
+/**
+ * A key runs one command. The host's bindings (its overrides and its commands' keys) are placed first, so one on the
+ * same keys as a default of Jali's wins: the default gives up that binding, and the warning names both. Between two
+ * of the host's own, the first bound wins, and the second, which could never run, is refused and reported. Then back
+ * in the table's order, so the keys list as they always did.
+ */
+function bindAll(
+  merged: Map<string, readonly KeyString[]>,
+  overrides: KeymapOverrides,
+  k: Omit<Binding, "fromHost" | "entries">,
+): [string, KeySequence[]][] {
   const fromHost = new Set(
     Object.entries(overrides)
       .filter(([, v]) => v !== undefined && v !== null)
       .map(([id]) => id),
   );
+  const binding: Binding = { ...k, fromHost, entries: [] };
   const order = [...merged.keys()];
   const hostFirst = [...merged].sort(
     ([a], [b]) => Number(fromHost.has(b)) - Number(fromHost.has(a)),
   );
   for (const [id, list] of hostFirst) {
-    const seqs: KeySequence[] = [];
-    for (const b of list) {
-      let seq: KeySequence;
-      try {
-        seq = parseKeys(b);
-      } catch (err) {
-        warn(id, b, (err as Error).message);
-        continue;
-      }
-      const taken = clash(seq);
-      const bound = owner(seq);
-      if (seq.length > 2) warn(id, b, "a binding has at most two steps");
-      else if (seq.length === 1 && isCharacterKey(seq[0]!))
-        warn(id, b, "a single character key belongs to the focused content (WCAG 2.1.4)");
-      else if (taken)
-        warn(id, b, `the host reserves ${formatKeys(taken, platform)} (keyboard.reserved)`);
-      else if (bound)
-        warn(
-          id,
-          b,
-          fromHost.has(id)
-            ? `${formatKeys(seq, platform)} already runs ${bound}`
-            : `${formatKeys(seq, platform)} runs ${bound}, which the app bound`,
-        );
-      else seqs.push(seq);
-    }
-    if (seqs.length) entries.push([id, seqs]);
+    const seqs = bindOne(binding, id, list);
+    if (seqs.length) binding.entries.push([id, seqs]);
   }
-  // Back in the table's order, so the keys list as they always did.
-  entries.sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
+  return binding.entries.sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
+}
+
+export function createKeymap(overrides: KeymapOverrides = {}, opts: KeymapOptions = {}): Keymap {
+  const platform = opts.platform ?? detectPlatform();
+  const warn =
+    opts.onInvalid ??
+    ((id, b, why) => console.warn(`[pane keymap] ${id}: "${b}" ignored (${why})`));
+  const reserved = reservedOf(opts.reserved ?? [], warn);
+  const merged = mergedOf(overrides, opts.prefix ?? DEFAULT_PREFIX);
+  const entries = bindAll(merged, overrides, { platform, warn, reserved });
   const byId = new Map(entries);
   const others = new Map<Platform, Keymap>();
   const keymap: Keymap = {
