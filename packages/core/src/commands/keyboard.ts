@@ -9,7 +9,7 @@
  *    are the content's. Content that wants every key (an editor, a terminal) marks itself `data-pane-keys="content"`;
  *    only F6 / ⇧F6 still leave it, so focus is never trapped (WCAG 2.1.2).
  * 3. The pane layer (bubble phase, on window) acts on what is left: the keymap's bindings, then the Esc ladder
- *    (peek, then maximise). ⌘K opens the palette and starts a two-step chord (⌘K ⌘M); the second step keeps Mod
+ *    (peek, then full screen, then maximise). ⌘K opens the palette and starts a two-step chord (⌘K ⌘M); the second step keeps Mod
  *    held, so it never types into the palette. A key typed while an input method composes text is the input
  *    method's (its Esc closes the candidates), never the pane layer's.
  *
@@ -44,11 +44,13 @@ function resizeMode(store: JaliStore, pane: string, e: KeyboardEvent): boolean {
   return true;
 }
 
-/** The Esc ladder after content: the peek, then maximise. (Modal states and drags took theirs in step 1.) */
+/** The Esc ladder after content: the peek, then full screen, then maximise. (Modal states and drags took theirs in step 1.) */
 function escape(store: JaliStore): boolean {
   const s = store.get();
   if (s.dnd) return false;
   if (s.view.peek) store.actions.closePeek();
+  // Full screen says "Escape to exit", with or without a maximised pane (one pane alone is never maximised).
+  else if (s.fullScreen) store.actions.toggleFullScreen();
   else if (s.view.zoomed) store.actions.toggleZoom(s.view.zoomed);
   else return false;
   return true;
@@ -139,8 +141,9 @@ export function createKeyHandler(store: JaliStore): KeyHandler {
         return id === "pane.focus.next" || id === "pane.focus.previous" ? run(store, id) : false;
       }
       const id = km().find(m);
-      // The palette chord works everywhere, dialogs included; otherwise an open dialog owns the keyboard.
-      if (id === PALETTE_ID) {
+      // The palette chord works everywhere, dialogs included, but the discard question: it is answered first, and the
+      // palette would open behind it. Otherwise an open dialog owns the keyboard.
+      if (id === PALETTE_ID && !store.get().confirm) {
         run(store, id);
         // Closing the palette with ⌘K ends the chord too.
         wait(store.get().paletteOpen ? (km().isPrefix(m) ?? null) : null);

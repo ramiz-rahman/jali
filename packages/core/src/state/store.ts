@@ -537,6 +537,19 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
       if (!shown || objectKey(env.kinds, shown.ref) !== next.renaming.object)
         next = { ...next, renaming: null };
     }
+    // Resize mode is on the focused pane, as it was: focus moving on (the pane closed, tucked or left) or the maximised
+    // pane changing ends it, else its capture-phase keys would outlive it.
+    const { resizeMode, fullScreen } = next;
+    if (resizeMode && (next.view.focused !== resizeMode || next.view.zoomed !== prev.view.zoomed))
+      next = { ...next, resizeMode: null };
+    // Full screen is a pane maximised on the whole screen: the pane gone, or no longer maximised, ends it.
+    if (
+      fullScreen &&
+      (next.layout !== prev.layout || next.view !== prev.view) &&
+      (!core.tree.find(next.layout.root, fullScreen) ||
+        (prev.view.zoomed === fullScreen && next.view.zoomed !== fullScreen))
+    )
+      next = { ...next, fullScreen: undefined };
     const resized = prev.area.width !== next.area.width || prev.area.height !== next.area.height;
     const recapped = prev.settings.paneCap !== next.settings.paneCap;
     const known = env.kinds.registry();

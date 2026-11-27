@@ -371,6 +371,47 @@ describe("a key whose target is not a node", () => {
   });
 });
 
+describe("modal states end with what they were for", () => {
+  it("Escape leaves full screen with one pane, where nothing is maximised", () => {
+    for (const p of store.model().panes.slice(1)) store.actions.close(p.id);
+    expect(store.model().panes).toHaveLength(1);
+    store.actions.toggleFullScreen();
+    expect(store.get().fullScreen).toBeDefined();
+    expect(store.get().view.zoomed).toBeUndefined();
+    expect(keydown(content, { key: "Escape" }).defaultPrevented).toBe(true);
+    expect(store.get().fullScreen).toBeUndefined();
+  });
+
+  it("resize mode ends when its pane closes, or another is maximised: the arrows are content's again", () => {
+    const [a, b] = store.model().panes.map((p) => p.id);
+    store.actions.focusPane(a!);
+    store.actions.enterResizeMode();
+    expect(store.get().resizeMode).toBe(a);
+    store.actions.close(a!);
+    expect(store.get().resizeMode).toBeNull();
+    expect(keydown(content, { key: "ArrowLeft" }).defaultPrevented).toBe(false);
+    store.actions.focusPane(b!);
+    store.actions.enterResizeMode();
+    store.actions.toggleZoom(b!);
+    expect(store.get().resizeMode).toBeNull();
+  });
+
+  it("full screen ends when its pane closes", () => {
+    const id = store.get().view.focused!;
+    store.actions.toggleFullScreen(id);
+    store.actions.close(id);
+    expect(store.get().fullScreen).toBeUndefined();
+  });
+
+  it("⌘K never opens the palette behind the discard question", () => {
+    store.actions.setUnsaved("customer", "an unsaved note");
+    store.actions.close("customer");
+    expect(store.get().confirm).toBeTruthy();
+    chord(content, "Mod+K");
+    expect(store.get().paletteOpen).toBe(false);
+  });
+});
+
 describe("a chord's wait ends", () => {
   it("when the palette ⌘K opened closes some other way (a click): ⌘F later is the browser's", () => {
     chord(content, "Mod+K");
