@@ -28,10 +28,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // docs/DECISIONS.md, "Stabilisation step 8: the size pass and new budgets", has the numbers; "Phase 3b's size" has
 // what each feature adds over the floor.
 const BUDGETS = {
-  bare: { core: 60.4, react: 25.3, css: 8.7, phosphor: 0 },
-  minimal: { core: 63.7, react: 25.3, css: 8.7, phosphor: 0 },
-  full: { core: 70.4, react: 31.9, css: 8.7, phosphor: 1.7 },
-  "own-icons": { core: 64.9, react: 29, css: 8.7, phosphor: 0 },
+  bare: { core: 60.4, react: 25.3, css: 8.9, phosphor: 0 },
+  minimal: { core: 63.7, react: 25.3, css: 8.9, phosphor: 0 },
+  full: { core: 70.4, react: 31.9, css: 8.9, phosphor: 1.7 },
+  "own-icons": { core: 64.9, react: 29, css: 8.9, phosphor: 0 },
   headless: { core: 55.6 },
   layout: { core: 11.4 },
   "+url": { core: 63.7, react: 25.3 },

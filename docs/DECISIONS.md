@@ -2538,3 +2538,10 @@ who has read one example finds their way in another, and can tell what a part ma
   token reaches it. A maximised pane in a strip sits at 20, under the peek (25). The shelf's +N list opens through
   `Menu`'s `at`, in the instance's layer, so a clipping status bar can't hide it. The discard question and Settings
   cap their height and scroll inside.
+
+## 27 Nov 2026 · The stylesheet's budget is 8.9 KB (was 8.7)
+
+- **Why:** the 0.1.1 accessibility and CSS fixes (#21, #22, #25–#27) add forced-colours marks, 24px hit areas, touch
+  rules for the pane actions, a scoped `box-sizing` and the stacking tokens: 8.8 KB gzipped, over the 8.7 set in
+  stabilisation step 8. Each rule was shortened (`:is()`, one forced-colours colour) before the budget moved.
+- **Now:** 8.9 KB for every scenario in `tooling/size.mjs`, leaving 0.1 KB of room. The JS budgets are unchanged.
