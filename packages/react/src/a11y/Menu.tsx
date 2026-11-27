@@ -3,6 +3,7 @@ import {
   useRef,
   useState,
   type HTMLAttributes,
+  type KeyboardEvent,
   type RefObject,
   type SyntheticEvent,
 } from "react";
@@ -34,6 +35,42 @@ const ITEMS = '[role^="menuitem"]';
 // React passes events up its own tree, through the portal: the header the menu came from must never see them (a press
 // would drag the pane, a double-click maximise it).
 const stop = (e: SyntheticEvent) => e.stopPropagation();
+
+/** A character typed with no modifier but Shift: type-ahead's. */
+const isTyped = (e: KeyboardEvent) => e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey;
+
+/** Type-ahead (APG menu): the next item after `i` whose name starts with the character, else the first that does. */
+function typeAhead(list: HTMLElement[], i: number, key: string): number {
+  const k = key.toLowerCase();
+  const starts = (el: HTMLElement) => !!el.textContent?.trim().toLowerCase().startsWith(k);
+  const at = list.findIndex((el, n) => n > i && starts(el));
+  return at < 0 ? list.findIndex(starts) : at;
+}
+
+/** ↓ ↑ move, wrapping (↑ with nothing focused goes to the last); Home and End go to the ends. From item `i` of `n`. */
+const MOVES: Partial<Record<string, (i: number, n: number) => number>> = {
+  ArrowDown: (i) => i + 1,
+  ArrowUp: (i) => (i < 0 ? -1 : i - 1),
+  Home: () => 0,
+  End: (_, n) => n - 1,
+};
+
+/** A key in the menu: moves, chooses, closes or types ahead. Says whether the menu used it. */
+function menuKey(e: KeyboardEvent, list: HTMLElement[], onClose: (refocus: boolean) => void) {
+  const i = list.indexOf(document.activeElement as HTMLElement);
+  const go = (n: number) => list[(n + list.length) % list.length]?.focus();
+  const move = MOVES[e.key];
+  if (move) go(move(i, list.length));
+  // Escape, and Tab too: the menu sits in the dialog layer, after everything else in the page, so Tab from it
+  // would leave the instance. Focus goes back to what opened it, and the next Tab goes on from there.
+  else if (e.key === "Escape" || e.key === "Tab") onClose(true);
+  else if (e.key === "Enter" || e.key === " ") (document.activeElement as HTMLElement)?.click();
+  else if (isTyped(e)) {
+    const from = typeAhead(list, i, e.key);
+    if (from >= 0) go(from);
+  } else return false;
+  return true;
+}
 
 /**
  * A menu (APG menu): focus goes in as it opens; ↓ ↑ move, wrapping, Home and End go to the ends; Enter or Space
@@ -95,32 +132,7 @@ export function Menu({ at, onClose, initial, trigger, style, children, ...rest }
       }}
       onKeyDown={(e) => {
         e.stopPropagation();
-        const list = items();
-        const i = list.indexOf(document.activeElement as HTMLElement);
-        const go = (n: number) => list[(n + list.length) % list.length]?.focus();
-        let used = true;
-        if (e.key === "ArrowDown") go(i + 1);
-        else if (e.key === "ArrowUp") go(i < 0 ? -1 : i - 1);
-        else if (e.key === "Home") go(0);
-        else if (e.key === "End") go(list.length - 1);
-        // Escape, and Tab too: the menu sits in the dialog layer, after everything else in the page, so Tab from it
-        // would leave the instance. Focus goes back to what opened it, and the next Tab goes on from there.
-        else if (e.key === "Escape" || e.key === "Tab") onClose(true);
-        else if (e.key === "Enter" || e.key === " ")
-          (document.activeElement as HTMLElement)?.click();
-        else if (e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) {
-          // Type-ahead (APG menu): the next item whose name starts with the character.
-          const k = e.key.toLowerCase();
-          const at = list.findIndex(
-            (el, n) => n > i && el.textContent?.trim().toLowerCase().startsWith(k),
-          );
-          const from =
-            at < 0
-              ? list.findIndex((el) => el.textContent?.trim().toLowerCase().startsWith(k))
-              : at;
-          if (from >= 0) go(from);
-        } else used = false;
-        if (used) {
+        if (menuKey(e, items(), onClose)) {
           e.preventDefault();
           e.nativeEvent.stopImmediatePropagation();
         }
