@@ -44,7 +44,7 @@ import { pageEn } from "../state/page-messages";
 import type { PagePrefs } from "../state/page-prefs";
 import type { PageState, UiState } from "../state/store";
 import { openPaneFor } from "./open";
-import { peekSheet } from "./peek";
+import { peekSheet } from "./peek-sheet";
 import { closeMany } from "../layout/ops/close";
 import { closed } from "./close";
 import { keepOwnRef } from "../pane-kinds";

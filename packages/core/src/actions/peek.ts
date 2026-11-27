@@ -1,8 +1,9 @@
 import * as core from "../layout/engine";
 import type { NodeId, ObjectRef } from "../layout/types";
-import { refuse, type Change, type Outcome, type Snapshot } from "../state/apply";
+import { refuse, type Outcome, type Snapshot } from "../state/apply";
 import { say } from "../state/messages";
 import { openBeside } from "./open";
+import { peekSheet } from "./peek-sheet";
 import { FOLLOW_MS, follow, followerOnScreen, followLater, sameRef } from "./follow";
 import { own } from "../own";
 import type { Step } from "./step";
@@ -25,19 +26,6 @@ export function peek(x: Snapshot, ref: ObjectRef | null, source?: NodeId): Outco
       (y: Snapshot) => follow(y, source, ref),
     ];
   return peekSheet(x, ref, source);
-}
-
-/** The peek sheet itself: open (or move) it to `ref`, or close it (`null`). */
-export function peekSheet({ s, env }: Snapshot, ref: ObjectRef | null, source?: NodeId): Change {
-  const view = { ...s.view };
-  if (ref) view.peek = ref;
-  else delete view.peek;
-  return {
-    op: "peek",
-    view,
-    patch: { peekSource: ref ? (source ?? s.peekSource ?? s.view.focused) : undefined },
-    msg: ref ? say(env).peek(env.kinds.title(ref)) : say(env).peekClosed,
-  };
 }
 
 /** The pane a peek acts for: the one it came from, else the focused one. */

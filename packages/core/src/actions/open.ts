@@ -9,7 +9,7 @@ import { follow, followLater, sameRef, setKept } from "./follow";
 import { own } from "../own";
 import { allows } from "./allow";
 import { uses, type Step } from "./step";
-import { peekSheet } from "./peek";
+import { peekSheet } from "./peek-sheet";
 
 /** What a new split or a stack's "+" shows until the person chooses an object: the instance's launcher. */
 const launcherOf = (x: Snapshot): ObjectRef | undefined =>
