@@ -118,10 +118,9 @@ function OrdersPane({ node, select, openBeside }: PaneProps) {
           );
         })}
       </ul>
-      {menu && listRef.current ? (
+      {menu ? (
         <RowMenu
           at={menu}
-          from={listRef.current}
           label={`Order ${menu.id}`}
           groups={menuFor(menu.id)}
           onClose={(refocus) => {

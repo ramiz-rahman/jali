@@ -19,7 +19,7 @@ export interface MenuAt {
   lift?: number;
 }
 
-interface MenuProps extends HTMLAttributes<HTMLDivElement> {
+export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
   /** At a point, in the instance's layer, kept inside the window. Without one it renders where it is, placed by CSS. */
   at?: MenuAt;
   /** Esc closes with `true` (focus goes back to what opened it); Tab and a press outside with `false`. */

@@ -55,6 +55,7 @@ export { Shelf } from "./chrome/Shelf";
 export { KindIcon } from "./pane/icons";
 export { Activity } from "./pane/Activity";
 export { IconButton, type IconButtonProps } from "./chrome/IconButton";
+export { Menu, type MenuProps, type MenuAt } from "./a11y/Menu";
 
 // ---------- icons ----------
 export type { JaliIcon, JaliIconName, JaliIconProps, JaliIcons } from "./icons/types";

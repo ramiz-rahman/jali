@@ -42,6 +42,7 @@ describe("public API", () => {
       "JaliRoot",
       "JaliView",
       "KindIcon",
+      "Menu",
       "PageBar",
       "Shelf",
       "appOnly",

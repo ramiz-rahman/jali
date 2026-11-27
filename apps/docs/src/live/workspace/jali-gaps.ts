@@ -68,22 +68,6 @@ export function dragAt(
 }
 
 /**
- * Gap 4: the layer Jali puts its menus and dialogs in, beside the root of the workspace `el` is in: over the panes and
- * in the workspace's theme. Jali reaches it as `store.dom.layer()`, which isn't public.
- */
-export const layerOf = (el: Element) =>
-  el.closest("[data-jali]")?.parentElement?.querySelector(":scope > [data-jali-layer]") ?? null;
-
-/** Gap 5: Jali's menu, which it keeps internal: its class names, so a menu of the app's own looks like Jali's. */
-export const MENU_CLASS = {
-  menu: "jali-tab-menu",
-  item: "jali-tab-menu-item",
-  title: "jali-tab-menu-title",
-  keys: "jali-menu-keys",
-  separator: "jali-menu-sep",
-} as const;
-
-/**
  * Gap 6: a pane's rect while a divider is dragged. Jali moves the panes on the DOM each frame and commits once on
  * release, so its model doesn't change meanwhile; this reads the rects back from the panes' inline styles.
  */

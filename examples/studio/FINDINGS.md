@@ -28,7 +28,7 @@ Jali since these were written: a menu on every pane header (⋯, Shift+F10, righ
 
 New, from adopting it:
 
-- **The menu's parts.** `.jali-tab-menu` and `[data-menu-item]` are public, and so is the ⋯ button's place in `.jali-pane-actions`. The key hint in a menu row (`.jali-menu-keys`), the check and the separator are private; Studio reaches them as `kbd` and `[role="separator"]`. Want: listed as parts.
+- **The menu's parts.** `.jali-tab-menu` and `[data-menu-item]` are public, and so is the ⋯ button's place in `.jali-pane-actions`. The key hint in a menu row (`.jali-menu-keys`), the check and the separator are private; Studio reaches them as `kbd` and `[role="separator"]`. Want: listed as parts. **Now (27 Nov 2026):** `.jali-menu-keys`, `.jali-tab-menu-check`, `.jali-menu-sep` and the item's name, `.jali-tab-menu-title`, are public parts, and Studio's rules use them.
 - **The follow toggle's icon.** The toggle draws a link or an anchor icon before its word. Studio hides it (`svg`) and lights a lamp instead. A documented slot or attribute for the mark would be cleaner than hiding Jali's icon.
 - **Saved layouts are the app's job to store.** `saved` asks the app; the app keeps a layout per preset and forgets it on Reset. That is the right split, but every app writes the same twenty lines (`src/workspace/savedLayouts.ts`, like Markets' desks). A small helper (`savedLayouts(storage)`) would do.
 

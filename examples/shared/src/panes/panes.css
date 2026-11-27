@@ -613,36 +613,6 @@
   outline: 1.5px solid var(--accent);
   outline-offset: 1px;
 }
-.pk-menu {
-  position: fixed;
-  z-index: 1000;
-  min-width: 184px;
-  padding: 4px;
-  background: var(--island, #fff);
-  color: var(--text, #18181b);
-  border: 1px solid var(--line, #e4e4e7);
-  border-radius: 8px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
-  font: 400 var(--type-body)/1.4 var(--sans);
-  outline: none;
-}
-.pk-menu-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 5px;
-  cursor: default;
-}
-.pk-menu-item[data-active="true"] {
-  background: var(--accent-weak, rgba(90, 42, 250, 0.08));
-}
-.pk-menu-item kbd {
-  font: 500 var(--type-caption)/1 var(--mono);
-  color: var(--text-3, #71717a);
-}
 .pk-cell.json {
   font-family: var(--mono);
   font-size: var(--type-meta);

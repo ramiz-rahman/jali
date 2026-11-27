@@ -867,6 +867,63 @@ import { GearSixIcon } from "@phosphor-icons/react";
 
 - **`...rest`** (`ButtonHTMLAttributes<HTMLButtonElement>`): Every other prop of a `<button>` (`onClick`, `disabled`, `aria-pressed`, `ref`), passed on.
 
+### Menu
+
+*component*, from `jali-layout/react`
+
+```ts
+<Menu at={{ x, y }} onClose={close} aria-label="Row actions">{items}</Menu>
+```
+
+A menu of your own that works as Jali's do (APG menu), for a list row's Open beside, Peek and the like: focus goes to its first item as it opens; ↓ ↑ move, wrapping, Home and End go to the ends, a letter goes to the next item that starts with it; Enter or Space chooses; Esc closes it and gives focus back; Tab or a press outside closes it. With `at`, it opens at that point in Jali's layer, over the panes and in the instance's theme, kept inside the window. Inside `<JaliRoot>` only.
+
+Its items are yours: elements with `role="menuitem"` (or `menuitemcheckbox`) and `tabIndex={-1}`, which close it in their own click. To draw it as Jali's menus are drawn, give it `className="jali-tab-menu"` and each item `className="jali-tab-menu-item"`, with its name in a `.jali-tab-menu-title` and its keys in a `kbd.jali-menu-keys` (see [Parts](parts.md)).
+
+```tsx nocheck
+import { Menu } from "jali-layout/react";
+
+{at && (
+  <Menu at={at} onClose={() => setAt(null)} className="jali-tab-menu" aria-label="Row actions">
+    <button type="button" role="menuitem" tabIndex={-1} className="jali-tab-menu-item" onClick={() => { setAt(null); openBeside(row); }}>
+      <span className="jali-tab-menu-title">Open beside</span>
+      <kbd className="jali-menu-keys">{keyHint("Alt+Enter")}</kbd>
+    </button>
+  </Menu>
+)}
+```
+
+**Props**
+
+- **`at`** (`MenuAt`): Where it opens, in client pixels: the pointer, or under a control. With `end: true`, `x` is where it ends. Without it, it renders where it is, placed by your CSS.
+
+- **`onClose`** (`(refocus: boolean) => void`, required): Close it. `refocus` is `true` for Esc and Tab, where focus should go back to what opened it, and `false` for a press outside.
+
+- **`initial`** (`(items: HTMLElement[]) => HTMLElement | undefined`): The item that has focus as it opens. Default: the first.
+
+- **`trigger`** (`RefObject<HTMLElement | null>`): The control that opens it, so a press there is that control's toggle rather than a press outside.
+
+- **`...rest`** (`HTMLAttributes<HTMLDivElement>`): Every other prop of a `<div>` (`className`, `aria-label`), passed on.
+
+### MenuProps
+
+*type*, from `jali-layout/react`
+
+```ts
+interface MenuProps extends HTMLAttributes<HTMLDivElement> { at?: MenuAt; onClose(refocus: boolean): void; initial?(items: HTMLElement[]): HTMLElement | undefined; trigger?: RefObject<HTMLElement | null> }
+```
+
+The props of `Menu`.
+
+### MenuAt
+
+*type*, from `jali-layout/react`
+
+```ts
+interface MenuAt { x: number; y: number; end?: boolean }
+```
+
+Where a `Menu` opens: a point in client pixels; with `end`, `x` is where the menu ends rather than starts (right to left, it is the other way round).
+
 ### IconButtonProps
 
 *type*, from `jali-layout/react`

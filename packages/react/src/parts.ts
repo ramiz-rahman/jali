@@ -328,7 +328,7 @@ export const parts = {
     selector: ".jali-tab-menu",
     element: "div",
     area: "Dialogs and menus",
-    what: 'A tab\'s menu, and the "+N" menu.',
+    what: "A tab's menu, and the \"+N\" menu. Give a `Menu` of yours this class to draw it as Jali's.",
     attributes: [],
   },
   menuItem: {
@@ -341,6 +341,34 @@ export const parts = {
       { name: "aria-disabled", means: "`true` when unavailable." },
       pressed,
     ],
+  },
+  menuItemTitle: {
+    selector: ".jali-tab-menu-title",
+    element: "span",
+    area: "Dialogs and menus",
+    what: "A menu item's name.",
+    attributes: [],
+  },
+  menuKeys: {
+    selector: ".jali-menu-keys",
+    element: "kbd",
+    area: "Dialogs and menus",
+    what: "A menu item's keys, at its end (`⌘K ⌘Z`), when it has some.",
+    attributes: [],
+  },
+  menuCheck: {
+    selector: ".jali-tab-menu-check",
+    element: "span",
+    area: "Dialogs and menus",
+    what: "The place for a checkbox item's tick, before its name: the tick's icon while `aria-checked` is `true`, empty otherwise.",
+    attributes: [],
+  },
+  menuSeparator: {
+    selector: ".jali-menu-sep",
+    element: 'div (`role="separator"`)',
+    area: "Dialogs and menus",
+    what: "The line between a menu's groups of items.",
+    attributes: [],
   },
   divider: {
     selector: "[data-divider]",

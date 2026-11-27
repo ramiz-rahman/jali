@@ -162,8 +162,12 @@ Corners, spacing and colours are tokens, not parts: every corner reads `--jali-r
 
 | Part | Element | What it is | State attributes |
 | --- | --- | --- | --- |
-| `.jali-tab-menu` | `div` | A tab's menu, and the "+N" menu. | none |
+| `.jali-tab-menu` | `div` | A tab's menu, and the "+N" menu. Give a `Menu` of yours this class to draw it as Jali's. | none |
 | `[data-menu-item]` | `button` | An item in a tab's menu; the value is the item's id (Jali's, or yours from `tabMenu`). | `aria-checked`: On a checkbox item: `true` or `false`.<br>`aria-disabled`: `true` when unavailable.<br>`data-pressed`: Flag: held down, by the pointer or by Space or Enter while it has focus (`:active` covers only the pointer). Jali's styles don't read it. |
+| `.jali-tab-menu-title` | `span` | A menu item's name. | none |
+| `.jali-menu-keys` | `kbd` | A menu item's keys, at its end (`⌘K ⌘Z`), when it has some. | none |
+| `.jali-tab-menu-check` | `span` | The place for a checkbox item's tick, before its name: the tick's icon while `aria-checked` is `true`, empty otherwise. | none |
+| `.jali-menu-sep` | `div` (`role="separator"`) | The line between a menu's groups of items. | none |
 | `.jali-palette-item` | `li` | A command in ⌘K, or an entry in the "Add to tabs of…" chooser. | `data-command-id`: In ⌘K: the command's id.<br>`aria-selected`: `true` on the highlighted entry.<br>`aria-disabled`: `true` when unavailable. |
 | `.jali-scrim` | `div` | A dialog's backdrop, holding the dialog (`dialogBox`): the palette, Settings, the "Add to tabs of…" chooser and the discard question. | none |
 | `.jali-dialog` | `div` (`role="dialog"`, or `"alertdialog"` for the discard question) | The dialog itself, inside its scrim. | `data-dialog`: `palette` (⌘K), `chooser` ("Add to tabs of…" and `actions.choose`), `settings` or `confirm` (the discard question). |

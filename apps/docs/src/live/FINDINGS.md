@@ -32,6 +32,9 @@ A menu of the app's own (the order row's) belongs in Jali's layer, over the pane
 
 **Wanted:** a hook that returns the instance's layer element, or (better, with 5) a menu that opens there itself.
 
+**Now (27 Nov 2026).** Jali's `Menu` is public (5), and opens in the layer itself; `layerOf` is gone. No hook for the
+layer element was added: no app needs one besides a menu.
+
 ## 5. A menu, or a menu for a list's items
 
 The order list's row menu (Open, Open beside, the customer) rebuilds Jali's own `Menu`: focus, arrow keys, Esc,
@@ -40,6 +43,11 @@ placement inside the window. It draws with Jali's private menu classes so it loo
 **Wanted:** `Menu` exported from `jali-layout/react`. Better still, a menu Jali gives any list item it can open, with Open,
 Open beside, Peek and the app's own items: every list-and-detail app needs it, and the shortcut alone (⌥-click) is
 hard to find.
+
+**Now (27 Nov 2026).** `Menu` is exported from `jali-layout/react`, and its item's name, keys, check and separator are
+public parts (`.jali-tab-menu-title`, `.jali-menu-keys`, `.jali-tab-menu-check`, `.jali-menu-sep`). The row menu is
+Jali's `Menu` drawn with them, and `MENU_CLASS` is gone. The shared grid's row menu in the examples uses it too. A menu
+Jali gives every list item is not added.
 
 ## 6. Pane rects during a divider drag
 
