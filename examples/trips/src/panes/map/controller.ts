@@ -176,6 +176,7 @@ export class TripMap {
    * day instead, and the request may be for the other city). After every render, so the pins keep clear of what
    * floats over the map as it comes and goes.
    */
+  // fallow-ignore-next-line unused-class-member -- called from the useTripMap effect through a ref, which fallow does not follow
   sync(scene: Scene) {
     const last = this.last;
     this.last = scene;
@@ -312,6 +313,7 @@ export class TripMap {
     );
   }
 
+  // fallow-ignore-next-line unused-class-member -- called from the useTripMap effect cleanup through a ref, which fallow does not follow
   destroy() {
     this.resizes.disconnect();
     cancelAnimationFrame(this.resizeFrame);

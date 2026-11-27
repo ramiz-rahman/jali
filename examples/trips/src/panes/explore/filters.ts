@@ -12,9 +12,9 @@ export type Near = "place" | "day" | "anywhere";
 export type ExploreCategory = Exclude<Category, "airport">;
 
 /** Any distance: the "Within" choice that doesn't filter. */
-export const ANY_DISTANCE = 0;
+const ANY_DISTANCE = 0;
 /** Any price: the "Price" choice that doesn't filter. */
-export const ANY_PRICE = -1;
+const ANY_PRICE = -1;
 
 export interface Filters {
   city: CityId;
@@ -44,7 +44,7 @@ export const WITHIN: Record<CityId, readonly { value: number; label: string }[]>
 };
 
 /** "Nearby" in a city: the distance a filter starts on, the second choice. */
-export const nearbyIn = (city: CityId) => WITHIN[city][1]!.value;
+const nearbyIn = (city: CityId) => WITHIN[city][1]!.value;
 
 export const PRICES = [
   { value: ANY_PRICE, label: "Any" },

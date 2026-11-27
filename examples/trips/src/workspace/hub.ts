@@ -36,7 +36,7 @@ export function selectedPlace(state: Pick<JaliState, "selection">, m: Model): st
 export const currentPlace = (jali: Jali) => selectedPlace(jali.get(), jali.model());
 
 /** The pane of `kind` that follows `source` (shows whatever it selects), if there is one. */
-export const followerOf = (m: Model, source: NodeId, kind: string): PaneOf | undefined =>
+const followerOf = (m: Model, source: NodeId, kind: string): PaneOf | undefined =>
   m.panes.find((p) => p.linkedTo === source && p.follows && p.ref.kind === kind);
 
 /** The place panes linked to the map `map`: those following it, and those kept (Keep, to compare). */
@@ -44,10 +44,6 @@ function placePanesOf(m: Model, map: NodeId) {
   const linked = m.panes.filter((p) => p.linkedTo === map && p.ref.kind === KIND.place);
   return { following: linked.filter((p) => p.follows), kept: linked.filter((p) => p.kept) };
 }
-
-/** The place the pane following `source` shows, if one does. */
-export const followerPlace = (m: Model, source: NodeId) =>
-  placeOf(followerOf(m, source, KIND.place)?.ref);
 
 /** The places kept in view (Keep, to compare), other than in pane `except`. */
 export const keptPlaces = (m: Model, except?: NodeId): string[] =>
@@ -105,7 +101,7 @@ export function selectPlace(
  * Show `ref` and bring it into view without reshaping the workspace: the pane that already shows it is focused;
  * else it opens beside the focused pane.
  */
-export function show(jali: Jali, ref: ObjectRef): NodeId | undefined {
+function show(jali: Jali, ref: ObjectRef): NodeId | undefined {
   const m = jali.model();
   const open = m.paneOf(ref);
   if (open) return jali.actions.focus(open.id).pane;

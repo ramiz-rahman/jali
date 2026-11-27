@@ -156,7 +156,7 @@ export const DEFAULT_PLAN: Plan = {
 };
 
 /** How many days the trip has: a link or a stored cursor naming another (an older, shorter trip's) is not read. */
-export const DAY_COUNT = DEFAULT_PLAN.days.length;
+const DAY_COUNT = DEFAULT_PLAN.days.length;
 
 /** A day's number from a link or storage: 1 to DAY_COUNT, else undefined. */
 export function dayNumber(v: unknown): number | undefined {
@@ -244,7 +244,7 @@ export interface DayTotals {
   endsAt: number;
 }
 
-export const DAY_START_MIN = 9 * 60;
+const DAY_START_MIN = 9 * 60;
 
 /** The role of the place at `k` in a route of `count` places whose stops begin at `first`. */
 function roleAt(day: Day, k: number, count: number, first: number): StepRole {

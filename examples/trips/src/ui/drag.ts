@@ -49,11 +49,7 @@ export const useDropDay = () =>
   useStore(dragStore, (d) => (d?.over && d.over.day !== d.fromDay ? d.over.day : null));
 
 /** Where a point is over: a day list and a place in it, or a day row of the overview. */
-export function dropAt(
-  x: number,
-  y: number,
-  drag: Pick<StopDrag, "fromDay" | "fromIndex">,
-): Drop | null {
+function dropAt(x: number, y: number, drag: Pick<StopDrag, "fromDay" | "fromIndex">): Drop | null {
   const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-drop-day]");
   if (!el) return null;
   const day = Number(el.dataset.dropDay);

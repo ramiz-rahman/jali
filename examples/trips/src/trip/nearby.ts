@@ -66,7 +66,7 @@ export function closeToDay(plan: Plan, day: Day): Suggestion[] {
 }
 
 /** The sights and meals in a city: what any day there may hold. */
-export const plannableIn = (city: CityId): Place[] =>
+const plannableIn = (city: CityId): Place[] =>
   PLACES.filter((q) => q.city === city && isPlannable(q));
 
 /** The centre of a day: the middle of its stops, or its city's hotel for an empty day. */

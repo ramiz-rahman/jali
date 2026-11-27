@@ -14,7 +14,7 @@
 import type { ExpressionSpecification, TransformStyleFunction } from "maplibre-gl";
 
 /** Images the styles name that OpenFreeMap's sprite sheet (`ofm`) doesn't have. */
-export const MISSING_IMAGES = ["circle-11", "wood-pattern"] as const;
+const MISSING_IMAGES = ["circle-11", "wood-pattern"] as const;
 
 type Json = unknown;
 

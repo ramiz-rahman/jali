@@ -22,7 +22,7 @@ import { CITIES, type CityId } from "./cities";
 export type BudgetCategory = "stay" | "sights" | "food" | "transport" | "flight";
 
 /** Booked ahead, for the whole trip. */
-export const BOOKED: readonly BudgetCategory[] = ["stay", "flight"];
+const BOOKED: readonly BudgetCategory[] = ["stay", "flight"];
 /** Spent on the day: what the daily allowance is for. */
 export const SPENDING: readonly BudgetCategory[] = ["sights", "food", "transport"];
 export const BUDGET_CATEGORIES: readonly BudgetCategory[] = [...BOOKED, ...SPENDING];
@@ -68,7 +68,7 @@ export interface TripBudget {
 }
 
 /** The hotels (a night for each day, in the city the day ends in) and the flight, in the order they come. */
-export function bookingsOf(plan: Plan): Booking[] {
+function bookingsOf(plan: Plan): Booking[] {
   const stays = CITIES.map((city): Booking => {
     const nights = daysIn(plan, city).length;
     const place = hotelOf(plan, city);
