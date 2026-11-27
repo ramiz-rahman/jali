@@ -14,7 +14,7 @@ import {
 export type Rect = { x: number; y: number; w: number; h: number };
 export type Snap = { rects: Record<string, Rect>; groups: string[] };
 export type Size = { width: number; height: number };
-export type OpenOpts = { preset?: string; path?: string; size?: Size };
+export type OpenOpts = { preset?: string; path?: string; size?: Size | undefined };
 
 /**
  * Selectors that still depend on structure or classes. Each is used only through the method named here.
