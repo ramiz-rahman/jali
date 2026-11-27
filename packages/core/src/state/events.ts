@@ -14,6 +14,7 @@ import type { ActionName } from "../actions/public";
 import type { Op } from "./apply";
 import type { JaliEvent, JaliEvents } from "./instance";
 import type { UiState } from "./store";
+import type { Layout, ObjectRef, PaneNode } from "../layout/types";
 
 export interface CommitEvents {
   /** Listen to one of the app's events; returns the stop. Toasts sent before anyone listened are told now. */
@@ -82,6 +83,46 @@ export function createEvents(read: () => UiState, settle?: () => void): CommitEv
   /** Toasts sent in this batch: told after its other events. */
   let toasts: JaliEvents["toast"][] = [];
 
+  /** A pane opened, or showing another object than it did. */
+  const opened = (p: PaneNode, previous: ObjectRef | undefined, input: JaliInput) => {
+    if (!previous) emit("open", { pane: p.id, ref: p.ref, input });
+    else if (!sameRef(previous, p.ref)) emit("open", { pane: p.id, ref: p.ref, previous, input });
+  };
+  /** Panes still there that were pinned or unpinned. */
+  const pins = (old: PaneNode[], now: PaneNode[], input: JaliInput) => {
+    const pinnedBefore = new Map(old.map((p) => [p.id, !!p.pinned]));
+    for (const p of now) {
+      const was = pinnedBefore.get(p.id);
+      if (was !== undefined && was !== !!p.pinned)
+        emit("pin", { pane: p.id, pinned: !!p.pinned, input });
+    }
+  };
+  /** What happened to the panes between two layouts: closed, then opened, then pinned. */
+  const paneEvents = (before: Layout, after: Layout, input: JaliInput) => {
+    const old = core.tree.panes(before.root);
+    const was = new Map(old.map((p) => [p.id, p.ref]));
+    const now = core.tree.panes(after.root);
+    const ids = new Set(now.map((p) => p.id));
+    for (const [pane, ref] of was) if (!ids.has(pane)) emit("close", { pane, ref, input });
+    for (const p of now) opened(p, was.get(p.id), input);
+    pins(old, now, input);
+  };
+  /** The layout changed by layout ops: from the address (a link arriving), or by an action, named when it is one. */
+  const layoutEvent = (
+    layout: Layout,
+    ops: readonly Op[],
+    named: ActionName | undefined,
+    input: JaliInput,
+  ) => {
+    const arrived = ops.includes("arrive");
+    emit("layout", {
+      layout,
+      source: arrived ? "address" : "action",
+      ...(named && !arrived ? { action: named } : {}),
+      input,
+    });
+  };
+
   /** Tells the app what a batch changed: its own `ops`, `named` and `input`, read as it ended. A listener that acts
    *  starts a batch of its own, which must not rename this one's `layout` event. */
   const told = (
@@ -92,36 +133,43 @@ export function createEvents(read: () => UiState, settle?: () => void): CommitEv
     input: JaliInput,
     toasts: readonly JaliEvents["toast"][],
   ) => {
-    if (after.layout !== before.layout) {
-      const was = new Map(core.tree.panes(before.layout.root).map((p) => [p.id, p.ref]));
-      const pinnedBefore = new Map(
-        core.tree.panes(before.layout.root).map((p) => [p.id, !!p.pinned]),
-      );
-      const now = core.tree.panes(after.layout.root);
-      const ids = new Set(now.map((p) => p.id));
-      for (const [pane, ref] of was) if (!ids.has(pane)) emit("close", { pane, ref, input });
-      for (const p of now) {
-        const previous = was.get(p.id);
-        if (!previous) emit("open", { pane: p.id, ref: p.ref, input });
-        else if (!sameRef(previous, p.ref))
-          emit("open", { pane: p.id, ref: p.ref, previous, input });
-      }
-      for (const p of now) {
-        const was = pinnedBefore.get(p.id);
-        if (was !== undefined && was !== !!p.pinned)
-          emit("pin", { pane: p.id, pinned: !!p.pinned, input });
-      }
-    }
+    const relaid = after.layout !== before.layout;
+    if (relaid) paneEvents(before.layout, after.layout, input);
     if (after.view.focused !== before.view.focused)
       emit("focus", { pane: after.view.focused, previous: before.view.focused, input });
-    if (after.layout !== before.layout && ops.length)
-      emit("layout", {
-        layout: after.layout,
-        source: ops.includes("arrive") ? "address" : "action",
-        ...(named && !ops.includes("arrive") ? { action: named } : {}),
-        input,
-      });
+    if (relaid && ops.length) layoutEvent(after.layout, ops, named, input);
     for (const t of toasts) tellToast(t);
+  };
+
+  /** A batch starts: what it starts from, and where its change came from. */
+  const startBatch = () => {
+    from = read();
+    ops = [];
+    named = undefined;
+    toasts = [];
+    input = currentInput();
+  };
+  /** The batches that ended, told in the order they ended, unless one is being told already. */
+  const tellQueued = () => {
+    if (telling) return;
+    telling = true;
+    try {
+      for (let e; (e = queue.shift());) told(e.before, e.after, e.ops, e.named, e.input, e.toasts);
+    } finally {
+      telling = false;
+    }
+  };
+  /** Everything the batch did is in place (state, address, announcement) before anyone hears of it: subscribers
+   *  once, then the events, in the order batches ended. */
+  const endBatch = () => {
+    const state = read();
+    if (!ended && ((handlers.size && from !== state) || toasts.length))
+      queue.push({ before: from, after: state, ops, named, input, toasts });
+    if (changed) {
+      changed = false;
+      for (const fn of subs) if (!ended) isolated(fn);
+    }
+    tellQueued();
   };
 
   return {
@@ -140,13 +188,7 @@ export function createEvents(read: () => UiState, settle?: () => void): CommitEv
       return () => subs.delete(fn);
     },
     batch(run) {
-      if (depth++ === 0) {
-        from = read();
-        ops = [];
-        named = undefined;
-        toasts = [];
-        input = currentInput();
-      }
+      if (depth++ === 0) startBatch();
       try {
         return run();
       } finally {
@@ -155,26 +197,7 @@ export function createEvents(read: () => UiState, settle?: () => void): CommitEv
         try {
           if (depth === 1 && settle) settle();
         } finally {
-          if (--depth === 0) {
-            // Everything the batch did is in place (state, address, announcement) before anyone hears of it:
-            // subscribers once, then the events, in the order batches ended.
-            const state = read();
-            if (!ended && ((handlers.size && from !== state) || toasts.length))
-              queue.push({ before: from, after: state, ops, named, input, toasts });
-            if (changed) {
-              changed = false;
-              for (const fn of subs) if (!ended) isolated(fn);
-            }
-            if (!telling) {
-              telling = true;
-              try {
-                for (let e; (e = queue.shift());)
-                  told(e.before, e.after, e.ops, e.named, e.input, e.toasts);
-              } finally {
-                telling = false;
-              }
-            }
-          }
+          if (--depth === 0) endBatch();
         }
       }
     },
