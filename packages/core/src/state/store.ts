@@ -801,6 +801,7 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
     toast: store.toast,
     focus: (id: NodeId) =>
       store.focusHeld || life.ended() ? undefined : focusOf?.(dom, id, life.signal),
+    discarded: (panes) => paneStates.discard(panes),
     defer,
     unstable: unstable ?? devUnstable,
   };

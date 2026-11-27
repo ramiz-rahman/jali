@@ -128,10 +128,21 @@ export function browserStorage(prefix: string): StoragePort {
         /* nothing saved */
       }
     },
+    remove(key) {
+      try {
+        localStorage.removeItem(`${prefix}:${key}`);
+      } catch {
+        /* nothing removed */
+      }
+    },
   };
 }
 
 export function memoryStorage(initial: Record<string, string> = {}): StoragePort {
   const m = new Map(Object.entries(initial));
-  return { get: (k) => m.get(k) ?? null, set: (k, v) => void m.set(k, v) };
+  return {
+    get: (k) => m.get(k) ?? null,
+    set: (k, v) => void m.set(k, v),
+    remove: (k) => void m.delete(k),
+  };
 }

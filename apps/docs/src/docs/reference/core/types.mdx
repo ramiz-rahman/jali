@@ -755,9 +755,9 @@ The address, as a port a router can implement. Jali reads and writes only its ow
 
 <Entry name="NavigateMode" kind="type" from="jali-layout" signature={`type NavigateMode = "push" | "replace"`} compact>A new history entry, or in place.</Entry>
 
-<Entry name="StoragePort" kind="type" from="jali-layout" signature={`interface StoragePort { get(key: string): string | null; set(key: string, value: string): void }`} compact>
+<Entry name="StoragePort" kind="type" from="jali-layout" signature={`interface StoragePort {\n  get(key: string): string | null; set(key: string, value: string): void;\n  remove?(key: string): void;\n}`} compact>
 
-What one person keeps on one device. Keys Jali uses: `settings`, `pane-state`, a curated page's preferences, `broken-layout`, and (from the address) `sizes`.
+What one person keeps on one device. Keys Jali uses: `settings`, `pane-state`, a curated page's preferences, `broken-layout`, and (from the address) `sizes`. `remove` takes a key Jali no longer uses out of storage; a port without it has that key emptied once instead. `browserStorage` and `memoryStorage` have it.
 
 </Entry>
 

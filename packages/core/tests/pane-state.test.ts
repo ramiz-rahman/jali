@@ -16,6 +16,7 @@ import {
   type StoragePort,
 } from "@jali/core";
 import {
+  browserStorage,
   flushPaneState,
   loadPaneState,
   loadPaneStateOwners,
@@ -162,6 +163,21 @@ describe("two tabs of one build", () => {
     flushPaneState(a);
     expect(loadPaneState(storage).b).toEqual({ scroll: 99 });
   });
+
+  it("a draft the person discards goes from storage, even one saved before a reload", () => {
+    const storage = memoryStorage();
+    const before = tab(two, storage);
+    before.actions.setPaneState("b", "draft", "a reply");
+    flushPaneState(before);
+    // The reload: another instance, which wrote none of what it read.
+    const after = tab(two, storage);
+    expect(stateOf(after, "b")).toEqual({ draft: "a reply" });
+    after.actions.setUnsaved("b", "a reply");
+    after.jali.actions.close("b");
+    after.actions.discardAndContinue();
+    flushPaneState(after);
+    expect(loadPaneState(storage).b).toBeUndefined();
+  });
 });
 
 describe("pane state from before 22 Nov 2026", () => {
@@ -183,6 +199,26 @@ describe("pane state from before 22 Nov 2026", () => {
       expect(port.get("pane-state-of")).toBeNull();
       expect(writes.filter((w) => !w.startsWith("-"))).toEqual([]);
     }
+  });
+
+  it("is taken out of Jali's own storage too, and a port without remove empties it once", () => {
+    const memory = memoryStorage({ "pane-state": "{}" });
+    tab(two, memory);
+    expect(memory.get("pane-state")).toBeNull();
+    const browser = browserStorage("jali-test");
+    localStorage.setItem("jali-test:pane-state", "{}");
+    tab(two, browser);
+    expect(localStorage.getItem("jali-test:pane-state")).toBeNull();
+    // A host's port with no remove: emptied, then left alone at every start after.
+    const sets: string[] = [];
+    const m = new Map([["pane-state", JSON.stringify(old)]]);
+    const own: StoragePort = {
+      get: (k) => m.get(k) ?? null,
+      set: (k, v) => (sets.push(k), m.set(k, v)),
+    };
+    tab(two, own);
+    tab(two, own);
+    expect(sets.filter((k) => k === "pane-state")).toHaveLength(1);
   });
 
   it("an old build's tab writing the old keys can't touch what this one saved", () => {

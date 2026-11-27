@@ -38,6 +38,7 @@ import { closedPanes, pruneUndo } from "./undo";
 import { discardedReports, prunedReports, withMaps } from "./reports";
 import type { PaneKinds } from "../pane-kinds";
 import { ownedPaneState, ownedSelection } from "./pane-state";
+import { own } from "../own";
 import { sameRef } from "../layout/ops/ref";
 import { currentInput, withInput, type JaliInput } from "../dom/input";
 import { linkUsage, MAX_LINK_TEXT, pastLimits } from "../layout/codec/limits";
@@ -430,6 +431,8 @@ export interface ApplyIO {
   announce(text: string): void;
   toast(t: Toast): void;
   focus(id: NodeId): void;
+  /** The person discarded these panes' drafts: their saved pane state goes from storage too, not only from memory. */
+  discarded?(panes: { pane: NodeId; of: string }[]): void;
   /** Schedule (or cancel) a deferred step; without it, deferred steps are dropped. */
   defer?(d: Deferred): void;
   /** A focus or swap op that moved something: development reports it. */
@@ -889,6 +892,12 @@ function step(c: Run, o: Outcome): Res {
       if (discarding.length) {
         const text = say(snap(c)).discarded(discarding.length);
         fx(c, () => io.announce(text));
+        // Saved under the pane's id, a draft would come back with a reload or Back.
+        const drafts = discarding.flatMap((pane) => {
+          const of = own(s.paneStateOf, pane);
+          return of === undefined ? [] : [{ pane, of }];
+        });
+        if (drafts.length) fx(c, () => io.discarded?.(drafts));
       }
       // A pane's state goes with the last way back to it: the layout changing, or an undo entry dropped.
       const pruned =

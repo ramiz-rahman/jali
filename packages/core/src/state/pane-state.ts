@@ -142,9 +142,13 @@ export interface PaneStateSync {
   read(): HeldPaneState;
   /** The instance started with `s`: what of it came from storage is in step with it. */
   adopt(s: HeldPaneState): void;
-  /** Write what changed since the last write: new and changed records, and the records of panes gone for good that
-   *  still belong to the object this instance held. True when something was written. */
+  /** Write what changed since the last write: new and changed records, the records of panes gone for good that
+   *  still belong to the object this instance held, and the records of drafts the person discarded. True when
+   *  something was written. */
   flush(s: HeldPaneState): boolean;
+  /** The person discarded these panes' drafts ("Discard unsaved changes?"): the next flush removes their records
+   *  while they are still of the same object, whichever instance wrote them (a reload's, too). */
+  discard(panes: readonly { pane: NodeId; of: string }[]): void;
 }
 
 export function paneStateSync(storage: StoragePort): PaneStateSync {
@@ -154,16 +158,20 @@ export function paneStateSync(storage: StoragePort): PaneStateSync {
    *  from storage at the start, are never its to erase). */
   const by = Math.random().toString(36).slice(2);
   let initial: PaneRecords = {};
+  /** Drafts the person discarded, by pane id, with the object they were of. */
+  const discarded = new Map<NodeId, string>();
   const now = clock();
   const inStep = (s: HeldPaneState, id: NodeId, r?: PaneRecord) =>
     !!r && own(s.paneState, id) === r.values && own(s.paneStateOf, id) === r.of;
   return {
     read() {
-      for (const key of OLD_KEYS)
-        if (storage.get(key) !== null) {
-          if (storage.remove) storage.remove(key);
-          else storage.set(key, "{}");
-        }
+      // Without `remove`, an empty value is written once: one already empty is left alone, not rewritten each start.
+      for (const key of OLD_KEYS) {
+        const old = storage.get(key);
+        if (old === null) continue;
+        if (storage.remove) storage.remove(key);
+        else if (old !== "{}") storage.set(key, "{}");
+      }
       initial = readRecords(storage);
       return { paneState: valuesOf(initial), paneStateOf: ownersOf(initial) };
     },
@@ -188,8 +196,14 @@ export function paneStateSync(storage: StoragePort): PaneStateSync {
           const stored = own(load(), id);
           if (stored?.by === by && stored.at === was.at) delete records![id];
         }
+      for (const [id, of] of discarded)
+        if (!Object.hasOwn(s.paneState, id) && own(load(), id)?.of === of) delete records![id];
+      discarded.clear();
       if (records) writeRecords(storage, records);
       return !!records;
+    },
+    discard(panes) {
+      for (const { pane, of } of panes) discarded.set(pane, of);
     },
   };
 }

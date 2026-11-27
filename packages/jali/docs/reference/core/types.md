@@ -1239,10 +1239,13 @@ A new history entry, or in place.
 *type*, from `jali-layout`
 
 ```ts
-interface StoragePort { get(key: string): string | null; set(key: string, value: string): void }
+interface StoragePort {
+  get(key: string): string | null; set(key: string, value: string): void;
+  remove?(key: string): void;
+}
 ```
 
-What one person keeps on one device. Keys Jali uses: `settings`, `pane-state`, a curated page's preferences, `broken-layout`, and (from the address) `sizes`.
+What one person keeps on one device. Keys Jali uses: `settings`, `pane-state`, a curated page's preferences, `broken-layout`, and (from the address) `sizes`. `remove` takes a key Jali no longer uses out of storage; a port without it has that key emptied once instead. `browserStorage` and `memoryStorage` have it.
 
 ## Commands and keys
 
