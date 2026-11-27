@@ -1,7 +1,15 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import * as core from "..";
 import { fit, kinds, layout, pane } from "./fixtures";
 import type { Layout, LayoutNode } from "../types";
+import { MAX_NODES } from "../codec/limits";
+import { validate } from "../codec/validate";
+
+// Passed through, so a test can see whether reading a link got as far as checking it.
+vi.mock("../codec/validate", async (original) => {
+  const v = await original<typeof import("../codec/validate")>();
+  return { ...v, validate: vi.fn(v.validate) };
+});
 
 const fromJson = (value: unknown) => {
   const bytes = new TextEncoder().encode(JSON.stringify(value));
@@ -218,6 +226,17 @@ describe("validation", () => {
       deep = { id: `split-${i}`, type: "row", size: { weight: 1 }, children: [deep] };
     expect(core.validate(layout(deep), kinds).ok).toBe(false);
     expect(core.decode(core.encode(layout(deep)), kinds)).toBeNull();
+  });
+  it("stops reading a link with more nodes than one holds, however shallow", () => {
+    // One row of panes: the depth is 1, the node count past the limit. Reading stops before the tree is checked.
+    const wide = layout(...Array.from({ length: MAX_NODES }, (_, i) => pane(`p${i}`)));
+    vi.mocked(validate).mockClear();
+    expect(core.decode(core.encode(wide), kinds)).toBeNull();
+    expect(vi.mocked(validate)).not.toHaveBeenCalled();
+    // One node fewer is read through to the check, and opens.
+    const fits = layout(...Array.from({ length: MAX_NODES - 1 }, (_, i) => pane(`p${i}`)));
+    expect(core.decode(core.encode(fits), kinds)).toEqual(fits);
+    expect(vi.mocked(validate)).toHaveBeenCalled();
   });
   it("retains missing linked sources and missing objects for caller error UI", () => {
     expect(
