@@ -45,12 +45,12 @@ export function captureMark(id: string, mark: string): number | undefined {
 }
 
 /** Every mark of a bundled capture, by packet number. */
-export function marksOf(id: string): Readonly<Record<string, number>> {
+function marksOf(id: string): Readonly<Record<string, number>> {
   return isBundled(id) ? script(id).marks : {};
 }
 
 /** The bundled capture as file bytes: pcap, nanosecond pcap or pcapng, as its script says. */
-export async function bundledFile(id: BundledId): Promise<Uint8Array> {
+async function bundledFile(id: BundledId): Promise<Uint8Array> {
   const s = script(id);
   const frames = await Promise.all(
     s.frames.map(async (f) => ({
@@ -64,7 +64,7 @@ export async function bundledFile(id: BundledId): Promise<Uint8Array> {
 }
 
 /** Read and dissect capture bytes. Throws a `CaptureError` that says what is wrong with a bad file. */
-export async function parseCapture(
+async function parseCapture(
   bytes: Uint8Array,
   meta: Pick<Capture, "id" | "title" | "summary" | "madeUp" | "fileName">,
   onProgress?: (done: number, total: number) => void,

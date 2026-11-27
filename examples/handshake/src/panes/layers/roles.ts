@@ -18,7 +18,7 @@ interface Line {
   named?: boolean;
 }
 
-export const JOBS: Partial<Record<ProtoId, { job: string; lines: Line[] }>> = {
+const JOBS: Partial<Record<ProtoId, { job: string; lines: Line[] }>> = {
   eth: {
     job: "Delivers it to the next device on this link, by MAC address.",
     lines: [
@@ -134,7 +134,7 @@ export function jobOf(n: StackNode): string | undefined {
   return JOBS[n.header.proto]?.job;
 }
 
-export function find(f: Field, id: string): Field | undefined {
+function find(f: Field, id: string): Field | undefined {
   const hit = id.endsWith("*") ? f.id.startsWith(id.slice(0, -1)) : f.id === id;
   if (hit) return f;
   for (const c of f.children ?? []) {

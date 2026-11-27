@@ -69,7 +69,7 @@ export interface LadderModel {
 const has = (p: Packet, proto: string) => p.protos.has(proto as never);
 
 /** The short label on an arrow: the handshake step or message, not the whole Info line. */
-export function arrowLabel(p: Packet): string {
+function arrowLabel(p: Packet): string {
   const flagged = p.analysis.map((a) => a.label.replace(/^TCP /, "")).join(", ");
   if (flagged && !has(p, "http")) return flagged;
   if (has(p, "quic")) {

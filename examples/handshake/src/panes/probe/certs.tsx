@@ -11,9 +11,9 @@ import { CERT_WINDOW_LABEL, certificateWindow, type Certificate } from "#src/liv
 import { DAY } from "#src/format.ts";
 
 /** How close to its end a valid certificate is called "expiring soon". */
-export const SOON_DAYS = 30;
+const SOON_DAYS = 30;
 
-export const expiringSoon = (cert: Pick<Certificate, "before" | "after">, now = Date.now()) =>
+const expiringSoon = (cert: Pick<Certificate, "before" | "after">, now = Date.now()) =>
   certificateWindow(cert, now) === "valid" && Date.parse(cert.after) - now <= SOON_DAYS * DAY;
 
 export type CertTone = "valid" | "soon" | "expired" | "not-yet" | "unreadable";

@@ -213,7 +213,7 @@ function ethernet(ctx: Ctx, s: Src) {
   byEtherType(ctx, s, at, type);
 }
 
-export function byEtherType(ctx: Ctx, s: Src, at: number, type: number) {
+function byEtherType(ctx: Ctx, s: Src, at: number, type: number) {
   if (type === 0x0800) return dissectIpv4(ctx, s, at);
   if (type === 0x86dd) return dissectIpv6(ctx, s, at);
   if (type === 0x0806) return dissectArp(ctx, s, at);

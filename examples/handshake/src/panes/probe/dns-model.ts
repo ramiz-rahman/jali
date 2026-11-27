@@ -192,7 +192,7 @@ export function recordChange(
 }
 
 /** A record type's name by its number, for records of another type in an answer (a CNAME in an A answer). */
-export const TYPE_NAME: Record<number, string> = Object.fromEntries(
+const TYPE_NAME: Record<number, string> = Object.fromEntries(
   Object.entries(DNS_TYPES).map(([name, n]) => [n, name]),
 );
 
@@ -336,7 +336,7 @@ const DMARC_POLICY: Record<string, string> = {
 };
 
 /** What a record says about the domain, decoded: who runs a mail or name server, what a TXT record is for. */
-export function meaning(r: MergedRecord, domain: string): string | undefined {
+function meaning(r: MergedRecord, domain: string): string | undefined {
   if (r.type === DNS_TYPES.MX) {
     const mail = readMail([r.data], domain);
     return mail.kind === "null"

@@ -72,7 +72,7 @@ export interface StackModel {
 }
 
 /** Which OSI rows each protocol sits on. */
-export const OSI_ROW: Partial<Record<ProtoId, [number, number]>> = {
+const OSI_ROW: Partial<Record<ProtoId, [number, number]>> = {
   eth: [2, 2],
   vlan: [2, 2],
   sll: [2, 2],
@@ -91,7 +91,7 @@ export const OSI_ROW: Partial<Record<ProtoId, [number, number]>> = {
   http: [7, 7],
 };
 
-export const OSI_NAMES = [
+const OSI_NAMES = [
   "",
   "Physical",
   "Data link",
@@ -109,7 +109,7 @@ export const BAND_NAMES: Record<Band, string> = {
   app: "Application",
 };
 
-export const bandOf = ([lo]: [number, number]): Band =>
+const bandOf = ([lo]: [number, number]): Band =>
   lo >= 5 ? "app" : lo === 4 ? "transport" : lo === 3 ? "net" : "link";
 
 export const osiText = ([lo, hi]: [number, number]) => (lo === hi ? `${lo}` : `${lo}–${hi}`);

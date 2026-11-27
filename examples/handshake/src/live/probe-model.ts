@@ -1,11 +1,11 @@
 /** Strict decoders for public DNS, registry, routing and certificate responses. No network is used here. */
-export function object(value: unknown): Record<string, unknown> {
+function object(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : {};
 }
-export const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-export const strings = (value: unknown): string[] =>
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+const strings = (value: unknown): string[] =>
   list(value).filter((item): item is string => typeof item === "string");
 const string = (value: unknown): string | undefined =>
   typeof value === "string" ? value : undefined;

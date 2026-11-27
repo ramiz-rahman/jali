@@ -76,7 +76,7 @@ export function blocks(band: Band, widthMHz: number): Block[] {
 }
 
 /** The 20 MHz channels a block is made of. */
-export const channelsOf = (b: Block): number[] =>
+const channelsOf = (b: Block): number[] =>
   b.primary === b.last
     ? [b.primary]
     : Array.from({ length: (b.last - b.primary) / 4 + 1 }, (_, i) => b.primary + 4 * i);
@@ -146,7 +146,7 @@ export interface Candidate {
   strongest?: number;
 }
 
-export const congestionOf = (load: number): number => Math.round(100 * (1 - Math.exp(-load / 1.5)));
+const congestionOf = (load: number): number => Math.round(100 * (1 - Math.exp(-load / 1.5)));
 
 /** How busy a block is, in four steps, from its congestion percentage. */
 export type CongestionLevel = "clear" | "light" | "busy" | "congested";

@@ -21,7 +21,7 @@ interface UdpAt {
 }
 
 /** Just enough of link, IP and UDP to find a UDP payload, for the decryption pass. */
-export function locateUdp(data: Uint8Array, linkType: number): UdpAt | undefined {
+function locateUdp(data: Uint8Array, linkType: number): UdpAt | undefined {
   const s = new Src(data);
   try {
     let at = 0;

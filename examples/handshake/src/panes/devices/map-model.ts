@@ -32,11 +32,11 @@ export const KIND_PLURAL: Record<EntryKind, string> = {
 };
 
 /** The one entry the table says, or guesses, is the router. */
-export const routerOf = (rows: readonly DeviceRow[]): DeviceRow | undefined =>
+const routerOf = (rows: readonly DeviceRow[]): DeviceRow | undefined =>
   rows.find((r) => r.roles.includes("gateway")) ??
   rows.find((r) => r.roles.includes("likely-gateway"));
 
-export function kindOf(r: DeviceRow, router?: DeviceRow): EntryKind {
+function kindOf(r: DeviceRow, router?: DeviceRow): EntryKind {
   if (r === router) return "router";
   if (!isHost(r)) return "group";
   if (r.roles.includes("incomplete")) return "silent";

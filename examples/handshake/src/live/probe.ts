@@ -69,15 +69,6 @@ export function probeOf(all: Readonly<Record<string, ProbeSession>>, domain: str
   return empty;
 }
 
-/** Every answer either resolver has given, so far. */
-export const answersOf = (p: ProbeSession): DnsResult[] =>
-  DNS_TYPE_LIST.flatMap((type) =>
-    PROVIDERS.flatMap((provider) => {
-      const r = p.dns[type][provider];
-      return r.status === "ready" ? [r.data] : [];
-    }),
-  );
-
 /** Whether any section of a probe is still waiting on its source. */
 export function isPending(p: ProbeSession): boolean {
   const sections: Remote<unknown>[] = [

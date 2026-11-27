@@ -9,7 +9,7 @@ import type { Field } from "../types";
 import { bits, Fields, header, top, type Ctx } from "./core";
 
 /** A name at `at`, with compression pointers followed (RFC 1035 §4.1.4); `size` is what it takes up at `at`. */
-export function readName(s: Src, at: number): { name: string; size: number } {
+function readName(s: Src, at: number): { name: string; size: number } {
   const labels: string[] = [];
   let i = at;
   let size = -1;

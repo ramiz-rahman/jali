@@ -23,7 +23,7 @@ export function looksLikeTls(s: Src): boolean {
   return b.length >= 5 && (b[0] ?? 0) >= 20 && (b[0] ?? 0) <= 23 && b[1] === 3 && (b[2] ?? 9) <= 4;
 }
 
-export const ENCRYPTED_WHY =
+const ENCRYPTED_WHY =
   "Encrypted with keys from the handshake's key exchange: without them, or the browser's SSLKEYLOGFILE, nobody on the path can read it, this tool and your ISP included. The record's length still shows.";
 
 const TLS13_HIDDEN =

@@ -69,7 +69,7 @@ export const FLAG_MEANS = "TCP analysis flag: a retransmission, duplicate ACK or
 /** Sequence numbers wrap at 2^32: a is before b when the signed 32-bit difference is negative. */
 const before = (a: number, b: number) => ((a - b) | 0) < 0;
 
-export const WHY: Record<Analysis["kind"], string> = {
+const WHY: Record<Analysis["kind"], string> = {
   retransmission:
     "Bytes this side had already sent: its retransmission timer fired (RTO, at least 200 ms on Linux, 1 s by RFC 6298) or it inferred loss. Each one costs at least a round trip.",
   "fast-retransmission":
@@ -86,10 +86,6 @@ export const WHY: Record<Analysis["kind"], string> = {
 
 export class TcpTracker {
   private streams = new Map<string, Stream>();
-
-  get count() {
-    return this.streams.size;
-  }
 
   segment(s: Segment): SegmentResult {
     const a = `${s.src}|${s.sport}`;

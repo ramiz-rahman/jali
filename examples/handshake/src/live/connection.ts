@@ -35,7 +35,7 @@ export type Stage = "idle" | "download" | "upload" | "h3";
 
 export type Direction = "download" | "upload";
 
-export const STAGE_TITLE: Record<Stage, string> = {
+const STAGE_TITLE: Record<Stage, string> = {
   idle: `Idle latency · ${RUN.idleSamples} requests`,
   download: "Download + loaded latency",
   upload: "Upload + loaded latency",

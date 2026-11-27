@@ -31,14 +31,14 @@ async function hmac(key: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
 }
 
 /** HKDF-Extract (RFC 5869 §2.2) is one HMAC with the salt as its key. */
-export const hkdfExtract = (salt: Uint8Array, ikm: Uint8Array) => hmac(salt, ikm);
+const hkdfExtract = (salt: Uint8Array, ikm: Uint8Array) => hmac(salt, ikm);
 
 /**
  * HKDF-Expand-Label (RFC 8446 §7.1) with an empty context. Every output here is at most 32 bytes, one SHA-256
  * block, so HKDF-Expand is a single HMAC over the label and the counter byte 1. WebCrypto's own HKDF always
  * extracts first, which is why this is written out.
  */
-export async function hkdfExpandLabel(
+async function hkdfExpandLabel(
   secret: Uint8Array,
   label: string,
   length: number,
@@ -86,7 +86,7 @@ export async function hpMask(hp: Uint8Array, sample: Uint8Array): Promise<Uint8A
 }
 
 /** The AEAD nonce: the IV XORed with the packet number, right-aligned (RFC 9001 §5.3). */
-export function nonceFor(iv: Uint8Array, pn: number): Uint8Array {
+function nonceFor(iv: Uint8Array, pn: number): Uint8Array {
   const nonce = iv.slice();
   for (let i = 0; i < 6; i++) {
     const at = nonce.length - 1 - i;

@@ -26,7 +26,7 @@ export interface DeviceRow {
 }
 
 /** 224.0.0.0/4 */
-export const isMulticastIp = (ip: string): boolean => {
+const isMulticastIp = (ip: string): boolean => {
   const o = ipv4Octets(ip);
   return o ? o[0] >= 224 && o[0] <= 239 : /^ff[0-9a-f]{2}:/i.test(ip);
 };

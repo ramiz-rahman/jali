@@ -54,7 +54,7 @@ export interface Placed {
 }
 
 /** A tag over the spectrum, on your block or the best one; `row` 1 when it would sit on the other. */
-export interface SpanTag {
+interface SpanTag {
   kind: "you" | "best";
   x0: number;
   x1: number;

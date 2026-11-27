@@ -35,7 +35,7 @@ export function txtText(data: string): string {
 }
 
 /** Each record type's data at the probed name, from both resolvers, each once. Signatures are left out. */
-export function recordsOf(session: ProbeSession): Partial<Record<DnsType, string[]>> {
+function recordsOf(session: ProbeSession): Partial<Record<DnsType, string[]>> {
   const out: Partial<Record<DnsType, string[]>> = {};
   for (const type of Object.keys(DNS_TYPES) as DnsType[]) {
     const seen = new Set<string>();
@@ -355,11 +355,6 @@ export function caOf(issuer: string): { name: string; caa: string[] } | undefine
 /** Certificates within their dates now. */
 const inDate = (certs: readonly Certificate[], now: number) =>
   certs.filter((c) => certificateWindow(c, now) === "valid");
-
-/** The CAs that issued the certificates in date now, by name, each once. */
-export function issuingCas(certs: readonly Certificate[], now = Date.now()): string[] {
-  return [...new Set(inDate(certs, now).map((c) => issuerName(c.issuer)))];
-}
 
 // ---- Findings and facts ----------------------------------------------------------------------------------------
 

@@ -36,6 +36,7 @@ export class W {
     return this;
   }
 
+  // fallow-ignore-next-line unused-class-member -- called as `l.str(...)` on `len8`/`len16` callback parameters, which fallow does not type
   str(s: string) {
     return this.bytes(new TextEncoder().encode(s));
   }
@@ -414,7 +415,7 @@ export const strOpt = (s: string) => Array.from(new TextEncoder().encode(s));
 
 // TLS
 
-export const GREASE = [
+const GREASE = [
   0x0a0a, 0x1a1a, 0x2a2a, 0x3a3a, 0x4a4a, 0x5a5a, 0x6a6a, 0x7a7a, 0x8a8a, 0x9a9a, 0xaaaa, 0xbaba,
 ];
 

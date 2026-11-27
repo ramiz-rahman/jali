@@ -6,8 +6,6 @@
 /** Where a field sits in the stack, for colour: link, internet, transport, application, and what nobody can read. */
 export type Layer = "link" | "net" | "transport" | "app" | "crypt";
 
-export const LAYERS: readonly Layer[] = ["link", "net", "transport", "app", "crypt"];
-
 export const LAYER_NAMES: Record<Layer, string> = {
   link: "Link",
   net: "Internet",

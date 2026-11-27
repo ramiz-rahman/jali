@@ -20,7 +20,7 @@ const followersOf = (model: JaliModel, source: NodeId) =>
   model.panes.filter((p) => p.linkedTo === source && p.follows);
 
 /** Whether a pane of `kind` shows `ref` when its source selects it: its own kind, or its `follow` reads it. */
-export const shows = (jali: Jali, kind: string, ref: ObjectRef) =>
+const shows = (jali: Jali, kind: string, ref: ObjectRef) =>
   kindsOf(jali).follow(kind, ref) !== undefined;
 
 /**

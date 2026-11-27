@@ -16,7 +16,7 @@ export interface FormatInfo {
   command: string;
 }
 
-export const FORMATS: FormatInfo[] = [
+const FORMATS: FormatInfo[] = [
   {
     id: "wifi-macos-json",
     kind: "wifi",
@@ -63,9 +63,6 @@ export const FORMATS: FormatInfo[] = [
 
 export const formatInfo = (id: FormatId): FormatInfo =>
   FORMATS.find((f) => f.id === id) ?? FORMATS[0]!;
-
-/** One line per supported format, for the "I don't know this" message. */
-export const SUPPORTED = FORMATS.map((f) => `${f.label}: ${f.command}`);
 
 const UNKNOWN =
   "I don't recognise this output. Supported: " +

@@ -52,7 +52,7 @@ function parseSignalNoise(text: string): { signalDbm?: number; noiseDbm?: number
 }
 
 /** "spairport_security_mode_wpa2_personal" → "WPA2 Personal"; plain-text values pass through. */
-export function prettySecurity(raw: string): string {
+function prettySecurity(raw: string): string {
   const t = raw.replace(/^spairport_security_mode_/, "");
   if (t === raw) return raw.trim();
   if (t === "none" || t === "open") return "Open";

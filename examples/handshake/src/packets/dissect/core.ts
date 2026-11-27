@@ -148,6 +148,7 @@ export class Fields {
   }
 
   /** Fields for another layer or a sub-part, sharing this list. */
+  // fallow-ignore-next-line unused-class-member -- called as `F.as(...)` on the dissectors' parameters, which fallow does not type
   as(layer: Layer, s: Src = this.s): Fields {
     return new Fields(s, layer, this.prefix, this.list);
   }
