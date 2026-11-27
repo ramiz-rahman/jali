@@ -31,204 +31,265 @@ function build(layout: Layout, ctx: LayoutContext): Projected {
   choose(root, layout.overlay?.shown);
   return root;
 }
-export function resolve(layout: Layout, view: ViewState, ctx: LayoutContext): ResolvedLayout {
-  ctx = checkContext(ctx);
-  const { fit } = ctx;
-  const root = build(layout, ctx);
-  if (layout.overlay?.tucks.length) {
-    // Allocate against the same folds with every pane in its canonical slot. A tuck consumes its old gap too.
-    const reference = resolve(
-      { ...layout, overlay: { ...overlayOf(layout), tucks: [] } },
-      noFocus(),
-      ctx,
-    );
-    function allocate(n: Projected): void {
-      if (n.type !== "row" && n.type !== "column") return;
-      // A split the person sized in weights keeps them: the stack a tuck made carries its panes' weights added up, so
-      // a divider beside it lands where the pointer is. Its panes' own slots would clamp each at its minimum (or not
-      // fit at all), and the divider would jump or not move.
-      const own = n.children.some((c) => c.userSized) && n.children.every(weighted);
-      for (const child of n.children) {
-        const extent = own
-          ? 0
-          : extentIn(
-              reference,
-              allPanes(child).map((p) => p.id),
-              n.type,
-            );
-        // Exact extents: the split keeps them as weights rather than re-sharing by the share rule.
-        if (extent > 0) {
-          child.size = { weight: extent };
-          child.userSized = true;
-        }
-        allocate(child);
-      }
-    }
-    allocate(root);
-  }
-  const result: ResolvedLayout = { panes: [], dividers: [], stacks: [], shelf: [], scrollers: [] };
-  const folded = new Set<string>();
-  // What each row that scrolls holds, so right to left can mirror it within its own content.
-  const inScroller = new Map<object, ScrollerBox>();
-  function draw(
-    n: Projected,
-    input: Rect,
-    stackId?: string,
-    hidden = false,
-    isFolded = false,
-    scroller?: ScrollerBox,
-  ): void {
-    // maxWidth and maxHeight are soft: a slot fills what it is given, so no void opens beside it.
-    const rect = {
-      ...input,
-      width: Math.max(n.bounds.width, input.width),
-      height: Math.max(input.height, n.bounds.height),
-    };
-    if (n.pane) {
-      if (isFolded) folded.add(n.id);
-      const box = {
-        id: n.id,
-        rect,
-        ...(stackId ? { stackId, hidden: hidden ? ("tab" as const) : undefined } : {}),
-      };
-      result.panes.push(box);
-      if (scroller) {
-        inScroller.set(box, scroller);
-        scroller.paneIds.push(n.id);
-      }
-      return;
-    }
-    if (n.type === "stack" || n.type === "auto") {
-      const selected = n.children.find((c) => c.id === n.active) ?? n.children[0]!;
-      if (n.type === "auto" && !stackId) {
-        const homeId = n.home ?? allPanes(n)[0]!.id;
-        result.stacks.push({
-          id: n.id,
-          kind: n.kind ?? "fold",
-          homeId,
-          paneIds: allPanes(n).map((p) => p.id),
-        });
-      }
-      n.children.forEach((c) =>
-        draw(
-          c,
-          rect,
-          stackId ?? n.id,
-          hidden || c !== selected,
-          isFolded || (n.kind === "fold" && c !== selected),
-          scroller,
-        ),
-      );
-      return;
-    }
-    const axis: Axis = n.type === "row" ? "row" : "column";
-    const horizontal = axis === "row";
-    const length = horizontal ? rect.width : rect.height;
-    const mins = n.children.map((c) => (horizontal ? c.bounds.width : c.bounds.height));
-    const available = length - fit.gap * (n.children.length - 1);
-    // The share rule for splits nobody has sized; exact proportions once the person sized one of its children.
-    const mode = n.children.some((c) => c.userSized) ? "weights" : "flex";
-    // A row that scrolls (not one inside another: that is a plain row) lays each child at its own width: a person's
-    // px size, else its comfortable width, within its min and max. Only when they don't fill the row do they share
-    // it out as any row does, so no void opens at its end.
-    const scrolls = horizontal && !!n.scroll && !scroller;
-    const own = scrolls
-      ? n.children.map((c, i) =>
-          "px" in c.size
-            ? Math.max(Math.min(c.size.px, LENGTH_MAX), mins[i]!)
-            : Math.min(Math.max(c.bounds.comfortable, mins[i]!), c.bounds.maxWidth),
-        )
-      : [];
-    const overflows = scrolls && own.reduce((a, b) => a + b, 0) > available;
-    const lengths = overflows
-      ? own
-      : shares(
-          n.children.map((c, i) =>
-            horizontal
-              ? {
-                  size: c.size,
-                  min: mins[i]!,
-                  comfortable: c.bounds.comfortable,
-                  max: c.bounds.maxWidth,
-                }
-              : {
-                  size: c.size,
-                  min: mins[i]!,
-                  comfortable: c.bounds.comfortableHeight,
-                  max: c.bounds.maxHeight,
-                },
-          ),
-          available,
-          mode,
+/**
+ * A split the person sized in weights keeps them: the stack a tuck made carries its panes' weights added up, so a
+ * divider beside it lands where the pointer is. Its panes' own slots would clamp each at its minimum (or not fit at
+ * all), and the divider would jump or not move. Every other split takes its children's extents in `reference`.
+ */
+function allocate(reference: ResolvedLayout, n: Projected): void {
+  if (n.type !== "row" && n.type !== "column") return;
+  const own = n.children.some((c) => c.userSized) && n.children.every(weighted);
+  for (const child of n.children) {
+    const extent = own
+      ? 0
+      : extentIn(
+          reference,
+          allPanes(child).map((p) => p.id),
+          n.type,
         );
-    let strip = scroller;
-    if (scrolls) {
-      strip = {
-        id: n.id,
-        rect: { ...input },
-        contentWidth: lengths.reduce((a, b) => a + b, 0) + fit.gap * (n.children.length - 1),
-        paneIds: [],
-      };
-      result.scrollers.push(strip);
+    // Exact extents: the split keeps them as weights rather than re-sharing by the share rule.
+    if (extent > 0) {
+      child.size = { weight: extent };
+      child.userSized = true;
     }
-    let offset = horizontal ? rect.x : rect.y;
-    n.children.forEach((child, index) => {
-      const extent = lengths[index]!;
-      const childRect = horizontal
-        ? { x: offset, y: rect.y, width: extent, height: rect.height }
-        : { x: rect.x, y: offset, width: rect.width, height: extent };
-      draw(child, childRect, stackId, hidden, isFolded, strip);
-      offset += extent;
-      if (index < n.children.length - 1) {
-        // A drag may take a pane past its max: the person's size wins over the kind's preference.
-        // In a row that scrolls, a divider widens only the child before it: the content grows, so no max.
-        const total = extent + lengths[index + 1]!;
-        const min = mins[index]!;
-        const max = scrolls ? Infinity : total - mins[index + 1]!;
-        const divider: DividerBox = {
-          parentId: n.id,
-          index,
-          axis,
-          min,
-          max,
-          value: extent,
-          neighbours: [
-            allPanes(child).map((p) => p.id),
-            allPanes(n.children[index + 1]!).map((p) => p.id),
-          ],
-          rect: horizontal
-            ? { x: offset, y: rect.y, width: fit.gap, height: rect.height }
-            : { x: rect.x, y: offset, width: rect.width, height: fit.gap },
-        };
-        result.dividers.push(divider);
-        if (strip) inScroller.set(divider, strip);
-        offset += fit.gap;
-      }
+    allocate(reference, child);
+  }
+}
+
+/** One resolve being drawn: what it has drawn so far. */
+interface Drawing {
+  fit: LayoutContext["fit"];
+  result: ResolvedLayout;
+  folded: Set<string>;
+  /** What each row that scrolls holds, so right to left can mirror it within its own content. */
+  inScroller: Map<object, ScrollerBox>;
+}
+
+function draw(
+  d: Drawing,
+  n: Projected,
+  input: Rect,
+  stackId?: string,
+  hidden = false,
+  isFolded = false,
+  scroller?: ScrollerBox,
+): void {
+  // maxWidth and maxHeight are soft: a slot fills what it is given, so no void opens beside it.
+  const rect = {
+    ...input,
+    width: Math.max(n.bounds.width, input.width),
+    height: Math.max(input.height, n.bounds.height),
+  };
+  if (n.pane) drawPane(d, n, rect, stackId, hidden, isFolded, scroller);
+  else if (n.type === "stack" || n.type === "auto")
+    drawStack(d, n, rect, stackId, hidden, isFolded, scroller);
+  else drawSplit(d, n, input, rect, stackId, hidden, isFolded, scroller);
+}
+
+function drawPane(
+  d: Drawing,
+  n: Projected,
+  rect: Rect,
+  stackId: string | undefined,
+  hidden: boolean,
+  isFolded: boolean,
+  scroller: ScrollerBox | undefined,
+): void {
+  if (isFolded) d.folded.add(n.id);
+  const box = {
+    id: n.id,
+    rect,
+    ...(stackId ? { stackId, hidden: hidden ? ("tab" as const) : undefined } : {}),
+  };
+  d.result.panes.push(box);
+  if (!scroller) return;
+  d.inScroller.set(box, scroller);
+  scroller.paneIds.push(n.id);
+}
+
+function drawStack(
+  d: Drawing,
+  n: Projected,
+  rect: Rect,
+  stackId: string | undefined,
+  hidden: boolean,
+  isFolded: boolean,
+  scroller: ScrollerBox | undefined,
+): void {
+  const selected = n.children.find((c) => c.id === n.active) ?? n.children[0]!;
+  if (n.type === "auto" && !stackId)
+    d.result.stacks.push({
+      id: n.id,
+      kind: n.kind ?? "fold",
+      homeId: n.home ?? allPanes(n)[0]!.id,
+      paneIds: allPanes(n).map((p) => p.id),
     });
-  }
-  const width = Math.max(fit.width, root.bounds.width);
-  draw(root, { x: 0, y: 0, width, height: Math.max(fit.height, root.bounds.height) });
-  // Right to left, a row starts at the right: the same layout, mirrored. Rects are screen coordinates either way.
-  // A row that scrolls is mirrored as a window, and its content within itself, so it starts at its right edge.
-  if (ctx.dir === "rtl") {
-    const before = new Map(result.scrollers.map((s) => [s, s.rect]));
-    for (const s of result.scrollers) s.rect = mirrorRect(s.rect, width);
-    const place = (item: { rect: Rect }) => {
-      const s = inScroller.get(item);
-      if (!s) return mirrorRect(item.rect, width);
-      const along = item.rect.x - before.get(s)!.x;
-      return { ...item.rect, x: s.rect.x + s.contentWidth - along - item.rect.width };
-    };
-    for (const b of result.panes) b.rect = place(b);
-    for (const d of result.dividers) d.rect = place(d);
-  }
-  // Hidden panes keep a box (so their content can stay mounted and paused) with no size and no group.
+  const folds = n.kind === "fold";
+  n.children.forEach((c) =>
+    draw(
+      d,
+      c,
+      rect,
+      stackId ?? n.id,
+      hidden || c !== selected,
+      isFolded || (folds && c !== selected),
+      scroller,
+    ),
+  );
+}
+
+/**
+ * A row that scrolls (not one inside another: that is a plain row) lays each child at its own width: a person's px
+ * size, else its comfortable width, within its min and max. Only when they don't fill the row do they share it out
+ * as any row does, so no void opens at its end. `undefined`: they fill it.
+ */
+function ownWidths(n: Projected, mins: number[], available: number): number[] | undefined {
+  const own = n.children.map((c, i) =>
+    "px" in c.size
+      ? Math.max(Math.min(c.size.px, LENGTH_MAX), mins[i]!)
+      : Math.min(Math.max(c.bounds.comfortable, mins[i]!), c.bounds.maxWidth),
+  );
+  return own.reduce((a, b) => a + b, 0) > available ? own : undefined;
+}
+
+/** Each child's length along the split: the share rule for splits nobody has sized; exact proportions once the person
+ *  sized one of its children. */
+function sharedLengths(n: Projected, mins: number[], available: number, horizontal: boolean) {
+  const mode = n.children.some((c) => c.userSized) ? "weights" : "flex";
+  return shares(
+    n.children.map((c, i) =>
+      horizontal
+        ? { size: c.size, min: mins[i]!, comfortable: c.bounds.comfortable, max: c.bounds.maxWidth }
+        : {
+            size: c.size,
+            min: mins[i]!,
+            comfortable: c.bounds.comfortableHeight,
+            max: c.bounds.maxHeight,
+          },
+    ),
+    available,
+    mode,
+  );
+}
+
+/** A split's geometry: along which axis, its children's minimums and lengths, and whether it scrolls. */
+function splitGeometry(d: Drawing, n: Projected, rect: Rect, scroller: ScrollerBox | undefined) {
+  const axis: Axis = n.type === "row" ? "row" : "column";
+  const horizontal = axis === "row";
+  const length = horizontal ? rect.width : rect.height;
+  const mins = n.children.map((c) => (horizontal ? c.bounds.width : c.bounds.height));
+  const available = length - d.fit.gap * (n.children.length - 1);
+  const scrolls = horizontal && !!n.scroll && !scroller;
+  const lengths =
+    (scrolls && ownWidths(n, mins, available)) || sharedLengths(n, mins, available, horizontal);
+  return { axis, horizontal, mins, lengths, scrolls };
+}
+
+function drawSplit(
+  d: Drawing,
+  n: Projected,
+  input: Rect,
+  rect: Rect,
+  stackId: string | undefined,
+  hidden: boolean,
+  isFolded: boolean,
+  scroller: ScrollerBox | undefined,
+): void {
+  const g = splitGeometry(d, n, rect, scroller);
+  const { horizontal, lengths } = g;
+  const strip = g.scrolls ? scrollerOf(d, n, input, lengths) : scroller;
+  const { gap } = d.fit;
+  let offset = horizontal ? rect.x : rect.y;
+  n.children.forEach((child, index) => {
+    const extent = lengths[index]!;
+    const childRect = horizontal
+      ? { x: offset, y: rect.y, width: extent, height: rect.height }
+      : { x: rect.x, y: offset, width: rect.width, height: extent };
+    draw(d, child, childRect, stackId, hidden, isFolded, strip);
+    offset += extent;
+    if (index === n.children.length - 1) return;
+    const divider = dividerOf(
+      n,
+      g,
+      index,
+      horizontal
+        ? { x: offset, y: rect.y, width: gap, height: rect.height }
+        : { x: rect.x, y: offset, width: rect.width, height: gap },
+    );
+    d.result.dividers.push(divider);
+    if (strip) d.inScroller.set(divider, strip);
+    offset += gap;
+  });
+}
+
+/** A row that scrolls: its window, and its content's width. */
+function scrollerOf(d: Drawing, n: Projected, input: Rect, lengths: number[]): ScrollerBox {
+  const strip: ScrollerBox = {
+    id: n.id,
+    rect: { ...input },
+    contentWidth: lengths.reduce((a, b) => a + b, 0) + d.fit.gap * (n.children.length - 1),
+    paneIds: [],
+  };
+  d.result.scrollers.push(strip);
+  return strip;
+}
+
+/**
+ * The divider after child `index`. A drag may take a pane past its max: the person's size wins over the kind's
+ * preference. In a row that scrolls, a divider widens only the child before it: the content grows, so no max.
+ */
+function dividerOf(
+  n: Projected,
+  g: ReturnType<typeof splitGeometry>,
+  index: number,
+  rect: Rect,
+): DividerBox {
+  const { lengths, mins } = g;
+  const extent = lengths[index]!;
+  return {
+    parentId: n.id,
+    index,
+    axis: g.axis,
+    min: mins[index]!,
+    max: g.scrolls ? Infinity : extent + lengths[index + 1]! - mins[index + 1]!,
+    value: extent,
+    neighbours: [
+      allPanes(n.children[index]!).map((p) => p.id),
+      allPanes(n.children[index + 1]!).map((p) => p.id),
+    ],
+    rect,
+  };
+}
+
+/** Right to left, a row starts at the right: the same layout, mirrored. Rects are screen coordinates either way. A row
+ *  that scrolls is mirrored as a window, and its content within itself, so it starts at its right edge. */
+function mirror(d: Drawing, width: number): void {
+  const { result, inScroller } = d;
+  const before = new Map(result.scrollers.map((s) => [s, s.rect]));
+  for (const s of result.scrollers) s.rect = mirrorRect(s.rect, width);
+  const place = (item: { rect: Rect }) => {
+    const s = inScroller.get(item);
+    if (!s) return mirrorRect(item.rect, width);
+    const along = item.rect.x - before.get(s)!.x;
+    return { ...item.rect, x: s.rect.x + s.contentWidth - along - item.rect.width };
+  };
+  for (const b of result.panes) b.rect = place(b);
+  for (const v of result.dividers) v.rect = place(v);
+}
+
+/** Hidden panes keep a box (so their content can stay mounted and paused) with no size and no group. */
+function addHidden(result: ResolvedLayout, layout: Layout): void {
   const drawn = new Set(result.panes.map((b) => b.id)),
     inTree = new Set(panes(layout.root).map((p) => p.id));
   for (const id of layout.overlay?.hidden ?? [])
     if (!drawn.has(id) && inTree.has(id))
       result.panes.push({ id, rect: { x: 0, y: 0, width: 0, height: 0 }, hidden: "off" });
+}
+
+/** The panes behind another in their group, each with why: tucked, folded or a tab. */
+function addShelf(result: ResolvedLayout, layout: Layout, folded: ReadonlySet<string>): void {
   const tucked = new Set(layout.overlay?.tucks.map((t) => t.pane));
+  const reason = (id: string) => (tucked.has(id) ? "tucked" : folded.has(id) ? "folded" : "tab");
   for (const box of result.panes) {
     if (!box.hidden || !box.stackId) continue;
     const shown = result.panes.find((b) => b.stackId === box.stackId && !b.hidden);
@@ -236,23 +297,50 @@ export function resolve(layout: Layout, view: ViewState, ctx: LayoutContext): Re
       paneId: box.id,
       homeId: shown?.id ?? box.stackId,
       stackId: box.stackId,
-      reason: tucked.has(box.id) ? "tucked" : folded.has(box.id) ? "folded" : "tab",
+      reason: reason(box.id),
     });
   }
-  // Zoom overlays geometry; the canonical tree and all split sizes remain intact.
-  // Only a pane the projection drew can cover the rest: a zoom on one that is off screen (hidden) is ignored.
-  const zoom = result.panes.find((p) => p.id === view.zoomed);
+}
+
+/** Zoom overlays geometry; the canonical tree and all split sizes remain intact. Only a pane the projection drew can
+ *  cover the rest: a zoom on one that is off screen (hidden) is ignored. */
+function zoomIn(d: Drawing, root: Projected, zoomed: string | undefined): void {
+  const { result, fit } = d;
+  const zoom = result.panes.find((p) => p.id === zoomed);
   const selected = zoom && allPanes(root).find((p) => p.id === zoom.id);
-  if (zoom && selected) {
-    for (const p of result.panes)
-      p.hidden = p === zoom ? undefined : p.hidden === "off" ? "off" : "zoom";
-    zoom.rect = {
-      x: 0,
-      y: 0,
-      width: Math.max(fit.width, selected.bounds.width),
-      height: Math.max(fit.height, selected.bounds.height),
-    };
-    result.dividers = [];
-  }
-  return result;
+  if (!zoom || !selected) return;
+  for (const p of result.panes)
+    p.hidden = p === zoom ? undefined : p.hidden === "off" ? "off" : "zoom";
+  zoom.rect = {
+    x: 0,
+    y: 0,
+    width: Math.max(fit.width, selected.bounds.width),
+    height: Math.max(fit.height, selected.bounds.height),
+  };
+  result.dividers = [];
+}
+
+export function resolve(layout: Layout, view: ViewState, ctx: LayoutContext): ResolvedLayout {
+  ctx = checkContext(ctx);
+  const { fit } = ctx;
+  const root = build(layout, ctx);
+  // Allocate against the same folds with every pane in its canonical slot. A tuck consumes its old gap too.
+  if (layout.overlay?.tucks.length)
+    allocate(
+      resolve({ ...layout, overlay: { ...overlayOf(layout), tucks: [] } }, noFocus(), ctx),
+      root,
+    );
+  const d: Drawing = {
+    fit,
+    result: { panes: [], dividers: [], stacks: [], shelf: [], scrollers: [] },
+    folded: new Set(),
+    inScroller: new Map(),
+  };
+  const width = Math.max(fit.width, root.bounds.width);
+  draw(d, root, { x: 0, y: 0, width, height: Math.max(fit.height, root.bounds.height) });
+  if (ctx.dir === "rtl") mirror(d, width);
+  addHidden(d.result, layout);
+  addShelf(d.result, layout, d.folded);
+  zoomIn(d, root, view.zoomed);
+  return d.result;
 }
