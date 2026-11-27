@@ -9,7 +9,10 @@
     "tooling/size/*.{ts,tsx}",
     "tooling/size/peers/**",
     "**/scripts/**/*.{mjs,ts}",
-    "examples/handshake/testbed/**/*.{mjs,ts,js}"
+    "examples/handshake/testbed/**/*.{mjs,ts,js}",
+    // The shadcn registry's config (components.json) names this stylesheet as where its CSS variables go; the app
+    // itself never imports it.
+    "examples/handshake/src/styles/cyber.css"
   ],
   // CyberSpec's source as its shadcn registry writes it (vite.config.ts leaves it unformatted for the same reason).
   "ignorePatterns": ["examples/handshake/src/vendor/**"],
