@@ -1,4 +1,5 @@
-import { ChartBarIcon, TerminalWindowIcon } from "@phosphor-icons/react";
+import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
+import { TerminalWindowIcon } from "@phosphor-icons/react/dist/csr/TerminalWindow";
 import { appOnly, optional, keyHint } from "jali-layout";
 import {
   definePane,

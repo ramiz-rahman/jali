@@ -1,6 +1,8 @@
 import { KindIcon, definePane, useLauncher, type PaneProps } from "jali-layout/react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { MagnifyingGlassIcon, PlusIcon, TableIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { TableIcon } from "@phosphor-icons/react/dist/csr/Table";
 import type { ObjectRef, TableInfo } from "@jali-examples/shared/data/types";
 import { useFocusWhen } from "@jali-examples/shared/panes/shared/useFocusWhen";
 import { useCatalog } from "@jali-examples/shared/data/hooks";

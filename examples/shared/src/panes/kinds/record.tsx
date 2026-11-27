@@ -1,4 +1,4 @@
-import { FileTextIcon } from "@phosphor-icons/react";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { definePane, useActivity, useJaliState, type PaneProps } from "jali-layout/react";
 import { sameRef, type ParamValue } from "jali-layout";
 import { copyRaw } from "../shared/copyRaw";

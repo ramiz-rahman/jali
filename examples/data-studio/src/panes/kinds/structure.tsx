@@ -1,4 +1,4 @@
-import { TreeViewIcon } from "@phosphor-icons/react";
+import { TreeViewIcon } from "@phosphor-icons/react/dist/csr/TreeView";
 import { definePane, type PaneProps } from "jali-layout/react";
 import type { TableName } from "@jali-examples/shared/data/types";
 import { useCatalog } from "@jali-examples/shared/data/hooks";

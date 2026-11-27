@@ -1,4 +1,4 @@
-import { DatabaseIcon } from "@phosphor-icons/react";
+import { DatabaseIcon } from "@phosphor-icons/react/dist/csr/Database";
 import { definePane, useJaliState, type PaneProps } from "jali-layout/react";
 import { useEffect } from "react";
 import { PaneGate } from "@jali-examples/shared/panes/shared/PaneGate";

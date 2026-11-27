@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  CaretDownIcon,
-  GearSixIcon,
-  LinkSimpleHorizontalIcon,
-  MagnifyingGlassIcon,
-  SquaresFourIcon,
-} from "@phosphor-icons/react";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { GearSixIcon } from "@phosphor-icons/react/dist/csr/GearSix";
+import { LinkSimpleHorizontalIcon } from "@phosphor-icons/react/dist/csr/LinkSimpleHorizontal";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { SquaresFourIcon } from "@phosphor-icons/react/dist/csr/SquaresFour";
 import { IconButton, useJaliShortcut, useJali, useJaliState, PageBar } from "jali-layout/react";
 import { copyLink } from "jali-layout";
 import { JaliLockup } from "./JaliLockup";

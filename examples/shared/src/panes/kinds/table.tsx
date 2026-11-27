@@ -1,4 +1,4 @@
-import { TableIcon } from "@phosphor-icons/react";
+import { TableIcon } from "@phosphor-icons/react/dist/csr/Table";
 import { definePane, useJaliState, type PaneProps } from "jali-layout/react";
 import { sameRef } from "jali-layout";
 import { useEffect, useMemo, useState } from "react";

@@ -1,4 +1,6 @@
-import { CaretDownIcon, ChartBarIcon, CheckIcon } from "@phosphor-icons/react";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { definePane, type PaneProps } from "jali-layout/react";
 import { optional } from "jali-layout";
 import { Select } from "radix-ui";

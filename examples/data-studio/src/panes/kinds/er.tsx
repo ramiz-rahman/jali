@@ -1,4 +1,4 @@
-import { GitForkIcon } from "@phosphor-icons/react";
+import { GitForkIcon } from "@phosphor-icons/react/dist/csr/GitFork";
 import { definePane, type PaneProps } from "jali-layout/react";
 import type { TableName } from "@jali-examples/shared/data/types";
 import { useCatalog } from "@jali-examples/shared/data/hooks";

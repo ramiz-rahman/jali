@@ -1,4 +1,4 @@
-import { LinkSimpleHorizontalIcon } from "@phosphor-icons/react";
+import { LinkSimpleHorizontalIcon } from "@phosphor-icons/react/dist/csr/LinkSimpleHorizontal";
 import type { Params } from "jali-layout";
 import { definePane, type PaneProps } from "jali-layout/react";
 import { useMemo } from "react";
