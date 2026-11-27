@@ -28,21 +28,24 @@ export function resizeDivider(
   const first = owner.children.filter((c) => panes(c).some((p) => leftIds.includes(p.id)));
   const second = owner.children.filter((c) => panes(c).some((p) => rightIds.includes(p.id)));
   if (!first.length || !second.length) return layout;
+  // A kind may have no minimum (`min: 0`), but a size is always above 0 (a layout with a 0 fails validation): a
+  // drag stops a px short of the edge.
+  const min = Math.max(divider.min, 1);
   // In a row that scrolls, the child before the divider takes the new width, in px, and the rest keep theirs: the
   // content gets longer or shorter, so nothing is taken from a neighbour.
   if (owner.type === "row" && owner.scroll === "x") {
-    const value = Math.max(divider.min, divider.value + deltaPx);
+    const value = Math.max(min, divider.value + deltaPx);
     if (Math.abs(value - divider.value) < 1e-9) return layout;
     for (const child of first) {
       child.base ??= clone(child.size);
-      child.size = { px: Math.round(value / first.length) };
+      child.size = { px: Math.max(1, Math.round(value / first.length)) };
       child.userSized = true;
     }
     return next;
   }
   const secondExtent = extentIn(resolved, rightIds, owner.type);
   const total = divider.value + secondExtent;
-  const value = Math.max(divider.min, Math.min(divider.max, divider.value + deltaPx));
+  const value = Math.max(min, Math.min(divider.max, total - 1, divider.value + deltaPx));
   if (Math.abs(value - divider.value) < 1e-9) return layout;
   // Dragged sizes are stored as proportions (weights in px units), never fixed px,
   // so the split still fills its space after a close, a minimise or a window resize. Every sibling is

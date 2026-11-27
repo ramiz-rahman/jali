@@ -118,6 +118,29 @@ describe("dividers", () => {
     expect(core.resizeDivider(tree, "root", 0, NaN, ctx(fit()))).toEqual(tree);
     expect(core.resetDivider(tree, "missing", 0, ctx())).toEqual(tree);
   });
+  it("a kind with no minimum is dragged to the edge and the layout stays valid (#12)", () => {
+    const zero = {
+      ...fit(1006).kinds,
+      bare: { kind: "bare", minWidth: 0, minHeight: 0, title: () => "Bare" },
+    };
+    const c = ctx({ ...fit(1006), kinds: zero });
+    const tree = layout(pane("a", "bare"), pane("b", "bare"));
+    for (const delta of [-5000, 5000]) {
+      const r = core.resizeDivider(tree, "root", 0, delta, c);
+      expect(core.validate(r, zero)).toEqual({ ok: true });
+    }
+    const strip: Layout = {
+      version: 1,
+      root: {
+        id: "s",
+        type: "row",
+        scroll: "x",
+        size: { weight: 1 },
+        children: [pane("a", "bare"), pane("b", "bare")],
+      },
+    };
+    expect(core.validate(core.resizeDivider(strip, "s", 0, -5000, c), zero)).toEqual({ ok: true });
+  });
 });
 
 describe("a divider beside a tucked stack", () => {

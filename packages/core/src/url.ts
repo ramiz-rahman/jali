@@ -58,10 +58,12 @@ export function decodeRef(text: string): ObjectRef | null {
     const i = p.indexOf("=");
     if (i < 1) return null;
     const v = p.slice(i + 1);
+    // A number is finite, and written: `#Infinity` or `# ` (which Number() reads as 0) stays the text it is.
+    const n = v.startsWith("#") ? v.slice(1) : "";
     params.push([
       unescape(p.slice(0, i)),
-      v.startsWith("#") && v.length > 1 && !Number.isNaN(Number(v.slice(1)))
-        ? Number(v.slice(1))
+      n.trim() !== "" && Number.isFinite(Number(n))
+        ? Number(n)
         : v === "!true" || v === "!false"
           ? v === "!true"
           : unescape(v),

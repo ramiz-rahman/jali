@@ -1,6 +1,6 @@
 import type { Layout, LayoutContext, LayoutNode, PaneNode, ViewState } from "../types";
 import { clone, find, map, unzoom } from "../tree/tree";
-import { overlayOf, withOverlay } from "../fit/overlay";
+import { AUTO_PREFIX, overlayOf, withOverlay } from "../fit/overlay";
 import { fitLayout } from "../fit/refit";
 import { holdGeometry } from "../fit/hold";
 import { focus } from "./focus";
@@ -32,6 +32,9 @@ export function replace(
     };
   };
   const swapId = (id: string) => (id === current ? incoming : id === incoming ? current : id);
+  // A fold record or a chosen tab may name a fold group by its home pane (`@auto:<pane>`): it follows the position too.
+  const swapKey = (id: string) =>
+    id.startsWith(AUTO_PREFIX) ? AUTO_PREFIX + swapId(id.slice(AUTO_PREFIX.length)) : swapId(id);
   const moved = map(layout.root, (n): LayoutNode =>
     n.id === current ? place(b, a) : n.id === incoming ? place(a, b) : n,
   );
@@ -47,8 +50,8 @@ export function replace(
     { ...layout, root },
     {
       tucks: o.tucks.map((t) => ({ ...t, pane: swapId(t.pane), home: swapId(t.home) })),
-      folds: o.folds.map(swapId),
-      shown: Object.fromEntries(Object.entries(o.shown).map(([k, v]) => [swapId(k), swapId(v)])),
+      folds: o.folds.map(swapKey),
+      shown: Object.fromEntries(Object.entries(o.shown).map(([k, v]) => [swapKey(k), swapId(v)])),
       hidden: o.hidden?.map(swapId),
     },
   );

@@ -3,13 +3,16 @@ import { clone, find, isSplit, nodes, noFocus, panes } from "../tree/tree";
 import { extentIn } from "../geometry/extent";
 import { resolve } from "./resolve";
 
-/** The rects on screen, whoever fills them (the same measure as the UI's stability check). */
+/** The rects on screen, whoever fills them, in reading order. */
 const rects = (r: ResolvedLayout) =>
   r.panes
     .filter((b) => !b.hidden)
-    .map((b) => `${b.rect.x},${b.rect.y},${b.rect.width},${b.rect.height}`)
-    .sort()
-    .join(" ");
+    .map((b) => [b.rect.x, b.rect.y, b.rect.width, b.rect.height])
+    .sort((a, b) => a[1]! - b[1]! || a[0]! - b[0]!);
+/** The same rects, to a millionth of a px: weights held in px units come back from the share rule's division a
+ *  float's last digit off (333.33333333333337 for 333.3333333333333), which no eye sees and no hold should fail on. */
+const same = (a: number[][], b: number[][]) =>
+  a.length === b.length && a.every((r, i) => r.every((v, j) => Math.abs(v - b[i]![j]!) < 1e-6));
 
 /**
  * Swap ops (another object shown in a slot, two panes trading places) promise that nothing on screen moves. Under the
@@ -23,7 +26,7 @@ export function holdGeometry(before: Layout, after: Layout, ctx: LayoutContext):
   if (after === before) return after;
   const was = resolve(before, noFocus(), ctx),
     now = resolve(after, noFocus(), ctx);
-  if (rects(was) === rects(now)) return after;
+  if (same(rects(was), rects(now))) return after;
   const next = clone(after);
   let held = false;
   for (const node of nodes(next.root)) {
@@ -64,5 +67,5 @@ export function holdGeometry(before: Layout, after: Layout, ctx: LayoutContext):
     held = true;
   }
   // Only a hold that keeps every rect is worth recording; when a minimum forces a change, the op reshapes as before.
-  return held && rects(resolve(next, noFocus(), ctx)) === rects(was) ? next : after;
+  return held && same(rects(resolve(next, noFocus(), ctx)), rects(was)) ? next : after;
 }

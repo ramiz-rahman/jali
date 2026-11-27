@@ -56,6 +56,12 @@ describe("peek param", () => {
     expect(encodeRef(ref)).toBe("record~table=orders~id=#42");
     expect(decodeRef(encodeRef(ref))).toEqual(ref);
   });
+  it("a # that isn't a finite number stays text (#12)", () => {
+    expect(decodeRef("order~id=#Infinity")!.params.id).toBe("#Infinity");
+    expect(decodeRef("order~id=#-Infinity")!.params.id).toBe("#-Infinity");
+    expect(decodeRef("order~id=# ")!.params.id).toBe("# ");
+    expect(decodeRef("order~id=#-1.5")!.params.id).toBe(-1.5);
+  });
 });
 
 describe("command registry", () => {

@@ -106,4 +106,24 @@ describe("replace", () => {
     const r = core.replace(l, view("b"), "b", "w", ctx);
     expect(r.reshaped).toBe(true);
   });
+
+  it("a folded group keyed by the current pane is keyed by the incoming one (#12)", () => {
+    const ctx = context(fit(1000, 900));
+    let l: Layout = {
+      ...row(
+        pane("p0", "inspector"),
+        pane("p1", "list", { linkedTo: "p0" }),
+        pane("p2", "small"),
+        pane("p3", "record", { linkedTo: "p2" }),
+        // Another detail of the same list, waiting off screen.
+        pane("x", "record", { linkedTo: "p2" }),
+      ),
+      overlay: { tucks: [], folds: [], shown: {}, hidden: ["x"] },
+    };
+    l = core.refit(core.refit(l, view("p1"), ctx), view("p2"), ctx);
+    expect(l.overlay!.folds).toContain("@auto:p3");
+    const r = core.replace(l, view("p2"), "p3", "x", ctx);
+    expect(r.layout.overlay!.folds).not.toContain("@auto:p3");
+    expect(r.layout.overlay!.folds).toContain("@auto:x");
+  });
 });

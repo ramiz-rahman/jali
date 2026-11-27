@@ -108,6 +108,33 @@ describe("move and view operations", () => {
   });
 });
 
+describe("a swap holds the rects (#12)", () => {
+  it("even when the held weights come back a float's last digit off", () => {
+    const c = ctx(fit(2083));
+    const tree = core.refit(
+      layout(
+        pane("p0", "list"),
+        pane("p1", "record", { size: { weight: 5 / 3 } }),
+        pane("p2", "wide", { size: { weight: 4 / 3 } }),
+        pane("p3", "small"),
+        pane("p4", "inspector", { size: { weight: 5 / 3 } }),
+      ),
+      view("p0"),
+      c,
+    );
+    const rects = (l: typeof tree) =>
+      core
+        .resolve(l, view("p0"), c)
+        .panes.map((b) => b.rect)
+        .sort((a, b) => a.x - b.x);
+    const swapped = core.swap(tree, "p0", "p4", c);
+    const [was, now] = [rects(tree), rects(swapped)];
+    for (const [i, r] of was.entries())
+      for (const k of ["x", "y", "width", "height"] as const)
+        expect(now[i]![k], `${i}.${k}`).toBeCloseTo(r[k], 6);
+  });
+});
+
 describe("a size belongs to its split's axis (#11)", () => {
   const sized = { size: { px: 400 }, userSized: true, base: { weight: 1 } } as const;
 
