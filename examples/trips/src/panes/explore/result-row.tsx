@@ -40,13 +40,12 @@ export function ResultRow({
       <button type="button" className="result-main" {...row}>
         <span className="result-photo">
           <Photo photo={photoOf(p.id)} />
-          <span className="result-cat" data-category={p.category}>
-            <Icon size={11} weight="bold" aria-hidden />
-          </span>
         </span>
         <span className="result-text">
           <span className="result-name">{p.name}</span>
+          {/* What kind of place it is: its category's icon before its kind, as a day's stops print it. */}
           <span className="result-meta">
+            <Icon size={13} aria-hidden />{" "}
             {yours ? <b className="result-yours">Your hotel, </b> : null}
             {p.kind}, {p.area}
             {km !== null ? `, ${walkMin !== null ? `${walkMin} min walk` : f.distance(km)}` : ""}

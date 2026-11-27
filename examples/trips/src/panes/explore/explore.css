@@ -164,24 +164,7 @@
     height: 100%;
     border-radius: 12px;
   }
-  /* What kind of place it is, in a small badge on the photo's corner. */
-  .result-cat {
-    position: absolute;
-    right: -4px;
-    bottom: -4px;
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--jali-surface);
-    color: var(--jali-text-muted);
-    box-shadow:
-      0 0 0 2px var(--jali-surface),
-      0 1px 3px rgb(0 0 0 / 0.2);
-  }
-  .result-cat[data-category="stay"] {
-    background: var(--t-ink);
-    color: var(--jali-surface);
+  .result-meta svg {
+    vertical-align: -2px;
   }
 }
