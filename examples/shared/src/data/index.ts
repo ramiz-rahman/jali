@@ -20,7 +20,10 @@ export function createDataLayer(): DataLayer {
     init: Promise<void> | undefined;
   const index = new Map<string, Set<string>>();
   const primaryKeys = new Map<TableName, string[]>();
-  const results = createResultStore();
+  // A result let go (past the store's budget) stops being tracked too.
+  const results = createResultStore({
+    dropped: (runId) => index.delete(hashKey(keys.result(runId))),
+  });
   const call = async <T extends Record<string, unknown>>(sql: string, params: unknown[] = []) => {
     fetches++;
     return db.query<T>(sql, params);

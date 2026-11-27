@@ -167,7 +167,7 @@ export function createDataApi(deps: {
     },
     resultRows(runId, offset, limit) {
       const result = results.get(runId);
-      if (!result) throw new UnknownRun(runId);
+      if (!result) throw new UnknownRun(runId, results.wasLetGo(runId) ? "let-go" : "earlier");
       onCacheHit();
       return result.rows.slice(offset, offset + limit);
     },

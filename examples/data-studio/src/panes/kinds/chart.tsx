@@ -31,14 +31,22 @@ export function ChartPane({ params, paused }: PaneProps<typeof chartParams>) {
   const x = xSel ?? auto.x,
     y = ySel ?? auto.y;
 
-  // A run id from an earlier visit (a link, a reload): its result is gone. Say so, and how to get it back, rather than
-  // an error.
+  // A run id whose result is gone: from an earlier visit (a link, a reload), or let go to keep memory in bounds. Say
+  // so, and how to get it back, rather than an error.
   if (q.error instanceof UnknownRun)
     return (
       <Shell>
         <Empty
-          title="This chart's result is from an earlier visit"
-          hint="Results are kept only while the page is open. Run its query again, then choose Chart this result."
+          title={
+            q.error.why === "let-go"
+              ? "This chart's result was let go"
+              : "This chart's result is from an earlier visit"
+          }
+          hint={
+            q.error.why === "let-go"
+              ? "Later results needed the memory. Run its query again, then choose Chart this result."
+              : "Results are kept only while the page is open. Run its query again, then choose Chart this result."
+          }
         />
       </Shell>
     );
