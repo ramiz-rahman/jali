@@ -10,7 +10,8 @@
  *    only F6 / ⇧F6 still leave it, so focus is never trapped (WCAG 2.1.2).
  * 3. The pane layer (bubble phase, on window) acts on what is left: the keymap's bindings, then the Esc ladder
  *    (peek, then maximise). ⌘K opens the palette and starts a two-step chord (⌘K ⌘M); the second step keeps Mod
- *    held, so it never types into the palette.
+ *    held, so it never types into the palette. A key typed while an input method composes text is the input
+ *    method's (its Esc closes the candidates), never the pane layer's.
  *
  * A matched command whose check refuses still takes the key and says why, if the refusal has a reason. Keyboard
  * actions never animate.
@@ -80,21 +81,43 @@ export interface KeyHandler {
   bubble(e: KeyboardEvent): boolean;
   /** The prefix chord waiting for its second step, if any. */
   pending(): Chord | null;
+  /** Stop waiting for a second step: the person clicked, or left the window. */
+  cancel(): void;
 }
+
+/** How long a prefix chord waits for its second step when it opened no palette. */
+export const CHORD_MS = 2000;
+
+/** A key typed while an input method composes (CJK text): the input method's, never a shortcut. */
+const composing = (e: KeyboardEvent) => e.isComposing || e.keyCode === 229;
 
 /** One handler per store: it holds the chord in progress, nothing global. */
 export function createKeyHandler(store: JaliStore): KeyHandler {
   let pending: Chord | null = null;
+  /** When the wait began, and whether the prefix opened the palette: a wait lasts while that palette stays open, or
+   *  for `CHORD_MS` without one. Closed with a click, the palette leaves nothing waiting to take ⌘F minutes later. */
+  let since = 0;
+  let withPalette = false;
+  const wait = (c: Chord | null) => {
+    pending = c;
+    since = Date.now();
+    withPalette = store.get().paletteOpen;
+  };
+  const waiting = () =>
+    pending && (withPalette ? store.get().paletteOpen : Date.now() - since < CHORD_MS)
+      ? pending
+      : (pending = null);
   const km = () => store.keymap;
   const matches = (e: KeyboardEvent) => (c: Chord) => matchChord(c, e, km().platform);
 
   return {
-    pending: () => pending,
+    pending: waiting,
+    cancel: () => void (pending = null),
     capture(e) {
-      if (isModifierKey(e)) return false;
+      if (isModifierKey(e) || composing(e)) return false;
       // The second step of a chord the person started on purpose: it comes before content (the palette the prefix
       // opened has focus). Any other key ends the wait and goes on as usual.
-      const prefix = pending;
+      const prefix = waiting();
       pending = null;
       if (prefix) {
         const id = km().find(matches(e), prefix);
@@ -109,7 +132,7 @@ export function createKeyHandler(store: JaliStore): KeyHandler {
       return !!s.resizeMode && resizeMode(store, s.resizeMode, e);
     },
     bubble(e) {
-      if (isModifierKey(e) || e.defaultPrevented) return false;
+      if (isModifierKey(e) || e.defaultPrevented || composing(e)) return false;
       const m = matches(e);
       if (contentOwnsKeys(e.target)) {
         const id = km().find(m);
@@ -120,7 +143,7 @@ export function createKeyHandler(store: JaliStore): KeyHandler {
       if (id === PALETTE_ID) {
         run(store, id);
         // Closing the palette with ⌘K ends the chord too.
-        pending = store.get().paletteOpen ? (km().isPrefix(m) ?? null) : null;
+        wait(store.get().paletteOpen ? (km().isPrefix(m) ?? null) : null);
         return true;
       }
       if (dialogOpen(store)) return false;
@@ -128,12 +151,12 @@ export function createKeyHandler(store: JaliStore): KeyHandler {
         return escape(store);
       if (id) {
         run(store, id);
-        pending = km().isPrefix(m) ?? null;
+        wait(km().isPrefix(m) ?? null);
         return true;
       }
       const prefixOnly = km().isPrefix(m);
       if (prefixOnly) {
-        pending = prefixOnly;
+        wait(prefixOnly);
         return true;
       }
       return false;
@@ -191,8 +214,12 @@ export function installKeyboard(
   const onBubble = (e: KeyboardEvent) => {
     if (mine(e) && keys.bubble(e)) take(e);
   };
+  // A click or leaving the window ends a chord's wait: the next key is a new one.
+  const cancel = () => keys.cancel();
   target.addEventListener("keydown", onCapture, true);
   target.addEventListener("keydown", onBubble);
+  target.addEventListener("pointerdown", cancel, true);
+  target.addEventListener("blur", cancel);
   if (root) {
     target.addEventListener("focusin", onFocus, true);
     target.addEventListener("pointerdown", onFocus, true);
@@ -200,6 +227,8 @@ export function installKeyboard(
   return () => {
     target.removeEventListener("keydown", onCapture, true);
     target.removeEventListener("keydown", onBubble);
+    target.removeEventListener("pointerdown", cancel, true);
+    target.removeEventListener("blur", cancel);
     target.removeEventListener("focusin", onFocus, true);
     target.removeEventListener("pointerdown", onFocus, true);
   };

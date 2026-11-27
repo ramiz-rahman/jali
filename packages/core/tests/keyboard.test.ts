@@ -370,3 +370,59 @@ describe("a key whose target is not a node", () => {
     }
   });
 });
+
+describe("a chord's wait ends", () => {
+  it("when the palette ⌘K opened closes some other way (a click): ⌘F later is the browser's", () => {
+    chord(content, "Mod+K");
+    expect(store.get().paletteOpen).toBe(true);
+    store.run("dialogs.closePalette"); // what a click on the backdrop does
+    expect(chord(content, "Mod+F").defaultPrevented).toBe(false);
+    expect(store.get().fullScreen).toBeUndefined();
+  });
+
+  it("on a click, or the window losing focus, even with the palette still open", () => {
+    chord(content, "Mod+K");
+    content.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    chord(content, "Mod+F");
+    expect(store.get().fullScreen).toBeUndefined();
+    store.run("dialogs.closePalette");
+    chord(content, "Mod+K");
+    window.dispatchEvent(new Event("blur"));
+    chord(content, "Mod+F");
+    expect(store.get().fullScreen).toBeUndefined();
+  });
+
+  it("after a moment, for a prefix that opened no palette", () => {
+    off();
+    setup({ keyboard: { keymap: { "palette.toggle": null } } });
+    vi.useFakeTimers();
+    try {
+      chord(content, "Mod+K");
+      expect(store.get().paletteOpen).toBe(false);
+      vi.advanceTimersByTime(5000);
+      chord(content, "Mod+F");
+      expect(store.get().fullScreen).toBeUndefined();
+      // Promptly, the second step still runs.
+      chord(content, "Mod+K Mod+F");
+      expect(store.get().fullScreen).toBe(store.get().view.focused);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe("an input method composing text", () => {
+  it("keeps its keys: Esc closes its candidates, not the maximised pane", () => {
+    const id = store.get().view.focused!;
+    store.actions.toggleZoom(id);
+    expect(keydown(content, { key: "Escape", isComposing: true }).defaultPrevented).toBe(false);
+    expect(keydown(content, { key: "Escape", keyCode: 229 }).defaultPrevented).toBe(false);
+    expect(store.get().view.zoomed).toBe(id);
+  });
+
+  it("keeps its keys in resize mode too", () => {
+    store.actions.enterResizeMode();
+    keydown(content, { key: "Enter", isComposing: true });
+    expect(store.get().resizeMode).not.toBeNull();
+  });
+});
