@@ -647,6 +647,38 @@ function sizesOf(
   return out;
 }
 
+type Sizes = ReturnType<typeof sizesOf>;
+
+/** A kind as the fitter reads it: its sizes, with the defaults' minimums. */
+function sizedKind(kind: string, title: PaneKind["title"], w: Sizes, h: Sizes): PaneKind {
+  const k: PaneKind = {
+    kind,
+    title,
+    minWidth: w.min ?? DEFAULT_MIN_WIDTH,
+    minHeight: h.min ?? DEFAULT_MIN_HEIGHT,
+  };
+  if (w.max !== undefined) k.maxWidth = w.max;
+  if (w.comfortable !== undefined) k.comfortableWidth = w.comfortable;
+  if (h.max !== undefined) k.maxHeight = h.max;
+  if (h.comfortable !== undefined) k.comfortableHeight = h.comfortable;
+  return k;
+}
+
+/** `k` with what a link reads of the kind's params: those only the app sets, those a link leaves out, and the check. */
+function withParams(k: PaneKind, d: PaneKindBase): PaneKind {
+  const types = d.params;
+  const local = appOnlyParams(types);
+  if (local.length) k.appOnly = local;
+  const unlinked = unlinkedParams(types);
+  if (unlinked.length) k.unlinked = unlinked;
+  if (d.scratch) k.scratch = true;
+  // A link drops app-only params once read, so a value of one it can't read doesn't break the link.
+  if (types)
+    k.checkParams = (p) =>
+      describeProblems(parseParams(types, p).problems.filter((pr) => !local.includes(pr.param)));
+  return k;
+}
+
 export function createPaneKinds<D extends PaneKindBase = PaneKindBase>(
   defs: readonly D[] = [],
 ): PaneKinds<D> {
@@ -733,29 +765,7 @@ export function createPaneKinds<D extends PaneKindBase = PaneKindBase>(
         const w = sizesOf(d.kind, "width", d.width, dev && !reported.has(d)),
           h = sizesOf(d.kind, "height", d.height, dev && !reported.has(d));
         reported.add(d);
-        const k: PaneKind = {
-          kind: d.kind,
-          title,
-          minWidth: w.min ?? DEFAULT_MIN_WIDTH,
-          minHeight: h.min ?? DEFAULT_MIN_HEIGHT,
-        };
-        if (w.max !== undefined) k.maxWidth = w.max;
-        if (w.comfortable !== undefined) k.comfortableWidth = w.comfortable;
-        if (h.max !== undefined) k.maxHeight = h.max;
-        if (h.comfortable !== undefined) k.comfortableHeight = h.comfortable;
-        const types = d.params;
-        const local = appOnlyParams(types);
-        if (local.length) k.appOnly = local;
-        const unlinked = unlinkedParams(types);
-        if (unlinked.length) k.unlinked = unlinked;
-        if (d.scratch) k.scratch = true;
-        // A link drops app-only params once read, so a value of one it can't read doesn't break the link.
-        if (types)
-          k.checkParams = (p) =>
-            describeProblems(
-              parseParams(types, p).problems.filter((pr) => !local.includes(pr.param)),
-            );
-        value[d.kind] = k;
+        value[d.kind] = withParams(sizedKind(d.kind, title, w, h), d);
       }
       cached = { version, value };
       return value;
