@@ -39,7 +39,7 @@ export interface TransportState {
   session: SessionId;
   /** Whether its audio is here: loading, ready, or failed (`missing` names the track that did not arrive). */
   status: "loading" | "ready" | "error";
-  missing?: string;
+  missing?: string | undefined;
   playing: boolean;
   rate: number;
   loop: Loop | null;
@@ -98,7 +98,7 @@ export function createEngine({
   edits: Edits;
   /** The session the transport starts on: its data must be loaded (`loadSession`). */
   session: SessionId;
-  audio?: boolean;
+  audio?: boolean | undefined;
 }): Engine {
   if (!sessionById(first))
     throw new Error(`Load the session “${first}” before making the engine (loadSession).`);

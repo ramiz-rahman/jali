@@ -21,7 +21,7 @@ export interface TranscriptActions {
   save: PaneAction;
   discard: PaneAction;
   /** The mission clock latch, for a session that has one. */
-  get?: PaneAction;
+  get?: PaneAction | undefined;
 }
 
 export function Toolbar({

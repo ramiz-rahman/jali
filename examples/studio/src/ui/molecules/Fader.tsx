@@ -42,7 +42,7 @@ export function Fader(p: {
   valueText?: string;
   /** Drawn in the slot's box beside the cap: a meter, or the printed scale. */
   children?: ReactNode;
-  className?: string;
+  className?: string | undefined;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const latest = useRef(p);

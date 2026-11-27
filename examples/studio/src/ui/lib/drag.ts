@@ -73,7 +73,7 @@ export const sliderProps = (s: {
   min: number;
   max: number;
   now: number;
-  text?: string;
+  text?: string | undefined;
   vertical?: boolean;
 }) => ({
   role: "slider",

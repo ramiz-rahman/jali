@@ -36,7 +36,7 @@ export interface PaneAction {
   /** A key only, not a command (the lists' peek on ⇧Space). */
   keyOnly?: boolean;
   /** A latch's state, for its toolbar key. */
-  latched?: boolean;
+  latched?: boolean | undefined;
   /** What its toolbar key shows: a glyph, a legend. */
   face?: ReactNode;
   /** The toolbar key's tooltip, when it says more than the title. */

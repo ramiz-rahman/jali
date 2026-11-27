@@ -281,7 +281,7 @@ function Transcript({ node, paused, focused, select, peek, view, transport }: Se
 function Face({ Icon, word, fill }: { Icon: typeof PlayIcon; word: string; fill?: boolean }) {
   return (
     <>
-      <Icon size={14} weight={fill ? "fill" : undefined} aria-hidden />
+      <Icon size={14} {...(fill && { weight: "fill" })} aria-hidden />
       <span className="key-word">{word}</span>
     </>
   );

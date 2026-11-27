@@ -11,9 +11,9 @@ export const keepFocus = (e: MouseEvent) => e.preventDefault();
 
 export type KeyProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   /** A latch: pressed or not. It draws the lamp and sets `aria-pressed`. */
-  latched?: boolean;
+  latched?: boolean | undefined;
   /** A lamp without a latch (the transport's play key, lit by its `data-on`). */
-  lamp?: boolean;
+  lamp?: boolean | undefined;
 };
 
 export function Key({ latched, lamp, className, children, ...button }: KeyProps) {

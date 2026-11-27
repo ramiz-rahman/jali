@@ -30,7 +30,7 @@ export function createServices({
   /** Keep the edits, the layouts and the settings on this device (false in tests). */
   persist?: boolean;
   /** Make sound (default: where Web Audio is). */
-  audio?: boolean;
+  audio?: boolean | undefined;
   /** The session the transport starts on; its data must be loaded. */
   session?: SessionId;
   notify?: Notify;
