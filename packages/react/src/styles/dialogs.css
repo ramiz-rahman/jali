@@ -160,7 +160,8 @@
     margin-bottom: 0.375rem;
   }
   .jali-settings {
-    max-height: calc(100dvh - 4rem);
+    /* The scrim sets it 12vh down: the sheet's bottom keeps a margin too, never running off the screen. */
+    max-height: calc(100dvh - 12vh - 1.5rem);
     overflow-y: auto;
   }
   .jali-keys-list {
