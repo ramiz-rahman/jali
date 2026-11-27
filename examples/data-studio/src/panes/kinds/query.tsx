@@ -244,6 +244,6 @@ export const queryKind = definePane("query", {
   height: { min: 280 },
   scratch: true,
   inRecent: true,
-  holdWhileResizing: true,
+  // Resized live, as the table is (shared/panes/kinds/table.tsx).
   Component: QueryPane,
 });

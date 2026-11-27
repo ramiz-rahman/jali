@@ -173,7 +173,8 @@ export const tableKind = definePane("table", {
   icon: TableIcon,
   width: { min: 440, comfortable: 560 },
   height: { min: 240 },
-  holdWhileResizing: true,
+  // Resized live, as the panes beside it are: the grid draws only the rows on screen and lays its columns out with
+  // CSS, so a divider drag costs a frame. Held, it showed a band of nothing or cut cells until the pointer let go.
   // Its rows are records: with no selection, it starts on the record its following detail shows.
   selects: "record",
   Component: TablePane,
