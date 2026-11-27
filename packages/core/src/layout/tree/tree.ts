@@ -7,11 +7,25 @@ export function nodes(root: LayoutNode): LayoutNode[] {
 }
 export const panes = (root: LayoutNode): PaneNode[] =>
   nodes(root).filter((n): n is PaneNode => n.type === "pane");
-export const find = (root: LayoutNode, id: NodeId) => nodes(root).find((n) => n.id === id);
+// The first match in the order `nodes` lists them, found by walking the tree: no list of every node is made, and the
+// walk stops at the match (the layout operations look nodes up in loops).
+export function find(root: LayoutNode, id: NodeId): LayoutNode | undefined {
+  if (root.id === id) return root;
+  if (root.type === "pane") return undefined;
+  for (const c of root.children) {
+    const hit = find(c, id);
+    if (hit) return hit;
+  }
+  return undefined;
+}
 export function parent(root: LayoutNode, id: NodeId): SplitNode | StackNode | undefined {
-  return nodes(root).find(
-    (n): n is SplitNode | StackNode => n.type !== "pane" && n.children.some((c) => c.id === id),
-  );
+  if (root.type === "pane") return undefined;
+  if (root.children.some((c) => c.id === id)) return root;
+  for (const c of root.children) {
+    const hit = parent(c, id);
+    if (hit) return hit;
+  }
+  return undefined;
 }
 export function replace(root: LayoutNode, id: NodeId, replacement: LayoutNode): LayoutNode {
   if (root.id === id) return replacement;
