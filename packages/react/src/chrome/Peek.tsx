@@ -11,7 +11,7 @@ import { useKeymap } from "../state/hydrated";
 import { ICON } from "../icons/sized";
 import { useLandmarkName } from "../a11y/landmark";
 
-export const PEEK_WIDTH = 480;
+const PEEK_WIDTH = 480;
 
 const NONE: NodeId[] = [];
 const sameIds = (a: NodeId[], b: NodeId[]) =>

@@ -119,7 +119,7 @@ function listen(win: Window): () => void {
 
 /** Installs the listeners for `store`: in the page (once, however many instances) and in each of its surfaces'
  *  windows while they are open. Returns the uninstall. */
-export function installPressed(store: JaliStore): () => void {
+function installPressed(store: JaliStore): () => void {
   owners.set(store, (owners.get(store) ?? 0) + 1);
   const offPage = listen(window);
   const offSurfaces = store.dom.eachSurface((el) => {

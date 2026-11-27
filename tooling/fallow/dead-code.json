@@ -42,12 +42,7 @@
     "unused-export:packages/core/src/state/reports.ts:reportMaps",
     "unused-export:packages/core/src/url.ts:fitsAddress",
     "unused-export:packages/core/src/url.ts:linkText",
-    "unused-export:packages/core/src/workspace/edge-scroll.ts:EDGE",
-    "unused-export:packages/react/src/chrome/Peek.tsx:PEEK_WIDTH",
-    "unused-export:packages/react/src/features/pressed.ts:installPressed",
-    "unused-export:packages/react/tests/features.ts:chooser",
-    "unused-export:packages/react/tests/features.ts:palette",
-    "unused-export:packages/react/tests/features.ts:settings"
+    "unused-export:packages/core/src/workspace/edge-scroll.ts:EDGE"
   ],
   "unused_types": [
     "unused-type:apps/docs/src/site/markdown/index.ts:Props",
