@@ -41,14 +41,20 @@
   font-weight: 500;
 }
 
-/* The view's own head: what this is, then its name. The page header above holds the application's facts. */
+/* Every view sits on the grey ground, its content in white cards: Overview's cards, a record view's sections, a list
+   view's figures and its table. Each reads as one thing, the eye moves card to card rather than down one ruled form,
+   and every tab looks like the others. */
+.rv {
+  background: var(--lr-ground);
+}
+
+/* The view's own head: what this is, then its name, on the ground above the cards. The page header above holds the
+   application's facts. */
 .rv-head {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 4px;
-  border-bottom: 1px solid var(--line);
+  padding: 2px 2px 18px;
 }
 .rv-head-text {
   flex: 1;
@@ -60,9 +66,9 @@
 }
 .rv-title {
   margin: 4px 0 0;
-  font-size: 26px;
-  line-height: 1.2;
-  font-weight: 550;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 600;
   letter-spacing: var(--lr-track-display);
   text-wrap: balance;
 }
@@ -90,7 +96,7 @@
 /* A short pane (Split view, ~320px tall): the pane header names the view, so the head shrinks to the title. */
 @container rv (max-height: 440px) {
   .rv-head {
-    padding-bottom: 8px;
+    padding-bottom: 10px;
   }
   .rv-head .rv-kicker {
     display: none;
@@ -99,7 +105,7 @@
     font-size: var(--type-title);
   }
   .rv-sec {
-    padding-top: 10px;
+    padding: 14px 16px 16px;
   }
 }
 
@@ -107,10 +113,13 @@
 .rv-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  column-gap: 32px;
+  gap: 16px;
 }
 .rv-main,
 .rv-side {
+  display: grid;
+  align-content: start;
+  gap: 16px;
   min-width: 0;
 }
 /* The main column sizes its own facts and stats: beside the side column it is narrower than the pane. */
@@ -119,26 +128,26 @@
 }
 @container rv (min-width: 720px) {
   .rv-body {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
-  }
-  .rv-side {
-    border-left: 1px solid var(--line);
-    padding-left: 24px;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
   }
 }
 
+/* A section: a card. Its title, with what leads it (a total) at its right, then its body. */
 .rv-sec {
-  padding: 14px 0 6px;
-}
-.rv-sec + .rv-sec {
-  border-top: 1px solid var(--line);
+  container-type: inline-size;
+  min-width: 0;
+  padding: 18px 20px 20px;
+  background: var(--island);
+  border: 1px solid var(--line);
+  border-radius: var(--lr-radius-card);
+  box-shadow: var(--lr-card-shadow);
 }
 .rv-sec-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 .rv-sec-head h4 {
   margin: 0;
@@ -147,8 +156,19 @@
   letter-spacing: var(--lr-track-title);
   color: var(--text);
 }
+.rv-sec-lead {
+  font-size: var(--type-heading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rv-sec-lead small {
+  margin-left: 4px;
+  font-size: var(--type-meta);
+  font-weight: 500;
+  color: var(--text-3);
+}
 
-/* Facts: label beside value, close together. Two columns of pairs from 560px, three from 960px. */
+/* Facts: label beside value, close together (a single column); a grid of labelled values (below). */
 .rv-facts {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -185,16 +205,71 @@
   color: var(--text-3);
   font-weight: 400;
 }
-@container (min-width: 560px) {
+/* In a record view's card: each fact a label over its value, the values in a grid that fills the card's width (three
+   across in a wide card), with no rules between: the card holds them together. A single column of facts (Overview's
+   cards) keeps its label beside its value. */
+.rv-facts:not([data-cols="1"]) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  gap: 18px 24px;
+}
+/* A phone's card: two across, so a list of facts doesn't run down the screen one by one. */
+@container (max-width: 400px) {
   .rv-facts:not([data-cols="1"]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
+}
+.rv-facts:not([data-cols="1"]) .rv-fact {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  align-content: start;
+  gap: 3px;
+  padding: 0;
+  border-bottom: 0;
+}
+.rv-facts:not([data-cols="1"]) .rv-fact dt {
+  font-size: var(--type-meta);
+}
+.rv-facts:not([data-cols="1"]) .rv-val {
+  font-size: var(--type-name);
+  font-weight: 600;
 }
 
 /* A reviewer's table: priority columns. 1 always; 2 from 520px; 3 from 720px. Below, the first cell carries them. */
-/* A list view's table, straight under its head. */
+/* A list view: its figures and its table, each a white card under the head. The table's rows run to the card's
+   edges, with the card's padding at either end. */
+.rv > .rv-stats-strip,
 .rv > .rv-table {
-  margin-top: 6px;
+  background: var(--island);
+  border-radius: var(--lr-radius-card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--lr-card-shadow);
+}
+.rv > .rv-stats-strip {
+  max-width: var(--rv-max);
+  margin: 0 0 16px;
+  padding: 18px 20px;
+}
+.rv > .rv-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+.rv > .rv-table :is(th, td):first-child {
+  padding-left: 20px;
+}
+.rv > .rv-table :is(th, td):last-child {
+  padding-right: 20px;
+}
+.rv > .rv-table th {
+  padding-top: 12px;
+}
+.rv > .rv-table tr:last-child td {
+  border-bottom: 0;
+}
+.rv > .rv-table tr[data-status="overdue"] :is(th, td):first-child {
+  padding-left: 18px;
 }
 .rv-table {
   width: 100%;

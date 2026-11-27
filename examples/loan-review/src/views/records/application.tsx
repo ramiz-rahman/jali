@@ -55,7 +55,17 @@ export function ApplicationView({ row: app }: { row: Application }) {
                 <Pending />
               )}
             </Section>
-            <Section title="Monthly payment">
+            <Section
+              title="Monthly payment"
+              aside={
+                qualifying ? (
+                  <b className="rv-sec-lead">
+                    {usd(qualifying.housing.total)}
+                    <small>a month</small>
+                  </b>
+                ) : null
+              }
+            >
               {qualifying ? <PaymentBreakdown housing={qualifying.housing} /> : <Pending />}
             </Section>
           </>

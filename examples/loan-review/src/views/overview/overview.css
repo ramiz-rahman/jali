@@ -5,7 +5,6 @@
    eye takes them one at a time rather than as one ruled form. */
 .rv:has(> .ov) {
   --rv-max: 1360px;
-  background: var(--lr-ground);
 }
 .ov {
   display: grid;

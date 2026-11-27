@@ -305,12 +305,9 @@ body {
   letter-spacing: -0.005em;
 }
 /* Single: the view is the page's reading pane, flush under its tabs as a mail client's is: no frame, no corners, and
-   the few pixels around it (the instance's gap) in the view's own colour, so no frame shows inside the frame. Overview
-   sits on the grey ground; the record and list views on white. */
+   the few pixels around it (the instance's gap) in the views' grey ground (layout.css), so no frame shows inside the
+   frame. */
 .jali-layout[data-page="single"] {
-  background: var(--jali-surface);
-}
-.jali-layout[data-page="single"]:has(.rv > .ov) {
   background: var(--lr-ground);
 }
 .jali-layout[data-page="single"] .jali-pane,

@@ -66,12 +66,53 @@
 .rv-gauges {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px 28px;
+  gap: 12px;
 }
-@container (min-width: 460px) {
+/* Two by two, or the four in a row once each has room: never three and one left over. */
+@container (min-width: 380px) {
   .rv-gauges {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+@container (min-width: 820px) {
+  .rv-gauges {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* In a card, each ratio is a soft tile of its own: its name, its figure large, the track with the program's limit,
+   and what it is read on against the limit. */
+.rv-gauges > .rv-gauge {
+  padding: 14px 16px 12px;
+  border-radius: 10px;
+  background: var(--lr-paper-2);
+}
+.rv-gauges .rv-gauge-head {
+  display: grid;
+  gap: 2px;
+}
+.rv-gauges .rv-gauge-label {
+  font-size: var(--type-meta);
+  font-weight: 500;
+}
+.rv-gauges .rv-gauge-value {
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: var(--lr-track-display);
+}
+.rv-gauges .rv-gauge-track {
+  height: 6px;
+  margin: 12px 0 8px;
+  border-radius: 3px;
+}
+.rv-gauges .rv-gauge-fill {
+  border-radius: 3px;
+}
+.rv-gauges .rv-gauge-limit {
+  top: -4px;
+  bottom: -4px;
+}
+.rv-gauges .rv-gauge-foot {
+  font-size: var(--type-caption);
 }
 .rv-gauge {
   --tone: var(--ok);
@@ -225,6 +266,15 @@
 }
 .rv-pay-lines .rv-pay-total dt {
   color: var(--text);
+}
+/* In a record view's card the total leads the card (its title's line), so the lines spread across its width and the
+   total is not said again at their foot. */
+.rv-sec .rv-pay-lines {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  column-gap: 32px;
+}
+.rv-sec .rv-pay-total {
+  display: none;
 }
 
 /* Motion: the ratios and the payment draw in when a view opens, then move, rather than jump, from one application
