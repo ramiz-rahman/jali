@@ -28,9 +28,103 @@ export default defineConfig({
       "apps/docs/public/google*.html",
     ],
   },
-  // Docs samples show a value on its own line ("keymap.label(id); // \"⌘K ⌘↵\""), on purpose.
+  // oxlint's correctness and suspicious rules, React's (with the hooks'), accessibility's and imports', with type
+  // information: promises that are dropped or misused, and assertions that assert nothing. The style and pedantic
+  // categories are left out. A rule below is off where it mostly fires on code that is so on purpose.
   lint: {
-    overrides: [{ files: ["apps/docs/src/samples/**"], rules: { "no-unused-expressions": "off" } }],
+    plugins: ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+    categories: { correctness: "error", suspicious: "error" },
+    options: { typeAware: true },
+    // CyberSpec's source is kept as its registry writes it (see fmt above).
+    ignorePatterns: ["examples/handshake/src/vendor/**"],
+    rules: {
+      "react/rules-of-hooks": "error",
+      "react/exhaustive-deps": ["error", { additionalHooks: "useIsomorphicLayoutEffect" }],
+      "import/no-duplicates": "error",
+      "typescript/no-floating-promises": "error",
+      "typescript/no-misused-promises": "error",
+      "typescript/await-thenable": "error",
+      "typescript/no-unnecessary-type-assertion": "error",
+      // fallow checks import cycles (pnpm fallow).
+      "import/no-cycle": "off",
+      // The automatic JSX runtime: no `React` in scope.
+      "react/react-in-jsx-scope": "off",
+      // The React Compiler's rules. Jali isn't built with it, and its layout code reads refs during render, sets
+      // state from effects and makes components from what the store holds, on purpose.
+      "react/refs": "off",
+      "react/immutability": "off",
+      "react/set-state-in-effect": "off",
+      "react/purity": "off",
+      "react/globals": "off",
+      "react/static-components": "off",
+      "react/use-memo": "off",
+      "react/memo-dependencies": "off",
+      "react/preserve-manual-memoization": "off",
+      "react/exhaustive-effect-dependencies": "off",
+      // Casts sit where types meet data (JSON, the DOM, test doubles); tsc checks the rest.
+      "typescript/no-unsafe-type-assertion": "off",
+      // Jali's objects (the instance, the store) hold closures, not methods that read `this`.
+      "typescript/unbound-method": "off",
+      // An effect returns its cleanup on one path and nothing on the others.
+      "typescript/consistent-return": "off",
+      // Helpers sit beside the code that uses them, even when they could be hoisted.
+      "unicorn/consistent-function-scoping": "off",
+      // Sorting and reversing arrays the code just made.
+      "unicorn/no-array-sort": "off",
+      "unicorn/no-array-reverse": "off",
+      // A name that says the same thing in an inner scope.
+      "eslint/no-shadow": "off",
+      // Leading underscores mark names left unused on purpose.
+      "eslint/no-underscore-dangle": "off",
+      // Stylesheets and other imports for their side effects.
+      "import/no-unassigned-import": "off",
+      // A loop whose condition is changed by a callback (a socket's close, a stream's end), or only guards.
+      "eslint/no-unmodified-loop-condition": "off",
+      // Values made text on purpose: an unknown error's message, a param in a warning, a test's label.
+      "typescript/no-base-to-string": "off",
+      "typescript/restrict-template-expressions": "off",
+      // Text split into code points, as the code means.
+      "typescript/no-misused-spread": "off",
+      // Conversions that guard values looser at run time than their type (a database's counts, an optional browser
+      // API), and type arguments and parameters spelt out where they document the type or let a caller name it.
+      "typescript/no-unnecessary-type-conversion": "off",
+      "typescript/no-unnecessary-type-arguments": "off",
+      "typescript/no-unnecessary-type-parameters": "off",
+      // Sorting text in its default order.
+      "typescript/require-array-sort-compare": "off",
+      // One handler per socket or request the code owns.
+      "unicorn/prefer-add-event-listener": "off",
+      // tsc checks default imports, Vite's `?raw` ones and the documented `import AxeBuilder` among them.
+      "import/default": "off",
+      "import/no-named-as-default": "off",
+      // ARIA roles on Jali's own elements (a pane is a `group`, a tab strip a `tablist`), chosen over the tags.
+      "jsx-a11y/prefer-tag-over-role": "off",
+      // Lists, tab strips and canvases are composite widgets: the container takes the keys and moves a roving
+      // focus, and a row or tab takes the click. These rules ask each part for its own keys and focus.
+      "jsx-a11y/click-events-have-key-events": "off",
+      "jsx-a11y/no-static-element-interactions": "off",
+      "jsx-a11y/no-noninteractive-element-interactions": "off",
+      "jsx-a11y/no-noninteractive-element-to-interactive-role": "off",
+      "jsx-a11y/interactive-supports-focus": "off",
+      // A region that scrolls takes focus so its keys scroll it (axe asks for it).
+      "jsx-a11y/no-noninteractive-tabindex": "off",
+      // A launcher, or a field that has just opened, takes focus as the person asked for it.
+      "jsx-a11y/no-autofocus": "off",
+      // aria-description (ARIA 1.3) is missing from the rule's table.
+      "jsx-a11y/role-supports-aria-props": "off",
+      // A pane's `section` and the peek's `aside` say their roles, so they are landmarks with their names.
+      "jsx-a11y/no-redundant-roles": "off",
+      // Separators, empty header cells and links whose text is code.
+      "jsx-a11y/control-has-associated-label": "off",
+      // A component's own `role` prop is no ARIA role.
+      "jsx-a11y/aria-role": ["error", { ignoreNonDOM: true }],
+    },
+    overrides: [
+      // Docs samples show a value on its own line ("keymap.label(id); // \"⌘K ⌘↵\""), on purpose.
+      { files: ["apps/docs/src/samples/**"], rules: { "no-unused-expressions": "off" } },
+      // Playwright's fixtures call their `use`, which is no React hook.
+      { files: ["**/e2e/**"], rules: { "react/rules-of-hooks": "off" } },
+    ],
   },
   // `vp test run` runs every project: each package's own (packages/*/vitest.config.ts) and the examples' unit tests.
   test: {
