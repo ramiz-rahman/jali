@@ -70,7 +70,7 @@ const settings = {
   centreDropTab: "Add as a tab",
   paneCap: "Pane cap",
   paneCapHelp: "Over the cap, the oldest pane that is neither kept nor focused becomes a tab.",
-  openedPanes: (page: string) => `${page}: opened panes`,
+  openedPanes: "Panes opened from links",
   boundaryTint: "Tinted header and “Opened” tag",
   boundaryNone: "No marking",
   keyboard: "Keyboard",

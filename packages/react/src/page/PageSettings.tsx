@@ -6,12 +6,11 @@ export function PageSettings() {
   const store = useStore();
   const id = store.dom.id;
   const settings = useUi((s) => s.settings);
-  const profile = store.env.profile!;
   const t = store.messages.settings;
   const set = (patch: Partial<S>) => store.actions.changeSettings(patch);
   return (
     <fieldset>
-      <legend>{t.openedPanes(profile.name)}</legend>
+      <legend>{t.openedPanes}</legend>
       <label className="jali-setting">
         <input
           type="radio"
