@@ -1,0 +1,6 @@
+{
+  // What tooling/consumers.mjs reads: the root program and Handshake, which the root leaves to a program of its own
+  // (examples/handshake/tsconfig.json). It only resolves names, so that program's one different option doesn't matter.
+  "extends": "../tsconfig.json",
+  "exclude": []
+}

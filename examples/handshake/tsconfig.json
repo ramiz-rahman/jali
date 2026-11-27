@@ -1,7 +1,13 @@
 {
-  "//": "Only for the shadcn installer, which reads aliases from here. Type checking runs from the repository's root tsconfig, which resolves #src/* through package.json's imports.",
+  // A program of its own (the typecheck gate runs it), with the root's options but one: CyberSpec's source in
+  // src/vendor, kept as its registry writes it, and the UI SDK's types it builds on aren't written for
+  // exactOptionalPropertyTypes. `paths` is for the shadcn installer, which reads aliases from here; TypeScript resolves
+  // #src/* through package.json's imports.
+  "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "baseUrl": ".",
+    "exactOptionalPropertyTypes": false,
     "paths": { "#src/*": ["./src/*"] }
-  }
+  },
+  "include": ["src", "../shared/src/data/styles.d.ts"],
+  "exclude": []
 }

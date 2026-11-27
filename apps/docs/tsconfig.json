@@ -11,6 +11,9 @@
     "isolatedModules": true,
     "allowImportingTsExtensions": true,
     "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
     "customConditions": ["source"],
     "types": ["astro/client", "mdx", "node"]
   },

@@ -24,8 +24,8 @@
  *
  *   node tooling/consumers.mjs
  *
- * It reads the repo through TypeScript's own checker (typescript/unstable/sync, over the root tsconfig.json), so a
- * name is matched by what it resolves to, never by its spelling.
+ * It reads the repo through TypeScript's own checker (typescript/unstable/sync, over the root tsconfig.json with
+ * Handshake added: tooling/consumers.tsconfig.json), so a name is matched by what it resolves to, never by its spelling.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -38,10 +38,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const DATA_STUDIO = process.env.JALI_DATA_STUDIO ? resolve(process.env.JALI_DATA_STUDIO) : "";
 
 const api = new API({ cwd: root });
+const config = join(root, "tooling", "consumers.tsconfig.json");
 const project = api
-  .updateSnapshot({ openProjects: [join(root, "tsconfig.json")] })
+  .updateSnapshot({ openProjects: [config] })
   .getProjects()
-  .find((p) => resolve(p.configFileName) === join(root, "tsconfig.json"));
+  .find((p) => resolve(p.configFileName) === config);
 const { checker, program } = project;
 
 // ---------- where things are ----------
