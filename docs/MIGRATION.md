@@ -1,3 +1,18 @@
+# Migrating to 0.1.1: core state and keyboard fixes
+
+Behaviour an app can see changed where a fix made a key, a mode or a stored draft end when it should. No name changed.
+
+| Before                                                                                                                                 | After                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| After ⌘K, the chord's second step was waited for until the next key, however late                                                      | the wait ends when the palette ⌘K opened closes, on a click, when the window loses focus, or after 2 s for a prefix that opened no palette |
+| Keys typed while an input method composes text (`isComposing`, keyCode 229) could run pane commands, and Esc left a maximised pane     | the input method's: Jali takes none of them                                                                                                |
+| Escape with one pane on the full screen did nothing                                                                                    | leaves full screen                                                                                                                         |
+| Resize mode stayed on after its pane closed or was tucked, taking arrows, Enter and Esc page-wide                                      | ends when focus leaves its pane or the maximised pane changes                                                                              |
+| Full screen stayed set after its pane closed                                                                                           | ends with its pane, or when the pane is no longer maximised                                                                                |
+| ⌘K opened the palette behind "Discard unsaved changes?"                                                                                | does nothing while that question is open                                                                                                   |
+| Discard left a draft saved by an earlier page load in storage, so a reload brought it back                                             | removes it, whichever load saved it, while it is still of the same object                                                                  |
+| `browserStorage` and `memoryStorage` had no `remove`: the old `pane-state` and `pane-state-of` keys were written `"{}"` at every start | both have `remove`, and the old keys are removed. A port of your own without `remove` has them emptied once, then left alone               |
+
 # Migrating to the stabilisation's final review (23 Nov 2026)
 
 Behaviour an app can see changed where the final review's fixes made an action do what it says. No name changed.
