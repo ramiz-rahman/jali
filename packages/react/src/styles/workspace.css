@@ -1,4 +1,20 @@
 @layer jali {
+  /* The boxes that carry a border or padding beside a set size size by their border box, so a host without a global
+     reset gets the rects Jali computed (a pane's 1px border is inside its width) and a field's padding stays inside
+     its dialog. Only Jali's own boxes: what an app renders in a pane keeps the app's setting. */
+  :where(
+    .jali-pane,
+    .jali-peek,
+    .jali-scrim,
+    .jali-palette,
+    .jali-palette-input,
+    .jali-settings,
+    .jali-confirm,
+    .jali-tab-menu,
+    .jali-shelf-menu
+  ) {
+    box-sizing: border-box;
+  }
   /* Workspace controls, the workspace itself, and drag and drop. */
   .jali-icon-btn {
     display: inline-grid;
