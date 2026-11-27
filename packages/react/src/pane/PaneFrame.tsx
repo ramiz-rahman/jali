@@ -1,8 +1,8 @@
 import { own } from "@jali/core/adapter";
-import { memo, useRef, useState, type CSSProperties, type SyntheticEvent } from "react";
+import type { NodeId, PaneNode } from "@jali/core";
+import { memo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { PaneOutlet, usePaneParts } from "./content";
 import { TabMenu, type TabMenuAt } from "./TabMenu";
-import { useJaliIcons } from "../icons/context";
 import {
   ALONE_CHROME,
   can,
@@ -10,22 +10,20 @@ import {
   roleOf,
   shownTitle,
   titleOf,
-  startPaneDrag,
   sameFrame,
   type Frame,
+  type JaliStore,
 } from "@jali/core/adapter";
-import { usePaneAttributesOf, useStore, useUi } from "../state/react";
+import { usePaneAttributesOf, useStore, useUi, type ReactJaliStore } from "../state/react";
 import { DropZoneLabel } from "../workspace/DropIndicator";
-import { Activity } from "./Activity";
 import { FollowControl, NotInResults } from "./FollowControl";
 import type { Chrome } from "@jali/core/adapter";
-import { HeaderActions } from "./HeaderActions";
-import { KindIcon } from "./icons";
+import { PaneHeader } from "./PaneHeader";
+import { PaneTitle } from "./PaneTitle";
 import { TabStrip } from "./TabStrip";
-import { UnsavedMark, useUnsavedOf } from "./Unsaved";
+import { useUnsavedOf } from "./Unsaved";
 import { renameFieldOf, useCanRename } from "./rename";
 import { useInert } from "./inert";
-import { ICON } from "../icons/sized";
 import { useHasHeaderControls } from "./header-slot";
 import { useNarrowHeader } from "./header-width";
 import { useWorkspaceLabel } from "../a11y/landmark";
@@ -37,238 +35,277 @@ interface Props {
   dropTarget: boolean;
 }
 
-/** The event happened in the element's own DOM, not in something a control in it portalled elsewhere. */
-const inHeader = (e: SyntheticEvent) => e.currentTarget.contains(e.target as Node);
+/** A data-* flag: present when on, absent (not "false") when off. */
+const flag = (on: boolean | undefined) => on || undefined;
+
+/** Shift+F10 or the menu key. */
+const isMenuKey = (e: KeyboardEvent) => e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey);
+
+/** The keyboard opens the pane's menu on the pane or its header (a tab opens its own), never from a field. */
+function fromPaneOrHeader(e: KeyboardEvent<HTMLElement>, header: HTMLElement | null) {
+  const target = e.target as HTMLElement;
+  if (target !== e.currentTarget && !header?.contains(target)) return false;
+  return !target.closest("input, textarea, [contenteditable]");
+}
+
+/** Where the pane's menu opens from the keyboard: under its ⋯ button (or the header), or null when it doesn't. */
+function keyMenuAt(e: KeyboardEvent<HTMLElement>, store: JaliStore) {
+  if (e.defaultPrevented || !isMenuKey(e)) return null;
+  const header = e.currentTarget.querySelector<HTMLElement>(".jali-pane-header");
+  if (!fromPaneOrHeader(e, header)) return null;
+  e.preventDefault();
+  const r = (
+    e.currentTarget.querySelector<HTMLElement>(".jali-act-menu") ?? header
+  )?.getBoundingClientRect();
+  if (!r) return null;
+  const rtl = store.get().dir === "rtl";
+  return { x: rtl ? r.left : r.right, y: r.bottom + 2, end: true };
+}
+
+/** The pane's menu: where it is open, and focus back to what opened it when it closes. */
+function usePaneMenu(store: JaliStore, id: NodeId) {
+  const [menu, setMenu] = useState<TabMenuAt | null>(null);
+  // What opened the menu (the ⋯ button, the pane for a right-click or Shift+F10): focus goes back there when it
+  // closes. Taken from the event, not from what has focus: Safari doesn't focus a button it is clicked.
+  const opener = useRef<HTMLElement | null>(null);
+  const open = (at: TabMenuAt, from: HTMLElement | null) => {
+    opener.current = from;
+    setMenu(at);
+  };
+  const close = (refocus: boolean) => {
+    setMenu(null);
+    const back = opener.current;
+    opener.current = null;
+    if (refocus)
+      (back?.isConnected && back !== document.body ? back : store.dom.pane(id))?.focus({
+        preventScroll: true,
+      });
+  };
+  return { menu, open, close };
+}
+
+/** The role the pane fills in a curated page, if it fills one. */
+function paneRole(store: ReactJaliStore, page: boolean, node: PaneNode) {
+  const profile = store.env.profile;
+  return page && node.role && profile ? roleOf(profile, node.role) : undefined;
+}
+
+/** Where the pane sits: its rect in the workspace, or the whole window in full screen. */
+function paneStyle({ rect, hidden }: Frame, full: boolean): CSSProperties {
+  if (full) return { position: "fixed", inset: 0 };
+  return {
+    left: rect.x,
+    top: rect.y,
+    width: rect.width,
+    height: rect.height,
+    display: hidden ? "none" : undefined,
+  };
+}
+
+function paneClass(
+  { focused, zoomed }: Frame,
+  chrome: Chrome,
+  s: { alone: boolean; full: boolean; isDragged: boolean; dropTarget: boolean },
+) {
+  return [
+    "jali-pane",
+    !chrome.island && "is-bare",
+    s.alone && "is-alone",
+    s.full && "is-bare",
+    focused && "is-focused",
+    zoomed && "is-zoomed",
+    s.isDragged && "is-dragged",
+    s.dropTarget && "is-drop-target",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** What the pane says of itself: its activity, unsaved work and whether its title is being renamed. */
+function usePaneMarks(node: PaneNode, inGroup: boolean) {
+  const activity = useUi((s) => own(s.activity, node.id));
+  const dirty = useUnsavedOf(node.id);
+  const renaming = useUi((s) => s.renaming?.pane === node.id) && !inGroup;
+  return { activity, dirty, renaming };
+}
+
+/** The pane's parts, wherever its content renders (content.tsx); the content's own controls (useHeaderActions), and
+ *  how far a narrow header has given way to keep its title. */
+function useHeaderFit(id: NodeId) {
+  const parts = usePaneParts(id);
+  const tools = useHasHeaderControls(parts.header);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const narrow = useNarrowHeader(headerRef, tools ? 2 : 1);
+  return { parts, tools, headerRef, narrow };
+}
+
+/** The pane in a curated page: whether there is one, whether the header is bare, and how opened panes are told apart. */
+function usePagePlace(store: ReactJaliStore, node: PaneNode) {
+  const page = useUi((s) => !!s.page);
+  // A curated page in Single: the page tabs name the one view and choose it, so the pane header is visually hidden
+  // and offers nothing (no grip, tuck, maximise or close) that a keyboard user could land on unseen.
+  const bare = useUi((s) => s.page?.mode === "single");
+  const bareRef = useInert(bare);
+  const boundary = useUi((s) => s.settings.boundary);
+  const role = paneRole(store, page, node);
+  // In a curated page, a pane without a role was opened by following a link: it belongs to the investigation.
+  const opened = page && !node.role;
+  return {
+    bare,
+    bareRef,
+    role,
+    origin: opened ? "opened" : role ? "role" : undefined,
+    boundary: opened ? boundary : undefined,
+    badge: opened && boundary === "tint" ? store.messages.pane.opened : undefined,
+  };
+}
+
+/** A grip only where the pane may be dragged (Jali's chrome, and the app's `allow`). */
+const canDrag = (store: JaliStore, chrome: Chrome, bare: boolean, id: NodeId) =>
+  chrome.draggable && !bare && can(store, "startDrag", id).ok;
+
+/** Its own live title only: another pane's new title doesn't re-render this frame. */
+function useLiveTitles(id: NodeId) {
+  const live = useUi((s) => own(s.titles, id));
+  return live === undefined ? undefined : { [id]: live };
+}
+
+/** Full screen: the pane covers the window (and the browser, asked by the instance, takes the whole screen). */
+const useFullScreen = (id: NodeId, hidden: boolean) => useUi((s) => s.fullScreen === id) && !hidden;
+
+/** Its tab's panel, when it shows for a tab strip (APG tabs): the region stays on the section. */
+const panelOf = (dom: string, id: NodeId, tab: boolean) => ({
+  id: panelId(dom, id),
+  ...(tab ? { role: "tabpanel", "aria-labelledby": tabId(dom, id) } : {}),
+});
+
+/** The pane's menu, while it is open. */
+function PaneMenu({ menu, commands }: { menu: ReturnType<typeof usePaneMenu>; commands: boolean }) {
+  if (!menu.menu) return null;
+  return <TabMenu at={menu.menu} commands={commands} onClose={menu.close} />;
+}
+
+/** Named by its title; in an instance the host named, by its title and the instance's name. */
+const regionName = (store: JaliStore, title: string, label: string | undefined, id: NodeId) =>
+  label
+    ? { "aria-label": store.messages.panes.within(title, label) }
+    : { "aria-labelledby": titleId(store.dom.id, id) };
+
+/** A tab strip in the header, for a pane shown as one of a group's tabs. */
+function GroupLead(props: {
+  group: NonNullable<Frame["group"]>;
+  node: PaneNode;
+  bare: boolean;
+  bareRef: (el: HTMLElement | null) => void;
+}) {
+  return (
+    <>
+      <div className="jali-bare-inert" ref={props.bareRef}>
+        <TabStrip group={props.group} owner={props.node.id} />
+      </div>
+      {/* The shown tab's: a tab that follows a list says so, and can be kept, as a pane on its own can. */}
+      {props.bare ? null : <FollowControl node={props.node} compact />}
+    </>
+  );
+}
 
 export const PaneFrame = /* @__PURE__ */ memo(
   function PaneFrame({ frame, chrome, dropTarget }: Props) {
-    const { node, rect, hidden, focused, zoomed, covered, group } = frame;
+    const { node, hidden, focused, zoomed, covered, group } = frame;
     const alone = chrome === ALONE_CHROME;
     const store = useStore();
-    const [menu, setMenu] = useState<TabMenuAt | null>(null);
-    // What opened the menu (the ⋯ button, the pane for a right-click or Shift+F10): focus goes back there when it
-    // closes. Taken from the event, not from what has focus: Safari doesn't focus a button it is clicked.
-    const opener = useRef<HTMLElement | null>(null);
-    const openMenu = (at: TabMenuAt, from: HTMLElement | null) => {
-      opener.current = from;
-      setMenu(at);
-    };
+    const menu = usePaneMenu(store, node.id);
     const RenameField = renameFieldOf(store);
-    const icon = useJaliIcons();
     const { actions } = store;
-    const activity = useUi((s) => own(s.activity, node.id));
-    const dirty = useUnsavedOf(node.id);
-    const renaming = useUi((s) => s.renaming?.pane === node.id) && !group;
+    const { activity, dirty, renaming } = usePaneMarks(node, !!group);
     const canRename = useCanRename();
     const coveredRef = useInert(covered);
     const isDragged = useUi((s) => s.dnd?.dragged === node.id);
-    // The pane's parts, wherever its content renders (content.tsx).
-    const parts = usePaneParts(node.id);
-    // The content's own controls (useHeaderActions), and how far a narrow header has given way to keep its title.
-    const { header } = parts;
-    const tools = useHasHeaderControls(header);
-    const headerRef = useRef<HTMLDivElement>(null);
-    const narrow = useNarrowHeader(headerRef, tools ? 2 : 1);
-    const page = useUi((s) => !!s.page);
-    // A curated page in Single: the page tabs name the one view and choose it, so the pane header is visually hidden
-    // and offers nothing (no grip, tuck, maximise or close) that a keyboard user could land on unseen.
-    const bare = useUi((s) => s.page?.mode === "single");
-    const bareRef = useInert(bare);
-    // A grip only where the pane may be dragged (Jali's chrome, and the app's `allow`).
-    const draggable = chrome.draggable && !bare && can(store, "startDrag", node.id).ok;
-    const boundary = useUi((s) => s.settings.boundary);
-    const env = store.env,
-      profile = env.profile;
+    const { parts, tools, headerRef, narrow } = useHeaderFit(node.id);
+    const { bare, bareRef, role, origin, boundary, badge } = usePagePlace(store, node);
+    const draggable = canDrag(store, chrome, bare, node.id);
     const named = useWorkspaceLabel();
-    const role = page && node.role && profile ? roleOf(profile, node.role) : undefined;
-    // In a curated page, a pane without a role was opened by following a link: it belongs to the investigation.
-    const opened = page && !node.role;
-    // Its own live title only: another pane's new title doesn't re-render this frame.
-    const live = useUi((s) => own(s.titles, node.id));
-    const titles = live === undefined ? undefined : { [node.id]: live };
+    const titles = useLiveTitles(node.id);
     const marks = usePaneAttributesOf(node.id);
-    const title = titleOf(env, node, titles);
-    const shows = shownTitle(env, node, titles);
-    // Full screen: the pane covers the window (and the browser, asked by the instance, takes the whole screen).
-    const full = useUi((s) => s.fullScreen === node.id) && !hidden;
-    const style: CSSProperties = full
-      ? { position: "fixed", inset: 0 }
-      : {
-          left: rect.x,
-          top: rect.y,
-          width: rect.width,
-          height: rect.height,
-          display: hidden ? "none" : undefined,
-        };
-    const cls = [
-      "jali-pane",
-      !chrome.island && "is-bare",
-      alone && "is-alone",
-      full && "is-bare",
-      focused && "is-focused",
-      zoomed && "is-zoomed",
-      isDragged && "is-dragged",
-      dropTarget && "is-drop-target",
-    ]
-      .filter(Boolean)
-      .join(" ");
+    const title = titleOf(store.env, node, titles);
+    const full = useFullScreen(node.id, hidden);
+    const dom = store.dom.id;
 
     return (
       <section
         {...marks}
-        id={paneDomId(store.dom.id, node.id)}
+        id={paneDomId(dom, node.id)}
         role="region"
-        // Named by its title; in an instance the host named, by its title and the instance's name.
-        {...(named.label
-          ? { "aria-label": store.messages.panes.within(title, named.label) }
-          : { "aria-labelledby": titleId(store.dom.id, node.id) })}
+        {...regionName(store, title, named.label, node.id)}
         tabIndex={-1}
         data-pane={node.id}
         data-kind={node.ref.kind}
-        data-focused={focused || undefined}
-        data-alone={alone || undefined}
-        data-full-screen={full || undefined}
-        data-framed={(chrome.island && !full) || undefined}
-        data-zoomed={zoomed || undefined}
-        data-dragged={isDragged || undefined}
-        data-drop-target={dropTarget || undefined}
-        data-unsaved={dirty || undefined}
-        data-origin={opened ? "opened" : role ? "role" : undefined}
-        data-boundary={opened ? boundary : undefined}
-        data-covered={covered || undefined}
-        aria-hidden={covered || undefined}
+        data-focused={flag(focused)}
+        data-alone={flag(alone)}
+        data-full-screen={flag(full)}
+        data-framed={flag(chrome.island && !full)}
+        data-zoomed={flag(zoomed)}
+        data-dragged={flag(isDragged)}
+        data-drop-target={flag(dropTarget)}
+        data-unsaved={flag(dirty)}
+        data-origin={origin}
+        data-boundary={boundary}
+        data-covered={flag(covered)}
+        aria-hidden={flag(covered)}
         ref={coveredRef}
         onPointerDownCapture={() => actions.focusPane(node.id)}
         onFocusCapture={() => store.get().view.focused !== node.id && actions.focusPane(node.id)}
         // The pane's menu from the keyboard (Shift+F10 or the menu key), on the pane or its header: a tab opens its
         // own, and the content's keys are the app's.
         onKeyDown={(e) => {
-          if (bare || e.defaultPrevented) return;
-          if (!(e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey))) return;
-          const target = e.target as HTMLElement;
-          const header = e.currentTarget.querySelector<HTMLElement>(".jali-pane-header");
-          if (target !== e.currentTarget && !header?.contains(target)) return;
-          if (target.closest("input, textarea, [contenteditable]")) return;
-          e.preventDefault();
-          const r = (
-            e.currentTarget.querySelector<HTMLElement>(".jali-act-menu") ?? header
-          )?.getBoundingClientRect();
-          if (!r) return;
-          const rtl = store.get().dir === "rtl";
-          openMenu(
-            { pane: node.id, x: rtl ? r.left : r.right, y: r.bottom + 2, end: true },
-            e.currentTarget,
-          );
+          const at = bare ? null : keyMenuAt(e, store);
+          if (at) menu.open({ pane: node.id, ...at }, e.currentTarget);
         }}
-        className={cls}
-        style={style}
+        className={paneClass(frame, chrome, { alone, full, isDragged, dropTarget })}
+        style={paneStyle(frame, full)}
       >
-        <div
-          ref={headerRef}
-          className="jali-pane-header"
-          data-narrow={narrow === 2 ? "tools" : narrow === 1 ? "actions" : undefined}
-          // Right-click on the header (not a tab: its strip has its own) opens the pane's menu. The content below is
-          // the app's, so its right-click stays the app's. Each handler takes only events from inside the header's
-          // DOM: React also passes up events from what a header control portalled elsewhere (a menu, an app's
-          // popover), and a press there must not drag the pane, nor a double-click maximise it.
-          onContextMenu={(e) => {
-            if (
-              bare ||
-              group ||
-              !inHeader(e) ||
-              (e.target as HTMLElement).closest("input, textarea, [contenteditable]")
-            )
-              return;
-            e.preventDefault();
-            openMenu({ pane: node.id, x: e.clientX, y: e.clientY }, store.dom.pane(node.id));
-          }}
-          onPointerDown={
-            draggable ? (e) => inHeader(e) && startPaneDrag(store, e, node.id) : undefined
-          }
-          onDoubleClick={(e) => {
-            if (bare || !chrome.zoomable || !inHeader(e)) return;
-            if ((e.target as HTMLElement).closest("button")) return;
-            actions.toggleZoom(node.id);
-          }}
+        <PaneHeader
+          store={store}
+          node={node}
+          chrome={chrome}
+          title={title}
+          zoomed={zoomed}
+          tabs={!!group}
+          bare={bare}
+          draggable={draggable}
+          headerRef={headerRef}
+          header={parts.header}
+          tools={tools}
+          narrow={narrow}
+          openMenu={menu.open}
         >
-          {draggable ? (
-            <span className="jali-grip" aria-hidden>
-              <icon.grip {...ICON.header} />
-            </span>
-          ) : null}
           {group ? (
-            <>
-              <div className="jali-bare-inert" ref={bareRef}>
-                <TabStrip group={group} owner={node.id} />
-              </div>
-              {/* The shown tab's: a tab that follows a list says so, and can be kept, as a pane on its own can. */}
-              {bare ? null : <FollowControl node={node} compact />}
-            </>
+            <GroupLead group={group} node={node} bare={bare} bareRef={bareRef} />
           ) : (
-            <div className="jali-pane-title">
-              {role ? <role.icon {...ICON.title} aria-hidden /> : <KindIcon kind={node.ref.kind} />}
-              <h2
-                id={titleId(store.dom.id, node.id)}
-                onDoubleClick={(e) => {
-                  // A title that can be renamed opens the field; anywhere else in the header maximises.
-                  if (bare || !canRename(node.id)) return;
-                  e.stopPropagation();
-                  actions.startRename(node.id);
-                }}
-              >
-                {renaming && RenameField ? <RenameField pane={node.id} title={title} /> : title}
-              </h2>
-              {role && shows !== title ? <span className="jali-pane-sub">{shows}</span> : null}
-              {dirty ? <UnsavedMark labelled /> : null}
-              <Activity activity={activity} />
-              {bare ? null : <FollowControl node={node} />}
-              {opened && boundary === "tint" ? (
-                <span className="jali-badge jali-badge-opened">{store.messages.pane.opened}</span>
-              ) : null}
-            </div>
-          )}
-          {tools && !bare && narrow < 2 ? (
-            <div className="jali-pane-tools" ref={header.target} />
-          ) : null}
-          {bare ? null : (
-            <HeaderActions
-              id={node.id}
+            <PaneTitle
+              node={node}
+              role={role}
+              id={titleId(dom, node.id)}
               title={title}
-              zoomed={zoomed}
-              chrome={chrome}
-              tabs={!!group}
-              narrow={narrow}
-              onMenu={(at, from) => openMenu({ pane: node.id, ...at }, from)}
+              shows={shownTitle(store.env, node, titles)}
+              field={RenameField}
+              renaming={renaming}
+              dirty={dirty}
+              activity={activity}
+              bare={bare}
+              badge={badge}
+              rename={() => {
+                if (bare || !canRename(node.id)) return false;
+                actions.startRename(node.id);
+                return true;
+              }}
             />
           )}
-        </div>
-        {menu ? (
-          <TabMenu
-            at={menu}
-            commands={narrow === 2}
-            onClose={(refocus) => {
-              setMenu(null);
-              const back = opener.current;
-              opener.current = null;
-              if (refocus)
-                (back?.isConnected && back !== document.body
-                  ? back
-                  : store.dom.pane(node.id)
-                )?.focus({ preventScroll: true });
-            }}
-          />
-        ) : null}
+        </PaneHeader>
+        <PaneMenu menu={menu} commands={narrow === 2} />
         {dropTarget ? <DropZoneLabel paneId={node.id} /> : null}
         <NotInResults node={node} />
-        {/* Its tab's panel, when it shows for a tab strip (APG tabs): the region stays on the section. */}
-        <PaneOutlet
-          frame={frame}
-          parts={parts}
-          panel={{
-            id: panelId(store.dom.id, node.id),
-            ...(group ? { role: "tabpanel", "aria-labelledby": tabId(store.dom.id, node.id) } : {}),
-          }}
-        />
+        <PaneOutlet frame={frame} parts={parts} panel={panelOf(dom, node.id, !!group)} />
       </section>
     );
   },
