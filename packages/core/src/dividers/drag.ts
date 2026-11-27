@@ -29,6 +29,143 @@ function place(el: HTMLElement, r: Rect) {
   el.style.height = `${r.height}px`;
 }
 
+type DownEvent = {
+  pointerId: number;
+  button: number;
+  clientX: number;
+  clientY: number;
+  currentTarget: EventTarget | null;
+};
+type Resolved = ReturnType<JaliStore["model"]>["content"];
+
+/** The divider a pointer down starts on, as drawn: a row that scrolls draws its panes at their place along its content,
+ *  unscrolled. Nothing when the drag can't start (another button, a drag already going, a maximised pane). */
+function dividerAt(store: JaliStore, e: DownEvent, parentId: NodeId, index: number) {
+  if (e.button !== 0 || store.dom.dragging()) return undefined;
+  const sepEl = e.currentTarget as HTMLElement | null;
+  if (!sepEl || store.get().view.zoomed) return undefined;
+  const m0 = store.model(),
+    r0 = m0.content;
+  const d0 = r0.dividers.find((d) => d.parentId === parentId && d.index === index);
+  const g0 = d0 && geometryFor(m0, d0, r0);
+  return d0 && g0 ? { sepEl, m0, r0, d0, g0 } : undefined;
+}
+
+/** What a drag draws on: the elements it owns, looked up once, and those it has written. */
+interface Canvas {
+  r0: Resolved;
+  /** The dragged divider's key: its drag line follows it. */
+  dragged: string;
+  /** The drag line, once the drag has started. */
+  line?: ReturnType<JaliStore["dom"]["port"]["dividerLine"]>;
+  before: Map<string, PaneBox>;
+  frames: Map<string, HTMLElement>;
+  dividerEls: Map<string, HTMLElement>;
+  /** Rows that scroll: their windows (and the content inside) move with a divider beside them. */
+  strips: Map<string, { frame: HTMLElement; content: HTMLElement | null }>;
+  written: Set<string>;
+}
+
+function canvasOf(store: JaliStore, r0: Resolved, dragged: string): Canvas {
+  const frames = new Map<string, HTMLElement>();
+  for (const b of r0.panes) {
+    const el = store.dom.pane(b.id);
+    if (el) frames.set(b.id, el);
+  }
+  const { port } = store.dom;
+  return {
+    r0,
+    dragged,
+    before: new Map(r0.panes.map((b) => [b.id, b])),
+    frames,
+    dividerEls: new Map(port.dividers(store.dom.root())),
+    strips: new Map(
+      [...port.strips(store.dom.root())].map(([id, frame, content]) => [id, { frame, content }]),
+    ),
+    written: new Set(),
+  };
+}
+
+/** Heavy panes hold their content at its current size; the frame around it still moves with the pointer. Returns
+ *  their releases. */
+function holdHeavy(
+  store: JaliStore,
+  c: Canvas,
+  m0: ReturnType<JaliStore["model"]>,
+  neighbours: Iterable<NodeId>,
+): (() => void)[] {
+  const held: (() => void)[] = [];
+  for (const id of neighbours) {
+    const box = c.before.get(id),
+      frame = c.frames.get(id);
+    const node = m0.pane(id);
+    if (
+      !box ||
+      box.hidden ||
+      !frame ||
+      !node ||
+      !store.env.kinds.get(node.ref.kind)?.holdWhileResizing
+    )
+      continue;
+    const release = store.dom.port.hold(frame);
+    if (release) held.push(release);
+  }
+  return held;
+}
+
+/** Pane frames: only the ones whose box differs from the committed one (plus any written earlier, to restore them). */
+function paintPanes(c: Canvas, r: Resolved): void {
+  for (const b of r.panes) {
+    const was = c.before.get(b.id),
+      el = c.frames.get(b.id);
+    if (!was || !el) continue;
+    if (sameRect(was.rect, b.rect) && !!was.hidden === !!b.hidden && !c.written.has(b.id)) continue;
+    place(el, b.rect);
+    el.style.display = b.hidden ? "none" : "";
+    c.written.add(b.id);
+  }
+}
+
+/** Dividers inside the neighbours (and the line we drag) follow the same resolve. */
+function paintDividers(c: Canvas, r: Resolved): void {
+  const was = new Map(c.r0.dividers.map((d) => [dividerKey(d), d.rect]));
+  for (const d of r.dividers) {
+    const k = dividerKey(d);
+    if (k === c.dragged) {
+      c.line?.place(d.rect);
+      continue;
+    }
+    const el = c.dividerEls.get(k),
+      w = was.get(k);
+    if (el && w && (!sameRect(w, d.rect) || c.written.has(k))) {
+      place(el, d.rect);
+      c.written.add(k);
+    }
+  }
+}
+
+function paintStrips(c: Canvas, r: Resolved): void {
+  for (const s of r.scrollers) {
+    const strip = c.strips.get(s.id);
+    if (!strip?.frame || !strip.content) continue;
+    place(strip.frame, s.rect);
+    place(strip.content, {
+      x: -s.rect.x,
+      y: -s.rect.y,
+      width: s.rect.x + s.contentWidth,
+      height: s.rect.y + s.rect.height,
+    });
+  }
+}
+
+/** Draw `r` on the elements the drag owns: the ones whose box differs from the committed one, and any written
+ *  before (so a frame moved back is put back). */
+function paint(c: Canvas, r: Resolved): void {
+  paintPanes(c, r);
+  paintDividers(c, r);
+  paintStrips(c, r);
+}
+
 /** The adapter draws the drag line (`DomPort.dividerLine`); the divider is `e.currentTarget`. */
 export function startDividerDrag(
   store: JaliStore,
@@ -42,20 +179,11 @@ export function startDividerDrag(
   parentId: NodeId,
   index: number,
 ) {
-  if (e.button !== 0 || store.dom.dragging()) return;
-  const sepEl = e.currentTarget as HTMLElement | null;
-  const s0 = store.get();
-  if (!sepEl || s0.view.zoomed) return;
-  // The layout as drawn: a row that scrolls draws its panes at their place along its content, unscrolled.
-  const m0 = store.model(),
-    r0 = m0.content,
-    ctx0 = store.ctx();
-  const d0 = r0.dividers.find((d) => d.parentId === parentId && d.index === index);
-  const g0 = d0 && geometryFor(m0, d0, r0);
-  if (!d0 || !g0) return;
-
-  const layout0 = s0.layout,
-    view0 = s0.view;
+  const at = dividerAt(store, e, parentId, index);
+  if (!at) return;
+  const { sepEl, m0, r0, d0, g0 } = at;
+  const ctx0 = store.ctx();
+  const { layout: layout0, view: view0 } = store.get();
   const row = g0.axis === "row";
   // The pointer moves on screen; the size is the first neighbour's, which right to left is the one on the right.
   const sign = row && ctx0.dir === "rtl" ? -1 : 1;
@@ -71,45 +199,14 @@ export function startDividerDrag(
     /* synthetic events have no active pointer */
   }
 
-  // DOM handles, looked up once.
-  const before = new Map<string, PaneBox>(r0.panes.map((b) => [b.id, b]));
-  const frames = new Map<string, HTMLElement>();
-  for (const b of r0.panes) {
-    const el = store.dom.pane(b.id);
-    if (el) frames.set(b.id, el);
-  }
-  const { port } = store.dom;
-  const dividerEls = new Map(port.dividers(store.dom.root()));
-  // Rows that scroll: their windows (and the content inside) move with a divider beside them.
-  const strips = new Map(
-    [...port.strips(store.dom.root())].map(([id, frame, content]) => [id, { frame, content }]),
-  );
-  const neighbours = new Set([
+  const c = canvasOf(store, r0, dividerKey(d0));
+  const held = holdHeavy(store, c, m0, [
     ...(d0.neighbours?.[0] ?? g0.a.ids),
     ...(d0.neighbours?.[1] ?? g0.b.ids),
   ]);
-
-  // Heavy panes hold their content at its current size; the frame around it still moves with the pointer.
-  const held: (() => void)[] = [];
-  for (const id of neighbours) {
-    const box = before.get(id),
-      frame = frames.get(id);
-    const node = m0.pane(id);
-    if (
-      !box ||
-      box.hidden ||
-      !frame ||
-      !node ||
-      !store.env.kinds.get(node.ref.kind)?.holdWhileResizing
-    )
-      continue;
-    const release = port.hold(frame);
-    if (release) held.push(release);
-  }
-
   store.dom.setDragging(g0.axis, sepEl);
-  const line = port.dividerLine(sepEl);
-  line?.show(g0.axis, d0.rect);
+  c.line = store.dom.port.dividerLine(sepEl);
+  c.line?.show(g0.axis, d0.rect);
 
   let pointer = start;
   let snapped = false;
@@ -118,67 +215,30 @@ export function startDividerDrag(
   // The committed layout, resolved once for the whole drag: each frame then resolves only its preview.
   const plain0 = core.resolve(layout0, core.tree.noFocus(), ctx0);
   let raf = 0;
-  const written = new Set<string>();
 
+  /** The first neighbour's size for the pointer: clamped at both minimums, and snapped to the centre. */
+  const sizeNow = () => {
+    const size = clampSize(g0.a.size + sign * (pointer - start), min, max);
+    if (!centreOk) {
+      snapped = false;
+      return size;
+    }
+    const s = snap(size, centre, snapped);
+    snapped = s.snapped;
+    return snapped ? s.size : size;
+  };
   const render = () => {
     raf = 0;
-    let size = clampSize(g0.a.size + sign * (pointer - start), min, max);
-    if (centreOk) {
-      const s = snap(size, centre, snapped);
-      snapped = s.snapped;
-      if (snapped) size = s.size;
-    } else snapped = false;
-    line?.snap(snapped);
+    const size = sizeNow();
+    c.line?.snap(snapped);
     if (Math.abs(size - shownSize) < 0.01) return;
     shownSize = size;
-
     const delta = size - g0.a.size;
     preview =
       Math.abs(delta) < 0.01
         ? layout0
         : core.resizeDivider(layout0, parentId, index, delta, ctx0, plain0);
-    paint(preview === layout0 ? r0 : core.resolve(preview, view0, ctx0));
-  };
-
-  /** Draw `r` on the elements the drag owns: the ones whose box differs from the committed one, and any written
-   *  before (so a frame moved back is put back). */
-  const paint = (r: typeof r0) => {
-    // Pane frames: only the ones whose box differs from the committed one (plus any written earlier, to restore them).
-    for (const b of r.panes) {
-      const was = before.get(b.id),
-        el = frames.get(b.id);
-      if (!was || !el) continue;
-      if (sameRect(was.rect, b.rect) && !!was.hidden === !!b.hidden && !written.has(b.id)) continue;
-      place(el, b.rect);
-      el.style.display = b.hidden ? "none" : "";
-      written.add(b.id);
-    }
-    // Dividers inside the neighbours (and the line we drag) follow the same resolve.
-    const was = new Map(r0.dividers.map((d) => [dividerKey(d), d.rect]));
-    for (const d of r.dividers) {
-      const k = dividerKey(d);
-      const el = dividerEls.get(k),
-        w = was.get(k);
-      if (k === dividerKey(d0)) {
-        line?.place(d.rect);
-        continue;
-      }
-      if (el && w && (!sameRect(w, d.rect) || written.has(k))) {
-        place(el, d.rect);
-        written.add(k);
-      }
-    }
-    for (const s of r.scrollers) {
-      const { frame: el, content } = strips.get(s.id) ?? {};
-      if (!el || !content) continue;
-      place(el, s.rect);
-      place(content, {
-        x: -s.rect.x,
-        y: -s.rect.y,
-        width: s.rect.x + s.contentWidth,
-        height: s.rect.y + s.rect.height,
-      });
-    }
+    paint(c, preview === layout0 ? r0 : core.resolve(preview, view0, ctx0));
   };
 
   // Only the pointer that started the drag moves or ends it: a second finger never takes it over or drops it.
@@ -189,6 +249,31 @@ export function startDividerDrag(
     if (!raf) raf = requestAnimationFrame(render);
   };
 
+  /** The last frame drawn and the pointer let go: the line, the held panes and the commit. Whether the commit landed. */
+  const land = (commitIt: boolean) => {
+    if (commitIt) render(); // flush the last pointer position, so the commit equals what was last shown
+    else {
+      pointer = start;
+      snapped = false;
+      render();
+    }
+    try {
+      sepEl.releasePointerCapture(e.pointerId);
+    } catch {
+      /* already released */
+    }
+    store.dom.setDragging(null, sepEl);
+    c.line?.hide();
+    for (const release of held) release();
+    // One commit, one URL write (120ms after the drag settles, once the gesture ends). React re-renders only the
+    // frames whose rect changed, with the values already on screen.
+    return (
+      commitIt &&
+      preview !== layout0 &&
+      store.get().layout === layout0 &&
+      store.actions.commitDividerDrag(preview, parentId, index).ok
+    );
+  };
   let done = false;
   let disown = () => {};
   const finish = (commitIt: boolean) => {
@@ -200,27 +285,7 @@ export function startDividerDrag(
     // gesture ends, or the address would stay unwritten for good.
     let landed = false;
     try {
-      if (commitIt) render(); // flush the last pointer position, so the commit equals what was last shown
-      else {
-        pointer = start;
-        snapped = false;
-        render();
-      }
-      try {
-        sepEl.releasePointerCapture(e.pointerId);
-      } catch {
-        /* already released */
-      }
-      store.dom.setDragging(null, sepEl);
-      line?.hide();
-      for (const release of held) release();
-      // One commit, one URL write (120ms after the drag settles, once the gesture ends). React re-renders only the
-      // frames whose rect changed, with the values already on screen.
-      landed =
-        commitIt &&
-        preview !== layout0 &&
-        store.get().layout === layout0 &&
-        store.actions.commitDividerDrag(preview, parentId, index).ok;
+      landed = land(commitIt);
     } finally {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
@@ -232,7 +297,7 @@ export function startDividerDrag(
     // The drag owns what it previewed until its commit lands. Refused (the app's allow changed its mind), cancelled,
     // or overtaken by another layout, those elements go back to the geometry committed now: nothing re-renders them,
     // since the committed rects didn't change.
-    if (!landed && written.size) paint(store.model().content);
+    if (!landed && c.written.size) paint(c, store.model().content);
   };
   const onUp = (ev: PointerEvent) => mine(ev) && finish(true);
   const onCancel = (ev: PointerEvent) => mine(ev) && finish(false);
