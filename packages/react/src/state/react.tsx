@@ -52,7 +52,7 @@ const mounted = new Map<string, number>();
  * browser, and never stored. One the host gave an `id` keeps it; two mounted with the same one are a development
  * error. One provider per store scopes it (the first to render), so a second provider of the same store agrees.
  */
-export function useDomScope(store: JaliStore) {
+function useDomScope(store: JaliStore) {
   const uid = useId();
   if (!bases.has(store)) bases.set(store, store.dom.id);
   if (!owners.has(store)) owners.set(store, uid);

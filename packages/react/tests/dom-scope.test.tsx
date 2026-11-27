@@ -5,7 +5,9 @@
  * the same `id` are a development error; and `<JaliRoot aria-label | aria-labelledby>` names a workspace at render.
  */
 import { act, cleanup, render } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { storeOf } from "@jali/core/adapter";
 import {
   createJali,
   memoryLocation,
@@ -122,6 +124,31 @@ describe("ids inside one workspace", () => {
       />,
     );
     expect(duplicates()).toEqual([]);
+    expect(references().filter((r) => !r.ok)).toEqual([]);
+  });
+});
+
+describe("under StrictMode (#13)", () => {
+  it("one scope for the mount's life: the overlays, the instance and its panes keep one id prefix", () => {
+    const jali = make();
+    const store = storeOf(jali);
+    const { rerender } = render(
+      <StrictMode>
+        <JaliRoot jali={jali} overlays={<div />} />
+      </StrictMode>,
+    );
+    const scope = store.dom.id;
+    expect(scope).toMatch(/^jali-/);
+    // A render after StrictMode's simulated unmount and remount.
+    rerender(
+      <StrictMode>
+        <JaliRoot jali={jali} overlays={<div />} className="again" />
+      </StrictMode>,
+    );
+    act(() => void jali.actions.focus("c"));
+    expect(store.dom.id).toBe(scope);
+    expect(document.querySelector("[data-jali-overlays]")!.id).toBe(`${scope}-overlays`);
+    expect(document.querySelector('[data-pane="c"]')!.id).toBe(`${scope}-pane-c`);
     expect(references().filter((r) => !r.ok)).toEqual([]);
   });
 });

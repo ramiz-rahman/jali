@@ -37,14 +37,7 @@ import { IconsProvider } from "./icons/context";
 import { defaultIcons } from "./icons/default";
 import type { JaliIcon, JaliIcons } from "./icons/types";
 import { Guard } from "./chrome/Guard";
-import {
-  InstanceScope,
-  StoreProvider,
-  useDomScope,
-  useStore,
-  useJaliTheme,
-  useUi,
-} from "./state/react";
+import { InstanceScope, StoreProvider, useStore, useJaliTheme, useUi } from "./state/react";
 import { Panes } from "./workspace/Workspace";
 import { PAGE_PARTS } from "./page/contract";
 import { overlaysDomId } from "./a11y/ModalDialog";
@@ -107,9 +100,19 @@ function useIcons(icons: Partial<JaliIcons> | undefined): JaliIcons {
   }, [own]);
 }
 
-export function JaliRoot({
-  jali,
-  icons,
+export function JaliRoot({ jali, icons, ...props }: JaliRootProps) {
+  return (
+    <JaliProvider jali={jali} icons={icons}>
+      <Root {...props} />
+    </JaliProvider>
+  );
+}
+
+/**
+ * The root's own elements, inside the provider. The provider alone scopes the instance's DOM ids (useDomScope), before
+ * this renders and reads them (the overlays' id): one scope per mount, so StrictMode's remount never moves it.
+ */
+function Root({
   children = <JaliView />,
   overlays,
   settingsExtra,
@@ -117,10 +120,8 @@ export function JaliRoot({
   "aria-label": label,
   "aria-labelledby": by,
   ...rest
-}: JaliRootProps) {
-  const store = storeOf(jali);
-  // Before anything here reads its ids (the overlays' wrapper).
-  useDomScope(store);
+}: Omit<JaliRootProps, "jali" | "icons">) {
+  const store = useStore();
   useEffect(() => store.start(), [store]);
   const host = useFullScreenPane(store);
   const inside = (layer: ReactNode) => (host ? createPortal(layer, host) : layer);
@@ -151,56 +152,54 @@ export function JaliRoot({
     [label, heading, by],
   );
   return (
-    <JaliProvider jali={jali} icons={icons}>
-      <LabelContext.Provider value={named}>
-        <div
-          {...rest}
-          style={{ ...rest.style, ...spacing }}
-          dir={dir}
-          data-jali=""
-          ref={store.dom.attach}
-        >
-          <Guard onError={onError} fallback={(retry) => <Failed retry={retry} />}>
-            {children}
-          </Guard>
-        </div>
-        {/* The dialogs render outside the root but are this instance's: keys pressed in them count as its own. While a
+    <LabelContext.Provider value={named}>
+      <div
+        {...rest}
+        style={{ ...rest.style, ...spacing }}
+        dir={dir}
+        data-jali=""
+        ref={store.dom.attach}
+      >
+        <Guard onError={onError} fallback={(retry) => <Failed retry={retry} />}>
+          {children}
+        </Guard>
+      </div>
+      {/* The dialogs render outside the root but are this instance's: keys pressed in them count as its own. While a
           pane is the browser's full-screen element, they render inside it, the only part of the page on screen. */}
-        {inside(
-          <div
-            data-jali-layer=""
-            dir={dir}
-            data-theme={theme}
-            ref={store.dom.attachLayer}
-            style={{ ...tokens, ...spacing, display: "contents" }}
-          >
-            <Guard onError={onError}>
-              <InstanceScope>
-                <Announcer />
-                <Dialogs
-                  onError={onError}
-                  settingsExtra={<Guard onError={onError}>{settingsExtra}</Guard>}
-                />
-              </InstanceScope>
-            </Guard>
-          </div>,
-        )}
-        {store.env.pageTheme === false ||
-        (rest as Record<string, unknown>)["data-theme"] !== undefined ? null : (
-          <ThemeOnRoot layer={host} />
-        )}
-        {overlays == null ? null : (
-          <div
-            data-jali-overlays=""
-            id={overlaysDomId(store.dom.id)}
-            dir={dir}
-            style={{ display: "contents" }}
-          >
-            {overlays}
-          </div>
-        )}
-      </LabelContext.Provider>
-    </JaliProvider>
+      {inside(
+        <div
+          data-jali-layer=""
+          dir={dir}
+          data-theme={theme}
+          ref={store.dom.attachLayer}
+          style={{ ...tokens, ...spacing, display: "contents" }}
+        >
+          <Guard onError={onError}>
+            <InstanceScope>
+              <Announcer />
+              <Dialogs
+                onError={onError}
+                settingsExtra={<Guard onError={onError}>{settingsExtra}</Guard>}
+              />
+            </InstanceScope>
+          </Guard>
+        </div>,
+      )}
+      {store.env.pageTheme === false ||
+      (rest as Record<string, unknown>)["data-theme"] !== undefined ? null : (
+        <ThemeOnRoot layer={host} />
+      )}
+      {overlays == null ? null : (
+        <div
+          data-jali-overlays=""
+          id={overlaysDomId(store.dom.id)}
+          dir={dir}
+          style={{ display: "contents" }}
+        >
+          {overlays}
+        </div>
+      )}
+    </LabelContext.Provider>
   );
 }
 
