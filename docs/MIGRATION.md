@@ -38,11 +38,11 @@ Fixes in the layout engine that an app can see. No name changed.
 | Stacking fixed in CSS (dialogs 100, menus 60, full screen 50 inline)      | `--jali-z-dialog`, `--jali-z-menu`, `--jali-z-fullscreen` set them; a maximised pane in a strip is under the peek   |
 | The shelf's +N list was inside the shelf                                  | it is in the instance's layer, so a clipping status bar no longer hides it. Style it as before (`.jali-shelf-menu`) |
 
-# Migrating to 0.1.1: what the example apps asked for (27 Nov 2026)
+## What the example apps asked for
 
 Additions, and four changes an app can see. Nothing is renamed or removed.
 
-## Added
+### Added
 
 | Where                 | What                                                                                                                                                                     |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -54,7 +54,7 @@ Additions, and four changes an app can see. Nothing is renamed or removed.
 | Parts                 | `.jali-pane[data-framed]`; `[data-jali][data-dragging]` (`pane`, `row` or `column`); `.jali-tab-menu-title`, `.jali-menu-keys`, `.jali-tab-menu-check`, `.jali-menu-sep` |
 | `jali-layout/adapter` | `DomPort.dragging(what, divider, root)`: the instance's root, as a third argument a port may ignore                                                                      |
 
-## Changed
+### Changed
 
 | Before                                                                             | After                                                                                                   |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
