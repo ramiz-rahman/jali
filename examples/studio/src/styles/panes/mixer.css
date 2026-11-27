@@ -291,6 +291,17 @@
   .mx-keys .mx-btn-wide {
     flex: 1;
   }
+  /* Mute and solo carry their lamp as a light pipe along the cap's top edge, not a dot before the word: on a narrow
+     strip the letter keeps the cap to itself, and down the desk the lit ones read at a glance. */
+  .mx-keys .mx-btn > .led {
+    position: absolute;
+    top: 4px;
+    left: 7px;
+    right: 7px;
+    width: auto;
+    height: 2px;
+    border-radius: 1px;
+  }
   /* Short: a smaller dial, a one-line scribble strip; the fader keeps what height is left. */
   @container mixer (max-height: 470px) {
     .mx-module {
