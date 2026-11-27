@@ -71,9 +71,11 @@ function StopLine({ p, plan }: LineProps) {
     return (
       <>
         <p className="place-plan-line">
+          {/* The mark is the day's number, in its pins' colour: the words don't say it again. */}
           <DayMark n={day.n} size="sm" />
           <span>
-            Day {day.n}, stop {index + 1} of {day.stops.length}
+            <span className="sr-only">Day {day.n}, </span>
+            Stop {index + 1} of {day.stops.length}
             <span className="muted">, {f.day(day.date)}</span>
           </span>
         </p>

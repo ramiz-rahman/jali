@@ -17,7 +17,8 @@ import { selectPlace } from "../../workspace/hub";
 function whereText(s: Standing, p: Place): string {
   switch (s.kind) {
     case "stop":
-      return `Day ${s.day.n}, stop ${s.index + 1}`;
+      // The day's mark stands before it, its number in its pins' colour.
+      return `Stop ${s.index + 1}`;
     case "hotel":
       return `Your hotel in ${CITY[p.city].name}`;
     case "unplanned":
@@ -53,7 +54,10 @@ export function PlaceCard({
         <p className="map-card-name">{p.name}</p>
         <p className="map-card-meta">
           {on ? <DayMark n={on.n} size="sm" /> : null}
-          <span className="map-card-where">{whereText(standing, p)}</span>
+          <span className="map-card-where">
+            {on ? <span className="sr-only">Day {on.n}, </span> : null}
+            {whereText(standing, p)}
+          </span>
           <span className="num">{f.price(p.price)}</span>
         </p>
       </div>

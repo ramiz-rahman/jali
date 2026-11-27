@@ -51,10 +51,11 @@ export function ByDay({ summary, list }: { summary: TripSummary; list: DayListPr
           onClick={() => list.press(d.n)}
         >
           <span className="budget-day-label">
+            {/* The mark is the day's number; its date beside it, as the overview's days print it. */}
             <DayMark n={d.n} size="sm" />
             <span>
-              <b>Day {d.n}</b>
-              <span className="muted">{f.day(day.date)}</span>
+              <span className="sr-only">Day {d.n}, </span>
+              <b>{f.day(day.date)}</b>
             </span>
           </span>
           <span className="bar">
