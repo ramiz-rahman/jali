@@ -110,14 +110,14 @@
   height: 4px;
   margin: 10px 0 8px;
   border-radius: 2px;
-  background: var(--jali-canvas);
+  background: var(--lr-track);
 }
 /* A ratio inside its limit fills in grey; only one outside the program's comfort takes its tone. */
 .rv-gauge-fill {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 2px;
-  background: var(--text-3);
+  background: var(--lr-fill);
   transform-origin: left;
 }
 .rv-gauge-limit {

@@ -115,6 +115,7 @@
   content: "";
   width: var(--dot);
   height: var(--dot);
+  border-radius: 2px;
   background: var(--line-strong);
   transition:
     width 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -122,8 +123,7 @@
     background-color 140ms ease;
 }
 .rq-dot[data-status="pending"]::before {
-  background: var(--lr-waiting);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lr-on-waiting) 45%, transparent);
+  background: color-mix(in oklab, var(--lr-on-waiting) 45%, var(--lr-waiting));
 }
 .rq-dot:hover::before {
   --dot: 12px;
@@ -208,10 +208,10 @@
 .rq-name {
   font-weight: 500;
 }
-/* The program before the purpose, in words, a step darker: "Conventional purchase", "FHA refinance". */
+/* The program before the purpose, in words, one voice: "Conventional purchase", "FHA refinance". */
 .rq-program {
-  font-weight: 500;
-  color: var(--text-2);
+  font-weight: inherit;
+  color: inherit;
 }
 .rq-item .pk-meta {
   color: var(--text-3);

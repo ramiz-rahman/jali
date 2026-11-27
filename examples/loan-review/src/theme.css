@@ -47,6 +47,9 @@
   --lr-waiting: #fdf0d9;
   --lr-on-waiting: #8a4a06;
   --lr-card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  /* A gauge: a track you can see, filled in a quiet slate while inside its limit. */
+  --lr-track: #eceef2;
+  --lr-fill: #8b93a3;
   --lr-lift: 0 1px 2px rgba(16, 24, 40, 0.08), 0 0 0 1px rgba(16, 24, 40, 0.04);
 
   --jali-canvas: #f4f5f7;
@@ -97,6 +100,8 @@
   --lr-waiting: #3a2a10;
   --lr-on-waiting: #f5c66f;
   --lr-card-shadow: 0 0 #0000;
+  --lr-track: #262a31;
+  --lr-fill: #7a8293;
   --lr-lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 0 0 1px #30343c;
 
   --jali-canvas: #0e1013;
@@ -138,8 +143,13 @@
 }
 
 /* ---------- the shared shell, in Loan review's look (the shell's own rules are in the "app" layer) ---------- */
+/* Be Vietnam Pro is drawn wide; a hair tighter, it reads as set rather than typed. */
 body {
   font-feature-settings: normal;
+  letter-spacing: -0.006em;
+}
+:root {
+  --jali-tracking: -0.006em;
 }
 .topbar {
   gap: 1.25rem;
@@ -294,6 +304,22 @@ body {
   font-weight: 600;
   letter-spacing: -0.005em;
 }
+/* Single: the view is the page's reading pane, flush under its tabs as a mail client's is: no frame, no corners, and
+   the few pixels around it (the instance's gap) in the view's own colour, so no frame shows inside the frame. Overview
+   sits on the grey ground; the record and list views on white. */
+.jali-layout[data-page="single"] {
+  background: var(--jali-surface);
+}
+.jali-layout[data-page="single"]:has(.rv > .ov) {
+  background: var(--lr-ground);
+}
+.jali-layout[data-page="single"] .jali-pane,
+.jali-layout[data-page="single"] .jali-pane.is-focused {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
 
 /* ---------- Settings, in Loan review's look ----------
    Jali's dialog is a plain list. Here: short sections, each a title and its control. A choice is a grey track with the
@@ -437,7 +463,7 @@ body {
   padding: 1px 6px;
   border: 1px solid var(--jali-border-strong);
   border-bottom-width: 2px;
-  border-radius: var(--jali-radius-chip);
+  border-radius: 5px;
   background: var(--jali-surface);
   font-family: var(--lr-font);
   font-size: var(--type-caption);

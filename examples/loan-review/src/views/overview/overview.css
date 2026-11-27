@@ -115,9 +115,9 @@
 }
 /* Each area hangs from a rule: neutral while it passes, in its tone when something in it needs a look. */
 .ov-area {
-  --tone: var(--line-strong);
+  --tone: var(--line);
   padding-top: 12px;
-  border-top: 2px solid var(--tone);
+  border-top: 1px solid var(--tone);
 }
 .ov-area[data-tone="warn"] {
   --tone: var(--warn);
