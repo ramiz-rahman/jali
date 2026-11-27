@@ -1,6 +1,15 @@
 import * as core from "../layout/engine";
 import { treeSide } from "../layout/geometry/direction";
-import type { Edge, NodeId, ObjectRef, PaneNode, ViewState } from "../layout/types";
+import type {
+  Edge,
+  Layout,
+  NodeId,
+  ObjectRef,
+  OpenResult,
+  PaneNode,
+  ViewState,
+} from "../layout/types";
+import type { PageOpening } from "../profile";
 import type { PaneKinds } from "../pane-kinds";
 import { refuse, type Outcome, type Snapshot } from "../state/apply";
 import type { Model } from "../state/model";
@@ -86,82 +95,128 @@ export function openBeside(
   ref: ObjectRef,
   opts: OpenBesideOptions = {},
 ): Outcome {
-  const { s, m, ctx } = x;
+  const { s, ctx } = x;
   if (!allows(x, source, "open")) return peekSheet(x, ref, source);
   // `edge` is a screen side, as for move and split; the tree's own sides swap right to left. Default: after the source.
   const edge = opts.edge ? treeSide(opts.edge, ctx.dir) : "right";
-  const show = (opts.noRoom ?? x.env.noRoom ?? "show") === "show";
-  // A phone shows one pane at a time (two stacked, at most): an opened pane is on screen only once it is focused.
-  const front = (id: NodeId) => (show && m.onePane ? core.focus(s.view, id, ctx) : s.view);
   // A curated page decides how its links open (actions/page.ts `opening`): a peek, the pane already showing the
   // object, or where an opened pane goes and what opening one starts.
   const page = s.page ? x.env.page?.opening(x, source, ref, opts.edge && edge) : undefined;
   if (page && "instead" in page) return page.instead;
   const selected = own(s.selection, source)?.ref;
-  const fromSelection = !!selected && sameRef(m.env.kinds.follow(ref.kind, selected), ref);
-  // The list already has a following detail: opening its row keeps that detail in place when it shows the row (keep
-  // it, browse on: the next open makes a new follower), or shows the row there now. Never a second copy of a row.
-  const showing = fromSelection ? core.follower(s.layout, source, ref.kind) : undefined;
-  if (showing)
-    return sameRef(showing.ref, ref)
-      ? setKept(x, showing.id, true)
-      : [
-          { op: "select", defer: followLater(source, null) },
-          (y: Snapshot) => follow(y, source, selected!),
-        ];
-  // A detail of this list already shows the row (one kept earlier, with no follower now): show that one, focus stays.
-  const kept = fromSelection
-    ? m.panes.find((p) => p.linkedTo === source && sameRef(p.ref, ref))
-    : undefined;
-  if (kept)
-    return {
-      op: "focusExisting",
-      layout: core.reveal(s.layout, kept.id, ctx),
-      view: front(kept.id),
-      msg: say(x).alreadyOpenBeside(m.title(kept.id)),
-      result: kept.id,
-    };
-  // A link never copies a pane of its own chain: the source itself, a pane it came from (up the chain), or a pane it
-  // opened. That pane is shown instead and focus stays. Another chain may show the same object: the person may want
-  // two customers' orders side by side.
-  const inChain = !page ? chainPaneFor(x, source, ref) : undefined;
-  if (inChain) {
-    const revealed = core.reveal(s.layout, inChain, ctx);
-    const msg = say(x).alreadyOpenBeside(m.title(inChain));
-    const view = front(inChain);
-    // Already on screen, nothing changes but what is said.
-    return revealed === s.layout && view === s.view
+  const o: Opening = {
+    x,
+    source,
+    ref,
+    opts,
+    edge,
+    show: (opts.noRoom ?? x.env.noRoom ?? "show") === "show",
+    page,
+    selected,
+    fromSelection: !!selected && sameRef(x.m.env.kinds.follow(ref.kind, selected), ref),
+  };
+  const shown = shownAlready(o);
+  return shown ? shown.out : openNew(o);
+}
+
+/** A link being opened beside its source, on a curated page (`page`) or in the free layout. */
+interface Opening {
+  x: Snapshot;
+  source: NodeId;
+  ref: ObjectRef;
+  opts: OpenBesideOptions;
+  edge: Edge;
+  /** No room: it shows (`NoRoom`). */
+  show: boolean;
+  page: Exclude<PageOpening, { instead: Outcome }> | undefined;
+  /** The source's selected item, and whether the link opens it. */
+  selected: ObjectRef | undefined;
+  fromSelection: boolean;
+}
+
+/** A phone shows one pane at a time (two stacked, at most): an opened pane is on screen only once it is focused. */
+const front = ({ x: { s, m, ctx }, show }: Opening, id: NodeId) =>
+  show && m.onePane ? core.focus(s.view, id, ctx) : s.view;
+
+/** What a link does with a pane that shows its object already, instead of a copy. Boxed: that may be nothing. */
+type Shown = { out: Outcome } | undefined;
+
+const shownAlready = (o: Opening): Shown =>
+  (o.fromSelection ? (followerShows(o) ?? keptShows(o)) : undefined) ?? chainShows(o);
+
+/**
+ * The list already has a following detail: opening its row keeps that detail in place when it shows the row (keep
+ * it, browse on: the next open makes a new follower), or shows the row there now. Never a second copy of a row.
+ */
+function followerShows({ x, source, ref, selected }: Opening): Shown {
+  const showing = core.follower(x.s.layout, source, ref.kind);
+  if (!showing) return undefined;
+  if (sameRef(showing.ref, ref)) return { out: setKept(x, showing.id, true) };
+  return {
+    out: [
+      { op: "select", defer: followLater(source, null) },
+      (y: Snapshot) => follow(y, source, selected!),
+    ],
+  };
+}
+
+/** A detail of this list already shows the row (one kept earlier, with no follower now): show that one, focus stays. */
+function keptShows(o: Opening): Shown {
+  const { s, m, ctx } = o.x;
+  const kept = m.panes.find((p) => p.linkedTo === o.source && sameRef(p.ref, o.ref));
+  if (!kept) return undefined;
+  const out: Outcome = {
+    op: "focusExisting",
+    layout: core.reveal(s.layout, kept.id, ctx),
+    view: front(o, kept.id),
+    msg: say(o.x).alreadyOpenBeside(m.title(kept.id)),
+    result: kept.id,
+  };
+  return { out };
+}
+
+/**
+ * A link never copies a pane of its own chain: the source itself, a pane it came from (up the chain), or a pane it
+ * opened. That pane is shown instead and focus stays. Another chain may show the same object: the person may want
+ * two customers' orders side by side.
+ */
+function chainShows(o: Opening): Shown {
+  const { s, m, ctx } = o.x;
+  const inChain = !o.page ? chainPaneFor(o.x, o.source, o.ref) : undefined;
+  if (!inChain) return undefined;
+  const revealed = core.reveal(s.layout, inChain, ctx);
+  const msg = say(o.x).alreadyOpenBeside(m.title(inChain));
+  const view = front(o, inChain);
+  // Already on screen, nothing changes but what is said.
+  const out: Outcome =
+    revealed === s.layout && view === s.view
       ? { op: "focus", msg, result: inChain }
       : { op: "focusExisting", layout: revealed, view, msg, result: inChain };
-  }
-  // In a curated page nothing the person placed gives way for an opened pane: short of room, it opens as a tab.
-  const r = core.open(s.layout, unzoomed(s.view), source, edge, ref, ctx, true, page?.place, {
-    ...(page ? { yields: false } : {}),
-    ...(fromSelection ? { fromSelection } : {}),
-    ...(show && !page ? { show } : {}),
-  });
+  return { out };
+}
+
+/** A new pane for the link. In a curated page nothing the person placed gives way for an opened pane: short of room,
+ *  it opens as a tab. */
+function openNew(o: Opening): Outcome {
+  const { x, source, ref, page, fromSelection } = o;
+  const { s, m, ctx } = x;
+  const r = core.open(
+    s.layout,
+    unzoomed(s.view),
+    source,
+    o.edge,
+    ref,
+    ctx,
+    true,
+    page?.place,
+    openOptions(o),
+  );
   let layout = r.layout,
     opened = r.opened,
-    sent: NodeId[] = [];
-  // Focus stays in the source, so the person can open the next link from it, unless the opened pane is in front of
-  // the source (no room beside it) or a phone shows one pane at a time. With `focus: false` it stays where it was
-  // (the fit never folds the focused pane), for code opening a link for a pane the person isn't in.
-  const forward = show && !page && (r.view.focused === r.opened || m.onePane);
-  const stay = opts.focus === false ? (s.view.focused ?? source) : source;
-  let view: ViewState = forward
-    ? core.focus(r.view, r.opened, ctx)
-    : {
-        ...r.view,
-        focused: stay,
-        focusHistory: r.view.focusHistory.length ? r.view.focusHistory : [stay],
-      };
+    sent: NodeId[] = [],
+    view = openedView(o, r);
   if (page && r.mode === "tab") ({ layout, view, opened, sent } = page.asTab(fromSelection));
-  const openedKept =
-    !!core.tree.panes(layout.root).find((p) => p.id === opened)?.kept && fromSelection;
-  const said =
-    openedKept && r.mode === "beside"
-      ? say(x).openedKept(m.env.kinds.title(ref), m.title(source))
-      : say(x).openedBeside(r.mode, m.env.kinds.title(ref), m.title(source));
+  const said = openedSaid(o, r.mode, layout, opened);
   return {
     op: "open",
     layout,
@@ -169,6 +224,39 @@ export function openBeside(
     msg: sent.length ? say(x).both(said, say(x).sentToTabs(sent.map((id) => m.title(id)))) : said,
     patch: { recent: withRecent(m.env.kinds, s.recent, [ref]), ...page?.patch },
     result: opened,
+  };
+}
+
+const openOptions = ({ page, fromSelection, show }: Opening): core.OpenOptions => ({
+  ...(page ? { yields: false } : {}),
+  ...(fromSelection ? { fromSelection } : {}),
+  ...(show && !page ? { show } : {}),
+});
+
+/** What is said of the opened pane: kept beside a following detail, or opened. */
+function openedSaid(o: Opening, mode: OpenResult["mode"], layout: Layout, opened: NodeId): string {
+  const { x, ref, source } = o;
+  const openedKept =
+    !!core.tree.panes(layout.root).find((p) => p.id === opened)?.kept && o.fromSelection;
+  return openedKept && mode === "beside"
+    ? say(x).openedKept(x.m.env.kinds.title(ref), x.m.title(source))
+    : say(x).openedBeside(mode, x.m.env.kinds.title(ref), x.m.title(source));
+}
+
+/**
+ * Focus stays in the source, so the person can open the next link from it, unless the opened pane is in front of
+ * the source (no room beside it) or a phone shows one pane at a time. With `focus: false` it stays where it was
+ * (the fit never folds the focused pane), for code opening a link for a pane the person isn't in.
+ */
+function openedView(o: Opening, r: OpenResult): ViewState {
+  const { s, m, ctx } = o.x;
+  const forward = o.show && !o.page && (r.view.focused === r.opened || m.onePane);
+  if (forward) return core.focus(r.view, r.opened, ctx);
+  const stay = o.opts.focus === false ? (s.view.focused ?? o.source) : o.source;
+  return {
+    ...r.view,
+    focused: stay,
+    focusHistory: r.view.focusHistory.length ? r.view.focusHistory : [stay],
   };
 }
 
