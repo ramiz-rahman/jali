@@ -16,6 +16,9 @@
   ],
   // CyberSpec's source as its shadcn registry writes it (vite.config.ts leaves it unformatted for the same reason).
   "ignorePatterns": ["examples/handshake/src/vendor/**"],
+  // The docs' samples are shown on the pages as written (imported `?raw`, which fallow can't follow): their exports are
+  // the reader's code, whether or not anything imports them.
+  "ignoreExports": [{ "file": "apps/docs/src/samples/**", "exports": ["*"] }],
   // The photo and screenshot scripts call these from the system, not from npm.
   "ignoreBinaries": ["cwebp", "vips"],
   // The theming guide's Tailwind sample shows an app's `@import "tailwindcss"`; the docs don't build it.
