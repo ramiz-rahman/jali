@@ -1,7 +1,8 @@
 /**
  * The decision, the underwriter's to make. While an application waits: the three ways to decide it (statuses.ts,
- * `DECISIONS`), Approve the primary. Once decided: where it stands as a pill, a way to reopen it, and the next
- * application that waits as the primary, where Approve was. A processor sees the pill and nothing to press (persona.ts).
+ * `DECISIONS`), Approve the primary. Once decided: a way to reopen it, and the next application that waits as the
+ * primary, where Approve was. Where it stands is the pill beside the name (header.tsx, `StatusPill`), said once. A
+ * processor has nothing to press here (persona.ts).
  *
  * Deciding writes the application's status to the sample database, which the queue and every view read: the queue
  * moves it below what still waits and its count drops. The sample lives in the page, so a reload starts it afresh.
@@ -50,9 +51,7 @@ export function Decision({ app }: { app: Application }) {
       { table: "loan_applications", id: String(app.id), patch: { status } },
       { onSuccess: () => setDecided(status !== "pending") },
     );
-  const pill = <StatusPill status={app.status} />;
-
-  if (persona() !== "underwriter") return pill;
+  if (persona() !== "underwriter") return null;
 
   if (isWaiting(app))
     return (
@@ -80,7 +79,6 @@ export function Decision({ app }: { app: Application }) {
   const next = rows.find((r) => isWaiting(r) && r.id !== app.id);
   return (
     <div className="lr-decided">
-      {pill}
       <span className="lr-decided-acts">
         <button
           type="button"
@@ -120,7 +118,7 @@ const PILL_ICON: Record<ApplicationStatus, Icon> = {
 };
 
 /** Where an application stands: a soft pill in its colour, its icon before the words. */
-function StatusPill({ status }: { status: ApplicationStatus }) {
+export function StatusPill({ status }: { status: ApplicationStatus }) {
   const I = PILL_ICON[status];
   return (
     <span className="lr-pill" data-status={status}>

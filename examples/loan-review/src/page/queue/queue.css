@@ -167,7 +167,9 @@
   padding: 6px 8px 12px;
 }
 .rq-item {
-  gap: 3px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
   padding: 9px 10px 10px;
   border-bottom: 0;
   border-radius: var(--jali-radius-control);
@@ -189,6 +191,20 @@
 }
 .rq-item:focus-visible {
   box-shadow: inset 0 0 0 2px var(--accent);
+}
+/* The photo, then who and how much over the program and the date. */
+.rq-photo {
+  width: 32px;
+  height: 32px;
+  font-size: 11px;
+}
+.rq-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.rq-item[data-status]:not([data-status="pending"]) .rq-photo {
+  opacity: 0.7;
 }
 .rq-amount {
   font-weight: 600;

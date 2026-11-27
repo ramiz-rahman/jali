@@ -9,7 +9,8 @@ import type { Payment } from "../../model/rows";
 import { statusWords, type Status } from "../../model/statuses";
 import type { Tone } from "../../model/signals";
 import { paidOf } from "../../model/underwriting";
-import { initials, onTime } from "../../model/words";
+import { onTime } from "../../model/words";
+import { Portrait } from "../../page/portrait";
 
 /** A status as a reader says it, coloured by what it asks of them, with a warning sign when its table says so. */
 export function StatusMark({ status }: { status: Status }) {
@@ -67,6 +68,7 @@ export function Payments({ rows }: { rows: Payment[] | undefined }) {
   );
 }
 
+/** A person's initials, or, for an applicant with one on file, their photo (page/portrait.tsx). */
 export const Avatar = ({ name }: { name: string | undefined }) => (
-  <span className="rv-avatar">{initials(name ?? "")}</span>
+  <Portrait name={name} className="rv-avatar" />
 );

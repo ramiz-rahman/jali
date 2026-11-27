@@ -15,6 +15,7 @@ import { APPLICATION_STATUS, isWaiting } from "../../model/statuses";
 import { monthDay, purposeShort, usdShort } from "../../model/words";
 import { useChrome } from "../chrome";
 import { CollapseToggle } from "../collapse-toggle";
+import { Portrait } from "../portrait";
 import { useQueue } from "./use-queue";
 
 export function QueueRail({
@@ -100,30 +101,34 @@ const optionAttrs = ({ app, selected, focusable, onChoose }: OptionProps) => ({
   onClick: onChoose,
 });
 
-/** In the list: who and how much, then the program and purpose, and when it came in or where it stands. */
+/** In the list: the applicant's photo, who and how much, then the program and purpose, and when it came in or where it
+ * stands. */
 function QueueRow(p: OptionProps) {
   const { app, borrower } = p;
   const { label, short } = APPLICATION_STATUS[app.status];
   return (
     <div className="rq-item" {...optionAttrs(p)}>
-      <div className="rq-line">
-        <span className="rq-name">{borrower}</span>
-        <span className="rq-amount pk-mono">{usdShort(app.amount_cents)}</span>
-      </div>
-      <div className="rq-line pk-meta">
-        <span className="rq-product">
-          <span className="rq-program" data-program={app.program}>
-            {app.program}
-          </span>{" "}
-          {purposeShort(app.purpose)}
-        </span>
-        {isWaiting(app) ? (
-          <span className="rq-status">{monthDay(app.submitted_at)}</span>
-        ) : (
-          <span className="rq-status" title={label}>
-            {short}
+      <Portrait name={borrower} className="rq-photo" />
+      <div className="rq-body">
+        <div className="rq-line">
+          <span className="rq-name">{borrower}</span>
+          <span className="rq-amount pk-mono">{usdShort(app.amount_cents)}</span>
+        </div>
+        <div className="rq-line pk-meta">
+          <span className="rq-product">
+            <span className="rq-program" data-program={app.program}>
+              {app.program}
+            </span>{" "}
+            {purposeShort(app.purpose)}
           </span>
-        )}
+          {isWaiting(app) ? (
+            <span className="rq-status">{monthDay(app.submitted_at)}</span>
+          ) : (
+            <span className="rq-status" title={label}>
+              {short}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
