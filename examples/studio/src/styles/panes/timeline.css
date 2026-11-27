@@ -4,7 +4,7 @@
 @layer app {
   /*
    * ---------- timeline: an instrument display ----------
-   * Track headers are the mixer's scribble strips (the same LCD, the channel's lamp, the detail and the name), in
+   * Track headers are the mixer's scribble strips (the same LCD backlit in the channel's colour, the detail and the name), in
    * the mixer's order, with its mute and solo lamps mirrored. The lanes, the ruler, the flags and the playhead sit
    * behind one long piece of glass.
    */
@@ -29,7 +29,7 @@
     grid-template-rows: auto auto;
     align-content: center;
     column-gap: 6px;
-    padding: 0 6px 0 20px;
+    padding: 0 6px 0 8px;
     box-sizing: border-box;
     min-height: 0;
     overflow: hidden;
@@ -43,10 +43,8 @@
       inset 0 1px 3px var(--shade-5),
       inset 0 0 0 1px var(--shade-4);
   }
-  .tl-labels li .mx-lamp {
-    left: 6px;
-    top: 50%;
-    margin-top: calc(var(--lamp) / -2);
+  .tl-labels li[data-channel] {
+    background: var(--lcd-backlit) padding-box;
   }
   .tl-labels li[data-silent] {
     opacity: var(--silent);
@@ -78,12 +76,9 @@
   .tl-labels li[data-short] .tl-track {
     display: none;
   }
-  /* Compact: one line a track (the lamp, then the name, legible), no LCD frame; the M and S lamps go. */
+  /* Compact: one line a track, a slim strip of its colour with the name; the M and S lamps go. */
   .tl-labels li[data-compact] {
-    background: none;
-    box-shadow: none;
-    padding-left: 16px;
-    color: var(--ink);
+    padding-left: 6px;
   }
   .tl-labels li[data-compact] .tl-who {
     font-size: var(--type-legend);

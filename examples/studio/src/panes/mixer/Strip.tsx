@@ -136,7 +136,6 @@ function Module({
       aria-label={label}
     >
       <header className="mx-scribble">
-        <span className="mx-lamp" aria-hidden />
         <span className="mx-label">{input}</span>
         <span className="mx-name" title={name}>
           {name}

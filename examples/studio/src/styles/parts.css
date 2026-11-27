@@ -702,6 +702,17 @@
   :where([data-channel="rose"], [data-cap="rose"]) {
     --chan: var(--enc-rose);
   }
+  /* A channel's scribble strip (a mixer module's, a track header's) is backlit in its colour, as a digital desk's
+     are: the colour is the glass the name is printed on, not a dot beside it. Worked out where the colour is set,
+     so the strip inside reads it. */
+  :where([data-channel]) {
+    --lcd-backlit: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--chan) 40%, var(--lcd-1)),
+      color-mix(in oklab, var(--chan) 40%, var(--lcd-2)) 30%,
+      color-mix(in oklab, var(--chan) 40%, var(--lcd-3))
+    );
+  }
   /* A pan dial's face carries its channel's colour as a ring on the machined top. */
   .pan-dial[data-cap] .dial-face {
     box-shadow:

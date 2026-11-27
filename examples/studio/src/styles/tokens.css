@@ -95,7 +95,10 @@
   --scr-glow: 0 0 6px rgb(255 106 31 / 0.55);
 
   /* ---------- the LCD: grey-green reflective glass, dark print ---------- */
-  --lcd-glass: linear-gradient(180deg, #a9b3a1, #bfc7b6 30%, #b8c0ae);
+  --lcd-1: #a9b3a1;
+  --lcd-2: #bfc7b6;
+  --lcd-3: #b8c0ae;
+  --lcd-glass: linear-gradient(180deg, var(--lcd-1), var(--lcd-2) 30%, var(--lcd-3));
   --lcd-ink: #121410;
   --lcd-dim: rgb(18 20 16 / 0.78);
   --lcd-ghost: rgb(18 20 16 / 0.08);

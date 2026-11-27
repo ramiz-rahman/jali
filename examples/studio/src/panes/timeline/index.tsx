@@ -159,7 +159,6 @@ function Timeline({ paused, view, transport }: SessionPaneProps) {
                 data-compact={compact ? "" : undefined}
                 title={`${name}: ${detail}`}
               >
-                <span className="mx-lamp" />
                 <span className="tl-track">{detail}</span>
                 <span className="tl-who">{name}</span>
                 <span className="tl-ms">
