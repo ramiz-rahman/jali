@@ -430,13 +430,14 @@ function side(value: string, which: 0 | 1): string {
 
 /** The root's block: the default palette, the public tokens and shape and type. */
 const ROOT = block(theme, ":where(:root)");
-const DERIVED = block(theme, ":where(:root, [data-jali], .jali-scrim)");
+const DERIVED = block(theme, ":where(:root, [data-jali], [data-jali-layer], .jali-scrim)");
 
 /** Every token a theme file declares on the root (the --jali-default-* palette is internal). */
 function declaredTokensOf(css: string): string[] {
-  const all = [":where(:root)", ":where(:root, [data-jali], .jali-scrim)"].flatMap((sel) =>
-    Object.keys(block(css, sel)),
-  );
+  const all = [
+    ":where(:root)",
+    ":where(:root, [data-jali], [data-jali-layer], .jali-scrim)",
+  ].flatMap((sel) => Object.keys(block(css, sel)));
   return [...new Set(all)].filter(
     (t) => t.startsWith("--jali-") && !t.startsWith("--jali-default-"),
   );

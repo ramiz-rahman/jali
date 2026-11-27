@@ -158,6 +158,10 @@ Mixed from `--jali-accent` on `:root` and again on every Jali root (`[data-jali]
 
 | Token | Used for | Light | Dark |
 | --- | --- | --- | --- |
+| `--jali-accent-weak` | 8% of the accent (14% in dark): the selected palette row, the active item in the phone's pane switcher, the tab-preview fill. | `color-mix(in srgb, var(--jali-accent) 8%, transparent)` | `color-mix(in srgb, var(--jali-accent) 14%, transparent)` |
+| `--jali-accent-mid` | 16% of the accent (26% in dark): the active item in the phone's pane switcher. | `color-mix(in srgb, var(--jali-accent) 16%, transparent)` | `color-mix(in srgb, var(--jali-accent) 26%, transparent)` |
+| `--jali-drop` | 12% of the accent (16% in dark): the zone a drag will drop into. | `color-mix(in srgb, var(--jali-accent) 12%, transparent)` | `color-mix(in srgb, var(--jali-accent) 16%, transparent)` |
+| `--jali-focus-ring` | Keyboard focus outlines on tab buttons, shelf chips and the follow toggle. The accent unless you set it. | `var(--jali-accent)` | `var(--jali-accent)` |
 
 ## The Tailwind bridge
 
