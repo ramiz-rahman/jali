@@ -45,10 +45,10 @@ export function SettingsPanel({ children }: { children?: ReactNode } = {}) {
       </header>
       <fieldset>
         <legend>{t.theme}</legend>
-        {THEMES.map((theme, n) => (
+        {THEMES.map((theme) => (
           <label key={theme.id} className="jali-setting">
             <input
-              ref={n === 0 ? first : undefined}
+              ref={settings.theme === theme.id ? first : undefined}
               type="radio"
               name={`${id}-theme`}
               checked={settings.theme === theme.id}
