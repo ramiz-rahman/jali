@@ -21,7 +21,7 @@ import { useDropDay } from "../../ui/drag";
 import * as f from "../../ui/format";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
-import { selectPlace, showDay } from "../../workspace/hub";
+import { bringDayIntoView, selectPlace, showDay } from "../../workspace/hub";
 import { dayNumberOf, dayRef, KIND } from "../../workspace/refs";
 import { BudgetSummary } from "./budget-summary";
 import { DayRow } from "./day-row";
@@ -45,6 +45,8 @@ function TripPane({ node, focused, select, inPeek }: PaneProps) {
   const moveTo = (n: number) => {
     setCursor(n);
     select(dayRef(n));
+    // Where the days sit in a row that scrolls (Days), the one chosen comes into view; focus stays here.
+    bringDayIntoView(jali, n);
   };
 
   const list = useCursorList({
