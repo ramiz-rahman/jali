@@ -201,7 +201,6 @@ export interface JaliOptions<
   onPaneError?: (error: unknown, info: PaneErrorInfo) => void;
 }
 
-const inBrowser = typeof window !== "undefined";
 declare const process: { env: { NODE_ENV?: string } };
 
 const presetOf = ({ id, label, layout, saved, focus }: PresetOptions): Preset => {
@@ -247,7 +246,7 @@ export function resolveOptions(options: JaliOptions): JaliConfig {
   const storage =
     typeof kept === "object"
       ? kept
-      : inBrowser
+      : typeof window !== "undefined"
         ? browserStorage(kept ?? options.id ?? "jali")
         : memoryStorage();
   return {

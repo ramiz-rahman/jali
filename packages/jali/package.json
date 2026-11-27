@@ -202,12 +202,15 @@
         "default": "./dist/features.js"
       },
       "./styles.css": {
+        "style": "./dist/styles.css",
         "default": "./dist/styles.css"
       },
       "./theme.css": {
+        "style": "./dist/theme.css",
         "default": "./dist/theme.css"
       },
       "./tailwind.css": {
+        "style": "./dist/tailwind.css",
         "default": "./dist/tailwind.css"
       },
       "./package.json": "./package.json"
@@ -215,7 +218,7 @@
   },
   "scripts": {
     "build": "vp pack",
-    "prepack": "vp pack"
+    "prepack": "pnpm --filter @jali/core --filter @jali/react build && vp pack"
   },
   "devDependencies": {
     "@jali/core": "workspace:*",
