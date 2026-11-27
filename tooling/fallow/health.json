@@ -1419,11 +1419,6 @@
         "count": 1
       }
     },
-    "packages/react/src/pane/FollowControl.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
     "packages/react/src/pane/HeaderActions.tsx": {
       "complexity_moderate": {
         "count": 1

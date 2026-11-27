@@ -4,7 +4,7 @@ import { own } from "@jali/core/adapter";
  * longer shows the item the detail follows.
  */
 
-import type { ObjectRef, PaneNode } from "@jali/core";
+import type { Messages, ObjectRef, PaneNode } from "@jali/core";
 import { useJaliIcons } from "../icons/context";
 import { sameRef } from "@jali/core/adapter";
 import { useMessages, useStore, useUi } from "../state/react";
@@ -30,6 +30,44 @@ function useFollowed(
   };
 }
 
+type FollowState = "kept" | "plain" | "idle" | "following";
+
+/** The title of what its list has selected, when this following pane can't show it. */
+function unshownTitle(
+  store: ReturnType<typeof useStore>,
+  node: PaneNode,
+  followed: ReturnType<typeof useFollowed>,
+) {
+  if (node.kept || !node.follows || !followed || followed.shows) return undefined;
+  return store.env.kinds.title(followed.selected);
+}
+
+/** What the pane does now: kept, a plain link, holding what it has, or following. */
+function followState(node: PaneNode, unshown: string | undefined): FollowState {
+  if (node.kept) return "kept";
+  if (!node.follows) return "plain";
+  return unshown !== undefined ? "idle" : "following";
+}
+
+/** The toggle's visible word, its name and its hint, for the state. */
+function followWords(
+  t: Messages["pane"],
+  state: FollowState,
+  list: string,
+  unshown: string | undefined,
+) {
+  return {
+    kept: { word: t.kept, name: t.kept, hint: t.keptTip(list) },
+    plain: { word: "", name: t.plainName(list), hint: t.plainTip(list) },
+    idle: { word: t.holding, name: t.holdingName(list), hint: t.idleTip(list, unshown ?? "") },
+    following: { word: t.following, name: t.followingName(list), hint: t.followingTip(list) },
+  }[state];
+}
+
+/** A plain link is the icon alone, and so is following in a compact header. */
+const showsWord = (state: FollowState, compact: boolean | undefined) =>
+  !(state === "plain" || (compact && state === "following"));
+
 /**
  * One toggle on any linked pane, naming what the pane does now: **Following** (it changes with its list's selection),
  * **Holding** (it follows, but its list has selected something it can't show, so it keeps what it has until the list
@@ -50,24 +88,9 @@ export function FollowControl({ node, compact }: { node: PaneNode; compact?: boo
   const followed = useFollowed(node);
   if (!node.linkedTo)
     return node.kept ? <span className="jali-badge jali-kept-badge">{t.kept}</span> : null;
-  // The title of what its list has selected, when this following pane can't show it.
-  const unshown =
-    !node.kept && node.follows && followed && !followed.shows
-      ? store.env.kinds.title(followed.selected)
-      : undefined;
-  const state = node.kept
-    ? "kept"
-    : !node.follows
-      ? "plain"
-      : unshown !== undefined
-        ? "idle"
-        : "following";
-  const said = {
-    kept: { word: t.kept, name: t.kept, hint: t.keptTip(list) },
-    plain: { word: "", name: t.plainName(list), hint: t.plainTip(list) },
-    idle: { word: t.holding, name: t.holdingName(list), hint: t.idleTip(list, unshown ?? "") },
-    following: { word: t.following, name: t.followingName(list), hint: t.followingTip(list) },
-  }[state];
+  const unshown = unshownTitle(store, node, followed);
+  const state = followState(node, unshown);
+  const said = followWords(t, state, list, unshown);
   return (
     <button
       type="button"
@@ -83,11 +106,11 @@ export function FollowControl({ node, compact }: { node: PaneNode; compact?: boo
       ) : (
         <icon.follow {...ICON.headerSmall} aria-hidden />
       )}
-      {state === "plain" || (compact && state === "following") ? null : (
+      {showsWord(state, compact) ? (
         <span className="jali-follow-label" aria-hidden>
           {said.word}
         </span>
-      )}
+      ) : null}
     </button>
   );
 }
