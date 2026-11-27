@@ -13,6 +13,7 @@
     "./data/sample-sql": "./src/data/sample-sql.ts",
     "./data/tables": "./src/data/tables.ts",
     "./data/types": "./src/data/types.ts",
+    "./data/worker": "./src/data/worker.ts",
     "./maker/maker": "./src/maker/maker.tsx",
     "./panes/format": "./src/panes/format.ts",
     "./panes/grid/Grid": "./src/panes/grid/Grid.tsx",

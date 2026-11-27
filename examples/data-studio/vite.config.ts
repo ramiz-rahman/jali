@@ -13,6 +13,8 @@ export default defineConfig({
   resolve: { conditions: ["source", ...defaultClientConditions] },
   // PGlite loads its WebAssembly and data files itself; pre-bundling breaks their URLs.
   optimizeDeps: { exclude: ["@electric-sql/pglite"] },
+  // The database's worker (src/data/db.worker.ts) loads PGlite and GCAT's rows as chunks of their own.
+  worker: { format: "es" },
   // Not strict: when another checkout already holds 5300, `vp dev` takes the next free port and prints it.
   server: { port: 5300 },
   preview: { port: 5300 },

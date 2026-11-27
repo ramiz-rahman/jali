@@ -1,5 +1,6 @@
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { QueryClient, hashKey } from "@tanstack/react-query";
+import { workerDatabase } from "./worker";
 import { sampleDataset } from "./sample-sql";
 import { createResultStore } from "./result-store";
 import { createCatalog } from "./catalog";
@@ -10,9 +11,19 @@ export type * from "./types";
 
 const key = (e: EntityKey) => `${e.table}:${e.id}`;
 
-/** A database in the page (PGlite), filled from `dataset` when first read, behind one shared query cache. */
-export function createDataLayer(dataset: Dataset = sampleDataset): DataLayer {
-  const db = new PGlite();
+/**
+ * A database (PGlite), filled from `dataset` when first read, behind one shared query cache. `worker`: run it in that
+ * worker, which loads the dataset itself (`serveDataset`, worker.ts), so the page never waits on Postgres: start-up
+ * and every query run off its thread. Without one, the database runs in the page, as tests and a small dataset do.
+ */
+export function createDataLayer(
+  dataset: Dataset = sampleDataset,
+  { worker }: { worker?: () => Worker } = {},
+): DataLayer {
+  const inWorker = worker ? workerDatabase(worker()) : undefined;
+  // In the page, PGlite's module loads only when it is first used.
+  let inPage: Promise<PGlite> | undefined;
+  const page = () => (inPage ??= import("@electric-sql/pglite").then(({ PGlite }) => new PGlite()));
   const queryClient = new QueryClient({
     defaultOptions: { queries: { staleTime: Infinity, retry: false } },
   });
@@ -31,12 +42,12 @@ export function createDataLayer(dataset: Dataset = sampleDataset): DataLayer {
   });
   const call = async <T extends Record<string, unknown>>(sql: string, params: unknown[] = []) => {
     fetches++;
-    return db.query<T>(sql, params);
+    return inWorker ? inWorker.query<T>(sql, params) : (await page()).query<T>(sql, params);
   };
   const ready = () =>
     (init ??= (async () => {
       fetches++;
-      await dataset.load(db);
+      await (inWorker ? inWorker.ready() : dataset.load(await page()));
     })());
   const { catalog, info } = createCatalog(dataset, ready, call, primaryKeys, () => {
     cacheHits++;
