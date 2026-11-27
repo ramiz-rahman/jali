@@ -161,11 +161,12 @@ function Transcript({ node, paused, focused, select, peek, view, transport }: Se
     },
     follow: {
       id: "follow",
-      title: follow ? "Stop following playback" : "Follow playback",
+      // Not "follow": the header's Following (Jali's, the library) stands just above it and means another thing.
+      title: follow ? "Stop scrolling with playback" : "Scroll with playback",
       tip: `Move the selection, and the ${word} detail, with the ${word} being heard`,
       latched: follow,
       run: () => setFollow(!follow),
-      face: "follow",
+      face: "auto-scroll",
     },
     get: session.clock
       ? {
@@ -227,7 +228,6 @@ function Transcript({ node, paused, focused, select, peek, view, transport }: Se
         at={at + 1}
         total={segs.length}
         unsaved={corrections.count}
-        corrected={Object.keys(view.edits.corrections).length}
       />
       {!transport.inTransport ? <NotInTransport session={session.id} /> : null}
       <div

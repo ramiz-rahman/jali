@@ -253,9 +253,6 @@
     font-weight: 500;
     color: var(--lcd-ink);
   }
-  .tr-tray .lcd.tr-unsaved {
-    color: var(--lcd-ink);
-  }
   .tr-corrections {
     margin-left: auto;
   }
@@ -287,8 +284,8 @@
     margin-top: 4px;
   }
   /* A callsign before the name (CDR, CC): printed as the transcript prints it, in the readout face. */
+  /* Set apart from the name by a space in the text (Segment.tsx), one mono space wide. */
   .tr-code {
-    margin-right: 6px;
     font-family: var(--font-readout);
     font-weight: 600;
     letter-spacing: var(--track-legend);

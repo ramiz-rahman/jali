@@ -102,7 +102,9 @@ export const Segment = memo(function Segment({ row, seg, view, on, ...line }: Se
               title="Rename this speaker"
               onClick={own(() => on.rename(seg))}
             >
+              {/* A real space after the callsign, so a screen reader says "CC Charles", not "CCCharles". */}
               {code ? <b className="tr-code">{code}</b> : null}
+              {code ? " " : null}
               {name}
             </span>
           )}

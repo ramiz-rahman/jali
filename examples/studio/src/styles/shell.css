@@ -49,11 +49,13 @@
     letter-spacing: var(--track-readout);
     font-variant-numeric: tabular-nums;
   }
+  /* A key hint keeps its case, even on a key whose legend is lowercase: ⌘S, not ⌘s. */
   kbd {
     font-family: var(--jali-font-mono);
     font-size: var(--type-fine);
     color: inherit;
     opacity: 0.75;
+    text-transform: none;
   }
   :focus-visible {
     outline: 2px solid var(--focus);

@@ -1,8 +1,9 @@
 /**
- * The transcript's toolbar: one tray, the width of the sheet below. The follow latch, the line counter and the GET
- * latch; the selected line's playback and edit keys; and, while there are corrections, their count and the keys that
- * keep or drop them. Every cap is one height; caps in a group meet at a seam, groups stand one gap apart. It wraps
- * onto a second row in a narrow pane.
+ * The transcript's toolbar: one tray, the width of the sheet below. The auto-scroll latch, the line counter and the
+ * GET latch; the selected line's playback and edit keys; and, while there are unsaved corrections, the keys that keep
+ * or drop them. How many is said once, by the lines' own "unsaved" tags (and to a screen reader here); the session's
+ * saved corrections are counted on its library cartridge. Every cap is one height; caps in a group meet at a seam,
+ * groups stand one gap apart. It wraps onto a second row in a narrow pane.
  *
  * Every key on it is one of the transcript's actions (index.tsx), so each is also a command in ⌘K and a key.
  */
@@ -29,7 +30,6 @@ export function Toolbar({
   at,
   total,
   unsaved,
-  corrected,
 }: {
   /** The tray's name: "Line 3 of 40". */
   label: string;
@@ -39,8 +39,6 @@ export function Toolbar({
   total: number;
   /** Lines corrected and not yet saved. */
   unsaved: number;
-  /** Lines corrected and saved. */
-  corrected: number;
 }) {
   return (
     <div className="toolbar tr-controls">
@@ -63,17 +61,13 @@ export function Toolbar({
         </Group>
         {unsaved ? (
           <Group label="Corrections" className="tr-corrections">
-            <span className="lcd tr-counter tr-unsaved" role="status">
-              {unsaved} unsaved
-            </span>
             <ActionKey action={a.discard} className="key-s" />
             <ActionKey action={a.save} className="key-s key-accent" />
           </Group>
-        ) : corrected ? (
-          <Group className="tr-corrections">
-            <span className="lcd tr-counter">{corrected} corrected</span>
-          </Group>
         ) : null}
+        <span className="sr-only" role="status">
+          {unsaved ? `${unsaved} unsaved` : ""}
+        </span>
       </div>
     </div>
   );

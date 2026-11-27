@@ -35,11 +35,8 @@ export function useCorrections(view: SessionView) {
   );
   const count = Object.keys(changed).length;
 
-  // The words Jali shows in "Discard unsaved changes?".
-  useUnsaved(
-    count > 0 &&
-      `${count} unsaved ${count === 1 ? "correction" : "corrections"} in “${session.title}”`,
-  );
+  // The words Jali shows in "Discard unsaved changes?", after the pane's title (which names the session).
+  useUnsaved(count > 0 && `${count} unsaved ${count === 1 ? "correction" : "corrections"}`);
 
   const close = () => {
     setDraft({});

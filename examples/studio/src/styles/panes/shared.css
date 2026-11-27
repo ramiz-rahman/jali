@@ -61,17 +61,10 @@
     color: var(--st-signal-ink);
     box-shadow: inset 0 0 0 1px var(--st-signal-line);
   }
+  /* Its word and its orange say it: no dot before it. */
   .tag-unsaved {
     color: var(--st-signal-ink);
     box-shadow: inset 0 0 0 1px var(--st-signal-line);
-  }
-  .tag-unsaved::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    margin-right: 6px;
-    border-radius: 50%;
-    background: var(--st-signal);
   }
   .not-live {
     display: flex;

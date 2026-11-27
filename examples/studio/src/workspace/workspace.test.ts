@@ -185,7 +185,7 @@ describe("the studio workspace", () => {
   it("asks before a layout without the transcript loses its unsaved corrections", () => {
     const { jali } = testJali();
     // What the transcript's `useUnsaved` reports, and the Discard button: the engine's steps, as React calls them.
-    reportUnsaved(jali, "transcript", "2 unsaved corrections in “The Eagle has landed”");
+    reportUnsaved(jali, "transcript", "2 unsaved corrections");
     expect(jali.actions.preset("mix")).toMatchObject({ ok: false, reason: "unsaved" });
     expect(discardQuestion(jali)?.panes).toEqual(["transcript"]);
     expect(jali.get().presetId).toBe("edit");
