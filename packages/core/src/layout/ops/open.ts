@@ -8,7 +8,7 @@ import type {
   ViewState,
 } from "../types";
 import { activate, map, clone, find, newId, noFocus, panes, unzoom } from "../tree/tree";
-import { reveal } from "./tabs";
+import { reveal } from "./active-tab";
 import { resolve } from "../fit/resolve";
 import { beside } from "../tree/insert";
 import { focus } from "./focus";

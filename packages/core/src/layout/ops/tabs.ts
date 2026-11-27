@@ -2,46 +2,13 @@ import type { Layout, LayoutContext, ObjectRef, OpenResult, PaneNode, ViewState 
 import { clone, find, map, nodes, stackOf, newId, noFocus, panes, unzoom } from "../tree/tree";
 import { sameSize, sizeFrom } from "../tree/size";
 import { tab } from "../tree/insert";
-import { overlayOf, rekey, withOverlay } from "../fit/overlay";
+import { rekey } from "../fit/overlay";
 import { resolve } from "../fit/resolve";
 import { fitLayout } from "../fit/refit";
 import { focus } from "./focus";
 import { split } from "./open";
+import { reveal } from "./active-tab";
 
-export function setActiveTab(
-  layout: Layout,
-  stack: string,
-  pane: string,
-  ctx: LayoutContext,
-): Layout {
-  const resolved = resolve(layout, noFocus(), ctx);
-  const projected = resolved.stacks.find((s) => s.id === stack && s.paneIds.includes(pane));
-  if (!projected) {
-    const group = find(layout.root, stack);
-    if (
-      group?.type !== "stack" ||
-      !group.children.some((c) => c.id === pane) ||
-      group.active === pane
-    )
-      return layout;
-    return {
-      ...layout,
-      root: map(layout.root, (n) => (n === group ? { ...group, active: pane } : n)),
-    };
-  }
-  if (resolved.panes.some((b) => b.id === pane && b.stackId === stack && !b.hidden)) return layout;
-  const o = overlayOf(layout),
-    home = projected.homeId;
-  const shown = { ...o.shown, [home]: pane };
-  if (pane === home) delete shown[home];
-  const next = withOverlay(layout, { ...o, shown });
-  const root = map(next.root, (n) =>
-    n.type === "stack" && n.children.some((c) => c.id === pane) && n.active !== pane
-      ? { ...n, active: pane }
-      : n,
-  );
-  return root === next.root ? next : { ...next, root };
-}
 /**
  * Move pane `id` to position `index` among its tab group's tabs, counted from 0 and clamped to the group, and to its
  * part of it: a pinned tab stays among the pinned tabs, any other after them. Only a group the person or the app made
@@ -90,10 +57,6 @@ export function setPinned(layout: Layout, id: string, pinned: boolean): Layout {
     : { ...layout, root };
 }
 
-export function reveal(layout: Layout, pane: string, ctx: LayoutContext): Layout {
-  const box = resolve(layout, noFocus(), ctx).panes.find((b) => b.id === pane);
-  return box?.hidden && box.stackId ? setActiveTab(layout, box.stackId, pane, ctx) : layout;
-}
 export function addTab(
   layout: Layout,
   view: ViewState,
