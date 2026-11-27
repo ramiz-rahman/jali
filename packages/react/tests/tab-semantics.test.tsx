@@ -73,7 +73,8 @@ describe("the stacked phone view", () => {
         delete (HTMLElement.prototype as unknown as Record<string, unknown>)[k];
     }
     const list = document.querySelector(".jali-switch-list");
-    expect(list!.getAttribute("aria-multiselectable")).toBe("true");
+    // aria-multiselectable is not allowed on a tablist.
+    expect(list!.hasAttribute("aria-multiselectable")).toBe(false);
     const inView = [...document.querySelectorAll(".jali-switch-item[data-in-view]")];
     expect(inView.length).toBe(2);
     for (const t of inView) expect(t.getAttribute("aria-selected")).toBe("true");

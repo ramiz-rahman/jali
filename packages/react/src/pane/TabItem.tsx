@@ -177,7 +177,9 @@ export function TabItem({
         {tucked ? <span className="jali-tab-space" aria-hidden /> : null}
         <span className="jali-tab-space" aria-hidden />
       </div>
-      <span className="jali-tab-actions" aria-hidden>
+      {/* Hidden from assistive tech (the tab's menu and keys do these), so a click must not leave focus on a button in
+          here: that is focus inside aria-hidden. */}
+      <span className="jali-tab-actions" aria-hidden onMouseDown={(e) => e.preventDefault()}>
         {tucked ? (
           <button
             type="button"
