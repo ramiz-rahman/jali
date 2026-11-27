@@ -263,10 +263,10 @@
       display: none;
     }
   }
-  /* Compact: the clock a size smaller, the state as its sign beside the title, the rate gone; the total stays. */
+  /* Compact: the clock a size smaller, the state and the rate gone (the play key says play or pause; a sign alone
+     beside the time read as a record light); the total stays. A screen reader still hears the state (Transport.tsx). */
   @container (max-width: 270px) {
-    .pd-rate,
-    .pd-state-word {
+    .pd-state {
       display: none;
     }
     .tp-now {

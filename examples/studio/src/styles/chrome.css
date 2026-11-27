@@ -90,7 +90,7 @@
   /*
    * Following or Kept: Jali's one toggle (`.jali-follow-toggle`, its state in `data-follow`), as one small latch key:
    * its word printed, its lamp off while it follows and lit when kept, the key sunk when kept. Jali's link and anchor
-   * icons give way to the lamp.
+   * icons give way to the lamp, except in a narrow header (below).
    */
   .jali-follow-toggle {
     --wall: 1px;
@@ -102,14 +102,22 @@
   .jali-follow-toggle [data-jali-icon] {
     display: none;
   }
-  /* A narrow header gives the pane's name the room: the toggle keeps its lamp and drops its word (its name stays
-     for screen readers and in its tooltip). Uses Jali's internal header container name (FINDINGS.md). */
+  /* A narrow header gives the pane's name the room: the toggle drops its word (its name stays for screen readers and
+     in its tooltip) and shows Jali's link or anchor icon in place of the lamp, so Following and Kept still read apart.
+     A lamp alone would say neither. Uses Jali's internal header container name (FINDINGS.md). */
   @container jali-header (max-width: 300px) {
     .jali-follow-toggle {
       width: var(--h-key-xs);
+      justify-content: center;
       padding: 0;
       gap: 0;
       font-size: 0;
+    }
+    .jali-follow-toggle::before {
+      display: none;
+    }
+    .jali-follow-toggle [data-jali-icon] {
+      display: block;
     }
   }
   /* ---------- tabs ---------- */
@@ -203,33 +211,18 @@
   .jali-palette-input::placeholder {
     color: var(--scr-dim);
   }
-  /* Palette and chooser rows: printed on the plate; the one under the cursor latched into a tray, its lamp lit. */
+  /* Palette and chooser rows: printed on the plate; the one under the cursor latched into a tray. No lamp: the tray
+     says which row it is. */
   .jali-palette-item {
     position: relative;
     min-height: var(--h-row);
-    padding-inline-start: 28px;
+    padding-inline-start: 12px;
     border-radius: var(--corner);
     font-size: var(--type-body);
-  }
-  .jali-palette-item::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 10px;
-    top: 50%;
-    width: var(--lamp);
-    height: var(--lamp);
-    margin-top: calc(var(--lamp) / -2);
-    border-radius: 50%;
-    background: var(--led-off);
-    box-shadow: var(--lamp-socket);
   }
   .jali-palette-item[aria-selected="true"] {
     background: light-dark(var(--shade-2), var(--shade-5));
     box-shadow: var(--sunk);
-  }
-  .jali-palette-item[aria-selected="true"]::before {
-    background: var(--led-on);
-    box-shadow: var(--lamp-glow);
   }
   /* A command's keys: a tiny key cap. */
   .jali-palette-keys {
@@ -296,10 +289,6 @@
     font-variant-numeric: tabular-nums;
     color: var(--legend);
   }
-  /* Only the row under the cursor shows a lamp: a column of dark ones down the list says nothing. */
-  .jali-palette-item:not([aria-selected="true"])::before {
-    display: none;
-  }
   .jali-tab-title {
     min-width: 0;
     overflow: hidden;
@@ -349,8 +338,8 @@
   }
   /*
    * The pane's menu and a tab's menu (`.jali-tab-menu`): a small device panel. Its items (`[data-menu-item]`) are
-   * printed rows; the one under the pointer or the keyboard is latched into a tray with its lamp lit; key hints
-   * are tiny caps.
+   * printed rows; the one under the pointer or the keyboard is latched into a tray (no lamp: the tray says it); key
+   * hints are tiny caps.
    */
   .jali-tab-menu {
     padding: 6px;
@@ -359,7 +348,7 @@
   .jali-tab-menu [data-menu-item] {
     position: relative;
     min-height: var(--h-row);
-    padding-inline: 20px 10px;
+    padding-inline: 10px;
     border-radius: var(--corner);
     font-family: var(--jali-font);
     font-size: var(--type-body);
@@ -369,25 +358,10 @@
   .jali-tab-menu [data-menu-item]:not([aria-checked]) > span:first-child:empty {
     display: none;
   }
-  .jali-tab-menu [data-menu-item]::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 9px;
-    top: 50%;
-    width: var(--lamp);
-    height: var(--lamp);
-    margin-top: calc(var(--lamp) / -2);
-    border-radius: 50%;
-    background: var(--led-off);
-  }
   .jali-tab-menu [data-menu-item]:is(:hover, :focus-visible) {
     background: light-dark(var(--shade-2), var(--shade-6));
     box-shadow: var(--sunk);
     outline: none;
-  }
-  .jali-tab-menu [data-menu-item]:is(:hover, :focus-visible)::before {
-    background: var(--led-on);
-    box-shadow: var(--lamp-glow);
   }
   .jali-tab-menu kbd {
     padding: 2px 6px;

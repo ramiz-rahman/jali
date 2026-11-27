@@ -161,7 +161,9 @@ test("at 1440px the four layout keys and the studio name are all on the slab", a
       page.getByRole("navigation", { name: "Layouts" }).getByRole("button", { name }),
     ).toBeVisible();
   await expect(page.locator(".badge-name")).toBeVisible();
-  // The display keeps the play state and the total time.
-  await expect(page.locator(".pd-state")).toBeVisible();
+  // The display keeps the total time. The play state is the play key's to show; a screen reader hears it.
   await expect(page.locator(".pd-total")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Transport" }).getByRole("status")).toHaveText(
+    "Stopped, 1×",
+  );
 });

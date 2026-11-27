@@ -50,7 +50,9 @@ export function Transport() {
             <div className="pd-time" aria-label={`${clock(pos)} of ${clock(session.duration)}`}>
               <span className="tp-now">{clockTenths(pos)}</span>
               <span className="pd-total">/ {clock(session.duration)}</span>
-              <span className="pd-state" role="status">
+              {/* The state printed for the eye where the display is wide enough for its word; a screen reader hears
+                  it from the status after it, at every width. */}
+              <span className="pd-state" aria-hidden>
                 {t.status === "error" ? (
                   "✕"
                 ) : (
@@ -60,6 +62,11 @@ export function Transport() {
                   </>
                 )}
                 <span className="pd-rate"> · {t.rate}×</span>
+              </span>
+              <span className="sr-only" role="status">
+                {t.status === "error"
+                  ? "The audio didn't load"
+                  : `${t.playing ? "Playing" : "Stopped"}, ${t.rate}×`}
               </span>
             </div>
             <div className="pd-progress" aria-hidden>
