@@ -101,9 +101,13 @@
   .desks-select {
     display: none;
   }
+  /* One line high: a level with no room left wraps out of sight whole, never cut through its number. */
   .strip {
     display: flex;
-    gap: 16px;
+    flex-wrap: wrap;
+    column-gap: 16px;
+    height: 1.6em;
+    line-height: 1.6em;
     margin: 0;
     padding: 0;
     list-style: none;
