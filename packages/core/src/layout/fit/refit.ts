@@ -59,6 +59,20 @@ function startFrom(layout: Layout, ctx: LayoutContext, unfold: boolean): Run {
 const overflow = (root: Projected, fit: LayoutContext["fit"]) =>
   Math.max(0, root.bounds.width - fit.width) + Math.max(0, root.bounds.height - fit.height);
 
+/** One pass of folding: what it folds for, and the replay it has reached. */
+interface Folding {
+  view: ViewState;
+  ctx: LayoutContext;
+  policy: FitPolicy;
+  keep: ReadonlySet<string>;
+  current: Run;
+  /** `start` is kept for a second pass; every later replay is this pass's own, so it folds on in place. */
+  owned: boolean;
+}
+
+/** The next fold, and why: a pane that gives way (`yielded`), or the fresh pane itself (`fresh`). */
+type Fold = { id: string; yielded?: true; fresh?: true };
+
 /** Fold on from `start` until the layout fits. Returns the replay of the folds it settles on. */
 function foldUntilFit(
   view: ViewState,
@@ -67,91 +81,123 @@ function foldUntilFit(
   policy: FitPolicy,
   yields = policy.yields ?? true,
 ): Run {
-  const { fit, paneCap } = ctx;
-  const keep = new Set(policy.keep ?? []);
-  let current = start,
-    owned = false,
-    yielded = false,
-    freshFolded = false;
-  // `start` is kept for a second pass; every later replay is this pass's own, so it folds on in place.
-  const add = (id: string) => {
-    current = extend(current, id, owned);
-    owned = true;
+  const f: Folding = {
+    view,
+    ctx,
+    policy,
+    keep: new Set(policy.keep ?? []),
+    current: start,
+    owned: false,
   };
-  for (;;) {
-    const { root, order } = current.full;
-    if (!misfit(root, fit, paneCap)) break;
-    const displayed = slots(root);
-    if (displayed.length < 2) break;
-    // The fresh pane's slot. Making room, a pane that gives way may fold into it: then the group is its slot.
-    const fresh = policy.fresh
-      ? displayed.find((s) =>
-          policy.makeRoom
-            ? allPanes(s).some((p) => p.id === policy.fresh)
-            : s.pane && s.id === policy.fresh,
-        )
-      : undefined;
-    if (tooSmall(root, fit) && yields) {
-      // No room: a supporting pane of a designed arrangement gives way, but only one whose fold makes room.
-      const now = overflow(root, fit);
-      const helps = displayed
-        .filter(
-          (s) =>
-            allPanes(s).every((p) => p.pane!.priority === "supporting") &&
-            !keep.has(s.id) &&
-            !allPanes(s).some((p) => p.id === view.focused),
-        )
-        .map((s) => ({ s, after: overflow(extend(current, s.id).full.root, fit) }))
-        .filter((c) => c.after < now - 1e-7)
-        .sort(
-          (a, b) => a.after - b.after || (order.get(b.s.id) ?? 0) - (order.get(a.s.id) ?? 0),
-        )[0];
-      if (helps) {
-        add(helps.s.id);
-        yielded = true;
-        continue;
-      }
-      // Room for an opened pane: the panes in least use fold first (chooseFold's order), never the opened pane, its
-      // source or a primary pane, and only a fold that makes room.
-      if (fresh && policy.makeRoom) {
-        const gives = rankFolds(root, view, order).find(
-          (s) =>
-            !allPanes(s).some((p) => keep.has(p.id) || p.pane!.priority === "primary") &&
-            overflow(extend(current, s.id).full.root, fit) < now - 1e-7,
-        );
-        if (gives) {
-          add(gives.id);
-          yielded = true;
-          continue;
-        }
-      }
-    }
-    // Over the cap alone, prefer the oldest eligible pane. No room: the fresh pane becomes a tab of its source.
-    const ages = new Map(
-      allPanes(root).map((p) => [p.id, p.pane!.born ?? order.get(p.id) ?? Infinity]),
-    );
-    const oldest = displayed
-      .filter(
-        (s) =>
-          s.pane &&
-          !keep.has(s.id) &&
-          s.id !== view.focused &&
-          !s.pane.kept &&
-          s.pane.priority !== "primary",
-      )
-      .sort((a, b) => ages.get(a.id)! - ages.get(b.id)!)[0];
-    const choice =
-      (tooSmall(root, fit) ? fresh : (oldest ?? fresh)) ?? chooseFold(root, view, order);
-    if (!choice) break;
-    if (choice === fresh) freshFolded = true;
-    add(choice.id);
+  let yielded = false,
+    freshFolded = false;
+  for (let fold = nextFold(f, yields); fold; fold = nextFold(f, yields)) {
+    f.current = extend(f.current, fold.id, f.owned);
+    f.owned = true;
+    yielded ||= !!fold.yielded;
+    freshFolded ||= !!fold.fresh;
   }
   // Panes that gave way for nothing (the fresh pane folded anyway) stay where they were.
-  const gaveWay = policy.makeRoom
-    ? freshFolded
-    : !!policy.fresh && current.folds.includes(policy.fresh);
-  if (yielded && gaveWay) return foldUntilFit(view, start, ctx, policy, false);
-  return current;
+  if (yielded && freshFoldedAnyway(f, freshFolded))
+    return foldUntilFit(view, start, ctx, policy, false);
+  return f.current;
+}
+
+/** The fresh pane folded after all: making room, as the fold chosen; else, among the folds it settled on. */
+const freshFoldedAnyway = ({ policy, current }: Folding, freshFolded: boolean) =>
+  policy.makeRoom ? freshFolded : !!policy.fresh && current.folds.includes(policy.fresh);
+
+/** What folds next while the layout doesn't fit; nothing once it fits, or nothing is left to fold. */
+function nextFold(f: Folding, yields: boolean): Fold | undefined {
+  const { fit, paneCap } = f.ctx;
+  const { root } = f.current.full;
+  if (!misfit(root, fit, paneCap)) return undefined;
+  const displayed = slots(root);
+  if (displayed.length < 2) return undefined;
+  const fresh = freshSlot(f.policy, displayed);
+  const small = tooSmall(root, fit);
+  const given = small && yields ? givesWay(f, displayed, fresh) : undefined;
+  if (given) return { id: given, yielded: true };
+  const choice = chosen(f, displayed, fresh, small);
+  if (!choice) return undefined;
+  return choice === fresh ? { id: choice.id, fresh: true } : { id: choice.id };
+}
+
+/** Over the cap alone, prefer the oldest eligible pane. No room: the fresh pane becomes a tab of its source. Else
+ *  chooseFold's choice. */
+function chosen(
+  f: Folding,
+  displayed: Projected[],
+  fresh: Projected | undefined,
+  small: boolean,
+): Projected | undefined {
+  const { root, order } = f.current.full;
+  return (small ? fresh : (oldest(f, displayed) ?? fresh)) ?? chooseFold(root, f.view, order);
+}
+
+/** The fresh pane's slot. Making room, a pane that gives way may fold into it: then the group is its slot. */
+function freshSlot(policy: FitPolicy, displayed: Projected[]): Projected | undefined {
+  if (!policy.fresh) return undefined;
+  return displayed.find((s) =>
+    policy.makeRoom
+      ? allPanes(s).some((p) => p.id === policy.fresh)
+      : s.pane && s.id === policy.fresh,
+  );
+}
+
+/** No room: a pane that gives way, so long as its fold makes room. */
+function givesWay(f: Folding, displayed: Projected[], fresh: Projected | undefined) {
+  const now = overflow(f.current.full.root, f.ctx.fit);
+  return (
+    supportingGives(f, displayed, now) ??
+    (fresh && f.policy.makeRoom ? leastUsedGives(f, now) : undefined)
+  );
+}
+
+/** How far folding `id` leaves the projection overflowing. */
+const overflowAfter = (f: Folding, id: string) =>
+  overflow(extend(f.current, id).full.root, f.ctx.fit);
+
+/** A supporting pane of a designed arrangement gives way, but only one whose fold makes room: the one that makes the
+ *  most, else the latest. */
+function supportingGives(f: Folding, displayed: Projected[], now: number): string | undefined {
+  const { order } = f.current.full;
+  const supporting = (s: Projected) =>
+    allPanes(s).every((p) => p.pane!.priority === "supporting") &&
+    !f.keep.has(s.id) &&
+    !allPanes(s).some((p) => p.id === f.view.focused);
+  return displayed
+    .filter(supporting)
+    .map((s) => ({ s, after: overflowAfter(f, s.id) }))
+    .filter((c) => c.after < now - 1e-7)
+    .sort((a, b) => a.after - b.after || (order.get(b.s.id) ?? 0) - (order.get(a.s.id) ?? 0))[0]?.s
+    .id;
+}
+
+/** Room for an opened pane: the panes in least use fold first (chooseFold's order), never the opened pane, its source
+ *  or a primary pane, and only a fold that makes room. */
+function leastUsedGives(f: Folding, now: number): string | undefined {
+  const { root, order } = f.current.full;
+  return rankFolds(root, f.view, order).find(
+    (s) =>
+      !allPanes(s).some((p) => f.keep.has(p.id) || p.pane!.priority === "primary") &&
+      overflowAfter(f, s.id) < now - 1e-7,
+  )?.id;
+}
+
+/** The oldest pane that may fold: not kept, focused, kept beside its source or primary. */
+function oldest(f: Folding, displayed: Projected[]): Projected | undefined {
+  const { root, order } = f.current.full;
+  const ages = new Map(
+    allPanes(root).map((p) => [p.id, p.pane!.born ?? order.get(p.id) ?? Infinity]),
+  );
+  const eligible = (s: Projected) =>
+    s.pane &&
+    !f.keep.has(s.id) &&
+    s.id !== f.view.focused &&
+    !s.pane.kept &&
+    s.pane.priority !== "primary";
+  return displayed.filter(eligible).sort((a, b) => ages.get(a.id)! - ages.get(b.id)!)[0];
 }
 
 /** `root`: the fitted projection (its groups' shown tabs are chosen on it). */
