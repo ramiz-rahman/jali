@@ -1,5 +1,6 @@
 import type { NodeId } from "@jali/core";
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useStore, useUi } from "../state/react";
 import { useRenameSession } from "./rename-session";
 
@@ -20,7 +21,7 @@ function RenameInput({ pane, title }: { pane: NodeId; title: string }) {
   const t = useStore().messages.pane;
   const session = useRenameSession(pane, title);
   const input = useRef<HTMLInputElement>(null);
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     input.current?.focus();
     input.current?.select();
   }, []);

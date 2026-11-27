@@ -1,12 +1,12 @@
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
   type RefObject,
   type SyntheticEvent,
 } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { createPortal } from "react-dom";
 import { useStore, useUi } from "../state/react";
 
@@ -46,7 +46,7 @@ export function Menu({ at, onClose, initial, trigger, style, children, ...rest }
   const items = () => [...(ref.current?.querySelectorAll<HTMLElement>(ITEMS) ?? [])];
 
   // At the point, kept inside the window: flipped to the other side of the point when it would cross an edge.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el || !at) return;
     const { width, height } = el.getBoundingClientRect();

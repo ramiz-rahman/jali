@@ -2,7 +2,8 @@
  * The panes' element in the page: its usable size, direction and fold (measured into the core, `store.measure`), and
  * whether the person is in the instance.
  */
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import {
   directionOf,
   hingeOf,
@@ -24,7 +25,7 @@ export function useMeasure(store: JaliStore) {
   // Whether this mount hydrates a server's HTML: read on the first render, and kept.
   const hydrated = useHydrated();
   const hydrating = useRef(!hydrated).current;
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const { inset } = store.env.spacing;

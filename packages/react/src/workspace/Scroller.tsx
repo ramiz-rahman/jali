@@ -13,12 +13,12 @@ import { own } from "@jali/core/adapter";
  */
 import {
   useEffect,
-  useLayoutEffect,
   useRef,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { layout as core, type ScrollerBox } from "@jali/core/adapter";
 import { useGeometry, useStore, useUi } from "../state/react";
 import { STRIP_VIEWPORT } from "../dom";
@@ -100,7 +100,7 @@ export function Strip({
 
   // The other way: an offset Jali set (a link, a maximised pane put back) moves the element there.
   const offset = useUi((st) => core.clampOffset(s, own(st.view.scroll, s.id) ?? 0));
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const el = view.current;
     if (!el || zoomed) return;
     if (Math.abs(el.scrollLeft - toDom(offset)) > 1) el.scrollLeft = toDom(offset);

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { ModalDialog } from "../a11y/ModalDialog";
 
 interface Props<T> {
@@ -60,7 +61,7 @@ export function ListDialog<T>(p: Props<T>) {
   const at = i ?? first;
   const sel = items[Math.min(at, items.length - 1)];
   // The selected option scrolls into the list's view, and only the list scrolls.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const ul = list.current,
       li = ul?.querySelector('[aria-selected="true"]');
     if (!ul || !li) return;

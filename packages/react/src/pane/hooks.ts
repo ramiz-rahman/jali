@@ -15,16 +15,8 @@
  * call's (on a first mount; after that, the latest mounted). A call that unmounts takes only its own report away.
  */
 import type { ObjectRef, PaneActivity, PaneCommand, Params } from "@jali/core";
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import type { PaneReportPatch } from "@jali/core/adapter";
 import type { PaneHost } from "./context";
 import { openPaneFor, sameRef } from "@jali/core/adapter";
@@ -181,10 +173,10 @@ export function useHeaderActions(controls: ReactNode): void {
   const { header } = usePaneContext("useHeaderActions");
   const seq = useOrder();
   // Before paint, so the header never shows a frame without them.
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     header?.set(seq, controls);
   });
-  useLayoutEffect(() => () => header?.release(seq), [header, seq]);
+  useIsomorphicLayoutEffect(() => () => header?.release(seq), [header, seq]);
 }
 
 /** What a launcher chooses from: the objects opened recently, whether one is open now, and its title. */

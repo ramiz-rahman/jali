@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import type { ModelGeometry } from "@jali/core/adapter";
 import { useModelValue, useUi } from "../state/react";
 import { DropIndicator } from "./DropIndicator";
@@ -11,7 +12,7 @@ import { DropIndicator } from "./DropIndicator";
  */
 function DragChip({ x, y, label, rtl }: { x: number; y: number; label: string; rtl: boolean }) {
   const el = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const chip = el.current;
     if (!chip) return;
     const put = (left: number, top: number) => {

@@ -1,6 +1,7 @@
 import { cssString } from "@jali/core/adapter";
 import type { NodeId } from "@jali/core";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { Frame, Tab } from "@jali/core/adapter";
 import { can, scrolledFromStart, observeResize } from "@jali/core/adapter";
@@ -161,7 +162,7 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
   };
   // Measured again when what the strip lays out changes, not on every render (a resize of the frame is the observer's).
   const laidOut = `${group.active} ${tabs.map((t) => `${t.node.id}:${+!!t.node.pinned}${+t.tucked}${+t.folded}`)}`;
-  useLayoutEffect(measure, [
+  useIsomorphicLayoutEffect(measure, [
     laidOut,
     dropAt,
     dir,
