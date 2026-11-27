@@ -1,10 +1,9 @@
 import { GitForkIcon } from "@phosphor-icons/react/dist/csr/GitFork";
 import { definePane, type PaneProps } from "jali-layout/react";
 import type { TableName } from "@jali-examples/shared/data/types";
-import { useCatalog } from "@jali-examples/shared/data/hooks";
 import { erRef, tableInfoOf } from "@jali-examples/shared/panes/shared/refs";
+import { useTableInfo } from "./table-info";
 import { Shell } from "@jali-examples/shared/panes/shared/states";
-import { PaneGate } from "@jali-examples/shared/panes/shared/PaneGate";
 
 const BW = 150,
   GAPY = 12,
@@ -13,10 +12,9 @@ const BW = 150,
 
 function ErPane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
   const table = params.table;
-  const cat = useCatalog({ paused });
-  const info = tableInfoOf(cat.data, table);
-  if (!info || cat.isError)
-    return <PaneGate queries={[cat]} gone={!info ? `Table "${table}"` : undefined} />;
+  const read = useTableInfo(table, paused);
+  if (read.gate) return read.gate;
+  const { cat, info } = read;
 
   const out = [
     ...new Set(info.columns.filter((c) => c.references).map((c) => c.references!.table)),
