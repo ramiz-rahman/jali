@@ -6,9 +6,9 @@ export interface Share {
   /** Never shrunk below this (the fit step folds a pane rather than squeeze it). */
   min: number;
   /** Spare space brings the child here first. Default: `min`. */
-  comfortable?: number;
+  comfortable?: number | undefined;
   /** The most the child usefully uses; past it, spare space goes to siblings that can still use it. Default: unbounded. */
-  max?: number;
+  max?: number | undefined;
 }
 
 /** The longest a fixed child is taken to be: far past any screen, and far from overflowing a sum of lengths. A link

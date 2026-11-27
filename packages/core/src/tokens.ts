@@ -18,7 +18,7 @@ export interface Spacing {
 }
 
 /** The spacing an instance was given (`createJali({ gap })`): the inset is the gap. */
-export function spacingOf(o: { gap?: number } = {}): Spacing {
+export function spacingOf(o: { gap?: number | undefined } = {}): Spacing {
   const gap = o.gap ?? GAP;
   if (!(Number.isFinite(gap) && gap >= 0))
     throw new RangeError(`Jali: gap must be a finite number of pixels, 0 or more (got ${gap})`);

@@ -26,7 +26,7 @@ export interface PlacementInput {
   /** The on-screen keyboard is up: stacked view shows one pane, unless across a fold. */
   keyboardUp?: boolean;
   /** Stacked view: the top pane's share once the person moved the divider. Left out, the kinds' heights decide. */
-  share?: number;
+  share?: number | undefined;
 }
 
 export interface Placement {

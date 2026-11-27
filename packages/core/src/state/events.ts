@@ -68,7 +68,7 @@ export function createEvents(read: () => UiState, settle?: () => void): CommitEv
     before: UiState;
     after: UiState;
     ops: Op[];
-    named?: ActionName;
+    named?: ActionName | undefined;
     input: JaliInput;
     toasts: JaliEvents["toast"][];
   }[] = [];

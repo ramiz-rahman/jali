@@ -11,7 +11,7 @@ interface Props {
   children?: ReactNode;
   /** What shows instead, given a retry that renders the children again. */
   fallback?: (retry: () => void) => ReactNode;
-  onError?: (error: unknown) => void;
+  onError?: ((error: unknown) => void) | undefined;
 }
 
 export class Guard extends Component<Props, { failed: boolean }> {

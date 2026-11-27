@@ -61,7 +61,7 @@ export interface StartOptions {
   keys?: KeyboardScope;
   /** Set `data-theme` on `<html>` from the person's setting. Default true; false inside a page with its own theme
    *  (Jali then follows the system, or the host's `.dark` / `[data-theme]` scopes). */
-  pageTheme?: boolean;
+  pageTheme?: boolean | undefined;
 }
 
 /**

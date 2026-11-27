@@ -30,7 +30,7 @@ interface Props<T> {
   onClose(): void;
   empty(query: string): ReactNode;
   /** The item selected when the dialog opens. Default: the first. */
-  initial?: T;
+  initial?: T | undefined;
 }
 
 /** A modal combobox over a filtered list: type to filter, arrows to move, Enter to choose, Escape to close. Focus

@@ -415,8 +415,8 @@ export interface PaneCommand {
   id: string;
   title: string;
   run: () => void;
-  keys?: string;
-  disabled?: string | false;
+  keys?: string | undefined;
+  disabled?: string | false | undefined;
 }
 
 /**
@@ -543,13 +543,17 @@ export interface Ref<K extends string = string, P = Params> {
 /** The refs of an instance's kinds: each defined kind's `Ref`, and `ObjectRef` for a kind without a call. */
 export type RefOf<D> = D extends { (...args: never[]): infer R extends ObjectRef } ? R : ObjectRef;
 
+/** What a kind's call takes: its params, where an optional one may be given as `undefined` (it is left out). */
+type GivenParams<P> =
+  IsAny<P> extends true ? P : { [K in keyof P]: {} extends Pick<P, K> ? P[K] | undefined : P[K] };
+
 /** A defined kind. Call it to name an object of the kind: `note({ id: 2 })` is `{ kind: "note", params: { id: 2 } }`. */
 export type PaneDefinition<
   P = Params,
   D extends PaneKindBase = PaneKindBase,
   K extends string = string,
 > = D & {
-  (...params: {} extends P ? [params?: P] : [params: P]): Ref<K, P>;
+  (...params: {} extends P ? [params?: GivenParams<P>] : [params: GivenParams<P>]): Ref<K, P>;
   readonly kind: K;
 };
 

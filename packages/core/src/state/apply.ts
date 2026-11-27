@@ -128,25 +128,25 @@ export type Geometry = "focus" | "swap" | "reshape" | "direct";
 
 export interface Change {
   op: Op;
-  layout?: Layout;
-  view?: ViewState;
-  msg?: string;
+  layout?: Layout | undefined;
+  view?: ViewState | undefined;
+  msg?: string | undefined;
   /** The new undo stack. */
-  undo?: UndoEntry[];
-  patch?: Partial<UiState>;
-  toast?: Toast;
+  undo?: UndoEntry[] | undefined;
+  patch?: Partial<UiState> | undefined;
+  toast?: Toast | undefined;
   /** Move DOM focus into this pane after the next paint. */
-  focusDom?: NodeId;
+  focusDom?: NodeId | undefined;
   /** What the action returns to its caller (the pane it opened, for example). */
-  result?: NodeId;
+  result?: NodeId | undefined;
   /** Overrides the op's geometry class when this instance does more (another item that also closes opened panes). */
-  geometry?: Geometry;
+  geometry?: Geometry | undefined;
   /** A step to run later (debounced by key): see the header. */
-  defer?: Deferred;
+  defer?: Deferred | undefined;
   /** The host's `beforeClose` already allowed this change: it is not asked again. */
-  allowed?: true;
+  allowed?: true | undefined;
   /** History this change writes when it commits, in place of its op's, even when nothing changes (a link arrival). */
-  history?: HistoryMode;
+  history?: HistoryMode | undefined;
 }
 
 /**
@@ -187,7 +187,7 @@ export type RefusalReason =
 export interface RefusalStep {
   op: "refused";
   reason: RefusalReason;
-  msg?: string;
+  msg?: string | undefined;
 }
 export const refuse = (reason: RefusalReason, msg?: string): RefusalStep => ({
   op: "refused",
@@ -214,8 +214,8 @@ export type Asked = CloseRequest["panes"];
 /** What has been agreed to already: panes the host's `beforeClose` let go, and panes whose unsaved work the person
  *  discarded. Each counts only while the pane still shows the object it showed when asked. */
 export interface Agreed {
-  host?: Asked;
-  discard?: Asked;
+  host?: Asked | undefined;
+  discard?: Asked | undefined;
 }
 
 /**
@@ -227,11 +227,11 @@ export interface AnswerStep {
   op: "answer";
   intent: Intent;
   agreed: Agreed;
-  settle?: (r: ActionResult | Promise<ActionResult>) => void;
+  settle?: (r: ActionResult | Promise<ActionResult>) => void | undefined;
   /** The action that was held, which the `layout` event names when the answer makes it. */
-  action?: ActionName;
+  action?: ActionName | undefined;
   /** Whoever asked for it, when not whoever answers: the commit's events carry it. */
-  input?: JaliInput;
+  input?: JaliInput | undefined;
   msg?: undefined;
 }
 
@@ -276,7 +276,7 @@ export interface Done {
 export interface Refusal {
   ok: false;
   reason: RefusalReason;
-  message?: string;
+  message?: string | undefined;
   /** Always undefined, so `result.pane` reads without checking `ok` first. */
   pane?: undefined;
   /**
@@ -286,7 +286,7 @@ export interface Refusal {
    * answered, so a yes that leads to the other question (the host says yes, then a pane still has unsaved work)
    * resolves with that `"unsaved"` refusal, whose own `settled` says how the person answered. It never rejects.
    */
-  settled?: Promise<ActionResult>;
+  settled?: Promise<ActionResult> | undefined;
 }
 
 /** What every public action returns. */
@@ -436,13 +436,13 @@ export interface ApplyIO {
   /** Schedule (or cancel) a deferred step; without it, deferred steps are dropped. */
   defer?(d: Deferred): void;
   /** A focus or swap op that moved something: development reports it. */
-  unstable?(op: Op, before: string, after: string): void;
+  unstable?: ((op: Op, before: string, after: string) => void) | undefined;
   /** A layout change was committed by `op`, for `action` when one is named. */
   committed?(op: Op, action?: ActionName): void;
-  beforeClose?: BeforeClose;
+  beforeClose?: BeforeClose | undefined;
   /** How long the instance's own params would be in the address it writes, for `s`; absent when it writes none (no URL
    *  sync), so text is then no limit. */
-  linkText?(s: LinkState): number;
+  linkText?: ((s: LinkState) => number) | undefined;
   /** Aborted by `destroy()`: nothing is committed after, and every held answer settles as `"unavailable"`. */
   signal: AbortSignal;
 }
@@ -535,24 +535,24 @@ const sameView = (a: ViewState, b: ViewState) =>
 interface Hold {
   /** What runs again once the question is answered: set where the action (or part) it held is discarded. */
   intent: Intent;
-  settled?: Promise<ActionResult>;
+  settled?: Promise<ActionResult> | undefined;
   /** The host holds it (a promise from `beforeClose`): its answer is awaited already. */
-  host?: true;
+  host?: true | undefined;
 }
 
 /** One working out of an action. Its proposal, `p`, is a private state and the effects that wait for the commit. */
 interface Run {
   io: ApplyIO;
-  p: { state: UiState; effects: (() => void)[]; snap?: Snapshot };
+  p: { state: UiState; effects: (() => void)[]; snap?: Snapshot | undefined };
   /** The store's state the proposal started from: if host code changes it meanwhile, the proposal is stale. */
   base: UiState;
   agreed: Agreed;
-  hold?: Hold;
+  hold?: Hold | undefined;
   /** The public action being made, if one is: the `layout` event names it. */
-  action?: ActionName;
+  action?: ActionName | undefined;
   /** Shared by every part of one `apply`: the panes the host let go, whether to stop (see `stop`), and the input of
    *  whoever asked for an action it answers. */
-  top: { host: Asked; stop: boolean; input?: JaliInput };
+  top: { host: Asked; stop: boolean; input?: JaliInput | undefined };
 }
 
 /** A step's result, and whether a boundary inside it settled it already (a refusal said, a question held). */

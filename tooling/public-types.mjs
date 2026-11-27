@@ -29,6 +29,7 @@ export const NOT_EXPORTED = {
   OptionalKeys: "helper of ParamsOf",
   RequiredKeys: "helper of ParamsOf",
   ReadAs: "helper of ParamsOf",
+  GivenParams: "helper of PaneDefinition: its params, an optional one also as undefined",
   ParamsFrom: "helper of PaneProps",
   ParamsOfPane: "helper of usePane",
   Words: "helper of Messages",

@@ -21,11 +21,11 @@ export interface TabMenuItem {
    *  menu opened). Not run when the pane is gone. */
   run(pane: { id: NodeId; ref: ObjectRef }): void;
   /** Greyed out; text says why, and screen readers read it. */
-  disabled?: boolean | string;
+  disabled?: boolean | string | undefined;
   /** A checkbox item: shown ticked when true, unticked when false. Leave it out for a plain item. */
-  checked?: boolean;
+  checked?: boolean | undefined;
   /** A key hint shown beside the title, such as `keyHint("Mod+D")`. A label only. */
-  keys?: string;
+  keys?: string | undefined;
 }
 
 /** The app's items for a tab's menu, after Jali's. `undefined` or `[]`: none for this pane. */

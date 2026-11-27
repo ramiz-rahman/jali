@@ -24,7 +24,7 @@ export interface ObjectRef {
 interface NodeBase {
   id: NodeId;
   size: Size;
-  userSized?: boolean;
+  userSized?: boolean | undefined;
   /** Reset preference, carried through edits and the URL instead of remembered by a core instance. */
   base?: Size;
 }
@@ -32,12 +32,12 @@ export interface PaneNode extends NodeBase {
   type: "pane";
   ref: ObjectRef;
   /** The pane this one was opened from. Closing that pane drops the link. */
-  linkedTo?: NodeId;
+  linkedTo?: NodeId | undefined;
   /**
    * Linked selection: this pane shows the object selected in `linkedTo` (a detail opened from a list's row). When the
    * list's selection moves, the object is replaced in place (`follow`). At most one follower per source and kind.
    */
-  follows?: boolean;
+  follows?: boolean | undefined;
   /** Kept by the person: never reused for another object, never following, and the last to fold. */
   kept?: boolean;
   /** A pinned tab: first in its tab group, and left open by Close other tabs and Close tabs to the right. It stays
@@ -80,7 +80,7 @@ export interface Overlay {
   /** Chosen tab, keyed by the stable home pane of the projected group. */
   shown: Record<NodeId, NodeId>;
   /** Panes taken off screen entirely (no tab, no slot); their neighbours absorb the space. Showing drops the id. */
-  hidden?: NodeId[];
+  hidden?: NodeId[] | undefined;
 }
 export interface Layout {
   version: 1;
@@ -88,11 +88,11 @@ export interface Layout {
   overlay?: Overlay;
 }
 export interface ViewState {
-  focused?: NodeId;
-  zoomed?: NodeId;
+  focused?: NodeId | undefined;
+  zoomed?: NodeId | undefined;
   /** How far each row that scrolls has scrolled, by its id, in px along its content (geometry/scroll.ts). */
   scroll?: Record<NodeId, number>;
-  peek?: ObjectRef;
+  peek?: ObjectRef | undefined;
   focusHistory: NodeId[];
 }
 export interface PaneKind {
@@ -138,8 +138,8 @@ export interface Rect {
 export interface PaneBox {
   id: NodeId;
   rect: Rect;
-  stackId?: NodeId;
-  hidden?: "tab" | "zoom" | "off";
+  stackId?: NodeId | undefined;
+  hidden?: "tab" | "zoom" | "off" | undefined;
   /** In a row that scrolls, once scrolled (`scrolled`): the strip's window, which the pane is cut to. */
   clip?: Rect;
 }
@@ -224,31 +224,31 @@ export interface SlotLevel {
   index: number;
   /** The size it had there, and whether the person sized it. */
   size: Size;
-  userSized?: boolean;
+  userSized?: boolean | undefined;
   /** Its neighbours, nearest first: the siblings before it, then those after. Each is a node id, and the pane in it
    *  nearest the closed pane, for when that node is gone. */
   before: { id: NodeId; pane: NodeId }[];
   after: { id: NodeId; pane: NodeId }[];
   /** A tab group's: whether the pane was its shown tab. */
-  active?: boolean;
+  active?: boolean | undefined;
   /** A row's: it scrolled sideways. */
-  scroll?: "x";
+  scroll?: "x" | undefined;
 }
 /** A pane a close removed, as it was (its content, flags and links), and where it was. */
 export interface ClosedPane {
   pane: PaneNode;
   slot: SlotLevel[];
   /** What the pane it was linked to showed: the link comes back only to a pane still showing it. */
-  source?: ObjectRef;
+  source?: ObjectRef | undefined;
   /** The panes linked to it then (their `linkedTo` was this pane), which the close unlinked, and what they showed. */
-  followers: { id: NodeId; ref: ObjectRef; follows?: boolean }[];
+  followers: { id: NodeId; ref: ObjectRef; follows?: boolean | undefined }[];
 }
 /** A size a close changed on a node that stayed (the space it gave, a split it collapsed): `size` is what it was,
  *  `after` what the close left. Undo puts it back only while the node still has `after`. */
 export interface SizeChange {
   id: NodeId;
   size: Size;
-  userSized?: boolean;
+  userSized?: boolean | undefined;
   after: Size;
 }
 /**

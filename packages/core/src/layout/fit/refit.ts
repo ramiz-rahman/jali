@@ -21,8 +21,8 @@ interface FitPolicy {
   mode?: "full" | "fold";
   fresh?: string;
   keep?: readonly string[];
-  yields?: boolean;
-  makeRoom?: boolean;
+  yields?: boolean | undefined;
+  makeRoom?: boolean | undefined;
 }
 
 /** The shortest prefix of the folds that fits, without tucks (one replay, carried forward fold by fold). */

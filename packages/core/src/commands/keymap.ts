@@ -143,7 +143,7 @@ export interface KeyboardOptions extends KeymapOptions {
    */
   scope?: "page" | "local";
   /** Rebind or unbind commands: `{ "pane.zoom": "Mod+K Mod+Enter", "pane.close": null }`. */
-  keymap?: KeymapOverrides;
+  keymap?: KeymapOverrides | undefined;
 }
 
 export interface Keymap {

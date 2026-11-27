@@ -219,7 +219,7 @@ function Dialogs({
   onError,
 }: {
   settingsExtra: ReactNode;
-  onError?: (error: unknown) => void;
+  onError?: ((error: unknown) => void) | undefined;
 }) {
   const store = useStore();
   const env = store.env;
@@ -293,7 +293,7 @@ export function JaliProvider({
   children,
 }: {
   jali: Jali;
-  icons?: Partial<JaliIcons>;
+  icons?: Partial<JaliIcons> | undefined;
   children?: ReactNode;
 }) {
   return (

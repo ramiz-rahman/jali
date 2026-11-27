@@ -31,7 +31,7 @@ const chord = (target: EventTarget, text: string) => {
       : c.key;
     last = keydown(target, {
       key,
-      code,
+      ...(code && { code }),
       shiftKey: !!c.shift,
       altKey: !!c.alt,
       ...(c.mod ? mod() : {}),

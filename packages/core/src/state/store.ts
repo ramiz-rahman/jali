@@ -88,11 +88,11 @@ export interface DndState {
   dragged: NodeId;
   x: number;
   y: number;
-  target?: NodeId;
-  zone?: import("../layout/types").Edge | "centre";
-  label?: string;
+  target?: NodeId | undefined;
+  zone?: import("../layout/types").Edge | "centre" | undefined;
+  label?: string | undefined;
   /** Over its own tab strip: where the tab would go (workspace/dnd.ts). */
-  tabAt?: import("../workspace/dnd").TabDrop;
+  tabAt?: import("../workspace/dnd").TabDrop | undefined;
 }
 /** "Discard unsaved changes?": the panes that would lose work, and the action held (state/apply.ts, held questions).
  *  Discard runs the action again: made if it still loses only the work asked about, else asked again. */
@@ -103,7 +103,7 @@ export interface ConfirmState {
   /** What was agreed before the question (the host's `beforeClose` yes). */
   agreed: Agreed;
   /** The public action held, which the `layout` event names when Discard makes it. */
-  action?: ActionName;
+  action?: ActionName | undefined;
   intent: Intent;
   /** How the question ended: what the answer did, or `"kept"` (Keep editing, or a newer question took its place). */
   settled: Promise<ActionResult>;
@@ -147,7 +147,7 @@ export interface UiState {
   /** Undo (⌘K ⌘Z, the Undo toast): closes and tucks, most recent last (state/undo.ts). */
   undoStack: UndoEntry[];
   activity: Record<NodeId, PaneActivity>;
-  peekSource?: NodeId;
+  peekSource?: NodeId | undefined;
   /** Each list pane's selected item; its following detail shows it (layout/ops/follow.ts). */
   selection: Record<NodeId, Selection>;
   dnd: DndState | null;
@@ -162,15 +162,15 @@ export interface UiState {
   recent: ObjectRef[];
   area: { width: number; height: number };
   /** The on-screen keyboard is up (the adapter measures it): stacked view shows the focused pane alone. */
-  keyboardUp?: boolean;
+  keyboardUp?: boolean | undefined;
   /** Stacked view: the top pane's share, once the person moved the divider (the adapter sets it). */
-  stackShare?: number;
+  stackShare?: number | undefined;
   /** The pane on the whole screen (`actions.toggleFullScreen`): maximised, with the page in the browser's full
    *  screen. Not in the layout or the address. */
-  fullScreen?: NodeId;
+  fullScreen?: NodeId | undefined;
   /** A fold that splits the layout in two, measured from the browser's viewport segments; unset on a flat screen
    *  and in browsers without them. */
-  hinge?: Hinge;
+  hinge?: Hinge | undefined;
   /** The arrangement just before one pane at a time began, put back when it ends (workspace/single-view.ts). */
   wide: WideSnapshot | null;
   /** The reading direction the panes are laid out in: right to left, a row starts at the right. Read from the page
@@ -251,48 +251,48 @@ export interface JaliConfig {
   /** This instance's pane kinds (createPaneKinds). */
   kinds: PaneKinds;
   /** The curated page (made with `definePage`). Default: none. */
-  profile?: ProfileBase | null;
+  profile?: ProfileBase | null | undefined;
   /** Layouts to start from, in menu order. Default: none. */
   presets?: readonly Preset[];
   /** The preset the instance opens on, when no link or saved state says otherwise. Default: the first. An instance
    *  without presets passes `initial.layout` instead, or a `profile` alone: it then starts on its page. */
-  preset?: string;
-  name?: string;
+  preset?: string | undefined;
+  name?: string | undefined;
   /** The launcher's kind (it must be in `kinds`). Default: none, so no Split. */
-  launcher?: string;
+  launcher?: string | undefined;
   commands?: readonly Command[];
   /** The features it has (features/feature.ts), one of each id. */
-  features?: readonly import("../features/feature").Feature[];
-  dir?: Direction;
+  features?: readonly import("../features/feature").Feature[] | undefined;
+  dir?: Direction | undefined;
   /** `"main"` or nothing (resolved: any other value is a region). */
-  landmark?: "main";
+  landmark?: "main" | undefined;
   /** Trimmed, and nothing when empty. */
-  label?: string;
-  confirmDiscard?: false;
-  pageTheme?: false;
-  tabMenu?: import("../commands/tab-menu").TabMenu;
-  rename?: Rename;
-  phone?: import("../env").PhoneOptions;
-  noRoom?: import("../actions/open").NoRoom;
-  allow?: import("../actions/allow").Allow;
-  buttons?: import("../pane/buttons").PaneButtons;
-  onPaneError?: (error: unknown, info: PaneErrorInfo) => void;
-  gap?: number;
-  keyboard?: KeyboardOptions;
+  label?: string | undefined;
+  confirmDiscard?: false | undefined;
+  pageTheme?: false | undefined;
+  tabMenu?: import("../commands/tab-menu").TabMenu | undefined;
+  rename?: Rename | undefined;
+  phone?: import("../env").PhoneOptions | undefined;
+  noRoom?: import("../actions/open").NoRoom | undefined;
+  allow?: import("../actions/allow").Allow | undefined;
+  buttons?: import("../pane/buttons").PaneButtons | undefined;
+  onPaneError?: ((error: unknown, info: PaneErrorInfo) => void) | undefined;
+  gap?: number | undefined;
+  keyboard?: KeyboardOptions | undefined;
   /** Where the instance writes its address (usually `createUrlSync()`, which `boot` and `startUi` read from too).
    *  Default: none. */
-  url?: UrlWriter;
+  url?: UrlWriter | undefined;
   /** Default: localStorage under `id`. */
-  storage?: StoragePort;
+  storage?: StoragePort | undefined;
   /** Prefix for this instance's DOM ids. Default "jali". */
-  id?: string;
-  initial?: Partial<UiState>;
+  id?: string | undefined;
+  initial?: Partial<UiState> | undefined;
   /** Moves DOM focus into a pane after the next paint. Default: Jali's (dom/focus.ts); `null` leaves DOM focus alone. */
-  focusPane?: ((scope: JaliDom, id: NodeId, life?: AbortSignal) => void) | null;
-  unstable?: (op: string, before: string, after: string) => void;
-  beforeClose?: BeforeClose;
-  settings?: Partial<Settings>;
-  messages?: MessageOverrides;
+  focusPane?: (((scope: JaliDom, id: NodeId, life?: AbortSignal) => void) | null) | undefined;
+  unstable?: ((op: string, before: string, after: string) => void) | undefined;
+  beforeClose?: BeforeClose | undefined;
+  settings?: Partial<Settings> | undefined;
+  messages?: MessageOverrides | undefined;
 }
 
 /** The panes' element as the adapter measured it (`store.measure`). */

@@ -29,7 +29,7 @@ export interface TestJaliOptions<
   P extends ProfileBase<any, any> | null | undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
 > extends JaliOptions<D, L, P> {
   /** The address the instance opens on, as a link would (`"?l=…"`). Default: none. */
-  search?: string;
+  search?: string | undefined;
 }
 
 /** An address in memory, as a test's instance has it: it records `entries`, and `visit` changes it as Back or a
@@ -46,7 +46,7 @@ export type TestLocation = ReturnType<typeof memoryLocation>;
 export function testJaliOptions({
   search = "",
   size = { width: 1440, height: 900 },
-}: { search?: string; size?: { width: number; height: number } } = {}) {
+}: { search?: string | undefined; size?: { width: number; height: number } } = {}) {
   const location = memoryLocation(search);
   return {
     location,

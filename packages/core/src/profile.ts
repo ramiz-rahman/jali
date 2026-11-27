@@ -89,11 +89,11 @@ export interface ProfileBase<R extends RoleBase = RoleBase, I extends ItemId = I
 
 /** Where the page opens (`jali.page.open`), and what a link brings with it (adapters). */
 export interface OpenPage {
-  item?: ItemId;
-  tab?: string;
+  item?: ItemId | undefined;
+  tab?: string | undefined;
   investigation?: ObjectRef[];
   /** The opened pane a link maximised, by its place among `investigation` (from 1). */
-  zoomOpened?: number;
+  zoomOpened?: number | undefined;
   fromUrl?: boolean;
   view?: Partial<ViewState>;
 }
@@ -132,7 +132,7 @@ export interface PageEngine {
     x: Snapshot,
     ids: readonly NodeId[],
     kind: "close" | "closeOthers",
-    o?: { keepSizes?: boolean; focus?: NodeId },
+    o?: { keepSizes?: boolean | undefined; focus?: NodeId | undefined },
   ): PageClosing;
   /** How a link from `source` opens while the page is open: `openBeside` asks, and does what it says. */
   opening(x: Snapshot, source: NodeId, ref: ObjectRef, edge?: Edge): PageOpening;
@@ -158,7 +158,7 @@ export interface PageEngine {
  *  what to say about views sent back to the page tabs; or why it can't happen. */
 export type PageClosing =
   | RefusalStep
-  | { layout: Layout; view: ViewState; undo?: CloseUndo; sent?: string };
+  | { layout: Layout; view: ViewState; undo?: CloseUndo | undefined; sent?: string | undefined };
 
 /**
  * How a link opens while a curated page is open (`PageEngine.opening`): `instead`, the page's own outcome (a peek,

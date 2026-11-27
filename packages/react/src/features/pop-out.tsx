@@ -69,7 +69,7 @@ interface Session {
 interface Slot {
   on: boolean;
   asked: number;
-  s?: Session;
+  s?: Session | undefined;
 }
 
 /** Every style the page has, into the floating window's document, so the pane looks the same there: each sheet's

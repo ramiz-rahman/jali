@@ -219,7 +219,10 @@ function checkOverlay(error: Walk["error"], o: unknown, cap: number): void {
 export function validate(
   layout: Layout,
   kinds: KindRegistry,
-  { params = true, limits = true }: { params?: boolean; limits?: boolean } = {},
+  {
+    params = true,
+    limits = true,
+  }: { params?: boolean | undefined; limits?: boolean | undefined } = {},
 ): { ok: true } | { ok: false; errors: string[] } {
   const errors: string[] = [];
   const error = (path: string, message: string) => void errors.push(`${path}: ${message}`);

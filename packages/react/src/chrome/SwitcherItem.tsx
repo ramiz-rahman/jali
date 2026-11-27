@@ -29,7 +29,7 @@ export function SwitcherItem({
 }: {
   node: PaneNode;
   selected: boolean;
-  inView?: boolean;
+  inView?: boolean | undefined;
 }) {
   const activity = useUi((s) => own(s.activity, node.id));
   const dirty = useUnsavedOf(node.id);

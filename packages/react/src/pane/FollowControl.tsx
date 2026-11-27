@@ -17,7 +17,7 @@ import { ICON } from "../icons/sized";
  */
 function useFollowed(
   node: PaneNode,
-): { selected: ObjectRef; shows?: ObjectRef; inResults: boolean } | undefined {
+): { selected: ObjectRef; shows?: ObjectRef | undefined; inResults: boolean } | undefined {
   const store = useStore();
   const sel = useUi((s) =>
     node.follows && node.linkedTo ? own(s.selection, node.linkedTo) : undefined,

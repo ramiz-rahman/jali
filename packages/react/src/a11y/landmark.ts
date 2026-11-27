@@ -8,10 +8,13 @@ import { useStore } from "../state/react";
 
 /** The name `<JaliRoot>` was given at render: `label` from `aria-label` (or the text of what `by`, its
  *  `aria-labelledby`, points at, once mounted). */
-export const LabelContext = /* @__PURE__ */ createContext<{ label?: string; by?: string }>({});
+export const LabelContext = /* @__PURE__ */ createContext<{
+  label?: string | undefined;
+  by?: string | undefined;
+}>({});
 
 /** The instance's name, if it has one: `<JaliRoot>`'s, else `createJali({ label })`. */
-export function useWorkspaceLabel(): { label?: string; by?: string } {
+export function useWorkspaceLabel(): { label?: string | undefined; by?: string | undefined } {
   const named = useContext(LabelContext);
   const label = named.label ?? useStore().env.label;
   return label === undefined ? named : { ...named, label };

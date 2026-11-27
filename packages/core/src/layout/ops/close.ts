@@ -161,7 +161,7 @@ export function closeMany(
   targets: readonly NodeId[],
   ctx: LayoutContext,
   kind: "close" | "closeOthers" = "closeOthers",
-  options: { keepSizes?: boolean } = {},
+  options: { keepSizes?: boolean | undefined } = {},
 ): { layout: Layout; view: ViewState; undo?: CloseUndo } {
   const original = panes(layout.root);
   const closing = new Set(targets.filter((t) => original.some((p) => p.id === t)));

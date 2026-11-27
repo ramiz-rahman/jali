@@ -51,42 +51,42 @@ export interface Env {
   commands?: readonly Command[];
   /** The app's name for the free layout, where the person builds it ("Data Studio"), in commands such as "Open Data
    *  Studio". Default: none. */
-  name?: string;
+  name?: string | undefined;
   /** The kind a split or a new tab opens until the person chooses what to show. Without one, there is no Split. */
-  launcher?: string;
+  launcher?: string | undefined;
   /** Whether Jali renders its palette (the `palette()` feature); false when the host shows Jali's commands in its own
    *  command menu. */
-  palette?: boolean;
+  palette?: boolean | undefined;
   /** The instance's features (`createJali({ features })`), one of each id. */
-  features?: readonly import("./features/feature").Feature[];
+  features?: readonly import("./features/feature").Feature[] | undefined;
   /** Every word the instance shows or says (state/messages.ts). Default: English (`en`). */
-  messages?: Messages;
+  messages?: Messages | undefined;
   /** The curated page's engine, when `profile` is set (from `definePage`). */
-  page?: PageEngine;
+  page?: PageEngine | undefined;
   /** Told when a pane's content throws while rendering (`createJali({ onPaneError })`). */
-  onPaneError?: (error: unknown, info: PaneErrorInfo) => void;
+  onPaneError?: ((error: unknown, info: PaneErrorInfo) => void) | undefined;
   /** The reading direction it was given (`createJali({ dir })`); unset, the instance follows its page. */
-  dir?: Direction;
+  dir?: Direction | undefined;
   /** `"main"` when the panes are the page's main content (`createJali({ landmark })`); unset, a labelled region. */
-  landmark?: "region" | "main";
+  landmark?: "region" | "main" | undefined;
   /** The instance's name for assistive technology (`createJali({ label })`): its landmarks are named with it. */
-  label?: string;
+  label?: string | undefined;
   /** `false` when the page keeps its own theme (`createJali({ pageTheme })`): Jali writes no `data-theme`. */
-  pageTheme?: false;
+  pageTheme?: false | undefined;
   /** `false` when the app asks about unsaved work itself (`createJali({ confirmDiscard })`). */
-  confirmDiscard?: false;
+  confirmDiscard?: false | undefined;
   /** The app's items for a tab's menu (`createJali({ tabMenu })`). */
-  tabMenu?: import("./commands/tab-menu").TabMenu;
+  tabMenu?: import("./commands/tab-menu").TabMenu | undefined;
   /** Renaming a pane in place (`createJali({ rename })`). */
-  rename?: import("./actions/rename").Rename;
+  rename?: import("./actions/rename").Rename | undefined;
   /** How the instance behaves on a phone (`createJali({ phone })`). */
-  phone?: PhoneOptions;
+  phone?: PhoneOptions | undefined;
   /** What a link opened beside its source does with no room for it (`createJali({ noRoom })`). Unset: `"show"`. */
-  noRoom?: import("./actions/open").NoRoom;
+  noRoom?: import("./actions/open").NoRoom | undefined;
   /** What may happen to panes (`createJali({ allow })`). */
-  allow?: import("./actions/allow").Allow;
+  allow?: import("./actions/allow").Allow | undefined;
   /** The buttons in a pane's header (`createJali({ buttons })`). */
-  buttons?: import("./pane/buttons").PaneButtons;
+  buttons?: import("./pane/buttons").PaneButtons | undefined;
   /** The gap between panes and the inset from the root's edges, in px (`createJali({ gap })`; the inset is the gap). */
   spacing: import("./tokens").Spacing;
 }

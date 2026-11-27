@@ -111,7 +111,7 @@ const pressKeys = (text: string) => {
         ] ?? c.key.replace(/^(Key|Digit)/, "").toLowerCase());
     taken = press({
       key,
-      code: named ? undefined : c.key,
+      ...(named ? {} : { code: c.key }),
       shiftKey: !!c.shift,
       altKey: !!c.alt,
       ...(c.mod ? modKey() : {}),

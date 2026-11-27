@@ -5,7 +5,7 @@ export interface JaliIconProps {
   /** Jali passes a number of pixels: the default for the icon's place. A string is allowed so icon sets that take one (such as Phosphor) fit in React 18's types. */
   size?: number | string;
   /** The class that sizes the icon from its place's token (`--jali-icon-header`…). Put it on the icon's element. */
-  className?: string;
+  className?: string | undefined;
   "aria-hidden"?: boolean | "true" | "false";
 }
 

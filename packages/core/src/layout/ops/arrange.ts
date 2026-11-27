@@ -32,7 +32,7 @@ import type {
 
 export interface ArrangeOptions {
   /** The pane to keep shown in its tabs, when it lands in a group (the focused one). */
-  focused?: NodeId;
+  focused?: NodeId | undefined;
   /** At most this many panes across a row. Default: as many as fit. */
   maxColumns?: number;
   /** At most this many rows (1 or 2). Default 2. */

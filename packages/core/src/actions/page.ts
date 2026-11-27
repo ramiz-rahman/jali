@@ -689,7 +689,7 @@ function closing(
   x: Snapshot,
   ids: readonly NodeId[],
   kind: "close" | "closeOthers",
-  o: { keepSizes?: boolean; focus?: NodeId } = {},
+  o: { keepSizes?: boolean | undefined; focus?: NodeId | undefined } = {},
 ): PageClosing {
   const { m, ctx } = x;
   const views = ids.filter((id) => m.pane(id)?.role);

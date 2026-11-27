@@ -49,7 +49,13 @@ const chordAt = (store: JaliStore, target: () => EventTarget, text: string) => {
         : code.replace(/^(Key|Digit)/, "").toLowerCase()
       : c.key;
     act(() => {
-      keydown(target(), { key, code, shiftKey: !!c.shift, altKey: !!c.alt, ...(c.mod ? mod : {}) });
+      keydown(target(), {
+        key,
+        ...(code && { code }),
+        shiftKey: !!c.shift,
+        altKey: !!c.alt,
+        ...(c.mod ? mod : {}),
+      });
     });
   }
 };

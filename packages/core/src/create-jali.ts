@@ -65,7 +65,7 @@ export interface JaliOptions<
   /** The kinds of pane this instance can show. */
   panes: readonly D[] | PaneKinds<D>;
   /** The layout it opens on. Give this or `presets`. */
-  layout?: LayoutInput;
+  layout?: LayoutInput | undefined;
   /** Layouts to start from, in menu order. The first is the one it opens on, unless `preset` names another. */
   presets?: readonly PresetOptions[];
   /** The preset it opens on. Default: the first. */
@@ -91,7 +91,7 @@ export interface JaliOptions<
    *  elsewhere. */
   storage?: string | StoragePort;
   /** Prefix for DOM ids. Give each instance on one page its own. Default "jali". */
-  id?: string;
+  id?: string | undefined;
   /** Set the page's theme (`data-theme` on `<html>`) from the person's setting. Default true; false when the
    *  instance sits inside a page that has its own theme. */
   pageTheme?: boolean;
@@ -194,7 +194,7 @@ export interface JaliOptions<
   settings?: Partial<Settings>;
   /** Jali's words in your language, or your own wording: any keys of `Messages`, by area. The rest stay English
    *  (`en`). `{ commands: { close: "Fermer le volet" }, palette: { placeholder: "Rechercher…" } }`. */
-  messages?: MessageOverrides;
+  messages?: MessageOverrides | undefined;
   /** Called when a pane's component throws. The pane shows a failed state with Retry and Close; the other panes
    *  carry on. `pane` is the pane's id (null in the peek sheet), `ref` what it was showing. Default: `console.error`
    *  in development. */

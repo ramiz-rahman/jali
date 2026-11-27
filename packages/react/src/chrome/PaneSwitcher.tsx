@@ -14,7 +14,7 @@ export function PaneSwitcher({
   panes: PaneNode[];
   current: string | undefined;
   /** Stacked view: both panes on screen, the current one among them. */
-  inView?: string[];
+  inView?: string[] | undefined;
 }) {
   const store = useStore();
   const t = store.messages.panes;

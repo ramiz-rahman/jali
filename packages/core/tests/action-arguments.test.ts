@@ -40,7 +40,7 @@ const make = () =>
     moveFocus: false,
   });
 
-type Call = (j: ReturnType<typeof make>) => { ok: boolean; reason?: string };
+type Call = (j: ReturnType<typeof make>) => { ok: boolean; reason?: string | undefined };
 const bad = (f: unknown) => f as never;
 
 describe("a public action given what its type doesn't allow", () => {

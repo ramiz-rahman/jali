@@ -84,7 +84,10 @@ const object = <S extends Record<string, Schema<unknown>>>(shape: S) =>
 describe("params declared with a Standard Schema", () => {
   it("the whole object: its output is what the pane gets, each issue a problem with its param", () => {
     const types = object({ id: number(), tab: maybe(string()) });
-    expectTypeOf<ParamsOf<typeof types>>().toMatchTypeOf<{ id: number; tab?: string }>();
+    expectTypeOf<ParamsOf<typeof types>>().toMatchTypeOf<{
+      id: number;
+      tab?: string | undefined;
+    }>();
     expect(parseParams(types, { id: 3, tab: "notes" })).toEqual({
       params: { id: 3, tab: "notes" },
       problems: [],

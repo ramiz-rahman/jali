@@ -7,15 +7,15 @@ export interface Projected {
   type: LayoutNode["type"] | "auto";
   size: Size;
   children: Projected[];
-  pane?: PaneNode;
-  active?: string;
+  pane?: PaneNode | undefined;
+  active?: string | undefined;
   /** Pane the automatic stack formed around (the folded panes' related home). */
-  home?: string;
-  kind?: "fold" | "tuck";
+  home?: string | undefined;
+  kind?: "fold" | "tuck" | undefined;
   /** A row that scrolls sideways: one slot to the fit, its children never folded. */
-  scroll?: boolean;
+  scroll?: boolean | undefined;
   /** Sized by the person (or allocated exactly, as under a tuck): its split shares by exact weights, not the share rule. */
-  userSized?: boolean;
+  userSized?: boolean | undefined;
   bounds: Bounds;
 }
 export function refresh(node: Projected, fit: FitOptions): void {

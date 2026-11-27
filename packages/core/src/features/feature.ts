@@ -44,7 +44,7 @@ export interface Feature {
   readonly start?: (store: JaliStore) => () => void;
   readonly env?: { readonly rename?: Rename };
   readonly services?: FeatureServices;
-  readonly parts?: AdapterParts;
+  readonly parts?: AdapterParts | undefined;
 }
 
 /** What features give the core itself, by name: each typed, so the core calls a service it knows the shape of. */
