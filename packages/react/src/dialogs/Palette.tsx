@@ -26,6 +26,7 @@ function PaletteDialog() {
       className=""
       dialog="palette"
       label={t.label}
+      inputLabel={t.label}
       placeholder={t.placeholder}
       idPrefix={`${store.dom.id}-cmd-`}
       listId={`${store.dom.id}-palette-list`}
@@ -36,7 +37,7 @@ function PaletteDialog() {
         c.title.toLowerCase().includes(t) || c.key.includes(t) || c.group.toLowerCase().includes(t)
       }
       itemClass="jali-palette-item"
-      itemProps={(c) => ({ "data-command-id": c.id ?? c.key })}
+      itemProps={(c) => ({ "data-command-id": c.id ?? c.key, title: c.reason })}
       disabled={(c) => c.disabled}
       render={(c) => (
         <>
