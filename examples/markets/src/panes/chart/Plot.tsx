@@ -7,7 +7,7 @@ import { dayOf } from "../../market/bars";
 import type { Bar, Instrument } from "../../market/types";
 import * as f from "../../ui/format";
 import { niceTicks } from "../../ui/scale";
-import { AXIS_H, AXIS_W, axisPrice, timeLabels } from "./axes";
+import { AXIS_H, AXIS_W, axisPrice, fittingLabels, timeLabels } from "./axes";
 import type { View } from "./index";
 
 const VOLUME = 0.18; // of the plot's height
@@ -72,7 +72,10 @@ export function Plot({
   const linePath = bars
     .map((b, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(b.close).toFixed(1)}`)
     .join("");
-  const timeTicks = timeLabels(bars, view.range, slots, dayOf(inst).minutes);
+  const timeTicks = fittingLabels(
+    timeLabels(bars, view.range, slots, dayOf(inst).minutes).map((t) => ({ ...t, at: x(t.i) })),
+    plotW,
+  );
   const under = cursor !== null ? bars[cursor] : undefined;
 
   return (
@@ -101,10 +104,10 @@ export function Plot({
           ) : null}
         </g>
       ))}
-      {timeTicks.map(({ i, label }) => (
+      {timeTicks.map(({ i, at, label }) => (
         <g key={`${i}-${label}`}>
-          <line x1={x(i)} x2={x(i)} y1={0} y2={plotH} className="grid grid-v" />
-          <text x={x(i)} y={height - 5} className="axis-label axis-time">
+          <line x1={at} x2={at} y1={0} y2={plotH} className="grid grid-v" />
+          <text x={at} y={height - 5} className="axis-label axis-time">
             {label}
           </text>
         </g>

@@ -43,6 +43,24 @@ export function axisPrice(inst: Instrument, t: number) {
   return text.length > 8 && Number.isInteger(t) ? f.int(t) : text;
 }
 
+/** About how wide a time label is ("09:00", "Sept", "Mon"), in px, with room around it. */
+const TIME_LABEL_W = 44;
+
+/**
+ * The time labels that fit, by where they sit (`at`, px from the plot's left): none cut by the plot's edges, and each
+ * clear of the one before, so a narrow chart shows fewer hours rather than a crowd of them.
+ */
+export function fittingLabels<T extends { at: number }>(labels: readonly T[], width: number): T[] {
+  const out: T[] = [];
+  for (const l of labels) {
+    if (l.at < TIME_LABEL_W / 2 || l.at > width - TIME_LABEL_W / 2) continue;
+    const before = out[out.length - 1];
+    if (before && l.at - before.at < TIME_LABEL_W) continue;
+    out.push(l);
+  }
+  return out;
+}
+
 /** Where the time axis gets a label: each hour today (every third over 24 hours), each day over 5D, each week or
  *  month beyond. */
 export function timeLabels(
