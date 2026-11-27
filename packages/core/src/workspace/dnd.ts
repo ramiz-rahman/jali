@@ -6,7 +6,7 @@
  */
 import { can } from "../actions";
 import { edgeScroll } from "./edge-scroll";
-import type { Edge, Rect } from "../layout/types";
+import type { Edge, PaneBox, Rect } from "../layout/types";
 import type { DndState, JaliStore } from "../state/store";
 
 export const DRAG_THRESHOLD = 4;
@@ -18,6 +18,23 @@ export interface TabDrop {
   index: number;
 }
 export const EDGE_ZONE = 0.25;
+
+const inside = (r: Rect, p: { x: number; y: number }) =>
+  p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
+
+const sameTabAt = (a: DndState["tabAt"], b: DndState["tabAt"]) =>
+  a?.tab === b?.tab && a?.side === b?.side && a?.index === b?.index;
+
+/** Two drags that say the same: where the pointer is, and what a drop there would do. */
+const sameDnd = (d: DndState | null | undefined, next: DndState) =>
+  !!d &&
+  d.dragged === next.dragged &&
+  d.x === next.x &&
+  d.y === next.y &&
+  d.label === next.label &&
+  d.target === next.target &&
+  d.zone === next.zone &&
+  sameTabAt(d.tabAt, next.tabAt);
 
 /** Pure zone rule, exported for tests. */
 export function zoneFor(r: Rect, x: number, y: number): Edge | "centre" {
@@ -189,28 +206,9 @@ function startDrag(
       put({ dragged: paneId, x: p.x, y: p.y, ...(label ? { label } : {}), tabAt });
       return;
     }
-    // A pane in a row that scrolls is where the page shows it: the model hears where a strip is only once it rests,
-    // which lags behind a scroll that is still going.
-    const boxes = m.resolved.panes.map((b) => {
-      const el = b.clip && !b.hidden ? store.dom.pane(b.id) : null;
-      return el ? { ...b, rect: { ...b.rect, x: local(el.getBoundingClientRect().left, 0).x } } : b;
-    });
-    const inside = (r: { x: number; y: number; width: number; height: number }) =>
-      p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
-    // And only within the strip's window: past its edge it is hidden, and the pointer is over whatever is beside it.
-    const hit = boxes.find((b) => !b.hidden && inside(b.rect) && (!b.clip || inside(b.clip)));
-    const target = hit && hit.id !== paneId ? hit : undefined;
-    let zone: Edge | "centre" | undefined = target ? zoneFor(target.rect, p.x, p.y) : undefined;
-    // Own group's visible pane: edges split a tab out, the centre does nothing.
-    if (
-      target?.stackId &&
-      boxes.some((b) => b.id === paneId && b.stackId === target.stackId) &&
-      zone === "centre"
-    )
-      zone = undefined;
-    // Only where the drop would be made: a target is offered by the step the drop runs (`placeTab` for a page's view,
-    // `drop` for a pane), never one it would refuse.
-    if (target && zone && !accepts(target.id, zone)) zone = undefined;
+    const boxes = shownBoxes(m);
+    const target = targetAt(boxes, p);
+    const zone = target && zoneAt(boxes, target, p);
     put({
       dragged: paneId,
       x: p.x,
@@ -219,21 +217,40 @@ function startDrag(
       ...(target && zone ? { target: target.id, zone } : {}),
     });
   };
+  /**
+   * A pane in a row that scrolls is where the page shows it: the model hears where a strip is only once it rests,
+   * which lags behind a scroll that is still going.
+   */
+  const shownBoxes = (m: ReturnType<JaliStore["model"]>) =>
+    m.resolved.panes.map((b) => {
+      const el = b.clip && !b.hidden ? store.dom.pane(b.id) : null;
+      return el ? { ...b, rect: { ...b.rect, x: local(el.getBoundingClientRect().left, 0).x } } : b;
+    });
+  /** The pane under `p`, other than the one dragged. Only within a strip's window: past its edge it is hidden, and the
+   *  pointer is over whatever is beside it. */
+  const targetAt = (boxes: PaneBox[], p: { x: number; y: number }) => {
+    const hit = boxes.find((b) => !b.hidden && inside(b.rect, p) && (!b.clip || inside(b.clip, p)));
+    return hit && hit.id !== paneId ? hit : undefined;
+  };
+  /**
+   * Where on `target` a drop at `p` lands. Own group's visible pane: edges split a tab out, the centre does nothing.
+   * Only where the drop would be made: a target is offered by the step the drop runs (`placeTab` for a page's view,
+   * `drop` for a pane), never one it would refuse.
+   */
+  const zoneAt = (
+    boxes: PaneBox[],
+    target: PaneBox,
+    p: { x: number; y: number },
+  ): Edge | "centre" | undefined => {
+    const zone = zoneFor(target.rect, p.x, p.y);
+    const ownGroup =
+      !!target.stackId && boxes.some((b) => b.id === paneId && b.stackId === target.stackId);
+    if (ownGroup && zone === "centre") return undefined;
+    return accepts(target.id, zone) ? zone : undefined;
+  };
   /** Into `dnd`, unless it says what `dnd` already says. */
   const put = (next: DndState) => {
-    const d = store.get().dnd;
-    const same =
-      d &&
-      d.dragged === next.dragged &&
-      d.x === next.x &&
-      d.y === next.y &&
-      d.label === next.label &&
-      d.target === next.target &&
-      d.zone === next.zone &&
-      d.tabAt?.tab === next.tabAt?.tab &&
-      d.tabAt?.side === next.tabAt?.side &&
-      d.tabAt?.index === next.tabAt?.index;
-    if (!same) store.set({ dnd: next });
+    if (!sameDnd(store.get().dnd, next)) store.set({ dnd: next });
   };
   const up = (ev: PointerEvent) => {
     if (!mine(ev)) return;
