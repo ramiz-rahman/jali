@@ -1,34 +1,21 @@
 /**
- * The status line: Jali's shelf (tucked and folded panes, as chips), what has focus, and the keys worth knowing,
- * read from the keymap so they are right on every platform and after any rebinding.
+ * The status line: Jali's shelf (tucked and folded panes, as chips), what has focus, and where the prices come from.
+ * Keys are in ⌘K and Settings, not printed here; only a mode says its key, the one that leaves it.
  */
-import { Shelf, useJali, useJaliModel, useJaliState } from "jali-layout/react";
+import { Shelf, useJaliModel, useJaliState } from "jali-layout/react";
 import { BuiltWithJali, Maker } from "@jali-examples/shared/maker/maker";
 import { useFeed } from "../market/react";
 import type { FeedState } from "../market/types";
 
 export function StatusLine() {
-  const { keymap } = useJali();
   const focused = useJaliModel((m) => m.panes.find((p) => p.focused)?.title);
   const zoomed = useJaliState((s) => !!s.view.zoomed);
-  const keys = (id: string, what: string) =>
-    keymap.label(id) ? `${keymap.label(id)} ${what}` : "";
-  const hint = zoomed
-    ? "Maximised · Esc to restore"
-    : [
-        "/ search",
-        keys("palette.toggle", "commands"),
-        keys("pane.focus.next", "next pane"),
-        keys("pane.zoom", "maximise"),
-      ]
-        .filter(Boolean)
-        .join(" · ");
   return (
     <footer className="status" aria-label="Status">
       <BuiltWithJali />
       <Shelf />
       <span className="status-focus">{focused ?? ""}</span>
-      <span className="status-hint">{hint}</span>
+      {zoomed ? <span className="status-hint">Maximised · Esc to restore</span> : null}
       <Source />
       <Maker />
     </footer>

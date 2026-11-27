@@ -4,7 +4,7 @@
  */
 import {
   ArrowCounterClockwiseIcon,
-  CommandIcon,
+  ListMagnifyingGlassIcon,
   MagnifyingGlassIcon,
   MoonIcon,
   SunIcon,
@@ -98,8 +98,10 @@ export function TopBar() {
           title={`Commands ${palette}`}
           onClick={() => jali.dialogs.openPalette()}
         >
-          <CommandIcon size={16} aria-hidden />
-          <kbd>{palette || keyHint("Mod+K")}</kbd>
+          {/* The keys, where there is a keyboard; a touch screen or a phone's width shows what it finds instead (the
+              plain glass is Search's). */}
+          <kbd className="palette-keys">{palette || keyHint("Mod+K")}</kbd>
+          <ListMagnifyingGlassIcon className="palette-touch" size={16} aria-hidden />
         </button>
       </div>
     </header>

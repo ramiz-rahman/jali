@@ -160,6 +160,17 @@
     color: var(--jali-text);
     border-color: var(--jali-control);
   }
+  .palette-touch {
+    display: none;
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .palette-keys {
+      display: none;
+    }
+    .palette-touch {
+      display: block;
+    }
+  }
   .topbar .jali-icon-btn {
     width: 28px;
     justify-content: center;
@@ -228,8 +239,11 @@
   }
   @media (max-width: 480px) {
     .brand span,
-    .palette-btn kbd {
+    .palette-keys {
       display: none;
+    }
+    .palette-touch {
+      display: block;
     }
     .topbar {
       gap: 8px;
@@ -256,11 +270,12 @@
     min-width: 0;
     white-space: nowrap;
   }
+  /* What has focus on the left; a mode's hint, where the prices come from and the maker on the right. */
   .status-focus {
+    margin-right: auto;
     color: var(--jali-text-muted);
   }
   .status-hint {
-    margin-left: auto;
     overflow: hidden;
     text-overflow: ellipsis;
   }
