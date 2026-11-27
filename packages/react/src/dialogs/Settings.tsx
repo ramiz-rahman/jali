@@ -138,11 +138,11 @@ function KeyboardList() {
   const store = useStore();
   const { keymap } = store;
   const { settings: t, keys } = store.messages;
-  const rows = keymap.entries.map(([id, seqs]) => ({
-    id,
-    title: id === PALETTE_ID ? t.paletteKey : (commandById(store, id)?.title ?? id),
-    keys: keys.alternatives(seqs.map((q) => keymap.format(q))),
-  }));
+  // A key whose command this page lacks (its feature is off: F2 without renaming) does nothing, so it is not listed.
+  const rows = keymap.entries.flatMap(([id, seqs]) => {
+    const title = id === PALETTE_ID ? t.paletteKey : commandById(store, id)?.title;
+    return title ? [{ id, title, keys: keys.alternatives(seqs.map((q) => keymap.format(q))) }] : [];
+  });
   rows.push({
     id: "escape",
     title: t.escapeKey,
