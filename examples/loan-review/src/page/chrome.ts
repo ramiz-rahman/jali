@@ -6,81 +6,68 @@
  * ⌘B collapses the queue, ⌘. both at once (focus); ⌘K has all three. Each has a button where it collapses. The keys
  * are the commands' own (`keys`), so Jali binds them, prints them in ⌘K and the tooltips, and lets the app rebind them.
  */
-import { useSyncExternalStore } from "react";
 import type { Command } from "jali-layout";
+import { createKeptStore, isRecord, useStore, type Kept } from "@jali-examples/shared/store";
 
+/** What is collapsed: the queue to a slim strip, the header to one line. */
 export interface Chrome {
-  /** The queue is a slim strip. */
   queue: boolean;
-  /** The header is one line. */
   header: boolean;
 }
 
-const KEY = "loan-review:collapsed";
-const OPEN: Chrome = { queue: false, header: false };
+/** A part of the chrome that collapses. */
+export type ChromePart = keyof Chrome;
 
-function load(): Chrome {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? "null") as Partial<Chrome> | null;
-    return { queue: v?.queue === true, header: v?.header === true };
-  } catch {
-    return OPEN;
-  }
-}
-
-let state = load();
-const listeners = new Set<() => void>();
-
-function set(next: Chrome) {
-  state = next;
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    // No storage: the choice lasts until the page reloads.
-  }
-  listeners.forEach((l) => l());
-}
-
-export const toggleQueue = () => set({ ...state, queue: !state.queue });
-export const toggleHeader = () => set({ ...state, header: !state.header });
-/** Focus: both collapsed, or, when both already are, both open again. */
-export const toggleFocus = () => {
-  const both = state.queue && state.header;
-  set({ queue: !both, header: !both });
+const KEPT: Kept<Chrome> = {
+  key: "loan-review:collapsed",
+  version: 1,
+  fallback: { queue: false, header: false },
+  parse: (v) => (isRecord(v) ? { queue: v.queue === true, header: v.header === true } : undefined),
 };
 
-const subscribe = (l: () => void) => (listeners.add(l), () => void listeners.delete(l));
-export const useChrome = () =>
-  useSyncExternalStore(
-    subscribe,
-    () => state,
-    () => OPEN,
-  );
+const store = createKeptStore(KEPT);
 
-/** The commands' ids, for the tooltips that print their keys (`useJaliShortcut`). */
-export const QUEUE_COMMAND = "loan-review.queue";
+export const useChrome = () => useStore(store, (c) => c);
 
-/** Below 768px the queue is a sheet, with nothing to collapse. */
-const queueIsSheet = () => !matchMedia("(min-width: 768px)").matches;
+/** Collapses `part`, or expands it again. */
+export const toggle = (part: ChromePart) => store.set((c) => ({ ...c, [part]: !c[part] }));
+
+/** Focus: both collapsed, or, when both already are, both open again. */
+const toggleFocus = () =>
+  store.set((c) => {
+    const both = c.queue && c.header;
+    return { queue: !both, header: !both };
+  });
+
+/** Each command's id: the buttons that collapse a part print its keys (`useJaliShortcut`). */
+export const CHROME_COMMAND = {
+  queue: "loan-review.queue",
+  header: "loan-review.header",
+  focus: "loan-review.focus",
+} as const satisfies Record<ChromePart | "focus", string>;
+
+/** The width the queue becomes a sheet below (header.css, queue.css and layout.css say the same: 767px). */
+const SHEET_BELOW = 768;
+const queueIsSheet = () => !matchMedia(`(min-width: ${SHEET_BELOW}px)`).matches;
 
 /** In ⌘K, with their keys: with a modifier, so they never take a key someone is typing (WCAG 2.1.4). */
 export const chromeCommands: Command[] = [
   {
-    id: QUEUE_COMMAND,
+    id: CHROME_COMMAND.queue,
     title: "Collapse or expand the queue",
     group: "Loan review",
     keys: "Mod+B",
     disabled: () => queueIsSheet() && "On a narrow window the queue is a sheet",
-    run: toggleQueue,
+    run: () => toggle("queue"),
   },
   {
-    id: "loan-review.header",
+    id: CHROME_COMMAND.header,
     title: "Collapse or expand the application's header",
     group: "Loan review",
-    run: toggleHeader,
+    run: () => toggle("header"),
   },
   {
-    id: "loan-review.focus",
+    id: CHROME_COMMAND.focus,
     title: "Focus on the review: collapse the queue and header",
     group: "Loan review",
     keys: "Mod+.",
