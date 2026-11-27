@@ -6,8 +6,10 @@
  *
  * Marked `data-jali-chrome`, so Jali leaves keyboard focus here after a layout change.
  */
+import { useEffect, useState } from "react";
 import {
   ArrowCounterClockwiseIcon,
+  CheckIcon,
   CommandIcon,
   LinkSimpleIcon,
   MoonIcon,
@@ -91,6 +93,13 @@ function Tools() {
   const palette = useJaliShortcut("palette.toggle");
   const other = theme === "dark" ? "light" : "dark";
   const glyph = (Icon: typeof SunIcon) => <Icon size={22} aria-hidden className="face-glyph" />;
+  // The link key says "copied" for a moment once the link is on the clipboard (Jali reads it out as well).
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1600);
+    return () => clearTimeout(t);
+  }, [copied]);
   return (
     <div className="zone zone-tools">
       <div className="pocket group-tools" role="group" aria-label="Tools">
@@ -106,9 +115,9 @@ function Tools() {
           className="tool-link"
           aria-label="Copy a link to this layout"
           title="Copy a link to this layout"
-          glyph={glyph(LinkSimpleIcon)}
-          legend="link"
-          onClick={() => copyLink(jali)}
+          glyph={glyph(copied ? CheckIcon : LinkSimpleIcon)}
+          legend={copied ? "copied" : "link"}
+          onClick={() => void copyLink(jali).then((ok) => ok && setCopied(true))}
         />
         <FaceKey
           aria-label={`Use the ${other} theme`}

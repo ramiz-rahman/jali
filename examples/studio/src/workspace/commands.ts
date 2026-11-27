@@ -140,7 +140,7 @@ export function studioCommands({ engine, edits, layouts, settings, notify }: Ser
       id: "studio.copy-link",
       title: "Copy a link to this layout",
       group: "Studio",
-      run: (jali) => copyLink(jali),
+      run: (jali) => void copyLink(jali),
     },
     {
       id: "studio.controls-place",
