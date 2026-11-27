@@ -699,6 +699,16 @@ The layout as it is on screen, subscribed: every pane, with its title and where 
 
 **Returns** `JaliModel`:
 
+### useFollowers
+
+*hook*, from `jali-layout/react`
+
+```ts
+useFollowers(id: NodeId | undefined): readonly PaneOf[]
+```
+
+The panes that follow pane `id`'s selection, in tree order: linked to it and following, so not a kept detail or a plain link. A list asks it whether anything beside it shows what it selects (each pane's `ref.kind` and `where`), and opens a pane when nothing does. It re-renders when one of them comes, goes or changes. See [Following a list](../learn/following.md).
+
 ### useIsShown
 
 *hook*, from `jali-layout/react`

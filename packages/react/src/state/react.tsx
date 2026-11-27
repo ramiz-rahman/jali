@@ -342,6 +342,18 @@ export function useJaliModel<T>(
   return useSelected(subscribe, jali.model, select, isEqual);
 }
 
+/**
+ * The panes that follow pane `id`'s selection (linked to it, following; not kept, not a plain link), in tree order:
+ * what shows what it selects. It re-renders when one of them comes, goes or changes (each pane keeps its object
+ * while it is the same).
+ */
+export function useFollowers<J extends AnyJali = RegisteredJali>(
+  id: NodeId | undefined,
+): ReturnType<J["model"]>["panes"];
+export function useFollowers(id: NodeId | undefined): JaliModel["panes"] {
+  return useJaliModel((m) => m.panes.filter((p) => p.linkedTo === id && p.follows), shallow);
+}
+
 /** Whether pane `id` is on screen (`jali.model().isShown(id)`), re-rendering only when that changes. */
 export function useIsShown(id: NodeId | undefined): boolean {
   return useJaliModel((m) => m.isShown(id));

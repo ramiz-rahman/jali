@@ -177,7 +177,9 @@ What Jali, or building Jali with CyberSpec, made hard. Each entry: what we wante
   ref"; the parts exist (`model.panes` with `linkedTo`/`follows`, `model.visible`, `jali.env.kinds.follow`) but
   every app must put them together. **Did:** `useLab` and `openFollower` in `panes/lab.ts`, asking each
   visible follower's kind through `env.kinds.follow`, so no pane keeps its own list of which kinds show what. A
-  `useFollowers(nodeId)` in Jali would make this one line.
+  `useFollowers(nodeId)` in Jali would make this one line. **Now (27 Nov 2026):** `useFollowers(id)` is in Jali;
+  `useLab` reads `useFollowers(node.id)` (each pane's `ref.kind` and `where`), and its own selector and equality
+  are gone. Whether a follower's kind shows a ref still asks `env.kinds.follow`, behind `jali-layout/adapter`.
 - **Wanted:** the lab's panes to say when the lesson's step is about something they can't show (a Wi-Fi step, with
   the packet, its bytes and its ladder beside it). **In the way:** Jali's toggle said **Following** whatever the
   list had selected, and its "Not in the current results" note only reached a follower of the selected kind, so the

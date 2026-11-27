@@ -5,9 +5,9 @@
  * front of it anyway, because a source that silently does nothing is worse than one that opens a pane.
  */
 import { useCallback } from "react";
-import type { Jali, JaliModel, NodeId, ObjectRef } from "jali-layout";
+import type { Jali, JaliModel, NodeId, ObjectRef, PaneOf } from "jali-layout";
 import { storeOf } from "jali-layout/adapter";
-import { useJali, useJaliModel, type PaneProps } from "jali-layout/react";
+import { useFollowers, useJali, type PaneProps } from "jali-layout/react";
 
 /**
  * The kinds' own rules: which kind follows what (`follow`), what a list selects (`selects`), a ref's title. They are
@@ -31,17 +31,6 @@ export const shows = (jali: Jali, kind: string, ref: ObjectRef) =>
  */
 export const LAB_PLACE = { id: "packet", kind: "packet" } as const;
 
-/** A follower as the lab reads it: which pane, of what kind, and whether it is on screen. */
-interface Follower {
-  id: NodeId;
-  kind: string;
-  shown: boolean;
-}
-
-const sameFollowers = (a: readonly Follower[], b: readonly Follower[]) =>
-  a.length === b.length &&
-  a.every((f, i) => f.id === b[i]?.id && f.kind === b[i]?.kind && f.shown === b[i]?.shown);
-
 /** Where a source's `ref` is shown, or will be: on screen already, behind a tab or a fold, in the lab's place, beside. */
 type Plan =
   | { to: "shown" }
@@ -49,12 +38,12 @@ type Plan =
   | { to: "place"; pane: NodeId; ref: ObjectRef }
   | { to: "beside" };
 
-function planFor(jali: Jali, followers: readonly Follower[], ref: ObjectRef): Plan {
+function planFor(jali: Jali, followers: readonly PaneOf[], ref: ObjectRef): Plan {
   const place = followers.find((f) => f.id === LAB_PLACE.id);
   // A ref the place's own kind shows (a packet) is the place's to show, even where a tab below could show it too.
   const home = place ? kindsOf(jali).follow(LAB_PLACE.kind, ref) : undefined;
-  const can = (home ? [place!] : followers).find((f) => shows(jali, f.kind, ref));
-  if (can) return can.shown ? { to: "shown" } : { to: "front", pane: can.id };
+  const can = (home ? [place!] : followers).find((f) => shows(jali, f.ref.kind, ref));
+  if (can) return can.where === "shown" ? { to: "shown" } : { to: "front", pane: can.id };
   return place ? { to: "place", pane: place.id, ref: home ?? ref } : { to: "beside" };
 }
 
@@ -68,16 +57,7 @@ export function useLab({
   openBeside,
 }: Pick<PaneProps, "node" | "select" | "openBeside">) {
   const jali = useJali();
-  // Re-rendered only when a follower comes, goes, changes kind or comes into view.
-  const followers = useJaliModel(
-    (m) =>
-      followersOf(m, node.id).map((p): Follower => ({
-        id: p.id,
-        kind: p.ref.kind,
-        shown: p.where === "shown",
-      })),
-    sameFollowers,
-  );
+  const followers = useFollowers(node.id);
   const showing = useCallback(
     (ref: ObjectRef) => planFor(jali, followers, ref).to === "shown",
     [jali, followers],

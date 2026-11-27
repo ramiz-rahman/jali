@@ -35,6 +35,7 @@ export {
   useJaliEvent,
   useJaliTheme,
   useIsShown,
+  useFollowers,
 } from "@jali/react/internal";
 export { useJaliShortcut } from "@jali/react/internal";
 

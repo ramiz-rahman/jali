@@ -288,6 +288,12 @@ The layout as it is on screen, subscribed: every pane, with its title and where 
 
 </Entry>
 
+<Entry name="useFollowers" kind="hook" from="jali-layout/react" signature={`useFollowers(id: NodeId | undefined): readonly PaneOf[]`} compact>
+
+The panes that follow pane `id`'s selection, in tree order: linked to it and following, so not a kept detail or a plain link. A list asks it whether anything beside it shows what it selects (each pane's `ref.kind` and `where`), and opens a pane when nothing does. It re-renders when one of them comes, goes or changes. See [Following a list](/learn/following).
+
+</Entry>
+
 <Entry name="useIsShown" kind="hook" from="jali-layout/react" signature={`useIsShown(id: NodeId | undefined): boolean`} compact>
 
 Whether pane `id` is on screen, re-rendering only when that changes: `jali.model().isShown(id)`, subscribed. `false` while the pane is behind a tab, folded, tucked or gone, and for `undefined`. For a pane that shows what another one is doing only while that one can be seen: a map that marks a list's results while the list is on screen.

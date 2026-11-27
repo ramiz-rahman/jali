@@ -52,6 +52,7 @@ describe("public API", () => {
       "optional",
       "useActivity",
       "useCommands",
+      "useFollowers",
       "useHeaderActions",
       "useIsShown",
       "useJali",
