@@ -1,5 +1,6 @@
 import type { Allow } from "./actions/allow";
 import type { PhoneOptions } from "./env";
+import type { NoRoom } from "./actions/open";
 /**
  * `createJali`: one call from pane kinds and a layout to an instance that is ready to render.
  *
@@ -165,6 +166,14 @@ export interface JaliOptions<
    * arrangement comes back. `{ below: 0 }` switches only when even one pane can't fit.
    */
   phone?: PhoneOptions;
+  /**
+   * What a link opened beside its source (`openBeside`) does when there is no room for it. Default `"show"`: it
+   * shows. The panes in least use fold to make room; where even it and its source can't fit side by side, it is the
+   * front tab of its source, focused. On a phone, it is the pane shown. `"fold"`: it folds into a tab behind its source
+   * at once, and the person stays on the source, to open the next link from it. One link can say otherwise:
+   * `openBeside(ref, { noRoom: "fold" })`.
+   */
+  noRoom?: NoRoom;
   /**
    * What may happen to panes, beside each kind's own `allow`: turn controls off (`{ fullScreen: false }`), turn Pop out
    * off (`{ popOut: false }`, with the `popOut()` feature), and `when` for rules that depend on the layout: `when: ({ action, presetId }) =>

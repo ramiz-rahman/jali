@@ -81,6 +81,8 @@ export interface Env {
   rename?: import("./actions/rename").Rename;
   /** How the instance behaves on a phone (`createJali({ phone })`). */
   phone?: PhoneOptions;
+  /** What a link opened beside its source does with no room for it (`createJali({ noRoom })`). Unset: `"show"`. */
+  noRoom?: import("./actions/open").NoRoom;
   /** What may happen to panes (`createJali({ allow })`). */
   allow?: import("./actions/allow").Allow;
   /** The buttons in a pane's header (`createJali({ buttons })`). */

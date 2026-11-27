@@ -51,6 +51,8 @@ const stacked = () => {
     size: { width: 378, height: 760 },
     moveFocus: false,
     phone: { stack: true },
+    // The list keeps focus as its detail opens: these are about how two stacked panes are drawn.
+    noRoom: "fold",
   });
   const orders = jali.model().panes[0]!.id;
   const detail = jali.actions.openBeside(orders, order({ id: 7 })).pane!;

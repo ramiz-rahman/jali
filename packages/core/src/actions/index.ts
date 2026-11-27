@@ -201,6 +201,7 @@ const NONE = [] as const;
 // Checks made once, here, so a step passed by name (`closeTabs`) reads its argument types from them.
 const TAB_SET = /* @__PURE__ */ arg.oneOf("others", "after");
 const MODE = /* @__PURE__ */ arg.oneOf("single", "split");
+const NO_ROOM = /* @__PURE__ */ arg.oneOf("show", "fold");
 const REF_OR_NONE = /* @__PURE__ */ arg.nullable(arg.ref);
 const SELECT_OPTIONS = /* @__PURE__ */ arg.optional(
   arg.shape({ inResults: /* @__PURE__ */ arg.optional(arg.bool) }),
@@ -215,8 +216,15 @@ export const STEPS = /* @__PURE__ */ (() =>
     toggleZoom: onFocused(NONE, toggleZoom),
     toggleFullScreen: onFocused(NONE, toggleFullScreen),
     openBeside: onPane(
-      [arg.ref, arg.optional(arg.shape({ edge: arg.optional(arg.edge) }))],
-      (x, id, ref, options) => openBeside(x, id, ref, options?.edge ? { edge: options.edge } : {}),
+      [
+        arg.ref,
+        arg.optional(arg.shape({ edge: arg.optional(arg.edge), noRoom: arg.optional(NO_ROOM) })),
+      ],
+      (x, id, ref, options) =>
+        openBeside(x, id, ref, {
+          ...(options?.edge ? { edge: options.edge } : {}),
+          ...(options?.noRoom ? { noRoom: options.noRoom } : {}),
+        }),
     ),
     openHere: onPane([arg.ref], openHere),
     peek: onPane([arg.ref], (x, id, ref) => peek(x, ref, id)),

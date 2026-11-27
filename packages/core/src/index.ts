@@ -98,7 +98,7 @@ export type {
   PaneTarget,
   OpenPageOptions,
 } from "./actions/public";
-export type { OpenBesideOptions } from "./actions/open";
+export type { NoRoom, OpenBesideOptions } from "./actions/open";
 export type { ChooseOptions } from "./actions/choose";
 export type {
   ActionResult,

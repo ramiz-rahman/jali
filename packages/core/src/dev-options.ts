@@ -68,6 +68,7 @@ const KNOWN: Record<string, readonly string[]> = {
     "confirmDiscard",
     "tabMenu",
     "phone",
+    "noRoom",
     "allow",
     "buttons",
     "settings",

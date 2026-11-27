@@ -52,10 +52,24 @@ export interface OpenBesideOptions {
   /** The side of the source the new pane opens on, as on screen: "right" is the right in either reading direction.
    *  Default: after the source in reading order (the right, or the left right to left). */
   edge?: Edge;
+  /** What happens with no room for it, for this link: the instance's `noRoom` otherwise (default `"show"`). */
+  noRoom?: NoRoom;
 }
 
 /**
- * Focus stays in the source. Opening the source's selected item (a list's row) links the new pane
+ * What a link opened beside its source does when there is no room for it (`createJali({ noRoom })`).
+ *  - `"show"` (default): it shows. The panes in least use fold to make room; where even it and its source can't fit
+ *    side by side, it is the front tab of its source, focused, and the source is a tab away. On a phone, it is the
+ *    pane shown. A link that shows a pane already open brings that pane to the front.
+ *  - `"fold"`: it folds into a tab behind its source at once, and the person stays where they were: on the source,
+ *    and on a phone in the source's pane.
+ * A curated page always shows it, as the front tab of its source when there is no room.
+ */
+export type NoRoom = "show" | "fold";
+
+/**
+ * Focus stays in the source, unless the new pane goes in front of it for want of room or a phone shows it (`NoRoom`).
+ * Opening the source's selected item (a list's row) links the new pane
  * to the selection: it follows it, or, when the list already has a following detail, it opens kept beside it for
  * comparison (layout/ops/follow.ts). The selected item is the selected object itself or, for another kind, what that
  * kind's `follow` shows for it (a chart for a watchlist's selected quote). Any other link opens a plain linked pane.
@@ -73,6 +87,9 @@ export function openBeside(
   if (!allows(x, source, "open")) return peekSheet(x, ref, source);
   // `edge` is a screen side, as for move and split; the tree's own sides swap right to left. Default: after the source.
   const edge = opts.edge ? treeSide(opts.edge, ctx.dir) : "right";
+  const show = (opts.noRoom ?? x.env.noRoom ?? "show") === "show";
+  // A phone shows one pane at a time (two stacked, at most): an opened pane is on screen only once it is focused.
+  const front = (id: NodeId) => (show && m.onePane ? core.focus(s.view, id, ctx) : s.view);
   // A curated page decides how its links open (actions/page.ts `opening`): a peek, the pane already showing the
   // object, or where an opened pane goes and what opening one starts.
   const page = s.page ? x.env.page?.opening(x, source, ref, opts.edge && edge) : undefined;
@@ -97,7 +114,7 @@ export function openBeside(
     return {
       op: "focusExisting",
       layout: core.reveal(s.layout, kept.id, ctx),
-      view: s.view,
+      view: front(kept.id),
       msg: say(x).alreadyOpenBeside(m.title(kept.id)),
       result: kept.id,
     };
@@ -108,24 +125,31 @@ export function openBeside(
   if (inChain) {
     const revealed = core.reveal(s.layout, inChain, ctx);
     const msg = say(x).alreadyOpenBeside(m.title(inChain));
+    const view = front(inChain);
     // Already on screen, nothing changes but what is said.
-    return revealed === s.layout
+    return revealed === s.layout && view === s.view
       ? { op: "focus", msg, result: inChain }
-      : { op: "focusExisting", layout: revealed, view: s.view, msg, result: inChain };
+      : { op: "focusExisting", layout: revealed, view, msg, result: inChain };
   }
   // In a curated page nothing the person placed gives way for an opened pane: short of room, it opens as a tab.
   const r = core.open(s.layout, unzoomed(s.view), source, edge, ref, ctx, true, page?.place, {
     ...(page ? { yields: false } : {}),
     ...(fromSelection ? { fromSelection } : {}),
+    ...(show && !page ? { show } : {}),
   });
   let layout = r.layout,
     opened = r.opened,
     sent: NodeId[] = [];
-  let view: ViewState = {
-    ...r.view,
-    focused: source,
-    focusHistory: r.view.focusHistory.length ? r.view.focusHistory : [source],
-  };
+  // Focus stays in the source, so the person can open the next link from it, unless the opened pane is in front of
+  // the source (no room beside it) or a phone shows one pane at a time.
+  const forward = show && !page && (r.view.focused === r.opened || m.onePane);
+  let view: ViewState = forward
+    ? core.focus(r.view, r.opened, ctx)
+    : {
+        ...r.view,
+        focused: source,
+        focusHistory: r.view.focusHistory.length ? r.view.focusHistory : [source],
+      };
   if (page && r.mode === "tab") ({ layout, view, opened, sent } = page.asTab(fromSelection));
   const openedKept =
     !!core.tree.panes(layout.root).find((p) => p.id === opened)?.kept && fromSelection;

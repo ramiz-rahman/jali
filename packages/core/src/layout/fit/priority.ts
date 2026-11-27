@@ -14,8 +14,17 @@ export function chooseFold(
   view: ViewState,
   order: Map<string, number>,
 ): Projected | undefined {
+  return rankFolds(root, view, order)[0];
+}
+
+/** Every displayed slot, the one to fold first at the front (`chooseFold`'s order). Empty below two slots. */
+export function rankFolds(
+  root: Projected,
+  view: ViewState,
+  order: Map<string, number>,
+): Projected[] {
   const displayed = slots(root);
-  if (displayed.length < 2) return undefined;
+  if (displayed.length < 2) return [];
   const panes = allPanes(root);
   const ids = new Set(panes.map((p) => p.id));
   const linkOf = links(root);
@@ -89,7 +98,7 @@ export function chooseFold(
       order: Math.min(...members.map((p) => order.get(p.id) ?? Infinity)),
     };
   };
-  const ranked = displayed
+  return displayed
     .map(score)
     .sort(
       (a, b) =>
@@ -99,6 +108,6 @@ export function chooseFold(
         cmp(b.recent, a.recent) ||
         cmp(a.width, b.width) ||
         cmp(a.order, b.order),
-    );
-  return ranked[0]!.slot;
+    )
+    .map((r) => r.slot);
 }

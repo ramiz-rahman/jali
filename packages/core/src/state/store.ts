@@ -267,6 +267,7 @@ export interface JaliConfig {
   tabMenu?: import("../commands/tab-menu").TabMenu;
   rename?: Rename;
   phone?: import("../env").PhoneOptions;
+  noRoom?: import("../actions/open").NoRoom;
   allow?: import("../actions/allow").Allow;
   buttons?: import("../pane/buttons").PaneButtons;
   onPaneError?: (error: unknown, info: PaneErrorInfo) => void;

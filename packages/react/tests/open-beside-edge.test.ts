@@ -107,7 +107,11 @@ describe("openBeside with an edge, in a free workspace", () => {
     const t = jali.actions.openBeside("v", transcript({ id: 1 }), { edge: "bottom" }).pane!;
     expect(said(jali)).toBe("Transcript 1 opened as a tab: not enough room beside Video 1");
     expect(jali.model().pane(t)?.linkedTo).toBe("v");
-    expect(jali.get().view.focused).toBe("v");
+    // In front of its source, so focus goes with it (no-room.test.ts); with `noRoom: "fold"` it stays.
+    expect(jali.get().view.focused).toBe(t);
+    const folds = make({ height: 160 });
+    folds.actions.openBeside("v", transcript({ id: 1 }), { edge: "bottom", noRoom: "fold" });
+    expect(folds.get().view.focused).toBe("v");
   });
 
   it("on a phone, goes in the layout on that edge, shown one pane at a time", () => {

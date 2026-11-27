@@ -7,7 +7,9 @@ import type {
   PaneNode,
   ViewState,
 } from "../types";
-import { activate, map, clone, find, newId, panes, unzoom } from "../tree/tree";
+import { activate, map, clone, find, newId, noFocus, panes, unzoom } from "../tree/tree";
+import { reveal } from "./tabs";
+import { resolve } from "../fit/resolve";
 import { beside } from "../tree/insert";
 import { focus } from "./focus";
 import { fitLayout } from "../fit/refit";
@@ -22,10 +24,14 @@ export interface Placement {
  * `yields: false`: no pane gives way for the new one; short of room, the new pane becomes a tab of its source.
  * `fromSelection`: `ref` is the source's selected item (a list's row). The new pane follows the selection, or, when
  * the source already has a follower of that kind, opens kept beside it (ops/follow.ts). Never reuses a pane.
+ * `show`: the opened pane ends on screen (`createJali({ noRoom: "show" })`). Short of room, other panes fold to make
+ * it; where even it and its source can't fit, it is the shown tab of its source's group, focused. A pane a link
+ * reuses is brought to the front. Without it, the new pane folds behind its source and focus stays there.
  */
 export interface OpenOptions {
   yields?: boolean;
   fromSelection?: boolean;
+  show?: boolean;
 }
 export function open(
   layout: Layout,
@@ -55,9 +61,13 @@ export function open(
           : n,
       );
       if (root !== next.root) next = { ...next, root };
+      if (opts.show) next = reveal(next, existing.id, ctx);
+      // Brought to the front of the source's own group, it covers the source: focus goes with it.
+      const covered =
+        opts.show && resolve(next, noFocus(), ctx).panes.find((b) => b.id === target)?.hidden;
       return {
         layout: next,
-        view: focus(view, target, ctx),
+        view: focus(view, covered ? existing.id : target, ctx),
         opened: existing.id,
         mode: "replaced",
       };
@@ -82,15 +92,20 @@ export function open(
     // Nothing gives way for it: the panes beside keep their sizes.
     opts.yields === false,
   );
-  const nextView = linked ? focus(unzoom(view), target, ctx) : focus(unzoom(view), pane.id, ctx);
+  let nextView = linked ? focus(unzoom(view), target, ctx) : focus(unzoom(view), pane.id, ctx);
   // No room, or over the cap: the fold is decided now, at open, and recorded. With no room the new pane becomes a tab
-  // of its source (spec §3 "Opened as a tab: not enough room"); over the cap the oldest released, unfocused pane does.
-  const fitted = fitLayout(next, nextView, ctx, {
+  // of its source (spec §3 "Opened as a tab: not enough room"), unless `show` folds other panes to make room for it;
+  // over the cap the oldest released, unfocused pane does.
+  let fitted = fitLayout(next, nextView, ctx, {
     fresh: pane.id,
     keep: [pane.id, target],
     yields: opts.yields,
+    makeRoom: opts.show,
   });
   const mode: OpenResult["mode"] = fitted.overlay?.folds.includes(pane.id) ? "tab" : "beside";
+  // Shown: in front of its source, which is behind it now, so focus goes with it.
+  if (opts.show && mode === "tab") nextView = focus(nextView, pane.id, ctx);
+  if (opts.show) fitted = reveal(fitted, pane.id, ctx);
   activate(fitted, nextView.focused!);
   return { layout: fitted, view: nextView, opened: pane.id, mode };
 }
