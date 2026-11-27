@@ -84,16 +84,15 @@
     color: var(--paper-dim);
     cursor: text;
   }
-  .tr-seg[data-channel] .tr-speaker-name::before {
-    content: "";
+  /* The speaker's colour: a chip of it, like a strip of coloured tape on a track sheet, behind their callsign (or
+     their name, where there is none). Its ink is the paper's; a fine edge of the colour keeps a pale one in sight. */
+  .tr-chip {
     display: inline-block;
-    width: 8px;
-    height: 8px;
-    margin-right: 8px;
-    border-radius: 50%;
-    background: var(--chan);
-    box-shadow: inset 0 0 0 1px var(--shade-4);
-    vertical-align: -0.5px;
+    padding: 1px 5px;
+    border-radius: var(--corner);
+    background: color-mix(in oklab, var(--chan, var(--paper-rule)) 30%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--chan, var(--paper-rule)) 55%, transparent);
+    color: var(--paper-ink);
   }
   .tr-speaker-name:hover {
     color: var(--st-signal-ink);
@@ -283,14 +282,13 @@
   .tr-section:first-child {
     margin-top: 4px;
   }
-  /* A callsign before the name (CDR, CC): printed as the transcript prints it, in the readout face. */
-  /* Set apart from the name by a space in the text (Segment.tsx), one mono space wide. */
+  /* A callsign before the name (CDR, CC): printed as the transcript prints it, in the readout face, on its chip.
+     Set apart from the name by a space in the text (Segment.tsx). */
   .tr-code {
     font-family: var(--font-readout);
     font-weight: 600;
     letter-spacing: var(--track-legend);
     text-transform: none;
-    color: var(--paper-ink);
   }
   /* A sound, not a word ([laugh], [noise]): quiet italic in the dim ink, never lit. */
   .w-tag {
