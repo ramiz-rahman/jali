@@ -670,27 +670,44 @@ export function apply(io: ApplyIO, o: Outcome, action?: ActionName): ActionResul
     top.stop = false;
     const res = whole(c, tries ? resumed(intent, action, top.host) : intent);
     if (io.signal.aborted) return UNAVAILABLE;
-    if (io.get() !== base) {
-      // Held by the host: its answer is awaited already, and runs the whole action again against the state then.
-      if (c.hold?.host) {
-        c.hold.intent = intent;
-        return res.r;
-      }
-      if (top.stop || c.p.state !== base) {
-        if (tries < 8) continue;
-        return refused("kept");
-      }
-    }
-    const { effects } = c.p;
-    const changed = c.p.state !== base;
-    // Nothing changed but what is said (a refusal's announcement): the state is the one now, which host code may have
-    // written meanwhile (a `beforeClose` that acted, then said no), never `base` again over it.
-    const state = changed ? c.p.state : io.get();
-    // Each effect may run host code (a URL writer, a focus callback) that ends the instance.
-    const publish = () => io.publish(state, () => effects.forEach((e) => io.signal.aborted || e()));
-    if (changed || effects.length) withInput(top.input ?? currentInput(), publish);
+    const written = io.get() === base ? undefined : afterWrite(c, intent, res.r, tries);
+    if (written === "again") continue;
+    if (written) return written;
+    commitRun(c);
     return res.r;
   }
+}
+
+/**
+ * Host code wrote the state while `c` was worked out. Held by the host: its answer is awaited already, and runs the
+ * whole action again against the state then. Stopped, or with a change of its own: worked out again from the state
+ * now, eight times at most. `undefined`: nothing of it changed, so it commits what it says.
+ */
+function afterWrite(
+  c: Run,
+  intent: Intent,
+  r: ActionResult,
+  tries: number,
+): ActionResult | "again" | undefined {
+  if (c.hold?.host) {
+    c.hold.intent = intent;
+    return r;
+  }
+  if (!c.top.stop && c.p.state === c.base) return undefined;
+  return tries < 8 ? "again" : refused("kept");
+}
+
+/** Put the run's proposal in place and run its effects, as one batch. */
+function commitRun(c: Run): void {
+  const { io } = c;
+  const { effects } = c.p;
+  const changed = c.p.state !== c.base;
+  // Nothing changed but what is said (a refusal's announcement): the state is the one now, which host code may have
+  // written meanwhile (a `beforeClose` that acted, then said no), never `base` again over it.
+  const state = changed ? c.p.state : io.get();
+  // Each effect may run host code (a URL writer, a focus callback) that ends the instance.
+  const publish = () => io.publish(state, () => effects.forEach((e) => io.signal.aborted || e()));
+  if (changed || effects.length) withInput(c.top.input ?? currentInput(), publish);
 }
 
 /**
@@ -723,214 +740,326 @@ function whole(c: Run, o: Outcome): Res {
 }
 
 function step(c: Run, o: Outcome): Res {
-  const io = c.io;
   if (!o) return ok(DONE);
   if (typeof o === "function") {
     const next = o(snap(c));
     // A step may call host code (a kind's callback, the app's `allow`): it may have ended the instance or written.
     return disturbed(c) ? stop(c) : step(c, next);
   }
-  if (Array.isArray(o)) {
-    // In order, all or nothing: the first refusal or question stops it, and `whole` discards what came before.
-    let out: ActionResult = DONE;
-    for (const part of o) {
-      const res = step(c, part);
-      if (res.settled || c.hold || !res.r.ok) return res;
-      out = res.r;
-    }
-    return ok(out);
-  }
+  if (Array.isArray(o)) return inOrder(c, o);
   if (o.op === "refused") return ok(refused(o.reason, o.msg));
-  if (o.op === "each") {
-    let out: ActionResult | undefined,
-      last: ActionResult = DONE;
-    for (let i = 0; i < o.parts.length; i++) {
-      const res = whole(c, o.parts[i]);
-      if (c.top.stop) return res;
-      if (c.hold) {
-        // A part held: it and the parts after it wait for the answer; the parts before it stay made.
-        const held = c.hold.intent,
-          rest = o.parts.slice(i + 1);
-        c.hold.intent = rest.length ? () => each(held, ...rest) : held;
-        return { r: res.r, settled: true };
-      }
-      if (!res.r.ok) out ??= res.r;
-      else last = res.r;
-    }
-    return { r: out ?? last, settled: true };
+  if (o.op === "each") return eachPart(c, o);
+  if (o.op === "answer") return answered(c, o);
+  return change(c, o);
+}
+
+/** In order, all or nothing: the first refusal or question stops it, and `whole` discards what came before. */
+function inOrder(c: Run, parts: Outcome[]): Res {
+  let out: ActionResult = DONE;
+  for (const part of parts) {
+    const res = step(c, part);
+    if (res.settled || c.hold || !res.r.ok) return res;
+    out = res.r;
   }
-  if (o.op === "answer") {
-    // What this answer agreed to adds to what was agreed around it: a host's yes to a held Discard runs Discard again,
-    // whose own answer must not forget that yes and ask the host once more.
-    const agreed: Agreed = {
-      host: [...(c.agreed.host ?? []), ...(o.agreed.host ?? [])],
-      discard: [...(c.agreed.discard ?? []), ...(o.agreed.discard ?? [])],
-    };
-    const inner: Run = { ...c, agreed, action: o.action, hold: undefined };
-    if (o.input) c.top.input = o.input;
-    const res = whole(inner, resumed(o.intent, o.action, [...agreed.host!, ...agreed.discard!]));
+  return ok(out);
+}
+
+/** Each part whole, on its own: a refused part leaves the others made. */
+function eachPart(c: Run, o: EachStep): Res {
+  let out: ActionResult | undefined,
+    last: ActionResult = DONE;
+  for (let i = 0; i < o.parts.length; i++) {
+    const res = whole(c, o.parts[i]);
     if (c.top.stop) return res;
-    // Asked again: this question ends as that one does. Told once this commit lands.
-    const settle = o.settle,
-      end = inner.hold?.settled ?? res.r;
-    if (settle) fx(c, () => settle(end));
-    if (inner.hold) c.hold = inner.hold;
-    return res;
+    if (c.hold) {
+      // A part held: it and the parts after it wait for the answer; the parts before it stay made.
+      const held = c.hold.intent,
+        rest = o.parts.slice(i + 1);
+      c.hold.intent = rest.length ? () => each(held, ...rest) : held;
+      return { r: res.r, settled: true };
+    }
+    if (!res.r.ok) out ??= res.r;
+    else last = res.r;
   }
-  const s = c.p.state;
-  const p = POLICY[o.op];
+  return { r: out ?? last, settled: true };
+}
+
+/** What an answer agreed to, added to what was agreed around it. */
+const agreedWith = (a: Agreed, b: Agreed): Agreed => ({
+  host: [...(a.host ?? []), ...(b.host ?? [])],
+  discard: [...(a.discard ?? []), ...(b.discard ?? [])],
+});
+
+/** What the host has let go: in what was agreed around this run, and in this `apply`. */
+const hostAgreed = (c: Run): Asked => [...(c.agreed.host ?? []), ...c.top.host];
+
+/** A question answered: its intent runs again, with what the answer agreed to. */
+function answered(c: Run, o: AnswerStep): Res {
+  // What this answer agreed to adds to what was agreed around it: a host's yes to a held Discard runs Discard again,
+  // whose own answer must not forget that yes and ask the host once more.
+  const agreed = agreedWith(c.agreed, o.agreed);
+  const inner: Run = { ...c, agreed, action: o.action, hold: undefined };
+  if (o.input) c.top.input = o.input;
+  const res = whole(inner, resumed(o.intent, o.action, [...agreed.host!, ...agreed.discard!]));
+  if (c.top.stop) return res;
+  // Asked again: this question ends as that one does. Told once this commit lands.
+  const settle = o.settle,
+    end = inner.hold?.settled ?? res.r;
+  if (settle) fx(c, () => settle(end));
+  if (inner.hold) c.hold = inner.hold;
+  return res;
+}
+
+/** A change being made: the state it starts from, its op's policy, and what it proposes. */
+interface Making {
+  o: Change;
+  s: UiState;
+  p: Policy;
+  next: { layout: Layout; view: ViewState };
+  /** The state the change proposes, as far as a link holds it: its page and preset may come with it. */
+  proposed: LinkState;
+}
+
+const writeUrl = (c: Run, mode: HistoryMode) => mode !== "none" && fx(c, () => c.io.url(mode));
+
+/** Said once the change commits: its announcement and its toast, when there are. */
+function tell(c: Run, msg: string | undefined, toast: Toast | undefined): void {
+  if (msg) fx(c, () => c.io.announce(msg));
+  if (toast) fx(c, () => c.io.toast(toast));
+}
+
+/** The change `o` proposes from `s`. */
+function making(s: UiState, o: Change): Making {
   const next = { layout: o.layout ?? s.layout, view: o.view ?? s.view };
-  const url = (mode: HistoryMode) => mode !== "none" && fx(c, () => io.url(mode));
-  let discarding: NodeId[] = [];
-  // The state the change proposes, as far as a link holds it: its page and preset may come with it.
   const has = <K extends keyof UiState>(k: K) => !!o.patch && k in o.patch;
-  const proposed: LinkState = {
-    layout: next.layout,
-    view: next.view,
-    page: has("page") ? (o.patch!.page ?? null) : s.page,
-    presetId: has("presetId") ? o.patch!.presetId : s.presetId,
+  return {
+    o,
+    s,
+    p: POLICY[o.op],
+    next,
+    proposed: {
+      layout: next.layout,
+      view: next.view,
+      page: has("page") ? (o.patch!.page ?? null) : s.page,
+      presetId: has("presetId") ? o.patch!.presetId : s.presetId,
+    },
   };
-  if (p.writes === "view") {
-    // A view the address holds (zoom, scroll) is part of the link too: one past what a reader reads isn't made.
-    if (next.view !== s.view && (o.history ?? p.history) !== "none" && pastLinks(io, s, proposed))
-      return ok(refused("blocked"));
-    if (next.view !== s.view || o.patch) {
-      const selection = o.patch?.selection;
-      const owned =
-        selection && selection !== s.selection
-          ? ownedSelection(s, selection, snap(c).env.kinds, s.layout)
-          : {};
-      set(c, { view: next.view, ...o.patch, ...owned });
-    }
-    url(o.history ?? p.history);
-    const { msg, toast } = o;
-    if (msg) fx(c, () => io.announce(msg));
-    if (toast) fx(c, () => io.toast(toast));
-  } else {
-    const layoutChanged = next.layout !== s.layout,
-      viewChanged = !sameView(next.view, s.view);
-    if ((layoutChanged || viewChanged) && pastLinks(io, s, proposed)) return ok(refused("blocked"));
-    // Unsaved work is never lost without asking. A following detail keeps its object instead (it moves on its own
-    // while the person browses the list: a question each time would be worse).
-    // The host is asked first (beforeClose); its yes still meets Jali's own question about unsaved work.
-    const leaving =
-      layoutChanged && io.beforeClose && !o.allowed ? leavingPanes(s, next.layout) : [];
-    const host = [...(c.agreed.host ?? []), ...c.top.host];
-    if (leaving.length && !covered(leaving, host)) {
-      const request: CloseRequest = { panes: leaving, reason: CLOSE_REASON[o.op] ?? "layout" };
-      // Nothing of this action is written yet, so whatever the host does meanwhile is its own commit, and stays.
-      const answer = ask(io.beforeClose!, request);
-      if (io.signal.aborted) return stop(c);
-      if (answer === false) return ok(refused("kept"));
-      if (answer !== true) {
-        // Allowed later: the intent runs again then, and asks again if it would now remove something else.
-        const hold = holdFor(c);
-        hold.host = true;
-        hold.settled = heldAnswer(io, answer, {
-          op: "answer",
-          intent: (x) => hold.intent(x),
-          agreed: { ...c.agreed, host: [...host, ...leaving] },
-          action: c.action,
-          input: askedBy(c),
-        });
-        return ok({ ok: false, reason: "pending", settled: hold.settled });
-      }
-      c.top.host.push(...leaving);
-      // The host wrote while it decided (unsaved work it reported, an action of its own): the action is worked out
-      // again from the state now, and what the host allowed is not asked again.
-      if (io.get() !== c.base) return stop(c);
-    }
-    // A pane the host removed has no work left to keep: its object is gone.
-    const losing = layoutChanged && o.op !== "remove" ? wouldLoseWork(s, next.layout) : [];
-    if (losing.length) {
-      if (o.op === "follow")
-        return ok(refused("unsaved", say(snap(c)).keptUnsaved(s.unsaved[losing[0]!]!)));
-      // `confirmDiscard: false`: the app asked already (beforeClose), so its yes stands.
-      if (snap(c).env.confirmDiscard !== false) {
-        const refs = new Map(core.tree.panes(s.layout.root).map((n) => [n.id, n.ref]));
-        const asked = losing.map((pane) => ({ pane, ref: refs.get(pane)! }));
-        if (covered(asked, c.agreed.discard)) discarding = losing;
-        else {
-          const hold = holdFor(c);
-          let settle!: (r: ActionResult | Promise<ActionResult>) => void;
-          const settled = new Promise<ActionResult>((r) => (settle = r));
-          hold.settled = settled;
-          set(c, {
-            confirm: {
-              panes: losing,
-              asked,
-              agreed: { ...c.agreed, host: [...(c.agreed.host ?? []), ...c.top.host] },
-              action: c.action,
-              intent: (x) => hold.intent(x),
-              settled,
-              settle,
-              input: askedBy(c),
-            },
-          });
-          return ok({ ok: false, reason: "unsaved", settled });
-        }
-      }
-    }
-    const geometry = o.geometry ?? p.geometry;
-    // A focus or swap op's geometry is measured: what it shows can change rects. Only then is the model built for it.
-    const check =
-      layoutChanged && (geometry === "focus" || geometry === "swap") ? geometryOf(snap(c).m) : null;
-    if (layoutChanged || viewChanged || o.patch || o.undo) {
-      // A reshape is counted, so the instance can let panes slide to their new place.
-      const motion = layoutChanged && geometry === "reshape" ? { reshapes: s.reshapes + 1 } : {};
-      const undoStack = pruneUndo(o.undo ?? s.undoStack, next.layout, snap(c).env.kinds);
-      // The work the person discarded goes in this commit, never before it: an answer that changes nothing keeps it.
-      const kept = discarding.length
-        ? {
-            paneReports: discardedReports(s.paneReports, discarding),
-            // A draft kept in the pane's own state is discarded too: an undo must not bring it back.
-            paneState: Object.fromEntries(
-              Object.entries(s.paneState).filter(([id]) => !discarding.includes(id)),
-            ),
-          }
-        : {};
-      if (discarding.length) {
-        const text = say(snap(c)).discarded(discarding.length);
-        fx(c, () => io.announce(text));
-        // Saved under the pane's id, a draft would come back with a reload or Back.
-        const drafts = discarding.flatMap((pane) => {
-          const of = own(s.paneStateOf, pane);
-          return of === undefined ? [] : [{ pane, of }];
-        });
-        if (drafts.length) fx(c, () => io.discarded?.(drafts));
-      }
-      // A pane's state goes with the last way back to it: the layout changing, or an undo entry dropped.
-      const pruned =
-        layoutChanged || undoStack !== s.undoStack
-          ? prunePanes({ ...s, ...kept, ...o.patch }, next.layout, undoStack, snap(c).env.kinds, s)
-          : {};
-      set(c, {
-        layout: next.layout,
-        view: layoutChanged || viewChanged ? next.view : s.view,
-        ...kept,
-        ...o.patch,
-        ...motion,
-        ...pruned,
-        undoStack,
-      });
-      if (layoutChanged) fx(c, () => io.committed?.(o.op, c.action));
-      if (check !== null) {
-        const after = geometryOf(snap(c).m);
-        if (after !== check) {
-          // Rects moved: they slide there, as for a reshape. For an op that never moves anything, it's a bug.
-          set(c, { reshapes: c.p.state.reshapes + 1 });
-          if (STABLE.has(o.op)) fx(c, () => io.unstable?.(o.op, check, after));
-        }
-      }
-      const { msg, toast } = o;
-      if (msg && (layoutChanged || (p.announceWhen === "change" && viewChanged)))
-        fx(c, () => io.announce(msg));
-      if (toast && layoutChanged) fx(c, () => io.toast(toast));
-    }
-    url(o.history ?? (layoutChanged ? p.history : viewChanged ? "replace" : "none"));
-  }
+}
+
+/** A change: a view op's, or a layout op's, which asks first what it must. */
+function change(c: Run, o: Change): Res {
+  const m = making(c.p.state, o);
+  const res = m.p.writes === "view" ? viewChange(c, m) : layoutChange(c, m);
+  if (res) return res;
   const { focusDom, defer } = o;
-  if (focusDom) fx(c, () => io.focus(focusDom));
-  if (defer) fx(c, () => io.defer?.(defer));
+  if (focusDom) fx(c, () => c.io.focus(focusDom));
+  if (defer) fx(c, () => c.io.defer?.(defer));
   return ok(o.result === undefined ? DONE : { ok: true, pane: o.result });
+}
+
+/** A selection the patch brings, kept only for the panes that can use it (state/pane-state.ts). */
+function ownedOf(c: Run, s: UiState, patch: Partial<UiState> | undefined): Partial<UiState> {
+  const selection = patch?.selection;
+  return selection && selection !== s.selection
+    ? ownedSelection(s, selection, snap(c).env.kinds, s.layout)
+    : {};
+}
+
+/** A view op: its view and patch, and the URL write that always follows it. */
+function viewChange(c: Run, { o, s, p, next, proposed }: Making): Res | undefined {
+  const history = o.history ?? p.history;
+  // A view the address holds (zoom, scroll) is part of the link too: one past what a reader reads isn't made.
+  if (next.view !== s.view && history !== "none" && pastLinks(c.io, s, proposed))
+    return ok(refused("blocked"));
+  if (next.view !== s.view || o.patch)
+    set(c, { view: next.view, ...o.patch, ...ownedOf(c, s, o.patch) });
+  writeUrl(c, history);
+  tell(c, o.msg, o.toast);
+  return undefined;
+}
+
+/** What of a layout change is new. `discarding`: panes whose unsaved work the person agreed to discard. */
+interface Changed {
+  layoutChanged: boolean;
+  viewChanged: boolean;
+  discarding: NodeId[];
+}
+
+/** A layout op: the layout and view together, once the host and the person agree to what it removes. */
+function layoutChange(c: Run, m: Making): Res | undefined {
+  const { s, next } = m;
+  const layoutChanged = next.layout !== s.layout,
+    viewChanged = !sameView(next.view, s.view);
+  if ((layoutChanged || viewChanged) && pastLinks(c.io, s, m.proposed))
+    return ok(refused("blocked"));
+  // Unsaved work is never lost without asking. A following detail keeps its object instead (it moves on its own
+  // while the person browses the list: a question each time would be worse).
+  // The host is asked first (beforeClose); its yes still meets Jali's own question about unsaved work.
+  const asked = layoutChanged ? askHost(c, m) : undefined;
+  if (asked) return asked;
+  const discarding = unsavedWork(c, m, layoutChanged);
+  if (!Array.isArray(discarding)) return discarding;
+  const d: Changed = { layoutChanged, viewChanged, discarding };
+  if (changes(m, d)) commit(c, m, d);
+  writeUrl(c, historyOf(m, d));
+  return undefined;
+}
+
+/** Whether a layout op has anything to commit. */
+const changes = ({ o }: Making, d: Changed) =>
+  d.layoutChanged || d.viewChanged || !!o.patch || !!o.undo;
+
+/** The history a layout op writes: its op's for a layout change, a replace for a view one. */
+const historyOf = ({ o, p }: Making, d: Changed): HistoryMode =>
+  o.history ?? (d.layoutChanged ? p.history : d.viewChanged ? "replace" : "none");
+
+/** The panes the change would remove or point elsewhere that the host hasn't let go yet; none when it isn't asked. */
+function toAskHost(c: Run, { o, s, next }: Making): Asked {
+  if (!c.io.beforeClose || o.allowed) return [];
+  const leaving = leavingPanes(s, next.layout);
+  return covered(leaving, hostAgreed(c)) ? [] : leaving;
+}
+
+/** The host's `beforeClose`, for the panes the change would remove or point elsewhere. */
+function askHost(c: Run, m: Making): Res | undefined {
+  const io = c.io;
+  const leaving = toAskHost(c, m);
+  if (!leaving.length) return undefined;
+  const request: CloseRequest = { panes: leaving, reason: CLOSE_REASON[m.o.op] ?? "layout" };
+  // Nothing of this action is written yet, so whatever the host does meanwhile is its own commit, and stays.
+  const reply = ask(io.beforeClose!, request);
+  if (io.signal.aborted) return stop(c);
+  if (reply === false) return ok(refused("kept"));
+  if (reply !== true) return hostHolds(c, reply, leaving);
+  c.top.host.push(...leaving);
+  // The host wrote while it decided (unsaved work it reported, an action of its own): the action is worked out
+  // again from the state now, and what the host allowed is not asked again.
+  if (io.get() !== c.base) return stop(c);
+  return undefined;
+}
+
+/** Allowed later: the intent runs again then, and asks again if it would now remove something else. */
+function hostHolds(c: Run, reply: Promise<boolean>, leaving: Asked): Res {
+  const hold = holdFor(c);
+  hold.host = true;
+  hold.settled = heldAnswer(c.io, reply, {
+    op: "answer",
+    intent: (x) => hold.intent(x),
+    agreed: { ...c.agreed, host: [...hostAgreed(c), ...leaving] },
+    action: c.action,
+    input: askedBy(c),
+  });
+  return ok({ ok: false, reason: "pending", settled: hold.settled });
+}
+
+/**
+ * Panes with unsaved work the change would lose: the ones the person agreed to discard, or the refusal or question
+ * that stops it. A pane the host removed has no work left to keep: its object is gone. `confirmDiscard: false`: the
+ * app asked already (beforeClose), so its yes stands.
+ */
+function unsavedWork(c: Run, { o, s, next }: Making, layoutChanged: boolean): NodeId[] | Res {
+  const losing = layoutChanged && o.op !== "remove" ? wouldLoseWork(s, next.layout) : [];
+  if (!losing.length) return [];
+  if (o.op === "follow")
+    return ok(refused("unsaved", say(snap(c)).keptUnsaved(s.unsaved[losing[0]!]!)));
+  if (snap(c).env.confirmDiscard === false) return [];
+  const refs = new Map(core.tree.panes(s.layout.root).map((n) => [n.id, n.ref]));
+  const asked = losing.map((pane) => ({ pane, ref: refs.get(pane)! }));
+  return covered(asked, c.agreed.discard) ? losing : askDiscard(c, losing, asked);
+}
+
+/** "Discard unsaved changes?": the run holds for the person's answer. */
+function askDiscard(c: Run, losing: NodeId[], asked: Asked): Res {
+  const hold = holdFor(c);
+  let settle!: (r: ActionResult | Promise<ActionResult>) => void;
+  const settled = new Promise<ActionResult>((r) => (settle = r));
+  hold.settled = settled;
+  set(c, {
+    confirm: {
+      panes: losing,
+      asked,
+      agreed: { ...c.agreed, host: hostAgreed(c) },
+      action: c.action,
+      intent: (x) => hold.intent(x),
+      settled,
+      settle,
+      input: askedBy(c),
+    },
+  });
+  return ok({ ok: false, reason: "unsaved", settled });
+}
+
+/** Write a layout op's change into the proposal, with what it discards and what it says. */
+function commit(c: Run, m: Making, d: Changed): void {
+  const { o, s, p } = m;
+  const geometry = o.geometry ?? p.geometry;
+  const check = d.layoutChanged ? measuredBefore(c, geometry) : null;
+  // A reshape is counted, so the instance can let panes slide to their new place.
+  const motion = d.layoutChanged && geometry === "reshape" ? { reshapes: s.reshapes + 1 } : {};
+  set(c, landing(c, m, d, motion));
+  if (d.layoutChanged) fx(c, () => c.io.committed?.(o.op, c.action));
+  if (check !== null) measured(c, o.op, check);
+  tell(c, announced(m, d) ? o.msg : undefined, d.layoutChanged ? o.toast : undefined);
+}
+
+/** A layout op's message is said when the layout changed, or the focus for an op that says so. */
+const announced = ({ p }: Making, d: Changed) =>
+  d.layoutChanged || (p.announceWhen === "change" && d.viewChanged);
+
+/** A focus or swap op's geometry is measured: what it shows can change rects. Only then is the model built for it. */
+const measuredBefore = (c: Run, geometry: Geometry) =>
+  geometry === "focus" || geometry === "swap" ? geometryOf(snap(c).m) : null;
+
+/** The state a layout op commits: its layout, view and patch, and what goes with the panes it changed. */
+function landing(
+  c: Run,
+  { o, s, next }: Making,
+  d: Changed,
+  motion: Partial<UiState>,
+): Partial<UiState> {
+  const undoStack = pruneUndo(o.undo ?? s.undoStack, next.layout, snap(c).env.kinds);
+  const kept = discard(c, s, d.discarding);
+  // A pane's state goes with the last way back to it: the layout changing, or an undo entry dropped.
+  const pruned =
+    d.layoutChanged || undoStack !== s.undoStack
+      ? prunePanes({ ...s, ...kept, ...o.patch }, next.layout, undoStack, snap(c).env.kinds, s)
+      : {};
+  return {
+    layout: next.layout,
+    view: d.layoutChanged || d.viewChanged ? next.view : s.view,
+    ...kept,
+    ...o.patch,
+    ...motion,
+    ...pruned,
+    undoStack,
+  };
+}
+
+/** The work the person discarded goes in this commit, never before it: an answer that changes nothing keeps it. */
+function discard(c: Run, s: UiState, discarding: NodeId[]): Partial<UiState> {
+  if (!discarding.length) return {};
+  const text = say(snap(c)).discarded(discarding.length);
+  fx(c, () => c.io.announce(text));
+  // Saved under the pane's id, a draft would come back with a reload or Back.
+  const drafts = discarding.flatMap((pane) => {
+    const of = own(s.paneStateOf, pane);
+    return of === undefined ? [] : [{ pane, of }];
+  });
+  if (drafts.length) fx(c, () => c.io.discarded?.(drafts));
+  return {
+    paneReports: discardedReports(s.paneReports, discarding),
+    // A draft kept in the pane's own state is discarded too: an undo must not bring it back.
+    paneState: Object.fromEntries(
+      Object.entries(s.paneState).filter(([id]) => !discarding.includes(id)),
+    ),
+  };
+}
+
+/** A focus or swap op's rects, measured after it against `before`. */
+function measured(c: Run, op: Op, before: string): void {
+  const after = geometryOf(snap(c).m);
+  if (after === before) return;
+  // Rects moved: they slide there, as for a reshape. For an op that never moves anything, it's a bug.
+  set(c, { reshapes: c.p.state.reshapes + 1 });
+  if (STABLE.has(op)) fx(c, () => c.io.unstable?.(op, before, after));
 }
