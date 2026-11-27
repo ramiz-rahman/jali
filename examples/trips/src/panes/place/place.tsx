@@ -3,6 +3,7 @@
  * and what is nearby. It follows the map (workspace/presets.ts): select a pin, a stop or a result, and it shows it.
  * Keep it (the header's Keep) to compare two hotels side by side.
  */
+import { useRef } from "react";
 import { MapPinIcon, QuestionIcon } from "@phosphor-icons/react";
 import type { JaliModel, NodeId, PaneCommand } from "jali-layout";
 import {
@@ -19,6 +20,7 @@ import { photoOf } from "../../trip/photos";
 import { CATEGORY_ONE, isPlannable, placeById, type Place } from "../../trip/places";
 import { dayWith, isHotel } from "../../trip/plan";
 import { Empty } from "../../ui/atoms/empty";
+import { useTopOnChange } from "../../ui/scroll-top";
 import { CATEGORY_ICON } from "../../ui/icons";
 import { Photo } from "../../ui/molecules/photo";
 import { offerPlace, offerTitle } from "../../workspace/choosers";
@@ -88,9 +90,11 @@ function PlaceBody({ p }: { p: Place }) {
     },
   ];
   useCommands(inPeek ? [] : commands.filter((c): c is PaneCommand => !!c));
+  const body = useRef<HTMLElement>(null);
+  useTopOnChange(body, p.id);
 
   return (
-    <article className="pane-body place" aria-label={p.name}>
+    <article ref={body} className="pane-body place" aria-label={p.name}>
       <div className="place-layout">
         <figure className="place-hero">
           <Photo photo={photoOf(p.id)} size="large" alt={photo?.alt ?? ""} credit eager />

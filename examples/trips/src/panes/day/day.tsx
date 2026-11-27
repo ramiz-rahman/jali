@@ -5,7 +5,7 @@
  * onto another day's pane, or a day in the overview) or with Alt+↑ and Alt+↓; change a leg's mode; "Optimise order"
  * finds the quickest order and says what it saved, with Undo.
  */
-import { Fragment, useId } from "react";
+import { Fragment, useId, useRef } from "react";
 import { CalendarDotsIcon, CheckIcon, SparkleIcon, WarningIcon } from "@phosphor-icons/react";
 import {
   definePane,
@@ -23,6 +23,7 @@ import { mustPlace } from "../../trip/places";
 import { dayNumber } from "../../trip/plan";
 import type { DaySummary } from "../../trip/summary";
 import { useCursorList } from "../../ui/cursor-list";
+import { useTopOnChange } from "../../ui/scroll-top";
 import { startStopDrag, useDraggedFrom, useDropIndex } from "../../ui/drag";
 import * as f from "../../ui/format";
 import { DayMark } from "../../ui/atoms/day-mark";
@@ -136,6 +137,9 @@ function DayBody({
         ],
   );
 
+  const body = useRef<HTMLDivElement>(null);
+  useTopOnChange(body, day.n);
+
   const steps = totals.steps;
   const start = steps[0]!;
   const end = steps[steps.length - 1]!;
@@ -144,7 +148,7 @@ function DayBody({
   const city = CITY[day.city].name;
 
   return (
-    <div className="pane-body day" data-day={day.n} data-paused={paused || undefined}>
+    <div ref={body} className="pane-body day" data-day={day.n} data-paused={paused || undefined}>
       <header className="day-head">
         <DayMark n={day.n} size="lg" />
         <div className="day-head-text">
