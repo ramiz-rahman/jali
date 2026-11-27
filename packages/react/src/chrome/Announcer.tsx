@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
+import type { JaliStore } from "@jali/core/adapter";
 import { useStore } from "../state/react";
+
+/** The last announcement each instance's region read, so a region that mounts again (it moves into a full-screen
+ *  pane and back) never reads it a second time. */
+const read = /* @__PURE__ */ new WeakMap<JaliStore, number>();
 
 /**
  * One polite live region for every layout change. It hears each announcement as the store makes it, not only the
  * last of a render: messages said in one go (a close and the focus that follows) are read together, a repeat is
- * read again (the region clears, then speaks), and one said before it mounted is read once it does.
+ * read again (the region clears, then speaks), and one said before it mounted is read once it does, but never one
+ * it already read.
  */
 /** Messages read as one, each a sentence: a full stop between them where one has none ("Showing launch 1958 ALP.
  *  Showing rocket Vanguard"), so a screen reader pauses as the store's own joins do (state/store.ts). */
@@ -16,7 +22,7 @@ export function Announcer() {
   const [shown, setShown] = useState("");
   useEffect(() => {
     let { seq, text } = store.get().announcement;
-    let pending: string[] = seq ? [text] : [];
+    let pending: string[] = seq > (read.get(store) ?? 0) ? [text] : [];
     let timer: ReturnType<typeof setTimeout> | undefined;
     const speak = () => {
       setShown("");
@@ -24,6 +30,7 @@ export function Announcer() {
       timer = setTimeout(() => {
         setShown(sentences(pending));
         pending = [];
+        read.set(store, seq);
       }, 30);
     };
     if (pending.length) speak();

@@ -3,6 +3,7 @@
  * again, and one said before the region mounted is still read.
  */
 import { act, cleanup, render } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
@@ -58,6 +59,44 @@ describe("the live region", () => {
     expect(region()).toBe("Before");
     act(() => storeOf(jali).announce("Before"));
     expect(region()).toBe("");
+    act(() => void vi.advanceTimersByTime(50));
+    expect(region()).toBe("Before");
+  });
+
+  it("never reads a message again when it mounts again (a pane going full screen moves it) (#18)", () => {
+    const jali = make();
+    render(<JaliRoot jali={jali} />);
+    act(() => storeOf(jali).announce("Focus on Orders"));
+    act(() => void vi.advanceTimersByTime(50));
+    expect(region()).toBe("Focus on Orders");
+    const section = document.querySelector<HTMLElement>('section[data-pane="a"]')!;
+    let full: Element | null = null;
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => full });
+    try {
+      act(() => {
+        full = section;
+        document.dispatchEvent(new Event("fullscreenchange"));
+      });
+      expect(section.querySelector('[data-testid="announcer"]')).not.toBeNull();
+      act(() => void vi.advanceTimersByTime(50));
+      expect(region()).toBe("");
+      // What is said next is read.
+      act(() => storeOf(jali).announce("Pane closed"));
+      act(() => void vi.advanceTimersByTime(50));
+      expect(region()).toBe("Pane closed");
+    } finally {
+      delete (document as { fullscreenElement?: unknown }).fullscreenElement;
+    }
+  });
+
+  it("under StrictMode, still reads a message from before it mounted", () => {
+    const jali = make();
+    storeOf(jali).announce("Before");
+    render(
+      <StrictMode>
+        <JaliRoot jali={jali} />
+      </StrictMode>,
+    );
     act(() => void vi.advanceTimersByTime(50));
     expect(region()).toBe("Before");
   });
