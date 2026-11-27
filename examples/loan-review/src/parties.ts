@@ -18,7 +18,7 @@ export interface ApplicationParties {
 /** Every application's parties, by application id. */
 export type Parties = (application: number) => ApplicationParties;
 
-/** The most applications the review reads: the queue's and the parties' reads share it. */
+/** The most applications the review reads: the parties read up to it, and so does the queue (page/queue). */
 export const MAX_APPLICATIONS = 500;
 
 /** A whole number id, or undefined. */

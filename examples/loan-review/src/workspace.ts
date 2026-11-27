@@ -9,7 +9,7 @@ import { makerCommand } from "@jali-examples/shared/maker/maker";
 import { loanReviewKinds } from "./kinds";
 import { chromeCommands } from "./page/chrome";
 import type { Parties } from "./parties";
-import { loanReviewPage } from "./page/definition";
+import { LOAN_REVIEW, loanReviewPage } from "./page/definition";
 import { startPersona } from "./persona";
 
 /** What Loan review's workspace is made of, its page bound from `parties`. */
@@ -19,7 +19,7 @@ export const loanReviewOptions = (parties: Parties) =>
     page: loanReviewPage(parties),
     features: defaultFeatures(),
     commands: [...chromeCommands, makerCommand],
-    name: "Loan review",
+    name: LOAN_REVIEW.name,
     storage: "loan-review",
     // The app is the whole page and has no <main> of its own: the panes are it.
     landmark: "main",

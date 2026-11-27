@@ -5,7 +5,8 @@
 import { createDataLayer } from "@jali-examples/shared/data";
 import { start } from "@jali-examples/shared/start";
 import { loadParties } from "./parties";
-import { createLoanReview, loanReviewOptions } from "./workspace";
+import { LOAN_REVIEW } from "./page/definition";
+import { createLoanReview } from "./workspace";
 // Loan review's styles, in cascade order, after the shared shell's and panes' (which the imports above bring): the
 // page around the views, the parts the views share, Overview's grid. Then its face, Be Vietnam Pro (Fontsource, SIL
 // Open Font License), and its theme, last so it wins over the shared shell's tokens (theme.css says why).
@@ -22,7 +23,4 @@ import "@fontsource/be-vietnam-pro/latin-600.css";
 import "./theme.css";
 
 const data = createDataLayer();
-void loadParties(data.api).then((parties) => {
-  const options = loanReviewOptions(parties);
-  start(createLoanReview(parties), { name: options.name, itemNoun: options.page.itemNoun }, data);
-});
+void loadParties(data.api).then((parties) => start(createLoanReview(parties), LOAN_REVIEW, data));

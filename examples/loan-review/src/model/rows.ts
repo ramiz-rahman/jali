@@ -149,16 +149,16 @@ const str = (v: Row[string] | undefined) => (v == null ? "" : String(v));
 const opt = (v: Row[string] | undefined) => (v == null ? null : String(v));
 const bool = (v: Row[string] | undefined) => Number(v) === 1;
 /** One of `values`; the first for anything else (the sample has nothing else). */
-const oneOf =
+const oneOrFirst =
   <T extends string>(values: readonly T[]) =>
   (v: Row[string] | undefined): T =>
     values.find((x) => x === v) ?? values[0]!;
-const program = oneOf(PROGRAMS);
-const purpose = oneOf(PURPOSES);
-const occupancy = oneOf(OCCUPANCIES);
-const applicationStatus = oneOf(APPLICATION_STATUSES);
-const mortgageStatus = oneOf(MORTGAGE_STATUSES);
-const paymentStatus = oneOf(PAYMENT_STATUSES);
+const program = oneOrFirst(PROGRAMS);
+const purpose = oneOrFirst(PURPOSES);
+const occupancy = oneOrFirst(OCCUPANCIES);
+const applicationStatus = oneOrFirst(APPLICATION_STATUSES);
+const mortgageStatus = oneOrFirst(MORTGAGE_STATUSES);
+const paymentStatus = oneOrFirst(PAYMENT_STATUSES);
 
 /** "7/6 ARM" is fixed 7 years, then adjusts every 6 months; "Variable" is a line's; anything else is fixed. */
 export function rateType(v: Row[string] | undefined): RateType {
