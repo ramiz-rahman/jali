@@ -34,12 +34,16 @@ export function beside(
     else if (weights.length && !pane.userSized)
       pane.size = { weight: weights.reduce((a, b) => a + b, 0) / weights.length };
   } else {
-    const original = { ...target, size: target.userSized ? target.size : { weight: 1 } };
+    // The target's size is along its container's axis, so it goes to the new split; inside it, the other way, the
+    // target and the new pane share.
+    const { userSized: _u, base: _b, ...rest } = target;
+    const original = { ...rest, size: { weight: 1 } };
     const split: SplitNode = {
       id: newId(layout.root, "split"),
       type: axis,
       size: target.size,
       userSized: target.userSized,
+      ...(target.base ? { base: target.base } : {}),
       children: before(edge) ? [pane, original] : [original, pane],
     };
     layout.root = replace(layout.root, target.id, split);
@@ -66,6 +70,7 @@ export function tab(layout: Layout, targetId: string, pane: PaneNode): void {
       type: "stack",
       size: target.size,
       userSized: target.userSized,
+      ...(target.base ? { base: target.base } : {}),
       children: pane.pinned && !target.pinned ? [pane, target] : [target, pane],
       active: pane.id,
       origin: "user",

@@ -107,3 +107,37 @@ describe("move and view operations", () => {
     expect(core.setActiveTab(tree, "a", "b", ctx())).toEqual(tree);
   });
 });
+
+describe("a size belongs to its split's axis (#11)", () => {
+  const sized = { size: { px: 400 }, userSized: true, base: { weight: 1 } } as const;
+
+  it("a pane split the other way gives its width to the new split, and shares the height", () => {
+    const tree = freeze(layout(pane("a", "small", sized), pane("b"), pane("c")));
+    const r = core.drop(tree, view("c"), "c", "a", "bottom", "tab", ctx());
+    const split = r.layout.root.type === "row" ? r.layout.root.children[0]! : undefined;
+    expect(split).toMatchObject({ type: "column", ...sized });
+    expect(find(r.layout.root, "a")).toEqual(pane("a"));
+    // Taken out again, the pane has its width back.
+    const back = core.close(r.layout, r.view, "c", ctx());
+    expect(find(back.layout.root, "a")).toMatchObject(sized);
+  });
+
+  it("a split of one child, removed, gives the child its own size, not the child's", () => {
+    const tree = freeze(
+      layout(
+        {
+          id: "col",
+          type: "column",
+          size: { weight: 1 },
+          children: [pane("a", "small", sized), pane("x")],
+        },
+        pane("b"),
+      ),
+    );
+    const r = core.close(tree, view("x"), "x", ctx());
+    const a = find(r.layout.root, "a")!;
+    expect(a.size).toEqual({ weight: 1 });
+    expect(a.userSized).toBeUndefined();
+    expect(a.base).toBeUndefined();
+  });
+});

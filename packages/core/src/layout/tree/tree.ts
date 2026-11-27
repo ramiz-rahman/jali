@@ -49,12 +49,17 @@ export function remove(root: LayoutNode, id: NodeId): LayoutNode | undefined {
       return next ? [next] : [];
     });
   if (!root.children.length) return undefined;
-  if (root.children.length === 1)
+  // The child takes the container's place, so the container's size, whether a person set it, and its reset: the
+  // child's own were along the container's axis, which is gone.
+  if (root.children.length === 1) {
+    const { userSized: _u, base: _b, ...child } = root.children[0]!;
     return {
-      ...root.children[0]!,
+      ...child,
       size: root.size,
-      userSized: root.userSized ?? root.children[0]!.userSized,
+      ...(root.userSized ? { userSized: true } : {}),
+      ...(root.base ? { base: root.base } : {}),
     };
+  }
   return root;
 }
 export function activate(layout: Layout, id: NodeId): void {
