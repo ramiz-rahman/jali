@@ -63,3 +63,13 @@ As in Markets and Data Studio: the app has its own `.icon-btn` because `.jali-ic
 **Suggested change.** Give `Command` optional `keys` (merged into the keymap, which the app can still rebind) and a check that says when it can't run, so the palette greys it out and prints its key, and the app keeps no handler of its own.
 
 **Now.** `Command` has `keys` and `disabled` (23 Nov 2026). The queue's command says `keys: "Mod+B"` and is disabled below 768px with its reason; focus says `keys: "Mod+."`. `useChromeKeys` and `KEYS` are gone: Jali binds the keys, ⌘K prints them, and the collapse button's tooltip reads its key with `useJaliShortcut`. Tested in `e2e/chrome.spec.ts`.
+
+## 7. A link can't ask what following it will do
+
+**Wanted.** Each link's tooltip says what a click does: "Peek at the borrower" when it opens the peek sheet, "Open the borrower beside" when it opens a pane (`src/views/parts/links.tsx`: `RefLink`).
+
+**What happened.** `usePane().openBeside` decides that itself: a peek in Single view, or when the instance may not open panes (`allow: { open: false }`, the processor persona), and a pane beside otherwise. Nothing public says which it will be before the click. The gate that decides (`can`, `actions/allow.ts`) is internal.
+
+**Workaround.** `useLinkVerb` works the rule out again from the page's mode (`useJaliState`) and the app's own persona (`src/persona.ts`). That copies Jali's policy, and it stays right only while the two agree: a kind's own `allow`, or a rule Jali adds later, would make the tooltip promise the wrong thing.
+
+**Suggested change.** Let a pane ask before it acts. Either `usePane().linkAction(ref)` returning `"peek" | "beside" | "refused"`, or a public `useCan(step, ...args)` over the same gate the chrome uses. Then the tooltip, an icon or a disabled state reads the same answer the click gets.
