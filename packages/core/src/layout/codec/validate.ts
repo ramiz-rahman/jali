@@ -4,6 +4,7 @@ import { MAX_DEPTH, MAX_NODES } from "./limits";
 
 const record = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+type Rec = Record<string, unknown>;
 /**
  * A node id: letters, digits, `_`, `.`, `:` and `-`, 1 to 128 of them. Every id Jali makes (`pane-3`, `split-1`, a
  * builder's `orders-2`) fits, and so does any id written into a DOM attribute or a CSS selector without escaping.
@@ -15,6 +16,200 @@ const nodeId = (value: unknown): value is string =>
   typeof value === "string" && NODE_ID.test(value) && !UNSAFE_IDS.has(value);
 const positive = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
+/** A size: exactly one finite positive px or weight. */
+const oneSize = (value: unknown) =>
+  record(value) &&
+  Object.keys(value).length === 1 &&
+  (positive(value.px) || positive(value.weight));
+/** A field that is either absent or a boolean. */
+const notFlag = (v: Rec, key: string) => v[key] !== undefined && typeof v[key] !== "boolean";
+/** A param a link can carry: a string, a boolean or a finite number. */
+const plain = (p: unknown) =>
+  typeof p === "string" || typeof p === "boolean" || (typeof p === "number" && Number.isFinite(p));
+const knownKind = (ref: unknown, kinds: KindRegistry): ref is Rec & { kind: string } =>
+  record(ref) && typeof ref.kind === "string" && Object.hasOwn(kinds, ref.kind);
+
+/** What is wrong with a node, as a test and its message, in the order they are said. */
+type Check = readonly [wrong: (v: Rec) => boolean, message: string];
+
+/** Every node's checks, after its id. */
+const NODE_CHECKS: readonly Check[] = [
+  [
+    (v) => v.legacy !== undefined || v.collapsed !== undefined || v.tuckedFrom !== undefined,
+    "unsupported legacy node",
+  ],
+  [(v) => v.base !== undefined && !oneSize(v.base), "invalid reset size"],
+  [(v) => !oneSize(v.size), "size must have exactly one finite positive px or weight"],
+  [(v) => notFlag(v, "userSized"), "userSized must be boolean"],
+];
+
+/** A pane's checks, after its ref. */
+const PANE_CHECKS: readonly Check[] = [
+  [(v) => v.linkedTo !== undefined && !nodeId(v.linkedTo), "invalid linkedTo"],
+  [(v) => notFlag(v, "kept"), "kept must be boolean"],
+  [(v) => notFlag(v, "pinned"), "pinned must be boolean"],
+  [(v) => notFlag(v, "follows"), "follows must be boolean"],
+  [
+    (v) => v.born !== undefined && !(Number.isInteger(v.born) && (v.born as number) >= 0),
+    "born must be a nonnegative integer",
+  ],
+  [
+    (v) =>
+      v.role !== undefined &&
+      !(typeof v.role === "string" && v.role.length > 0 && v.role.length <= 64),
+    "role must be a short id",
+  ],
+  [
+    (v) => v.priority !== undefined && v.priority !== "primary" && v.priority !== "supporting",
+    "unknown priority",
+  ],
+];
+
+/** A tab group's checks, after the ones every group has. */
+const STACK_CHECKS: readonly Check[] = [
+  [(v) => v.origin !== undefined && v.origin !== "user", "invalid stack origin"],
+  [
+    (v) =>
+      typeof v.active !== "string" ||
+      !(v.children as unknown[]).some((c) => record(c) && c.id === v.active),
+    "active tab is not a child",
+  ],
+  [(v) => v.axis !== undefined, "unsupported restore axis"],
+];
+
+/** One walk of a layout's tree: what it has seen so far, and where it says what is wrong. */
+interface Walk {
+  kinds: KindRegistry;
+  params: boolean;
+  limits: boolean;
+  ids: Set<string>;
+  seen: Set<object>;
+  count: number;
+  error(path: string, message: string): void;
+}
+
+const checkAll = (w: Walk, path: string, v: Rec, checks: readonly Check[]) => {
+  for (const [wrong, message] of checks) if (wrong(v)) w.error(path, message);
+};
+
+/** The node itself, before what it holds: `undefined` when the walk goes no further into it. */
+function nodeAt(w: Walk, value: unknown, path: string, depth: number): Rec | undefined {
+  if (w.limits && (++w.count > MAX_NODES || depth > MAX_DEPTH)) {
+    w.error(path, "tree is too large or deep");
+    return undefined;
+  }
+  if (!record(value)) {
+    w.error(path, "expected a node");
+    return undefined;
+  }
+  if (w.seen.has(value)) {
+    w.error(path, "cyclic or shared node");
+    return undefined;
+  }
+  w.seen.add(value);
+  return value;
+}
+
+function checkId(w: Walk, path: string, id: unknown): void {
+  if (!nodeId(id))
+    w.error(
+      path,
+      "id must be 1 to 128 letters, digits, _ . : or -, and not __proto__, constructor or prototype",
+    );
+  else if (w.ids.has(id)) w.error(path, `duplicate id ${id}`);
+  else w.ids.add(id);
+}
+
+function checkRef(w: Walk, path: string, ref: unknown): void {
+  const known = knownKind(ref, w.kinds);
+  if (!known) w.error(path, "unknown pane kind");
+  if (!record(ref) || !record(ref.params) || !Object.values(ref.params).every(plain))
+    w.error(path, "invalid object params");
+  else if (w.params && known) {
+    const problem = w.kinds[ref.kind]!.checkParams?.(ref.params as ObjectRef["params"]);
+    if (problem) w.error(path, `invalid params for ${ref.kind}: ${problem}`);
+  }
+}
+
+/** Why a group can't be walked into: a group in a tab group, an unknown type, no children. */
+function groupProblem(v: Rec, inStack: boolean): string | undefined {
+  if (inStack) return "stacks may contain only panes";
+  if (!["row", "column", "stack"].includes(v.type as string)) return "unknown node type";
+  if (!Array.isArray(v.children) || !v.children.length) return "children must be non-empty";
+  return undefined;
+}
+
+function visit(w: Walk, value: unknown, path: string, depth: number, inStack = false): void {
+  const v = nodeAt(w, value, path, depth);
+  if (!v) return;
+  checkId(w, path, v.id);
+  checkAll(w, path, v, NODE_CHECKS);
+  if (v.type === "pane") {
+    checkRef(w, path, v.ref);
+    checkAll(w, path, v, PANE_CHECKS);
+    return;
+  }
+  const problem = groupProblem(v, inStack);
+  if (problem) return w.error(path, problem);
+  if (v.scroll !== undefined && (v.type !== "row" || v.scroll !== "x"))
+    w.error(path, "only a row scrolls, and only sideways");
+  if (v.type === "stack") checkAll(w, path, v, STACK_CHECKS);
+  for (const [i, child] of (v.children as unknown[]).entries())
+    visit(w, child, `${path}.children[${i}]`, depth + 1, v.type === "stack");
+}
+
+/** A fold may name the automatic group it made (`@auto:<home>`). */
+const overlayId = (v: unknown) =>
+  nodeId(v) ||
+  (typeof v === "string" && v.startsWith(AUTO_PREFIX) && nodeId(v.slice(AUTO_PREFIX.length)));
+
+/** An overlay's lists, with no more entries than the tree may hold (`cap`). */
+const overlayChecks = (cap: number): readonly Check[] => [
+  [
+    (o) => !Array.isArray(o.folds) || o.folds.length > cap || !o.folds.every(overlayId),
+    "folds must be ids",
+  ],
+  [
+    (o) =>
+      !record(o.shown) ||
+      Object.keys(o.shown).length > cap ||
+      !Object.entries(o.shown).every(([k, v]) => overlayId(k) && overlayId(v)),
+    "shown must map ids to ids",
+  ],
+  [(o) => o.hidden !== undefined && !distinctIds(o.hidden, cap), "hidden must be distinct ids"],
+];
+
+const distinctIds = (list: unknown, cap: number) =>
+  Array.isArray(list) &&
+  list.length <= cap &&
+  list.every(overlayId) &&
+  new Set(list).size === list.length;
+
+/** A tuck: a pane and its home, apart, in order, each pane tucked once. */
+const badTuck = (t: unknown, tucked: Set<string>) =>
+  !record(t) ||
+  !overlayId(t.pane) ||
+  !overlayId(t.home) ||
+  t.pane === t.home ||
+  !Number.isInteger(t.seq) ||
+  (t.seq as number) < 0 ||
+  tucked.has(t.pane as string);
+
+function checkTucks(error: Walk["error"], tucks: unknown, cap: number): void {
+  if (!Array.isArray(tucks) || tucks.length > cap) return error("overlay", "tucks must be records");
+  const tucked = new Set<string>();
+  for (const t of tucks) {
+    if (badTuck(t, tucked)) error("overlay", "invalid tuck");
+    if (record(t) && typeof t.pane === "string") tucked.add(t.pane);
+  }
+}
+
+function checkOverlay(error: Walk["error"], o: unknown, cap: number): void {
+  if (!record(o)) return error("overlay", "expected overlay");
+  for (const [wrong, message] of overlayChecks(cap)) if (wrong(o)) error("overlay", message);
+  checkTucks(error, o.tucks, cap);
+}
+
 /**
  * What is wrong with `layout` for an instance of `kinds`, or `{ ok: true }`. `params: false` leaves a kind's own param
  * types unchecked: a ref they can't read still opens, in the kind's `Missing` (an app's own layout; a link is read
@@ -27,170 +222,18 @@ export function validate(
   { params = true, limits = true }: { params?: boolean; limits?: boolean } = {},
 ): { ok: true } | { ok: false; errors: string[] } {
   const errors: string[] = [];
-  // An overlay lists nodes of the tree: no more of them than the tree may hold.
-  const cap = limits ? MAX_NODES : Infinity;
-  const ids = new Set<string>(),
-    seen = new Set<object>();
-  let count = 0;
-  const error = (path: string, message: string) => errors.push(`${path}: ${message}`);
-  function visit(value: unknown, path: string, depth: number, inStack = false): void {
-    if (limits && (++count > MAX_NODES || depth > MAX_DEPTH)) {
-      error(path, "tree is too large or deep");
-      return;
-    }
-    if (!record(value)) {
-      error(path, "expected a node");
-      return;
-    }
-    if (seen.has(value)) {
-      error(path, "cyclic or shared node");
-      return;
-    }
-    seen.add(value);
-    if (!nodeId(value.id))
-      error(
-        path,
-        "id must be 1 to 128 letters, digits, _ . : or -, and not __proto__, constructor or prototype",
-      );
-    else if (ids.has(value.id)) error(path, `duplicate id ${value.id}`);
-    else ids.add(value.id);
-    if (
-      value.legacy !== undefined ||
-      value.collapsed !== undefined ||
-      value.tuckedFrom !== undefined
-    )
-      error(path, "unsupported legacy node");
-    if (
-      value.base !== undefined &&
-      (!record(value.base) ||
-        Object.keys(value.base).length !== 1 ||
-        !(positive(value.base.px) || positive(value.base.weight)))
-    )
-      error(path, "invalid reset size");
-    const size = value.size;
-    if (
-      !record(size) ||
-      Object.keys(size).length !== 1 ||
-      !(positive(size.px) || positive(size.weight))
-    )
-      error(path, "size must have exactly one finite positive px or weight");
-    if (value.userSized !== undefined && typeof value.userSized !== "boolean")
-      error(path, "userSized must be boolean");
-    if (value.type === "pane") {
-      const ref = value.ref;
-      if (!record(ref) || typeof ref.kind !== "string" || !Object.hasOwn(kinds, ref.kind))
-        error(path, "unknown pane kind");
-      if (
-        !record(ref) ||
-        !record(ref.params) ||
-        !Object.values(ref.params).every(
-          (p) =>
-            typeof p === "string" ||
-            typeof p === "boolean" ||
-            (typeof p === "number" && Number.isFinite(p)),
-        )
-      )
-        error(path, "invalid object params");
-      else if (params && typeof ref.kind === "string" && Object.hasOwn(kinds, ref.kind)) {
-        const problem = kinds[ref.kind]!.checkParams?.(ref.params as ObjectRef["params"]);
-        if (problem) error(path, `invalid params for ${ref.kind}: ${problem}`);
-      }
-      if (value.linkedTo !== undefined && !nodeId(value.linkedTo)) error(path, "invalid linkedTo");
-      if (value.kept !== undefined && typeof value.kept !== "boolean")
-        error(path, "kept must be boolean");
-      if (value.pinned !== undefined && typeof value.pinned !== "boolean")
-        error(path, "pinned must be boolean");
-      if (value.follows !== undefined && typeof value.follows !== "boolean")
-        error(path, "follows must be boolean");
-      if (
-        value.born !== undefined &&
-        !(Number.isInteger(value.born) && (value.born as number) >= 0)
-      )
-        error(path, "born must be a nonnegative integer");
-      if (
-        value.role !== undefined &&
-        !(typeof value.role === "string" && value.role.length > 0 && value.role.length <= 64)
-      )
-        error(path, "role must be a short id");
-      if (
-        value.priority !== undefined &&
-        value.priority !== "primary" &&
-        value.priority !== "supporting"
-      )
-        error(path, "unknown priority");
-      return;
-    }
-    if (inStack) {
-      error(path, "stacks may contain only panes");
-      return;
-    }
-    if (!["row", "column", "stack"].includes(value.type as string)) {
-      error(path, "unknown node type");
-      return;
-    }
-    if (!Array.isArray(value.children) || !value.children.length) {
-      error(path, "children must be non-empty");
-      return;
-    }
-    if (value.scroll !== undefined && (value.type !== "row" || value.scroll !== "x"))
-      error(path, "only a row scrolls, and only sideways");
-    if (value.type === "stack") {
-      if (value.origin !== undefined && value.origin !== "user")
-        error(path, "invalid stack origin");
-      if (
-        typeof value.active !== "string" ||
-        !value.children.some((c) => record(c) && c.id === value.active)
-      )
-        error(path, "active tab is not a child");
-      if (value.axis !== undefined) error(path, "unsupported restore axis");
-    }
-    for (const [i, child] of value.children.entries())
-      visit(child, `${path}.children[${i}]`, depth + 1, value.type === "stack");
-  }
+  const error = (path: string, message: string) => void errors.push(`${path}: ${message}`);
   if (!record(layout) || layout.version !== 1) error("layout", "unsupported version");
-  if (record(layout)) visit(layout.root, "root", 0);
-  if (record(layout) && layout.overlay !== undefined) {
-    const o: unknown = layout.overlay;
-    // A fold may name the automatic group it made (`@auto:<home>`).
-    const text = (v: unknown) =>
-      nodeId(v) ||
-      (typeof v === "string" && v.startsWith(AUTO_PREFIX) && nodeId(v.slice(AUTO_PREFIX.length)));
-    if (!record(o)) error("overlay", "expected overlay");
-    else {
-      if (!Array.isArray(o.folds) || o.folds.length > cap || !o.folds.every(text))
-        error("overlay", "folds must be ids");
-      if (
-        !record(o.shown) ||
-        Object.keys(o.shown).length > cap ||
-        !Object.entries(o.shown).every(([k, v]) => text(k) && text(v))
-      )
-        error("overlay", "shown must map ids to ids");
-      if (
-        o.hidden !== undefined &&
-        (!Array.isArray(o.hidden) ||
-          o.hidden.length > cap ||
-          !o.hidden.every(text) ||
-          new Set(o.hidden).size !== o.hidden.length)
-      )
-        error("overlay", "hidden must be distinct ids");
-      const tucked = new Set<string>();
-      if (!Array.isArray(o.tucks) || o.tucks.length > cap)
-        error("overlay", "tucks must be records");
-      else
-        for (const t of o.tucks) {
-          if (
-            !record(t) ||
-            !text(t.pane) ||
-            !text(t.home) ||
-            t.pane === t.home ||
-            !Number.isInteger(t.seq) ||
-            (t.seq as number) < 0 ||
-            tucked.has(t.pane as string)
-          )
-            error("overlay", "invalid tuck");
-          if (record(t) && typeof t.pane === "string") tucked.add(t.pane);
-        }
-    }
+  if (record(layout)) {
+    visit(
+      { kinds, params, limits, ids: new Set(), seen: new Set(), count: 0, error },
+      layout.root,
+      "root",
+      0,
+    );
+    // An overlay lists nodes of the tree: no more of them than the tree may hold.
+    if (layout.overlay !== undefined)
+      checkOverlay(error, layout.overlay, limits ? MAX_NODES : Infinity);
   }
   return errors.length ? { ok: false, errors } : { ok: true };
 }
