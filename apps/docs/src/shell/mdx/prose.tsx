@@ -33,5 +33,7 @@ export function Table(props: ComponentPropsWithoutRef<"table">) {
 /** A link; one to another site opens in a new tab. */
 export function Anchor({ href = "", ...rest }: ComponentPropsWithoutRef<"a">) {
   const external = /^https?:\/\//.test(href);
+  // Its content comes in `rest`, as children.
+  // oxlint-disable-next-line jsx-a11y/anchor-has-content
   return <a href={href} {...(external ? { target: "_blank", rel: "noreferrer" } : {})} {...rest} />;
 }

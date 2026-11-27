@@ -71,7 +71,7 @@ export function useTour(o: TourOptions): Tour {
   const [step, setStep] = useState(0);
   const [cut, setCut] = useState(false);
   const live = useRef({
-    status: "idle" as TourStatus,
+    status: "idle",
     step: 0,
     clock: null as Clock | null,
     focus: null as JaliStore | null,

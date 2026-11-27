@@ -268,10 +268,10 @@ export function LayoutMap({
       onFocus={pick}
       onPointerLeave={() => setHover(null)}
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHover(null);
+        if (!e.currentTarget.contains(e.relatedTarget)) setHover(null);
       }}
     >
-      <MapNode node={m.layout.root as LayoutNode} c={{ m, hover, setHover, sizes }} />
+      <MapNode node={m.layout.root} c={{ m, hover, setHover, sizes }} />
     </div>
   );
 }

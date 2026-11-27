@@ -246,7 +246,7 @@ export function JsonView({
               data-node={node}
               data-lit={lit || undefined}
               data-changed={l.changed || undefined}
-              style={lit ? ({ "--c": colourOf(hover!.id) } as CSSProperties) : undefined}
+              style={lit ? ({ "--c": colourOf(hover.id) } as CSSProperties) : undefined}
             >
               <span className="j-ln" aria-hidden>
                 {i + 1}

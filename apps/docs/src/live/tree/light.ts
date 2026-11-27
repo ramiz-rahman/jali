@@ -28,6 +28,8 @@ export function useLitPanes(
     root.querySelectorAll<HTMLElement>("[data-tab], [data-chip]").forEach((el) => {
       if (lit.has(idOf(el) ?? "")) el.setAttribute("data-live-lit", "");
     });
+    // Lights again when the ids change, compared as one string.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [wrap, ids?.join(), model]);
 }
 

@@ -10,7 +10,6 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
@@ -204,6 +203,8 @@ export function FramePart({ layout, width, minWidth = 260, height = 320, caption
     } catch {
       return []; // the ruler is a guide; a fit it cannot work out never takes the page down
     }
+    // The shape stands for the layout's root: the marks follow it, not every new model.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [store, shape, inset, lo, max, areaHeight]);
 
   const set = (v: number) => setW(Math.round(Math.max(lo, Math.min(max, v))));
@@ -350,7 +351,7 @@ export function FramePart({ layout, width, minWidth = 260, height = 320, caption
                 className="live-ruler-mark"
                 data-passed={k.width > cur || undefined}
                 data-start={k.width < 72 || undefined}
-                style={{ left: k.width } as CSSProperties}
+                style={{ left: k.width }}
                 title={`Below ${k.width}px, ${markWords(k, m)}`}
               >
                 <span className="live-ruler-flag">

@@ -97,6 +97,8 @@ export function CodeBody({
   const text = trimCode(code);
   const tokens = tokenize(text, lang);
   const lit = parseRanges(highlight);
+  // The plain lines as tokens, so both branches are one type (the rule doesn't see that the cast widens).
+  // oxlint-disable-next-line typescript/no-unnecessary-type-assertion
   const lines = tokens ?? text.split("\n").map((l) => [{ content: l, offset: 0 } as ThemedToken]);
   const digits = String(lines.length).length;
   return (

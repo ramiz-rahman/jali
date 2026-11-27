@@ -13,6 +13,8 @@ function CustomerPane({ params, openBeside, select }: PaneProps<{ id: number }>)
   // customer → notes is what the hero's layout tree shows; a kind's `follow` would skip a link of it.)
   useEffect(() => {
     if (c) select(notesKind({ customer: c.id }));
+    // Selects the notes once per customer, not on every render of the pane.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [c?.id]);
   if (!c) return <p className="live-k-empty">No customer {params.id}</p>;
   const mine = ordersOf(c.id);

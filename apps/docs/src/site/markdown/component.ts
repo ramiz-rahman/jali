@@ -11,8 +11,7 @@ export type Props = Record<string, string | true>;
 export type MarkdownComponent = (props: Props, inner: string) => string;
 
 /** An attribute as text, or undefined when it is missing or a bare flag. */
-export const str = (p: Props, key: string) =>
-  typeof p[key] === "string" ? (p[key] as string) : undefined;
+export const str = (p: Props, key: string) => (typeof p[key] === "string" ? p[key] : undefined);
 
 /**
  * A live part (an island, or the landing's proofs): it can't be Markdown, so it says what it shows, in one line,

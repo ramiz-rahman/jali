@@ -469,7 +469,7 @@ export function readsOf(css: string): { token: string; fallback: string }[] {
       continue;
     }
     let depth = 1,
-      i = m.index! + m[0].length;
+      i = m.index + m[0].length;
     const start = i;
     for (; i < text.length; i++) {
       if (text[i] === "(") depth++;

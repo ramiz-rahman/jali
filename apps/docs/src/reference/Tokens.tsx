@@ -4,7 +4,6 @@
  * tokens (src/styles/tokens.css), so the scope also carries `data-d-theme`, which gives it the site's values for that
  * theme whatever theme the page is in.
  */
-import type { CSSProperties } from "react";
 import {
   BRIDGE,
   TOKEN_PURPOSE,
@@ -45,9 +44,7 @@ function Swatch({
       case "scrim":
         return <span className="ref-swatch-scrim" style={{ background: v }} />;
       case "radius":
-        return (
-          <span className="ref-swatch-radius" style={{ borderTopLeftRadius: v } as CSSProperties} />
-        );
+        return <span className="ref-swatch-radius" style={{ borderTopLeftRadius: v }} />;
       case "size":
         return <span className="ref-swatch-size" style={{ width: v, height: v }} />;
       case "number":

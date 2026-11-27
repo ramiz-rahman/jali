@@ -158,7 +158,7 @@ export function KeysDemoPart() {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
     e.preventDefault();
     run(CENTRE_DROP);
-    (e.currentTarget.querySelector('[aria-checked="false"]') as HTMLElement | null)?.focus();
+    e.currentTarget.querySelector<HTMLElement>('[aria-checked="false"]')?.focus();
   };
   // The row that just ran lights; two names for the same light, alternating, so it lights again however often it runs.
   const ran = (id: string) => (lit?.id === id ? (lit.n % 2 ? "a" : "b") : undefined);

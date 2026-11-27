@@ -21,6 +21,8 @@ function OrderPane({ params, openBeside, select }: PaneProps<{ id: number }>) {
   // The order's customer is this pane's selection, so a customer pane following it moves with the order.
   useEffect(() => {
     if (o) select(customerKind({ id: o.customer }));
+    // Selects the customer once per order, not on every render of the pane.
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [o?.customer]);
   if (!o) return <p className="live-k-empty">No order {params.id}</p>;
   const c = customerById(o.customer);

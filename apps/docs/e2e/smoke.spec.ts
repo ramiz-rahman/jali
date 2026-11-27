@@ -18,7 +18,7 @@ async function sitemapPaths(page: Page): Promise<string[]> {
     const res = await page.request.get(path);
     expect(res.ok(), `${path}: ${res.status()}`).toBe(true);
     return [...(await res.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-      (m) => new URL(m[1]!).pathname,
+      (m) => new URL(m[1]).pathname,
     );
   };
   const paths: string[] = [];

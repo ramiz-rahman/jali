@@ -26,6 +26,8 @@ let preamble: Promise<void> | undefined;
 function installRefreshPreamble() {
   const w = window as unknown as Record<string, unknown>;
   if (w.__vite_plugin_react_preamble_installed__) return Promise.resolve();
+  // A string, not a literal, so TypeScript doesn't look for the dev server's module (the rule misses that).
+  // oxlint-disable-next-line typescript/no-unnecessary-type-assertion
   return (preamble ??= import(/* @vite-ignore */ "/@react-refresh" as string).then(
     ({ default: Refresh }) => {
       Refresh.injectIntoGlobalHook(window);
@@ -73,6 +75,8 @@ async function hydrate(el: HTMLElement) {
     el,
     createElement(IslandBoundary, {
       onHydrated,
+      // createElement takes its children as a prop here, with the boundary's own.
+      // oxlint-disable-next-line react/no-children-prop
       children: createElement(Component as ComponentType<object>, props),
     }),
     { identifierPrefix: islandPrefix(el.dataset.islandId ?? "0") },
