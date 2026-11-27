@@ -2,7 +2,8 @@
  * How a narrow pane header gives way before its title does, or before its tabs go behind "+N": Jali's buttons move
  * into ⋯ first, then, for the title only, the app's go.
  */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 
 /** How far a narrow header has given way: 1, Jali's tuck, maximise, full screen and pop out moved into ⋯; 2, the app's controls hidden too. */
 export type NarrowLevel = 0 | 1 | 2;
@@ -92,7 +93,7 @@ export function useNarrowHeader(ref: RefObject<HTMLElement | null>, max: NarrowL
     at: NarrowLevel;
     max: number;
   } | null>(null);
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const title = ref.current?.querySelector(TITLE) ?? null;
     const now = { title, text: title?.textContent ?? null, at: level, max };
     const was = seen.current;

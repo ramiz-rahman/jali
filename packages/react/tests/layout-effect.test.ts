@@ -15,18 +15,10 @@ const files = (dir: string): string[] =>
     e.isDirectory() ? files(join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : [],
   );
 
-// Still on React's own, left for the change that owns them in this round (the lead moves them over when they meet).
-const pending = [
-  "chrome/Shelf.tsx",
-  "pane/TabIndicator.tsx",
-  "pane/TabItem.tsx",
-  "pane/header-width.ts",
-];
-
 it("every layout effect is the isomorphic one", () => {
   const raw = files(src)
     .map((f) => relative(src, f).split("\\").join("/"))
     .filter((f) => f !== "layout-effect.ts")
     .filter((f) => /\buseLayoutEffect\b/.test(readFileSync(join(src, f), "utf8")));
-  expect(raw.filter((f) => !pending.includes(f))).toEqual([]);
+  expect(raw).toEqual([]);
 });

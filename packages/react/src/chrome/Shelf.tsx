@@ -1,15 +1,8 @@
 import { own } from "@jali/core/adapter";
 import type { PaneActivity } from "@jali/core";
 import type { Model, TuckedEntry } from "@jali/core/adapter";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 
 import { useJaliShortcut } from "../commands/react";
@@ -123,7 +116,16 @@ function ShelfBar() {
   };
   // Measured again when what its chips show changes (and so their widths), or the +N list comes or goes beside them,
   // not on every render; the scroller's own size is the observer's, and its scroll position the scroll event's.
-  useLayoutEffect(measure, [tuckedItems, names, unsaved, activity, marks, words, icon, hiddenIds]);
+  useIsomorphicLayoutEffect(measure, [
+    tuckedItems,
+    names,
+    unsaved,
+    activity,
+    marks,
+    words,
+    icon,
+    hiddenIds,
+  ]);
   useEffect(() => {
     const sc = scroller.current;
     return sc ? observeResize(sc, measure) : undefined;

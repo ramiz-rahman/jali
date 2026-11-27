@@ -1,7 +1,8 @@
 import { own } from "@jali/core/adapter";
 import { panelId, tabId, titleId } from "../ids";
 import type { Direction, NodeId, PaneNode } from "@jali/core";
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { Tab, TabDrop } from "@jali/core/adapter";
 import { can } from "@jali/core/adapter";
@@ -72,7 +73,7 @@ export function TabItem({
   const title = titleOf(store.env, t, live === undefined ? undefined : { [t.id]: live });
   // Measured again when what changes the tab's size changes, not on every render; on mount the strip measures.
   const mounted = useRef(false);
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (mounted.current) onLaidOut();
     mounted.current = true;
   }, [title, marks, dirty]);

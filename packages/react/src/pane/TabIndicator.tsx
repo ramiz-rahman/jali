@@ -1,5 +1,6 @@
 import type { NodeId } from "@jali/core";
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { cssString, observeResize } from "@jali/core/adapter";
 
 /**
@@ -11,7 +12,7 @@ import { cssString, observeResize } from "@jali/core/adapter";
 export function TabIndicator({ active, hidden }: { active: NodeId; hidden: boolean }) {
   const [box, setBox] = useState<CSSProperties | null>(null);
   const line = useRef<HTMLSpanElement>(null);
-  useLayoutEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     // Its own parent is the part it measures in: a ref of the parent is not attached yet when this first runs.
     const el = line.current?.parentElement;
     if (!el || hidden) return setBox(null);
