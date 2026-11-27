@@ -323,6 +323,53 @@ export type PublicInput = Pick<
   "view" | "selection" | "area" | "page" | "fullScreen" | "keyboardUp" | "stackShare"
 >;
 
+type Placed = ReturnType<typeof placement>;
+type Offset = { left: number; top: number };
+
+/** Where the model's panes are drawn, as `placement` worked it out. */
+interface Drawn {
+  m: Model;
+  frames: Map<NodeId, Placed["frames"][number]>;
+  flat: Map<NodeId, Model["flat"]["panes"][number]>;
+  boxes: Map<NodeId, Model["resolved"]["panes"][number]>;
+  /** A pane on the whole screen covers Jali's root, and every other pane. */
+  full: NodeId | undefined;
+  /** One pane at a time (Single view). */
+  single: boolean;
+  /** The whole screen, for a pane on it. */
+  screen: Rect;
+  bleed: Offset;
+  inner: Offset;
+}
+
+const at = (r: Rect, o: Offset) => ({ ...r, x: r.x + o.left, y: r.y + o.top });
+
+/** A pane the layout hides, or a frame that is hidden or covered. */
+const offScreen = (d: Drawn, id: NodeId, f: Placed["frames"][number]) =>
+  d.flat.get(id)?.hidden === "off" || f.hidden || f.covered;
+
+/**
+ * Where a pane is drawn, in the root's coordinates: a maximised pane before its row's scroll, a pane in a row that
+ * scrolls where the row has scrolled it, while it is in the row's window. `null` when it isn't drawn.
+ */
+function drawnBox(d: Drawn, id: NodeId): Rect | null {
+  const f = d.frames.get(id);
+  if (!f || offScreen(d, id, f)) return null;
+  if (d.full) return d.full === id ? d.screen : null;
+  if (f.zoomed || !f.strip) return at(f.rect, d.bleed);
+  return f.outOfView ? null : at(d.boxes.get(id)!.rect, d.inner);
+}
+
+/** Where a pane is, as the model says: shown, tucked, folded, a tab, or hidden. */
+function whereOf(d: Drawn, id: NodeId, box: Rect | null): PaneOf["where"] {
+  const flat = d.flat.get(id)?.hidden;
+  if (flat === "off") return "hidden";
+  if (box) return "shown";
+  if (d.m.tuckOf(id)) return "tucked";
+  if (d.m.folded.includes(id)) return "folded";
+  return (!d.full && d.single) || flat === "tab" ? "tab" : "hidden";
+}
+
 /**
  * The public model (`jali.model()`), worked out again on every read and kept while nothing in it changed: each pane
  * keeps its object while its fields are the same, and the model its object while every pane does. Titles are read
@@ -363,48 +410,29 @@ export function publicModel(env: Env) {
       ...(s.stackShare === undefined ? {} : { share: s.stackShare }),
     });
     const frames = new Map(placed.frames.map((f) => [f.node.id, f]));
-    const { bleed, inner } = placed;
-    const at = (r: Rect, o: { left: number; top: number }) => ({
-      ...r,
-      x: r.x + o.left,
-      y: r.y + o.top,
-    });
     // A pane on the whole screen covers Jali's root, and every other pane.
     const full = fullScreen && frames.get(fullScreen)?.hidden === false ? fullScreen : undefined;
     const { inset } = env.spacing;
+    const d: Drawn = {
+      m,
+      frames,
+      flat,
+      boxes,
+      full,
+      single: placed.presentation === "single",
+      screen: { x: 0, y: 0, width: area.width + inset * 2, height: area.height + inset * 2 },
+      bleed: placed.bleed,
+      inner: placed.inner,
+    };
     const panes = m.panes.map((node): PaneOf => {
       const { id } = node;
-      const f = frames.get(id);
-      const off = flat.get(id)?.hidden === "off";
-      // Where it is drawn, in the root's coordinates: a maximised pane before its row's scroll, a pane in a row
-      // that scrolls where the row has scrolled it, while it is in the row's window.
-      const box: Rect | null =
-        off || !f || f.hidden || f.covered || (full && full !== id)
-          ? null
-          : full
-            ? { x: 0, y: 0, width: area.width + inset * 2, height: area.height + inset * 2 }
-            : f.zoomed || !f.strip
-              ? at(f.rect, bleed)
-              : f.outOfView
-                ? null
-                : at(boxes.get(id)!.rect, inner);
-      const where: PaneOf["where"] = off
-        ? "hidden"
-        : box
-          ? "shown"
-          : m.tuckOf(id)
-            ? "tucked"
-            : m.folded.includes(id)
-              ? "folded"
-              : (!full && placed.presentation === "single") || flat.get(id)?.hidden === "tab"
-                ? "tab"
-                : "hidden";
+      const box = drawnBox(d, id);
       const selected = own(selection, id)?.ref;
       const p: PaneOf = Object.freeze({
         id,
         ref: node.ref,
         title: m.title(id),
-        where,
+        where: whereOf(d, id, box),
         focused: view.focused === id,
         box: box && Object.freeze({ ...box }),
         ...(selected ? { selected } : {}),
