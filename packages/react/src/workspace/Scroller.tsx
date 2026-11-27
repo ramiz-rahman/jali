@@ -19,7 +19,7 @@ import {
   type ReactNode,
 } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { layout as core, type ScrollerBox } from "@jali/core/adapter";
+import { layout as core, type ModelGeometry, type ScrollerBox } from "@jali/core/adapter";
 import { useGeometry, useStore, useUi } from "../state/react";
 import { STRIP_VIEWPORT } from "../dom";
 
@@ -174,6 +174,63 @@ export function Strip({
   );
 }
 
+type Rect = ScrollerBox["rect"];
+type Joined = { strip: ScrollerBox; id: string };
+
+/** A pane in a strip now that the strip didn't hold last time: it has just joined it. */
+function joinedPane(m: ModelGeometry, seen: Map<string, ReadonlySet<string>>) {
+  let joined: Joined | undefined;
+  for (const strip of m.content.scrollers) {
+    const was = seen.get(strip.id);
+    if (was) for (const id of strip.paneIds) if (!was.has(id)) joined = { strip, id };
+  }
+  return joined;
+}
+
+/** A pane's box, if it is in the layout and not hidden. */
+const boxOf = (m: ModelGeometry, id: string | undefined) =>
+  id ? m.content.panes.find((b) => b.id === id && !b.hidden) : undefined;
+
+/** The joined pane's rect, widened to take in the focused pane beside it when both fit in the strip. */
+function joinedRect(
+  m: ModelGeometry,
+  strip: ScrollerBox,
+  joined: Rect,
+  focused: string | undefined,
+) {
+  const source = focused && strip.paneIds.includes(focused) ? boxOf(m, focused) : undefined;
+  if (!source) return joined;
+  const left = Math.min(joined.x, source.rect.x);
+  const right = Math.max(joined.x + joined.width, source.rect.x + source.rect.width);
+  return right - left <= strip.rect.width ? { ...joined, x: left, width: right - left } : joined;
+}
+
+/** What to show: the pane that joined (and the focused pane beside it, when both fit), else the focused pane. */
+function stripTarget(m: ModelGeometry, focused: string | undefined, joined: Joined | undefined) {
+  const joinedBox = joined ? boxOf(m, joined.id) : undefined;
+  if (joined && joinedBox)
+    return {
+      s: joined.strip,
+      rect: joinedRect(m, joined.strip, joinedBox.rect, focused),
+      key: `joined ${joined.id}`,
+    };
+  const s = focused ? m.content.scrollers.find((x) => x.paneIds.includes(focused)) : undefined;
+  return { s, rect: s ? boxOf(m, focused)?.rect : undefined, key: "focus" };
+}
+
+/** Scrolls the strip, gliding (at once with reduced motion), to show the rect with the least movement. */
+function scrollToShow(store: Store, s: ScrollerBox, rect: Rect, dir: "ltr" | "rtl") {
+  const now = own(store.get().view.scroll, s.id) ?? 0;
+  const to = core.offsetToShow(s, rect, now, dir);
+  if (Math.abs(to - now) < 1) return;
+  const el = store.dom.pane(s.paneIds[0]!)?.closest<HTMLElement>(`.${STRIP_VIEWPORT}`);
+  if (!el) return;
+  el.scrollTo({
+    left: dir === "rtl" ? core.maxOffset(s) - to : to,
+    behavior: reducedMotion() ? "auto" : "smooth",
+  });
+}
+
 /**
  * Focus brings the focused pane wholly into view in its strip, with the least movement: a click, F6, a link, an
  * undo. A pane that joins a strip (opened beside a pane in it, or dropped there) comes into view too, with the
@@ -183,53 +240,20 @@ export function useFocusIntoStrip(store: Store) {
   const m = useGeometry();
   const focused = useUi((s) => s.view.focused);
   const dir = useUi((s) => s.dir) === "rtl" ? "rtl" : "ltr";
-  const boxOf = (id: string | undefined) =>
-    id ? m.content.panes.find((b) => b.id === id && !b.hidden) : undefined;
 
   // The panes each strip held last time: a pane not among them has just joined it.
   const seen = useRef(new Map<string, ReadonlySet<string>>());
-  let joined: { strip: ScrollerBox; id: string } | undefined;
-  for (const strip of m.content.scrollers) {
-    const was = seen.current.get(strip.id);
-    if (was) for (const id of strip.paneIds) if (!was.has(id)) joined = { strip, id };
-  }
+  const joined = joinedPane(m, seen.current);
   useEffect(() => {
     seen.current = new Map(m.content.scrollers.map((x) => [x.id, new Set(x.paneIds)]));
   });
 
-  // What to show: the pane that joined (and the focused pane beside it, when both fit), else the focused pane.
-  let s = focused ? m.content.scrollers.find((x) => x.paneIds.includes(focused)) : undefined;
-  let rect = s ? boxOf(focused)?.rect : undefined;
-  let key = "focus";
-  const joinedBox = joined ? boxOf(joined.id) : undefined;
-  if (joined && joinedBox) {
-    s = joined.strip;
-    const source = focused && s.paneIds.includes(focused) ? boxOf(focused) : undefined;
-    const left = Math.min(joinedBox.rect.x, source?.rect.x ?? Infinity);
-    const right = Math.max(
-      joinedBox.rect.x + joinedBox.rect.width,
-      source ? source.rect.x + source.rect.width : -Infinity,
-    );
-    rect =
-      source && right - left <= s.rect.width
-        ? { ...joinedBox.rect, x: left, width: right - left }
-        : joinedBox.rect;
-    key = `joined ${joined.id}`;
-  }
+  const { s, rect, key } = stripTarget(m, focused, joined);
   // Keyed on the strip's shape, not the model, which changes as the strip scrolls.
   const shape =
     s && rect ? `${key} ${s.id} ${s.rect.width} ${s.contentWidth} ${rect.x} ${rect.width}` : "";
   useEffect(() => {
-    if (!s || !rect) return;
-    const now = own(store.get().view.scroll, s.id) ?? 0;
-    const to = core.offsetToShow(s, rect, now, dir);
-    if (Math.abs(to - now) < 1) return;
-    const el = store.dom.pane(s.paneIds[0]!)?.closest<HTMLElement>(`.${STRIP_VIEWPORT}`);
-    if (!el) return;
-    el.scrollTo({
-      left: dir === "rtl" ? core.maxOffset(s) - to : to,
-      behavior: reducedMotion() ? "auto" : "smooth",
-    });
+    if (s && rect) scrollToShow(store, s, rect, dir);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focused, shape]);
 }

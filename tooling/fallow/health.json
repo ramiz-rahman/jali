@@ -1724,11 +1724,6 @@
         "count": 1
       }
     },
-    "packages/react/src/workspace/Scroller.tsx": {
-      "complexity_high": {
-        "count": 1
-      }
-    },
     "packages/react/src/workspace/Workspace.tsx": {
       "complexity_critical": {
         "count": 1
