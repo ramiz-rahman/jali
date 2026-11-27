@@ -13,6 +13,7 @@ import {
   cityLine,
   historyLine,
   household,
+  nmls,
   owed,
   product,
   rate,
@@ -116,7 +117,7 @@ export function OverviewPane({ params: { item } }: PaneProps<{ item: number }>) 
           view="officer"
           area="officer"
           lead={officer ? officer.name : "…"}
-          note={officer && `NMLS #${officer.nmls_id} · ${officer.branch}`}
+          note={officer && `${nmls(officer)} · ${officer.branch}`}
         >
           {officerBook.book ? (
             <BookStats book={officerBook.book} pipeline={officerBook.pipeline?.length} />

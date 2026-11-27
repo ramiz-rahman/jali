@@ -2,7 +2,7 @@
 import { usePayments } from "../../data";
 import { isLine } from "../../model/programs";
 import type { Mortgage } from "../../model/rows";
-import { day, lienWord, loanTerm, rate, rateKind, usd } from "../../model/words";
+import { cityState, day, lienWord, loanTerm, rate, rateKind, usd } from "../../model/words";
 import {
   Columns,
   Facts,
@@ -61,7 +61,7 @@ export function MortgageView({ row: m }: { row: Mortgage }) {
               <RecordLink
                 table="properties"
                 id={m.property_id}
-                note={(p) => (p ? `${p.city}, ${p.state}` : "Property")}
+                note={(p) => (p ? cityState(p) : "Property")}
               />
               <RecordLink
                 table="loan_officers"

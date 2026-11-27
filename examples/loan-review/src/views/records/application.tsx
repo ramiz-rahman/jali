@@ -10,7 +10,9 @@ import {
 } from "../../model/underwriting";
 import {
   amountLabel,
+  cityState,
   loanTerm,
+  nmls,
   owed,
   pct,
   product,
@@ -71,12 +73,12 @@ export function ApplicationView({ row: app }: { row: Application }) {
                 <RecordLink
                   table="properties"
                   id={app.property_id}
-                  note={(p) => (p ? `${p.city}, ${p.state} · ${p.property_type}` : "Property")}
+                  note={(p) => (p ? `${cityState(p)} · ${p.property_type}` : "Property")}
                 />
                 <RecordLink
                   table="loan_officers"
                   id={app.loan_officer_id}
-                  note={(o) => (o ? `Loan officer · NMLS #${o.nmls_id}` : "Loan officer")}
+                  note={(o) => (o ? `Loan officer · ${nmls(o)}` : "Loan officer")}
                 />
               </RelatedList>
             </Section>

@@ -5,7 +5,7 @@
 import { EnvelopeSimpleIcon, PhoneIcon } from "@phosphor-icons/react";
 import { useBorrowerName, useCount, useOfficerBook } from "../../data";
 import type { Officer } from "../../model/rows";
-import { counted } from "../../model/words";
+import { counted, nmls } from "../../model/words";
 import { applicationsFrom, clientsOf, loansBy } from "../../nav/refs";
 import { applicationCols as cols } from "../columns/applications";
 import { BookStats } from "../parts/figures";
@@ -18,7 +18,7 @@ export function OfficerView({ row: o }: { row: Officer }) {
   const clients = useCount("borrowers", { loan_officer_id: o.id });
   return (
     <View label="Loan officer">
-      <ViewHead kicker={`Loan officer · ${o.branch} · NMLS #${o.nmls_id}`} title={o.name}>
+      <ViewHead kicker={`Loan officer · ${o.branch} · ${nmls(o)}`} title={o.name}>
         <span className="rv-contact">
           <a className="rv-tel" href={`tel:${o.phone.replace(/\D/g, "")}`}>
             <PhoneIcon size={12} aria-hidden /> {o.phone}

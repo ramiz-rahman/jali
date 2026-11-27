@@ -6,7 +6,7 @@ import type { Case } from "../case";
 import { guidelines, isLine, isSecondLien } from "../programs";
 import type { Application } from "../rows";
 import { CONFORMING_LIMIT_CENTS, type Qualifying } from "../underwriting";
-import { rate, rateKind, usd } from "../words";
+import { amountShort, rate, rateKind, usd } from "../words";
 import type { AreaCheck, Finding } from ".";
 
 export const loan: AreaCheck = ({ app }: Case, qualifying) =>
@@ -100,6 +100,6 @@ function secondLien(app: Application, qualifying: Qualifying): Finding | undefin
     id: "second",
     tone: "info",
     text: `Keeps the ${rate(first.note_rate)} first mortgage`,
-    detail: `${line ? "Line" : "Loan"} of ${usd(app.amount_cents)} behind it${line ? ", qualified on interest on the full line" : ""}`,
+    detail: `${amountShort(app)} of ${usd(app.amount_cents)} behind it${line ? ", qualified on interest on the full line" : ""}`,
   };
 }

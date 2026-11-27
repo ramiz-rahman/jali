@@ -3,7 +3,7 @@ import { useBookRows, useCount, useMortgagesOf, usePayments } from "../../data";
 import type { Borrower, Payment } from "../../model/rows";
 import { scoreBand } from "../../model/scores";
 import { bookOf, type Book, type Paid } from "../../model/underwriting";
-import { day, household, onTime, pct, usd } from "../../model/words";
+import { cityState, day, household, nmls, onTime, pct, plural, usd } from "../../model/words";
 import { applicationsBy, mortgagesOf } from "../../nav/refs";
 import { Columns, Facts, Section, View, ViewHead, type Fact } from "../parts/layout";
 import { CountLink, RecordLink, RelatedList } from "../parts/links";
@@ -56,14 +56,14 @@ export function BorrowerView({ row: b }: { row: Borrower }) {
                   <RecordLink
                     table="properties"
                     id={latest.property_id}
-                    note={(p) => p && `${latest.purpose} · ${p.city}, ${p.state}`}
+                    note={(p) => p && `${latest.purpose} · ${cityState(p)}`}
                   />
                 ) : null}
                 <RecordLink
                   table="loan_officers"
                   id={b.loan_officer_id}
                   avatar
-                  note={(o) => o && `${o.branch} · NMLS #${o.nmls_id}`}
+                  note={(o) => o && `${o.branch} · ${nmls(o)}`}
                 />
               </RelatedList>
             </Section>
@@ -90,7 +90,7 @@ const monthlyIncome = (b: Borrower) => b.annual_income_cents / 12;
 /** Where they work and what they earn. */
 const employment = (b: Borrower): Fact[] => [
   ["Employer", b.employer],
-  ["Position", b.job_title, b.years_employed ? `${b.years_employed} years` : undefined],
+  ["Position", b.job_title, b.years_employed ? plural(b.years_employed, "year") : undefined],
   ["Gross income", `${usd(b.annual_income_cents)} a year`, `${usd(monthlyIncome(b))} a month`],
   ...(b.co_borrower ? ([["Co-borrower", b.co_borrower]] satisfies Fact[]) : []),
 ];
@@ -110,29 +110,25 @@ const credit = (b: Borrower): Fact[] => [
  * Their record with us: how long, what they borrowed and owe, how they have paid. "…" while it loads. A customer
  * with no mortgages has nothing owed or paid to say: "None yet" says it once.
  */
-const record = (
+function record(
   b: Borrower,
   book: Book | undefined,
   payments: { all?: Payment[]; paid?: Paid },
-): Fact[] =>
-  book && !book.loans
-    ? [
-        ["Customer since", day(b.customer_since)],
-        ["Mortgages", "None yet"],
-      ]
-    : [
-        ["Customer since", day(b.customer_since)],
-        ["Mortgages", book ? (book.loans ? `${book.loans} · ${book.open} open` : "None yet") : "…"],
-        [
-          "Owed now",
-          book ? (book.balance ? usd(book.balance) : "Nothing") : "…",
-          book?.delinquent ? (
-            <span className="rv-warn">{book.delinquent} delinquent</span>
-          ) : undefined,
-        ],
-        [
-          "Payments",
-          payments.paid?.total ? onTime(payments.paid) : book && !book.open ? "No open loans" : "…",
-          payments.paid?.total ? <Payments rows={payments.all} /> : undefined,
-        ],
-      ];
+): Fact[] {
+  const since: Fact = ["Customer since", day(b.customer_since)];
+  if (book && !book.loans) return [since, ["Mortgages", "None yet"]];
+  return [
+    since,
+    ["Mortgages", book ? `${book.loans} · ${book.open} open` : "…"],
+    [
+      "Owed now",
+      book ? (book.balance ? usd(book.balance) : "Nothing") : "…",
+      book?.delinquent ? <span className="rv-warn">{book.delinquent} delinquent</span> : undefined,
+    ],
+    [
+      "Payments",
+      payments.paid?.total ? onTime(payments.paid) : book && !book.open ? "No open loans" : "…",
+      payments.paid?.total ? <Payments rows={payments.all} /> : undefined,
+    ],
+  ];
+}

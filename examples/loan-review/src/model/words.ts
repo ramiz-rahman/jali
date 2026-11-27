@@ -201,6 +201,13 @@ export function household(name: string, coBorrower: string | null) {
     : `${name} & ${coBorrower}`;
 }
 
+/** The city and state of an address: "Austin, TX". */
+export const cityState = (place: { city: string; state: string }) =>
+  `${place.city}, ${place.state}`;
+
 /** The city line of an address: "Austin, TX 78704". */
 export const cityLine = (place: { city: string; state: string; zip: string }) =>
-  `${place.city}, ${place.state} ${place.zip}`;
+  `${cityState(place)} ${place.zip}`;
+
+/** A loan officer's licence, as reviewers cite it: "NMLS #1548170". */
+export const nmls = (officer: { nmls_id: string }) => `NMLS #${officer.nmls_id}`;
