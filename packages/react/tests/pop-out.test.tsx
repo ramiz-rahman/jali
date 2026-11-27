@@ -18,6 +18,7 @@ import {
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { useState } from "react";
 import { createJali, memoryLocation, memoryStorage, pane, row } from "@jali/core";
+import { storeOf } from "@jali/core/adapter";
 import { JaliRoot, definePane } from "@jali/react";
 import { defaultFeatures, popOut, urlSync } from "./features";
 
@@ -212,6 +213,43 @@ describe("Pop out, the workspace's own window", () => {
     expect(open()).toHaveLength(1);
     act(() => end(r, jali));
     expect(open()).toHaveLength(0);
+  });
+
+  it("touches the window's look only when the look changes, not on every change of the instance (#29)", async () => {
+    const jali = make();
+    const r = render(<JaliRoot jali={jali} />);
+    await act(async () => {
+      fireEvent.click(popOutButton(r.container, "Note 1")!);
+      await Promise.resolve();
+    });
+    const win = open()[0]!;
+    const watch = new MutationObserver(() => {});
+    watch.observe(win.document.documentElement, { attributes: true, subtree: true });
+    // A drag in the main window writes the state every frame; focus moving is the same kind of change.
+    act(() => void jali.actions.focus("b"));
+    act(() => void jali.actions.focus("a"));
+    expect(watch.takeRecords()).toEqual([]);
+    expect(win.document.title).toBe("Note 1");
+    const s = storeOf(jali);
+    act(() => s.set({ settings: { ...s.get().settings, theme: "dark" } }));
+    const changed = watch.takeRecords().map((m) => m.attributeName);
+    expect(changed).toContain("data-theme");
+    watch.disconnect();
+  });
+
+  it("stops listening to the window's resize when the pane comes back (#18)", async () => {
+    const jali = make();
+    const r = render(<JaliRoot jali={jali} />);
+    await act(async () => {
+      fireEvent.click(popOutButton(r.container, "Note 1")!);
+      await Promise.resolve();
+    });
+    const win = open()[0]!;
+    const removed = vi.spyOn(win, "removeEventListener");
+    act(() =>
+      fireEvent.click(r.container.querySelector<HTMLButtonElement>(".jali-popped-out button")!),
+    );
+    expect(removed.mock.calls.some(([type]) => type === "resize")).toBe(true);
   });
 
   it("drops a window the browser gives after the workspace stopped", async () => {

@@ -180,25 +180,37 @@ function createWindow(): ReactPopOut & { started(store: JaliStore): () => void }
     // The instance's look, kept in step while the window is open: <html>'s attributes (a host's theme class), the
     // root's theme, tokens and direction, its title, and the page's zoom (the browser's ⌘+ doesn't carry over).
     const page = document.documentElement;
+    const copied = (name: string) => /^(class|dir|lang|data-.*)$/.test(name);
+    // Each write only when it changes something: this runs on every change of the instance (a drag's every frame),
+    // and a write the window doesn't need still recalculates its styles.
+    const put = (on: Element, name: string, value: string | null | undefined) => {
+      if (value == null) on.removeAttribute(name);
+      else if (on.getAttribute(name) !== value) on.setAttribute(name, value);
+    };
+    let tokens = "";
     const sync = () => {
       for (const a of Array.from(html.attributes))
-        if (a.name !== "style") html.removeAttribute(a.name);
-      for (const a of page.attributes)
-        if (/^(class|dir|lang|data-.*)$/.test(a.name)) html.setAttribute(a.name, a.value);
+        if (a.name !== "style" && !(copied(a.name) && page.hasAttribute(a.name)))
+          html.removeAttribute(a.name);
+      for (const a of page.attributes) if (copied(a.name)) put(html, a.name, a.value);
       // The root's data-theme is Jali's resolved theme (or the app's own), and none with `pageTheme: false`.
       const el = store.dom.root() as HTMLElement;
-      const theme = el.getAttribute?.("data-theme");
-      if (theme) root.setAttribute("data-theme", theme);
-      else root.removeAttribute("data-theme");
-      root.dir = store.env.dir ?? store.get().dir;
-      root.style.cssText = "";
+      put(root, "data-theme", el.getAttribute?.("data-theme") || null);
+      put(root, "dir", store.env.dir ?? store.get().dir);
       const vars: Record<string, string> = { ...spacingVars(store.env.spacing) };
       for (const k of el.style ?? [])
         if (k.startsWith("--jali-")) vars[k] = el.style.getPropertyValue(k);
-      for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
-      doc.title = store.model().title(pane);
+      const next = JSON.stringify(vars);
+      if (next !== tokens) {
+        tokens = next;
+        root.style.cssText = "";
+        for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+      }
+      const title = store.model().title(pane);
+      if (doc.title !== title) doc.title = title;
       const ratio = window.devicePixelRatio / (win.devicePixelRatio || 1);
-      html.style.zoom = Math.abs(ratio - 1) < 0.01 ? "" : String(ratio);
+      const zoom = Math.abs(ratio - 1) < 0.01 ? "" : String(ratio);
+      if (html.style.zoom !== zoom) html.style.zoom = zoom;
     };
     sync();
     const watch = new MutationObserver(sync);
@@ -243,6 +255,7 @@ function createWindow(): ReactPopOut & { started(store: JaliStore): () => void }
         offInput();
         watch.disconnect();
         media?.removeEventListener("change", onZoom);
+        win.removeEventListener("resize", sync);
       },
     };
     // The window's own close (its ×, another floating window, the page leaving) brings the pane back.
