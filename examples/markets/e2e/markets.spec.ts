@@ -77,7 +77,7 @@ test("the list menu opens over the desk without hiding a pane, and switches the 
   page,
 }) => {
   // A modal menu marks everything outside it aria-hidden; the panes must stay on screen.
-  await page.getByRole("combobox", { name: "List" }).click();
+  await page.getByRole("combobox", { name: "Switch list" }).click();
   await expect(page.getByRole("option", { name: "Crypto" })).toBeVisible();
   for (const pane of ["watch", "chart", "book", "tape", "quote", "news"])
     await expect(page.locator(`.jali-pane[data-pane="${pane}"]`)).toBeVisible();

@@ -19,13 +19,7 @@ import { useMarket, useQuotes } from "../../market/react";
 import type { Instrument } from "../../market/types";
 import { DEFAULT_LISTS, listName, useList } from "../../model/lists";
 import { useServices } from "../../services";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../../ui/atoms/select";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "../../ui/atoms/select";
 import { Empty } from "../../ui/molecules/Empty";
 import { openFollowing } from "../../workspace/actions";
 import { chart } from "../chart";
@@ -167,10 +161,9 @@ function Watchlist({
   return (
     <div className="pane-body watchlist">
       <div className="toolbar">
+        {/* The header names the list; the picker says what it does, and its menu marks the list on show. */}
         <Select value={params.list} onValueChange={(list) => openHere(watchlist({ list }))}>
-          <SelectTrigger aria-label="List">
-            <SelectValue />
-          </SelectTrigger>
+          <SelectTrigger aria-label="Switch list">Switch list</SelectTrigger>
           <SelectContent>
             {DEFAULT_LISTS.map((l) => (
               <SelectItem key={l.id} value={l.id}>
