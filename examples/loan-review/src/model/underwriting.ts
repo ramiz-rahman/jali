@@ -22,7 +22,7 @@ export const inFloodZone = (p: Pick<Property, "flood_zone">) => /^[AV]/.test(p.f
 const sum = <T>(rows: T[], of: (row: T) => number) => rows.reduce((s, r) => s + of(r), 0);
 
 /** The loan before the fee a purchase finances into it (programs.ts: `financedFee`). */
-export const baseAmount = (app: Application) =>
+const baseAmount = (app: Application) =>
   isPurchase(app)
     ? Math.round(app.amount_cents / (1 + (guidelines(app.program).financedFee?.rate ?? 0)))
     : app.amount_cents;

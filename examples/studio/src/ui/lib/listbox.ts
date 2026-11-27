@@ -11,7 +11,7 @@ import { clamp } from "./numbers";
 import { keyTarget, typingIn } from "./input";
 
 /** J/K and the arrows move by one, Page keys by ten, Home and End to the ends. The new index, or null. */
-export function listMove(e: KeyboardEvent, at: number, count: number): number | null {
+function listMove(e: KeyboardEvent, at: number, count: number): number | null {
   if (!count || typingIn(e)) return null;
   const to = keyTarget(e, {
     j: at + 1,

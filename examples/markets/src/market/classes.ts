@@ -16,7 +16,7 @@ interface ClassFacts {
   showsVolume: boolean;
 }
 
-export const CLASSES: Record<AssetClass, ClassFacts> = {
+const CLASSES: Record<AssetClass, ClassFacts> = {
   equity: { label: "Equity", tradable: true, continuous: false, showsVolume: true },
   govt: { label: "Government bond", tradable: true, continuous: false, showsVolume: true },
   corp: { label: "Corporate bond", tradable: true, continuous: false, showsVolume: true },

@@ -16,7 +16,7 @@ import {
 } from "jali-layout/react";
 import type { Jali } from "jali-layout";
 
-export const UNDO_MS = 8000;
+const UNDO_MS = 8000;
 
 const undoKeys = (store: Jali) => {
   const k = store.keymap.label("pane.undo_close");

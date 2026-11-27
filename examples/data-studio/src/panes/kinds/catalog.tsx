@@ -14,7 +14,7 @@ import { Shell, Empty } from "@jali-examples/shared/panes/shared/states";
  * the layout opens the list starts on the table that pane already shows (`selects: "table"`). A click or J/K moves it;
  * a double-click or ⌥↵ opens the table beside, following.
  */
-export function CatalogPane({ node, paused, focused, openBeside, peek, select }: PaneProps) {
+function CatalogPane({ node, paused, focused, openBeside, peek, select }: PaneProps) {
   const q = useCatalog({ paused });
   const tables = q.data ?? [];
   const selected = useJaliState((s) => s.selection[node.id]?.ref);

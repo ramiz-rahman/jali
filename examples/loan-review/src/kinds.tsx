@@ -24,7 +24,7 @@ function paused<P>(View: ComponentType<PaneProps<P>>) {
   };
 }
 
-export const overviewKind = definePane(KIND.overview, {
+const overviewKind = definePane(KIND.overview, {
   params: { item: Number },
   title: ({ item }) => `Application #${item} overview`,
   icon: LayoutIcon,
@@ -39,7 +39,7 @@ export const overviewKind = definePane(KIND.overview, {
  * records as links. Minimums stay narrow so two views fit side by side at 1440. They show the same objects as Data
  * Studio's record and related kinds, so a link to one already on the page goes to it, whichever kind the link names.
  */
-export const reviewRecordKind = definePane(KIND.record, {
+const reviewRecordKind = definePane(KIND.record, {
   params: recordParams,
   title: ({ table, id }) => recordTitle(table, id),
   icon: FileTextIcon,

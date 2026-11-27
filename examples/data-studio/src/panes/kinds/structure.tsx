@@ -7,7 +7,7 @@ import { erRef, tableInfoOf, tableRef } from "@jali-examples/shared/panes/shared
 import { NullChip, Shell } from "@jali-examples/shared/panes/shared/states";
 import { PaneGate } from "@jali-examples/shared/panes/shared/PaneGate";
 
-export function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
+function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
   const table = params.table as TableName;
   const cat = useCatalog({ paused });
   const info = tableInfoOf(cat.data, table);

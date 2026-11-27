@@ -14,7 +14,7 @@ import { Editor } from "./Editor";
 import { wordState, type Progress } from "./lines";
 
 /** A line's state in the list: plain values, so a row re-renders only when its own state changes. */
-export interface LineState {
+interface LineState {
   /** The text shown: the draft's, else the saved one. */
   text: string;
   /** Its start as printed in the gutter: session time, or the mission clock. */

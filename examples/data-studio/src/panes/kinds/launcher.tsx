@@ -36,7 +36,7 @@ function recordJump(q: string, tables: TableInfo[]): ObjectRef | null {
  * The launcher: what a split or a stack's "+" opens. A search over recent objects and tables, plus "New query".
  * Choosing fills this same pane (openHere); Esc on an untouched launcher closes it and returns focus.
  */
-export function LauncherPane({ node, focused, paused, openHere, dismiss }: PaneProps) {
+function LauncherPane({ node, focused, paused, openHere, dismiss }: PaneProps) {
   const { recent, isOpen, titleOf: titleFor } = useLauncher();
   const catalog = useCatalog({ paused });
   const [q, setQ] = useState("");

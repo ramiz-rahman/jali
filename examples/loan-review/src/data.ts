@@ -28,7 +28,7 @@ import { bookOf, paidOf } from "./model/underwriting";
 export const Paused = createContext(false);
 
 /** Whether this component's reads are paused: its pane is out of sight. */
-export const usePaused = () => useContext(Paused);
+const usePaused = () => useContext(Paused);
 
 /**
  * The most rows each read asks for (the data layer reads 100 without a limit). Each is above what the sample holds,

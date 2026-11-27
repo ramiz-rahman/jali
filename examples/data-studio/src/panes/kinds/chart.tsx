@@ -22,9 +22,9 @@ const MAX_BARS = 20;
  * The result handle to chart; none until the linked query has run. Results live only while the page is open, so the
  * run id stays out of the address (`link: false`): Back and Forward keep it, a reload starts without it.
  */
-export const chartParams = { runId: optional(String, { link: false }) };
+const chartParams = { runId: optional(String, { link: false }) };
 
-export function ChartPane({ params, paused }: PaneProps<typeof chartParams>) {
+function ChartPane({ params, paused }: PaneProps<typeof chartParams>) {
   const runId = params.runId;
   const w = useResultWindow(runId ?? "", 0, paused);
   const q = w.q;

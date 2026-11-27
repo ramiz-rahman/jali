@@ -12,23 +12,15 @@ import {
   type PaymentStatus,
 } from "./statuses";
 
-export const PROGRAMS = [
-  "Conventional",
-  "FHA",
-  "VA",
-  "USDA",
-  "Jumbo",
-  "HELOC",
-  "Home equity",
-] as const;
-export const PURPOSES = [
+const PROGRAMS = ["Conventional", "FHA", "VA", "USDA", "Jumbo", "HELOC", "Home equity"] as const;
+const PURPOSES = [
   "Purchase",
   "Rate-and-term refinance",
   "Cash-out refinance",
   "Home equity line",
   "Home equity loan",
 ] as const;
-export const OCCUPANCIES = ["Primary residence", "Second home", "Investment"] as const;
+const OCCUPANCIES = ["Primary residence", "Second home", "Investment"] as const;
 
 /** The loan program: what its guidelines are (programs.ts). */
 export type Program = (typeof PROGRAMS)[number];

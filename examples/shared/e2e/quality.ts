@@ -20,7 +20,7 @@ export const WIDTHS = [360, 390, 480, 600, 768, 900, 1024, 1280, 1440, 1680, 192
 const HEIGHT = (width: number) => (width < 768 ? 780 : 900);
 
 export type Theme = "light" | "dark";
-export const THEMES: readonly Theme[] = ["light", "dark"];
+const THEMES: readonly Theme[] = ["light", "dark"];
 
 interface QualityOptions {
   /** Console messages this example can't avoid, matched against the text; one pattern, as narrow as the messages
@@ -81,7 +81,7 @@ export const test = base.extend<QualityOptions & { consoleGuard: void }>({
  * settings under `<storage>:settings`, the `storage` the example passes to `createJali`. Only the first load is
  * changed: a test that switches the theme itself keeps its choice across a reload.
  */
-export async function useJaliTheme(page: Page, storage: string, theme: Theme) {
+async function useJaliTheme(page: Page, storage: string, theme: Theme) {
   await page.addInitScript(
     ([key, value]) => {
       if (sessionStorage.getItem("quality:theme-set")) return;
@@ -101,7 +101,7 @@ export async function useJaliTheme(page: Page, storage: string, theme: Theme) {
 
 // ---------- axe ----------
 
-export interface AxeViolation {
+interface AxeViolation {
   id: string;
   impact: string | null | undefined;
   help: string;
@@ -124,7 +124,7 @@ export interface KnownViolation {
  * axe on the whole page, against WCAG 2.2 A and AA and axe's best practices. `exclude` leaves selectors out of every
  * rule; `known` leaves nodes out of one rule.
  */
-export async function axe(
+async function axe(
   page: Page,
   {
     exclude = [],
@@ -166,7 +166,7 @@ export async function axe(
 
 // ---------- the width sweep ----------
 
-export interface FitProblem {
+interface FitProblem {
   width: number;
   problem: "page scrolls sideways" | "off screen" | "cut off" | "covered";
   what: string;
@@ -191,7 +191,7 @@ const settle = (page: Page) =>
  * A control scrolled out of a scrolling box, hidden, or inert is not on screen and is not read. `ignore` leaves out
  * controls inside these selectors.
  */
-export function fitProblems(page: Page, ignore: readonly string[] = []) {
+function fitProblems(page: Page, ignore: readonly string[] = []) {
   return page.evaluate((ignore) => {
     type Problem = { problem: string; what: string };
     const out: Problem[] = [];
@@ -298,7 +298,7 @@ export function fitProblems(page: Page, ignore: readonly string[] = []) {
 const SETTLE_MS = 3000;
 
 /** Every width in `widths`, then back to the size the test started at. Returns what didn't fit, at which width. */
-export async function sweep(
+async function sweep(
   page: Page,
   { widths = WIDTHS, ignore = [] }: { widths?: readonly number[]; ignore?: readonly string[] } = {},
 ): Promise<FitProblem[]> {

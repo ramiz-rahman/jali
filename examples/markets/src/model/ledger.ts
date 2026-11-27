@@ -119,7 +119,7 @@ export function totals(
 }
 
 /** A position after a fill: adding keeps an average price; reducing or flipping takes profit at the fill price. */
-export function applyFill(
+function applyFill(
   inst: Instrument,
   old: Position | undefined,
   signed: number,

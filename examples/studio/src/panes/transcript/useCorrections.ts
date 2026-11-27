@@ -59,5 +59,3 @@ export function useCorrections(view: SessionView) {
     discard: close,
   };
 }
-
-export type Corrections = ReturnType<typeof useCorrections>;

@@ -6,7 +6,7 @@
 import { useRef, type HTMLAttributes, type PointerEvent } from "react";
 
 /** While a drag runs: the drag's cursor everywhere, and no text selection under it. */
-export function dragCursor(cursor: string | null) {
+function dragCursor(cursor: string | null) {
   const s = document.documentElement.style;
   s.cursor = cursor ?? "";
   s.userSelect = cursor ? "none" : "";

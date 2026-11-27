@@ -11,7 +11,7 @@ const BW = 150,
   HEAD = 22,
   LINE = 15;
 
-export function ErPane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
+function ErPane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
   const table = params.table as TableName;
   const cat = useCatalog({ paused });
   const info = tableInfoOf(cat.data, table);

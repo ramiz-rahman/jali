@@ -53,7 +53,7 @@ const isObject = (v: unknown): v is Json =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** A finite number, from a number or a numeric string (REST sends prices as strings). */
-export function finite(v: unknown): number | undefined {
+function finite(v: unknown): number | undefined {
   const n = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN;
   return Number.isFinite(n) ? n : undefined;
 }

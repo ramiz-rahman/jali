@@ -32,7 +32,7 @@ export const DECISIONS = [
 ] as const satisfies readonly { status: ApplicationStatus; verb: string; short: string }[];
 
 /** A mortgage's standing: open while it is still being paid. */
-export const MORTGAGE_STATUS = {
+const MORTGAGE_STATUS = {
   current: { label: "Current", open: true },
   delinquent: { label: "Delinquent", open: true, warn: true },
   "paid off": { label: "Paid off", open: false },
@@ -40,7 +40,7 @@ export const MORTGAGE_STATUS = {
 } as const satisfies Record<string, StatusWords & { open: boolean }>;
 
 /** How a payment was made. */
-export const PAYMENT_STATUS = {
+const PAYMENT_STATUS = {
   "on time": { label: "On time" },
   late: { label: "Late" },
   missed: { label: "Missed" },

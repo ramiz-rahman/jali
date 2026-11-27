@@ -5,7 +5,7 @@
 import type { Readers, Topic, TopicData } from "./types";
 
 /** One key a topic: two panes on the same quote share one entry. */
-export const topicKey = (t: Topic) =>
+const topicKey = (t: Topic) =>
   `${t.channel}:${"symbol" in t ? (t.symbol ?? "*") : "*"}:${"range" in t ? t.range : ""}`;
 
 /** `snapshot`, from a reader for every channel. */

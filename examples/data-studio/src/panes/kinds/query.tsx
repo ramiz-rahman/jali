@@ -25,7 +25,7 @@ import { Empty, ErrorState, Loading, Shell } from "@jali-examples/shared/panes/s
 import { useResultWindow } from "@jali-examples/shared/panes/grid/useWindow";
 
 /** What a new query starts with: how orbital launches have ended. */
-export const DEFAULT_SQL =
+const DEFAULT_SQL =
   "SELECT outcome, count(*)::int AS launches\nFROM launches\nGROUP BY outcome\nORDER BY launches DESC";
 /** The "Query + chart + inspector" preset's query: orbital launch attempts in each decade since 1957. */
 export const LAUNCHES_BY_DECADE_SQL =
@@ -39,13 +39,13 @@ export const LAUNCHES_BY_DECADE_SQL =
 const OWN_SQL: ReadonlySet<string> = new Set([DEFAULT_SQL, LAUNCHES_BY_DECADE_SQL]);
 
 /** SQL that changes the data or its tables, rather than reading it. */
-export const changesData = (sql: string) =>
+const changesData = (sql: string) =>
   /^\s*(insert|update|delete|merge|truncate|drop|alter|create|grant|revoke)\b/i.test(sql);
 
 /** A query may come with its SQL, and a preset may ask it to run on load (never a link). A new query has neither. */
-export const queryParams = { sql: optional(String), autorun: appOnly(Boolean) };
+const queryParams = { sql: optional(String), autorun: appOnly(Boolean) };
 
-export function QueryPane({
+function QueryPane({
   params,
   node,
   paused,
