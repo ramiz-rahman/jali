@@ -200,20 +200,8 @@ const openPageStep: Step<[OpenPage?]> = {
 
 function openPage(x: Snapshot, o: OpenPage = {}): Outcome {
   const p = x.env.profile!;
-  const prev = x.s.page;
-  const item = o.item === undefined ? undefined : readItem(o.item, p.firstItem);
-  // What the address doesn't hold (`appOnly` and `link: false` params) stays on an opened pane still on screen.
-  const kinds = x.env.kinds.registry();
-  const onScreen = core.tree.panes(x.s.layout.root).map((n) => n.ref);
-  const opened = (o.investigation ?? []).map((ref) =>
-    o.fromUrl ? keepOwnRef(kinds, ref, onScreen) : ref,
-  );
-  const page: PageState = {
-    profile: p.id,
-    item: item ?? prev?.item ?? p.firstItem,
-    tab: roleOf(p, o.tab)?.id ?? prev?.tab ?? p.home,
-    mode: opened.length ? "split" : (prev?.mode ?? x.s.prefs.mode),
-  };
+  const opened = openedOf(x, o);
+  const page = pageStateOf(x, p, o, opened.length > 0);
   // Opened panes need Split view, but that is the link's need, not the person's choice: their mode stays theirs.
   const prefs = {
     ...keep(x, page.mode),
@@ -225,12 +213,8 @@ function openPage(x: Snapshot, o: OpenPage = {}): Outcome {
       ? single(p, page.item, page.tab, x.ctx)
       : split(y, p, page.item, page.tab, false);
   const { layout, view } = reopen(base, opened, base.view.focused ?? page.tab, x.ctx);
-  // A link's maximised pane, if the page's layout shows it (in Single view, only the view on screen). An opened pane is
-  // named by its place among those the link opened (`zoomOpened`), which are opened in that order after the views.
-  const { zoomed: named, ...given } = o.view ?? {};
-  const zoomed = o.zoomOpened
-    ? investigation(core.tree.panes(layout.root))[o.zoomOpened - 1]?.id
-    : named;
+  const { zoomed: _named, ...given } = o.view ?? {};
+  const zoomed = zoomedOf(layout, o);
   return {
     op: o.fromUrl ? "arrive" : "mode",
     layout,
@@ -240,6 +224,33 @@ function openPage(x: Snapshot, o: OpenPage = {}): Outcome {
     undo: [],
   };
 }
+
+/** The panes a link opened. What the address doesn't hold (`appOnly` and `link: false` params) stays on an opened pane
+ *  still on screen. */
+function openedOf(x: Snapshot, o: OpenPage): ObjectRef[] {
+  const kinds = x.env.kinds.registry();
+  const onScreen = core.tree.panes(x.s.layout.root).map((n) => n.ref);
+  return (o.investigation ?? []).map((ref) => (o.fromUrl ? keepOwnRef(kinds, ref, onScreen) : ref));
+}
+
+/** The page `o` opens: its item and view, else the page's as it was, else its first; Split view for opened panes. */
+function pageStateOf(x: Snapshot, p: ProfileBase, o: OpenPage, opens: boolean): PageState {
+  const prev = x.s.page;
+  return {
+    profile: p.id,
+    item: itemOf(p, o, prev),
+    tab: roleOf(p, o.tab)?.id ?? prev?.tab ?? p.home,
+    mode: opens ? "split" : (prev?.mode ?? x.s.prefs.mode),
+  };
+}
+
+const itemOf = (p: ProfileBase, o: OpenPage, prev: PageState | null) =>
+  (o.item === undefined ? undefined : readItem(o.item, p.firstItem)) ?? prev?.item ?? p.firstItem;
+
+/** A link's maximised pane, if the page's layout shows it (in Single view, only the view on screen). An opened pane is
+ *  named by its place among those the link opened (`zoomOpened`), which are opened in that order after the views. */
+const zoomedOf = (layout: Layout, o: OpenPage) =>
+  o.zoomOpened ? investigation(core.tree.panes(layout.root))[o.zoomOpened - 1]?.id : o.view?.zoomed;
 
 /** Back to the free layout: the person's own layout again. The page's mode and layout are kept for next time. */
 const leavePage: Step<[]> = {
