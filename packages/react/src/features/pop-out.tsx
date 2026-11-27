@@ -89,6 +89,39 @@ function copyStyles(from: Document, to: Document) {
   }
 }
 
+/** The page's <html> attributes the window copies: a host's theme class, its direction, language and data-*. */
+const copied = (name: string) => /^(class|dir|lang|data-.*)$/.test(name);
+
+/** Each write only when it changes something: the window's look is kept in step on every change of the instance (a
+ *  drag's every frame), and a write the window doesn't need still recalculates its styles. */
+const put = (on: Element, name: string, value: string | null | undefined) => {
+  if (value == null) on.removeAttribute(name);
+  else if (on.getAttribute(name) !== value) on.setAttribute(name, value);
+};
+
+/** The window's <html> takes the page's copied attributes, and drops the ones the page no longer has. */
+function syncHtml(html: HTMLElement, page: HTMLElement) {
+  for (const a of Array.from(html.attributes))
+    if (a.name !== "style" && !(copied(a.name) && page.hasAttribute(a.name)))
+      html.removeAttribute(a.name);
+  for (const a of page.attributes) if (copied(a.name)) put(html, a.name, a.value);
+}
+
+/** The instance root's spacing and --jali-* tokens. */
+function tokensOf(store: JaliStore, el: HTMLElement) {
+  const vars: Record<string, string> = { ...spacingVars(store.env.spacing) };
+  for (const k of el.style ?? [])
+    if (k.startsWith("--jali-")) vars[k] = el.style.getPropertyValue(k);
+  return vars;
+}
+
+/** The page's zoom, which the browser's ⌘+ doesn't carry over to the window. */
+function syncZoom(html: HTMLElement, win: Window) {
+  const ratio = window.devicePixelRatio / (win.devicePixelRatio || 1);
+  const zoom = Math.abs(ratio - 1) < 0.01 ? "" : String(ratio);
+  if (html.style.zoom !== zoom) html.style.zoom = zoom;
+}
+
 /** One window per instance: the slots of the instances this feature value is given to. */
 function createWindow(): ReactPopOut & { started(store: JaliStore): () => void } {
   const slots = new WeakMap<JaliStore, Slot>();
@@ -180,26 +213,14 @@ function createWindow(): ReactPopOut & { started(store: JaliStore): () => void }
     // The instance's look, kept in step while the window is open: <html>'s attributes (a host's theme class), the
     // root's theme, tokens and direction, its title, and the page's zoom (the browser's ⌘+ doesn't carry over).
     const page = document.documentElement;
-    const copied = (name: string) => /^(class|dir|lang|data-.*)$/.test(name);
-    // Each write only when it changes something: this runs on every change of the instance (a drag's every frame),
-    // and a write the window doesn't need still recalculates its styles.
-    const put = (on: Element, name: string, value: string | null | undefined) => {
-      if (value == null) on.removeAttribute(name);
-      else if (on.getAttribute(name) !== value) on.setAttribute(name, value);
-    };
     let tokens = "";
     const sync = () => {
-      for (const a of Array.from(html.attributes))
-        if (a.name !== "style" && !(copied(a.name) && page.hasAttribute(a.name)))
-          html.removeAttribute(a.name);
-      for (const a of page.attributes) if (copied(a.name)) put(html, a.name, a.value);
+      syncHtml(html, page);
       // The root's data-theme is Jali's resolved theme (or the app's own), and none with `pageTheme: false`.
       const el = store.dom.root() as HTMLElement;
       put(root, "data-theme", el.getAttribute?.("data-theme") || null);
       put(root, "dir", store.env.dir ?? store.get().dir);
-      const vars: Record<string, string> = { ...spacingVars(store.env.spacing) };
-      for (const k of el.style ?? [])
-        if (k.startsWith("--jali-")) vars[k] = el.style.getPropertyValue(k);
+      const vars = tokensOf(store, el);
       const next = JSON.stringify(vars);
       if (next !== tokens) {
         tokens = next;
@@ -208,9 +229,7 @@ function createWindow(): ReactPopOut & { started(store: JaliStore): () => void }
       }
       const title = store.model().title(pane);
       if (doc.title !== title) doc.title = title;
-      const ratio = window.devicePixelRatio / (win.devicePixelRatio || 1);
-      const zoom = Math.abs(ratio - 1) < 0.01 ? "" : String(ratio);
-      if (html.style.zoom !== zoom) html.style.zoom = zoom;
+      syncZoom(html, win);
     };
     sync();
     const watch = new MutationObserver(sync);
