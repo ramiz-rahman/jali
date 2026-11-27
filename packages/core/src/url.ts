@@ -169,13 +169,21 @@ interface PageLink {
 }
 /** The search string for `s`, keeping every param of `search` that is not the instance's. */
 export function buildSearch(search: string, s: UrlState, k: UrlKeys = urlKeys()): string {
+  return searchWith(search, s, k, core.encode);
+}
+
+/** The layout's code as an address writes it: `core.encode`, or a writer's own that remembers the codes it made. */
+type Encoder = (layout: Layout) => string;
+
+/** `buildSearch`, with the layout's code from `encode`. */
+function searchWith(search: string, s: UrlState, k: UrlKeys, encode: Encoder): string {
   const q = new URLSearchParams(search);
   // The instance's params all go, then come back after the host's in one order, so the same state always writes the
   // same address: a write that changes nothing makes no history entry. A peek is never in the address; an older
   // link's goes at the first write.
   for (const key of [k.zoom, k.scroll, k.peek]) q.delete(key);
   pageParams(q, s, k);
-  if (!s.page) q.set(k.layout, core.encode(s.layout));
+  if (!s.page) q.set(k.layout, encode(s.layout));
   // The preset the layout came from, so a link marks the right one and Reset rebuilds it. Only beside a layout.
   if (!s.page && s.presetId) q.set(k.preset, s.presetId);
   if (s.view.zoomed) q.set(k.zoom, zoomText(s, s.view.zoomed));
@@ -189,12 +197,18 @@ export function buildSearch(search: string, s: UrlState, k: UrlKeys = urlKeys())
 
 /** How long the instance's own params are for `s`, as `buildSearch` writes them (its encoder: the layout's code, the
  *  page's params, zoom, scroll and the preset), the host's left out: what `MAX_LINK_TEXT` limits. */
-export const linkText = (s: UrlState, k: UrlKeys = urlKeys()): number =>
-  ownText(new URLSearchParams(buildSearch("", s, k)), k);
+export const linkText = (
+  s: UrlState,
+  k: UrlKeys = urlKeys(),
+  encode: Encoder = core.encode,
+): number => ownText(new URLSearchParams(searchWith("", s, k, encode)), k);
 
 /** Whether an address for `s` could be read back whole: within every limit a link has (layout/codec/limits.ts). */
-export const fitsAddress = (s: UrlState, k: UrlKeys = urlKeys()): boolean =>
-  fitsLink(linkUsage(s.layout, !!s.page)) && linkText(s, k) <= MAX_LINK_TEXT;
+export const fitsAddress = (
+  s: UrlState,
+  k: UrlKeys = urlKeys(),
+  encode: Encoder = core.encode,
+): boolean => fitsLink(linkUsage(s.layout, !!s.page)) && linkText(s, k, encode) <= MAX_LINK_TEXT;
 
 /** A page link: its view, its item as the link wrote it (text; the page converts it to its profile's type), and the
  *  panes opened while investigating. `item` is undefined when the link names none. */
@@ -450,10 +464,20 @@ export function createUrlSync({
     const next = Object.keys(own).length ? [[key, own] as [string, PersonalSizes], ...rest] : rest;
     storage.set(sizesKey, JSON.stringify(next.slice(0, 12)));
   };
+  // One change is measured for the link budget, checked against the limits, read back and written: each layout is
+  // split and encoded once, and the same layout (a layout is never changed in place) reuses what was made of it.
+  const splits = new WeakMap<Layout, ReturnType<typeof splitPersonalSizes>>();
+  const codes = new WeakMap<Layout, string>();
+  const encode: Encoder = (layout) => {
+    let code = codes.get(layout);
+    if (code === undefined) codes.set(layout, (code = core.encode(layout)));
+    return code;
+  };
   /** What of `s` the address holds (in "local", without the sizes kept on the device), and those sizes. */
   const project = (s: UrlState): [UrlState, PersonalSizes | undefined] => {
     if (sizes !== "local" || s.page) return [s, undefined];
-    const split = splitPersonalSizes(s.layout);
+    let split = splits.get(s.layout);
+    if (!split) splits.set(s.layout, (split = splitPersonalSizes(s.layout)));
     return [{ ...s, layout: split.layout }, split.sizes];
   };
   let warned = false;
@@ -462,7 +486,7 @@ export function createUrlSync({
    *  page link with every pane it opens. Without the kinds (a writer no instance told them), only the limits count. */
   const readsBack = (s: UrlState) => {
     if (!kindsNow) return true;
-    const r = readSearch(buildSearch("", s, keys), kindsNow(), keys);
+    const r = readSearch(searchWith("", s, keys, encode), kindsNow(), keys);
     if (!s.page) return !!r && "layout" in r;
     const opened = core.tree.panes(s.layout.root).filter((p) => !p.role).length;
     return !!r && "page" in r && r.page.investigation.length === opened;
@@ -473,7 +497,7 @@ export function createUrlSync({
    *  address left as it was. */
   const linked = (s: UrlState): UrlState | undefined => {
     const [out, own] = project(s);
-    if (!fitsAddress(out, keys) || !readsBack(out)) {
+    if (!fitsAddress(out, keys, encode) || !readsBack(out)) {
       // Development only, behind the literal test a production build drops (dev.ts).
       try {
         if (process.env.NODE_ENV !== "production" && !warned)
@@ -490,7 +514,7 @@ export function createUrlSync({
     return out;
   };
   /** The address with this instance's params from `s`, keeping everyone else's. */
-  const search = (s: UrlState) => buildSearch(location.search(), s, keys);
+  const search = (s: UrlState) => searchWith(location.search(), s, keys, encode);
   /** Write `next` unless the address says it already, and say whether it wrote. */
   const go = (next: string, mode: "push" | "replace") => {
     if (next === location.search()) return false;
@@ -551,7 +575,7 @@ export function createUrlSync({
       return core.validate(joined, kinds).ok ? { ...r, layout: joined } : r;
     },
     // The address as `write` puts it: sizes kept on the device ("local") are left out of it.
-    measure: (s) => linkText(project(s)[0], keys),
+    measure: (s) => linkText(project(s)[0], keys, encode),
     readWith: (kinds) => void (kindsNow = kinds),
     cancel() {
       closed = true;
