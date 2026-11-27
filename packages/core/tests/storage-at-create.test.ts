@@ -18,6 +18,6 @@ it("keeps to localStorage when the window arrives after the module was imported"
       setItem: (k: string, v: string) => kept.set(k, v),
     },
   });
-  resolveOptions({ panes: [], id: "app" }).storage.set("layout", "x");
+  resolveOptions({ panes: [], id: "app" }).storage?.set("layout", "x");
   expect(kept.get("app:layout")).toBe("x");
 });
