@@ -54,6 +54,9 @@ export function createMarketsJali(services: Services, options: Options = {}): Ja
     settings: { theme: "dark" },
     // On a portrait phone: the watchlist above the chart it opened, rather than one at a time.
     phone: { stack: true },
+    // A chart or a book opened from the watchlist with no room is on screen at once: the panes in least use fold to
+    // make room, or it is the front tab. Markets is why this is Jali's default; "fold" would put it behind a chip.
+    noRoom: "show",
     ...jaliOptions,
     keyboard: {
       ...jaliOptions.keyboard,
