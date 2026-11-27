@@ -62,3 +62,28 @@ export function drawBars(g: CanvasRenderingContext2D, b: Bars) {
     g.fill();
   }
 }
+
+/**
+ * The playhead, one shape wherever a waveform shows it (the timeline, a segment's detail): a pin whose point stands
+ * on the time, and a 2px line down from it to `bottom`. `half` is half the pin's width.
+ */
+export function drawPlayhead(
+  g: CanvasRenderingContext2D,
+  px: number,
+  { top, bottom, half, colour }: { top: number; bottom: number; half: number; colour: string },
+) {
+  const tip = top + half * 2 + 1;
+  g.fillStyle = colour;
+  g.fillRect(px - 1, tip - 2, 2, bottom - tip + 2);
+  g.beginPath();
+  g.moveTo(px - half, top);
+  g.lineTo(px + half, top);
+  g.lineTo(px + half, top + half + 1);
+  g.lineTo(px, tip);
+  g.lineTo(px - half, top + half + 1);
+  g.closePath();
+  g.fill();
+  // A catch of light along the pin's top edge.
+  g.fillStyle = "rgb(255 255 255 / 0.5)";
+  g.fillRect(px - half + 1, top + 1, half * 2 - 2, 1);
+}

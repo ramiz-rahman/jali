@@ -13,7 +13,7 @@ import { envelopeOf, trackById } from "../../sessions/derive";
 import { clockTenths } from "../../sessions/format";
 import type { SegmentData, SessionData } from "../../sessions/types";
 import { prepare, screenPalette, useSize } from "../../ui/lib/canvas";
-import { drawBars } from "../../ui/lib/waveform";
+import { drawBars, drawPlayhead } from "../../ui/lib/waveform";
 
 /** The context shown either side of the segment, in seconds. */
 const MARGIN = 0.4;
@@ -82,11 +82,13 @@ export function MiniWave({
         g.fillRect(serif, foot, 7, 2);
       }
       if (playhead >= 0) {
-        const px = Math.round(x(pos));
-        g.fillStyle = c.played;
-        // Down to where the brackets' feet stand.
-        g.fillRect(px - 1, 3, 2, height - 5);
-        g.fillRect(px - 4, 0, 8, 3);
+        // The timeline's playhead, a size smaller, down to where the brackets' feet stand.
+        drawPlayhead(g, Math.round(x(pos)), {
+          top: 0,
+          bottom: height - 2,
+          half: 5,
+          colour: c.played,
+        });
       }
       if (hover !== null) {
         g.fillStyle = c.dim;

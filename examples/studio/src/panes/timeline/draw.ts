@@ -9,7 +9,7 @@ import { clock } from "../../sessions/format";
 import type { MarkerData, SegmentData, TrackData } from "../../sessions/types";
 import type { Envelope } from "../../sessions/derive";
 import type { ScreenPalette } from "../../ui/lib/canvas";
-import { drawBars } from "../../ui/lib/waveform";
+import { drawBars, drawPlayhead } from "../../ui/lib/waveform";
 
 /** The ruler: a row of timecodes over a row of flags. */
 export const RULER = 36;
@@ -184,17 +184,5 @@ const hover: Draw = (g, { hover: at, width, height, duration, markers: ms }, c, 
 /** The playhead: a hairline, with a cap in the timecodes' row (so it never covers a marker's name) pointing down. */
 const playhead: Draw = (g, { playhead: t, height }, c, x) => {
   if (t < 0) return;
-  const px = Math.round(x(t));
-  g.fillStyle = c.played;
-  g.fillRect(px - 1, 12, 2, height - 12);
-  g.beginPath();
-  g.moveTo(px - 6, 1);
-  g.lineTo(px + 6, 1);
-  g.lineTo(px + 6, 8);
-  g.lineTo(px, 14);
-  g.lineTo(px - 6, 8);
-  g.closePath();
-  g.fill();
-  g.fillStyle = "rgb(255 255 255 / 0.5)";
-  g.fillRect(px - 5, 2, 10, 1);
+  drawPlayhead(g, Math.round(x(t)), { top: 1, bottom: height, half: 6, colour: c.played });
 };
