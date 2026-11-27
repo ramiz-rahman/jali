@@ -2597,3 +2597,18 @@ who has read one example finds their way in another, and can tell what a part ma
   - The docs' other gaps: a reset action (new behaviour: what a reset clears), the drop under a point (Jali's rule
     lives inside its drag's closure; exporting it is a refactor), and pane rects during a divider drag (the model
     would have to change while a drag runs).
+
+## 28 Nov 2026 · Smaller functions cost about 4.6 KB gzipped, and the budgets moved with them
+
+- **Why:** fallow (see CONTRIBUTING.md, "Code quality") found 76 functions in core and 38 in React over the
+  complexity limits (cyclomatic 20, cognitive 15), the worst being `apply.ts` `step` (cyclomatic 102), `validate`'s
+  `visit` (66) and `PaneFrame` (57). Splitting them into named helpers and components left core with no critical or
+  high finding outside the legacy fitter the tests compare with, and React with none at all, but every new function
+  costs its name, parameters and destructuring after minifying. The owner chose the readable code: "2kb extra for
+  cleaner and more maintainable code seems like a good tradeoff", then the same for core's 2.6 KB.
+- **Cost (gzipped KB, what ships):** core bare 59.7 → 62.3, full 69.6 → 72.4, headless 55.0 → 57.2, layout 11.3 →
+  12.0; React bare 25.2 → 27.2, full 31.6 → 33.7. A full app, about 101 → 106 KB in all. The CSS didn't change.
+- **Speed:** unchanged or better. Refitting 200 panes, best of 25, against the code before: flat 15.7 → 13.6 ms,
+  nested 25.5 → 23.6 ms; a resize step (draw, refit, draw) the same within 0.5 ms.
+- **Now:** every JS budget in `tooling/size.mjs` is what the scenario ships plus about 1% (the room the budgets had
+  before), rounded up to 0.1 KB: core bare 63.1, full 73.3, headless 57.9, layout 12.2; React bare 27.6, full 34.2.

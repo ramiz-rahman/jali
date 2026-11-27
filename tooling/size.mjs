@@ -27,22 +27,26 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // change that grows it fails and has to say why. The next round sets a hard target from these numbers and the peers'.
 // docs/DECISIONS.md, "Stabilisation step 8: the size pass and new budgets", has the numbers; "Phase 3b's size" has
 // what each feature adds over the floor.
+//
+// Raised again on 28 Nov 2026 (the owner's decision): splitting the functions fallow found over the complexity limits
+// cost about 2.6 KB in core and 2 KB in React. Each budget is what ships plus about 1%, as before; docs/DECISIONS.md,
+// "Smaller functions cost about 4.6 KB gzipped", has the numbers.
 const BUDGETS = {
-  bare: { core: 60.4, react: 25.3, css: 8.9, phosphor: 0 },
-  minimal: { core: 63.7, react: 25.3, css: 8.9, phosphor: 0 },
-  full: { core: 70.4, react: 31.9, css: 8.9, phosphor: 1.7 },
-  "own-icons": { core: 64.9, react: 29, css: 8.9, phosphor: 0 },
-  headless: { core: 55.6 },
-  layout: { core: 11.4 },
-  "+url": { core: 63.7, react: 25.3 },
-  "+palette": { core: 60.9, react: 26.3 },
-  "+settings": { core: 60.9, react: 26.2 },
-  "+chooser": { core: 60.6, react: 26.6 },
-  "+rename": { core: 60.5, react: 25.8 },
-  "+popOut": { core: 60.6, react: 26.5 },
-  "+pressed": { core: 60.4, react: 25.9 },
-  "+defaults": { core: 64.8, react: 28.4 },
-  "+page": { core: 65.8, react: 26.4 },
+  bare: { core: 63.1, react: 27.6, css: 8.9, phosphor: 0 },
+  minimal: { core: 66.6, react: 27.6, css: 8.9, phosphor: 0 },
+  full: { core: 73.3, react: 34.2, css: 8.9, phosphor: 1.7 },
+  "own-icons": { core: 67.8, react: 31.2, css: 8.9, phosphor: 0 },
+  headless: { core: 57.9 },
+  layout: { core: 12.2 },
+  "+url": { core: 66.6, react: 27.6 },
+  "+palette": { core: 63.6, react: 28.7 },
+  "+settings": { core: 63.5, react: 28.5 },
+  "+chooser": { core: 63.3, react: 28.9 },
+  "+rename": { core: 63.2, react: 28.1 },
+  "+popOut": { core: 63.3, react: 28.8 },
+  "+pressed": { core: 63.1, react: 28.3 },
+  "+defaults": { core: 67.6, react: 30.7 },
+  "+page": { core: 68.6, react: 28.7 },
 };
 
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray
