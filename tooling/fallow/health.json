@@ -1443,17 +1443,6 @@
         "count": 1
       }
     },
-    "packages/react/src/pane/TabItem.tsx": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "packages/react/src/pane/TabOverflow.tsx": {
       "complexity_high": {
         "count": 2
