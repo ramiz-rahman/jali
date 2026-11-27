@@ -128,6 +128,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
         data-focused={focused || undefined}
         data-alone={alone || undefined}
         data-full-screen={full || undefined}
+        data-framed={(chrome.island && !full) || undefined}
         data-zoomed={zoomed || undefined}
         data-dragged={isDragged || undefined}
         data-drop-target={dropTarget || undefined}

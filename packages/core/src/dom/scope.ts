@@ -68,7 +68,7 @@ export function createDom(id: string): JaliDom {
     dragging: () => drag,
     setDragging: (what, divider) => {
       drag = what;
-      port.dragging(what, divider);
+      port.dragging(what, divider, el ?? undefined);
     },
     root,
     attach: (next) => {

@@ -43,6 +43,10 @@ What Jali, or building Jali with CyberSpec, made hard. Each entry: what we wante
   which unlights the focused frame so only the drop target is lit), and `.jali-grip`, `.jali-tab-fold-mark` and
   `.jali-tab-sep`, the bar's inner marks, recoloured to the bar's ink. **Did:** used them, in `shell.css` only. A
   pane attribute for "framed" and a layout attribute for "dragging" would make the frame public-API only.
+  **Now (27 Nov 2026):** both are public parts: `.jali-pane[data-framed]` and `[data-jali][data-dragging="pane"]`
+  (`row` or `column` for a divider). `shell.css` uses them in place of `.is-bare` and `body.jali-pane-dragging`, with
+  the same pixels at 1440, mid-drag and on a phone. `.jali-grip`, `.jali-tab-fold-mark` and `.jali-tab-sep` are still
+  private.
 - **Wanted:** a frame that marks the pane being worked in without outshouting it. **In the way:** the kit's titled
   panel fills its bar with the accent; on every pane at once the focused bar was the loudest thing on screen, and the
   4% and 12% accent washes on every body and bar turned daylight pink. **Did:** neutral bar and body; the focused

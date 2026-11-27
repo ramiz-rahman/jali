@@ -135,12 +135,12 @@ describe("a workspace's DomPort", () => {
 
     store.dom.setDragging("row");
     expect(isDividerDragging(store.dom)).toBe(true);
-    expect(port.dragging).toHaveBeenLastCalledWith("row", undefined);
+    expect(port.dragging).toHaveBeenLastCalledWith("row", undefined, undefined);
     store.dom.setDragging("pane");
     expect(isDividerDragging(store.dom)).toBe(false);
     store.dom.setDragging(null);
     expect(store.dom.dragging()).toBeNull();
-    expect(port.dragging).toHaveBeenLastCalledWith(null, undefined);
+    expect(port.dragging).toHaveBeenLastCalledWith(null, undefined, undefined);
   });
 
   it("is @jali/react's own once the workspace renders, and finds React's elements", () => {

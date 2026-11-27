@@ -55,8 +55,8 @@ export interface DomPort {
   shelf(root: ParentNode): HTMLElement | null;
   /** The chip in the shelf that takes focus: the roving one, else the first. */
   shelfChip(shelf: HTMLElement): HTMLElement | null;
-  /** A drag starts (`what`, and the divider dragged) or ends (`null`). */
-  dragging(what: DragKind | null, divider?: HTMLElement): void;
+  /** A drag starts (`what`, and the divider dragged) or ends (`null`), in the instance whose root is `root`. */
+  dragging(what: DragKind | null, divider?: HTMLElement, root?: Element): void;
   /** A brief highlight on a tab or a pane, so the eye finds where a pane went or what a link landed on. */
   flash(el: HTMLElement): void;
 }

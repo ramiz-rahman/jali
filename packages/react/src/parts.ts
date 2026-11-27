@@ -69,7 +69,13 @@ export const parts = {
     element: "div",
     area: "Layout",
     what: "The instance's root: the element `<JaliRoot>` renders, with your `className`.",
-    attributes: [],
+    attributes: [
+      {
+        name: "data-dragging",
+        means:
+          "While something is dragged by the pointer: `pane` (a pane, a tab or a page's tab), `row` or `column` (a divider between columns or rows). Absent otherwise. For a theme that unlights the focused pane while a drop target lights.",
+      },
+    ],
   },
   layer: {
     selector: "[data-jali-layer]",
@@ -121,6 +127,11 @@ export const parts = {
       { name: "data-focused", means: "Flag: the focused pane." },
       { name: "data-full-screen", means: "Flag: on the whole screen (`toggleFullScreen`)." },
       { name: "data-alone", means: "Flag: the only pane on screen (see the layout's)." },
+      {
+        name: "data-framed",
+        means:
+          "Flag: drawn as an island, with its border, corners and focus edge. Absent on a lone pane, on a phone (one pane at a time) and on the whole screen, which Jali draws full-bleed: a theme that draws its own frame draws it on `[data-framed]`.",
+      },
       { name: "data-zoomed", means: "Flag: maximised." },
       { name: "data-dragged", means: "Flag: being dragged." },
       { name: "data-drop-target", means: "Flag: the pane a drag would drop on." },

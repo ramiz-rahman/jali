@@ -88,7 +88,10 @@ export const reactDom: DomPort = {
   shelfChip: (shelf) =>
     shelf.querySelector<HTMLElement>('.jali-shelf-chip-main[tabindex="0"]') ??
     shelf.querySelector<HTMLElement>(".jali-shelf-chip-main"),
-  dragging(what, divider) {
+  dragging(what, divider, root) {
+    // On the root, for a theme: `[data-jali][data-dragging="pane"]` (parts.ts). The body's classes are Jali's own.
+    if (what) root?.setAttribute("data-dragging", what);
+    else root?.removeAttribute("data-dragging");
     const body = document.body.classList;
     body.toggle("jali-pane-dragging", what === "pane");
     body.toggle("jali-resizing", what === "row" || what === "column");

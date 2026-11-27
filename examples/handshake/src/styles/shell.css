@@ -168,7 +168,11 @@ body {
   /* While Jali's pane switcher is up (a phone), its tabs name the panes, so the name is said once: the pane's
      header keeps its controls and drops its title from view (screen readers still have it, as the region's name),
      and the status line doesn't echo it at the bottom. */
-  body:has(.jali-switch-list) .jali-pane.is-bare > .jali-pane-header .jali-pane-title h2 {
+  body:has(.jali-switch-list)
+    .jali-pane:not([data-framed])
+    > .jali-pane-header
+    .jali-pane-title
+    h2 {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -203,12 +207,12 @@ body {
  * in the line and the spine turn to the accent, the bar takes a light wash of it and the title its brightest ink. The
  * kit fills a titled panel's bar solid; on every pane at once that was the loudest thing on screen, louder than the
  * content, so the solid accent is kept for the one chosen layout in the top bar and the buttons that act.
- * Jali draws the pane, so this is the kit's frame recipe in the app's CSS rather than its data-frame, on Jali's own
- * class names (FINDINGS.md, "The pane frame"). A pane on its own (a phone, one pane) stays full-bleed with Jali's
+ * Jali draws the pane, so this is the kit's frame recipe in the app's CSS rather than its data-frame, on Jali's public
+ * parts (`[data-framed]`, FINDINGS.md, "The pane frame"). A pane on its own (a phone, one pane) stays full-bleed with Jali's
  * plain header.
  */
 @layer app {
-  .jali-pane:not(.is-bare) {
+  .jali-pane[data-framed] {
     --hs-pane-line: var(--cy-line-deco);
     --hs-bar: color-mix(in srgb, var(--cy-ink-hi) 4%, var(--cy-panel));
     --jali-pane-shadow-focused: none;
@@ -218,19 +222,19 @@ body {
     background: none;
   }
 
-  .jali-pane[data-focused]:not(.is-bare) {
+  .jali-pane[data-focused][data-framed] {
     --hs-pane-line: var(--cy-accent);
     --hs-bar: color-mix(in srgb, var(--cy-accent) 9%, var(--cy-panel));
   }
 
   /* The lit frame already says which pane has focus, so the kit's ring round a focused element would be a second
      frame round the frame: the pane is quiet, as the kit's data-focus-quiet containers are. Controls inside keep theirs. */
-  .jali-pane:not(.is-bare):focus-visible {
+  .jali-pane[data-framed]:focus-visible {
     outline: none;
   }
 
   /* During a drag the only lit frame is the drop's (Jali dims the pane in hand and unlights the focused one). */
-  body.jali-pane-dragging .jali-pane[data-focused]:not(.is-bare) {
+  [data-jali][data-dragging="pane"] .jali-pane[data-focused][data-framed] {
     --hs-pane-line: var(--cy-line-deco);
     --hs-bar: color-mix(in srgb, var(--cy-ink-hi) 4%, var(--cy-panel));
   }
@@ -253,7 +257,7 @@ body {
 
   /* The bar. Its lower line is drawn under its contents rather than as a border, so the open tab can stand over it
      and run on into the body. */
-  .jali-pane:not(.is-bare) > .jali-pane-header {
+  .jali-pane[data-framed] > .jali-pane-header {
     gap: 10px;
     border: 1px solid var(--hs-pane-line);
     border-block-end: 0;
@@ -264,12 +268,12 @@ body {
   }
 
   /* The pane being worked in: its title in the brightest ink. */
-  .jali-pane[data-focused]:not(.is-bare) > .jali-pane-header {
+  .jali-pane[data-focused][data-framed] > .jali-pane-header {
     color: var(--cy-ink-hi);
   }
 
   /* Everything on the bar takes its ink. */
-  .jali-pane:not(.is-bare)
+  .jali-pane[data-framed]
     > .jali-pane-header
     :is(
       .jali-grip,
@@ -287,7 +291,7 @@ body {
     color: inherit;
   }
 
-  .jali-pane:not(.is-bare) .jali-pane-title h2 {
+  .jali-pane[data-framed] .jali-pane-title h2 {
     font-family: var(--hs-font);
     font-size: var(--hs-text-body);
     font-weight: var(--hs-weight-title);
@@ -300,11 +304,11 @@ body {
      accent line the frame is drawn in. The rest are muted, a hairline between neighbours, and come up on hover.
      Jali's underline would be a second mark, so it is not drawn. Nothing changes a tab's width, so the strip does not
      shift when another tab is opened. */
-  .jali-pane:not(.is-bare) .jali-tab-indicator {
+  .jali-pane[data-framed] .jali-tab-indicator {
     display: none;
   }
 
-  .jali-pane:not(.is-bare) .jali-tab-item {
+  .jali-pane[data-framed] .jali-tab-item {
     --hs-tab-sep: color-mix(in srgb, currentColor 28%, transparent);
     border: 1px solid transparent;
     border-block: 0;
@@ -320,23 +324,23 @@ body {
   /* The strip starts flush against the spine, so the first key stands on the frame as the open one does at the bar's
      top. Each key insets its icon as far as the bar insets a title's (0.75rem: the key's 1px edge, then 11px), so a
      tab's icon and label line up with the titles of the panes above and below it. */
-  .jali-pane:not(.is-bare) .jali-tabbar {
+  .jali-pane[data-framed] .jali-tabbar {
     margin-inline-start: -0.75rem;
   }
 
-  .jali-pane:not(.is-bare) .jali-tab {
+  .jali-pane[data-framed] .jali-tab {
     padding-inline-start: 11px;
   }
 
   /* A tab is a pane's title, so it is set as the titles are. */
-  .jali-pane:not(.is-bare) .jali-tab-title {
+  .jali-pane[data-framed] .jali-tab-title {
     font-family: var(--hs-font);
     font-weight: var(--hs-weight-title);
     letter-spacing: 0.03em;
   }
 
   /* Drawn inside the tab, since the cut clips anything outside it. */
-  .jali-pane:not(.is-bare) .jali-tab-item + .jali-tab-item::after {
+  .jali-pane[data-framed] .jali-tab-item + .jali-tab-item::after {
     content: "";
     position: absolute;
     inset-block: 25%;
@@ -345,7 +349,7 @@ body {
     pointer-events: none;
   }
 
-  .jali-pane:not(.is-bare) .jali-tab-item:has(> .jali-tab[aria-selected="true"]) {
+  .jali-pane[data-framed] .jali-tab-item:has(> .jali-tab[aria-selected="true"]) {
     border-color: var(--hs-pane-line);
     background:
       linear-gradient(
@@ -359,36 +363,36 @@ body {
   }
 
   /* The others step back, and come up on hover. */
-  .jali-pane:not(.is-bare) .jali-tab-item:not(:has(> .jali-tab[aria-selected="true"])) {
+  .jali-pane[data-framed] .jali-tab-item:not(:has(> .jali-tab[aria-selected="true"])) {
     color: var(--cy-ink-mute);
   }
 
   /* Neither side of the open key needs the hairline. */
-  .jali-pane:not(.is-bare) .jali-tab-item:has(> .jali-tab[aria-selected="true"])::after,
-  .jali-pane:not(.is-bare)
+  .jali-pane[data-framed] .jali-tab-item:has(> .jali-tab[aria-selected="true"])::after,
+  .jali-pane[data-framed]
     .jali-tab-item:has(> .jali-tab[aria-selected="true"])
     + .jali-tab-item::after {
     content: none;
   }
 
   @media (hover: hover) {
-    .jali-pane:not(.is-bare) .jali-tab-item:not(:has(> .jali-tab[aria-selected="true"])):hover {
+    .jali-pane[data-framed] .jali-tab-item:not(:has(> .jali-tab[aria-selected="true"])):hover {
       background: color-mix(in srgb, var(--cy-ink) 8%, transparent);
       color: var(--cy-ink);
     }
   }
 
   /* The key's cut would clip a ring drawn outside it, so the tab's and its buttons' rings are drawn inside. */
-  .jali-pane:not(.is-bare) .jali-tab-item :focus-visible {
+  .jali-pane[data-framed] .jali-tab-item :focus-visible {
     outline-offset: -2px;
   }
 
   /* Tucked and folded tabs keep their dashed and dotted marks, drawn in the ink they sit on. */
-  .jali-pane:not(.is-bare) .jali-tab:is([data-tucked], [data-folded]):not([aria-selected="true"]) {
+  .jali-pane[data-framed] .jali-tab:is([data-tucked], [data-folded]):not([aria-selected="true"]) {
     border-bottom-color: currentColor;
   }
 
-  .jali-pane:not(.is-bare) .jali-tab-sep {
+  .jali-pane[data-framed] .jali-tab-sep {
     background: var(--hs-tab-sep, currentColor);
     opacity: 0.5;
   }
@@ -396,7 +400,7 @@ body {
   /* The bar's controls are one family, in a titled pane and a tabbed one alike: square, in the bar's ink, and lit by
      the same wash on hover or while their menu is open, focused pane or not. The pane's buttons are 26px; a tab's ×
      and put-back, inside the key, 24px. */
-  .jali-pane:not(.is-bare)
+  .jali-pane[data-framed]
     > .jali-pane-header
     :is(
       .jali-icon-btn,
@@ -409,7 +413,7 @@ body {
     border-radius: 0;
   }
 
-  .jali-pane:not(.is-bare)
+  .jali-pane[data-framed]
     > .jali-pane-header
     :is(
       .jali-icon-btn,
@@ -424,7 +428,7 @@ body {
   }
 
   /* The body: the same line, the plain panel, and the object's one cut corner, its edge drawn across the cut. */
-  .jali-pane:not(.is-bare) > .jali-pane-content {
+  .jali-pane[data-framed] > .jali-pane-content {
     border: 1px solid var(--hs-pane-line);
     border-block-start: 0;
     border-inline-start: 0;
@@ -447,7 +451,7 @@ body {
 
   /* "Following" and "+1", as the kit's badges read: square, tracked mono capitals, in the bar's ink, the same height
      and type in either header. */
-  .jali-pane:not(.is-bare) :is(.jali-follow-toggle, .jali-tab-more) {
+  .jali-pane[data-framed] :is(.jali-follow-toggle, .jali-tab-more) {
     height: 1.25rem;
     border-color: currentColor;
     background: none;
