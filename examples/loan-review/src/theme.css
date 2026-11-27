@@ -274,34 +274,32 @@ body {
 }
 
 /* ---------- Settings, in Loan review's look ----------
-   Jali's dialog is a plain list. Here: a wider sheet, each fieldset a titled block with its choices as framed options
-   (the chosen one darker-edged and filled), and the keyboard list as a quiet table with key caps. Square, as every other
-   frame in the app: its shadow, not its corners, says it floats. */
+   Jali's dialog is a plain list. Here: a sheet of short sections, each a title and its control. A choice is one framed
+   control, the chosen side filled, as the page bar's Single/Split; the pane cap a field with its rule beside; the keys a
+   quiet table of caps. Square, as every other frame in the app: its shadow, not its corners, says it floats. */
 .jali-settings {
-  width: min(34rem, calc(100vw - 2rem));
-  padding: 0 0 8px;
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 0 0 6px;
 }
 .jali-settings header {
   position: sticky;
   top: 0;
   z-index: 1;
-  height: 3.5rem;
-  padding: 0 12px 0 24px;
+  height: 3.25rem;
+  padding: 0 10px 0 20px;
   background: var(--jali-surface-raised);
   border-bottom: 1px solid var(--jali-border);
 }
 .jali-settings h2 {
-  font-size: 17px;
+  font-size: var(--type-heading);
   letter-spacing: var(--lr-track-title);
 }
 .jali-settings fieldset {
-  border-top: 0;
-  padding: 18px 24px 6px;
-  gap: 8px;
+  padding: 16px 20px;
+  gap: 0;
 }
-.jali-settings fieldset + fieldset {
-  border-top: 1px solid var(--jali-border);
-  margin-top: 12px;
+.jali-settings header + fieldset {
+  border-top: 0;
 }
 .jali-settings legend {
   text-transform: none;
@@ -311,50 +309,83 @@ body {
   color: var(--jali-text);
   margin-bottom: 10px;
 }
-/* Choices as framed options; the chosen one with a darker edge and a fill. */
-.jali-settings .jali-setting {
-  gap: 10px;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 1px solid var(--jali-border);
-  color: var(--jali-text-muted);
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease;
-  line-height: 1.35;
+/* A choice: one framed control, the chosen side filled. Each side as wide as its words where there is room (wrapping
+   only when narrow); Theme's three sides equal. The radio stays for keyboard and assistive technology, out of sight;
+   the side itself shows the choice and, inside its edge, the focus. A checkbox row (the status line's) stays a row. */
+.jali-settings fieldset:has(> .jali-setting [type="radio"]) {
+  grid-template-columns: repeat(2, auto);
 }
-.jali-settings .jali-setting:hover {
-  background: var(--jali-hover);
-}
-.jali-settings .jali-setting:has(input:checked) {
-  border-color: var(--jali-text-subtle);
-  background: var(--lr-paper-2);
-  color: var(--jali-text);
-}
-.jali-settings .jali-setting:has(input:focus-visible) {
-  outline: 2px solid var(--jali-accent);
-  outline-offset: 2px;
-}
-.jali-settings .jali-setting input {
-  accent-color: var(--jali-text);
-}
-/* Theme's three choices side by side. */
-.jali-settings fieldset:first-of-type {
+.jali-settings fieldset:has(> .jali-setting:nth-of-type(3) [type="radio"]) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.jali-settings fieldset:first-of-type legend {
+.jali-settings fieldset:has(> .jali-setting [type="radio"]) legend {
   grid-column: 1 / -1;
 }
+.jali-settings .jali-setting:has([type="radio"]) {
+  position: relative;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--jali-border-strong);
+  color: var(--jali-text-subtle);
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+.jali-settings .jali-setting + .jali-setting:has([type="radio"]) {
+  border-left: 0;
+}
+.jali-settings .jali-setting:has([type="radio"]):hover {
+  background: var(--jali-hover);
+  color: var(--jali-text);
+}
+.jali-settings .jali-setting:has([type="radio"]:checked) {
+  background: var(--jali-text);
+  color: var(--jali-surface);
+}
+.jali-settings .jali-setting [type="radio"] {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.jali-settings .jali-setting:has([type="radio"]:focus-visible) {
+  outline: 2px solid var(--jali-accent);
+  outline-offset: -5px;
+}
+.jali-settings .jali-setting:has([type="radio"]:checked:focus-visible) {
+  outline-color: var(--jali-surface);
+}
+.jali-settings .jali-setting [type="checkbox"] {
+  accent-color: var(--jali-text);
+}
+.jali-settings .jali-setting:has([type="checkbox"]) {
+  gap: 10px;
+  color: var(--jali-text-muted);
+}
+/* The pane cap: the field, its rule beside it in a quieter voice. */
 .jali-settings .jali-row-field {
-  gap: 12px;
-  line-height: 1.4;
+  gap: 14px;
+  font-size: var(--type-meta);
+  line-height: 1.45;
+  color: var(--jali-text-subtle);
 }
 .jali-settings .jali-row-field input {
-  width: 4rem;
-  height: 2.25rem;
+  flex: none;
+  width: 3.5rem;
+  height: 36px;
   border-color: var(--jali-border-strong);
+  font-size: var(--type-body);
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+.jali-settings .jali-row-field input:focus-visible {
+  outline: 2px solid var(--jali-accent);
+  outline-offset: -2px;
 }
 /* Keys: a quiet two-column table, each key a cap. */
 .jali-settings .jali-keys-list {
@@ -362,18 +393,21 @@ body {
 }
 .jali-settings .jali-keys-row {
   align-items: center;
-  padding: 7px 0;
+  padding: 6px 0;
   border-bottom: 1px solid var(--jali-border);
+}
+.jali-settings .jali-keys-row:first-child {
+  padding-top: 0;
 }
 .jali-settings .jali-keys-row:last-child {
   border-bottom: 0;
 }
 .jali-settings .jali-keys-row dt {
-  font-size: var(--type-body);
+  font-size: var(--type-meta);
 }
 .jali-settings .jali-keys-row kbd {
   display: inline-block;
-  padding: 2px 7px;
+  padding: 1px 6px;
   border: 1px solid var(--jali-border-strong);
   border-bottom-width: 2px;
   border-radius: var(--jali-radius-chip);
@@ -383,11 +417,6 @@ body {
   color: var(--jali-text);
 }
 .jali-settings .jali-keys-note {
-  margin-top: 8px;
-  font-size: var(--type-meta);
-}
-@media (max-width: 30rem) {
-  .jali-settings fieldset:first-of-type {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  margin-top: 10px;
+  font-size: var(--type-caption);
 }
