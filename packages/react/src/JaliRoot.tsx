@@ -52,7 +52,8 @@ export interface JaliRootProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   /** Rendered after the root, inside the provider: things that must sit outside the instance, such as a toaster
    *  (focus is never pulled back from outside the root). Inert, like the instance, while one of Jali's dialogs is
-   *  open; they sit in an element of their own (`data-jali-overlays`, `display: contents`) for that. */
+   *  open; they sit in an element of their own (`data-jali-overlays`, `display: contents`) for that. It takes the
+   *  root's `data-theme` and `--jali-*` tokens, and is inside the pane that is the browser's full screen while one is. */
   overlays?: ReactNode;
   /** Your own fieldsets, shown at the end of the settings panel (`<fieldset><legend>…</legend>…</fieldset>`), when
    *  the instance has one (the `settings()` feature). */
@@ -189,16 +190,21 @@ function Root({
       (rest as Record<string, unknown>)["data-theme"] !== undefined ? null : (
         <ThemeOnRoot layer={host} />
       )}
-      {overlays == null ? null : (
-        <div
-          data-jali-overlays=""
-          id={overlaysDomId(store.dom.id)}
-          dir={dir}
-          style={{ display: "contents" }}
-        >
-          {overlays}
-        </div>
-      )}
+      {/* The host's toaster, beside the layer and like it: in the full-screen pane while there is one, else no toast
+          would be on screen. */}
+      {overlays == null
+        ? null
+        : inside(
+            <div
+              data-jali-overlays=""
+              id={overlaysDomId(store.dom.id)}
+              dir={dir}
+              data-theme={theme}
+              style={{ ...tokens, display: "contents" }}
+            >
+              {overlays}
+            </div>,
+          )}
     </LabelContext.Provider>
   );
 }

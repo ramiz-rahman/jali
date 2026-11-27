@@ -54,7 +54,7 @@ Two things are yours to render. **The shelf** (tucked panes as chips): put `Shel
 
 - **`children`** (`ReactNode`): Rendered inside the root: `<JaliView>` and your chrome.
 
-- **`overlays`** (`ReactNode`): Rendered after the root: things that must sit outside the instance, such as a toaster. Focus is never pulled back from outside the root. While one of Jali's dialogs is open they are inert, as the instance behind it is, so a toast's Undo can't be reached until it closes; Jali's own announcements are still heard. They sit in an element of their own (`[data-jali-overlays]`, `display: contents`), so a toaster lays out as it would without it.
+- **`overlays`** (`ReactNode`): Rendered after the root: things that must sit outside the instance, such as a toaster. Focus is never pulled back from outside the root. While one of Jali's dialogs is open they are inert, as the instance behind it is, so a toast's Undo can't be reached until it closes; Jali's own announcements are still heard. They sit in an element of their own (`[data-jali-overlays]`, `display: contents`), so a toaster lays out as it would without it. That element takes the root's `data-theme` and `--jali-*` tokens, and while a pane is the browser's full screen it is inside that pane, so a toast is still on screen.
 
 - **`icons`** (`Partial<JaliIcons>`): Your own icons for any of the names Jali draws (`{ close: MyClose }`); the others stay Jali's. See [Icons](#icons).
 

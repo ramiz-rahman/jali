@@ -47,3 +47,38 @@ describe("the dialog layer", () => {
     expect(root.style.getPropertyValue("--jali-gap")).not.toBe("40px");
   });
 });
+
+describe("the overlays (#18)", () => {
+  it("take the root's data-theme and tokens, and go into a pane that is the browser's full screen", () => {
+    const jali = make();
+    render(
+      <JaliRoot
+        jali={jali}
+        data-theme="dark"
+        style={{ ["--jali-accent" as string]: "red" }}
+        overlays={<p>A toast</p>}
+      />,
+    );
+    const overlays = () => document.querySelector<HTMLElement>("[data-jali-overlays]")!;
+    expect(overlays().getAttribute("data-theme")).toBe("dark");
+    expect(overlays().style.getPropertyValue("--jali-accent")).toBe("red");
+    const section = document.querySelector<HTMLElement>('section[data-pane="a"]')!;
+    let full: Element | null = null;
+    Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => full });
+    try {
+      act(() => {
+        full = section;
+        document.dispatchEvent(new Event("fullscreenchange"));
+      });
+      expect(section.contains(overlays())).toBe(true);
+      expect(overlays().textContent).toBe("A toast");
+      act(() => {
+        full = null;
+        document.dispatchEvent(new Event("fullscreenchange"));
+      });
+      expect(section.contains(overlays())).toBe(false);
+    } finally {
+      delete (document as { fullscreenElement?: unknown }).fullscreenElement;
+    }
+  });
+});
