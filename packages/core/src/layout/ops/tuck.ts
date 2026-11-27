@@ -50,6 +50,68 @@ const centre = (b: PaneBox) => [b.rect.x + b.rect.width / 2, b.rect.y + b.rect.h
 interface Home {
   shown: string;
 }
+/** A home search for `pane`: where it is, and what of its own doesn't count as a home. */
+interface Search {
+  pane: PaneNode;
+  g: Geometry;
+  /** What shows in the pane's place. */
+  own: string | undefined;
+  ownGroup: string | undefined;
+  me: Geometry["boxes"] extends Map<string, infer B> ? B | undefined : never;
+  /** Panes in rows that scroll sideways: never a home. */
+  strips: ReadonlySet<string>;
+}
+
+/** The panes `slot` shows that could be the home. A slot that only shows the tucked pane's own group does not count. */
+function shownOf(h: Search, slot: LayoutNode): string[] {
+  const { pane, g } = h;
+  const ids = panes(slot)
+    .map((p) => p.id)
+    .filter((id) => id !== pane.id && !h.strips.has(id));
+  return [
+    ...new Set(ids.map((id) => shownFor(id, g)).filter((s): s is string => !!s && s !== h.own)),
+  ].filter((s) => !h.ownGroup || g.boxes.get(s)?.stackId !== h.ownGroup);
+}
+
+/** The home in `slot`: the source, else the pane on screen nearest the tucked pane. */
+function homeIn(h: Search, slot: LayoutNode): string | undefined {
+  const shown = shownOf(h, slot);
+  if (!shown.length) return undefined;
+  const { pane, g, me } = h;
+  if (pane.linkedTo && shown.includes(pane.linkedTo)) return pane.linkedTo;
+  if (!me) return shown[0];
+  const [mx, my] = centre(me);
+  const away = (id: string) => {
+    const [x, y] = centre(g.boxes.get(id)!);
+    return Math.hypot(x - mx, y - my);
+  };
+  return shown.sort((a, b) => away(a) - away(b))[0];
+}
+
+/** The pane's source, on screen in an adjacent sibling slot. */
+function sourceBeside(h: Search, adjacent: (LayoutNode | undefined)[]): string | undefined {
+  const source = h.pane.linkedTo;
+  if (!source || h.strips.has(source)) return undefined;
+  const beside = adjacent.some((slot) => slot && holds(slot, source));
+  return beside && shownFor(source, h.g) === source ? source : undefined;
+}
+
+const firstHome = (h: Search, slots: LayoutNode[]) => {
+  for (const slot of slots) {
+    const s = homeIn(h, slot);
+    if (s) return s;
+  }
+  return undefined;
+};
+
+/** The home among `child`'s siblings in `level`: the source beside it, else the nearest previous, else the next. */
+function homeAt(h: Search, level: LayoutNode & { children: LayoutNode[] }, child: LayoutNode) {
+  const at = level.children.findIndex((c) => c.id === child.id);
+  const prev = level.children.slice(0, at).reverse(),
+    next = level.children.slice(at + 1);
+  return sourceBeside(h, [prev[0], next[0]]) ?? firstHome(h, prev) ?? firstHome(h, next);
+}
+
 /**
  * The home: the pane's source if it is on screen in an adjacent sibling slot; otherwise the nearest previous sibling
  * slot with something on screen; otherwise the nearest next one. Within a slot, the source, else the pane on screen
@@ -57,65 +119,24 @@ interface Home {
  * the search moves out one split level.
  */
 function chooseHome(layout: Layout, pane: PaneNode, g: Geometry): Home | undefined {
-  const own = shownFor(pane.id, g);
-  const ownGroup = g.boxes.get(pane.id)?.stackId;
-  const me = g.boxes.get(pane.id);
-  const strips = inStrips(layout.root);
-  const candidates = (slot: LayoutNode) => {
-    const ids = panes(slot)
-      .map((p) => p.id)
-      .filter((id) => id !== pane.id && !strips.has(id));
-    const shown = [
-      ...new Set(ids.map((id) => shownFor(id, g)).filter((s): s is string => !!s && s !== own)),
-    ].filter((s) => !ownGroup || g.boxes.get(s)?.stackId !== ownGroup);
-    if (!shown.length) return undefined;
-    if (pane.linkedTo && shown.includes(pane.linkedTo)) return pane.linkedTo;
-    if (me) {
-      const [mx, my] = centre(me);
-      return shown.sort((a, b) => {
-        const [ax, ay] = centre(g.boxes.get(a)!),
-          [bx, by] = centre(g.boxes.get(b)!);
-        return Math.hypot(ax - mx, ay - my) - Math.hypot(bx - mx, by - my);
-      })[0];
-    }
-    return shown[0];
+  const h: Search = {
+    pane,
+    g,
+    own: shownFor(pane.id, g),
+    ownGroup: g.boxes.get(pane.id)?.stackId,
+    me: g.boxes.get(pane.id),
+    strips: inStrips(layout.root),
   };
   let child: LayoutNode = pane;
   let level = parent(layout.root, pane.id);
   while (level && isSplit(level)) {
-    const at = level.children.findIndex((c) => c.id === child.id);
-    const prev = level.children.slice(0, at).reverse(),
-      next = level.children.slice(at + 1);
-    let found: { shown: string; slot: LayoutNode } | undefined;
-    if (pane.linkedTo && !strips.has(pane.linkedTo))
-      for (const slot of [prev[0], next[0]]) {
-        if (
-          !found &&
-          slot &&
-          holds(slot, pane.linkedTo) &&
-          shownFor(pane.linkedTo, g) === pane.linkedTo
-        )
-          found = { shown: pane.linkedTo, slot };
-      }
-    for (const slot of prev) {
-      if (found) break;
-      const s = candidates(slot);
-      if (s) found = { shown: s, slot };
-    }
-    for (const slot of next) {
-      if (found) break;
-      const s = candidates(slot);
-      if (s) found = { shown: s, slot };
-    }
-    if (found) {
-      return { shown: found.shown };
-    }
+    const shown = homeAt(h, level, child);
+    if (shown) return { shown };
     child = level;
     level = parent(layout.root, level.id);
   }
   return undefined;
 }
-
 /** One resolve and home search serves both the guard and the operation. */
 function check(layout: Layout, paneId: string, ctx: LayoutContext): TuckCheck {
   const node = find(layout.root, paneId);
