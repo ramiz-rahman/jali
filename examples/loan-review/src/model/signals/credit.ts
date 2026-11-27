@@ -4,8 +4,8 @@ import { guidelines } from "../programs";
 import type { Borrower, Mortgage, Payment } from "../rows";
 import { NEAR_MINIMUM, scoreBand, STRONG_SCORE } from "../scores";
 import { isDelinquent } from "../statuses";
-import { paidOf } from "../underwriting";
-import { onTime, plural } from "../words";
+import { paidOf, paidTone } from "../underwriting";
+import { offTime, onTime, plural } from "../words";
 import type { AreaCheck, Finding } from ".";
 
 export const credit: AreaCheck = ({ app, borrower, mortgages, payments }: Case) => {
@@ -56,12 +56,12 @@ function history(
       text: borrower?.first_time_buyer ? "First-time homebuyer" : "No mortgage with us yet",
       detail: "No mortgage payment history on file",
     };
-  if (paid.total && paid.onTime < paid.total)
+  if (paid.total && paidTone(paid) === "warn")
     return {
       id: "history",
       tone: "warn",
       text: `${plural(paid.late + paid.missed, "late payment")} in 12 months`,
-      detail: `${onTime(paid)}${paid.missed ? `, ${paid.missed} missed` : ""}`,
+      detail: `${offTime(paid)} · ${onTime(paid)}`,
     };
   if (paid.total)
     return {

@@ -2,8 +2,9 @@ import { describe, expect, it } from "vite-plus/test";
 import { assess } from "./assessment";
 import type { Case } from "./case";
 import { borrower, first, home, paid, purchase } from "./fixtures";
-import type { Application } from "./rows";
-import { monthlyPayment, qualify } from "./underwriting";
+import type { Application, Mortgage } from "./rows";
+import type { PaymentStatus } from "./statuses";
+import { monthlyPayment, paidOf, paidTone, qualify } from "./underwriting";
 
 const signals = (theCase: Case) => assess(theCase).signals;
 
@@ -112,7 +113,27 @@ describe("review signals", () => {
     expect(find(out, "history")).toMatchObject({
       tone: "warn",
       text: "1 late payment in 12 months",
+      detail: "1 late, Jan 2026 · 2 of 3 on time",
     });
+  });
+
+  it("tones a missed payment as one to look at, like a late one: only a loan behind now is an issue", () => {
+    const history = (mortgage: Mortgage, ...statuses: PaymentStatus[]) =>
+      find(
+        signals({
+          app: purchase,
+          borrower,
+          property: home,
+          mortgages: [mortgage],
+          payments: paid(...statuses),
+        }),
+        "history",
+      )?.tone;
+    expect(history(first(), "on time", "missed")).toBe("warn");
+    expect(history(first(), "on time", "late")).toBe("warn");
+    expect(history(first({ status: "delinquent" }), "on time", "missed")).toBe("risk");
+    expect(paidTone(paidOf(paid("on time", "missed")))).toBe("warn");
+    expect(paidTone(paidOf(paid("on time")))).toBe("ok");
   });
 
   it("reads the program's rules, not its name: FHA's insurance for life, an ARM, a jumbo within the limit", () => {

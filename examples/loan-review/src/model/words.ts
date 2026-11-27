@@ -158,11 +158,18 @@ export function tenure(since: string, until: string): string {
 export const onTime = (paid: Paid, noun?: string) =>
   `${paid.onTime} of ${paid.total}${noun ? ` ${noun}` : ""} on time`;
 
-/** What wasn't on time: "1 late, 2 missed". */
-export const offTime = (paid: Paid) =>
-  [paid.late && `${paid.late} late`, paid.missed && `${paid.missed} missed`]
+/**
+ * What wasn't on time, and when the latest of it was due, since a payment missed last month reads differently from
+ * one eleven months ago: "1 missed, Mar 2026", "1 late, 2 missed, latest Mar 2026".
+ */
+export function offTime(paid: Paid) {
+  const what = [paid.late && `${paid.late} late`, paid.missed && `${paid.missed} missed`]
     .filter(Boolean)
     .join(", ");
+  if (!paid.lastOffDue) return what;
+  const when = monthYear(paid.lastOffDue);
+  return `${what}, ${paid.late + paid.missed > 1 ? `latest ${when}` : when}`;
+}
 
 /** What a borrower owes us now, in a line: "$412,000 owed", "Paid in full", "None". */
 export const owed = (book: Book) =>

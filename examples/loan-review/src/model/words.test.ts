@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vite-plus/test";
 import { purchase } from "./fixtures";
-import { counted, day, loanTerm, monthDay, monthYear, product, rateKind, when } from "./words";
+import {
+  counted,
+  day,
+  loanTerm,
+  monthDay,
+  monthYear,
+  offTime,
+  product,
+  rateKind,
+  when,
+} from "./words";
 
 describe("dates", () => {
   it("says a date day first, in UTC", () => {
@@ -51,5 +61,15 @@ describe("counts", () => {
     expect(counted(5, "application")).toBe("5 applications");
     expect(counted(13, "loan")).toBe("13 loans");
     expect(counted(undefined, "other application")).toBe("Other applications");
+  });
+});
+
+describe("payments", () => {
+  const paid = { total: 12, onTime: 11, late: 0, missed: 1, lastOffDue: "2026-03-01" };
+  it("says what wasn't on time, and when", () => {
+    expect(offTime(paid)).toBe("1 missed, Mar 2026");
+    expect(offTime({ ...paid, onTime: 9, late: 1, missed: 2 })).toBe(
+      "1 late, 2 missed, latest Mar 2026",
+    );
   });
 });

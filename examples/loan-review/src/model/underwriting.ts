@@ -201,6 +201,8 @@ export interface Paid {
   onTime: number;
   late: number;
   missed: number;
+  /** When the latest late or missed payment was due; undefined when every one was on time. */
+  lastOffDue?: string;
 }
 
 export function paidOf(payments: Payment[]): Paid {
@@ -210,5 +212,17 @@ export function paidOf(payments: Payment[]): Paid {
     onTime: count("on time"),
     late: count("late"),
     missed: count("missed"),
+    lastOffDue: payments
+      .filter((p) => p.status !== "on time")
+      .map((p) => p.due_on)
+      .sort()
+      .at(-1),
   };
 }
+
+/**
+ * How a record of payments reads to an underwriter, wherever it is shown: a late or a missed one is to look at (ask
+ * why), never a problem by itself. A loan behind now is a problem, and that is its mortgage's status (delinquent),
+ * not its payments'.
+ */
+export const paidTone = (paid: Paid): "ok" | "warn" => (paid.onTime < paid.total ? "warn" : "ok");

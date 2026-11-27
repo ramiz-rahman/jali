@@ -7,7 +7,7 @@ import { Empty } from "@jali-examples/shared/panes/shared/states";
 import { useBorrowerName, usePayments } from "../../data";
 import type { Mortgage } from "../../model/rows";
 import { isDelinquent } from "../../model/statuses";
-import { bookOf, type Paid } from "../../model/underwriting";
+import { bookOf, paidTone, type Paid } from "../../model/underwriting";
 import { monthYear, offTime, onTime, plural, usd } from "../../model/words";
 import { mortgageCols as cols } from "../columns/mortgages";
 import { BookTotals, Delinquent, Stat } from "../parts/figures";
@@ -83,15 +83,15 @@ const NoLoans = ({ label }: { label: string }) => (
   </View>
 );
 
-/** How the last twelve months' payments went: a late one to look at, a missed one an issue, as Overview says them. */
+/** How the last twelve months' payments went: a late or missed one is to look at (`paidTone`), as Overview says it. */
 function LastYear({ paid }: { paid: Paid | undefined }) {
-  const off = paid && paid.total !== paid.onTime;
+  const off = paid && paidTone(paid) === "warn";
   return (
     <Stat
       label="Last 12 months"
       value={paid ? (paid.total ? onTime(paid) : "No payments due") : "…"}
       note={off ? offTime(paid) : undefined}
-      tone={off ? (paid.missed ? "risk" : "warn") : undefined}
+      tone={off ? "warn" : undefined}
     />
   );
 }
