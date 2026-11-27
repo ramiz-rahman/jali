@@ -13,7 +13,7 @@ import { createStore, useStore } from "../state/store";
 export interface Drop {
   day: number;
   /** Where in the day, counted without the dragged stop; undefined: the end. */
-  index?: number;
+  index?: number | undefined;
 }
 
 export interface StopDrag {

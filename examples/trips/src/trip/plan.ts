@@ -219,7 +219,7 @@ export interface Step {
   place: Place;
   role: StepRole;
   /** The leg that reaches it; the start has none. */
-  legIn?: Leg;
+  legIn?: Leg | undefined;
   /** Reached, in minutes after midnight. */
   arrive: number;
   /** Left: after its visit for a stop; a hotel or an airport keeps no one. */

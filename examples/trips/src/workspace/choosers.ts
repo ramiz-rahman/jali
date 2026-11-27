@@ -23,7 +23,7 @@ export function chooseDay(
     except,
     city,
     hint = (d) => `${f.day(d.date)}, ${CITY[d.city].name}, ${d.stops.length} stops`,
-  }: { except?: number; city?: CityId; hint?: (d: Day) => string } = {},
+  }: { except?: number | undefined; city?: CityId; hint?: (d: Day) => string } = {},
 ) {
   jali.dialogs.choose({
     title,

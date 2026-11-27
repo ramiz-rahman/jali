@@ -127,8 +127,8 @@ export function layoutPins(
 
 /** A pin as a pile's badge reads it: its day and stop number, for one of the day's stops; nothing for any other. */
 export interface PileStop {
-  day?: number;
-  order?: number;
+  day?: number | undefined;
+  order?: number | undefined;
 }
 
 /**

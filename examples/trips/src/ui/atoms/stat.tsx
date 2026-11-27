@@ -11,7 +11,7 @@ export function Stat({
   label: string;
   value: ReactNode;
   sub?: ReactNode;
-  tone?: "over";
+  tone?: "over" | undefined;
 }) {
   return (
     <div className="stat" data-tone={tone}>

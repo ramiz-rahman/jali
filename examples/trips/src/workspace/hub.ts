@@ -69,7 +69,7 @@ export function selectPlace(
   jali: Jali,
   services: Services,
   id: string,
-  { from, open = false }: { from?: NodeId; open?: boolean } = {},
+  { from, open = false }: { from?: NodeId | undefined; open?: boolean } = {},
 ): NodeId | undefined {
   const ref = placeRef(id);
   const maps = mapsOf(jali.model());

@@ -44,8 +44,7 @@ const namesMissing = (v: Json) =>
   MISSING_IMAGES.some((id) => JSON.stringify(v ?? null).includes(`"${id}"`));
 
 /** The properties of `props` that don't name a missing image. */
-function withoutMissing<T extends object>(props: T | undefined): T | undefined {
-  if (!props) return props;
+function withoutMissing<T extends object>(props: T): T {
   return Object.fromEntries(Object.entries(props).filter(([, v]) => !namesMissing(v))) as T;
 }
 
@@ -54,8 +53,8 @@ export const repairStyle: TransformStyleFunction = (_previous, next) => ({
   layers: next.layers.map((layer) => {
     const mended = { ...layer } as typeof layer & {
       filter?: Json;
-      layout?: object;
-      paint?: object;
+      layout?: object | undefined;
+      paint?: object | undefined;
     };
     if (mended.filter !== undefined) mended.filter = mendFilter(mended.filter);
     if (mended.layout) mended.layout = withoutMissing(mended.layout);

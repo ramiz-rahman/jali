@@ -29,7 +29,13 @@ export function Bookings({ budget, disabled }: { budget: TripBudget; disabled?: 
   );
 }
 
-function BookingRow({ booking: b, disabled }: { booking: Booking; disabled?: boolean }) {
+function BookingRow({
+  booking: b,
+  disabled,
+}: {
+  booking: Booking;
+  disabled?: boolean | undefined;
+}) {
   const jali = useJali();
   const services = useServices();
   if (b.kind === "flight") {
