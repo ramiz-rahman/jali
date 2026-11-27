@@ -29,12 +29,17 @@ export function createCatalog(
 ) {
   const names = dataset.tables;
   let metadata: TableInfo[] | undefined;
+  // The read in flight: panes that open together (a list and its record) wait for one read, not one each.
+  let reading: Promise<TableInfo[]> | undefined;
   const catalog = async (): Promise<TableInfo[]> => {
-    await ready();
     if (metadata) {
       onCacheHit();
       return metadata;
     }
+    return (reading ??= read().finally(() => (reading = undefined)));
+  };
+  const read = async (): Promise<TableInfo[]> => {
+    await ready();
     const columns =
       await call<ColumnRow>(`SELECT table_name, column_name, data_type, is_nullable, ordinal_position
       FROM information_schema.columns WHERE table_schema = 'public' ORDER BY table_name, ordinal_position`);

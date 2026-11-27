@@ -55,10 +55,10 @@ export function TableGrid({
     return { where, contains };
   }, [fixedWhere, filters, info]);
   const filtered = Object.values(filters).some((t) => t.trim());
-  // Unsorted grids order by the primary key: Postgres moves an updated row to the end of an unordered scan, so an edit
-  // would otherwise make the row jump out of its place in every table pane that shows it.
-  const pkColumn = info?.columns.find((c) => c.primaryKey)?.name;
-  const order = orderByString(sort) ?? orderBy ?? (pkColumn ? `${pkColumn} ASC` : undefined);
+  // Unsorted, it asks for no order: the data layer orders by the primary key itself (entities.ts), so an edit never
+  // moves a row. Naming the key here, once the table's columns arrived, made the first page a second cache entry and
+  // fetched it twice.
+  const order = orderByString(sort) ?? orderBy;
   const w = useWindowRows(table, { where, contains, orderBy: order }, paused);
   // A filter or sort keeps the selection on the same row; a row filtered out stays in the following detail, noted.
   const rowRefFor = info
