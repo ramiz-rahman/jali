@@ -1,4 +1,4 @@
-/* The status line (shell/status-line.tsx): built with Jali, the shelf, the keys, and the note that prices are made up. */
+/* The status line (shell/status-line.tsx): built with Jali, the shelf, a word while maximised, and the note that prices are made up. */
 @layer app {
   .status {
     display: flex;
@@ -22,12 +22,6 @@
   }
   .status-note-short {
     display: none;
-  }
-  /* The keys hint goes whole rather than ending mid-word ("⌘K comma…") once it would be cut; "Esc to restore" stays. */
-  @media (max-width: 1180px) {
-    .status-hint:not([data-zoomed]) {
-      display: none;
-    }
   }
   @media (max-width: 700px) {
     .status-hint {

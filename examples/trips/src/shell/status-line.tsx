@@ -1,28 +1,19 @@
 /**
- * The status line: Jali's shelf (tucked and folded panes, as chips), the keys worth knowing, read from the keymap,
- * and a plain note that the businesses and prices are made up.
+ * The status line: Jali's shelf (tucked panes, as chips), a word while a pane is maximised, and a plain note that the
+ * businesses and prices are made up. No row of keys: ⌘K lists every command with its key, and the top bar's search
+ * shows its /.
  */
-import { Shelf, useJali, useJaliState } from "jali-layout/react";
+import { Shelf, useJaliState } from "jali-layout/react";
 import { BuiltWithJali, Maker } from "@jali-examples/shared/maker/maker";
 import "./status-line.css";
 
 export function StatusLine() {
-  const { keymap } = useJali();
   const zoomed = useJaliState((s) => !!s.view.zoomed);
-  const keys = (id: string, what: string) =>
-    keymap.label(id) ? `${keymap.label(id)} ${what}` : "";
-  const hint = zoomed
-    ? "Maximised. Esc to restore."
-    : ["/ find a place", keys("palette.toggle", "commands"), keys("pane.focus.next", "next pane")]
-        .filter(Boolean)
-        .join(", ");
   return (
     <footer className="status" aria-label="Status">
       <BuiltWithJali />
       <Shelf />
-      <span className="status-hint" data-zoomed={zoomed || undefined}>
-        {hint}
-      </span>
+      {zoomed ? <span className="status-hint">Maximised. Esc to restore.</span> : null}
       {/* The long note where there is room; a phone gets the same fact in a line that fits. */}
       <span className="status-note">
         <span className="status-note-long">
