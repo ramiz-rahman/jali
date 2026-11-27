@@ -18,6 +18,8 @@ import {
   type JaliOptions,
 } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
+import { stepOf } from "../src/actions";
+import { each } from "../src/state/apply";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };
 const ref = (id: number) => ({ kind: "item", params: { id } });
@@ -46,6 +48,18 @@ describe("an action the guard makes while it decides", () => {
     expect(ids(jali)).toEqual(["a", "c"]);
     expect(pinned(jali, "a")).toBe(true);
     expect(inner).toMatchObject({ ok: true });
+  });
+
+  it("lands when the guard says no after an earlier part of the action left only an announcement", () => {
+    const jali = make((j) => (j.actions.setPinned("a", true), false));
+    const store = storeOf(jali);
+    const [close] = stepOf("close");
+    const r = store.apply(
+      each({ op: "refused", reason: "blocked", msg: "Not that one" }, (x) => close.run(x, "b")),
+    );
+    expect(r).toMatchObject({ ok: false });
+    expect(ids(jali)).toEqual(["a", "b", "c"]);
+    expect(pinned(jali, "a")).toBe(true);
   });
 
   it("lands even when the guard says no", () => {
@@ -96,5 +110,40 @@ describe("unsaved work the guard reports while it decides", () => {
     });
     expect(jali.actions.close("b")).toMatchObject({ ok: true });
     expect(ids(jali)).toEqual(["a", "c"]);
+  });
+});
+
+describe("Discard, then a guard that decides later and acts meanwhile", () => {
+  it("closes the question, and asks the guard nothing it agreed to already", async () => {
+    const asked: string[][] = [];
+    let jali!: Jali;
+    jali = createJali({
+      panes: [item],
+      layout: row(pane(ref(1), { id: "a" }), pane(ref(2), { id: "b" }), pane(ref(3), { id: "c" })),
+      storage: memoryStorage(),
+      size: { width: 1600, height: 800 },
+      moveFocus: false,
+      beforeClose: async ({ panes }) => {
+        asked.push(panes.map((p) => p.pane));
+        // The second time, it acts before it answers.
+        if (asked.length > 1) jali.actions.setPinned("a", true);
+        return true;
+      },
+    });
+    storeOf(jali).actions.setUnsaved("b", "a draft");
+    await jali.actions.closeOthers("a").settled;
+    expect(storeOf(jali).get().confirm).toBeTruthy();
+    // While the question is open, another pane opens: closing the others now closes it too, so the guard is asked.
+    jali.actions.openBeside("c", ref(4));
+    const d = ids(jali).find((id) => !["a", "b", "c"].includes(id))!;
+    await storeOf(jali).actions.discardAndContinue().settled;
+    await new Promise((res) => setTimeout(res, 0));
+    expect(ids(jali)).toEqual(["a"]);
+    expect(pinned(jali, "a")).toBe(true);
+    expect(storeOf(jali).get().confirm).toBeNull();
+    expect(asked).toEqual([
+      ["b", "c"],
+      ["b", "c", d],
+    ]);
   });
 });

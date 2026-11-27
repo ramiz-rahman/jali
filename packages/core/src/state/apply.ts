@@ -678,10 +678,14 @@ export function apply(io: ApplyIO, o: Outcome, action?: ActionName): ActionResul
         return refused("kept");
       }
     }
-    const { state, effects } = c.p;
+    const { effects } = c.p;
+    const changed = c.p.state !== base;
+    // Nothing changed but what is said (a refusal's announcement): the state is the one now, which host code may have
+    // written meanwhile (a `beforeClose` that acted, then said no), never `base` again over it.
+    const state = changed ? c.p.state : io.get();
     // Each effect may run host code (a URL writer, a focus callback) that ends the instance.
     const publish = () => io.publish(state, () => effects.forEach((e) => io.signal.aborted || e()));
-    if (state !== base || effects.length) withInput(top.input ?? currentInput(), publish);
+    if (changed || effects.length) withInput(top.input ?? currentInput(), publish);
     return res.r;
   }
 }
@@ -753,12 +757,15 @@ function step(c: Run, o: Outcome): Res {
     return { r: out ?? last, settled: true };
   }
   if (o.op === "answer") {
-    const inner: Run = { ...c, agreed: o.agreed, action: o.action, hold: undefined };
+    // What this answer agreed to adds to what was agreed around it: a host's yes to a held Discard runs Discard again,
+    // whose own answer must not forget that yes and ask the host once more.
+    const agreed: Agreed = {
+      host: [...(c.agreed.host ?? []), ...(o.agreed.host ?? [])],
+      discard: [...(c.agreed.discard ?? []), ...(o.agreed.discard ?? [])],
+    };
+    const inner: Run = { ...c, agreed, action: o.action, hold: undefined };
     if (o.input) c.top.input = o.input;
-    const res = whole(
-      inner,
-      resumed(o.intent, o.action, [...(o.agreed.host ?? []), ...(o.agreed.discard ?? [])]),
-    );
+    const res = whole(inner, resumed(o.intent, o.action, [...agreed.host!, ...agreed.discard!]));
     if (c.top.stop) return res;
     // Asked again: this question ends as that one does. Told once this commit lands.
     const settle = o.settle,
