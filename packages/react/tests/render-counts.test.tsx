@@ -6,7 +6,7 @@
  * is counted by its calls of `frames`, which it makes once per render.
  */
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { useState, useSyncExternalStore, type ComponentType } from "react";
+import { Profiler, useState, useSyncExternalStore, type ComponentType } from "react";
 import {
   afterAll,
   afterEach,
@@ -664,5 +664,37 @@ describe("render counts", () => {
     markFive(store, other);
     expect(chip()?.textContent).toContain("Tucked 4");
     expect(chrome("shelf")).toBe(15);
+  });
+});
+
+describe("the drag chip (#30)", () => {
+  it("follows the pointer in one commit per frame: its place is written, never set as state", async () => {
+    const jali = make();
+    let commits = 0;
+    const { container } = render(
+      <Profiler id="all" onRender={() => void commits++}>
+        <JaliRoot jali={jali} />
+      </Profiler>,
+    );
+    const header = container.querySelector<HTMLElement>(
+      `[data-pane="${storeOf(jali).model().visible[0]}"] .jali-pane-header`,
+    )!;
+    await act(async () => {
+      fireEvent.pointerDown(header, { button: 0, clientX: 20, clientY: 20 });
+    });
+    const move = (x: number) =>
+      act(async () => {
+        window.dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: 250 }));
+        await frame();
+      });
+    await move(100);
+    const chip = () => container.querySelector<HTMLElement>(".jali-drag-chip")!;
+    expect(chip()).not.toBeNull();
+    for (let i = 1; i <= 5; i++) {
+      commits = 0;
+      await move(100 + i * 7);
+      expect(commits).toBe(1);
+      expect(chip().style.left).toBe(`${storeOf(jali).get().dnd!.x + 12}px`);
+    }
   });
 });

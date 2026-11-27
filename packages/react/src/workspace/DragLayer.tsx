@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { ModelGeometry } from "@jali/core/adapter";
 import { useModelValue, useUi } from "../state/react";
 import { DropIndicator } from "./DropIndicator";
@@ -6,15 +6,20 @@ import { DropIndicator } from "./DropIndicator";
 /**
  * The chip that follows the pointer: on the pointer's right (its left, right to left), flipped to the other side when
  * it would pass the viewport's edge, and moved below the drop label when it would cover it (a centre drop puts the
- * pointer where the label is).
+ * pointer where the label is). Its place is measured and written onto it before the browser paints, never kept as
+ * state: a drag moves it every frame, and state set here would render it a second time each frame.
  */
 function DragChip({ x, y, label, rtl }: { x: number; y: number; label: string; rtl: boolean }) {
   const el = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ left: x + 12, top: y + 12 });
   useLayoutEffect(() => {
     const chip = el.current;
-    const host = chip?.offsetParent as HTMLElement | null;
-    if (!chip || !host) return setPos({ left: x + 12, top: y + 12 });
+    if (!chip) return;
+    const put = (left: number, top: number) => {
+      chip.style.left = `${left}px`;
+      chip.style.top = `${top}px`;
+    };
+    const host = chip.offsetParent as HTMLElement | null;
+    if (!host) return put(x + 12, y + 12);
     const o = host.getBoundingClientRect();
     const viewport = document.documentElement.clientWidth;
     const before = x - 12 - chip.offsetWidth;
@@ -37,10 +42,10 @@ function DragChip({ x, y, label, rtl }: { x: number; y: number; label: string; r
       if (c.l < lab.right && c.r > lab.left && c.t < lab.bottom && c.b > lab.top)
         top = lab.bottom - o.top + 8;
     }
-    setPos({ left, top });
+    put(left, top);
   }, [x, y, label, rtl]);
   return (
-    <div ref={el} className="jali-drag-chip" data-testid="drag-chip" style={pos} aria-hidden>
+    <div ref={el} className="jali-drag-chip" data-testid="drag-chip" aria-hidden>
       {label}
     </div>
   );
