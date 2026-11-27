@@ -5,7 +5,7 @@
  */
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
 
-export function KindIcon({
+function KindIcon({
   icon: Icon,
   size: given = 16,
 }: {

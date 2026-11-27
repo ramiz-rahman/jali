@@ -29,7 +29,7 @@ const VIEWS: readonly { value: Exclude<SideView, "closed">; text: string }[] = [
   { value: "both", text: "Both" },
 ];
 
-export function Hero({ layout, height }: HeroProps) {
+export function HeroPart({ layout, height }: HeroProps) {
   // The figure is named for its layout and the workspace for the tour, so the page never repeats a landmark's name.
   // The tour drops a pane on another to make tabs: a reader's own drop there does the same.
   const store = useLiveStore(layout, "A tour of live panes", "tab");

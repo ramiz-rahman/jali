@@ -8,7 +8,7 @@ import { customerKind } from "./panes/CustomerPane";
 import { notesKind } from "./panes/NotesPane";
 import { activityKind } from "./panes/ActivityPane";
 
-export { ordersKind, orderKind, customerKind, notesKind, activityKind };
+export { notesKind };
 
 /** In order: a kind's place here is its identity colour (tree/colours.ts), the same in the workspace and the map. */
 export const shopKinds = [ordersKind, orderKind, customerKind, notesKind, activityKind];

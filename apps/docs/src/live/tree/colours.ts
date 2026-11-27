@@ -11,7 +11,7 @@ import { shopKinds } from "../shop/kinds";
 const BY_KIND: readonly string[] = shopKinds.map((k) => k.kind);
 const COLOURS = 5;
 
-export function colourIndex(id: string): number {
+function colourIndex(id: string): number {
   const i = BY_KIND.indexOf(id);
   if (i >= 0) return (i % COLOURS) + 1;
   let h = 0;

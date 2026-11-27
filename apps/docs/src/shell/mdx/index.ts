@@ -19,7 +19,7 @@ import { Tab, Tabs } from "./Tabs";
 
 export { Code, CodeBody } from "./Code";
 export { Install } from "./Install";
-export { Tab, TabSet, Tabs } from "./Tabs";
+export { Tab, Tabs } from "./Tabs";
 
 export const mdxComponents: MDXComponents = {
   Code,

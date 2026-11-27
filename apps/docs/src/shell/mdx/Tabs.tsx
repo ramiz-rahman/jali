@@ -9,7 +9,7 @@ import { usePlainId } from "./text";
  * A tab strip and its panels, in one element that is the choice group. Each tab is an option of the group and each
  * panel shows for its tab's label; `group` names a choice the site remembers ("pm", "framework").
  */
-export function TabSet({
+function TabSet({
   label,
   tabs,
   group = "",

@@ -176,7 +176,7 @@ function useSweep(set: (w: number) => void, cur: () => number, max: number, stop
   return { playing, play, stop: stopNow };
 }
 
-export function Frame({ layout, width, minWidth = 260, height = 320, caption }: FrameProps) {
+export function FramePart({ layout, width, minWidth = 260, height = 320, caption }: FrameProps) {
   const store = useLiveStore(layout, caption ?? demoLayouts[layout]);
   const m = useSyncExternalStore(store.subscribe, store.model, store.model);
   const track = useRef<HTMLDivElement>(null);

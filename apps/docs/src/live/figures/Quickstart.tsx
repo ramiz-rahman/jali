@@ -20,7 +20,7 @@ export interface QuickstartAppProps {
   label?: string;
 }
 
-export function QuickstartApp({
+export function QuickstartAppPart({
   height = 280,
   caption,
   label = "The quickstart app, running",

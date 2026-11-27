@@ -74,7 +74,7 @@ function addressOf(jali: { subscribe(fn: () => void): () => void }, history: Mem
   return { read, subscribe };
 }
 
-export function LinkDemo() {
+export function LinkDemoPart() {
   const { jali, location } = useShopDemo("two", { location: memoryHistory });
   const [address] = useState(() => addressOf(jali, location));
   const { search, index, length } = useSyncExternalStore(

@@ -13,7 +13,7 @@ import { frontmatterOf, type PageSource } from "../sources";
 import type { Props } from "./component";
 import { COMPONENTS } from "./components";
 
-export type { MarkdownComponent, Props } from "./component";
+export type { Props } from "./component";
 
 /** Code samples pages import with `?raw`, so the Markdown can include them. */
 const samples = import.meta.glob<string>("../../samples/**/*", {

@@ -9,18 +9,11 @@
  * layout tree, figures/ are the parts pages use, and hero/ is the landing's hero with its tour.
  */
 import { island } from "../shell/island";
-import { TreeView as TreeViewPart } from "./figures/TreeView";
-import { Frame as FramePart } from "./figures/Frame";
-import { Spotlight as SpotlightPart } from "./figures/Spotlight";
-import { QuickstartApp as QuickstartAppPart } from "./figures/Quickstart";
-import { Hero as HeroPart } from "./hero/Hero";
-
-export type { TreeViewProps } from "./figures/TreeView";
-export type { FrameProps } from "./figures/Frame";
-export type { SpotlightProps } from "./figures/Spotlight";
-export type { QuickstartAppProps } from "./figures/Quickstart";
-export type { HeroProps } from "./hero/Hero";
-export { demoLayouts, type DemoLayoutId } from "./shop/layouts";
+import { TreeViewPart } from "./figures/TreeView";
+import { FramePart } from "./figures/Frame";
+import { SpotlightPart } from "./figures/Spotlight";
+import { QuickstartAppPart } from "./figures/Quickstart";
+import { HeroPart } from "./hero/Hero";
 
 export const TreeView = island("TreeView", TreeViewPart);
 export const Frame = island("Frame", FramePart);

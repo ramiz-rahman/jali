@@ -32,7 +32,7 @@ const KIND_LABEL: Record<EntryKind, string> = {
 };
 
 /** The anchor for a name: `layout.open` stays `layout.open`, `<JaliRoot>` is `JaliRoot`. */
-export const anchorOf = (name: string) => name.replace(/[<>/\s]/g, "");
+const anchorOf = (name: string) => name.replace(/[<>/\s]/g, "");
 
 export interface EntryProps {
   /** The exported name, exactly as imported (`createJali`, `layout.open`, `JaliRoot`). */

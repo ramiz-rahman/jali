@@ -76,7 +76,7 @@ function describe(s: FollowState, jali: Jali) {
   }
 }
 
-export function FollowDemo() {
+export function FollowDemoPart() {
   const { jali } = useShopDemo("chain");
   // The state as text, so React re-renders only when it changes.
   const key = useSyncExternalStore(

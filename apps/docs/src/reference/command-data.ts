@@ -32,7 +32,7 @@ const empty = (): Layout => ({
  *  page"; a real page puts its name there. Every feature that brings a command is
  *  on (the palette, Settings, the chooser, rename, pop out), so the table lists the commands an instance has only
  *  with them. */
-export const SAMPLE_ENV: Env = {
+const SAMPLE_ENV: Env = {
   kinds: createPaneKinds([{ kind: "note", title: "Note" }]),
   profile: null,
   page: pageEngine,
@@ -55,7 +55,7 @@ export const SAMPLE_ENV: Env = {
 };
 
 /** The one id per preset, shown as a pattern. */
-export const PRESET_PATTERN = "layout.preset.<id>";
+const PRESET_PATTERN = "layout.preset.<id>";
 export const displayId = (id: string) => (id.startsWith("layout.preset.") ? PRESET_PATTERN : id);
 
 export const COMMANDS = commandDefsOf({ env: SAMPLE_ENV });

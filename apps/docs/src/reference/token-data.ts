@@ -484,7 +484,7 @@ export function readsOf(css: string): { token: string; fallback: string }[] {
 export function publicTokensOf(css: string): string[] {
   return [...new Set([...declaredTokensOf(css), ...Object.keys(inPlaceTokensOf(css))])];
 }
-export const PUBLIC_TOKENS: string[] = publicTokensOf(theme);
+const PUBLIC_TOKENS: string[] = publicTokensOf(theme);
 const IN_PLACE = inPlaceTokensOf(theme);
 
 /** The public tokens of `group` (or all), in the order TOKEN_PURPOSE lists them: the page's order. */

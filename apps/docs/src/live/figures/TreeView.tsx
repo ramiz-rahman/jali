@@ -59,7 +59,7 @@ function arrange(panels: NonNullable<TreeViewProps["panels"]>, width: number): A
 /** What `data-parts` says to the CSS: the workspace and one panel, two stacked, or three side by side. */
 const partsOf = (a: Arrangement) => (a.kind !== "both" ? "2" : a.beside ? "3" : "2+");
 
-export function TreeView({
+export function TreeViewPart({
   layout,
   height = 360,
   caption,

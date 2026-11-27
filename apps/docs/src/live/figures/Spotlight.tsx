@@ -176,7 +176,7 @@ const NAMED = {
 
 export type NamedTarget = keyof typeof NAMED;
 
-export function Spotlight({ layout, target, height = 320, caption, label }: SpotlightProps) {
+export function SpotlightPart({ layout, target, height = 320, caption, label }: SpotlightProps) {
   const store = useLiveStore(layout, caption ?? demoLayouts[layout]);
   const stage = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<Box | null>(null);

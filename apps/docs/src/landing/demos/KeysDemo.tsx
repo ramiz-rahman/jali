@@ -122,7 +122,7 @@ function useKeysPressed(keymap: Jali["keymap"], onRun: (id: string) => void) {
   return { prefix, onKeyDownCapture };
 }
 
-export function KeysDemo() {
+export function KeysDemoPart() {
   const { jali } = useShopDemo("stack", { keymap: { [CENTRE_DROP]: "Mod+K Mod+D" } });
   const [lit, setLit] = useState<{ id: string; n: number } | null>(null);
   const light = (id: string) => setLit((l) => ({ id, n: (l?.n ?? 0) + 1 }));

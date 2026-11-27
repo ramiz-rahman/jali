@@ -7,14 +7,14 @@ import { islandPrefix, type IslandName } from "./island-id";
 
 /** Every island, and where its code is. Each loads on its own, the first time a page needs it. */
 const REGISTRY = {
-  TreeView: () => import("../live/figures/TreeView").then((m) => m.TreeView),
-  Hero: () => import("../live/hero/Hero").then((m) => m.Hero),
-  Frame: () => import("../live/figures/Frame").then((m) => m.Frame),
-  Spotlight: () => import("../live/figures/Spotlight").then((m) => m.Spotlight),
-  QuickstartApp: () => import("../live/figures/Quickstart").then((m) => m.QuickstartApp),
-  LinkDemo: () => import("../landing/demos/LinkDemo").then((m) => m.LinkDemo),
-  FollowDemo: () => import("../landing/demos/FollowDemo").then((m) => m.FollowDemo),
-  KeysDemo: () => import("../landing/demos/KeysDemo").then((m) => m.KeysDemo),
+  TreeView: () => import("../live/figures/TreeView").then((m) => m.TreeViewPart),
+  Hero: () => import("../live/hero/Hero").then((m) => m.HeroPart),
+  Frame: () => import("../live/figures/Frame").then((m) => m.FramePart),
+  Spotlight: () => import("../live/figures/Spotlight").then((m) => m.SpotlightPart),
+  QuickstartApp: () => import("../live/figures/Quickstart").then((m) => m.QuickstartAppPart),
+  LinkDemo: () => import("../landing/demos/LinkDemo").then((m) => m.LinkDemoPart),
+  FollowDemo: () => import("../landing/demos/FollowDemo").then((m) => m.FollowDemoPart),
+  KeysDemo: () => import("../landing/demos/KeysDemo").then((m) => m.KeysDemoPart),
 } satisfies Record<IslandName, () => Promise<ComponentType<never>>>;
 
 /**
