@@ -10,6 +10,10 @@ import { startDividerDrag, storeOf } from "@jali/core/adapter";
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 100 } };
 const ref = (id: number, pane: string) => ({ kind: "item", params: { id }, id: pane }) as never;
 
+/** A pointer event from the pointer that started the drag (pointer 1), bubbling as the browser's do. */
+const pointer = (type: string, x: number) =>
+  Object.assign(new Event(type, { bubbles: true }), { clientX: x, clientY: 10, pointerId: 1 });
+
 function setup() {
   let resizable = true;
   const jali = createJali({
@@ -44,9 +48,9 @@ function setup() {
       d.parentId,
       d.index,
     );
-    sep.dispatchEvent(Object.assign(new Event("pointermove"), { clientX: 300 + dx, clientY: 10 }));
+    sep.dispatchEvent(pointer("pointermove", 300 + dx));
   };
-  const release = () => sep.dispatchEvent(new Event("pointerup"));
+  const release = () => sep.dispatchEvent(pointer("pointerup", 300));
   const committed = (id: string) =>
     `${store.model().content.panes.find((b) => b.id === id)!.rect.width}px`;
   return { jali, store, frames, drag, release, committed, refuse: () => (resizable = false) };

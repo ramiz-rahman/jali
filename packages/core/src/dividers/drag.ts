@@ -181,7 +181,10 @@ export function startDividerDrag(
     }
   };
 
+  // Only the pointer that started the drag moves or ends it: a second finger never takes it over or drops it.
+  const mine = (ev: PointerEvent) => ev.pointerId === e.pointerId;
   const onMove = (ev: PointerEvent) => {
+    if (!mine(ev)) return;
     pointer = row ? ev.clientX : ev.clientY;
     if (!raf) raf = requestAnimationFrame(render);
   };
@@ -219,9 +222,9 @@ export function startDividerDrag(
         store.get().layout === layout0 &&
         store.actions.commitDividerDrag(preview, parentId, index).ok;
     } finally {
-      sepEl.removeEventListener("pointermove", onMove);
-      sepEl.removeEventListener("pointerup", onUp);
-      sepEl.removeEventListener("pointercancel", onCancel);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
       sepEl.removeEventListener("lostpointercapture", onUp);
       window.removeEventListener("keydown", onKey, true);
       disown();
@@ -231,8 +234,8 @@ export function startDividerDrag(
     // since the committed rects didn't change.
     if (!landed && written.size) paint(store.model().content);
   };
-  const onUp = () => finish(true);
-  const onCancel = () => finish(false);
+  const onUp = (ev: PointerEvent) => mine(ev) && finish(true);
+  const onCancel = (ev: PointerEvent) => mine(ev) && finish(false);
   const onKey = (ev: KeyboardEvent) => {
     if (ev.key !== "Escape") return;
     ev.preventDefault();
@@ -240,9 +243,11 @@ export function startDividerDrag(
     finish(false);
   };
 
-  sepEl.addEventListener("pointermove", onMove);
-  sepEl.addEventListener("pointerup", onUp);
-  sepEl.addEventListener("pointercancel", onCancel);
+  // On the window, so the drag still follows and ends where the divider couldn't capture the pointer (a captured
+  // pointer's events reach the window too).
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onCancel);
   sepEl.addEventListener("lostpointercapture", onUp);
   window.addEventListener("keydown", onKey, true);
   // The drag belongs to the instance: stopping or destroying it mid-drag cancels the drag, as Escape would, so its

@@ -156,7 +156,10 @@ function startDrag(
     frame = 0;
     aim(last.x, last.y);
   };
+  // Only the pointer that started the drag moves or ends it: a second finger never takes it over or drops it.
+  const mine = (ev: PointerEvent) => ev.pointerId === e.pointerId;
   const move = (ev: PointerEvent) => {
+    if (!mine(ev)) return;
     const m = store.model();
     if (!started) {
       if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < DRAG_THRESHOLD) return;
@@ -232,7 +235,8 @@ function startDrag(
       d.tabAt?.index === next.tabAt?.index;
     if (!same) store.set({ dnd: next });
   };
-  const up = () => {
+  const up = (ev: PointerEvent) => {
+    if (!mine(ev)) return;
     settle();
     const d = store.get().dnd;
     // The drop is part of the gesture: the address is written once, after it.
@@ -258,6 +262,7 @@ function startDrag(
     end();
     disown();
   }
+  const cancel = (ev: PointerEvent) => mine(ev) && cleanup();
   /** The drag's listeners and preview go; the instance still holds the gesture until `disown`. */
   function end() {
     if (done) return;
@@ -268,7 +273,7 @@ function startDrag(
     document.removeEventListener("selectstart", noSelect, true);
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
-    window.removeEventListener("pointercancel", cleanup);
+    window.removeEventListener("pointercancel", cancel);
     window.removeEventListener("keydown", key, true);
     if (started) store.dom.setDragging(null);
     if (store.get().dnd) store.set({ dnd: null });
@@ -277,7 +282,7 @@ function startDrag(
   window.addEventListener("pointermove", move);
   window.addEventListener("pointerup", up);
   // The browser took the pointer (a touch became a scroll, the pen left, the system claimed the gesture): no drop.
-  window.addEventListener("pointercancel", cleanup);
+  window.addEventListener("pointercancel", cancel);
   window.addEventListener("keydown", key, true);
   // The drag belongs to the instance: stopping or destroying it mid-drag cancels the drag, as Escape would.
   disown = store.gesture(cleanup);

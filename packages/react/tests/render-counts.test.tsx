@@ -172,7 +172,7 @@ afterEach(async () => {
   // Whatever a failed test left in flight (a drag, a held key) ends here, so the next test starts clean.
   await act(async () => {
     window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
-    window.dispatchEvent(new MouseEvent("pointerup", {}));
+    window.dispatchEvent(new PointerEvent("pointerup", {}));
   });
   cleanup();
   vi.unstubAllGlobals();
@@ -250,7 +250,7 @@ describe("render counts", () => {
       `[data-pane="${dragged}"] .jali-pane-header`,
     )!;
     await act(async () => {
-      fireEvent.pointerDown(header, { button: 0, clientX: 20, clientY: 20, pointerId: 1 });
+      fireEvent.pointerDown(header, { button: 0, clientX: 20, clientY: 20 });
     });
     reset();
     const targets: (string | undefined)[] = [];
@@ -261,7 +261,7 @@ describe("render counts", () => {
       const x = 40 + (i * (W - 80)) / 59,
         y = 250 + (i % 3);
       await act(async () => {
-        window.dispatchEvent(new MouseEvent("pointermove", { clientX: x, clientY: y }));
+        window.dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y }));
         await frame();
       });
       moves++;
@@ -274,6 +274,8 @@ describe("render counts", () => {
     console.info(
       `pane drag, ${moves} moves, ${changes} changes of target: Panes ${workspaceCommits}, DividerLayer ${counts.dividers}, PaneFrame ${counts.frame.length}, PaneBody ${counts.body.length}`,
     );
+    // The drag did cross panes: the pointer's moves were heard.
+    expect(changes).toBeGreaterThan(1);
     expect(counts.body).toEqual([]);
     expect(counts.dividers).toBe(0);
     // The workspace and frames hear only the drag starting and a change of target pane.
@@ -299,20 +301,20 @@ describe("render counts", () => {
       last = store.get().dnd;
     });
     await act(async () => {
-      fireEvent.pointerDown(header, { button: 0, clientX: 20, clientY: 20, pointerId: 1 });
+      fireEvent.pointerDown(header, { button: 0, clientX: 20, clientY: 20 });
     });
     // Ten moves inside one frame: one write.
     await act(async () => {
       for (let i = 0; i < 10; i++)
         window.dispatchEvent(
-          new MouseEvent("pointermove", { clientX: 100 + i * 10, clientY: 250 }),
+          new PointerEvent("pointermove", { clientX: 100 + i * 10, clientY: 250 }),
         );
       await frame();
     });
     expect(writes).toBe(1);
     // The same point again writes nothing.
     await act(async () => {
-      window.dispatchEvent(new MouseEvent("pointermove", { clientX: 190, clientY: 250 }));
+      window.dispatchEvent(new PointerEvent("pointermove", { clientX: 190, clientY: 250 }));
       await frame();
     });
     expect(writes).toBe(1);
@@ -324,12 +326,12 @@ describe("render counts", () => {
       .resolved.panes.find((b) => b.id === storeOf(jali).model().visible[6])!;
     await act(async () => {
       window.dispatchEvent(
-        new MouseEvent("pointermove", {
+        new PointerEvent("pointermove", {
           clientX: target.rect.x + target.rect.width / 2,
           clientY: target.rect.y + target.rect.height / 2,
         }),
       );
-      window.dispatchEvent(new MouseEvent("pointerup", {}));
+      window.dispatchEvent(new PointerEvent("pointerup", {}));
     });
     expect(layouts).toHaveLength(1);
     expect(store.get().dnd).toBeNull();
@@ -429,11 +431,13 @@ describe("render counts", () => {
       `[data-pane="${storeOf(jali).model().visible[0]}"] .jali-pane-header`,
     )!;
     await act(async () => {
-      fireEvent.pointerDown(header, { button: 0, clientX: 20, clientY: 20, pointerId: 1 });
+      fireEvent.pointerDown(header, { button: 0, clientX: 20, clientY: 20 });
     });
     for (let i = 0; i < 20; i++)
       await act(async () => {
-        window.dispatchEvent(new MouseEvent("pointermove", { clientX: 40 + i * 50, clientY: 250 }));
+        window.dispatchEvent(
+          new PointerEvent("pointermove", { clientX: 40 + i * 50, clientY: 250 }),
+        );
         await frame();
       });
     await act(async () => {

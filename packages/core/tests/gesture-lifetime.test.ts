@@ -22,7 +22,11 @@ const make = () =>
   });
 
 const pointer = (type: string, x = 0, y = 0) =>
-  Object.assign(new Event(type, { bubbles: true, cancelable: true }), { clientX: x, clientY: y });
+  Object.assign(new Event(type, { bubbles: true, cancelable: true }), {
+    clientX: x,
+    clientY: y,
+    pointerId: 1,
+  });
 
 /** A pane drag of `a`, started and moved past the threshold. */
 function dragA(jali: ReturnType<typeof make>) {
@@ -79,6 +83,49 @@ describe("a pane drag", () => {
     stop();
     expect(store.get().dnd).toBeNull();
     expect(selectionBlocked()).toBe(false);
+  });
+});
+
+/** The same event from a second finger (pointer 2). */
+const other = (type: string, x = 0, y = 0) => Object.assign(pointer(type, x, y), { pointerId: 2 });
+
+describe("a second finger (#18)", () => {
+  it("never moves, cancels or drops a pane drag", () => {
+    const jali = make();
+    const store = dragA(jali);
+    const layout = store.get().layout;
+    window.dispatchEvent(other("pointerup", 900, 300));
+    window.dispatchEvent(other("pointercancel"));
+    expect(store.dom.dragging()).toBe("pane");
+    expect(store.get().layout).toBe(layout);
+    // The finger that started it ends it.
+    window.dispatchEvent(pointer("pointerup", 400, 300));
+    expect(store.dom.dragging()).toBeNull();
+  });
+
+  it("never moves or ends a divider drag, which ends on the window's release without a capture", () => {
+    const jali = make();
+    const store = storeOf(jali);
+    const d = store.model().content.dividers[0]!;
+    const sep = document.createElement("div");
+    document.body.append(sep);
+    const layout = store.get().layout;
+    startDividerDrag(
+      store,
+      { pointerId: 1, button: 0, clientX: 300, clientY: 10, currentTarget: sep },
+      d.parentId,
+      d.index,
+    );
+    window.dispatchEvent(other("pointermove", 500, 10));
+    window.dispatchEvent(other("pointerup", 500, 10));
+    window.dispatchEvent(other("pointercancel"));
+    expect(store.dom.dragging()).not.toBeNull();
+    expect(store.get().layout).toBe(layout);
+    // The divider never had the pointer (jsdom captures none): its moves and release come to the window.
+    window.dispatchEvent(pointer("pointermove", 360, 10));
+    window.dispatchEvent(pointer("pointerup", 360, 10));
+    expect(store.dom.dragging()).toBeNull();
+    expect(store.get().layout).not.toBe(layout);
   });
 });
 

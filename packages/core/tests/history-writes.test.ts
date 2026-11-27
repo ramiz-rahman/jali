@@ -274,7 +274,7 @@ describe("a gesture writes the address once, when it ends (SAFARI-3)", () => {
     );
     const quiet = (e: ErrorEvent) => e.preventDefault();
     window.addEventListener("error", quiet);
-    sep.dispatchEvent(new Event("pointerup"));
+    sep.dispatchEvent(Object.assign(new Event("pointerup", { bubbles: true }), { pointerId: 1 }));
     window.removeEventListener("error", quiet);
     jali.actions.close("c");
     expect(writes).toEqual(["push"]);
