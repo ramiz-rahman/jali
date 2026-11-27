@@ -3,7 +3,7 @@ import type { NodeId, ObjectRef } from "../layout/types";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/apply";
 import { say } from "../state/messages";
 import { openBeside } from "./open";
-import { follow, followerOnScreen, followLater, sameRef } from "./follow";
+import { FOLLOW_MS, follow, followerOnScreen, followLater, sameRef } from "./follow";
 import { own } from "../own";
 import type { Step } from "./step";
 
@@ -89,9 +89,11 @@ export function select(
     op: "select",
     ...(peekFollows ? { view: { ...s.view, peek: ref } } : {}),
     ...(patch ? { patch } : {}),
-    // Any follower: a later selection also replaces a follow still waiting for an earlier one.
+    // Any follower: a later selection also replaces a follow still waiting for an earlier one. A list's first
+    // selection (none before it, or none since it showed another object: follow drops it) follows at once; moves
+    // after it wait until the selection rests, so holding J doesn't follow every row.
     ...(moved && core.followers(s.layout, source).length
-      ? { defer: followLater(source, ref) }
+      ? { defer: followLater(source, ref, prev ? FOLLOW_MS : 0) }
       : {}),
   };
 }

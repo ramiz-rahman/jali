@@ -51,6 +51,34 @@ describe("a list's detail follows its selection", () => {
     expect(said()).toBe("Showing order 4");
   });
 
+  it("down a chain, a detail's first selection in its new object follows at once: one rest, not one a step", () => {
+    const customer = (id: number): ObjectRef => ({
+      kind: "record",
+      params: { table: "customers", id },
+    });
+    // The order's own detail follows it: the customer the order's record has selected.
+    store.actions.select("order", customer(1));
+    store.actions.setKept("customer", true);
+    store.actions.setKept("customer", false);
+    expect(node("customer").follows).toBe(true);
+    store.actions.select("orders", order(2));
+    vi.advanceTimersByTime(FOLLOW_MS);
+    expect(node("order").ref).toEqual(order(2));
+    // Order 2 is another object: the customer the order had selected in order 1 is no longer its selection.
+    expect(store.get().selection.order).toBeUndefined();
+    // Its record names order 2's customer: the customer follows now, without waiting for a rest.
+    store.actions.select("order", customer(9));
+    vi.advanceTimersByTime(1);
+    expect(node("customer").ref).toEqual(customer(9));
+    // A move within the same order waits for the selection to rest, as any list's does.
+    store.actions.select("order", customer(10));
+    vi.advanceTimersByTime(FOLLOW_MS - 1);
+    expect(node("customer").ref).toEqual(customer(9));
+    vi.advanceTimersByTime(1);
+    expect(node("customer").ref).toEqual(customer(10));
+    expect(breaches).toEqual([]);
+  });
+
   it("a kept detail does not follow; releasing catches up with the selection", () => {
     store.actions.setKept("order", true);
     expect(node("order")).toMatchObject({ kept: true });

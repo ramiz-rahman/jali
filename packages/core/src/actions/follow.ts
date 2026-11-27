@@ -72,11 +72,21 @@ export function follow(
   let layout = s.layout;
   for (const { id, ref } of going) layout = core.setRef(layout, s.view, id, ref, ctx);
   if (layout === s.layout) return stays;
+  // A detail that moved to another object drops the selection it had made in the last one: it named something of
+  // that object. Its first selection in the new one then follows at once (select), so a chain (a list, its detail,
+  // the detail's own detail) waits for the person's selection to rest once, not once a step.
+  const moved = going.filter((m) => Object.hasOwn(s.selection, m.id));
+  let selection = s.selection;
+  if (moved.length) {
+    selection = { ...s.selection };
+    for (const m of moved) delete selection[m.id];
+  }
   // Polite and short: one detail's new title, nothing about the mechanism. The one of the selected kind if it moved.
   const said = going.find((m) => m.ref.kind === selected.kind) ?? going[0]!;
   const change: Change = {
     op: "follow",
     layout,
+    ...(moved.length ? { patch: { selection } } : {}),
     msg: say(env).followed(env.kinds.title(said.ref)),
   };
   // Separate on purpose: the details that can move do, and the one with unsaved work says why it stays.
@@ -86,13 +96,14 @@ export function follow(
 /**
  * The deferred step that makes `source`'s detail follow `ref`, or a cancellation (`ref` null). When it fires it does
  * nothing if the list's selection has moved on meanwhile: a preset or `setLayout` that reset it (the layout's word
- * wins) must not be undone by a step scheduled before it.
+ * wins) must not be undone by a step scheduled before it. `ms`: how long the selection must rest first (FOLLOW_MS
+ * while the person moves through a list; 0 for a list's first selection, which no key is repeating).
  */
-export const followLater = (source: NodeId, ref: ObjectRef | null): Deferred =>
+export const followLater = (source: NodeId, ref: ObjectRef | null, ms = FOLLOW_MS): Deferred =>
   ref
     ? {
         key: key(source),
-        ms: FOLLOW_MS,
+        ms,
         run: (y) =>
           sameRef(ownOf(y.s.selection, source)?.ref, ref) ? follow(y, source, ref) : null,
       }

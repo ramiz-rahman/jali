@@ -61,6 +61,8 @@ A list can follow another list. Library, then transcript, then segment detail: t
 
 The detail changes once the selection has rested for 150ms. Holding J to run down the list moves the cursor through every row but loads only the one it stops on. A screen reader hears one "Showing Ticket 104", not one per row.
 
+A list's first selection doesn't wait: no key is repeating yet. Down a chain, that is what keeps it quick. A follower that moves to another object drops the selection it had made in the last one, so the first selection it reports for its new object follows at once: the chain waits for the person's selection to rest once, not once a step.
+
 Opening a row (⌥↵, or a row's open button) while that wait is running shows the row in the detail at once.
 
 ## Keeping a detail

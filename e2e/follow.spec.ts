@@ -28,7 +28,8 @@ test.describe("A list's detail follows its selection", () => {
       .toMatch(/"record",\{"table":"launches","id":"1958 BET"\}/);
     await page.keyboard.press("k");
     await expect(app.heading("launch")).toHaveText("launch 1958 ALP");
-    await expect(app.announcer()).toHaveText("Showing launch 1958 ALP");
+    // The launch's own detail (its rocket) follows in the same moment, and may be said after it.
+    await expect(app.announcer()).toContainText(/^Showing launch 1958 ALP\b/);
   });
 
   test("a narrow detail keeps its title: the follow control drops its word, idle header buttons take no room (findings 29, 39)", async ({
