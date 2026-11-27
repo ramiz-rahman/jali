@@ -111,6 +111,24 @@ export function createKeyHandler(store: JaliStore): KeyHandler {
       : (pending = null);
   const km = () => store.keymap;
   const matches = (e: KeyboardEvent) => (c: Chord) => matchChord(c, e, km().platform);
+  /** A key's command runs, and the first step of a chord waits for its second. */
+  const runOrWait = (id: string | undefined, m: ReturnType<typeof matches>) => {
+    if (id) {
+      run(store, id);
+      wait(km().isPrefix(m) ?? null);
+      return true;
+    }
+    const prefixOnly = km().isPrefix(m);
+    if (!prefixOnly) return false;
+    wait(prefixOnly);
+    return true;
+  };
+  /** The palette chord: it opens or closes the palette. Closing the palette with ⌘K ends the chord too. */
+  const palette = (m: ReturnType<typeof matches>) => {
+    run(store, PALETTE_ID);
+    wait(store.get().paletteOpen ? (km().isPrefix(m) ?? null) : null);
+    return true;
+  };
 
   return {
     pending: waiting,
@@ -134,38 +152,33 @@ export function createKeyHandler(store: JaliStore): KeyHandler {
       return !!s.resizeMode && resizeMode(store, s.resizeMode, e);
     },
     bubble(e) {
-      if (isModifierKey(e) || e.defaultPrevented || composing(e)) return false;
+      if (notShortcut(e)) return false;
       const m = matches(e);
-      if (contentOwnsKeys(e.target)) {
-        const id = km().find(m);
-        return id === "pane.focus.next" || id === "pane.focus.previous" ? run(store, id) : false;
-      }
       const id = km().find(m);
+      // Content that owns its keys leaves Jali only the keys that move focus out of it.
+      if (contentOwnsKeys(e.target)) return FOCUS_MOVES.has(id) && run(store, id!);
       // The palette chord works everywhere, dialogs included, but the discard question: it is answered first, and the
       // palette would open behind it. Otherwise an open dialog owns the keyboard.
-      if (id === PALETTE_ID && !store.get().confirm) {
-        run(store, id);
-        // Closing the palette with ⌘K ends the chord too.
-        wait(store.get().paletteOpen ? (km().isPrefix(m) ?? null) : null);
-        return true;
-      }
+      if (id === PALETTE_ID && !store.get().confirm) return palette(m);
       if (dialogOpen(store)) return false;
-      if (e.key === "Escape" && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey)
-        return escape(store);
-      if (id) {
-        run(store, id);
-        wait(km().isPrefix(m) ?? null);
-        return true;
-      }
-      const prefixOnly = km().isPrefix(m);
-      if (prefixOnly) {
-        wait(prefixOnly);
-        return true;
-      }
-      return false;
+      if (plainEscape(e)) return escape(store);
+      return runOrWait(id, m);
     },
   };
 }
+
+/** The keys that move focus between panes. */
+const FOCUS_MOVES: ReadonlySet<string | undefined> = new Set([
+  "pane.focus.next",
+  "pane.focus.previous",
+]);
+
+/** A key that is never a shortcut where it bubbles: a modifier alone, one content took, or an input method's. */
+const notShortcut = (e: KeyboardEvent) => isModifierKey(e) || e.defaultPrevented || composing(e);
+
+/** Escape with no modifier. */
+const plainEscape = (e: KeyboardEvent) =>
+  e.key === "Escape" && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey;
 
 export interface KeyboardScope {
   /** Where the listeners go. Default: window. */
