@@ -29,6 +29,28 @@ const code = files(src)
 /** The source without its comments, so an attribute named in prose doesn't count as set. */
 const live = code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 
+/** A quote opens a string; a backtick only inside an expression (outside one it is the tag's own text). */
+const opensString = (c: string, depth: number) => c === '"' || c === "'" || (c === "`" && !!depth);
+
+/** A tag's own text from `from` up to its closing `>`, without strings and `{…}` expressions. */
+function tagText(text: string, from: number): string {
+  let depth = 0,
+    own = "";
+  for (let i = from; i < text.length; i++) {
+    const c = text[i]!;
+    if (opensString(c, depth)) {
+      const end = text.indexOf(c, i + 1);
+      if (end < 0) break;
+      i = end;
+      own += " ";
+    } else if (c === "{") depth++;
+    else if (c === "}") depth--;
+    else if (!depth && c === ">") break;
+    else if (!depth) own += c;
+  }
+  return own;
+}
+
 /**
  * The attributes Jali's source puts on elements: in JSX (`<button aria-disabled={…}>`, a bare `data-renaming`), where
  * a plain name counts only on an element (`<ListDialog disabled={…}>` is a prop) but a `data-` or `aria-` name on a
@@ -39,21 +61,7 @@ function attributesSet(text: string): Set<string> {
   const out = new Set<string>();
   for (const m of text.matchAll(/<([a-zA-Z][\w.-]*)(?=[\s>/])/g)) {
     const element = /^[a-z]/.test(m[1]!);
-    // The tag's own text up to its closing `>`, without strings and `{…}` expressions.
-    let depth = 0,
-      own = "";
-    for (let i = m.index + m[0].length; i < text.length; i++) {
-      const c = text[i]!;
-      if (c === '"' || c === "'" || (c === "`" && depth)) {
-        const end = text.indexOf(c, i + 1);
-        if (end < 0) break;
-        i = end;
-        own += " ";
-      } else if (c === "{") depth++;
-      else if (c === "}") depth--;
-      else if (!depth && c === ">") break;
-      else if (!depth) own += c;
-    }
+    const own = tagText(text, m.index + m[0].length);
     for (const [, name] of own.matchAll(/(?:^|\s)([a-zA-Z][\w:-]*)(?=\s*=|\s|\/|$)/g))
       if (element || /^(data|aria)-/.test(name!)) out.add(name!);
   }
@@ -100,6 +108,24 @@ const subjectOf = (sel: string) => {
   return sel;
 };
 
+/** A rule's selectors, with nested ones (`&`) resolved against their parents. */
+const nested = (prelude: string, parents: string[]) => {
+  const own = splitList(prelude);
+  if (!parents.length) return own;
+  return parents.flatMap((p) =>
+    own.map((s) => (s.includes("&") ? s.replaceAll("&", `:is(${p})`) : `${p} ${s}`)),
+  );
+};
+
+/** The subjects of the selectors that draw a ::before or ::after. */
+const pseudoOf = (selectors: string[]) =>
+  selectors.flatMap((sel) => {
+    const subject = subjectOf(sel);
+    // A subject that is :is(parent) plus a pseudo-element draws on the parent's subject.
+    const expanded = subject.replace(/:is\((.*)\)/, (_, p: string) => subjectOf(p));
+    return /::?(before|after)\b/.test(subject) ? [expanded] : [];
+  });
+
 /** Every rule's subject that draws a ::before or ::after, with nested rules (`&`) resolved against their parents. */
 function pseudoSubjects(css: string): string[] {
   const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -115,22 +141,10 @@ function pseudoSubjects(css: string): string[] {
     } else if (c === "{") {
       const prelude = text.slice(from, i).trim();
       const parents = stack.at(-1)!;
-      let mine: string[];
-      if (prelude.startsWith("@")) mine = parents;
-      else {
-        const own = splitList(prelude);
-        mine = parents.length
-          ? parents.flatMap((p) =>
-              own.map((s) => (s.includes("&") ? s.replaceAll("&", `:is(${p})`) : `${p} ${s}`)),
-            )
-          : own;
-        for (const sel of mine) {
-          const subject = subjectOf(sel);
-          // A subject that is :is(parent) plus a pseudo-element draws on the parent's subject.
-          const expanded = subject.replace(/:is\((.*)\)/, (_, p: string) => subjectOf(p));
-          if (/::?(before|after)\b/.test(subject)) out.push(expanded);
-        }
-      }
+      // An at-rule's block holds its parent's rules.
+      const at = prelude.startsWith("@");
+      const mine = at ? parents : nested(prelude, parents);
+      if (!at) out.push(...pseudoOf(mine));
       stack.push(mine);
       from = i + 1;
     }

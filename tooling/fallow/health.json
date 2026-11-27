@@ -1755,17 +1755,6 @@
         "count": 2
       }
     },
-    "packages/react/tests/parts.test.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
     "tooling/agent-docs.mjs": {
       "crap_moderate": {
         "count": 1
