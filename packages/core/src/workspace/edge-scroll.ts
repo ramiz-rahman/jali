@@ -45,7 +45,8 @@ export function edgeScroll(jali: AnyJali, onScroll?: () => void): EdgeScroll {
 
   /**
    * Where the panes' box sits on the page: a shown pane's place there, less its place in the layout. Not a pane in a
-   * strip: the model hears where a strip is only once it rests, so mid-scroll its panes' places are behind.
+   * strip: the model hears where a strip is only once it rests, so mid-scroll its panes' places are behind. When every
+   * shown pane is in a strip (the whole layout may be one), the panes' box itself, measured as a drop measures it.
    */
   const origin = () => {
     const m = store.model();
@@ -58,7 +59,11 @@ export function edgeScroll(jali: AnyJali, onScroll?: () => void): EdgeScroll {
       if (!r.width) continue;
       return { x: r.left - box.rect.x, y: r.top - box.rect.y };
     }
-    return null;
+    const panes = store.dom.port.panes(store.dom.root(), null);
+    if (!panes) return null;
+    const r = panes.getBoundingClientRect();
+    const { inset } = store.env.spacing;
+    return { x: r.left + inset, y: r.top + inset };
   };
 
   const step = () => {
@@ -95,7 +100,9 @@ export function edgeScroll(jali: AnyJali, onScroll?: () => void): EdgeScroll {
       el.scrollLeft = before + Math.max(-1, Math.min(1, pull)) * SPEED;
       if (Math.abs(el.scrollLeft - before) < 0.5) return;
       // Keep the model roughly in step while the hold goes on (its drop highlight reads it), every few frames
-      // rather than every one: the strip tells it exactly once it rests.
+      // rather than every one: the strip tells it exactly once it rests. A hold that moved on from another strip says
+      // where that one came to rest first.
+      if (moved && moved.strip.id !== s.id) tell();
       moved = { strip: s, el };
       if (++steps % 6 === 0) tell();
       onScroll?.();
