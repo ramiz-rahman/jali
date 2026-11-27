@@ -668,9 +668,6 @@
   .dial-tick[data-on] {
     background: var(--st-signal);
   }
-  .dial:focus-visible {
-    outline-offset: 2px;
-  }
   @media (prefers-reduced-motion: no-preference) {
     .selector-dial .dial-body {
       transition: rotate var(--travel-detent);
@@ -764,6 +761,26 @@
     color: var(--lcd-ink);
   }
 
+  /*
+   * ---------- keyboard focus on a cap ----------
+   * A ring printed just inside the cap's edge, in its legend's ink: it follows the cap's corners, never crosses a
+   * seam into the next cap or the rim of its pocket, and isn't the orange that means "on". The orange play key's ink
+   * is dark, so its ring is too. A dial's whole face is its cap.
+   */
+  :is(
+    .key,
+    .jali-tab,
+    .jali-tab-add,
+    .jali-tab-more,
+    .jali-shelf-chip,
+    .jali-switch-item,
+    .jali-follow-toggle,
+    .jali-dialog-button,
+    .rotary-control
+  ):focus-visible {
+    outline: 1.5px solid var(--cap-ink);
+    outline-offset: -4px;
+  }
   /* ---------- picker: a short list a key opens (ui/molecules/Picker.tsx) ---------- */
   /* The list: a small device panel over everything, its rows printed like a menu's. The row under the pointer or the
      keys sits in a tray; the chosen one prints in bold. No lamps: the tray and the weight say it. */

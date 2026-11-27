@@ -21,9 +21,9 @@
     font: inherit;
     color: inherit;
   }
+  /* Selected text keeps its own ink under a tint of the signal orange, readable on paper, glass and plate alike. */
   ::selection {
-    background: var(--st-signal);
-    color: var(--on-signal);
+    background: color-mix(in srgb, var(--st-signal) 32%, transparent);
   }
 }
 @layer app {
