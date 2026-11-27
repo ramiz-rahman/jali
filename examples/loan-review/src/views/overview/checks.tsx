@@ -17,7 +17,7 @@ export function Checks({
   ratios,
 }: Pick<Assessment, "signals" | "tally" | "ratios">) {
   return (
-    <section className="ov-checks" aria-label="What to check" style={{ gridArea: "checks" }}>
+    <section className="ov-checks" aria-label="What to check" data-area="checks">
       <header className="ov-checks-head">
         <h3>What to check</h3>
         <span className="ov-tally">

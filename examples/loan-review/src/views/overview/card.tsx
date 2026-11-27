@@ -5,7 +5,7 @@ import { altClick } from "jali-layout";
 import { useJali } from "jali-layout/react";
 import type { Role } from "../../nav/roles";
 
-/** Where a card sits in Overview's grid (overview.css: `grid-template-areas`). */
+/** Where a card sits in Overview's grid (overview.css places each `data-area` in `grid-template-areas`). */
 export type GridArea = "payment" | "history" | "borrower" | "property" | "officer";
 
 export function OverviewCard({
@@ -29,7 +29,7 @@ export function OverviewCard({
 }) {
   const { page } = useJali();
   return (
-    <section className="ov-sec" aria-label={title} style={{ gridArea: area }}>
+    <section className="ov-sec" aria-label={title} data-area={area}>
       <header className="ov-head">
         <h3>{title}</h3>
         <button

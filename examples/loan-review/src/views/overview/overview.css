@@ -14,6 +14,25 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "checks" "payment" "borrower" "property" "history" "officer";
 }
+/* Each section names its place (card.tsx: `area`). */
+.ov > [data-area="checks"] {
+  grid-area: checks;
+}
+.ov > [data-area="payment"] {
+  grid-area: payment;
+}
+.ov > [data-area="borrower"] {
+  grid-area: borrower;
+}
+.ov > [data-area="property"] {
+  grid-area: property;
+}
+.ov > [data-area="history"] {
+  grid-area: history;
+}
+.ov > [data-area="officer"] {
+  grid-area: officer;
+}
 @container rv (min-width: 640px) {
   .ov {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -32,7 +51,7 @@
       "payment borrower property"
       "history history officer";
   }
-  .ov:not(:has(> [aria-label="Mortgages with us"])) {
+  .ov:not(:has(> [data-area="history"])) {
     grid-template-areas:
       "checks checks checks"
       "payment borrower property"
