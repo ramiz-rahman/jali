@@ -6,7 +6,8 @@ import { bondPrice, INSTRUMENTS } from "./instruments";
 
 // A fixed day, so the tests never depend on when they run: Thursday 19 Nov 2026, 11:45.
 const start = new Date(2026, 10, 19, 11, 45).getTime();
-const sim = (seed = 7) => createSimulator({ seed, start });
+const open = new Date(2026, 10, 19, 9, 30).getTime();
+const sim = (seed = 7) => createSimulator({ seed, start, open });
 
 /** A simulated quote: the simulator has one for every instrument from the start. */
 function quoteOf(m: MarketData, symbol: string): Quote {

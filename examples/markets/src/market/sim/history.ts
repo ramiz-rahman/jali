@@ -10,7 +10,7 @@ import { createRandom, hash } from "./random";
 
 const DAYS = 252;
 const HALF_HOUR = 30 * MINUTE;
-const BARS_PER_SESSION = 13; // 09:30 to 16:00 in half hours
+const BARS_PER_SESSION = 13; // a 6½-hour session in half hours
 
 export interface History {
   /** Daily bars, oldest first, the last one yesterday's (closing at `prevClose`). */
@@ -19,11 +19,10 @@ export interface History {
   halfHours: Bar[];
 }
 
-/** Session opens of the `count` weekdays before `today` (each 09:30 local), oldest first. */
+/** Session opens of the `count` weekdays before `today`'s, each at the time of day it opened, oldest first. */
 function previousSessions(today: number, count: number): number[] {
   const out: number[] = [];
   const d = new Date(today);
-  d.setHours(9, 30, 0, 0);
   while (out.length < count) {
     d.setDate(d.getDate() - 1);
     if (d.getDay() !== 0 && d.getDay() !== 6) out.unshift(d.getTime());
@@ -143,7 +142,7 @@ export function indexHistory(
   return { daily: combine((h) => h.daily), halfHours: combine((h) => h.halfHours) };
 }
 
-/** More trading near the open and the close: a multiplier on the average rate, `minutes` after 09:30. */
+/** More trading near the open and the close: a multiplier on the average rate, `minutes` after the session opened. */
 export function intradayShape(minutes: number): number {
   const toClose = Math.max(0, 390 - minutes);
   return 0.62 + 1.1 * Math.exp(-minutes / 35) + 0.75 * Math.exp(-toClose / 35);

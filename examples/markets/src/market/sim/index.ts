@@ -25,9 +25,13 @@ import { createRandom } from "./random";
 export interface SimulatorOptions {
   /** Default 1. */
   seed?: number;
-  /** Market time when the simulation starts, ms since the epoch. The session opens at 09:30 that day, and the
-   *  morning until `start` is simulated first, so charts have history. Default: today at 13:40. */
+  /** Market time when the simulation starts, ms since the epoch. Default: now, so the simulated markets keep the
+   *  same clock as the live crypto beside them. */
   start?: number;
+  /** When the session opened, ms since the epoch: the market from then until `start` is simulated first, so charts
+   *  have history. Default: 4 hours 10 minutes before `start`, the morning of a 6½-hour session, with the afternoon
+   *  to come. */
+  open?: number;
   /** Market time per step, in ms. Default 250: four ticks a second. */
   tickMs?: number;
   instruments?: readonly SimInstrument[];
@@ -46,6 +50,8 @@ export interface Simulator extends MarketData {
 }
 
 const TAPE = 200;
+/** How much of the session has gone when the simulation starts: 4 hours 10 minutes, as 09:30 to 13:40. */
+const MORNING_MINUTES = 250;
 const MAX_NEWS = 300;
 
 export function createSimulator(options: SimulatorOptions = {}): Simulator {
@@ -54,8 +60,8 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
   const instruments = options.instruments ?? INSTRUMENTS;
   const r = createRandom(seed);
 
-  const start = options.start ?? todayAt(13, 40);
-  const sessionOpen = new Date(start).setHours(9, 30, 0, 0);
+  const start = options.start ?? Date.now();
+  const sessionOpen = options.open ?? start - MORNING_MINUTES * MINUTE;
   let now = sessionOpen;
   let tradeId = 0;
   let newsId = 0;
@@ -326,10 +332,4 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       return () => clearInterval(timer);
     },
   };
-}
-
-function todayAt(hours: number, minutes: number): number {
-  const d = new Date();
-  d.setHours(hours, minutes, 0, 0);
-  return d.getTime();
 }

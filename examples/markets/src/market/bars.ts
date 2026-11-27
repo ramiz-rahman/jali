@@ -25,5 +25,5 @@ export function aggregate(bars: readonly Bar[], size: number, origin: number): B
 export const dayOf = (inst: Instrument) =>
   facts(inst).continuous ? { minutes: 24 * 60, bar: 5 } : { minutes: SESSION_MINUTES, bar: 1 };
 
-/** 09:30 to 16:00. */
+/** A session: 6½ hours, as 09:30 to 16:00, of one-minute bars. */
 export const SESSION_MINUTES = 390;
