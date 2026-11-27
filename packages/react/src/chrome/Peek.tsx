@@ -31,21 +31,20 @@ function useShown(ref: ObjectRef | undefined): number {
   return next.n;
 }
 
-/** A sheet over the right of main. Not part of the tree; the list stays usable. Animates only on pointer open. */
-export function Peek({ presentation }: { presentation: Presentation }) {
-  const icon = useJaliIcons();
-  const store = useStore();
-  const landmarkName = useLandmarkName();
-  const keymap = useKeymap();
+type Store = ReturnType<typeof useStore>;
+
+/** The peek's object and the room it opens in. */
+function usePeekUi() {
   const ref = useUi((s) => s.view.peek);
   const areaW = useUi((s) => s.area.width);
   // Re-rendered when the peek moves to another pane's object, or the page's mode changes, so the answer is current.
   useUi((s) => s.peekSource);
   useUi((s) => s.page?.mode);
-  // Open beside's own answer: a peek open, a pane it may open from, and a layout to open in (not Single view).
-  const canPin = can(store, "openPeekBeside").ok;
-  // The sheet's own content may name its object (useTitle), for this object only: a new object starts unnamed.
-  const shows = useShown(ref);
+  return { ref, areaW };
+}
+
+/** The sheet's own content may name its object (useTitle), for this object only: a new object starts unnamed. */
+function usePeekHost(store: Store, shows: number) {
   const [ownTitle, setOwnTitle] = useState<{ shows: number; title: string | null }>();
   const host = useMemo(() => {
     const base = peekHost(store);
@@ -63,8 +62,14 @@ export function Peek({ presentation }: { presentation: Presentation }) {
       },
     };
   }, [store, shows]);
-  // The panes showing the sheet's object, in tree order: it stands for them, and hears what they report and no other
-  // pane's. Compared item by item, so the list is the same value until a pane starts or stops showing it.
+  return { host, ownTitle };
+}
+
+/**
+ * The panes showing the sheet's object, in tree order: it stands for them, and hears what they report and no other
+ * pane's. Compared item by item, so the list is the same value until a pane starts or stops showing it.
+ */
+function usePeekReports(store: Store, ref: ObjectRef | undefined) {
   const ids = useDerived(
     (): NodeId[] =>
       ref
@@ -84,14 +89,19 @@ export function Peek({ presentation }: { presentation: Presentation }) {
       record,
       ids.find((id) => Object.hasOwn(record, id)),
     );
-  // It carries the data-* attributes of the first of them that set some;
-  const marks = first(attributes);
-  // has unsaved work while one of them does;
-  const dirty = ids.some((id) => Object.hasOwn(unsaved, id));
-  // and is named by the first that named it from its data (useTitle), when the sheet's own content has not.
-  const named = first(titles);
+  return {
+    // It carries the data-* attributes of the first of them that set some;
+    marks: first(attributes),
+    // has unsaved work while one of them does;
+    dirty: ids.some((id) => Object.hasOwn(unsaved, id)),
+    // and is named by the first that named it from its data (useTitle), when the sheet's own content has not.
+    named: first(titles),
+  };
+}
+
+/** Observes (never takes) the last input, so only a pointer-opened peek animates. */
+function useOpenedBy() {
   const openedBy = useRef<"pointer" | "keyboard">("keyboard");
-  // Observes (never takes) the last input, so only a pointer-opened peek animates.
   useEffect(() => {
     const onDown = () => (openedBy.current = "pointer");
     const onKey = () => (openedBy.current = "keyboard");
@@ -102,13 +112,71 @@ export function Peek({ presentation }: { presentation: Presentation }) {
       window.removeEventListener("keydown", onKey, true);
     };
   }, []);
+  return openedBy;
+}
+
+/** Its own content's useTitle first, then a pane's showing the same object, then the kind's. */
+const peekTitle = (
+  store: Store,
+  ref: ObjectRef,
+  shows: number,
+  own: { shows: number; title: string | null } | undefined,
+  named: string | undefined,
+) => (own?.shows === shows ? own.title : null) ?? named ?? store.env.kinds.title(ref);
+
+/** The sheet's buttons: open beside, where it may, and close. */
+function PeekActions(props: {
+  store: Store;
+  canPin: boolean;
+  icon: ReturnType<typeof useJaliIcons>;
+  keymap: ReturnType<typeof useKeymap>;
+}) {
+  const { store, icon, keymap } = props;
+  const { actions } = store;
+  const t = store.messages.peek;
+  return (
+    <div className="jali-pane-actions">
+      {/* Not where the pane it came from doesn't allow `open`, nor in a curated page's Single view. */}
+      {props.canPin ? (
+        <button
+          type="button"
+          className="jali-text-btn"
+          onClick={() => actions.openPeekBeside()}
+          title={t.openBeside}
+        >
+          <icon.openBeside {...ICON.header} aria-hidden /> {t.openBeside}
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className="jali-icon-btn"
+        onClick={() => actions.closePeek()}
+        aria-label={t.close}
+        title={t.closeTip(keymap.format([{ key: "Escape" }]))}
+      >
+        <icon.close {...ICON.header} aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+/** A sheet over the right of main. Not part of the tree; the list stays usable. Animates only on pointer open. */
+export function Peek({ presentation }: { presentation: Presentation }) {
+  const icon = useJaliIcons();
+  const store = useStore();
+  const landmarkName = useLandmarkName();
+  const keymap = useKeymap();
+  const { ref, areaW } = usePeekUi();
+  // Open beside's own answer: a peek open, a pane it may open from, and a layout to open in (not Single view).
+  const canPin = can(store, "openPeekBeside").ok;
+  const shows = useShown(ref);
+  const { host, ownTitle } = usePeekHost(store, shows);
+  const { marks, dirty, named } = usePeekReports(store, ref);
+  const openedBy = useOpenedBy();
   if (!ref) return null;
   // The sheet's content is not a pane in the layout: it has a node of its own, outside the tree.
   const node: PaneNode = { id: "peek", type: "pane", size: { weight: 1 }, ref };
-  // Its own content's useTitle first, then a pane's showing the same object, then the kind's.
-  const title =
-    (ownTitle?.shows === shows ? ownTitle.title : null) ?? named ?? store.env.kinds.title(ref);
-  const { actions } = store;
+  const title = peekTitle(store, ref, shows, ownTitle, named);
   const t = store.messages.peek;
   return (
     <aside
@@ -126,28 +194,7 @@ export function Peek({ presentation }: { presentation: Presentation }) {
           {dirty ? <UnsavedMark labelled /> : null}
           <span className="jali-peek-label">{t.badge}</span>
         </div>
-        <div className="jali-pane-actions">
-          {/* Not where the pane it came from doesn't allow `open`, nor in a curated page's Single view. */}
-          {canPin ? (
-            <button
-              type="button"
-              className="jali-text-btn"
-              onClick={() => actions.openPeekBeside()}
-              title={t.openBeside}
-            >
-              <icon.openBeside {...ICON.header} aria-hidden /> {t.openBeside}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="jali-icon-btn"
-            onClick={() => actions.closePeek()}
-            aria-label={t.close}
-            title={t.closeTip(keymap.format([{ key: "Escape" }]))}
-          >
-            <icon.close {...ICON.header} aria-hidden />
-          </button>
-        </div>
+        <PeekActions store={store} canPin={canPin} icon={icon} keymap={keymap} />
       </header>
       <div className="jali-pane-content">
         <div className="jali-pane-content-inner">
