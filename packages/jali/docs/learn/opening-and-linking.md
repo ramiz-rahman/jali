@@ -52,7 +52,7 @@ export const customerTicketLinks = definePane("customer-tickets", {
 
 `openBeside(ref)` opens the object in a new pane to the right of this one. It is the usual way to follow a link: from a ticket to its customer, from a customer to an order.
 
-Focus stays in the pane you opened from. The person can open three tickets from a list, one after another, without clicking back into the list each time.
+Focus stays in the pane you opened from. The person can open three tickets from a list, one after another, without clicking back into the list each time. Short of room, the panes in least use fold so the new one shows; where it can only go in front of the pane it came from, focus goes with it ([Opening when there is no room](fitting.md#opening-when-there-is-no-room)).
 
 The new pane is linked to the one it came from (`linkedTo`). The link is what lets the layout fold sensibly: a linked pane folds behind the pane it came from, and closing that pane drops the link.
 
@@ -62,7 +62,7 @@ The new pane is linked to the one it came from (`linkedTo`). The link is what le
 
 Some objects belong below their source rather than beside it: a recording's transcript under its video, a chart's data under the chart. Pass the edge: `openBeside(transcript({ id }), { edge: "bottom" })`. The edges are `"left"`, `"right"`, `"top"` and `"bottom"`, as on screen, so `"right"` is the right in a right-to-left page too. Without one, the pane opens after its source in reading order.
 
-The edge only says where a new pane goes. The new pane is linked and announced the same way, and focus stays where it was. A link that replaces an earlier one shows in that pane, wherever it is. With no room on that edge, the pane opens as a tab of its source, as it would beside it.
+The edge only says where a new pane goes. The new pane is linked and announced the same way, and focus stays where it was. A link that replaces an earlier one shows in that pane, wherever it is. With no room on that edge, it does what it would beside it ([Opening when there is no room](fitting.md#opening-when-there-is-no-room)).
 
 On a [curated page](curated-pages.md), opened panes stay together after the page's views. The first one opened from a view starts that group at the end, whatever the edge. Later ones go on that edge of the group's last column, and a pane opened from an opened pane goes on that edge of it. In Single view a link still peeks.
 
@@ -122,4 +122,4 @@ Every open is announced to screen readers, briefly:
 
 - a new pane: "Ticket 103 opened beside Tickets";
 - a link that replaced an earlier one: "Order 9002 shown beside Orders of customer 7";
-- no room: "…opened as a tab: not enough room beside…".
+- in front of its source, for want of room: "…opened as a tab: not enough room beside…".

@@ -328,7 +328,7 @@ Keys: content first. Claim the keys you use with `event.preventDefault()` (J and
 
 - **`inPeek`** (`boolean`, required): Rendered in the peek sheet rather than a pane.
 
-- **`openBeside`** (`(ref: ObjectRef, options?: OpenBesideOptions) => ActionResult`, required): Open `ref` beside this pane; focus stays here. The selected item opens a following detail (kept if one already follows); another link replaces this pane's earlier plain link of the same kind. `{ edge: "bottom" }` opens it below this pane; any edge, as on screen (see [`OpenBesideOptions`](core/types.md#openbesideoptions)). Returns what `jali.actions.openBeside` does: `pane` is the pane that shows `ref`.
+- **`openBeside`** (`(ref: ObjectRef, options?: OpenBesideOptions) => ActionResult`, required): Open `ref` beside this pane; focus stays here, unless it goes in front of this pane for want of room, or a phone shows it (`noRoom`, see [`NoRoom`](core/types.md#noroom)). The selected item opens a following detail (kept if one already follows); another link replaces this pane's earlier plain link of the same kind. `{ edge: "bottom" }` opens it below this pane; any edge, as on screen (see [`OpenBesideOptions`](core/types.md#openbesideoptions)). Returns what `jali.actions.openBeside` does: `pane` is the pane that shows `ref`.
 
 - **`openHere`** (`(ref: ObjectRef) => ActionResult`, required): Show `ref` in this pane. If it is open elsewhere, that pane is focused instead. In the peek sheet, which has no pane of its own, `{ ok: false, reason: "unavailable" }`.
 

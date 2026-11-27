@@ -141,6 +141,8 @@ Jali's keys, in one place. See [`KeyboardOptions`](core/types.md#keyboardoptions
 
 - **`phone`** (`PhoneOptions`): Phones: below `phone.below` pixels of width (default 600) Jali shows one pane at a time, with a switcher, whatever the panes' minimums. `{ below: 0 }` switches only when even one pane can't fit. See [`PhoneOptions`](core/types.md#phoneoptions).
 
+- **`noRoom`** (`NoRoom`): What a link opened beside its source (`openBeside`) does when there is no room for it. `"show"`: it shows. The panes in least use fold to make room, and focus stays in the source; where even the source and the link can't fit side by side, the link is the front tab of its source, focused. On a phone it is the pane shown. `"fold"`: it folds into a tab behind its source at once, and the person stays on the source, to open the next link from it. One link can say otherwise: `openBeside(ref, { noRoom: "fold" })`. See [`NoRoom`](core/types.md#noroom) and [Opening when there is no room](../learn/fitting.md#opening-when-there-is-no-room).
+
 - **`onPaneError`** (`(error: unknown, info: PaneErrorInfo) => void`): Called when a pane's component throws. That pane shows a failed state with Retry and Close, and the other panes carry on. `info` says which pane ([`PaneErrorInfo`](core/types.md#paneerrorinfo)). Send it to your error reporting.
 
 - **`messages`** (`MessageOverrides`): Words to use instead of Jali's English ones, by area: `{ commands: { close: "Fermer le volet" } }`. Keys you leave out stay English. See `en` and [Translate Jali](../guides/theming.md#translate-jali).

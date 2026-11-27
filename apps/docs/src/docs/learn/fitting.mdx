@@ -80,9 +80,13 @@ Tucking never unfolds anything either. The space a tuck frees goes to the tuck's
 
 ## Opening when there is no room
 
-If a pane opens beside another and there is no room for it, it joins the tab group of the pane it came from. The announcement says so: "opened as a tab: not enough room". The pane it came from stays on screen and keeps focus, and nothing else moves. Widen the window and the new pane unfolds beside it.
+A person who opens a link wants to see it. If a pane opens beside another and there is no room for it, the panes in least use fold to make room, as they would for a narrower window, and the new pane shows beside the pane it came from. Focus stays in the pane it came from. That pane, and any primary pane, never folds for it.
 
-On a curated page the opened pane is the shown tab instead, so the link the person followed is in front of them ([Curated pages](/learn/curated-pages)).
+Where even the two of them can't fit side by side, the new pane joins the tab group of the pane it came from as its front tab, and focus goes with it; the pane it came from is a tab away. The announcement says so: "opened as a tab: not enough room". On a phone, the new pane is the one shown. Widen the window and the panes unfold.
+
+An app where people open several links from one list in a row, to look at them later, can keep them out of the way instead: with `createJali({ noRoom: "fold" })`, a link with no room folds behind the pane it came from at once, nothing else moves, and the person stays where they were. One link can choose for itself: `openBeside(ref, { noRoom: "fold" })`, or `"show"` ([NoRoom](/reference/core/types#NoRoom)).
+
+On a curated page the opened pane is always the shown tab, so the link the person followed is in front of them, and the page's views never fold for it ([Curated pages](/learn/curated-pages)).
 
 ## The pane cap
 

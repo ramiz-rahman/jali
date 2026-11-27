@@ -2502,3 +2502,25 @@ who has read one example finds their way in another, and can tell what a part ma
   every pixel is drawn once, so crossings carry no seams. On a phone the footer's narrow left tile has one bar down
   its middle, as the small mark has one bar in its tall pane. The opening's columns pane is taller (56%).
 - **Kept:** the live parts' hatching for room a figure gave up (Frame, the tour) stays diagonal: it means something else.
+
+## 27 Nov 2026 · A link with no room shows, unless the app says otherwise (`noRoom`)
+
+- **Why:** the owner, sweeping the examples, opened a chart from Markets' watchlist on a full desk and saw only a
+  "1 folded" chip: the app had asked for the chart, and Jali opened it and hid it in one step. Data Studio showed the
+  same with a record. Markets had worked around it by focusing what it opened. The owner's call: a pane the person
+  just opened is on screen by default, and the host app can choose the other way.
+- **Now:** `createJali({ noRoom })`, `"show"` by default, and per link `openBeside(ref, { noRoom })` (`NoRoom` in
+  `actions/open.ts`). With `"show"` and no room, the panes in least use fold to make room (`FitPolicy.makeRoom` in
+  `layout/fit/refit.ts`: `chooseFold`'s order, now `rankFolds`, never the opened pane, its source or a primary pane,
+  and only a fold that makes room). Where even the source and the link can't fit, the panes that would give way for
+  nothing stay, as before, and the link is the shown tab of its source's group, focused (`layout/ops/open.ts`). A
+  plain link that replaces an earlier one brings it to the front, focused if it covers the source. On a phone the
+  opened pane is focused, so it is the one shown. `"fold"` is the earlier behaviour exactly; the frozen engine's
+  equivalence corpus still compares it.
+- **Focus:** it stays in the source wherever the new pane shows beside it, so "open three tickets in a row" holds on
+  a wide screen; it moves only where the new pane covers the source, or a phone shows one pane.
+- **Curated pages** are unchanged: their links already showed, as the front tab of the source short of room.
+- **Fuzz:** seed 34 now opens with room made, then tucks what it opened, and reloads at other widths: the known gap
+  of tucks combined with folds, added to `MOVED`. Seed 908 (only with `FUZZ_SEEDS` above 900) reports "reveal" moving
+  a pane: it focuses a 520px-minimum pane in a 510px room. That step runs no open code; the open only made the route
+  to it. Not fixed here.

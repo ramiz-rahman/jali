@@ -1163,15 +1163,29 @@ The options of `jali.page.open`: the item to show (default: the last one, else t
 *type*, from `jali-layout`
 
 ```ts
-interface OpenBesideOptions { edge?: Edge }
+interface OpenBesideOptions { edge?: Edge; noRoom?: NoRoom }
 ```
 
-The options of `actions.openBeside` and a pane's `openBeside`. `edge` is the side of the source pane the new pane opens on: `"left"`, `"right"`, `"top"` or `"bottom"`. Default: after the source in reading order (its right, or its left right to left).
+The options of `actions.openBeside` and a pane's `openBeside`. `edge` is the side of the source pane the new pane opens on: `"left"`, `"right"`, `"top"` or `"bottom"`. Default: after the source in reading order (its right, or its left right to left). `noRoom` is what this link does when there is no room for it, in place of the instance's `noRoom` (`NoRoom`).
 
 - It is a side on screen, as for `move` and `split`: `"right"` is the right in either reading direction.
 - It only places a new pane. Everything else is as without it: the new pane is linked to its source, focus stays in the source, it is one history entry and it is announced the same way. A link that replaces the source's earlier link of the same kind shows in that pane, where it is; an object already open is shown where it is.
-- With no room on that edge, the new pane becomes a tab of its source, as without one. On a phone it goes on that edge in the layout, which shows one pane at a time until the screen is wider.
+- With no room on that edge, it does what it would without one (`NoRoom`). On a phone it goes on that edge in the layout, which shows one pane at a time until the screen is wider.
 - On a curated page, panes opened from the page's views stay together, after the views. The first one starts it there whatever the edge; later ones open on that edge of the opened panes' last column. A pane opened from an opened pane opens on that edge of it. In Single view a link peeks, as always.
+
+### NoRoom
+
+*type*, from `jali-layout`
+
+```ts
+type NoRoom = "show" | "fold"
+```
+
+What a link opened beside its source does when there is no room for it: the instance's `createJali({ noRoom })`, or one link's `openBeside(ref, { noRoom })`.
+
+- `"show"` (default): it shows. The panes in least use fold to make room, as for a narrower window, and focus stays in the source. The pane it came from and a primary pane never fold for it. Where even the source and the link can't fit side by side, the link is the front tab of its source and takes focus; the source is a tab away. On a phone it is the pane shown. A link that shows a pane already open brings that pane to the front.
+- `"fold"`: it folds into a tab behind its source at once, and the person stays on the source, and on a phone in the source's pane. Use it where people open several links from one list in a row and look at them later.
+- On a curated page a link always shows, as the front tab of its source when there is no room; views never fold for it.
 
 ## The address and storage
 
@@ -1490,7 +1504,7 @@ A pane that is not there gives `reason: "not-found"`. What a refusal reads out t
 
 - **`actions.toggleZoom`**, `toggleZoom(pane?: PaneTarget)`: Maximise or restore. Refused with `"single-view"` in a curated page's Single view, with `"blocked"` for a pane the layout hides (it has no place on screen to fill), and with `"nothing-to-do"` with one pane.
 
-- **`actions.openBeside`**, `openBeside(pane: PaneTarget, ref: ObjectRef, options?: OpenBesideOptions)`: Open `ref` beside `pane`; focus stays in `pane`. `{ edge: "bottom" }` opens it below `pane` (see `OpenBesideOptions`); by default it opens after `pane`. `pane`'s selected item opens a following detail (kept if one already follows). A link never copies a pane of its own chain: when `ref`'s object is `pane` itself, a pane `pane` was opened from (up the chain), or one it opened, that pane is shown instead (`pane` in the result), focus stays, and it is announced "Already open". Outside a curated page, another chain may still show the same object. In a curated page: a peek in Single view, and an object already on the page is focused instead. `pane` in the result is the pane that shows `ref`. Where `allow` turns `open` off for `pane` (in the free layout or on a curated page), no pane opens: `ref` shows in the peek sheet instead, and the result is what `peek` returns.
+- **`actions.openBeside`**, `openBeside(pane: PaneTarget, ref: ObjectRef, options?: OpenBesideOptions)`: Open `ref` beside `pane`; focus stays in `pane`, unless the new pane goes in front of it for want of room, or a phone shows it (`NoRoom`). `{ edge: "bottom" }` opens it below `pane` (see `OpenBesideOptions`); by default it opens after `pane`. `pane`'s selected item opens a following detail (kept if one already follows). A link never copies a pane of its own chain: when `ref`'s object is `pane` itself, a pane `pane` was opened from (up the chain), or one it opened, that pane is shown instead (`pane` in the result), focus stays, and it is announced "Already open". Outside a curated page, another chain may still show the same object. In a curated page: a peek in Single view, and an object already on the page is focused instead. `pane` in the result is the pane that shows `ref`. Where `allow` turns `open` off for `pane` (in the free layout or on a curated page), no pane opens: `ref` shows in the peek sheet instead, and the result is what `peek` returns.
 
 - **`actions.openHere`**, `openHere(pane: PaneTarget, ref: ObjectRef)`: Show `ref` in `pane`. If it is open elsewhere, focus that pane (and close `pane` when it is a launcher).
 
