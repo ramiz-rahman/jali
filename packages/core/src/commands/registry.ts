@@ -182,7 +182,12 @@ function buildCommands(env: Env): CommandDef[] {
     })),
     { id: "layout.reset", title: t.resetLayout, group: g.layout, step: "resetLayout" },
     { id: "layout.auto", title: t.autoLayout, group: g.layout, step: "autoLayout" },
-    { id: "layout.copy_link", title: t.copyLink, group: g.layout, run: (u) => copyLink(u.jali) },
+    {
+      id: "layout.copy_link",
+      title: t.copyLink,
+      group: g.layout,
+      run: (u) => void copyLink(u.jali),
+    },
     // A curated page's own commands, from its engine (actions/page.ts): only an instance with a page has them.
     ...(env.page?.commands(env) ?? []),
 
@@ -293,13 +298,21 @@ export const runCommand = (jali: AnyJali, id: string): boolean => runById(storeO
 export const commandById = (store: Pick<JaliStore, "env">, id: string) =>
   forEnv(store.env).byId.get(id);
 
-/** Put the address on the clipboard, and say so ("Link copied"). */
-export function copyLink(jali: AnyJali) {
+/** Put the address on the clipboard, and say so ("Link copied"). Resolves to whether it was copied, so a host's own
+ *  control can show it too. */
+export function copyLink(jali: AnyJali): Promise<boolean> {
   const store = storeOf(jali);
   const url = store.href();
-  navigator.clipboard?.writeText(url).then(
-    () => store.announce(store.messages.announcements.linkCopied),
-    () => store.announce(store.messages.announcements.linkNotCopied),
+  if (!navigator.clipboard) return Promise.resolve(false);
+  return navigator.clipboard.writeText(url).then(
+    () => {
+      store.announce(store.messages.announcements.linkCopied);
+      return true;
+    },
+    () => {
+      store.announce(store.messages.announcements.linkNotCopied);
+      return false;
+    },
   );
 }
 

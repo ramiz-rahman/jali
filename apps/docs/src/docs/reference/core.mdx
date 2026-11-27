@@ -279,15 +279,15 @@ What <Ref to="edgeScroll" /> returns: tell it where the pointer is, and when the
 
 </Entry>
 
-<Entry name="copyLink" kind="function" from="jali-layout" signature={`copyLink(jali: Jali): void`} compact>
+<Entry name="copyLink" kind="function" from="jali-layout" signature={`copyLink(jali: Jali): Promise<boolean>`} compact>
 
-Writes `jali.href()` to the clipboard and announces "Link copied", or "Couldn't copy the link" when the browser refuses. Where `navigator.clipboard` is missing it does nothing. The `layout.copy_link` command runs it.
+Writes `jali.href()` to the clipboard and announces "Link copied", or "Couldn't copy the link" when the browser refuses. Where `navigator.clipboard` is missing it does nothing. The `layout.copy_link` command runs it. It resolves to whether the link was copied, so your own link button can show it as well: `if (await copyLink(jali)) flash("copied")`.
 
 <Params>
 <Param name="jali" type="Jali" required />
 </Params>
 
-<Returns type="void" />
+<Returns type="Promise<boolean>">`true` once the link is on the clipboard; `false` when the browser refused or has no clipboard.</Returns>
 
 </Entry>
 

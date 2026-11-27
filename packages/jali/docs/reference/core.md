@@ -550,16 +550,16 @@ What `edgeScroll` returns: tell it where the pointer is, and when the drag ends.
 *function*, from `jali-layout`
 
 ```ts
-copyLink(jali: Jali): void
+copyLink(jali: Jali): Promise<boolean>
 ```
 
-Writes `jali.href()` to the clipboard and announces "Link copied", or "Couldn't copy the link" when the browser refuses. Where `navigator.clipboard` is missing it does nothing. The `layout.copy_link` command runs it.
+Writes `jali.href()` to the clipboard and announces "Link copied", or "Couldn't copy the link" when the browser refuses. Where `navigator.clipboard` is missing it does nothing. The `layout.copy_link` command runs it. It resolves to whether the link was copied, so your own link button can show it as well: `if (await copyLink(jali)) flash("copied")`.
 
 **Parameters**
 
 - **`jali`** (`Jali`, required):
 
-**Returns** `void`:
+**Returns** `Promise<boolean>`: `true` once the link is on the clipboard; `false` when the browser refused or has no clipboard.
 
 ### keyBelongsToContent
 
