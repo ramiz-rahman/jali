@@ -36,7 +36,11 @@ interface Props<T> {
  *  goes to the field on open and back to where it was on close (ModalDialog). The selected option stays in view. */
 export function ListDialog<T>(p: Props<T>) {
   const [q, setQ] = useState("");
-  const [i, setI] = useState(() => Math.max(0, p.initial ? p.items.indexOf(p.initial) : 0));
+  // null: no one has moved the cursor since the list last changed, so it rests on the first item that can be chosen
+  // (a command that can't run now never takes it on opening).
+  const [i, setI] = useState<number | null>(() =>
+    p.initial ? Math.max(0, p.items.indexOf(p.initial)) : null,
+  );
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const items = useMemo(() => {
@@ -49,7 +53,12 @@ export function ListDialog<T>(p: Props<T>) {
       .sort((a, b) => a.r - b.r || a.n - b.n)
       .map((e) => e.it);
   }, [p.items, q]); // eslint-disable-line react-hooks/exhaustive-deps
-  const sel = items[Math.min(i, items.length - 1)];
+  const first = Math.max(
+    0,
+    items.findIndex((it) => !(p.disabled?.(it) ?? false)),
+  );
+  const at = i ?? first;
+  const sel = items[Math.min(at, items.length - 1)];
   // The selected option scrolls into the list's view, and only the list scrolls.
   useLayoutEffect(() => {
     const ul = list.current,
@@ -84,15 +93,15 @@ export function ListDialog<T>(p: Props<T>) {
         value={q}
         onChange={(e) => {
           setQ(e.target.value);
-          setI(0);
+          setI(null);
         }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") {
             e.preventDefault();
-            setI((n) => Math.min(n + 1, items.length - 1));
+            setI(Math.min(at + 1, items.length - 1));
           } else if (e.key === "ArrowUp") {
             e.preventDefault();
-            setI((n) => Math.max(n - 1, 0));
+            setI(Math.max(at - 1, 0));
           } else if (e.key === "Enter" && sel) {
             e.preventDefault();
             p.onChoose(sel);
