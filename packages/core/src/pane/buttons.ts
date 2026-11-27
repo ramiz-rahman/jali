@@ -49,7 +49,7 @@ export interface ButtonsState {
 export function buttonsOf(x: Snapshot, id: NodeId, st: ButtonsState): PaneButton[] {
   const pane = x.m.pane(id);
   if (!pane) return [];
-  const { chrome, zoomed, full, tabs, popped = false } = st;
+  const { chrome, zoomed, full, popped = false } = st;
   // Where Maximise has nothing to do (a lone pane), Full screen takes its place.
   let list: readonly PaneButton[] =
     !chrome.zoomable && chrome.fullScreenable
@@ -74,25 +74,27 @@ export function buttonsOf(x: Snapshot, id: NodeId, st: ButtonsState): PaneButton
   if (full) way("fullScreen");
   else if (zoomed) way("maximise");
   if (popped) way("popOut");
-  return out.filter((b) => {
-    switch (b) {
-      // The header decides what it shows; whether the action can happen is its step's (`can`). A tuck the app
-      // allows always shows: when it can't happen now, the header says why on a disabled button.
-      case "tuck":
-        return chrome.tuckable && !zoomed && refusalIn(x, "tuck", id)?.reason !== "not-allowed";
-      case "maximise":
-        return chrome.zoomable && !full && !refusalIn(x, "toggleZoom", id);
-      case "fullScreen":
-        return chrome.fullScreenable && !refusalIn(x, "toggleFullScreen", id);
-      case "close":
-        return (
-          (chrome.closeWithTabs || !tabs) && refusalIn(x, "close", id)?.reason !== "not-allowed"
-        );
-      case "popOut":
-        // The adapter says whether the browser can; here, whether the app allows it.
-        return popped || refusalIn(x, "popOut", id)?.reason !== "not-allowed";
-      default:
-        return false;
-    }
-  });
+  const shown = { ...st, popped };
+  return out.filter((b) => Object.hasOwn(SHOWS, b) && SHOWS[b](x, id, shown));
 }
+
+type Shows = (x: Snapshot, id: NodeId, st: ButtonsState & { popped: boolean }) => boolean;
+
+/** Not turned off by the app's `allow` (it may still be refused now: the header says why on a disabled button). */
+const allowed = (x: Snapshot, step: Parameters<typeof refusalIn>[1], id: NodeId) =>
+  refusalIn(x, step, id)?.reason !== "not-allowed";
+
+/**
+ * Whether each button shows. The header decides what it shows; whether the action can happen is its step's (`can`). A
+ * tuck the app allows always shows: when it can't happen now, the header says why on a disabled button.
+ */
+const SHOWS: Record<PaneButton, Shows> = {
+  tuck: (x, id, { chrome, zoomed }) => !!chrome.tuckable && !zoomed && allowed(x, "tuck", id),
+  maximise: (x, id, { chrome, full }) =>
+    !!chrome.zoomable && !full && !refusalIn(x, "toggleZoom", id),
+  fullScreen: (x, id, { chrome }) =>
+    !!chrome.fullScreenable && !refusalIn(x, "toggleFullScreen", id),
+  close: (x, id, { chrome, tabs }) => (!!chrome.closeWithTabs || !tabs) && allowed(x, "close", id),
+  // The adapter says whether the browser can; here, whether the app allows it.
+  popOut: (x, id, { popped }) => popped || allowed(x, "popOut", id),
+};
