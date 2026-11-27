@@ -238,18 +238,32 @@ const clash = (k: Binding, seq: KeySequence) =>
 const owner = (k: Binding, seq: KeySequence) =>
   k.entries.find(([, seqs]) => seqs.some((s) => sameSequence(s, seq)))?.[0];
 
-/** Why `seq` can't run `id`, or undefined when it can. */
-function refused(k: Binding, id: string, seq: KeySequence): string | undefined {
-  if (seq.length > 2) return "a binding has at most two steps";
-  if (seq.length === 1 && isCharacterKey(seq[0]!))
-    return "a single character key belongs to the focused content (WCAG 2.1.4)";
-  const taken = clash(k, seq);
-  if (taken) return `the host reserves ${formatKeys(taken, k.platform)} (keyboard.reserved)`;
-  const bound = owner(k, seq);
-  if (!bound) return undefined;
-  return k.fromHost.has(id)
-    ? `${formatKeys(seq, k.platform)} already runs ${bound}`
-    : `${formatKeys(seq, k.platform)} runs ${bound}, which the app bound`;
+/** Whether `seq` can't run `id`: too long, a single character, reserved or bound already. Reported when it can't. */
+function refused(k: Binding, id: string, b: KeyString, seq: KeySequence): boolean {
+  const { warn } = k;
+  if (seq.length > 2) warn(id, b, "a binding has at most two steps");
+  else if (seq.length === 1 && isCharacterKey(seq[0]!))
+    warn(id, b, "a single character key belongs to the focused content (WCAG 2.1.4)");
+  else return taken(k, id, b, seq);
+  return true;
+}
+
+/** Whether `seq` is reserved by the host or runs another command already. Reported when it is. */
+function taken(k: Binding, id: string, b: KeyString, seq: KeySequence): boolean {
+  const { warn, platform } = k;
+  const reserved = clash(k, seq);
+  const bound = reserved ? undefined : owner(k, seq);
+  if (reserved)
+    warn(id, b, `the host reserves ${formatKeys(reserved, platform)} (keyboard.reserved)`);
+  else if (bound)
+    warn(
+      id,
+      b,
+      k.fromHost.has(id)
+        ? `${formatKeys(seq, platform)} already runs ${bound}`
+        : `${formatKeys(seq, platform)} runs ${bound}, which the app bound`,
+    );
+  return !!reserved || !!bound;
 }
 
 /** The sequences of `list` that `id` can run; the others are reported. */
@@ -263,9 +277,7 @@ function bindOne(k: Binding, id: string, list: readonly KeyString[]): KeySequenc
       k.warn(id, b, (err as Error).message);
       continue;
     }
-    const why = refused(k, id, seq);
-    if (why) k.warn(id, b, why);
-    else seqs.push(seq);
+    if (!refused(k, id, b, seq)) seqs.push(seq);
   }
   return seqs;
 }
