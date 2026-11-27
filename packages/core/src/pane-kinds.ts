@@ -289,24 +289,28 @@ export interface ParamProblem {
 const isValue = (v: unknown): v is ParamValue =>
   typeof v === "string" || typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v));
 
+/** A number, or text that reads as one. */
+function readNumber(value: ParamValue): number | undefined {
+  const n =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && value.trim() !== ""
+        ? Number(value)
+        : NaN;
+  return Number.isFinite(n) ? n : undefined;
+}
+
+/** A link can carry a flag as text, and older links as 1 or 0. */
+const TRUE: ReadonlySet<ParamValue> = new Set<ParamValue>([true, "true", 1, "1"]);
+const FALSE: ReadonlySet<ParamValue> = new Set<ParamValue>([false, "false", 0, "0"]);
+const readBoolean = (value: ParamValue) =>
+  TRUE.has(value) ? true : FALSE.has(value) ? false : undefined;
+
 /** One value read with its type, or undefined when the type can't read it. */
 function readOne(type: ParamType, value: ParamValue): ParamValue | undefined {
-  if ((type as unknown) === Number) {
-    const n =
-      typeof value === "number"
-        ? value
-        : typeof value === "string" && value.trim() !== ""
-          ? Number(value)
-          : NaN;
-    return Number.isFinite(n) ? n : undefined;
-  }
+  if ((type as unknown) === Number) return readNumber(value);
   if ((type as unknown) === String) return String(value);
-  // A link can carry a flag as text, and older links as 1 or 0.
-  if ((type as unknown) === Boolean) {
-    if (value === true || value === "true" || value === 1 || value === "1") return true;
-    if (value === false || value === "false" || value === 0 || value === "0") return false;
-    return undefined;
-  }
+  if ((type as unknown) === Boolean) return readBoolean(value);
   try {
     const out = type(value);
     return isValue(out) ? out : undefined;
