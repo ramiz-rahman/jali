@@ -9,7 +9,7 @@ import { MASTER_METERS } from "../../audio/graph";
 import { dbLabel } from "../../ui/lib/levels";
 import type { Channel } from "../../model/mix";
 import type { SessionView } from "../../model/view";
-import { colourOf, trackInput } from "../../sessions/derive";
+import { colourOf } from "../../sessions/derive";
 import type { TrackData } from "../../sessions/types";
 import { Key } from "../../ui/atoms/Key";
 import { PanDial } from "../../ui/molecules/dial/PanDial";
@@ -27,6 +27,7 @@ const panLabel = (p: number) =>
 export function Strip({ track, view }: { track: TrackData; view: SessionView }) {
   const ch = view.channel(track.id);
   const name = view.trackName(track);
+  const lines = view.trackLines(track);
   const colour = colourOf(view.session, track.id);
   const set = (patch: Partial<Channel>) => view.edit.setChannel(track.id, patch);
   return (
@@ -35,8 +36,8 @@ export function Strip({ track, view }: { track: TrackData; view: SessionView }) 
       channel={colour}
       silent={!view.heard(track.id)}
       label={`${track.label}, ${name}`}
-      input={trackInput(track)}
-      name={name}
+      input={lines.detail}
+      name={lines.name}
       head={
         <div className="mx-pan">
           <PanDial

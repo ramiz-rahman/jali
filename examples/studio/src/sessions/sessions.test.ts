@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vite-plus/test";
 import { catalogueOf, CATALOGUE, PALETTE } from "./catalog";
-import { segmentIndexAt, segmentsAt, trackInput, trackName } from "./derive";
+import { segmentIndexAt, segmentsAt, trackInput, trackLines, trackName } from "./derive";
 import { missionTime } from "./format";
 import { loadSessions } from "./load";
 
@@ -156,6 +156,24 @@ describe("reading the sessions", () => {
     expect(trackName(song, t(song, "drums"), name(song))).toBe("Drums");
     expect(trackInput(t(song, "drums"))).toBe("8 stems");
     expect(trackInput(t(apollo, "flight-loop"))).toBe("Flight Director loop");
+  });
+
+  it("prints a track's own name first: never the people on it alone, and a mic's code once", () => {
+    const name = (s: typeof apollo) => (id: string) => s.speakers.find((p) => p.id === id)!.name;
+    const t = (s: typeof apollo, id: string) => s.tracks.find((x) => x.id === id)!;
+    expect(trackLines(apollo, t(apollo, "flight-loop"), name(apollo))).toEqual({
+      name: "Flight Director loop",
+      detail: "no transcript",
+    });
+    expect(trackLines(apollo, t(apollo, "air-ground"), name(apollo)).name).toBe("Air-to-ground");
+    expect(trackLines(dinner, t(dinner, "p05"), name(dinner))).toEqual({
+      name: "Speaker 1 (P05)",
+      detail: "Close-talk",
+    });
+    expect(trackLines(song, t(song, "drums"), name(song))).toEqual({
+      name: "Drums",
+      detail: "8 stems",
+    });
   });
 
   it("gives the landing's mission clock, and none for the others", () => {

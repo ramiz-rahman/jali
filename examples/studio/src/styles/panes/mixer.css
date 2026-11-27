@@ -86,7 +86,8 @@
   .mx-module[data-silent] .mx-db {
     opacity: var(--silent);
   }
-  /* The scribble strip: a small LCD at the module's head, the channel's lamp in its corner. */
+  /* The scribble strip: a small LCD at the module's head, the channel's lamp in its corner; the track's detail over
+     its name (sessions/derive.ts, trackLines), and only the name when the mixer is short. */
   .mx-scribble {
     position: relative;
     display: grid;
@@ -119,7 +120,7 @@
     font-size: var(--type-fine);
     font-weight: 600;
     letter-spacing: var(--track-legend);
-    text-transform: lowercase;
+    /* Its own case: it may be callsigns ("CC · LMP · CDR"). */
     color: var(--lcd-dim);
     white-space: nowrap;
     overflow: hidden;

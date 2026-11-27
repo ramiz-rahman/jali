@@ -12,7 +12,7 @@ import { useActivity, useJaliState } from "jali-layout/react";
 import { useFrame, useTransport } from "../../audio/react";
 import { clamp } from "../../ui/lib/numbers";
 import { useServices } from "../../services";
-import { colourOf, envelopeOf, hasTranscript, trackInput } from "../../sessions/derive";
+import { colourOf, envelopeOf, hasTranscript } from "../../sessions/derive";
 import { clock } from "../../sessions/format";
 import { prepare, screenPalette, useSize } from "../../ui/lib/canvas";
 import { keyTarget, useWheel, wheelDelta } from "../../ui/lib/input";
@@ -148,7 +148,7 @@ function Timeline({ paused, view, transport }: SessionPaneProps) {
         <ol className="tl-labels" style={{ paddingTop: RULER }} aria-label="Tracks">
           {lanes.map(({ track, h, heard }) => {
             const ch = view.channel(track.id);
-            const name = view.trackName(track);
+            const { name, detail } = view.trackLines(track);
             return (
               <li
                 key={track.id}
@@ -157,10 +157,10 @@ function Timeline({ paused, view, transport }: SessionPaneProps) {
                 data-silent={heard ? undefined : ""}
                 data-short={h < 38 ? "" : undefined}
                 data-compact={compact ? "" : undefined}
-                title={`${trackInput(track)}: ${name}`}
+                title={`${name}: ${detail}`}
               >
                 <span className="mx-lamp" />
-                <span className="tl-track">{trackInput(track)}</span>
+                <span className="tl-track">{detail}</span>
                 <span className="tl-who">{name}</span>
                 <span className="tl-ms">
                   <span className="tl-m" data-on={ch.mute ? "" : undefined}>

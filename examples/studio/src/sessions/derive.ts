@@ -90,6 +90,31 @@ export function trackInput(track: TrackData): string {
   return n === 1 ? "1 stem" : `${n} stems`;
 }
 
+/**
+ * A track's two lines, as its scribble strip and its timeline header print them. `name` is what the track is, the
+ * line kept when there is room for one: the dinner guest on a close-talk mic, a song's group, else the track's own
+ * name ("Flight Director loop", never "no transcript"). `detail` is the other: the mic ("Close-talk", its code said
+ * once, in the guest's name), the masters summed ("8 stems"), the callsigns heard ("CC · LMP · CDR"), or that there is
+ * no transcript.
+ */
+export function trackLines(
+  session: SessionData,
+  track: TrackData,
+  speakerName: (id: string) => string,
+): { name: string; detail: string } {
+  if (track.speaker) {
+    const name = speakerName(track.speaker);
+    const code = /\(([^)]+)\)$/.exec(name)?.[1];
+    const detail =
+      code && track.label.endsWith(` ${code}`)
+        ? track.label.slice(0, -code.length - 1)
+        : track.label;
+    return { name, detail };
+  }
+  if (track.stems?.length) return { name: track.label, detail: trackInput(track) };
+  return { name: track.label, detail: trackName(session, track, speakerName) };
+}
+
 /** Every segment playing at `time`, in the order they started. */
 export function segmentsAt(session: SessionData, time: number): number[] {
   const segs = session.segments;

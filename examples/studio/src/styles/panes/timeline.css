@@ -4,7 +4,7 @@
 @layer app {
   /*
    * ---------- timeline: an instrument display ----------
-   * Track headers are the mixer's scribble strips (the same LCD, the channel's lamp, the input and the name), in
+   * Track headers are the mixer's scribble strips (the same LCD, the channel's lamp, the detail and the name), in
    * the mixer's order, with its mute and solo lamps mirrored. The lanes, the ruler, the flags and the playhead sit
    * behind one long piece of glass.
    */
@@ -57,7 +57,7 @@
     font-size: var(--type-fine);
     font-weight: 600;
     letter-spacing: var(--track-legend);
-    text-transform: lowercase;
+    /* Its own case: it may be callsigns ("CC · LMP · CDR"). */
     color: var(--lcd-dim);
     white-space: nowrap;
     overflow: hidden;
@@ -127,12 +127,29 @@
   .tl-lanes:focus-visible {
     outline-offset: 3px;
   }
+  /* A wide timeline gives its headers room for a track's whole name ("Flight Director loop", "Keys and melodica"). */
+  @container timeline (min-width: 700px) {
+    .tl-body {
+      grid-template-columns: 200px minmax(0, 1fr);
+    }
+  }
+  /* Narrow: the headers keep only the track's name, on up to two lines, so it is read whole ("Flight Director
+     loop"); the detail line and the M and S lamps go. */
   @container timeline (max-width: 520px) {
     .tl-body {
-      grid-template-columns: 112px minmax(0, 1fr);
+      grid-template-columns: 128px minmax(0, 1fr);
     }
-    .tl-ms {
+    .tl-ms,
+    .tl-track {
       display: none;
+    }
+    .tl-labels li:not([data-compact]) .tl-who {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+      font-size: var(--type-fine);
+      line-height: var(--lead-tight);
     }
   }
   .timeline {

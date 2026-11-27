@@ -2,7 +2,7 @@
  * A session with the person's changes applied: what every pane shows, and the one way panes change it. Plain: the
  * hooks that keep it up to date are in react.ts.
  */
-import { trackName, wordsFor } from "../sessions/derive";
+import { trackLines, trackName, wordsFor } from "../sessions/derive";
 import type { MarkerData, SegmentData, SessionData, TrackData, WordTime } from "../sessions/types";
 import type { Edits, SessionEditor, SessionEdits } from "./edits";
 import { markersOf } from "./markers";
@@ -29,8 +29,10 @@ export interface SessionView {
   channel(track: string): Channel;
   /** Whether the mix lets the track be heard (mute, solo). */
   heard(track: string): boolean;
-  /** Who or what is on a track, for its scribble strip. */
+  /** Who or what is on a track. */
   trackName(track: TrackData): string;
+  /** A track's two printed lines: its name and the detail under it (`trackLines`). */
+  trackLines(track: TrackData): { name: string; detail: string };
 }
 
 export function viewOf(
@@ -61,6 +63,7 @@ export function viewOf(
     channel: (track) => channelOf(session.id, edits.mix, track),
     heard: (track) => audible(session.id, edits.mix, track, session.tracks),
     trackName: (track) => trackName(session, track, speakerName),
+    trackLines: (track) => trackLines(session, track, speakerName),
   };
 }
 
