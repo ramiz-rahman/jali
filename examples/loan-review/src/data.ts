@@ -1,7 +1,7 @@
 /**
  * What the review reads from the database, typed (model/rows.ts). A pane that is out of sight stops reading: every
- * hook here reads `usePaused()`, which the review's panes give (`<Paused value={paused}>`) and which is false outside
- * them, for the header and the queue.
+ * hook here reads `usePaused()`, which each review pane gives (kinds.tsx) and which is false outside them, for the
+ * header and the queue.
  */
 import { createContext, useCallback, useContext, useMemo } from "react";
 import {
@@ -52,50 +52,46 @@ export interface Read<T> extends Q<T> {
   refetch: () => unknown;
 }
 
+/** A query's state as a pane gates on it, with its data read as the review's type. */
+const readOf = <T>(q: Q<unknown> & { refetch: () => unknown }, data: T | undefined): Read<T> => ({
+  data,
+  isLoading: isLoading(q),
+  isError: q.isError,
+  error: q.error,
+  refetch: q.refetch,
+});
+
 /** The rows of a loan-book table, read as their type, with the read's state. No `query`: nothing is read. */
 export function useBookQuery<T extends BookTable>(
   table: T,
   query: RowsQuery | undefined,
 ): Read<BookRows[T][]> {
   const q = useRows(table, query ?? {}, { paused: usePaused() || !query });
-  const rows = useMemo(() => q.data?.rows.map(parse[table]), [q.data, table]);
-  return {
-    data: rows,
-    isLoading: isLoading(q),
-    isError: q.isError,
-    error: q.error,
-    refetch: q.refetch,
-  };
+  return readOf(
+    q,
+    useMemo(() => q.data?.rows.map(parse[table]), [q.data, table]),
+  );
 }
 
 /** Rows of a loan-book table, read as their type; undefined until they load. No `query`: nothing is read. */
 export const useBookRows = <T extends BookTable>(table: T, query: RowsQuery | undefined) =>
   useBookQuery(table, query).data;
 
-/** One record, read as its type, with the read's state: null when the database doesn't have it. */
+/** One record, read as its type, with the read's state: null when the database doesn't have it. No `id`: nothing is read. */
 export function useBookRecordQuery<T extends BookTable>(
   table: T,
-  id: string,
+  id: number | string | undefined,
 ): Read<BookRows[T] | null> {
-  const q = useRecord(table, id, { paused: usePaused() });
-  const row = useMemo(() => (q.data ? parse[table](q.data) : q.data), [q.data, table]);
-  return {
-    data: row,
-    isLoading: isLoading(q),
-    isError: q.isError,
-    error: q.error,
-    refetch: q.refetch,
-  };
-}
-
-/** One record, read as its type; undefined until it loads. No `id`: nothing is read. */
-export function useBookRecord<T extends BookTable>(table: T, id: number | undefined) {
   const q = useRecord(table, String(id ?? ""), { paused: usePaused() || id === undefined });
-  return useMemo(
-    () => (id !== undefined && q.data ? parse[table](q.data) : undefined),
-    [q.data, table, id],
+  return readOf(
+    q,
+    useMemo(() => (q.data ? parse[table](q.data) : q.data), [q.data, table]),
   );
 }
+
+/** One record, read as its type; undefined until it loads, or when it isn't there. No `id`: nothing is read. */
+export const useBookRecord = <T extends BookTable>(table: T, id: number | undefined) =>
+  useBookRecordQuery(table, id).data ?? undefined;
 
 /** How many rows match: one row fetched, the total read. */
 export function useCount(table: BookTable, where: Record<string, number>) {
