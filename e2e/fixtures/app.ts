@@ -187,7 +187,7 @@ export class App {
   homeOf(title: string) {
     return this.page.locator("section[data-pane]").evaluateAll((els, t) => {
       for (const e of els as HTMLElement[]) {
-        const tabs = Array.from(e.querySelectorAll('[role="tab"]')) as HTMLElement[];
+        const tabs = Array.from(e.querySelectorAll<HTMLElement>('[role="tab"]'));
         if (
           getComputedStyle(e).display !== "none" &&
           tabs.some((x) => (x.textContent ?? "").trim() === t)
@@ -213,7 +213,7 @@ export class App {
           const tabs = Array.from(e.querySelectorAll('[role="tab"]'))
             .map((t) => (t.textContent ?? "").trim())
             .sort();
-          return tabs.join("|") === (want as string[]).join("|");
+          return tabs.join("|") === want.join("|");
         }),
       names,
     );

@@ -233,7 +233,7 @@ test.describe("the shelf", () => {
     const home = (await app.homeOf("rocket Sputnik 8K71PS"))!;
     // The home group's rect and every other rect are unchanged; the shown tab is the only difference.
     for (const id of Object.keys(before))
-      if (after[id]) expect(App.sameRect(before[id]!, after[id]!), `${id} rect`).toBe(true);
+      if (after[id]) expect(App.sameRect(before[id]!, after[id]), `${id} rect`).toBe(true);
     expect((await app.snap()).groups).toEqual(beforeSnap.groups);
     expect(Object.keys(after).length).toBe(Object.keys(before).length);
     expect(home.tabs).toContain("rocket Sputnik 8K71PS");

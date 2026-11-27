@@ -46,7 +46,7 @@ async function focusStaysIn(page: Page, dialog: Locator, webkit: boolean, tabs: 
     page.evaluate(() => {
       const el = document.activeElement as HTMLElement;
       return el?.tagName === "BUTTON"
-        ? (el.getAttribute("aria-label") ?? el.textContent!.trim())
+        ? (el.getAttribute("aria-label") ?? el.textContent.trim())
         : null;
     });
   for (let n = 0; n < tabs; n++) {
@@ -57,7 +57,7 @@ async function focusStaysIn(page: Page, dialog: Locator, webkit: boolean, tabs: 
   if (!webkit) return;
   const buttons = await dialog.evaluate((d) =>
     [...d.querySelectorAll("button:not(:disabled)")].map(
-      (b) => b.getAttribute("aria-label") ?? b.textContent!.trim(),
+      (b) => b.getAttribute("aria-label") ?? b.textContent.trim(),
     ),
   );
   const reached = new Set<string>();

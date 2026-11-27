@@ -126,9 +126,7 @@ test("the pane's content moves into the window whole and comes back whole; Jali'
   await expect.poll(() => pip.isClosed()).toBe(true);
   expect(
     await list.evaluate(
-      (el) =>
-        (el.querySelector("[data-jali-host] > *") as (HTMLElement & { mark?: string }) | null)
-          ?.mark,
+      (el) => el.querySelector<HTMLElement & { mark?: string }>("[data-jali-host] > *")?.mark,
     ),
   ).toBe("kept");
 });
