@@ -41,9 +41,11 @@
     max-height: 26.25rem;
     overflow: auto;
   }
+  /* A command's name keeps at least 40% of the row; its group (a pane's title can be long) gives way first. Both are
+     cut short on one line, the row keeping their whole text for assistive technology. */
   .jali-palette-item {
     display: grid;
-    grid-template-columns: 1fr auto 72px;
+    grid-template-columns: minmax(40%, 1fr) minmax(0, max-content) 72px;
     align-items: center;
     gap: 0.75rem;
     height: 2rem;
@@ -61,6 +63,12 @@
   .jali-palette-group {
     font-size: var(--jali-text-sm);
     color: var(--jali-text-subtle);
+  }
+  .jali-palette-item > :is(.jali-palette-name, .jali-palette-group) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .jali-palette-id {
     font-size: var(--jali-text-xs);
