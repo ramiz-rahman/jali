@@ -160,7 +160,7 @@ function pack(
  * round in a cycle it takes the same one of them every time. Either way, arranging its result changes nothing.
  */
 export function arrange(layout: Layout, ctx: LayoutContext, options: ArrangeOptions = {}): Layout {
-  const key = (l: Layout) => JSON.stringify([l.root, l.overlay?.hidden ?? []]);
+  const key = (l: Layout) => JSON.stringify([l.root, l.overlay?.hidden ?? [], busy(l)]);
   const seen: Layout[] = [layout];
   let now = layout;
   for (let i = 0; i < 8; i++) {
@@ -180,6 +180,10 @@ export function arrange(layout: Layout, ctx: LayoutContext, options: ArrangeOpti
   return now;
 }
 
+/** Whether the layout's overlay has panes off their place: tucked, folded, or a chosen tab of a group of either. */
+const busy = ({ overlay: o }: Layout) =>
+  !!o && (o.tucks.length > 0 || o.folds.length > 0 || Object.keys(o.shown).length > 0);
+
 function arrangeOnce(layout: Layout, ctx: LayoutContext, options: ArrangeOptions): Layout {
   const hidden = new Set(layout.overlay?.hidden ?? []);
   const all = tree.panes(layout.root);
@@ -198,7 +202,8 @@ function arrangeOnce(layout: Layout, ctx: LayoutContext, options: ArrangeOptions
   const twoRows = (options.maxRows ?? 2) >= 2 && shortest * 2 + gap <= height + EPS;
   const one = pack(chains, width, gap, across, !twoRows);
   // Even a pane wider than the room gets a row: the fit makes what it can of it.
-  if (!one.row.length) one.row.push(...one.left.shift()!.splice(0, 1));
+  // Only that pane: the rest of its chain waits, as any that doesn't fit.
+  if (!one.row.length) one.row.push(...one.left[0]!.splice(0, 1));
   const rows: Unit[][] = [one.row];
   let waiting = one.left.filter((c) => c.length);
   const tallest = (r: Unit[]) => Math.max(0, ...r.map((u) => u.b.height));
@@ -266,8 +271,10 @@ function arrangeOnce(layout: Layout, ctx: LayoutContext, options: ArrangeOptions
   }
 
   const position = new Map(all.map((p, i) => [p.id, i]));
-  // New nodes are named from the order alone, so the same arrangement gets the same names.
+  // New nodes are named from the order alone, so the same arrangement gets the same names. Never as a pane, or a
+  // node of a row that scrolls it keeps whole, is named.
   const taken = new Set(all.map((p) => p.id));
+  for (const u of placed) if (u.strip) for (const n of tree.nodes(u.node)) taken.add(n.id);
   let n = 0;
   const fresh = (prefix: string) => {
     let id: string;
@@ -328,15 +335,17 @@ function arrangeOnce(layout: Layout, ctx: LayoutContext, options: ArrangeOptions
   const stillHidden = all.filter((p) => hidden.has(p.id)).map((p) => p.id);
   if (stillHidden.length) next.overlay = { tucks: [], folds: [], shown: {}, hidden: stillHidden };
 
-  // Every pane exactly once, or no change: auto layout must never lose or copy a pane.
+  // Every pane exactly once, and every node named once, or no change: auto layout must never lose or copy a pane.
   const out = tree.panes(next.root).map((p) => p.id);
+  const named = tree.nodes(next.root).map((n) => n.id);
   if (
     out.length !== all.length ||
-    new Set(out).size !== out.length ||
+    new Set(named).size !== named.length ||
     all.some((p) => !out.includes(p.id))
   )
     return layout;
-  // The arrangement it already has: the same layout, so nothing changes and no history entry is made.
-  if (JSON.stringify(next.root) === JSON.stringify(layout.root)) return layout;
+  // The arrangement it already has, with nothing tucked or folded: the same layout, so nothing changes and no history
+  // entry is made.
+  if (JSON.stringify(next.root) === JSON.stringify(layout.root) && !busy(layout)) return layout;
   return next;
 }
