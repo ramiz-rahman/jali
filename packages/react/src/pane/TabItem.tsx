@@ -198,6 +198,8 @@ export function TabItem({
             className="jali-tab-close"
             tabIndex={-1}
             aria-label={tw.close(title)}
+            // The tab starts a drag on its press (data-drag-ok lets it past the button guard): a press on × closes.
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={() => actions.close(t.id)}
           >
             <icon.close {...ICON.tab} aria-hidden />

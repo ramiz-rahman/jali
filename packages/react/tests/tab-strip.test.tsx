@@ -2,7 +2,7 @@
  * A tab strip follows the APG tabs pattern with deletable tabs: a tab holds no controls, its close and put back are
  * its siblings out of the tab order, and Delete or Backspace on a focused tab closes it through the normal close.
  */
-import { afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { createJali, memoryLocation, memoryStorage, pane, row, runCommand, tabs } from "@jali/core";
 import type { LayoutInput } from "@jali/core";
@@ -131,5 +131,24 @@ describe("a tab strip", () => {
     act(() => void runCommand(jali, "pane.putBack"));
     expect(screen.queryByRole("tab", { name: "Note 2" })).toBeNull();
     expect(jali.model().pane("b")).toBeTruthy();
+  });
+
+  it("never starts a drag of the tab from a press on its close button (#14)", () => {
+    const jali = make(
+      row(tabs(pane(note({ id: 1 }), { id: "a" }), pane(note({ id: 2 }), { id: "b" }))),
+    );
+    render(<JaliRoot jali={jali} />);
+    const listen = vi.spyOn(window, "addEventListener");
+    const close = within(tab("Note 2").parentElement!).getByRole("button", {
+      name: "Close Note 2",
+      hidden: true,
+    });
+    fireEvent.pointerDown(close, { button: 0, isPrimary: true });
+    expect(listen.mock.calls.filter(([type]) => type === "pointermove")).toEqual([]);
+    // The tab itself still starts one.
+    fireEvent.pointerDown(tab("Note 2"), { button: 0, isPrimary: true });
+    expect(listen.mock.calls.some(([type]) => type === "pointermove")).toBe(true);
+    listen.mockRestore();
+    fireEvent.pointerUp(window);
   });
 });
