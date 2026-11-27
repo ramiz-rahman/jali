@@ -13,13 +13,22 @@
   .jali-scrim-light {
     background: var(--jali-scrim-light);
   }
-  .jali-palette {
-    width: min(40rem, calc(100vw - 2rem));
+  /* The dialogs' panel: the palette and chooser, settings, and the unsaved-changes confirm. */
+  .jali-palette,
+  .jali-settings,
+  .jali-confirm {
     background: var(--jali-surface-raised);
     border: 1px solid var(--jali-border);
     border-radius: calc(var(--jali-radius) * 1.2);
     border-radius: round(down, var(--jali-radius) * 1.2, 1px);
     box-shadow: var(--jali-shadow-dialog);
+  }
+  .jali-settings,
+  .jali-confirm {
+    width: min(26.25rem, calc(100vw - 2rem));
+  }
+  .jali-palette {
+    width: min(40rem, calc(100vw - 2rem));
     overflow: hidden;
   }
   .jali-palette-input {
@@ -121,12 +130,6 @@
   }
 
   .jali-settings {
-    width: min(26.25rem, calc(100vw - 2rem));
-    background: var(--jali-surface-raised);
-    border: 1px solid var(--jali-border);
-    border-radius: calc(var(--jali-radius) * 1.2);
-    border-radius: round(down, var(--jali-radius) * 1.2, 1px);
-    box-shadow: var(--jali-shadow-dialog);
     padding: 0.25rem var(--jali-dialog-padding) var(--jali-dialog-padding);
   }
   .jali-settings header {
@@ -224,12 +227,6 @@
 
   /* "Discard unsaved changes?" */
   .jali-confirm {
-    width: min(26.25rem, calc(100vw - 2rem));
-    background: var(--jali-surface-raised);
-    border: 1px solid var(--jali-border);
-    border-radius: calc(var(--jali-radius) * 1.2);
-    border-radius: round(down, var(--jali-radius) * 1.2, 1px);
-    box-shadow: var(--jali-shadow-dialog);
     padding: var(--jali-dialog-padding);
     /* Many unsaved panes scroll inside it; its buttons never leave the window. */
     max-height: calc(100dvh - 12vh - 2rem);
