@@ -107,6 +107,7 @@ Tags `v*` can't be moved or deleted once pushed: a mistake is fixed by the next 
 - **No import cycles, no unused files, exports, types or dependencies, no unlisted dependencies.**
 - **No new duplication, and no new function over the complexity limits** (cyclomatic 20, cognitive 15).
 - **What was here before fallow came in is in `tooling/fallow/`** (`dead-code.json`, `dupes.json`, `health.json`), and it only shrinks: fixing a finding without running `pnpm fallow:prune` fails the gate (a stale entry), and a change that adds an entry fails it too (compared with master's). Never re-save a baseline to make the gate pass.
+- **Mutation testing on core:** `pnpm mutation:core` changes each line of `packages/core/src` that differs from origin/master in small ways and runs core's tests on each; a change no test fails on survives, and shows what the tests don't check. CI runs it on pull requests that change core and reports the score (no floor yet). It is slow: give it `--time-budget 10m` locally.
 - To see why something is flagged: `pnpm exec fallow dead-code --trace <file>:<export>`, `pnpm exec fallow explain <issue-type>`, `pnpm exec fallow health --targets` for what to refactor first.
 
 ## Size budgets

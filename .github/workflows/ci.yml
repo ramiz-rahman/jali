@@ -95,6 +95,44 @@ jobs:
       - run: pnpm exec playwright install --with-deps firefox
       - run: pnpm exec playwright test --project firefox
 
+  # Mutation testing on core: the core lines a pull request changes are changed in small ways (a `<` for a `<=`, an
+  # `||` for an `&&`), and core's tests must fail on each. A change that survives shows what the tests don't check. It
+  # reports for now, in the job's summary; a floor on the score comes once pull requests have shown what's usual.
+  mutation:
+    name: mutation (core)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Did core change?
+        id: core
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if git diff --quiet "origin/$BASE...HEAD" -- packages/core/src; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.core.outputs.changed == 'true'
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
+      - if: steps.core.outputs.changed == 'true'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - if: steps.core.outputs.changed == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.core.outputs.changed == 'true'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: pnpm mutation:core "origin/$BASE" --time-budget 30m --format markdown >> "$GITHUB_STEP_SUMMARY"
+
   # The workflows themselves: actionlint for mistakes, zizmor for the security ones (a script built from a PR's title,
   # a token left in the checkout, an action not pinned to a commit).
   workflows:
