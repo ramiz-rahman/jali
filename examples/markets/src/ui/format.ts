@@ -37,6 +37,9 @@ export const percent = (x: number, digits = 3) => `${fmt(digits).format(x)}%`;
 
 export const int = (x: number) => fmt(0).format(Math.round(x)).replace("-", MINUS);
 
+/** What an order is about worth: cents while it is under $100 ($0.47), whole dollars past it ($1,240). */
+export const dollars = (x: number) => `$${fmt(Math.abs(x) < 100 ? 2 : 0).format(x)}`;
+
 export const money = (x: number, digits = 0) =>
   signed(fmt(digits).format(Math.abs(x)), round(x, digits));
 

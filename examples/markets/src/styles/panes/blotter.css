@@ -80,11 +80,11 @@
     gap: 6px;
     flex-wrap: wrap;
   }
+  /* A sentence in the text face; its figures (the price, the amount) in figures. */
   .ticket-est {
     flex: 1 1 100%;
     color: var(--jali-text-subtle);
     font-size: var(--mk-type-meta);
-    font-family: var(--jali-font-mono);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

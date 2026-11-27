@@ -203,8 +203,14 @@ export function Ticket() {
         <span className="ticket-est">
           {inst && q ? (
             <>
-              {inst.name} · {draft.side === "buy" ? "ask" : "bid"} {f.price(inst, touch)}
-              {value ? <> · about ${f.int(value)}</> : null}
+              {inst.name} · {draft.side === "buy" ? "ask" : "bid"}{" "}
+              <span className="num">{f.price(inst, touch)}</span>
+              {value ? (
+                <>
+                  {" "}
+                  · about <span className="num">{f.dollars(value)}</span>
+                </>
+              ) : null}
             </>
           ) : inst ? (
             `${inst.name} · price not known yet`
