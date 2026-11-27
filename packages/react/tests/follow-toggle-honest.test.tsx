@@ -153,3 +153,29 @@ describe("the toggle in a header of tabs", () => {
     expect(toggle()?.textContent).toBe("Kept");
   });
 });
+
+describe("the toggle on a plain link", () => {
+  it("is its icon alone, named for where it was opened from, so it never reads like a follower", () => {
+    const jali = createJali({
+      panes: [watchlist, quote, chart, article],
+      layout: row(
+        pane(watchlist(), { id: "watch" }),
+        pane(article({ id: 1 }), { id: "article", linkedTo: "watch" }),
+      ),
+      features: [...defaultFeatures(), urlSync({ location: memoryLocation() })],
+      storage: memoryStorage(),
+      size: { width: 1400, height: 800 },
+      moveFocus: false,
+    });
+    const { container } = render(<JaliRoot jali={jali} />);
+    const toggle = container.querySelector<HTMLElement>(
+      'section[data-pane="article"] .jali-follow-toggle',
+    )!;
+    expect(toggle.dataset.follow).toBe("plain");
+    expect(toggle.textContent).toBe("");
+    expect(toggle.getAttribute("aria-label")).toBe("Opened from Watchlist");
+    expect(toggle.getAttribute("aria-description")).toBe(
+      "The next link from Watchlist shows here. Click to keep this one and open the next beside it",
+    );
+  });
+});

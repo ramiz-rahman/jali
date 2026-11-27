@@ -426,6 +426,8 @@ const pane = {
   /** The tip while `list` has selected something (`selected`, its title) that this following pane can't show. */
   idleTip: (list: string, selected: string) =>
     `Follows the selection in ${list}, but can't show ${selected}, so it keeps this one until it can. Click to keep it`,
+  /** A plain link's toggle, drawn as its icon alone: its name, from the pane `list` that opened it. */
+  plainName: (list: string) => `Opened from ${list}`,
   plainTip: (list: string) =>
     `The next link from ${list} shows here. Click to keep this one and open the next beside it`,
   loading: "Loading",

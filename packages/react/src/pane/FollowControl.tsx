@@ -31,10 +31,11 @@ function useFollowed(
 }
 
 /**
- * One toggle on any linked pane, naming what the pane does now: **Following** (it changes with its list's selection,
- * or the next link from its source replaces it), **Holding** (it follows, but its list has selected something it
- * can't show, so it keeps what it has until the list selects something it can), or **Kept** (it stays; the next link
- * opens beside). A click keeps it, or lets it follow again. Its name starts with its visible word (WCAG 2.5.3), and
+ * One toggle on any linked pane, naming what the pane does now: **Following** (it changes with its list's selection),
+ * **Holding** (it follows, but its list has selected something it can't show, so it keeps what it has until the list
+ * selects something it can), or **Kept** (it stays; the next link opens beside). A plain link, which the next link
+ * from its source replaces, is the icon alone: it doesn't follow, so it doesn't say Following beside a pane that does.
+ * A click keeps it, or lets it follow again. Its name starts with its visible word (WCAG 2.5.3), and
  * its description says what a click will do; since the name changes with the state, it isn't also `aria-pressed`
  * (APG: a toggle's name stays put).
  *
@@ -63,7 +64,7 @@ export function FollowControl({ node, compact }: { node: PaneNode; compact?: boo
         : "following";
   const said = {
     kept: { word: t.kept, name: t.kept, hint: t.keptTip(list) },
-    plain: { word: t.following, name: t.followingName(list), hint: t.plainTip(list) },
+    plain: { word: "", name: t.plainName(list), hint: t.plainTip(list) },
     idle: { word: t.holding, name: t.holdingName(list), hint: t.idleTip(list, unshown ?? "") },
     following: { word: t.following, name: t.followingName(list), hint: t.followingTip(list) },
   }[state];
@@ -82,7 +83,7 @@ export function FollowControl({ node, compact }: { node: PaneNode; compact?: boo
       ) : (
         <icon.follow {...ICON.headerSmall} aria-hidden />
       )}
-      {compact && (state === "following" || state === "plain") ? null : (
+      {state === "plain" || (compact && state === "following") ? null : (
         <span className="jali-follow-label" aria-hidden>
           {said.word}
         </span>

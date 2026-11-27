@@ -540,7 +540,7 @@ export const parts = {
       {
         name: "data-follow",
         means:
-          "`following`, `idle` (Holding: its list selected something it can't show), `kept` or `plain`.",
+          "`following`, `idle` (Holding: its list selected something it can't show), `kept` or `plain` (a plain link, which the next link from its source replaces: its icon alone, never Following).",
       },
       pressed,
     ],

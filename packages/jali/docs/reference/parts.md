@@ -154,7 +154,7 @@ Corners, spacing and colours are tokens, not parts: every corner reads `--jali-r
 | Part | Element | What it is | State attributes |
 | --- | --- | --- | --- |
 | `.jali-peek` | `aside` | The peek sheet: a linked object shown over the panes. | none |
-| `.jali-follow-toggle` | `button` | A linked pane's one Following / Holding / Kept toggle (a button, not a container): a click keeps the pane or lets it follow again. Its word is `followLabel`; in a header of tabs it is the shown tab's, and Following there is its icon alone. | `data-follow`: `following`, `idle` (Holding: its list selected something it can't show), `kept` or `plain`.<br>`data-pressed`: Flag: held down, by the pointer or by Space or Enter while it has focus (`:active` covers only the pointer). Jali's styles don't read it. |
+| `.jali-follow-toggle` | `button` | A linked pane's one Following / Holding / Kept toggle (a button, not a container): a click keeps the pane or lets it follow again. Its word is `followLabel`; in a header of tabs it is the shown tab's, and Following there is its icon alone. | `data-follow`: `following`, `idle` (Holding: its list selected something it can't show), `kept` or `plain` (a plain link, which the next link from its source replaces: its icon alone, never Following).<br>`data-pressed`: Flag: held down, by the pointer or by Space or Enter while it has focus (`:active` covers only the pointer). Jali's styles don't read it. |
 | `.jali-follow-label` | `span` | The toggle's printed word, "Following", "Holding" or "Kept" (its icon stays when a narrow header hides the word). | none |
 | `.jali-kept-badge` | `span` | "Kept" on a kept pane that is no longer linked to a list, in place of the toggle. | none |
 

@@ -57,3 +57,7 @@ word on screen is the follower's, so a reader sees two "Following" panes and onl
 
 **Wanted:** the follow control saying something different for a plain link (for example "Replaced next", or the icon
 alone).
+
+**Now (27 Nov 2026).** Fixed in Jali: the toggle printed the follower's word for every linked pane that wasn't kept or
+holding. A plain link's toggle (`data-follow="plain"`) is now its icon alone, named "Opened from Orders", with the
+tooltip it had ("The next link from Orders shows here…").
