@@ -55,7 +55,8 @@ export const Divider = /* @__PURE__ */ memo(
             ? p.sizeA + step
             : e.key === "Home"
               ? p.minA
-              : e.key === "End"
+              : // In a row that scrolls there is no end to move to (no maximum): End is left alone.
+                e.key === "End" && Number.isFinite(p.maxA)
                 ? p.maxA
                 : undefined;
       if (target === undefined) return;

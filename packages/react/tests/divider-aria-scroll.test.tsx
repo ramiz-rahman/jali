@@ -4,7 +4,7 @@
  * `aria-valuemax="Infinity"`, which isn't a number. Found by Trips' axe scan (FINDINGS 12, 21 Nov 2026).
  */
 import { afterAll, afterEach, beforeAll, expect, it } from "vite-plus/test";
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { createJali, memoryLocation, memoryStorage, pane, row } from "@jali/core";
 import { JaliRoot, definePane } from "@jali/react";
 import { defaultFeatures, urlSync } from "./features";
@@ -56,4 +56,26 @@ it("a scrolling row's dividers state no maximum; a fitted row's state a number",
     if (max !== null) expect(Number.isFinite(Number(max))).toBe(true);
   }
   expect(dividers.some((d) => d.getAttribute("aria-valuemax") === null)).toBe(true);
+});
+
+it("End on a scrolling row's divider, which has no maximum, does nothing (#15)", () => {
+  const jali = createJali({
+    panes: [day],
+    layout: row(
+      { id: "week", scroll: "x" },
+      ...[1, 2, 3].map((n) => pane(day({ n }), { id: `d${n}` })),
+    ),
+    features: [...defaultFeatures(), urlSync({ location: memoryLocation("") })],
+    storage: memoryStorage(),
+    size: { width: 1200, height: 800 },
+    moveFocus: false,
+  });
+  const { container } = render(<JaliRoot jali={jali} />);
+  const divider = container.querySelector('[role="separator"]')!;
+  expect(divider.getAttribute("aria-valuemax")).toBeNull();
+  const before = jali.get().layout;
+  const ev = new KeyboardEvent("keydown", { key: "End", bubbles: true, cancelable: true });
+  act(() => void divider.dispatchEvent(ev));
+  expect(ev.defaultPrevented).toBe(false);
+  expect(jali.get().layout).toBe(before);
 });
