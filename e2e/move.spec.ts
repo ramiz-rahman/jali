@@ -27,10 +27,23 @@ test.describe("Move: drag by the grip", () => {
     // gesture) left the drag live, and the next release dropped the pane where the pointer last was.
     await app.open();
     const before = await app.visibleIds();
+    // The cancel is for the pointer that started the drag: a drag ignores every other pointer (#18).
+    await page.evaluate(() =>
+      window.addEventListener(
+        "pointerdown",
+        (e) => ((window as unknown as { pid: number }).pid = e.pointerId),
+        true,
+      ),
+    );
     await app.drag("rocket", "launches", "left", { release: false });
     await expect(app.dragChip()).toBeVisible();
     await page.evaluate(() =>
-      window.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true })),
+      window.dispatchEvent(
+        new PointerEvent("pointercancel", {
+          bubbles: true,
+          pointerId: (window as unknown as { pid: number }).pid,
+        }),
+      ),
     );
     await expect(app.dragChip()).toHaveCount(0);
     await page.mouse.up();
