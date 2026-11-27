@@ -342,6 +342,11 @@ export function useJaliModel<T>(
   return useSelected(subscribe, jali.model, select, isEqual);
 }
 
+/** Whether pane `id` is on screen (`jali.model().isShown(id)`), re-rendering only when that changes. */
+export function useIsShown(id: NodeId | undefined): boolean {
+  return useJaliModel((m) => m.isShown(id));
+}
+
 /**
  * Hear one of the instance's events while the component is mounted: `useJaliEvent("open", ({ ref }) => …)`,
  * `useJaliEvent("toast", show)`. It always calls the latest `handler`, so an inline function is fine, and stops

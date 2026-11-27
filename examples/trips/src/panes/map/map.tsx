@@ -19,6 +19,7 @@ import {
   definePane,
   useCommands,
   useJali,
+  useIsShown,
   useJaliModel,
   useJaliTheme,
   type PaneProps,
@@ -33,7 +34,7 @@ import { dayNumber } from "../../trip/plan";
 import type { DaySummary } from "../../trip/summary";
 import * as f from "../../ui/format";
 import { Segmented } from "../../ui/atoms/segmented";
-import { isShown, placeShownBeside, selectPlace } from "../../workspace/hub";
+import { placeShownBeside, selectPlace } from "../../workspace/hub";
 import { dayNumberOf, KIND, mapRef, WHOLE_TRIP } from "../../workspace/refs";
 import { useSelectedPlace } from "../../workspace/use-hub";
 import { TripMap, type Scene } from "./controller";
@@ -60,7 +61,8 @@ function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) 
   const [failed, setFailed] = useState(false);
 
   // Explore's results count only while its pane is on screen; else, what is near the selected place.
-  const explored = results && isShown(model, results.pane) ? results.ids : null;
+  const resultsShown = useIsShown(results?.pane);
+  const explored = results && resultsShown ? results.ids : null;
   const candidates = useMemo(() => {
     if (explored) return explored;
     const at = selected ? placeById(selected) : undefined;

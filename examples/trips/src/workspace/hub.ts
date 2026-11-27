@@ -55,9 +55,6 @@ export const keptPlaces = (m: Model, except?: NodeId): string[] =>
     .filter((p) => p.id !== except && p.kept && p.where === "shown")
     .flatMap((p) => placeOf(p.ref) ?? []);
 
-/** Whether pane `id` is on screen: not folded, tucked or behind a tab. */
-export const isShown = (m: Model, id: NodeId) => m.pane(id)?.where === "shown";
-
 /** Whether a place pane that follows the map is on screen, saying everything a card on the map would. */
 export const placeShownBeside = (m: Model, map: NodeId) =>
   placePanesOf(m, map).following.some((p) => p.where === "shown");
@@ -94,7 +91,7 @@ export function selectPlace(
     kept,
   } = placePanesOf(m, hub.id);
   if (following) {
-    if (open && !isShown(m, following.id)) jali.actions.focus(following.id);
+    if (open && !m.isShown(following.id)) jali.actions.focus(following.id);
     return following.id;
   }
   if (!open && !kept.length) return undefined;

@@ -969,6 +969,8 @@ The layout as it is on screen (`jali.model()`, `useJaliModel()`): every pane, wi
 
 - **`paneOf`** (`(ref: ObjectRef) => PaneOf<R> | undefined`, required): The first pane showing the same object as `ref`, whatever its kind: the same object type (a kind's `shows`, else its name) and identity, as Jali decides whether an object is already open. A ref of a scratch kind matches none.
 
+- **`isShown`** (`(id: NodeId | undefined) => boolean`, required): Whether a pane is on screen (`where` is `"shown"`): `false` behind a tab, folded, tucked, hidden or gone. In a component, [`useIsShown`](../react.md#useisshown) re-renders when it changes.
+
 ```ts
 // The pane showing an order, brought to the front; else opened beside the focused pane.
 const shown = jali.model().paneOf(order({ id: 7 }));

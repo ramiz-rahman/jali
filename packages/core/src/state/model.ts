@@ -79,6 +79,8 @@ export interface JaliModel<R extends ObjectRef = ObjectRef> {
   /** The first pane showing the same object as `ref` (its kind's `shows` and identity), whatever its kind. A ref of
    *  a scratch kind matches none. */
   paneOf(ref: ObjectRef): PaneOf<R> | undefined;
+  /** Whether pane `id` is on screen (`where === "shown"`): not behind a tab, folded, tucked, hidden or gone. */
+  isShown(id: NodeId | undefined): boolean;
 }
 
 /** The model as the engine and adapters read it. */
@@ -421,6 +423,7 @@ export function publicModel(env: Env) {
       panes: Object.freeze(panes),
       pane: (id: NodeId | undefined) => (id ? byId.get(id) : undefined),
       paneOf: (ref: ObjectRef) => panes.find((p) => env.kinds.sameObject(p.ref, ref)),
+      isShown: (id: NodeId | undefined) => (id ? byId.get(id)?.where === "shown" : false),
     }));
   };
 }

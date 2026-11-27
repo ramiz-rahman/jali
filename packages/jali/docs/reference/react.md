@@ -699,6 +699,16 @@ The layout as it is on screen, subscribed: every pane, with its title and where 
 
 **Returns** `JaliModel`:
 
+### useIsShown
+
+*hook*, from `jali-layout/react`
+
+```ts
+useIsShown(id: NodeId | undefined): boolean
+```
+
+Whether pane `id` is on screen, re-rendering only when that changes: `jali.model().isShown(id)`, subscribed. `false` while the pane is behind a tab, folded, tucked or gone, and for `undefined`. For a pane that shows what another one is doing only while that one can be seen: a map that marks a list's results while the list is on screen.
+
 ### useJaliEvent
 
 *hook*, from `jali-layout/react`

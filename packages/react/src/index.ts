@@ -35,7 +35,14 @@ export { optional, oneOf, appOnly } from "@jali/core/adapter";
 export { usePaneState, type PaneStateOptions } from "./pane/usePaneState";
 
 // ---------- the instance in React ----------
-export { useJali, useJaliState, useJaliModel, useJaliEvent, useJaliTheme } from "./state/react";
+export {
+  useJali,
+  useJaliState,
+  useJaliModel,
+  useJaliEvent,
+  useJaliTheme,
+  useIsShown,
+} from "./state/react";
 export { useJaliShortcut } from "./commands/react";
 // Framework-free, from @jali/core, here too for an app's own keys.
 export { keyBelongsToContent } from "@jali/core/adapter";

@@ -84,6 +84,8 @@ What doesn't work: a day folded into a tab can't be a drop target. Its pane is m
 
 **Suggested change.** `jali.model().isShown(id)` and a `useIsShown(id)` hook.
 
+**Now (27 Nov 2026).** Fixed in Jali: both. The map reads `useIsShown(results?.pane)`, and the app's own `isShown` helper is gone (`selectPlace` asks `m.isShown`).
+
 ## 8. Following and Keep crowd the title in a narrow header
 
 **Wanted.** "Grand Palace" or "Map of Day 1" in the header of a 300 to 360 pixel pane.

@@ -34,6 +34,7 @@ export {
   useJaliModel,
   useJaliEvent,
   useJaliTheme,
+  useIsShown,
 } from "@jali/react/internal";
 export { useJaliShortcut } from "@jali/react/internal";
 

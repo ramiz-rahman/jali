@@ -53,6 +53,7 @@ describe("public API", () => {
       "useActivity",
       "useCommands",
       "useHeaderActions",
+      "useIsShown",
       "useJali",
       "useJaliEvent",
       "useJaliModel",
@@ -110,7 +111,7 @@ describe("public API", () => {
       | "resizeMode"
     >();
     expectTypeOf<keyof core.JaliState["view"]>().toEqualTypeOf<"focused" | "zoomed" | "peek">();
-    expectTypeOf<keyof core.JaliModel>().toEqualTypeOf<"panes" | "pane" | "paneOf">();
+    expectTypeOf<keyof core.JaliModel>().toEqualTypeOf<"panes" | "pane" | "paneOf" | "isShown">();
     expectTypeOf<keyof core.PaneOf>().toEqualTypeOf<
       | "id"
       | "ref"
@@ -142,7 +143,7 @@ describe("public API", () => {
       "unsaved",
       "view",
     ]);
-    expect(Object.keys(jali.model()).sort()).toEqual(["pane", "paneOf", "panes"]);
+    expect(Object.keys(jali.model()).sort()).toEqual(["isShown", "pane", "paneOf", "panes"]);
   });
 
   it("@jali/core/adapter lists its names: nothing reaches it by `export *` but the public API and the layout namespace", () => {

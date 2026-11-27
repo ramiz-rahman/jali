@@ -594,6 +594,7 @@ The layout as it is on screen (`jali.model()`, `useJaliModel()`): every pane, wi
 <Param name="panes" type="readonly PaneOf<R>[]" required>Every pane in tree order, wherever it is: shown, a tab, folded, tucked or hidden.</Param>
 <Param name="pane" type="(id: NodeId | undefined) => PaneOf<R> | undefined" required>A pane by id.</Param>
 <Param name="paneOf" type="(ref: ObjectRef) => PaneOf<R> | undefined" required>The first pane showing the same object as `ref`, whatever its kind: the same object type (a kind's `shows`, else its name) and identity, as Jali decides whether an object is already open. A ref of a scratch kind matches none.</Param>
+<Param name="isShown" type="(id: NodeId | undefined) => boolean" required>Whether a pane is on screen (`where` is `"shown"`): `false` behind a tab, folded, tucked, hidden or gone. In a component, <Ref to="useIsShown" page="/reference/react" /> re-renders when it changes.</Param>
 </Params>
 
 ```ts
