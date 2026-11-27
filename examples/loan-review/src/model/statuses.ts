@@ -20,6 +20,17 @@ export const APPLICATION_STATUS = {
   approved: { label: "Clear to close", short: "Clear to close", waiting: false },
 } as const satisfies Record<string, StatusWords & { short: string; waiting: boolean }>;
 
+/**
+ * What an underwriter can decide on an application that waits, in the order the buttons read: the usual decision last,
+ * where the eye finishes. `verb` is the button's full name, `short` the words it shows (inside the full name, so a voice
+ * command by what is seen still finds it).
+ */
+export const DECISIONS = [
+  { status: "suspended", verb: "Suspend", short: "Suspend" },
+  { status: "conditions", verb: "Approve with conditions", short: "Conditions" },
+  { status: "approved", verb: "Approve", short: "Approve" },
+] as const satisfies readonly { status: ApplicationStatus; verb: string; short: string }[];
+
 /** A mortgage's standing: open while it is still being paid. */
 export const MORTGAGE_STATUS = {
   current: { label: "Current", open: true },

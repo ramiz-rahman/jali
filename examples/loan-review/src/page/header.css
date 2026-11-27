@@ -1,18 +1,34 @@
-/* The application's header: who is asking, for what and on which home, then five figures on one ruled line, set
-   apart by hairlines rather than boxes. A figure outside the program's comfort carries a short rule in its tone. One markup
-   (header.tsx) in two layouts: the card, and, with `data-compact`, one line. */
+/* The application's header, as a record's header in a CRM: initials, then the kicker, who, where and how much; at its
+   right, the decision and when it came in. One markup (header.tsx) in two layouts: the full header, and, with
+   `data-compact`, one line. */
 .item-head {
+  container: item-head / inline-size;
   display: grid;
-  gap: 20px;
-  padding: 22px 28px 18px;
+  gap: 14px;
+  padding: 20px 24px 18px;
   background: var(--island);
   border-bottom: 1px solid var(--line);
 }
 .item-id {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 14px;
   min-width: 0;
+}
+/* Who: their initials in a soft blue circle, as a CRM marks a person. */
+.item-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--jali-accent-soft);
+  color: var(--lr-link);
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 .item-name {
   min-width: 0;
@@ -23,9 +39,9 @@
   color: var(--text-3);
 }
 .item-name h1 {
-  margin: 4px 0 4px;
-  font-size: 30px;
-  line-height: 1.1;
+  margin: 2px 0 2px;
+  font-size: 24px;
+  line-height: 1.2;
   font-weight: 600;
   letter-spacing: var(--lr-track-display);
   white-space: nowrap;
@@ -44,131 +60,225 @@
 }
 .item-state {
   flex: none;
-  align-self: flex-start;
   display: grid;
   justify-items: end;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 8px;
 }
 .item-submitted {
-  font-size: var(--type-meta);
-  color: var(--text-3);
-}
-/* Status: volt while it waits for review; a soft tint in its colour once decided. */
-.item-status {
-  --tone: var(--text);
-  height: 26px;
-  padding: 0 10px;
   display: inline-flex;
-  align-items: center;
-  font-size: var(--type-meta);
-  font-weight: 600;
-  background: color-mix(in oklab, var(--tone) 12%, var(--island));
-  color: var(--tone);
-}
-/* Waiting for a decision: volt, the one thing on the page that asks for one. */
-.item-status[data-status="pending"] {
-  background: var(--lr-volt);
-  color: var(--lr-on-volt);
-}
-.item-status[data-status="approved"] {
-  --tone: var(--act-done);
-}
-.item-status[data-status="conditions"] {
-  --tone: var(--act-working);
-}
-.item-status[data-status="suspended"] {
-  --tone: var(--red);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  font-size: var(--type-caption);
+  color: var(--text-3);
 }
 
-.item-facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0;
-  margin: 0;
-  border-top: 1px solid var(--line);
+.item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.item-facts > div {
-  --tone: var(--text-4);
-  position: relative;
-  min-width: 0;
-  padding: 14px 20px 0;
-  border-left: 1px solid var(--line);
+/* How much: the amount, what it is read against beside it, lined up under the name. The label is for a screen reader;
+   the figure says what it is. */
+.item-loan {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 0 0 62px;
 }
-.item-facts > div:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-.item-facts > div[data-tone="warn"] {
-  --tone: var(--amber);
-}
-.item-facts > div[data-tone="risk"] {
-  --tone: var(--red);
-}
-/* A figure outside the program's comfort: a short rule in its tone along the top, and the number in it. */
-.item-facts > div:is([data-tone="warn"], [data-tone="risk"])::before {
-  content: "";
+.item-loan .item-label {
   position: absolute;
-  inset: -1px 0 auto;
-  height: 2px;
-  background: var(--tone);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.item-facts dt {
-  font-size: var(--type-meta);
-  color: var(--text-3);
-}
-.item-short {
-  display: none;
-}
-.item-facts dd {
-  margin: 4px 0 0;
-  font-size: 26px;
+.item-loan b {
+  font-size: 22px;
   line-height: 1.2;
   font-weight: 600;
   letter-spacing: var(--lr-track-display);
   font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
 }
-.item-facts > div:is([data-tone="warn"], [data-tone="risk"]) dd:not(.pk-meta) {
-  color: var(--tone);
-}
-.item-facts dd.pk-meta {
-  margin-top: 2px;
-  font-size: var(--type-meta);
-  font-weight: 400;
-  line-height: 1.4;
-  letter-spacing: 0;
+.item-against {
   color: var(--text-3);
+}
+
+/* A narrow header (a tablet, or the queue open beside a small window): the decision moves to its own line under the
+   name, where it has the width, and the chevron stays at the top right. */
+@container item-head (max-width: 640px) {
+  .item-head:not([data-compact]) .item-id {
+    flex-wrap: wrap;
+  }
+  .item-head:not([data-compact]) .item-name {
+    flex: 1 1 0;
+  }
+  .item-head:not([data-compact]) .item-toggle {
+    order: 2;
+  }
+  .item-head:not([data-compact]) .item-state {
+    order: 3;
+    flex: 1 1 100%;
+    justify-items: start;
+    margin-left: 62px;
+  }
+  .item-head:not([data-compact]) .item-submitted {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- the decision (decision.tsx) ---------- */
+.lr-decide {
+  display: flex;
+  gap: 8px;
+}
+.lr-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--jali-radius-control);
+  background: var(--island);
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--lr-card-shadow);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.lr-btn svg {
+  color: var(--text-3);
+}
+.lr-btn:hover {
+  background: var(--hover);
+}
+.lr-btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* The primary: Approve while it waits, then the next application. */
+.lr-btn:is([data-decision="approved"], .lr-next) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--jali-on-accent);
+}
+.lr-btn:is([data-decision="approved"], .lr-next) svg {
+  color: inherit;
+}
+.lr-btn:is([data-decision="approved"], .lr-next):hover {
+  background: color-mix(in oklab, var(--accent) 88%, black);
+}
+.lr-btn:focus-visible,
+.lr-text-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Where it stands: a soft pill in its colour, its icon first. */
+.lr-pill {
+  --tone: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--tone) 12%, var(--island));
+  color: var(--tone);
+  font-size: var(--type-meta);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.lr-pill[data-status="approved"] {
+  --tone: var(--act-done);
+}
+.lr-pill[data-status="conditions"] {
+  --tone: var(--act-working);
+}
+.lr-pill[data-status="suspended"] {
+  --tone: var(--red);
+}
+.lr-pill[data-status="pending"] {
+  background: var(--lr-waiting);
+  color: var(--lr-on-waiting);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lr-decided .lr-pill {
+    animation: lr-pill 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+@keyframes lr-pill {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+/* Decided: the pill, then what follows, on the one line the buttons held, so nothing below moves. */
+.lr-decided {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+}
+.lr-decided-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.lr-text-btn {
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--jali-radius-control);
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.lr-text-btn:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+/* A long name is cut short on a narrow screen; the button keeps its whole name for assistive technology. */
+.lr-next-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lr-next svg {
+  flex: none;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lr-next:hover svg {
+  transform: translateX(2px);
 }
 
 /* The header's collapse and expand: a quiet chevron, at its top right. */
 .item-toggle {
   flex: none;
-  align-self: flex-start;
-  margin: -4px -8px 0 -4px;
+  margin: 0 -10px 0 -6px;
   color: var(--text-3);
 }
 
-/* A new application arrives: who it is and its figures settle in, quickly, so J/K through the queue reads as turning
+/* A new application arrives: who it is and how much settle in, quickly, so J/K through the queue reads as turning
    pages rather than a flash. Keyed by item (header.tsx). */
 @media (prefers-reduced-motion: no-preference) {
-  .item-head:not([data-compact]) .item-name,
-  .item-head:not([data-compact]) .item-facts dd {
+  .item-head:not([data-compact]) :is(.item-name, .item-loan) {
     animation: lr-arrive 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
-  .item-head:not([data-compact]) .item-facts > div:nth-child(2) dd {
-    animation-delay: 20ms;
+  .item-head:not([data-compact]) .item-loan {
+    animation-delay: 30ms;
   }
-  .item-head:not([data-compact]) .item-facts > div:nth-child(3) dd {
-    animation-delay: 40ms;
-  }
-  .item-head:not([data-compact]) .item-facts > div:nth-child(4) dd {
-    animation-delay: 60ms;
-  }
-  .item-head:not([data-compact]) .item-facts > div:nth-child(5) dd {
-    animation-delay: 80ms;
-  }
-  .item-head[data-compact] :is(.item-name > *, .item-facts) {
+  .item-head[data-compact] .item-name > * {
     animation: lr-arrive 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 }
@@ -179,21 +289,28 @@
   }
 }
 
-/* Collapsed: one line. Who, the program, the five figures small (the first to go when it is narrow), the status.
-   The name's and the state's boxes dissolve, so their parts line up with the rest, in the order set here. */
+/* Collapsed: one line. Who, the program, the amount (the first to go when narrow), the decision. The name's and the
+   state's boxes dissolve, so their parts line up with the rest, in the order set here. */
 .item-head[data-compact] {
   container: item-head / inline-size;
   display: flex;
   align-items: center;
   gap: 12px;
   height: 3.5rem;
-  padding: 0 16px 0 24px;
+  padding: 0 16px 0 20px;
 }
-.item-head[data-compact] :is(.item-id, .item-name) {
+.item-head[data-compact] :is(.item-id, .item-name, .item-foot) {
   display: contents;
 }
-.item-head[data-compact] :is(.item-where, .item-purpose, .item-submitted, .item-role) {
+.item-head[data-compact] :is(.item-where, .item-purpose, .item-submitted, .item-against) {
   display: none;
+}
+.item-head[data-compact] .item-avatar {
+  order: 0;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  font-size: var(--type-caption);
 }
 .item-head[data-compact] h1 {
   order: 1;
@@ -201,90 +318,49 @@
   min-width: 6rem;
   font-size: var(--type-heading);
   line-height: inherit;
-  font-weight: 600;
-  letter-spacing: var(--lr-track-title);
 }
 .item-head[data-compact] .item-kicker {
   order: 2;
   flex: none;
   white-space: nowrap;
 }
-.item-head[data-compact] .item-facts {
+.item-head[data-compact] .item-loan {
   order: 3;
-  display: flex;
-  gap: 22px;
-  margin: 0 8px 0 auto;
-  padding-left: 12px;
-  min-width: 0;
-  background: none;
-  border: 0;
+  margin: 0 0 0 auto;
+  flex: none;
 }
-.item-head[data-compact] .item-facts > div {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 0;
-  border-left: 0;
-  background: none;
-  white-space: nowrap;
-}
-.item-head[data-compact] .item-facts > div:not([data-tone="warn"], [data-tone="risk"]) {
-  --tone: var(--text);
-}
-.item-head[data-compact] .item-facts > div::before {
-  content: none;
-}
-.item-head[data-compact] .item-facts dd {
-  margin: 0;
-  font-size: inherit;
-  line-height: inherit;
-  letter-spacing: inherit;
-  color: var(--tone);
-}
-/* The line names each figure shortly (a screen reader hears the full name) and drops what it is read against. */
-.item-head[data-compact] .item-short {
-  display: inline;
-}
-.item-head[data-compact] .item-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.item-head[data-compact] .item-facts dd.pk-meta {
-  display: none;
+.item-head[data-compact] .item-loan b {
+  font-size: var(--type-title);
 }
 .item-head[data-compact] .item-state {
   order: 5;
+  margin: 0 0 0 8px;
   white-space: nowrap;
+}
+.item-head[data-compact] :is(.lr-btn, .lr-text-btn) {
+  height: 30px;
+}
+.item-head[data-compact] .lr-btn {
+  padding: 0 11px;
 }
 .item-head[data-compact] .item-toggle {
   order: 6;
-  align-self: center;
   margin: 0 -8px 0 0;
 }
-@container item-head (max-width: 1080px) {
-  .item-head[data-compact] .item-facts > div:nth-child(2) {
+@container item-head (max-width: 980px) {
+  .item-head[data-compact] :is(.item-kicker, .lr-decided-acts) {
     display: none;
   }
 }
-@container item-head (max-width: 920px) {
-  .item-head[data-compact] .item-facts > div:first-child,
-  .item-head[data-compact] .item-kicker {
-    display: none;
-  }
-}
-@container item-head (max-width: 640px) {
-  .item-head[data-compact] .item-facts {
+@container item-head (max-width: 720px) {
+  .item-head[data-compact] .item-loan {
     display: none;
   }
   .item-head[data-compact] .item-state {
     margin-left: auto;
   }
 }
-/* A phone: the name, the queue and the chevron; the status waits in the full header. */
+/* A phone: the name, the queue and the chevron; the decision waits in the full header. */
 @container item-head (max-width: 480px) {
   .item-head[data-compact] .item-state {
     display: none;
@@ -296,16 +372,14 @@
   display: inline-flex;
   gap: 6px;
   align-items: baseline;
-  font-size: var(--type-caption);
-  color: var(--text-3);
 }
 .item-role a {
   color: var(--lr-link);
   text-underline-offset: 3px;
 }
 
-/* Phones. The card: the name, the status line with the queue at its end, then the figures as a ledger, so the view
-   below keeps most of the screen; the chevron at the card's top right corner. */
+/* Phones. The name with its initials, the decision on its own line with the queue at its end, then the amount, so the
+   view below keeps most of the screen; the chevron at the header's top right corner. */
 @media (max-width: 767px) {
   /* The demo's persona switch stays off a phone's header: the page tabs need the height. */
   .item-role {
@@ -314,17 +388,23 @@
   .item-head:not([data-compact]) {
     position: relative;
     gap: 10px;
-    padding: 12px 16px 6px;
+    padding: 12px 16px 12px;
   }
   .item-head:not([data-compact]) .item-id {
     flex-wrap: wrap;
+    gap: 10px 12px;
+  }
+  .item-head:not([data-compact]) .item-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: var(--type-name);
   }
   .item-head:not([data-compact]) .item-name {
-    flex: 1 1 100%;
+    flex: 1 1 0;
     padding-right: 28px;
   }
   .item-head:not([data-compact]) h1 {
-    font-size: 24px;
+    font-size: 21px;
     text-wrap: balance;
     white-space: normal;
     overflow: visible;
@@ -336,70 +416,55 @@
   .item-head:not([data-compact]) .item-type {
     display: none;
   }
-  /* The status and when it came in, on one line, with the queue at its end (queue.css). */
+  /* The decision, with the queue at its end (queue.css). */
   .item-head:not([data-compact]) .item-state {
     order: 3;
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    flex: 1 1 100%;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    min-width: 0;
+    margin: 0;
+  }
+  /* The decision takes the width: three equal buttons; decided, the pill, Reopen, and Next taking what is left. */
+  .item-head:not([data-compact]) .lr-decide > .lr-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  .item-head:not([data-compact]) .lr-decided-acts {
+    flex: 1;
+    min-width: 0;
+  }
+  .item-head:not([data-compact]) .lr-next {
+    flex: 1;
+    min-width: 0;
+    justify-content: center;
   }
   .item-head:not([data-compact]) .item-submitted {
-    font-size: var(--type-caption);
+    display: none;
+  }
+  .item-head:not([data-compact]) .lr-decide {
+    gap: 6px;
+  }
+  .item-head:not([data-compact]) .lr-btn {
+    padding: 0 10px;
+  }
+  .item-head:not([data-compact]) .item-loan {
+    margin-left: 0;
+  }
+}
+/* The narrowest phones: the secondary decisions drop their icons, so the three and the queue share a line. */
+@media (max-width: 420px) {
+  .item-head:not([data-compact]) .lr-btn:not([data-decision="approved"]) svg {
+    display: none;
+  }
+  .item-head:not([data-compact]) .item-loan b {
+    font-size: 19px;
   }
   .item-head:not([data-compact]) .item-id > .item-toggle {
     position: absolute;
     top: 8px;
     right: 8px;
     margin: 0;
-  }
-  /* The five figures as a ledger, one line each: what it is, the figure, what it is read against. Each row takes
-     the ledger's columns (subgrid), so the figures line up down the card and a row's parts share a baseline. */
-  .item-head:not([data-compact]) .item-facts {
-    grid-template-columns: max-content max-content minmax(0, 1fr);
-  }
-  .item-head:not([data-compact]) .item-facts > div {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: subgrid;
-    align-items: baseline;
-    padding: 7px 0;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-  }
-  .item-head:not([data-compact]) .item-facts > div:first-child {
-    border-top: 0;
-  }
-  .item-head:not([data-compact]) .item-facts :is(dt, dd) {
-    margin: 0;
-  }
-  .item-head:not([data-compact]) .item-short {
-    display: inline;
-  }
-  .item-head:not([data-compact]) .item-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .item-head:not([data-compact]) .item-facts dd:not(.pk-meta) {
-    justify-self: end;
-    padding-left: 16px;
-    font-size: 17px;
-    line-height: 1.25;
-  }
-  .item-head:not([data-compact]) .item-facts dd.pk-meta {
-    min-width: 0;
-    padding-left: 12px;
-    font-size: var(--type-caption);
-    line-height: inherit;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .item-head:not([data-compact]) .item-facts > div::before {
-    content: none;
   }
   .item-head[data-compact] {
     padding: 0 12px 0 16px;

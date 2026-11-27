@@ -1,75 +1,23 @@
 /**
- * The application's header: who is asking, for what and on which home, then the five numbers an underwriter reads
- * first: the amount, the payment, and the headline ratios (LTV, DTI, credit score) as the assessment says them
- * (model/ratios.ts), each against its limit and toned as its signal, so the header and Overview never disagree.
+ * The application's header, as a record's header reads in a CRM: who is asking (their initials, their name), for what
+ * and on which home, how much, and the decision at the right (decision.tsx). The ratios an underwriter qualifies the loan on are not here: Overview's "What to check" and the
+ * Application view say each against its limit, once.
  *
- * Collapsed (chrome.ts), it is one line: who, the program, the same five figures small, and the status, so the views
- * get the height and nothing an underwriter reads first goes out of sight. It is the same markup either way
- * (`data-compact`); header.css lays it out as a card or as the line.
+ * Collapsed (chrome.ts), it is one line: who, the program, the amount and the decision, so the views get the height.
+ * It is the same markup either way (`data-compact`); header.css lays it out as the full header or as the line.
  */
 import { useAssessment } from "../data";
-import { APPLICATION_STATUS } from "../model/statuses";
-import {
-  amountLabel,
-  amountShort,
-  cityLine,
-  day,
-  household,
-  product,
-  rate,
-  rateKind,
-  term,
-  usd,
-} from "../model/words";
+import { amountLabel, cityLine, day, household, initials, product, usd } from "../model/words";
 import { useChrome } from "./chrome";
 import { CollapseToggle } from "./collapse-toggle";
+import { Decision } from "./decision";
 import { PersonaSwitch } from "./persona-switch";
 import { QueueSheet } from "./queue/sheet";
 
-/** One figure in the row: said in full on the card (with what it is read against), shortly on the line. */
-interface Figure {
-  id: string;
-  label: string;
-  short: string;
-  value: string;
-  against?: string;
-  tone?: string;
-}
-
 export function ApplicationHeader({ item }: { item: number }) {
-  const { app, borrower, property, assessment } = useAssessment(item);
+  const { app, borrower, property } = useAssessment(item);
   const collapsed = useChrome().header;
   const name = borrower ? household(borrower.name, borrower.co_borrower) : "…";
-  const figures: Figure[] = [
-    ...(app
-      ? [
-          {
-            id: "amount",
-            label: amountLabel(app),
-            short: amountShort(app),
-            value: usd(app.amount_cents),
-            against: app.purchase_price_cents
-              ? `on a ${usd(app.purchase_price_cents)} purchase`
-              : `${term(app.term_months)} term`,
-          },
-          {
-            id: "payment",
-            label: "Monthly payment",
-            short: "Payment",
-            value: assessment?.qualifying ? usd(assessment.qualifying.housing.total) : "…",
-            against: `${rate(app.note_rate)} ${rateKind(app)}`,
-          },
-        ]
-      : []),
-    ...(assessment?.ratios.filter((ratio) => ratio.headline) ?? []).map((ratio) => ({
-      id: ratio.id,
-      label: ratio.label,
-      short: ratio.short,
-      value: ratio.value,
-      against: ratio.limitLabel,
-      tone: ratio.tone,
-    })),
-  ];
 
   return (
     <section
@@ -78,6 +26,9 @@ export function ApplicationHeader({ item }: { item: number }) {
       aria-label={`Application ${item}`}
     >
       <div className="item-id">
+        <span className="item-avatar" aria-hidden>
+          {borrower ? initials(borrower.name) : ""}
+        </span>
         <div className="item-name" key={item}>
           <div className="item-kicker">
             <span className="pk-mono">#{item}</span>
@@ -105,33 +56,31 @@ export function ApplicationHeader({ item }: { item: number }) {
             )}
           </div>
         </div>
-        <QueueSheet item={item} />
         {app ? (
           <div className="item-state">
-            <span className="item-status" data-status={app.status}>
-              {APPLICATION_STATUS[app.status].label}
+            <Decision app={app} />
+            <span className="item-submitted">
+              Submitted {day(app.submitted_at)}
+              <PersonaSwitch />
             </span>
-            <span className="item-submitted">Submitted {day(app.submitted_at)}</span>
-            <PersonaSwitch />
           </div>
         ) : null}
         <CollapseToggle part="header" collapsed={collapsed} className="item-toggle" />
       </div>
-      <dl className="item-facts" key={item}>
-        {figures.map((figure) => (
-          <div key={figure.id} data-tone={figure.tone}>
-            <dt>
-              {/* The one line and a phone's ledger show the short name; a screen reader always hears the full one. */}
-              <span className="item-label">{figure.label}</span>
-              <span className="item-short" aria-hidden>
-                {figure.short}
-              </span>
-            </dt>
-            <dd>{figure.value}</dd>
-            <dd className="pk-meta">{figure.against}</dd>
-          </div>
-        ))}
-      </dl>
+      {/* How much, and on a phone the queue at the line's end. */}
+      <div className="item-foot">
+        {app ? (
+          <p className="item-loan" key={item}>
+            <span className="item-label">{amountLabel(app)}</span>
+            <b>{usd(app.amount_cents)}</b>
+            {/* A purchase's price; a refinance's or a line's term is in the kicker already. */}
+            {app.purchase_price_cents ? (
+              <span className="item-against">on a {usd(app.purchase_price_cents)} purchase</span>
+            ) : null}
+          </p>
+        ) : null}
+        <QueueSheet item={item} />
+      </div>
     </section>
   );
 }
