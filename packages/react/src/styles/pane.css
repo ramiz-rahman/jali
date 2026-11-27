@@ -160,11 +160,8 @@
   /* Only where there is a hover to bring them back: on a touch screen they stay, or a tap on the pane would be needed
    first. A focused button inside shows them too. */
   @media (hover: hover) {
-    .jali-pane:not(.is-focused):not(:hover):not(:focus-within) .jali-act-zoom,
-    .jali-pane:not(.is-focused):not(:hover):not(:focus-within) .jali-act-fullscreen,
-    .jali-pane:not(.is-focused):not(:hover):not(:focus-within) .jali-act-popout,
-    .jali-pane:not(.is-focused):not(:hover):not(:focus-within) .jali-act-menu,
-    .jali-pane:not(.is-focused):not(:hover):not(:focus-within) .jali-act-tuck {
+    .jali-pane:not(.is-focused, :hover, :focus-within)
+      :is(.jali-act-zoom, .jali-act-fullscreen, .jali-act-popout, .jali-act-menu, .jali-act-tuck) {
       opacity: 0;
     }
   }
@@ -182,11 +179,14 @@
    Wider panes keep the room, so hovering never shifts the title. */
   @container jali-header (max-width: 20rem) {
     @media (hover: hover) {
-      .jali-pane:not(.is-focused):not(:hover):not(:focus-within) .jali-act-zoom,
-      .jali-pane:not(.is-focused):not(:hover):not(:focus-within) .jali-act-fullscreen,
-      .jali-pane:not(.is-focused):not(:hover):not(:focus-within) .jali-act-popout,
-      .jali-pane:not(.is-focused):not(:hover):not(:focus-within) .jali-act-menu,
-      .jali-pane:not(.is-focused):not(:hover):not(:focus-within) .jali-act-tuck {
+      .jali-pane:not(.is-focused, :hover, :focus-within)
+        :is(
+          .jali-act-zoom,
+          .jali-act-fullscreen,
+          .jali-act-popout,
+          .jali-act-menu,
+          .jali-act-tuck
+        ) {
         display: none;
       }
     }

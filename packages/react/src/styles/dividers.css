@@ -228,18 +228,13 @@
      hinge are drawn in system colours instead. */
   @media (forced-colors: active) {
     .jali-divider:hover .jali-divider-line,
+    .jali-divider-handle,
+    .jali-divider-visual .jali-divider-line,
+    .jali-divider-tick,
     .jali-fold-line,
     .jali-stack-divider::after {
       forced-color-adjust: none;
       background: CanvasText;
-    }
-    .jali-divider-handle,
-    .jali-divider-visual .jali-divider-line,
-    .jali-divider-tick,
-    .jali-stack-divider[data-dragging]::after,
-    .jali-stack-divider:focus-visible::after {
-      forced-color-adjust: none;
-      background: Highlight;
     }
   }
 
