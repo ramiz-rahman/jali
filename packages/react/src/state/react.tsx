@@ -149,16 +149,13 @@ export function useModelValue<T>(select: (m: Model) => T, isEqual?: (a: T, b: T)
   return useSelected(store.subscribe, store.model, select, isEqual);
 }
 
-const geometryOf = (m: Model) => m.resolved;
+const sameGeometry = (a: Model, b: Model) => a.resolved === b.resolved;
 
 /** The model's geometry, re-rendering only when it changes: a pane's live title makes a new model that shares the
  *  geometry (state/model.ts), and doesn't re-render this. It has no titles to read: a title a part shows is a
- *  `useModelValue` of its own. */
-export function useGeometry(): ModelGeometry {
-  const store = useStore();
-  useModelValue(geometryOf);
-  return store.model();
-}
+ *  `useModelValue` of its own. The model is the subscribed snapshot, never read beside it, so a render never mixes
+ *  two. */
+export const useGeometry = (): ModelGeometry => useModelValue(whole, sameGeometry);
 
 /** The two states differ only in a drag's pointer (`dnd`). */
 function onlyDrag(a: UiState, b: UiState): boolean {

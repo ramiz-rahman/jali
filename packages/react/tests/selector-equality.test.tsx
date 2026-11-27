@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
 import { definePane, useJaliModel, useJaliState } from "@jali/react";
-import { shallow } from "../src/state/react";
+import { shallow, useGeometry } from "../src/state/react";
 // Internal: hooks read outside a root, as a docs side panel does.
 import { JaliProvider } from "../src/JaliRoot";
 import { defaultFeatures, urlSync } from "./features";
@@ -187,5 +187,34 @@ describe("selectors that return objects", () => {
     expect(shallow({ a: {} }, { a: {} })).toBe(false);
     expect(shallow(1, 1)).toBe(true);
     expect(shallow(null, {})).toBe(false);
+  });
+});
+
+describe("useGeometry (#16)", () => {
+  it("returns the model it subscribed to, kept while its geometry is the same", () => {
+    const jali = make();
+    const seen: unknown[] = [];
+    function Probe({ n }: { n: number }) {
+      seen.push(useGeometry());
+      return <p>{n}</p>;
+    }
+    const { rerender } = render(
+      <JaliProvider jali={jali}>
+        <Probe n={1} />
+      </JaliProvider>,
+    );
+    const first = storeOf(jali).model();
+    expect(seen.at(-1)).toBe(first);
+    // A live title makes a new model with the same geometry: a render for another reason still reads the one it has.
+    act(() => void storeOf(jali).actions.setTitle("b", "Other"));
+    expect(storeOf(jali).model()).not.toBe(first);
+    rerender(
+      <JaliProvider jali={jali}>
+        <Probe n={2} />
+      </JaliProvider>,
+    );
+    expect(seen.at(-1)).toBe(first);
+    act(() => void jali.actions.close("b"));
+    expect(seen.at(-1)).toBe(storeOf(jali).model());
   });
 });
