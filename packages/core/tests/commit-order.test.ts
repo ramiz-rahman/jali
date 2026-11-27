@@ -156,3 +156,38 @@ describe("a change made on a later yes", () => {
     expect(inputs).toEqual(["keyboard", "keyboard"]);
   });
 });
+
+describe("an address writer that throws", () => {
+  it("never wedges the instance: the next change is still told", () => {
+    let boom = false;
+    const jali = createJali({
+      panes: [item],
+      layout: row(ref(1), ref(2)),
+      url: {
+        write() {
+          if (boom) {
+            boom = false;
+            throw new Error("router error");
+          }
+        },
+      },
+      storage: memoryStorage(),
+      size: { width: 1400, height: 800 },
+      moveFocus: false,
+    });
+    const seen: unknown[] = [];
+    let heard = 0;
+    jali.on("layout", (e) => seen.push(e));
+    jali.subscribe(() => heard++);
+    boom = true;
+    expect(() => jali.actions.close(ids(jali)[1]!)).toThrow("router error");
+    // The close is made, and told.
+    expect(seen).toHaveLength(1);
+    expect(heard).toBe(1);
+    seen.length = 0;
+    heard = 0;
+    jali.actions.openBeside(ids(jali)[0]!, ref(3));
+    expect(seen).toHaveLength(1);
+    expect(heard).toBe(1);
+  });
+});

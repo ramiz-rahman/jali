@@ -150,24 +150,29 @@ export function createEvents(read: () => UiState, settle?: () => void): CommitEv
       try {
         return run();
       } finally {
-        if (depth === 1 && settle) settle();
-        if (--depth === 0) {
-          // Everything the batch did is in place (state, address, announcement) before anyone hears of it:
-          // subscribers once, then the events, in the order batches ended.
-          const state = read();
-          if (!ended && ((handlers.size && from !== state) || toasts.length))
-            queue.push({ before: from, after: state, ops, named, input, toasts });
-          if (changed) {
-            changed = false;
-            for (const fn of subs) if (!ended) isolated(fn);
-          }
-          if (!telling) {
-            telling = true;
-            try {
-              for (let e; (e = queue.shift());)
-                told(e.before, e.after, e.ops, e.named, e.input, e.toasts);
-            } finally {
-              telling = false;
+        // `settle` writes the address with the host's writer, which may throw: the batch still ends and is told
+        // (its change is made), or every later change would be taken for part of this one and never told.
+        try {
+          if (depth === 1 && settle) settle();
+        } finally {
+          if (--depth === 0) {
+            // Everything the batch did is in place (state, address, announcement) before anyone hears of it:
+            // subscribers once, then the events, in the order batches ended.
+            const state = read();
+            if (!ended && ((handlers.size && from !== state) || toasts.length))
+              queue.push({ before: from, after: state, ops, named, input, toasts });
+            if (changed) {
+              changed = false;
+              for (const fn of subs) if (!ended) isolated(fn);
+            }
+            if (!telling) {
+              telling = true;
+              try {
+                for (let e; (e = queue.shift());)
+                  told(e.before, e.after, e.ops, e.named, e.input, e.toasts);
+              } finally {
+                telling = false;
+              }
             }
           }
         }
