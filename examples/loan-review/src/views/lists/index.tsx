@@ -7,9 +7,9 @@
 import type { ComponentType } from "react";
 import type { PaneProps } from "jali-layout/react";
 import { RelatedPane } from "@jali-examples/shared/panes/kinds/related";
-import { MOST, Paused, useBookQuery } from "../../data";
+import { MOST, useBookQuery } from "../../data";
 import type { BookRows, BookTable } from "../../model/rows";
-import type { ListColumn, listParams } from "../../nav/refs";
+import { isBookTable, type ListColumn, type listParams } from "../../nav/refs";
 import { Loaded } from "../parts/gate";
 import { Applications, BorrowerApplications } from "./applications";
 import { BorrowerList } from "./borrowers";
@@ -45,11 +45,9 @@ const LISTS: { [T in BookTable]?: Design<T> } = {
 };
 
 export function ReviewListPane(p: PaneProps<typeof listParams>) {
-  const table = p.params.table as BookTable;
-  return LISTS[table] ? (
-    <Paused value={p.paused}>
-      <Designed {...p.params} table={table} />
-    </Paused>
+  const { table } = p.params;
+  return isBookTable(table) && LISTS[table] ? (
+    <Designed {...p.params} table={table} />
   ) : (
     <RelatedPane {...p} />
   );

@@ -5,9 +5,9 @@
 import type { ComponentType } from "react";
 import type { PaneProps } from "jali-layout/react";
 import { recordParams, RecordPane } from "@jali-examples/shared/panes/kinds/record";
-import { Paused, useBookRecordQuery } from "../../data";
+import { useBookRecordQuery } from "../../data";
 import type { BookRows, BookTable } from "../../model/rows";
-import { TABLES } from "../../nav/refs";
+import { isBookTable, TABLES } from "../../nav/refs";
 import { Loaded } from "../parts/gate";
 import { ApplicationView } from "./application";
 import { BorrowerView } from "./borrower";
@@ -25,11 +25,9 @@ const VIEWS: { [T in BookTable]?: ComponentType<{ row: BookRows[T] }> } = {
 };
 
 export function ReviewRecordPane(p: PaneProps<typeof recordParams>) {
-  const table = p.params.table as BookTable;
-  return VIEWS[table] ? (
-    <Paused value={p.paused}>
-      <Designed table={table} id={String(p.params.id)} />
-    </Paused>
+  const { table, id } = p.params;
+  return isBookTable(table) && VIEWS[table] ? (
+    <Designed table={table} id={String(id)} />
   ) : (
     <RecordPane {...p} />
   );

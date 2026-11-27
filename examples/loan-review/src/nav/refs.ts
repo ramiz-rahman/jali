@@ -32,7 +32,8 @@ export const TABLES: Record<BookTable, { noun: string; icon: Icon }> = {
   payments: { noun: "Payment", icon: CalendarCheckIcon },
 };
 
-const isBookTable = (table: string): table is BookTable => Object.hasOwn(TABLES, table);
+/** Whether `table` is one of the loan book's (a link may name any table the database has). */
+export const isBookTable = (table: string): table is BookTable => Object.hasOwn(TABLES, table);
 
 /** A record's name in a pane title or a tab: the reviewer's word for it, with its number ("Application #4"). */
 export const recordTitle = (table: string, id: string | number) =>

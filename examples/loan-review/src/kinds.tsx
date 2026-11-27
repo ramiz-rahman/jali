@@ -1,12 +1,28 @@
-/** The review's pane kinds: Overview, and the record and list views the tabs and links open. */
+/**
+ * The review's pane kinds: Overview, and the record and list views the tabs and links open. Each view's reads pause
+ * while its pane is out of sight (data.ts: `Paused`), given here once for all of them.
+ */
+import type { ComponentType } from "react";
 import { FileTextIcon, LayoutIcon, LinkSimpleHorizontalIcon } from "@phosphor-icons/react";
-import { definePane, type Pane } from "jali-layout/react";
+import { definePane, type Pane, type PaneProps } from "jali-layout/react";
 import { recordParams } from "@jali-examples/shared/panes/kinds/record";
 import { relatedIdentity } from "@jali-examples/shared/panes/kinds/related";
+import { Paused } from "./data";
 import { KIND, listParams, recordTitle } from "./nav/refs";
 import { ReviewListPane } from "./views/lists";
 import { OverviewPane } from "./views/overview";
 import { ReviewRecordPane } from "./views/records";
+
+/** A review view as a pane: its reads pause while the pane is out of sight. */
+function paused<P>(View: ComponentType<PaneProps<P>>) {
+  return function ReviewPane(p: PaneProps<P>) {
+    return (
+      <Paused value={p.paused}>
+        <View {...p} />
+      </Paused>
+    );
+  };
+}
 
 export const overviewKind = definePane(KIND.overview, {
   params: { item: Number },
@@ -15,7 +31,7 @@ export const overviewKind = definePane(KIND.overview, {
   width: { min: 360 },
   height: { min: 240 },
   inRecent: false,
-  Component: OverviewPane,
+  Component: paused(OverviewPane),
 });
 
 /**
@@ -30,7 +46,7 @@ export const reviewRecordKind = definePane(KIND.record, {
   width: { min: 380 },
   height: { min: 240 },
   shows: "record",
-  Component: ReviewRecordPane,
+  Component: paused(ReviewRecordPane),
 });
 
 export const reviewListKind = definePane(KIND.list, {
@@ -41,7 +57,7 @@ export const reviewListKind = definePane(KIND.list, {
   height: { min: 240 },
   shows: "related",
   identity: relatedIdentity,
-  Component: ReviewListPane,
+  Component: paused(ReviewListPane),
 });
 
 /** The loan-review workspace's pane kinds. */

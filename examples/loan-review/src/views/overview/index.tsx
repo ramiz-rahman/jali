@@ -7,7 +7,7 @@
  */
 import type { PaneProps } from "jali-layout/react";
 import { Loading } from "@jali-examples/shared/panes/shared/states";
-import { Paused, useAssessment, useOfficerBook } from "../../data";
+import { useAssessment, useOfficerBook } from "../../data";
 import { inFloodZone } from "../../model/underwriting";
 import {
   cityLine,
@@ -25,15 +25,7 @@ import { Facts, Table, View } from "../parts/layout";
 import { OverviewCard as Card } from "./card";
 import { Checks } from "./checks";
 
-export function OverviewPane({ params, paused }: PaneProps<{ item: number }>) {
-  return (
-    <Paused value={paused}>
-      <Overview item={params.item} />
-    </Paused>
-  );
-}
-
-function Overview({ item }: { item: number }) {
+export function OverviewPane({ params: { item } }: PaneProps<{ item: number }>) {
   const { app, borrower, property, officer, mortgages, byMortgage, assessment } =
     useAssessment(item);
   const officerBook = useOfficerBook(officer?.id);
