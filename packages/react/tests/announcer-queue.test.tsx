@@ -40,6 +40,16 @@ describe("the live region", () => {
     expect(region()).toContain("Focus on Orders");
   });
 
+  it("reads two messages said a moment apart as two sentences", () => {
+    const jali = make();
+    render(<JaliRoot jali={jali} />);
+    act(() => storeOf(jali).announce("Showing launch 1958 ALP"));
+    act(() => void vi.advanceTimersByTime(10));
+    act(() => storeOf(jali).announce("Showing rocket Vanguard"));
+    act(() => void vi.advanceTimersByTime(50));
+    expect(region()).toBe("Showing launch 1958 ALP. Showing rocket Vanguard");
+  });
+
   it("reads a repeat again, and a message from before it mounted", () => {
     const jali = make();
     storeOf(jali).announce("Before");
