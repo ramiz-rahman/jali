@@ -124,8 +124,14 @@ const lanes: Draw = (g, { lanes: all, width, duration, playhead: until }, c, x) 
   }
 };
 
-/** A flag on the ruler for each marker, its name beside it when there is room before the next, a faint line down. */
+/**
+ * A flag on the ruler for each marker, a faint line down, and its name: after the flag when there is room before the
+ * next one, else before it when there is room after the last name (the session's last marker, near its end, gets its
+ * name that way). A name with room on neither side is shown when the pointer is on its flag (`hover`).
+ */
 const markers: Draw = (g, { markers: ms, width, height }, c, x) => {
+  // Where the last thing drawn on the ruler ends: a name, or a flag.
+  let drawnTo = -Infinity;
   ms.forEach((m, i) => {
     const mx = Math.round(x(m.time));
     const next = ms[i + 1] ? x(ms[i + 1]!.time) : width;
@@ -140,22 +146,33 @@ const markers: Draw = (g, { markers: ms, width, height }, c, x) => {
     g.lineTo(mx + 1, RULER - 9);
     g.closePath();
     g.fill();
-    if (mx + 10 + g.measureText(m.label).width + 6 < next) {
-      g.fillStyle = c.text;
+    const w = g.measureText(m.label).width;
+    g.fillStyle = c.text;
+    if (mx + 10 + w + 6 < next) {
       g.fillText(m.label, mx + 10, RULER - 12);
-    }
+      drawnTo = mx + 10 + w;
+    } else if (mx - 4 - w > Math.max(0, drawnTo + 6)) {
+      g.fillText(m.label, mx - 4 - w, RULER - 12);
+      drawnTo = mx + 7;
+    } else drawnTo = mx + 7;
   });
 };
 
-/** The pointer: a line down the lanes and its time on a small tag at the foot. */
-const hover: Draw = (g, { hover: at, width, height, duration }, c) => {
+/** The marker whose flag is under the pointer, if any. */
+const flagAt = (ms: readonly MarkerData[], at: number, x: (t: number) => number) =>
+  ms.find((m) => Math.abs(Math.round(x(m.time)) + 3 - at) <= 6);
+
+/** The pointer: a line down the lanes and its time on a small tag at the foot; on a flag, the marker's name too. */
+const hover: Draw = (g, { hover: at, width, height, duration, markers: ms }, c, x) => {
   if (at === null) return;
   const hx = Math.round(at);
   g.fillStyle = c.dim;
   g.globalAlpha = 0.5;
   g.fillRect(hx, RULER, 1, height - RULER);
   g.globalAlpha = 1;
-  const label = clock(clamp((at / width) * duration, 0, duration));
+  const flag = flagAt(ms, at, x);
+  const time = clock(clamp((at / width) * duration, 0, duration));
+  const label = flag ? `${clock(flag.time)} ${flag.label}` : time;
   const tw = g.measureText(label).width + 8;
   const tx = clamp(hx - tw / 2, 0, width - tw);
   g.fillStyle = c.dim;
