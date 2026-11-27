@@ -18,8 +18,8 @@ const OVERSCAN_ROWS = 6;
 export interface GridColumn {
   name: string;
   type: string;
-  format?: "money" | "json";
-  badge?: "PK" | "FK";
+  format?: "money" | "json" | undefined;
+  badge?: "PK" | "FK" | undefined;
 }
 
 interface Props {
@@ -37,12 +37,12 @@ interface Props {
   peek?(ref: ObjectRef): void;
   openBeside?(ref: ObjectRef): void;
   rowLabel?(ref: ObjectRef): string;
-  sort?: SortState;
-  onSort?(column: string): void;
-  filters?: Record<string, string>;
-  onFilter?(column: string, text: string): void;
-  onLink?(ref: ObjectRef): void;
-  focused?: boolean;
+  sort?: SortState | undefined;
+  onSort?: ((column: string) => void) | undefined;
+  filters?: Record<string, string> | undefined;
+  onFilter?: ((column: string, text: string) => void) | undefined;
+  onLink?: ((ref: ObjectRef) => void) | undefined;
+  focused?: boolean | undefined;
   label: string;
 }
 

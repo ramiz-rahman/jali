@@ -9,8 +9,8 @@ export function PaneGate({
   children,
 }: {
   queries: Q<unknown>[];
-  gone?: string;
-  onRetry?: () => void;
+  gone?: string | undefined;
+  onRetry?: (() => void) | undefined;
   children?: ReactNode;
 }) {
   if (queries.some(isLoading))

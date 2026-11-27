@@ -33,7 +33,7 @@ export function TableGrid({
   fixedWhere?: Record<string, string | number>;
   label: string;
   columns?: string[];
-  orderBy?: string;
+  orderBy?: string | undefined;
   rowRef?: (row: Row) => ObjectRef | null;
   audit?: boolean;
 }) {

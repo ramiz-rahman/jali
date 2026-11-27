@@ -2,7 +2,7 @@ import type { Row, TableName } from "./types";
 
 export interface StoredResult {
   rows: Row[];
-  table?: TableName;
+  table?: TableName | undefined;
 }
 /**
  * A run id this visit has no result for. `earlier`: from an earlier visit (a link, a reload), so its result is gone;

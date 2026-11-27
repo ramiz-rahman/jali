@@ -94,11 +94,11 @@ export function useUpdateRow() {
 
 export interface Q<T> {
   data: T | undefined;
-  isLoading?: boolean;
-  isPending?: boolean;
-  isError?: boolean;
-  error?: unknown;
-  isFetching?: boolean;
+  isLoading?: boolean | undefined;
+  isPending?: boolean | undefined;
+  isError?: boolean | undefined;
+  error?: unknown | undefined;
+  isFetching?: boolean | undefined;
 }
 export const isLoading = (q: Q<unknown>) => !!(q.isLoading ?? q.isPending) && q.data === undefined;
 export const errorText = (q: { error?: unknown }) =>

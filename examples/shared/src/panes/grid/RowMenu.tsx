@@ -16,8 +16,8 @@ export function RowMenu({
 }: {
   menu: MenuState;
   onClose(): void;
-  onOpen?: () => void;
-  onPeek?: () => void;
+  onOpen?: (() => void) | undefined;
+  onPeek?: (() => void) | undefined;
   id: string | null;
 }) {
   const items: { label: string; hint?: string; run(): void }[] = [];

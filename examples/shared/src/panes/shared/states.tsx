@@ -25,7 +25,7 @@ export function ErrorState({
   /** What failed, in the pane's own words ("The query failed"). */
   title?: string;
   message: string;
-  onRetry?: () => void;
+  onRetry?: (() => void) | undefined;
 }) {
   return (
     <div className="pk-state err" role="alert">

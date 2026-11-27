@@ -36,7 +36,7 @@ export interface EntityKey {
 
 export type ColumnFormat = "money" | "json";
 export interface ColumnInfo {
-  format?: ColumnFormat;
+  format?: ColumnFormat | undefined;
   name: string;
   type: string;
   nullable: boolean;
@@ -71,7 +71,7 @@ export interface RowsQuery {
   where?: Record<string, string | number>;
   /** Columns whose text contains these, ignoring case: what someone types in a text column's filter. */
   contains?: Record<string, string>;
-  orderBy?: string;
+  orderBy?: string | undefined;
   limit?: number;
   offset?: number;
 }
