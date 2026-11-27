@@ -40,10 +40,19 @@
   .day-optimise svg {
     color: var(--day);
   }
+  /* A narrow pane wraps it onto a second line rather than cut it: the time it saves is the point. The gain stays
+     in one piece ("to save 24 min"). */
+  .day-optimise {
+    padding-block: 8px;
+    white-space: normal;
+    text-align: start;
+    line-height: var(--lead-compact);
+  }
   .day-optimise > span {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+  .day-optimise-gain {
+    white-space: nowrap;
   }
   .day-optimise-gain {
     font-weight: 500;
