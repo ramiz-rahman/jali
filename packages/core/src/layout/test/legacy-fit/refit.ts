@@ -141,8 +141,3 @@ export function fitLayout(
     Object.entries(shown).every(([k, v]) => o.shown[k] === v);
   return sameFolds && sameShown ? layout : withOverlay(layout, { ...o, folds, shown });
 }
-
-/** Only external events (resize, cap change, URL arrival) call this public full refit. */
-export function refit(layout: Layout, view: ViewState, ctx: LayoutContext): Layout {
-  return fitLayout(layout, view, ctx);
-}

@@ -27,7 +27,7 @@ const offScreen = (m: Snapshot["m"], id: NodeId) =>
   m.resolved.panes.some((b) => b.id === id && b.hidden === "off");
 
 /** A focus key moved focus. While zoomed, focus keys switch which pane is zoomed (herdr), to a pane on screen. */
-export function focusMoved({ s, m }: Snapshot, view: ViewState): Outcome {
+function focusMoved({ s, m }: Snapshot, view: ViewState): Outcome {
   if (
     s.view.zoomed &&
     view.focused &&

@@ -16,7 +16,7 @@ import { agreeWithSelection, agreeOnArrival } from "./follow";
  * next time (its mode and Split view layout), and its undo steps go with it, since they put back the page's layouts.
  * With no page open, `change` is as it is.
  */
-export function intoFreeLayout(x: Snapshot, change: Change): Change {
+function intoFreeLayout(x: Snapshot, change: Change): Change {
   if (!x.s.page) return change;
   return {
     ...change,

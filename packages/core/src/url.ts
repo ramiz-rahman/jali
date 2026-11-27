@@ -197,18 +197,12 @@ function searchWith(search: string, s: UrlState, k: UrlKeys, encode: Encoder): s
 
 /** How long the instance's own params are for `s`, as `buildSearch` writes them (its encoder: the layout's code, the
  *  page's params, zoom, scroll and the preset), the host's left out: what `MAX_LINK_TEXT` limits. */
-export const linkText = (
-  s: UrlState,
-  k: UrlKeys = urlKeys(),
-  encode: Encoder = core.encode,
-): number => ownText(new URLSearchParams(searchWith("", s, k, encode)), k);
+const linkText = (s: UrlState, k: UrlKeys = urlKeys(), encode: Encoder = core.encode): number =>
+  ownText(new URLSearchParams(searchWith("", s, k, encode)), k);
 
 /** Whether an address for `s` could be read back whole: within every limit a link has (layout/codec/limits.ts). */
-export const fitsAddress = (
-  s: UrlState,
-  k: UrlKeys = urlKeys(),
-  encode: Encoder = core.encode,
-): boolean => fitsLink(linkUsage(s.layout, !!s.page)) && linkText(s, k, encode) <= MAX_LINK_TEXT;
+const fitsAddress = (s: UrlState, k: UrlKeys = urlKeys(), encode: Encoder = core.encode): boolean =>
+  fitsLink(linkUsage(s.layout, !!s.page)) && linkText(s, k, encode) <= MAX_LINK_TEXT;
 
 /** A page link: its view, its item as the link wrote it (text; the page converts it to its profile's type), and the
  *  panes opened while investigating. `item` is undefined when the link names none. */

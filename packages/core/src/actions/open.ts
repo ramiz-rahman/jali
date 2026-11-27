@@ -14,7 +14,7 @@ import { peekSheet } from "./peek-sheet";
 /** What a new split or a stack's "+" shows until the person chooses an object: the instance's launcher. */
 const launcherOf = (x: Snapshot): ObjectRef | undefined =>
   x.env.launcher ? { kind: x.env.launcher, params: {} } : undefined;
-export const RECENT_MAX = 8;
+const RECENT_MAX = 8;
 const unzoomed = core.tree.unzoom;
 
 /** Recent with `refs` added, newest first, without repeats or kinds that are not recordable. */

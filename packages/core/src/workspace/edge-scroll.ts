@@ -15,7 +15,7 @@ import { storeOf } from "../state/instance";
 import type { ScrollerBox } from "../layout/types";
 
 /** How near a strip's edge, in px, the pointer starts it scrolling. */
-export const EDGE = 56;
+const EDGE = 56;
 /** The most it scrolls in a frame, at the very edge. */
 const SPEED = 22;
 

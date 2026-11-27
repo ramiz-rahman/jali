@@ -402,7 +402,7 @@ export const POLICY: Record<Op, Policy> = {
  * bug. Other focus and swap ops may change rects with what they show (a record put where a table was stops at its
  * measure); their geometry is measured, not assumed, and panes slide to a new place as for a reshape.
  */
-export const STABLE: ReadonlySet<Op> = /* @__PURE__ */ new Set<Op>([
+const STABLE: ReadonlySet<Op> = /* @__PURE__ */ new Set<Op>([
   "focus",
   "tab",
   "reveal",

@@ -224,7 +224,7 @@ function mapOf<T>(
 }
 
 /** The five maps `reports` make, each keeping its object (and each entry its own) from `prev` while unchanged. */
-export function reportMaps(reports: Reports, prev: ReportMaps): ReportMaps {
+function reportMaps(reports: Reports, prev: ReportMaps): ReportMaps {
   const ids = Object.keys(reports);
   const merged = new Map(ids.map((id) => [id, mergeReports(Object.values(reports[id]!))]));
   const gave = (id: NodeId, f: Field) =>

@@ -57,7 +57,7 @@ const unzoomed = core.tree.unzoom;
 export const investigation = (panes: PaneNode[]) => panes.filter((p) => !p.role);
 
 /** Opened panes go after the whole layout, so the investigation stays one region at the right. */
-export function placeAfterArrangement(layout: Layout): core.Placement {
+function placeAfterArrangement(layout: Layout): core.Placement {
   const root = layout.root;
   return { target: root.type === "row" ? root.children.at(-1)!.id : root.id, edge: "right" };
 }
@@ -80,7 +80,7 @@ function rebind(layout: Layout, p: ProfileBase, item: ItemId): Layout {
 }
 
 /** The layout without opened panes (what is saved, and what another item starts from). */
-export function withoutOpened(layout: Layout, ctx: LayoutContext): Layout {
+function withoutOpened(layout: Layout, ctx: LayoutContext): Layout {
   let next = layout,
     view: ViewState = { focusHistory: [] };
   for (const o of investigation(core.tree.panes(layout.root)))
@@ -179,10 +179,8 @@ function keep(x: Snapshot, mode?: ViewMode): PagePrefs {
 }
 
 const label = (p: ProfileBase, id: string | undefined) => roleOf(p, id)?.label ?? id ?? "";
-/** A role's name in the page's tabs. */
-export const roleLabel = (p: ProfileBase | null, id: string) => (p ? label(p, id) : id);
 
-export type { BesidePreview, OpenPage };
+export type { BesidePreview };
 
 /** Open the curated page (or arrive at it from a link). A link with opened panes needs Split view to show them. Asked
  *  for the page already open, with nothing else, there is nothing to do. */
@@ -360,7 +358,7 @@ function openTab(x: Snapshot, role: string): Outcome {
  * (never `keep` or the focused one; supporting before primary) go back to the page tabs until none is folded. A view
  * that frees enough room on its own goes first. Pure.
  */
-export function settleRoles(
+function settleRoles(
   before: Layout,
   placed: Placed,
   keep: readonly NodeId[],
@@ -570,7 +568,7 @@ const showViewBeside: Step<[string]> = {
 const apply1 = (o: Outcome, y: Snapshot): Outcome =>
   typeof o === "function" ? apply1(o(y), y) : o;
 
-export function goToRole(x: Snapshot, role: string, from?: NodeId): Outcome {
+function goToRole(x: Snapshot, role: string, from?: NodeId): Outcome {
   const p = x.env.profile;
   if (!p) return null;
   if (from && x.m.off.includes(role) && x.m.visible.includes(from)) {

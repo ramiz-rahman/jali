@@ -97,10 +97,11 @@ type SameIds = [DefaultKeymapId] extends [keyof typeof DEFAULT_KEYMAP]
     ? true
     : false
   : false;
-export type DefaultIdsMatch = SameIds extends true
+type DefaultIdsMatch = SameIds extends true
   ? true
   : { error: "DefaultKeymapId drifted from DEFAULT_KEYMAP" };
-export const defaultIdsMatch: DefaultIdsMatch = true;
+const defaultIdsMatch: DefaultIdsMatch = true;
+void defaultIdsMatch;
 
 /**
  * A host's changes: a command id → its bindings (a string or several), or `null` to unbind it. Ids not listed keep

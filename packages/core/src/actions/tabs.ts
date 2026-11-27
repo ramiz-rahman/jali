@@ -145,7 +145,7 @@ function stepToward({ m, ctx }: Snapshot, side: "left" | "right", id: NodeId | u
 }
 
 /** The first and last index tab `at` may move to: among the pinned tabs if it is one, else after them. */
-export function tabBounds(tabs: readonly { pinned?: boolean }[], at: number): [number, number] {
+function tabBounds(tabs: readonly { pinned?: boolean }[], at: number): [number, number] {
   const pinned = tabs.filter((t) => t.pinned).length;
   return tabs[at]?.pinned ? [0, pinned - 1] : [pinned, tabs.length - 1];
 }

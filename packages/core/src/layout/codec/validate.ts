@@ -8,7 +8,7 @@ const record = (value: unknown): value is Record<string, unknown> =>
  * A node id: letters, digits, `_`, `.`, `:` and `-`, 1 to 128 of them. Every id Jali makes (`pane-3`, `split-1`, a
  * builder's `orders-2`) fits, and so does any id written into a DOM attribute or a CSS selector without escaping.
  */
-export const NODE_ID = /^[\w.:-]{1,128}$/;
+const NODE_ID = /^[\w.:-]{1,128}$/;
 /** Ids that name something on `Object.prototype`: never an id, wherever one enters (code, a preset, storage, a link). */
 export const UNSAFE_IDS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
 const nodeId = (value: unknown): value is string =>

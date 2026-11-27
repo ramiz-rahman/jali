@@ -88,7 +88,7 @@ export interface KeyHandler {
 }
 
 /** How long a prefix chord waits for its second step when it opened no palette. */
-export const CHORD_MS = 2000;
+const CHORD_MS = 2000;
 
 /** A key typed while an input method composes (CJK text): the input method's, never a shortcut. */
 const composing = (e: KeyboardEvent) => e.isComposing || e.keyCode === 229;

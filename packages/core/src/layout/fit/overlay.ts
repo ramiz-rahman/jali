@@ -78,11 +78,11 @@ export const contains = (n: Projected, id?: string): boolean =>
  */
 export const homeOf = (n: Projected): string =>
   n.type === "auto" ? (n.home ?? allPanes(n)[0]!.id) : n.pane ? n.id : allPanes(n)[0]!.id;
-export const orderOf = (n: Projected, order: Map<string, number>) =>
+const orderOf = (n: Projected, order: Map<string, number>) =>
   Math.min(...allPanes(n).map((p) => order.get(p.id) ?? Infinity));
 /** Automatic stacks are named after their home pane, so the id survives the group growing or a tab being chosen. */
 export const AUTO_PREFIX = "@auto:";
-export function auto(
+function auto(
   children: Projected[],
   fit: FitOptions,
   order: Map<string, number>,

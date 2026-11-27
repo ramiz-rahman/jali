@@ -190,7 +190,7 @@ export const closeTabs: Step<[NodeId, "others" | "after"]> = {
 };
 
 /** The tabs `closeTabs` would close: of `id`'s group, the others or those after it, but never a pinned tab. */
-export function tabsToClose(x: Snapshot, id: NodeId, which: "others" | "after"): NodeId[] {
+function tabsToClose(x: Snapshot, id: NodeId, which: "others" | "after"): NodeId[] {
   const st = x.m.stackOf(id);
   if (!st) return [];
   const at = st.children.findIndex((c) => c.id === id);

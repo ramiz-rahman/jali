@@ -33,7 +33,7 @@ export { sameRef };
 const key = (source: NodeId) => `follow:${source}`;
 
 /** What each of `source`'s followers would show for `selected` (`only`: that follower alone), when it changes. */
-export function followMoves(
+function followMoves(
   { s, env }: Pick<Snapshot, "s" | "env">,
   source: NodeId,
   selected: ObjectRef,
@@ -144,7 +144,7 @@ export function setKept({ s, m }: Snapshot, id: NodeId, kept: boolean): Outcome 
  * shows. Nothing when its kind doesn't say what it selects, or `layout` gives it no follower of that kind: a follower
  * of another kind shows something derived from the selection (`follow`), which can't be turned back into it.
  */
-export function startingSelection(
+function startingSelection(
   env: Pick<Snapshot["env"], "kinds">,
   layout: Layout,
   list: PaneNode,

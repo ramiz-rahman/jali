@@ -37,7 +37,7 @@ function cleanLinks(layout: Layout): void {
 }
 
 /** Where `id` is in `layout`, level by level from its own container out (types.ts, `SlotLevel`). */
-export function captureSlot(layout: Layout, id: NodeId): SlotLevel[] {
+function captureSlot(layout: Layout, id: NodeId): SlotLevel[] {
   const levels: SlotLevel[] = [];
   for (
     let child = find(layout.root, id), group = parent(layout.root, id);

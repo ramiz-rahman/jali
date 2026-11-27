@@ -1,7 +1,7 @@
 /** Large workspaces for measuring fitting: `fit-scale.test.ts`. */
 import type { FitOptions, KindRegistry, Layout, LayoutNode, PaneNode } from "../types";
 
-export const scaleKinds: KindRegistry = {
+const scaleKinds: KindRegistry = {
   column: { kind: "column", minWidth: 200, minHeight: 120, title: () => "column" },
   list: { kind: "list", minWidth: 240, minHeight: 160, title: () => "list" },
   record: { kind: "record", minWidth: 380, minHeight: 200, title: () => "record" },

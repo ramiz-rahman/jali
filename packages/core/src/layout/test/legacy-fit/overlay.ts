@@ -75,8 +75,8 @@ export const homeOf = (n: Projected): string =>
 export const orderOf = (n: Projected, order: Map<string, number>) =>
   Math.min(...allPanes(n).map((p) => order.get(p.id) ?? Infinity));
 /** Automatic stacks are named after their home pane, so the id survives the group growing or a tab being chosen. */
-export const AUTO_PREFIX = "@auto:";
-export function auto(
+const AUTO_PREFIX = "@auto:";
+function auto(
   children: Projected[],
   fit: FitOptions,
   order: Map<string, number>,
@@ -225,21 +225,3 @@ export function withOverlay(layout: Layout, overlay: import("../../types").Overl
 }
 export const overlayOf = (layout: Layout): import("../../types").Overlay =>
   layout.overlay ?? { tucks: [], folds: [], shown: {} };
-/** Panes the overlay has taken off screen. */
-export const hiddenOf = (layout: Layout): readonly string[] => layout.overlay?.hidden ?? [];
-/** Deliberately moved or closed panes no longer belong to their former overlay. Owned draft only. */
-export function forget(layout: Layout, ids: readonly string[]): void {
-  if (!layout.overlay) return;
-  const gone = new Set(ids.flatMap((id) => [id, `${AUTO_PREFIX}${id}`]));
-  const o = layout.overlay;
-  const next = withOverlay(layout, {
-    tucks: o.tucks.filter((t) => !gone.has(t.pane) && !gone.has(t.home)),
-    folds: o.folds.filter((id) => !gone.has(id)),
-    shown: Object.fromEntries(
-      Object.entries(o.shown).filter(([home, pane]) => !gone.has(home) && !gone.has(pane)),
-    ),
-    hidden: o.hidden?.filter((id) => !gone.has(id)),
-  });
-  delete layout.overlay;
-  if (next.overlay) layout.overlay = next.overlay;
-}

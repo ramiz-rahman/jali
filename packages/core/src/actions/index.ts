@@ -374,7 +374,7 @@ export type Actions = {
 /** Every step written on its own is a public action, and every public action but `setLayout` is one. */
 type Public = { [N in StepName]: Steps[N] extends readonly unknown[] ? never : N }[StepName];
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
-export type OneNamePerAction = Same<Public, Exclude<ActionName, "setLayout">>;
+type OneNamePerAction = Same<Public, Exclude<ActionName, "setLayout">>;
 const oneNamePerAction: OneNamePerAction = true;
 void oneNamePerAction;
 

@@ -63,7 +63,7 @@ export function stripBase(layout: Layout): Layout {
   return next;
 }
 
-export const chainKinds = {
+const chainKinds = {
   table: { kind: "table", minWidth: 480, minHeight: 240, title: () => "table" },
   record: { kind: "record", minWidth: 480, minHeight: 240, title: () => "record" },
 };
