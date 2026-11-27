@@ -14,7 +14,7 @@ function Chips({
   m,
   empty,
 }: {
-  ids: { id: string; note?: string }[];
+  ids: { id: string; note?: string | undefined }[];
   m: JaliModel;
   empty: string;
 }) {

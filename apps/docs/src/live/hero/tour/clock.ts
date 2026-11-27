@@ -11,7 +11,7 @@ export function createClock() {
     reject(e: Error): void;
     left: number;
     at: number;
-    timer?: ReturnType<typeof setTimeout>;
+    timer?: ReturnType<typeof setTimeout> | undefined;
   } | null = null;
   const arm = () => {
     const p = pending;

@@ -32,7 +32,7 @@ export interface MarkdownOptions {
 /** What the converter reads of the parsed page (mdast with MDX's nodes): where each node is, and a tag's parts. */
 interface Node {
   type: string;
-  position?: { start: { offset?: number }; end: { offset?: number } };
+  position?: { start: { offset?: number }; end: { offset?: number } } | undefined;
   children?: Node[];
   /** An import (`mdxjsEsm`): its text. */
   value?: string;

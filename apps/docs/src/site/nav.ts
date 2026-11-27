@@ -95,7 +95,10 @@ export const readingOrder: NavItem[] = nav.flatMap((s) => s.items);
 
 const itemAt = (path: string) => readingOrder.find((i) => i.path === path);
 
-export function neighbours(path: string): { prev?: NavItem; next?: NavItem } {
+export function neighbours(path: string): {
+  prev?: NavItem | undefined;
+  next?: NavItem | undefined;
+} {
   const i = readingOrder.findIndex((p) => p.path === path);
   if (i < 0) return path === "/" ? { next: readingOrder[0] } : {};
   return { prev: readingOrder[i - 1], next: readingOrder[i + 1] };

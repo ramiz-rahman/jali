@@ -10,7 +10,7 @@ function KindIcon({
   size: given = 16,
 }: {
   icon: PhosphorIcon;
-  size?: number | string;
+  size?: number | string | undefined;
 }) {
   // Jali passes a number; a string such as "16" or "16px" is read as pixels.
   const size = typeof given === "number" ? given : parseFloat(given) || 16;

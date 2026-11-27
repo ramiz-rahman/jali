@@ -40,7 +40,7 @@ const browsed = [...orders.slice(at + 1, at + 3), today];
 const byKind = (
   t: Driver,
   kind: string,
-  also?: (p: { kept?: boolean; follows?: boolean }) => boolean,
+  also?: (p: { kept?: boolean; follows?: boolean | undefined }) => boolean,
 ) => t.model().panes.find((p) => p.ref.kind === kind && (!also || also(p)))?.id;
 const row = (t: Driver, id: number) => t.ws.querySelector(`[data-pane="${LIST}"] [id$="-o-${id}"]`);
 

@@ -91,7 +91,7 @@ export function CodeBody({
 }: {
   code: string;
   lang: string;
-  highlight?: string;
+  highlight?: string | undefined;
   numbers: boolean;
 }) {
   const text = trimCode(code);
@@ -152,8 +152,8 @@ export function Code({
 }: {
   code: string;
   lang?: string;
-  filename?: string;
-  highlight?: string;
+  filename?: string | undefined;
+  highlight?: string | undefined;
   numbers?: boolean;
 }) {
   const tools = (

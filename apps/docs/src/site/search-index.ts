@@ -8,7 +8,7 @@ export interface SearchPage {
   path: string;
   title: string;
   summary: string;
-  section?: string;
+  section?: string | undefined;
   headings: { id: string; text: string; entry?: boolean }[];
 }
 

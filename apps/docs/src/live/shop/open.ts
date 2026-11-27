@@ -7,8 +7,8 @@ import { orderKind } from "./panes/OrderPane";
 
 /** A pane as these read it, from Jali's model (the public one or the adapter's): what it is linked to and follows. */
 interface Linked {
-  linkedTo?: string;
-  follows?: boolean;
+  linkedTo?: string | undefined;
+  follows?: boolean | undefined;
 }
 
 /** The pane following `list`'s selection, if one is (a kept or closed detail leaves none). */

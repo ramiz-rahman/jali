@@ -9,10 +9,10 @@ export class IslandBoundary extends Component<
   { children: ReactNode; onHydrated?: () => void },
   { failed: boolean }
 > {
-  state = { failed: false };
+  override state = { failed: false };
 
   /** The browser passes `onHydrated` (src/client/islands.ts); the build doesn't, and it adds nothing to the HTML. */
-  componentDidMount() {
+  override componentDidMount() {
     this.props.onHydrated?.();
   }
 
@@ -20,11 +20,11 @@ export class IslandBoundary extends Component<
     return { failed: true };
   }
 
-  componentDidCatch(error: unknown) {
+  override componentDidCatch(error: unknown) {
     console.error(error);
   }
 
-  render() {
+  override render() {
     if (!this.state.failed) return this.props.children;
     return (
       <p className="island-error" role="alert">

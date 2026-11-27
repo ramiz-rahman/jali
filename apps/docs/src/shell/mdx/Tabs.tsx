@@ -18,7 +18,7 @@ function TabSet({
 }: {
   label: string;
   tabs: { label: string; panel: ReactNode }[];
-  group?: string;
+  group?: string | undefined;
   className: string;
   panelClass?: string;
 }) {
