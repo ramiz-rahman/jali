@@ -72,135 +72,187 @@ export function chooseMenuItem(store: JaliStore, id: NodeId, item: TabMenuItem):
   if (node && !item.disabled) item.run({ id, ref: node.ref });
 }
 
-/** Jali's own items for pane `id`'s menu, in groups: close, move and arrange. No app code runs. */
-export function paneMenuOf(store: JaliStore, id: NodeId): PaneMenuItem[][] {
-  const { m, s } = store.snapshot();
-  const node = m.pane(id);
-  const st = m.stackOf(id);
-  if (!node) return [];
-  const t = store.messages.tabs;
-  const a = store.actions;
-  const keys = (command: string) => store.keymap.label(command) || undefined;
-  const zoomed = s.view.zoomed === id;
-  const rtl = store.ctx().dir === "rtl";
-  // An item whose step refuses: left out where the app turns it off or the instance can't do it at all; greyed out,
-  // saying why, where it can't now.
-  const items: PaneMenuItem[] = [];
-  const offer = (
-    answer: ActionResult,
-    item: Omit<PaneMenuItem, "disabled">,
-    hide = (r: ActionResult) => r.reason === "not-allowed" || r.reason === "unavailable",
-  ) => {
-    if (answer.ok) return void items.push(item);
-    if (!hide(answer)) items.push({ ...item, disabled: answer.message ?? true });
-  };
-  const group = () => items.splice(0);
-  const always = () => false;
+/** A pane's menu being made: the pane, what it reads, and the items offered so far. */
+interface Menu {
+  store: JaliStore;
+  id: NodeId;
+  /** The pane's own group of tabs, if it has one. */
+  st: unknown;
+  pinned: boolean;
+  zoomed: boolean;
+  fullScreen: boolean;
+  rtl: boolean;
+  t: JaliStore["messages"]["tabs"];
+  a: JaliStore["actions"];
+  keys: (command: string) => string | undefined;
+  items: PaneMenuItem[];
+}
 
-  offer(can(store, "close", id), {
+const hidden = (r: ActionResult) => r.reason === "not-allowed" || r.reason === "unavailable";
+/** Shown whenever it is refused, greyed out. */
+const always = () => false;
+/** Left out whenever it is refused. */
+const leftOut = () => true;
+
+/** An item whose step refuses: left out where the app turns it off or the instance can't do it at all; greyed out,
+ *  saying why, where it can't now. */
+function offer(
+  u: Menu,
+  answer: ActionResult,
+  item: Omit<PaneMenuItem, "disabled">,
+  hide: (r: ActionResult) => boolean = hidden,
+): void {
+  if (answer.ok) return void u.items.push(item);
+  if (!hide(answer)) u.items.push({ ...item, disabled: answer.message ?? true });
+}
+
+/** Close, and closing the other tabs: that needs tabs, and a pane on its own (its header's menu) has none. */
+function closeItems(u: Menu): PaneMenuItem[] {
+  const { store, id, t, a } = u;
+  offer(u, can(store, "close", id), {
     id: "close",
     title: t.closeTab,
-    keys: keys("pane.close"),
+    keys: u.keys("pane.close"),
     run: () => void a.close(id),
   });
-  // Closing other tabs needs tabs: a pane on its own (its header's menu) has none.
-  if (st) {
+  if (u.st)
     for (const which of ["others", "after"] as const)
       offer(
+        u,
         can(store, "closeTabs", id, which),
         {
           id: which === "others" ? "close-others" : "close-after",
-          title: which === "others" ? t.closeOtherTabs : t.closeTabsAfter(rtl ? "left" : "right"),
+          title: which === "others" ? t.closeOtherTabs : t.closeTabsAfter(u.rtl ? "left" : "right"),
           run: () => void store.run("closeTabs", id, which),
         },
         always,
       );
-  }
-  const close = group();
-  if (st) {
+  return u.items.splice(0);
+}
+
+/** A tab's own: rename, pin, move along the strip, move out of the tabs. */
+function moveItems(u: Menu): PaneMenuItem[] {
+  if (!u.st) return u.items.splice(0);
+  const { store, id, t, a, pinned } = u;
+  offer(
+    u,
+    can(store, "startRename", id),
+    {
+      id: "rename",
+      title: t.rename,
+      keys: u.keys("pane.rename"),
+      run: () => void a.startRename(id),
+    },
+    leftOut,
+  );
+  // Pin and Unpin set what the menu showed: chosen after the tab was pinned elsewhere, Pin changes nothing.
+  offer(u, can(store, "setPinned", id, !pinned), {
+    id: "pin",
+    title: t.pinTab,
+    checked: pinned,
+    run: () => void store.run("setPinned", id, !pinned),
+  });
+  for (const side of ["left", "right"] as const)
     offer(
-      can(store, "startRename", id),
+      u,
+      can(store, "moveTabToward", side, id),
       {
-        id: "rename",
-        title: t.rename,
-        keys: keys("pane.rename"),
-        run: () => void a.startRename(id),
+        id: side === "left" ? "move-left" : "move-right",
+        title: t.moveTab(side),
+        keys: u.keys(`tab.move.${side}`),
+        run: () => void a.moveTabToward(side, id),
       },
-      () => true,
+      (r) => r.reason === "not-allowed",
     );
-    // Pin and Unpin set what the menu showed: chosen after the tab was pinned elsewhere, Pin changes nothing.
-    const pinned = !!node.pinned;
-    offer(can(store, "setPinned", id, !pinned), {
-      id: "pin",
-      title: t.pinTab,
-      checked: pinned,
-      run: () => void store.run("setPinned", id, !pinned),
-    });
-    for (const side of ["left", "right"] as const)
-      offer(
-        can(store, "moveTabToward", side, id),
-        {
-          id: side === "left" ? "move-left" : "move-right",
-          title: t.moveTab(side),
-          keys: keys(`tab.move.${side}`),
-          run: () => void a.moveTabToward(side, id),
-        },
-        (r) => r.reason === "not-allowed",
-      );
-    offer(can(store, "unmerge", id), {
-      id: "unmerge",
-      title: t.moveOutOfTabs,
-      keys: keys("pane.unmerge"),
-      run: () => void a.unmerge(id),
-    });
+  offer(u, can(store, "unmerge", id), {
+    id: "unmerge",
+    title: t.moveOutOfTabs,
+    keys: u.keys("pane.unmerge"),
+    run: () => void a.unmerge(id),
+  });
+  return u.items.splice(0);
+}
+
+/** Splitting beside it: right, or down. */
+function splitItems(u: Menu): void {
+  for (const dir of ["right", "bottom"] as const) {
+    const right = dir === "right";
+    offer(
+      u,
+      can(u.store, "split", u.id, dir),
+      {
+        id: right ? "split-right" : "split-down",
+        title: right ? u.t.splitRight : u.t.splitDown,
+        keys: u.keys(right ? "pane.split.right" : "pane.split.down"),
+        run: () => void u.a.split(u.id, dir),
+      },
+      leftOut,
+    );
   }
-  const move = group();
+}
+
+/** Where the pane is: out of its row, split, maximised, full screen, tucked. */
+function arrangeItems(u: Menu): PaneMenuItem[] {
+  const { store, id, t, a, zoomed, fullScreen } = u;
   // A pane in a row that scrolls sideways can leave it from here, whichever pane of the row it is.
-  offer(can(store, "moveOutOfRow", id), {
+  offer(u, can(store, "moveOutOfRow", id), {
     id: "move-out-of-row",
     title: t.moveOutOfRow,
-    keys: keys("pane.move.out"),
+    keys: u.keys("pane.move.out"),
     run: () => void a.moveOutOfRow(id),
   });
-  for (const dir of ["right", "bottom"] as const)
-    offer(
-      can(store, "split", id, dir),
-      {
-        id: dir === "right" ? "split-right" : "split-down",
-        title: dir === "right" ? t.splitRight : t.splitDown,
-        keys: keys(dir === "right" ? "pane.split.right" : "pane.split.down"),
-        run: () => void a.split(id, dir),
-      },
-      () => true,
-    );
+  splitItems(u);
   offer(
+    u,
     can(store, "toggleZoom", id),
     {
       id: "zoom",
       title: zoomed ? t.restore : t.maximise,
-      keys: keys("pane.zoom"),
+      keys: u.keys("pane.zoom"),
       // What the menu showed, set: never a toggle of whatever is maximised by the time it is chosen.
       run: () => void store.run("setZoom", id, !zoomed),
     },
-    () => true,
+    leftOut,
   );
   offer(
+    u,
     can(store, "toggleFullScreen", id),
     {
       id: "full-screen",
-      title: s.fullScreen === id ? t.exitFullScreen : t.fullScreen,
-      keys: keys("pane.fullscreen"),
-      run: () => void store.run("setFullScreen", id, s.fullScreen !== id),
+      title: fullScreen ? t.exitFullScreen : t.fullScreen,
+      keys: u.keys("pane.fullscreen"),
+      run: () => void store.run("setFullScreen", id, !fullScreen),
     },
-    () => true,
+    leftOut,
   );
   // A pane on its own (no tabs) can be tucked from its menu; a tab's group is already its neighbour.
-  if (!st && !zoomed)
+  if (!u.st && !zoomed)
     offer(
+      u,
       can(store, "tuck", id),
-      { id: "tuck", title: t.tuck, keys: keys("pane.tuck"), run: () => void a.tuck(id) },
-      () => true,
+      { id: "tuck", title: t.tuck, keys: u.keys("pane.tuck"), run: () => void a.tuck(id) },
+      leftOut,
     );
-  const arrange = group();
-  return [close, move, arrange].filter((g) => g.length);
+  return u.items.splice(0);
+}
+
+/** Jali's own items for pane `id`'s menu, in groups: close, move and arrange. No app code runs. */
+export function paneMenuOf(store: JaliStore, id: NodeId): PaneMenuItem[][] {
+  const { m, s } = store.snapshot();
+  const node = m.pane(id);
+  if (!node) return [];
+  const u: Menu = {
+    store,
+    id,
+    st: m.stackOf(id),
+    pinned: !!node.pinned,
+    zoomed: s.view.zoomed === id,
+    fullScreen: s.fullScreen === id,
+    rtl: store.ctx().dir === "rtl",
+    t: store.messages.tabs,
+    a: store.actions,
+    keys: (command) => store.keymap.label(command) || undefined,
+    items: [],
+  };
+  return [closeItems(u), moveItems(u), arrangeItems(u)].filter((g) => g.length);
 }
