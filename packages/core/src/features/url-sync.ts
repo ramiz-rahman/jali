@@ -18,7 +18,7 @@ import {
   type Snapshot,
 } from "../state/apply";
 import { through } from "../actions/step";
-import { createUrlSync, type UrlSync, type UrlSyncOptions } from "../url";
+import { createUrlSync, type UrlRead, type UrlSync, type UrlSyncOptions } from "../url";
 import type { Feature } from "./feature";
 import { urlSyncEn as words } from "../state/feature-messages";
 
@@ -43,29 +43,7 @@ function arriveFromUrl(
     (step: (x: Snapshot) => Outcome) =>
     (x: Snapshot): Outcome =>
       current() ? step(x) : refuse("kept");
-  // The arrival is fitted to this window (its folds, its shown tabs): once it lands, the entry it came from says so,
-  // so a reload or a copied link reopens what is on screen. A replace: Back and Forward step through the same
-  // entries. Part of the arrival, so one held for an answer writes nothing until it lands, and nothing if it doesn't.
-  const settling = (o: Outcome): Outcome => (isChange(o) ? { ...o, history: "replace" } : o);
-  if ("page" in r) {
-    const { tab, item, investigation, zoomOpened } = r.page;
-    const page = store.env.page;
-    // A link to another page than this instance's is not one it can open.
-    if (!page || (r.page.page !== undefined && r.page.page !== store.env.profile?.id))
-      return undefined;
-    return store.apply(
-      latest((x) =>
-        through(x, page.open, {
-          tab: tab || undefined,
-          item: item || undefined,
-          investigation,
-          zoomOpened,
-          fromUrl: true,
-          view: r.view,
-        }),
-      ),
-    );
-  }
+  if ("page" in r) return arrivePage(store, r, latest);
   // A link that names only a preset opens it, as choosing it does (the layout the app saved for it, if any). One this
   // instance doesn't have is not a link it can open.
   if ("openPreset" in r) {
@@ -75,22 +53,64 @@ function arriveFromUrl(
   }
   // A preset the link names and this instance has; a link without one leaves the preset as it is.
   const named = r.preset && store.env.presets.some((p) => p.id === r.preset) ? r.preset : undefined;
-  if ("broken" in r) {
-    const p = presetById(store.env, named ?? store.get().presetId);
-    const built = p && readLayout(p.build, store.env);
-    url.keepBroken(r.broken);
-    // Said, and the unreadable code gone from the address, once the preset it opens instead lands.
-    const said: Change = {
-      op: "patch",
-      msg: store.messages.announcements.brokenLink,
-      toast: store.messages.toasts.brokenLink(p?.label),
-      history: "replace",
-    };
-    return store.apply(
-      latest((x) => (built ? [settling(arrive(x, built, r.view, p.id)), said] : said)),
-    );
-  }
+  if ("broken" in r) return arriveBroken(store, url, r, named, latest);
   return store.apply(latest((x) => settling(arrive(x, r.layout, r.view, named))));
+}
+
+type Latest = (step: (x: Snapshot) => Outcome) => (x: Snapshot) => Outcome;
+
+/**
+ * The arrival is fitted to this window (its folds, its shown tabs): once it lands, the entry it came from says so, so
+ * a reload or a copied link reopens what is on screen. A replace: Back and Forward step through the same entries.
+ * Part of the arrival, so one held for an answer writes nothing until it lands, and nothing if it doesn't.
+ */
+const settling = (o: Outcome): Outcome => (isChange(o) ? { ...o, history: "replace" } : o);
+
+/** A page link. A link to another page than this instance's is not one it can open. */
+function arrivePage(
+  store: JaliStore,
+  r: Extract<UrlRead, { page: unknown }>,
+  latest: Latest,
+): ActionResult | undefined {
+  const { tab, item, investigation, zoomOpened } = r.page;
+  const page = store.env.page;
+  if (!page || (r.page.page !== undefined && r.page.page !== store.env.profile?.id))
+    return undefined;
+  return store.apply(
+    latest((x) =>
+      through(x, page.open, {
+        tab: tab || undefined,
+        item: item || undefined,
+        investigation,
+        zoomOpened,
+        fromUrl: true,
+        view: r.view,
+      }),
+    ),
+  );
+}
+
+/** A code that can't be read: the preset it names, else the current one, opens instead. Said, and the unreadable code
+ *  gone from the address, once that lands. */
+function arriveBroken(
+  store: JaliStore,
+  url: UrlSync,
+  r: Extract<UrlRead, { broken: string }>,
+  named: string | undefined,
+  latest: Latest,
+): ActionResult {
+  const p = presetById(store.env, named ?? store.get().presetId);
+  const built = p && readLayout(p.build, store.env);
+  url.keepBroken(r.broken);
+  const said: Change = {
+    op: "patch",
+    msg: store.messages.announcements.brokenLink,
+    toast: store.messages.toasts.brokenLink(p?.label),
+    history: "replace",
+  };
+  return store.apply(
+    latest((x) => (built ? [settling(arrive(x, built, r.view, p.id)), said] : said)),
+  );
 }
 
 /** Back and Forward, while the instance is started. */
