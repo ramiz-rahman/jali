@@ -161,15 +161,22 @@
     background: var(--jali-accent);
     pointer-events: none;
   }
-  /* When even the shown tab can't fit, it is shortened ("Order 10…") rather than cut: its × stays, and its title is
-     still its name and tooltip. */
-  .jali-tabs > .jali-tab-item:has(> .jali-tab.is-active) {
-    max-width: 100%;
+  /* Tabs share a short strip before any of them scrolls out of it: an equal share each, up to its whole title, so the
+     longest gives up its title first, down to a few letters and its ×. "+N" shows only when there are more than fit.
+     When even the shown tab can't fit, it is shortened further ("Order 10…") rather than cut: its × stays, and its
+     title is still its name and tooltip. */
+  .jali-tabs > .jali-tab-item {
+    flex: 1 1 0;
+    min-width: 6rem;
+    max-width: max-content;
     & > .jali-tab {
       flex: 0 1 auto;
       min-width: 0;
       overflow: hidden;
     }
+  }
+  .jali-tabs > .jali-tab-item:has(> .jali-tab.is-active) {
+    min-width: min(6rem, 100%);
   }
   .jali-tab-title {
     min-width: 0;

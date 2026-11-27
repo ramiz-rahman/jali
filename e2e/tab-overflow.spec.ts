@@ -104,6 +104,41 @@ test.describe("tab overflow and marks", () => {
     expect(t!.x + t!.width).toBeLessThanOrEqual(s!.x + s!.width + 1);
   });
 
+  test("a short strip shortens its tabs' titles before any tab scrolls away, and \"+N\" waits until they still don't fit", async ({
+    app,
+    page,
+  }) => {
+    await app.open({ preset: "Ten panes", size: { width: 1280, height: 900 } });
+    await page.evaluate(() => {
+      const shown = [...document.querySelectorAll<HTMLElement>("section[data-pane]")].filter(
+        (e) => e.style.display !== "none",
+      );
+      (
+        window as unknown as { __jali: { actions: { tuck(id: string): void } } }
+      ).__jali.actions.tuck(shown.at(-1)!.dataset.pane!);
+    });
+    const bar = page
+      .locator(".jali-tabbar")
+      .filter({ has: page.locator(".jali-tab-item + .jali-tab-item") })
+      .first();
+    const tabs = bar.locator(".jali-tabs");
+    // Room for the two tabs with their titles cut short, not whole (Studio's Library and Markers at about 335px).
+    const whole = await tabs.evaluate((s) =>
+      [...s.querySelectorAll<HTMLElement>(":scope > .jali-tab-item")].reduce((sum, i) => {
+        const t = i.querySelector<HTMLElement>(".jali-tab-title")!;
+        return sum + i.offsetWidth + t.scrollWidth - t.clientWidth;
+      }, 0),
+    );
+    expect(whole).toBeGreaterThan(220);
+    await page.addStyleTag({ content: ".jali-tabs { max-width: 200px; }" });
+    await app.stable();
+    await expect(bar.locator(".jali-tab-more")).toHaveCount(0);
+    expect(await tabs.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
+    // Too narrow for both even at their least: then "+1".
+    await page.addStyleTag({ content: ".jali-tabs { max-width: 8rem; }" });
+    await expect(bar.locator(".jali-tab-more")).toHaveText(/\+1/);
+  });
+
   test("a tab's width does not change when it is hovered or its state shows", async ({
     app,
     page,
@@ -190,6 +225,8 @@ test.describe("tab overflow and marks", () => {
       .filter({ has: page.locator(".jali-tab-item + .jali-tab-item") })
       .first();
     const tabs = bar.locator(".jali-tabs");
+    // Tabs that keep their width, as they do at their least, so the bar's width alone decides whether they fit.
+    await page.addStyleTag({ content: ".jali-tabs > .jali-tab-item { flex: none; }" });
     // The width the bar needs to show both tabs: theirs, and what else is in the bar beside them.
     const need = await bar.evaluate((b) => {
       const gap = parseFloat(getComputedStyle(b).columnGap) || 0;
@@ -265,7 +302,7 @@ test.describe("tab overflow and marks", () => {
     // the tabs overflowed, and it came back.
     expect(
       await squeeze(
-        "[data-squeezed] .jali-tabs > .jali-tab-item { width: 18px; max-width: 18px; overflow: hidden; }",
+        "[data-squeezed] .jali-tabs > .jali-tab-item { width: 18px; min-width: 18px; max-width: 18px; overflow: hidden; }",
       ),
     ).toBeLessThanOrEqual(1);
     // A pinned tab beside the shown one: the strip holds the shown tab alone, shortened to fit, which hides nothing.
@@ -295,7 +332,10 @@ test.describe("tab overflow and marks", () => {
         window as unknown as { __jali: { actions: { tuck(id: string): void } } }
       ).__jali.actions.tuck(shown.at(-1)!.dataset.pane!);
     });
-    await page.addStyleTag({ content: ".jali-tabbar { max-width: 12rem; }" });
+    // Tabs that keep their width, as they do at their least.
+    await page.addStyleTag({
+      content: ".jali-tabbar { max-width: 12rem; } .jali-tabs > .jali-tab-item { flex: none; }",
+    });
     const bar = strip(page);
     const tabs = bar.locator(".jali-tabs");
     await expect(bar.locator(".jali-tab-more")).toBeVisible();

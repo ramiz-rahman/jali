@@ -2559,3 +2559,19 @@ who has read one example finds their way in another, and can tell what a part ma
 - **Not added:** hiding a command without replacing it. No app has asked for it on its own; Studio's want was a
   replacement. If one does, `commands: [{ id, hidden: true }]` is the shape to look at first.
 - **Tests:** `packages/react/tests/palette-rank.test.tsx`, `packages/core/tests/command-keys.test.ts`.
+
+## 27 Nov 2026 · Tabs share a short strip before any scrolls away (Studio FINDINGS)
+
+- **Why:** a tab kept its whole title, so two tabs in a narrow pane (Studio's Library and Markers at about 335px)
+  showed one whole, the other half scrolled away, and "+1", which read as a third tab. 62dd43a1 changed when "+N"
+  shows, not how wide the tabs are; the browser showed the same with Studio's own rule taken out.
+- **Now:** in the strip that scrolls, each tab takes an equal share, up to its whole title (`flex: 1 1 0`,
+  `max-width: max-content`), so the longest titles are shortened first, down to 6rem a tab (a few letters and its ×).
+  Only then does the strip scroll and "+N" show. The shown tab can still go below 6rem in a strip narrower than that.
+  Pinned tabs are unchanged. An equal share, not shrinking in proportion: in proportion, a short title ("Library")
+  was cut as soon as a long one beside it was.
+- **Tabs that don't shrink:** the tabs not shown keep a fixed least width (6rem), never a share of the strip, so while
+  they overflow their widths don't change with the "+N" button's, and the button's own logic (it stays in the room
+  it came in) still settles. The shown tab's room in a strip beside pinned tabs is its whole width, title uncut.
+- **Tests:** `e2e/tab-overflow.spec.ts` ("a short strip shortens its tabs' titles…"); the tests of the button's
+  coming and going hold their tabs at a fixed width, as tabs at their least are.

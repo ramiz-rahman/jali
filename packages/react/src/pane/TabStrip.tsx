@@ -36,7 +36,8 @@ function tabsExtent(strip: HTMLElement): number {
 
 /**
  * The room the tabs have and the widths they need, read from what the overflow button doesn't change: the bar's width
- * (it fills the header), each tab's width but the shown one's (a tab that isn't shown keeps its width), and the shown
+ * (it fills the header), each tab's width but the shown one's (while the tabs overflow, a tab that isn't shown is at
+ * its least, which the button doesn't change), and the shown
  * one's title (a shortened tab keeps its whole title, cut off). The same with the button as without it.
  */
 function roomOf(bar: HTMLElement, shown: HTMLElement | null): string {
@@ -119,9 +120,14 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
   const measure = () => {
     const el = strip.current;
     if (!el) return;
-    // The scrolling part keeps room for the whole shown tab (pane.css): pinned tabs give way for it first.
+    // The scrolling part keeps room for the whole shown tab (pane.css): pinned tabs give way for it first. Whole: its
+    // width with its title uncut, since tabs share a short strip by giving up some of their titles.
     const shown = el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    const want = shown?.parentElement?.offsetWidth ?? 0;
+    const title = shown?.querySelector<HTMLElement>(".jali-tab-title");
+    const want = Math.round(
+      (shown?.parentElement?.offsetWidth ?? 0) +
+        (title ? Math.max(0, title.scrollWidth - title.clientWidth) : 0),
+    );
     if (el.style.getPropertyValue("--jali-shown-tab") !== `${want}px`)
       el.style.setProperty("--jali-shown-tab", `${want}px`);
     const box = el.getBoundingClientRect();
