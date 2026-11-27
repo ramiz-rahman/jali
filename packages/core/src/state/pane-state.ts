@@ -163,6 +163,31 @@ export function paneStateSync(storage: StoragePort): PaneStateSync {
   const now = clock();
   const inStep = (s: HeldPaneState, id: NodeId, r?: PaneRecord) =>
     !!r && own(s.paneState, id) === r.values && own(s.paneStateOf, id) === r.of;
+  /** New and changed records go over what storage holds. */
+  const written = (s: HeldPaneState, load: () => PaneRecords) => {
+    for (const [id, values] of Object.entries(s.paneState)) {
+      const of = own(s.paneStateOf, id);
+      if (of === undefined || inStep(s, id, synced.get(id))) continue;
+      const r = { of, values, at: now(), by };
+      load()[id] = r;
+      synced.set(id, r);
+    }
+  };
+  /** Gone here: removed from storage while it is still the record this instance wrote there. */
+  const gone = (s: HeldPaneState, load: () => PaneRecords) => {
+    for (const [id, was] of synced) {
+      if (Object.hasOwn(s.paneState, id)) continue;
+      synced.delete(id);
+      const stored = own(load(), id);
+      if (stored?.by === by && stored.at === was.at) delete load()[id];
+    }
+  };
+  /** A discarded draft's record goes while it is still of the same object, whichever instance wrote it. */
+  const discardedGone = (s: HeldPaneState, load: () => PaneRecords) => {
+    for (const [id, of] of discarded)
+      if (!Object.hasOwn(s.paneState, id) && own(load(), id)?.of === of) delete load()[id];
+    discarded.clear();
+  };
   return {
     read() {
       // Without `remove`, an empty value is written once: one already empty is left alone, not rewritten each start.
@@ -182,23 +207,9 @@ export function paneStateSync(storage: StoragePort): PaneStateSync {
     flush(s) {
       let records: PaneRecords | undefined;
       const load = () => (records ??= readRecords(storage));
-      for (const [id, values] of Object.entries(s.paneState)) {
-        const of = own(s.paneStateOf, id);
-        if (of === undefined || inStep(s, id, synced.get(id))) continue;
-        const r = { of, values, at: now(), by };
-        load()[id] = r;
-        synced.set(id, r);
-      }
-      for (const [id, was] of synced)
-        if (!Object.hasOwn(s.paneState, id)) {
-          synced.delete(id);
-          // Gone here: removed from storage while it is still the record this instance wrote there.
-          const stored = own(load(), id);
-          if (stored?.by === by && stored.at === was.at) delete records![id];
-        }
-      for (const [id, of] of discarded)
-        if (!Object.hasOwn(s.paneState, id) && own(load(), id)?.of === of) delete records![id];
-      discarded.clear();
+      written(s, load);
+      gone(s, load);
+      discardedGone(s, load);
       if (records) writeRecords(storage, records);
       return !!records;
     },
