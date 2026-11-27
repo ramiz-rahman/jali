@@ -494,6 +494,54 @@ describe("render counts", () => {
     }
   });
 
+  it("a tab strip's underline watches all its tabs with one observer, and a change inside a tab doesn't measure it", async () => {
+    // Each observer made, with what it watches (#31). The underline's watch the strip's part and its tabs' pieces.
+    const observers: Element[][] = [];
+    const Before = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      watched: Element[] = [];
+      constructor() {
+        observers.push(this.watched);
+      }
+      observe(el: Element) {
+        this.watched.push(el);
+      }
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      const jali = createJali({
+        panes: [note],
+        layout: row(tabs(...Array.from({ length: 10 }, (_, i) => note({ id: i + 1 })))),
+        storage: memoryStorage(),
+        size: { width: W, height: H },
+        moveFocus: false,
+      });
+      const { container } = render(<JaliRoot jali={jali} />);
+      const part = container.querySelector(".jali-tab-indicator")!.parentElement!;
+      const tabParts = new Set([part, ...part.querySelectorAll(".jali-tab-item > *")]);
+      expect(tabParts.size).toBe(21);
+      // The strip watches its part too (to show its scroll buttons), with its own observer.
+      const underline = observers.filter((w) => w.some((el) => el !== part && tabParts.has(el)));
+      expect(underline).toHaveLength(1);
+      expect(new Set(underline[0])).toEqual(tabParts);
+      // The underline measures by its part's box: a mark added inside a tab (its size is what the observer watches)
+      // is not a tab added, closed or moved.
+      let measured = 0;
+      const box = part.getBoundingClientRect.bind(part);
+      part.getBoundingClientRect = () => (measured++, box());
+      part.querySelector(".jali-tab-title")!.append(document.createElement("span"));
+      await act(async () => {});
+      expect(measured).toBe(0);
+      // A tab moved is: it shifts the shown one.
+      part.append(part.querySelector(".jali-tab-item")!);
+      await act(async () => {});
+      expect(measured).toBe(1);
+    } finally {
+      globalThis.ResizeObserver = Before;
+    }
+  });
+
   it("an inline icons object doesn't re-render the frames", () => {
     const Close = () => <svg data-mine="" />;
     const jali = make();

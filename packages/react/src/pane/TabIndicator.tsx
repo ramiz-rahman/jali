@@ -36,30 +36,41 @@ export function TabIndicator({ active, hidden }: { active: NodeId; hidden: boole
       );
     };
     measure();
-    // The part and every tab in it, each observed once, and the tabs again as they come and go.
-    const observed = new Map<Element, () => void>();
+    // The part and every tab in it, each watched once by one observer, and the tabs again as they come and go. Where
+    // there is no ResizeObserver, the window's resize stands in for all of them (observeResize's fallback).
+    const sizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
+    const offWindow = sizes ? undefined : observeResize(el, measure);
+    const observed = new Set<Element>();
     const watch = () => {
       const now = new Set([el, ...el.querySelectorAll(".jali-tab-item > *")]);
-      for (const [t, off] of observed)
+      for (const t of observed)
         if (!now.has(t)) {
-          off();
+          sizes?.unobserve(t);
           observed.delete(t);
         }
-      for (const t of now) if (!observed.has(t)) observed.set(t, observeResize(t, measure));
+      for (const t of now)
+        if (!observed.has(t)) {
+          sizes?.observe(t);
+          observed.add(t);
+        }
     };
     watch();
-    // A tab added, closed or moved shifts the shown one without resizing anything.
+    // A tab added, closed or moved shifts the shown one without resizing anything: a change in the part's list of tabs,
+    // or in a tab's own pieces. A change further inside a tab (an activity mark, a title) resizes the piece it is in,
+    // which the observer above sees.
     const tabsChanged =
       typeof MutationObserver === "undefined"
         ? undefined
-        : new MutationObserver(() => {
+        : new MutationObserver((records) => {
+            if (!records.some((r) => r.target === el || r.target.parentElement === el)) return;
             watch();
             measure();
           });
     tabsChanged?.observe(el, { childList: true, subtree: true });
     return () => {
       tabsChanged?.disconnect();
-      observed.forEach((off) => off());
+      sizes?.disconnect();
+      offWindow?.();
     };
   }, [active, hidden]);
   return (
