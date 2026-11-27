@@ -2,9 +2,9 @@
  * The segment's own waveform, a little either side of it, with the playhead when it is inside. Click to play from a
  * point.
  *
- * One clean glass, no fill, its top line the segment's in and out times. The segment's range is marked with lines: an in and an out line with flags at the top,
- * and a fine baseline between them. State lives in the bars: the context outside the segment dim, the segment's own
- * bars bright, the played part orange. A loop over the segment is a second bracket at the foot.
+ * One clean glass, no fill, its top line the segment's in and out times. The segment's range is a pair of brackets,
+ * [ and ], with a fine baseline between them. State lives in the bars: the context outside the segment dim, the
+ * segment's own bars bright, the played part orange. Looping over the segment lights the brackets orange.
  */
 import { useRef, useState, type PointerEvent } from "react";
 import { useFrame } from "../../audio/react";
@@ -66,24 +66,26 @@ export function MiniWave({
         bar: 3,
         gap: 2,
       });
-      // The in and out lines with their flags, and the baseline between them.
-      g.fillStyle = c.dim;
-      g.fillRect(x0, 0, 1, height);
-      g.fillRect(x1, 0, 1, height);
-      g.fillRect(x0, 0, 7, 2);
-      g.fillRect(x1 - 6, 0, 7, 2);
+      // The baseline between the in and out, then the two as a pair of brackets, [ and ]: an upright with a serif
+      // at its head and its foot, each pointing in. Looping over the segment, they are lit orange.
       g.fillStyle = c.line;
       g.fillRect(x0, Math.round(height / 2), x1 - x0, 1);
-      if (looping) {
-        g.fillStyle = c.played;
-        g.fillRect(x0, height - 2, x1 - x0 + 1, 2);
-        g.fillRect(x0, height - 7, 2, 7);
-        g.fillRect(x1 - 1, height - 7, 2, 7);
+      g.fillStyle = looping ? c.played : c.dim;
+      const head = 2,
+        foot = height - 4;
+      for (const [at, serif] of [
+        [x0, x0],
+        [x1, x1 - 6],
+      ] as const) {
+        g.fillRect(at, head, 1, foot - head + 2);
+        g.fillRect(serif, head, 7, 2);
+        g.fillRect(serif, foot, 7, 2);
       }
       if (playhead >= 0) {
         const px = Math.round(x(pos));
         g.fillStyle = c.played;
-        g.fillRect(px - 1, 3, 2, height - 3);
+        // Down to where the brackets' feet stand.
+        g.fillRect(px - 1, 3, 2, height - 5);
         g.fillRect(px - 4, 0, 8, 3);
       }
       if (hover !== null) {

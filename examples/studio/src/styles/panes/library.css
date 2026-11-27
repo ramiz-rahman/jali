@@ -148,7 +148,6 @@
     font-size: var(--type-legend);
     font-weight: 600;
     color: var(--st-signal-ink);
-    background: inherit;
   }
   .lib-tags {
     display: flex;
@@ -160,7 +159,7 @@
   }
   /* The printed "playing" sits at the cartridge's foot: the voices' line makes room for it. */
   .lib-row[data-live] .lib-meta {
-    --playing: 58px; /* the width of the printed word and its lamp */
+    --playing: 58px; /* the width of the printed word */
     padding-right: var(--playing);
   }
   .lib-licence {
