@@ -70,7 +70,7 @@
     border-radius: calc(var(--jali-radius-chip) * 1.25);
     border-radius: round(down, var(--jali-radius-chip) * 1.25, 1px);
     border: 1px solid var(--jali-border);
-    background: var(--bg, transparent);
+    background: transparent;
     color: var(--jali-text-muted);
   }
   .jali-shelf-chip:hover {
@@ -164,10 +164,8 @@
     color: var(--jali-text);
   }
   .jali-shelf-menu {
-    position: absolute;
-    inset-inline-start: 0;
-    bottom: calc(100% + 0.25rem);
-    z-index: 40;
+    position: fixed;
+    z-index: var(--jali-z-menu);
     min-width: 13.75rem;
     max-width: 20rem;
     max-height: 16.25rem;

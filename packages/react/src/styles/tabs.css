@@ -510,7 +510,7 @@
   }
   .jali-tab-menu {
     position: fixed;
-    z-index: 60;
+    z-index: var(--jali-z-menu);
     width: 17.5rem;
     max-height: min(22.5rem, 60vh);
     overflow: auto;

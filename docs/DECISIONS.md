@@ -2524,3 +2524,17 @@ who has read one example finds their way in another, and can tell what a part ma
   of tucks combined with folds, added to `MOVED`. Seed 908 (only with `FUZZ_SEEDS` above 900) reports "reveal" moving
   a pane: it focuses a 520px-minimum pane in a 510px room. That step runs no open code; the open only made the route
   to it. Not fixed here.
+
+## 27 Nov 2026 · Jali's CSS stays out of the host page, and its stacking is a token (#25, #26, #27)
+
+- **Why:** a light-only host turned dark native controls when the system was dark, because Jali set `color-scheme` on
+  the page's root; a host without a global reset got panes 2px wider than Jali computed; and a host's own bars and
+  modals had no way to sit between Jali's layers.
+- **Now:** `color-scheme: dark` under `prefers-color-scheme` is set on `[data-jali]` and `[data-jali-layer]` only (a
+  `.light` scope above Jali still keeps light). `box-sizing: border-box` is set on Jali's own boxes by name (pane,
+  peek, scrim, palette and its field, Settings, the discard question, menus), not on every element under
+  `[data-jali]`: what an app renders in a pane keeps the app's setting. `--jali-z-fullscreen` (50), `--jali-z-menu`
+  (60) and `--jali-z-dialog` (100) are public tokens; full screen's z-index moved from an inline style into CSS so the
+  token reaches it. A maximised pane in a strip sits at 20, under the peek (25). The shelf's +N list opens through
+  `Menu`'s `at`, in the instance's layer, so a clipping status bar can't hide it. The discard question and Settings
+  cap their height and scroll inside.

@@ -15,6 +15,8 @@ export interface MenuAt {
   x: number;
   y: number;
   end?: boolean;
+  /** The height of the control the menu opens from: where the menu flips above `y`, it clears the control. */
+  lift?: number;
 }
 
 interface MenuProps extends HTMLAttributes<HTMLDivElement> {
@@ -52,7 +54,7 @@ export function Menu({ at, onClose, initial, trigger, style, children, ...rest }
     const { width, height } = el.getBoundingClientRect();
     const x = (dir === "rtl") !== !!at.end ? at.x - width : at.x;
     const left = x + width > window.innerWidth - 8 ? at.x - width : x;
-    const top = at.y + height > window.innerHeight - 8 ? at.y - height : at.y;
+    const top = at.y + height > window.innerHeight - 8 ? at.y - height - (at.lift ?? 0) : at.y;
     const l = Math.max(8, left),
       t = Math.max(8, top);
     setPos((p) => (p?.left === l && p.top === t ? p : { left: l, top: t }));

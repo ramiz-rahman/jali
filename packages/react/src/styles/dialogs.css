@@ -3,7 +3,7 @@
   .jali-scrim {
     position: fixed;
     inset: 0;
-    z-index: 100;
+    z-index: var(--jali-z-dialog);
     background: var(--jali-scrim);
     display: grid;
     justify-items: center;
@@ -161,7 +161,7 @@
   }
   .jali-settings {
     /* The scrim sets it 12vh down: the sheet's bottom keeps a margin too, never running off the screen. */
-    max-height: calc(100dvh - 12vh - 1.5rem);
+    max-height: calc(100dvh - 12vh - 2rem);
     overflow-y: auto;
   }
   .jali-keys-list {
@@ -231,6 +231,9 @@
     border-radius: round(down, var(--jali-radius) * 1.2, 1px);
     box-shadow: var(--jali-shadow-dialog);
     padding: var(--jali-dialog-padding);
+    /* Many unsaved panes scroll inside it; its buttons never leave the window. */
+    max-height: calc(100dvh - 12vh - 2rem);
+    overflow-y: auto;
   }
   .jali-confirm h2 {
     font-size: var(--jali-text-lg);

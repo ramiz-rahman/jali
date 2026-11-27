@@ -29,6 +29,15 @@ Fixes in the layout engine that an app can see. No name changed.
 | --------------------------------------------------------- | ------------------------------------------------- |
 | `TuckRefusal`: `"missing" \| "tab" \| "hidden" \| "last"` | also `"strip"`: the pane is in a row that scrolls |
 
+## CSS fixes
+
+| Before                                                                    | After                                                                                                               |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Jali set `color-scheme: dark` on the page's root when the system was dark | on `[data-jali]` and `[data-jali-layer]` only; a light-only host's own controls stay light                          |
+| The shelf's chips read the host's `--bg`                                  | they read only `--jali-*` tokens                                                                                    |
+| Stacking fixed in CSS (dialogs 100, menus 60, full screen 50 inline)      | `--jali-z-dialog`, `--jali-z-menu`, `--jali-z-fullscreen` set them; a maximised pane in a strip is under the peek   |
+| The shelf's +N list was inside the shelf                                  | it is in the instance's layer, so a clipping status bar no longer hides it. Style it as before (`.jali-shelf-menu`) |
+
 # Migrating to the stabilisation's final review (23 Nov 2026)
 
 Behaviour an app can see changed where the final review's fixes made an action do what it says. No name changed.

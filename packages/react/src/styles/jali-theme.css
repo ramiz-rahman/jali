@@ -8,8 +8,8 @@
  *
  * Light and dark: a theme scope switches only Jali's default palette, never a host's token. Each --jali-default-* value
  * is light-dark(light, dark), which the browser resolves where it is used, by that element's color-scheme. Jali sets
- * color-scheme light on the root, dark under prefers-color-scheme: dark, dark inside a .dark or [data-theme="dark"]
- * scope, and light inside a .light or [data-theme="light"] scope (which keeps light when the system is dark). So a
+ * color-scheme light on the root, dark under prefers-color-scheme: dark (on its own elements, never on the page's root),
+ * dark inside a .dark or [data-theme="dark"] scope, and light inside a .light or [data-theme="light"] scope (which keeps light when the system is dark). So a
  * .dark subtree gets the dark defaults, and a token the host set above it still wins there. The data-theme <JaliRoot>
  * copies from <html> onto its root and layer is not a scope of its own: whatever sits between keeps deciding.
  *
@@ -27,8 +27,14 @@
   ) {
     color-scheme: light;
   }
+  /* On Jali's own elements, not the page's root: a light-only host keeps its native controls and scrollbars light
+     when the system is dark. A .light scope above them, or on them, keeps light. */
   @media (prefers-color-scheme: dark) {
-    :where(:root:not(.light, [data-theme="light"])) {
+    :where([data-jali], [data-jali-layer]):not(
+      .light,
+      [data-theme="light"],
+      :is(.light, [data-theme="light"]) *
+    ) {
       color-scheme: dark;
     }
   }
@@ -142,6 +148,11 @@
     /* The space between a dialog's edge and its content: Settings and the discard question all round, the palette's
        and the chooser's field and heading at the sides (their lists sit closer, with their rows' own inset). */
     --jali-dialog-padding: 1rem;
+    /* What sits above what, for a host whose own bars and modals sit higher: a pane in full screen, menus (the tab
+       menu, the shelf's list), dialogs and the palette. */
+    --jali-z-fullscreen: 50;
+    --jali-z-menu: 60;
+    --jali-z-dialog: 100;
     /* The type scale: every size Jali sets reads one of these (the investigation chips are sm + 0.0312rem, 12.5px). */
     --jali-text-xs: 0.6875rem;
     --jali-text-sm: 0.75rem;
@@ -180,7 +191,7 @@
    * Dialogs inherit from the element around <JaliRoot>: an accent set on the Jali root reaches its panes, not its
    * dialogs. Stronger in dark, where a faint tint disappears.
    */
-  :where(:root, [data-jali], .jali-scrim) {
+  :where(:root, [data-jali], [data-jali-layer], .jali-scrim) {
     --jali-accent-weak: light-dark(
       color-mix(in srgb, var(--jali-accent) 8%, transparent),
       color-mix(in srgb, var(--jali-accent) 14%, transparent)

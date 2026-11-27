@@ -132,6 +132,8 @@ describe("the shelf's +N list", () => {
       expect(more).toBeTruthy();
       act(() => more.focus());
       act(() => more.click());
+      // In the instance's layer, so a status bar that clips its content can't clip the list.
+      expect(document.querySelector(".jali-shelf-menu")?.closest("[data-jali-layer]")).toBeTruthy();
       const all = items();
       expect(all).toHaveLength(2);
       expect(all.every((el) => el.tabIndex === -1)).toBe(true);

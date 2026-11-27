@@ -15,7 +15,7 @@ import { useJaliIcons } from "../icons/context";
 import { useJaliShortcut } from "../commands/react";
 import { cssString, flashTab, observeResize, scrolledFromStart } from "@jali/core/adapter";
 import { useRovingKeys } from "../a11y/roving";
-import { Menu } from "../a11y/Menu";
+import { Menu, type MenuAt } from "../a11y/Menu";
 import { Activity, shelfActivity } from "../pane/Activity";
 import { KindIcon } from "../pane/icons";
 import { UnsavedMark } from "../pane/Unsaved";
@@ -80,7 +80,7 @@ function ShelfBar() {
   };
   const [focusId, setFocusId] = useState<string | null>(null);
   // The +N list: chips scrolled out of view.
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] = useState<MenuAt | null>(null);
   const [hiddenIds, setHiddenIds] = useState<string[]>([]);
   const shownOut = useRef<string[]>([]);
   const scroller = useRef<HTMLDivElement>(null);
@@ -130,7 +130,7 @@ function ShelfBar() {
   }, [items.length]);
   const more = useRef<HTMLButtonElement>(null);
   const closeMenu = useCallback((refocus: boolean) => {
-    setMenu(false);
+    setMenu(null);
     if (refocus) more.current?.focus();
   }, []);
 
@@ -258,15 +258,24 @@ function ShelfBar() {
           ref={more}
           className="jali-shelf-more"
           aria-haspopup="menu"
-          aria-expanded={menu}
+          aria-expanded={!!menu}
           aria-label={t.more(hidden.length)}
-          onClick={() => setMenu((v) => !v)}
+          onClick={(e) => {
+            // In the instance's layer, so a status bar that clips its content can't clip the list; it opens from the
+            // button, above it where there is no room below.
+            const r = e.currentTarget.getBoundingClientRect();
+            const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+            setMenu((v) =>
+              v ? null : { x: rtl ? r.right : r.left, y: r.bottom + 4, lift: r.height + 8 },
+            );
+          }}
         >
           {t.moreCount(hidden.length)}
         </button>
       ) : null}
       {menu ? (
         <Menu
+          at={menu}
           className="jali-shelf-menu"
           aria-label={t.menuMore}
           onClose={closeMenu}
@@ -283,7 +292,7 @@ function ShelfBar() {
                 tabIndex={-1}
                 key={it.paneId}
                 onClick={() => {
-                  setMenu(false);
+                  setMenu(null);
                   doReveal(it);
                 }}
               >

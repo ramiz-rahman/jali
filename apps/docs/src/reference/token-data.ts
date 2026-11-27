@@ -25,6 +25,7 @@ export type SwatchKind =
   | "radius"
   | "font"
   | "size"
+  | "number"
   | "type"
   | "tracking";
 
@@ -305,6 +306,23 @@ export const TOKEN_PURPOSE: Record<string, TokenInfo> = {
     swatch: "size",
     purpose:
       "The space between a dialog's edge and its content: all round in Settings (but its top, beside the title) and the discard question; at the sides of the palette's and the chooser's field and heading. Their lists keep their rows' own inset.",
+  },
+  "--jali-z-fullscreen": {
+    group: "Shape and type",
+    swatch: "number",
+    purpose:
+      "The stacking order of a pane in full screen (50). Raise it, with the two below, when your own bars or modals sit higher.",
+  },
+  "--jali-z-menu": {
+    group: "Shape and type",
+    swatch: "number",
+    purpose: "The stacking order of menus: a tab's menu and the shelf's +N list (60).",
+  },
+  "--jali-z-dialog": {
+    group: "Shape and type",
+    swatch: "number",
+    purpose:
+      "The stacking order of the palette, the chooser, Settings and the discard question (100).",
   },
   "--jali-text-xs": {
     group: "Shape and type",

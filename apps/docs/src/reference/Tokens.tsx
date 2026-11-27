@@ -50,6 +50,8 @@ function Swatch({
         );
       case "size":
         return <span className="ref-swatch-size" style={{ width: v, height: v }} />;
+      case "number":
+        return <span className="ref-swatch-font">{short(value)}</span>;
       case "type":
         return (
           <span className="ref-swatch-font" style={{ fontSize: v }}>

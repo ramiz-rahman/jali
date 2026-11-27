@@ -23,6 +23,9 @@
     box-shadow:
       var(--jali-pane-shadow-focused, 0 0 0 0.5px var(--jali-accent)), var(--jali-shadow-zoom);
   }
+  .jali-pane[data-full-screen] {
+    z-index: var(--jali-z-fullscreen);
+  }
   .jali-pane.is-dragged {
     opacity: 0.55;
   }

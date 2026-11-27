@@ -92,7 +92,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
     // Full screen: the pane covers the window (and the browser, asked by the instance, takes the whole screen).
     const full = useUi((s) => s.fullScreen === node.id) && !hidden;
     const style: CSSProperties = full
-      ? { position: "fixed", inset: 0, zIndex: 50 }
+      ? { position: "fixed", inset: 0 }
       : {
           left: rect.x,
           top: rect.y,

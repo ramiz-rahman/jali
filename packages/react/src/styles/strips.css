@@ -25,7 +25,7 @@
   }
   /* A pane in the strip maximised: the strip lets it out to cover the workspace. */
   .jali-strip[data-zoomed] {
-    z-index: 30;
+    z-index: 20;
   }
   .jali-strip[data-zoomed] .jali-strip-viewport {
     overflow: visible;

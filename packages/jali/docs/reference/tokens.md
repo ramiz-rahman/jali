@@ -132,6 +132,9 @@ One set for both themes.
 | `--jali-icon-menu` | A pane's icon in a tab menu, the "+N" menu and the shelf's menu. The check mark is this − 1px, a folded or tucked mark this − 2px. | `14px` | `14px` |
 | `--jali-icon-shelf` | Icons in a shelf chip: the pane's icon, the fold mark and Put back. | `13px` | `13px` |
 | `--jali-dialog-padding` | The space between a dialog's edge and its content: all round in Settings (but its top, beside the title) and the discard question; at the sides of the palette's and the chooser's field and heading. Their lists keep their rows' own inset. | `1rem` | `1rem` |
+| `--jali-z-fullscreen` | The stacking order of a pane in full screen (50). Raise it, with the two below, when your own bars or modals sit higher. | `50` | `50` |
+| `--jali-z-menu` | The stacking order of menus: a tab's menu and the shelf's +N list (60). | `60` | `60` |
+| `--jali-z-dialog` | The stacking order of the palette, the chooser, Settings and the discard question (100). | `100` | `100` |
 | `--jali-text-xs` | The smallest type: key hints, the Following / Kept toggle, badges, the "+N" and "N folded" chips, menu marks, the peek's label and Settings' legends. | `0.6875rem` | `0.6875rem` |
 | `--jali-text-sm` | Small type: the shelf, tab menus, palette groups, the chooser's heading, notes in a pane, the drag chip and a divider's size tip. The investigation chips on a curated page are this + 0.0312rem (12.5px). | `0.75rem` | `0.75rem` |
 | `--jali-text-md` | A pane's title, the phone's pane switcher and a popped-out pane's note. | `0.8125rem` | `0.8125rem` |
@@ -155,10 +158,6 @@ Mixed from `--jali-accent` on `:root` and again on every Jali root (`[data-jali]
 
 | Token | Used for | Light | Dark |
 | --- | --- | --- | --- |
-| `--jali-accent-weak` | 8% of the accent (14% in dark): the selected palette row, the active item in the phone's pane switcher, the tab-preview fill. | `color-mix(in srgb, var(--jali-accent) 8%, transparent)` | `color-mix(in srgb, var(--jali-accent) 14%, transparent)` |
-| `--jali-accent-mid` | 16% of the accent (26% in dark): the active item in the phone's pane switcher. | `color-mix(in srgb, var(--jali-accent) 16%, transparent)` | `color-mix(in srgb, var(--jali-accent) 26%, transparent)` |
-| `--jali-drop` | 12% of the accent (16% in dark): the zone a drag will drop into. | `color-mix(in srgb, var(--jali-accent) 12%, transparent)` | `color-mix(in srgb, var(--jali-accent) 16%, transparent)` |
-| `--jali-focus-ring` | Keyboard focus outlines on tab buttons, shelf chips and the follow toggle. The accent unless you set it. | `var(--jali-accent)` | `var(--jali-accent)` |
 
 ## The Tailwind bridge
 
