@@ -12,7 +12,7 @@ import {
   geometryFor,
   can,
 } from "@jali/core/adapter";
-import { useModel, useUi } from "../state/select";
+import { shallow, useDerived, useModel, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { Divider } from "./Divider";
 
@@ -27,20 +27,25 @@ export const DividerLayer = /* @__PURE__ */ memo(function DividerLayer({
   const m = useModel();
   const zoomed = useUi((s) => s.view.zoomed);
   const rtl = useUi((s) => s.dir === "rtl");
+  const dividers = strip
+    ? // A row that scrolls draws its own dividers, inside it, at their place along its content.
+      m.content.dividers.filter((d) =>
+        d.neighbours?.every((side) => side.every((id) => strip.paneIds.includes(id))),
+      )
+    : m.resolved.dividers.filter((d) => !d.clip);
+  // A divider beside a pane the app doesn't let resize (`allow: { resize: false }`) isn't drawn: no handle.
+  const resizes = useDerived(
+    () => dividers.map((d) => can(store, "resetDivider", d.parentId, d.index).ok),
+    shallow,
+    [store, m, strip],
+  );
   if (zoomed) return null;
   const { actions } = store;
   return (
     <div className="jali-divider-layer">
-      {(strip
-        ? // A row that scrolls draws its own dividers, inside it, at their place along its content.
-          m.content.dividers.filter((d) =>
-            d.neighbours?.every((side) => side.every((id) => strip.paneIds.includes(id))),
-          )
-        : m.resolved.dividers.filter((d) => !d.clip)
-      ).map((d) => {
+      {dividers.map((d, i) => {
         const g = geometryFor(m, d);
-        // A divider beside a pane the app doesn't let resize (`allow: { resize: false }`) isn't drawn: no handle.
-        if (!g || !can(store, "resetDivider", d.parentId, d.index).ok) return null;
+        if (!g || !resizes[i]) return null;
         return (
           <Divider
             key={dividerKey(d)}

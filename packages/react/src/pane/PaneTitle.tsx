@@ -2,6 +2,7 @@ import type { NodeId, PaneNode } from "@jali/core";
 import type { ComponentType } from "react";
 import { FollowControl } from "./FollowControl";
 import { PaneIcon, PaneMarks, type PaneFace } from "./face";
+import { useUi } from "../state/select";
 
 interface Props {
   node: PaneNode;
@@ -12,7 +13,6 @@ interface Props {
   face: PaneFace;
   /** The rename field, shown in the title's place while it is renamed. */
   field: ComponentType<{ pane: NodeId; title: string }> | undefined;
-  renaming: boolean;
   bare: boolean;
   /** The "Opened" badge's text, when the pane was opened by a link and the boundary is a tint. */
   badge: string | undefined;
@@ -24,6 +24,7 @@ interface Props {
 export function PaneTitle(props: Props) {
   const { node, role, face, field: Field, badge, rename } = props;
   const { title, shows } = face;
+  const renaming = useUi((s) => s.renaming?.pane === node.id);
   return (
     <div className="jali-pane-title">
       <PaneIcon node={node} at="title" />
@@ -34,7 +35,7 @@ export function PaneTitle(props: Props) {
           if (rename()) e.stopPropagation();
         }}
       >
-        {props.renaming && Field ? <Field pane={node.id} title={title} /> : title}
+        {renaming && Field ? <Field pane={node.id} title={title} /> : title}
       </h2>
       {role && shows !== title ? <span className="jali-pane-sub">{shows}</span> : null}
       <PaneMarks face={face} labelled />

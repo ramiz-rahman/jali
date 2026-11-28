@@ -1,5 +1,4 @@
 import {
-  can,
   mergeReports,
   sameRef,
   type PaneReport,
@@ -13,7 +12,7 @@ import { KindIcon } from "../pane/icons";
 import { PaneBody, peekHost } from "../pane/PaneBody";
 import { UnsavedMark } from "../pane/Unsaved";
 import { usePaneFaces } from "../pane/face";
-import { useDerived, useUi } from "../state/select";
+import { useCan, useDerived, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { useKeymap } from "../state/ssr";
 import { ICON } from "../icons/sized";
@@ -45,9 +44,6 @@ type Store = ReturnType<typeof useStore>;
 function usePeekUi() {
   const ref = useUi((s) => s.view.peek);
   const areaW = useUi((s) => s.area.width);
-  // Re-rendered when the peek moves to another pane's object, or the page's mode changes, so the answer is current.
-  useUi((s) => s.peekSource);
-  useUi((s) => s.page?.mode);
   return { ref, areaW };
 }
 
@@ -173,7 +169,7 @@ export function Peek({ presentation }: { presentation: Presentation }) {
   const keymap = useKeymap();
   const { ref, areaW } = usePeekUi();
   // Open beside's own answer: a peek open, a pane it may open from, and a layout to open in (not Single view).
-  const canPin = can(store, "openPeekBeside").ok;
+  const canPin = useCan("openPeekBeside").ok;
   const shows = useShown(ref);
   const { host, ownTitle } = usePeekHost(store, shows);
   const { marks, dirty, named } = usePeekPanes(store, ref);

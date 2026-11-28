@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { can, paneDomId, startTabDrag } from "@jali/core/adapter";
 import { useRovingKeys } from "../a11y/roving";
 import { useLandmarkName } from "../a11y/landmark";
-import { useGeometry, useUi } from "../state/select";
+import { shallow, useDerived, useGeometry, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { useKeymap } from "../state/ssr";
 import { revealInList } from "../dom/scroll";
@@ -60,6 +60,12 @@ export function PageTabs() {
     const id = m.panes.find((n) => n.role === role)?.id;
     return id && !m.off.includes(role) ? paneDomId(store.dom.id, id) : undefined;
   };
+  // Placing a view beside (⌥-click, or a drag) is offered only where the action would make it.
+  const besides = useDerived(
+    () => p.roles.map((r) => can(store, "showViewBeside", r.id).ok),
+    shallow,
+    [store, p],
+  );
   const keys = useRovingKeys(() => [
     ...(strip.current?.querySelectorAll<HTMLElement>("[role=tab]") ?? []),
   ]);
@@ -73,11 +79,10 @@ export function PageTabs() {
         ref={strip}
         onKeyDown={keys}
       >
-        {p.roles.map((r) => {
+        {p.roles.map((r, i) => {
           const st = state(r.id);
           const Icon = r.icon;
-          // Placing it beside (⌥-click, or a drag) is offered only where the action would make it.
-          const beside = can(store, "showViewBeside", r.id).ok ? altClick : undefined;
+          const beside = besides[i] ? altClick : undefined;
           return (
             <button
               type="button"

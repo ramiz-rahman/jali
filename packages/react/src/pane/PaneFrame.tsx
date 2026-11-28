@@ -12,7 +12,7 @@ import type { NodeId, PaneNode } from "@jali/core";
 import { memo, useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { PaneOutlet, usePaneParts } from "./content";
 import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
-import { useUi } from "../state/select";
+import { useCan, useUi } from "../state/select";
 import { useStore, type ReactJaliStore } from "../state/context";
 import { DropZoneLabel } from "../workspace/DropIndicator";
 import { FollowControl, NotInResults } from "./FollowControl";
@@ -57,6 +57,10 @@ function paneRole(store: ReactJaliStore, page: boolean, node: PaneNode) {
   const profile = store.env.profile;
   return page && node.role && profile ? roleOf(profile, node.role) : undefined;
 }
+
+/** A grip only where the pane may be dragged: Jali's chrome (never a page's Single view), and the app's `allow`. */
+const useGrip = (id: NodeId, chrome: Chrome, bare: boolean) =>
+  useCan("startDrag", id).ok && chrome.draggable && !bare;
 
 /** Opens the rename field if the title can be renamed now (never in a page's Single view); says whether it did. */
 function startRename(store: JaliStore, id: NodeId, bare: boolean) {
@@ -127,10 +131,6 @@ function usePagePlace(store: ReactJaliStore, node: PaneNode) {
   };
 }
 
-/** A grip only where the pane may be dragged (Jali's chrome, and the app's `allow`). */
-const canDrag = (store: JaliStore, chrome: Chrome, bare: boolean, id: NodeId) =>
-  chrome.draggable && !bare && can(store, "startDrag", id).ok;
-
 /** Full screen: the pane covers the window (and the browser, asked by the instance, takes the whole screen). */
 const useFullScreen = (id: NodeId, hidden: boolean) => useUi((s) => s.fullScreen === id) && !hidden;
 
@@ -178,13 +178,11 @@ export const PaneFrame = /* @__PURE__ */ memo(
     const face = usePaneFace(node);
     const { title } = face;
     const dirty = !!face.unsaved;
-    // Its title is being renamed (a tab's rename field is its tab's).
-    const renaming = useUi((s) => s.renaming?.pane === node.id) && !group;
     const coveredRef = useInert(covered);
     const isDragged = useUi((s) => s.dnd?.dragged === node.id);
     const { parts, tools, headerRef, narrow } = useHeaderFit(node.id);
     const { bare, bareRef, role, origin, boundary, badge } = usePagePlace(store, node);
-    const draggable = canDrag(store, chrome, bare, node.id);
+    const draggable = useGrip(node.id, chrome, bare);
     const named = useWorkspaceLabel();
     const full = useFullScreen(node.id, hidden);
     const dom = store.dom.id;
@@ -246,7 +244,6 @@ export const PaneFrame = /* @__PURE__ */ memo(
               id={titleId(dom, node.id)}
               face={face}
               field={RenameField}
-              renaming={renaming}
               bare={bare}
               badge={badge}
               rename={() => startRename(store, node.id, bare)}

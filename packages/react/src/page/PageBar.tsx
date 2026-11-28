@@ -1,9 +1,9 @@
 /** A curated page's bar: the view mode (Single or Split view), the investigation with its way back, and Reset. */
-import { can, investigation } from "@jali/core/adapter";
+import { investigation } from "@jali/core/adapter";
 import { useJaliIcons } from "../icons/context";
 import { bold, Parts } from "../ui/message-parts";
 import { scoped, useStore } from "../state/context";
-import { useGeometry, useUi } from "../state/select";
+import { useCan, useGeometry, useUi } from "../state/select";
 
 /**
  * A curated page's controls in the top bar: the mode (Single or Split view), the investigation (panes opened from
@@ -16,11 +16,11 @@ export const PageBar = /* @__PURE__ */ scoped(function PageBar() {
   const store = useStore();
   const { messages } = store;
   const t = messages.page;
-  const profile = useStore().env.profile;
+  const profile = store.env.profile;
+  const back = useCan("page.back");
   if (!profile || !page) return null;
   const opened = investigation(m.panes).length;
   const multi = page.mode === "split";
-  const back = can(store, "page.back");
   return (
     <div className="jali-page-bar">
       {/* APG radio group: one tab stop (the checked mode), and the arrow keys move to the other and check it. */}

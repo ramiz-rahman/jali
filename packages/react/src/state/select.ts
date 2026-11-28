@@ -4,7 +4,15 @@
  */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { NodeId } from "@jali/core";
-import type { Model, ModelGeometry, UiState } from "@jali/core/adapter";
+import {
+  can,
+  type ActionResult,
+  type Model,
+  type ModelGeometry,
+  type StepArgs,
+  type StepName,
+  type UiState,
+} from "@jali/core/adapter";
 import { useStore } from "./context";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
@@ -99,6 +107,19 @@ export function useDerived<T>(
     return value;
   };
   return useSyncExternalStore(store.subscribe, read, read);
+}
+
+const sameAnswer = (a: ActionResult, b: ActionResult) =>
+  a.ok === b.ok && a.reason === b.reason && a.message === b.message;
+
+/**
+ * Whether step `step` would run now (`can(store, step, ...args)`), for rendering: a button or a handle shown only where
+ * it may act, or greyed out saying why. Worked out again as the instance changes, re-rendering only when the answer
+ * does, so a part never shows an answer from before a change that didn't render it.
+ */
+export function useCan<N extends StepName>(step: N, ...args: StepArgs<N>): ActionResult {
+  const store = useStore();
+  return useDerived(() => can(store, step, ...args), sameAnswer, [store, step, ...args]);
 }
 
 /**

@@ -1,4 +1,4 @@
-import { can, observeResize } from "@jali/core/adapter";
+import { observeResize } from "@jali/core/adapter";
 import { fadeEdges, revealTab, scrolledOut } from "../dom/scroll";
 import type { NodeId } from "@jali/core";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -6,7 +6,7 @@ import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { Frame, JaliStore, Tab } from "@jali/core/adapter";
 import { useStore } from "../state/context";
-import { useUi } from "../state/select";
+import { useCan, useUi } from "../state/select";
 import { TabIndicator } from "./TabIndicator";
 import { TabItem } from "./TabItem";
 import { tabGroups } from "./tabGroups";
@@ -229,7 +229,8 @@ function NewTab(props: { store: JaliStore; active: NodeId; page: boolean }) {
   const icon = useJaliIcons();
   const { store, active } = props;
   const tw = store.messages.tabs;
-  if (props.page || !can(store, "newTab", active).ok) return null;
+  const allowed = useCan("newTab", active).ok;
+  if (props.page || !allowed) return null;
   return (
     <button
       type="button"

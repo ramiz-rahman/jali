@@ -6,6 +6,7 @@ import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { JaliStore, Tab, TabDrop } from "@jali/core/adapter";
 import { useStore } from "../state/context";
+import { useCan } from "../state/select";
 import { Activity, activityLabel } from "./Activity";
 import { PaneIcon, usePaneFace, type PaneFace } from "./face";
 import { partOf } from "../features/feature-parts";
@@ -151,6 +152,8 @@ function TabActions(props: {
   const store = useStore();
   const { id, title, dirty } = props;
   const { actions } = store;
+  // A tab the app keeps open (`allow: { close: false }`) has no ×.
+  const closes = useCan("close", id).ok;
   const words = store.messages;
   const tw = words.tabs;
   return (
@@ -170,8 +173,7 @@ function TabActions(props: {
           <icon.putBack {...ICON.tab} aria-hidden />
         </button>
       ) : null}
-      {/* A tab the app keeps open (`allow: { close: false }`) has no ×. */}
-      {can(store, "close", id).ok ? (
+      {closes ? (
         <button
           type="button"
           className="jali-tab-close"
