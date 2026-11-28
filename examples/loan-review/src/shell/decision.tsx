@@ -10,11 +10,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowRightIcon,
-  CheckCircleIcon,
   CheckIcon,
-  ClockIcon,
   ListChecksIcon,
-  PauseCircleIcon,
   PauseIcon,
   type Icon,
 } from "@phosphor-icons/react";
@@ -22,13 +19,8 @@ import { useJali } from "jali-layout/react";
 import { useUpdateRow } from "@jali-examples/shared/data/hooks";
 import { useBorrowerName } from "../data/hooks";
 import type { Application } from "../model/rows";
-import {
-  APPLICATION_STATUS,
-  DECISIONS,
-  isWaiting,
-  type ApplicationStatus,
-} from "../model/statuses";
-import { persona } from "../workspace/persona";
+import { DECISIONS, isWaiting, type ApplicationStatus } from "../model/statuses";
+import { PERSONA } from "../workspace/persona";
 import { useQueue } from "./queue/use-queue";
 
 export function Decision({ app }: { app: Application }) {
@@ -51,7 +43,7 @@ export function Decision({ app }: { app: Application }) {
       { table: "loan_applications", id: String(app.id), patch: { status } },
       { onSuccess: () => setDecided(status !== "pending") },
     );
-  if (persona() !== "underwriter") return null;
+  if (PERSONA !== "underwriter") return null;
 
   if (isWaiting(app))
     return (
@@ -110,20 +102,3 @@ const BUTTON_ICON: Record<(typeof DECISIONS)[number]["status"], Icon> = {
   conditions: ListChecksIcon,
   suspended: PauseIcon,
 };
-const PILL_ICON: Record<ApplicationStatus, Icon> = {
-  pending: ClockIcon,
-  approved: CheckCircleIcon,
-  conditions: ListChecksIcon,
-  suspended: PauseCircleIcon,
-};
-
-/** Where an application stands: a soft pill in its colour, its icon before the words. */
-export function StatusPill({ status }: { status: ApplicationStatus }) {
-  const I = PILL_ICON[status];
-  return (
-    <span className="lr-pill" data-status={status}>
-      <I size={15} weight="fill" aria-hidden />
-      {APPLICATION_STATUS[status].label}
-    </span>
-  );
-}

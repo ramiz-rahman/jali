@@ -22,7 +22,7 @@ import {
   type Fact,
 } from "../../ui/molecules/layout";
 import { CountLink, RecordLink, RelatedList } from "../parts/links";
-import { StatusMark } from "../parts/marks";
+import { StatusMark } from "../parts/status";
 
 export function ApplicationView({ row: app }: { row: Application }) {
   const { borrower, mortgages, assessment } = useAssessment(app.id);

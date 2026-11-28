@@ -8,7 +8,7 @@ import { day, pct, plural, usd } from "../../ui/format";
 import { applicationsBy, mortgagesOf } from "../../workspace/refs";
 import { Columns, Facts, Section, View, ViewHead, type Fact } from "../../ui/molecules/layout";
 import { CountLink, RecordLink, RelatedList } from "../parts/links";
-import { Payments } from "../parts/marks";
+import { Payments } from "../parts/payments";
 
 export function BorrowerView({ row: b }: { row: Borrower }) {
   const mortgages = useMortgagesOf(b.id);

@@ -32,9 +32,11 @@ const usePaused = () => useContext(Paused);
 
 /**
  * The most rows each read asks for (the data layer reads 100 without a limit). Each is above what the sample holds,
- * so nothing is cut short; the applications' is parties.ts's `MAX_APPLICATIONS`.
+ * so nothing is cut short.
  */
 export const MOST = {
+  /** Every application: the parties read them all before the page opens, and so does the queue. */
+  applications: 500,
   /** A list pane's rows. */
   list: 500,
   /** Every borrower, for their names. */

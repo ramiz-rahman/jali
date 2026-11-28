@@ -10,7 +10,7 @@ import { loanReviewKinds } from "./kinds";
 import { chromeCommands } from "./commands";
 import type { Parties } from "../data/parties";
 import { LOAN_REVIEW, loanReviewPage } from "./page";
-import { startPersona } from "./persona";
+import { allowFor, PERSONA } from "./persona";
 
 /** What Loan review's workspace is made of, its page bound from `parties`. */
 export const loanReviewOptions = (parties: Parties) =>
@@ -27,4 +27,4 @@ export const loanReviewOptions = (parties: Parties) =>
 
 /** The instance, for the persona the address names (persona.ts). */
 export const createLoanReview = (parties: Parties): Jali =>
-  createJali({ ...loanReviewOptions(parties), allow: startPersona() });
+  createJali({ ...loanReviewOptions(parties), allow: allowFor(PERSONA) });

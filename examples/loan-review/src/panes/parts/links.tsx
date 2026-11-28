@@ -10,12 +10,12 @@ import { useBookRecord } from "../../data/hooks";
 import type { BookRows } from "../../model/rows";
 import { counted, pluralOf } from "../../ui/format";
 import { recordRef, refKey, TABLES, type ListRef } from "../../workspace/refs";
-import { persona } from "../../workspace/persona";
+import { PERSONA } from "../../workspace/persona";
 import { Portrait } from "../../ui/atoms/portrait";
 
 /** How a link is followed here: a peek in Single view and for a processor (workspace/persona.ts), beside in Split view. */
 function useLinkVerb() {
-  const peeks = persona() === "processor";
+  const peeks = PERSONA === "processor";
   return useJaliState((s) => (s.page && (s.page.mode === "single" || peeks) ? "peek" : "beside"));
 }
 

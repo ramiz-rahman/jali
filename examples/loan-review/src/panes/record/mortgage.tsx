@@ -16,7 +16,8 @@ import {
 } from "../../ui/molecules/layout";
 import { paymentCols as cols } from "../columns/payments";
 import { RecordLink, RelatedList } from "../parts/links";
-import { Payments, StatusMark } from "../parts/marks";
+import { Payments } from "../parts/payments";
+import { StatusMark } from "../parts/status";
 
 export function MortgageView({ row: m }: { row: Mortgage }) {
   const rows = usePayments([m]).byMortgage.get(m.id);

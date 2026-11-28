@@ -10,7 +10,7 @@ import { day, usd, usdShort } from "../../ui/format";
 import { recordRef } from "../../workspace/refs";
 import type { Col } from "../../ui/molecules/layout";
 import { RefLink } from "../parts/links";
-import { StatusMark } from "../parts/marks";
+import { StatusMark } from "../parts/status";
 import { ViewingTag } from "../../ui/atoms/marks";
 
 export const applicationCols = {

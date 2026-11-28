@@ -10,14 +10,14 @@ import { PAGE_VIEWS, ROLES, type Role } from "./roles";
 import { ApplicationHeader } from "../shell/header";
 import { QueueRail } from "../shell/queue/rail";
 
-/**
- * The page, bound from the parties read before it opens (data/parties.ts): what each view shows for an application is its
- * own record, and the borrower, property and loan officer the database says it is for. An application the database
- * doesn't have (a stale link) binds its views to nothing that exists, so each says it can't be found.
- */
 /** What the app is called, and what its page goes through one at a time: the page, the instance and the shell say these. */
 export const LOAN_REVIEW = { name: "Loan review", itemNoun: "application" } as const;
 
+/**
+ * The page, bound from the parties read before it opens (data/parties.ts): what each view shows for an application is
+ * its own record, and the borrower, property and loan officer the database says it is for. An application the
+ * database doesn't have (a stale link) binds its views to nothing that exists, so each says it can't be found.
+ */
 export function loanReviewPage(partiesOf: Parties) {
   function bind(item: number): Record<Role, ObjectRef> {
     const parties = partiesOf(item);

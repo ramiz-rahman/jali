@@ -2,7 +2,7 @@
 import type { Payment } from "../../model/rows";
 import { day, usd } from "../../ui/format";
 import type { Col } from "../../ui/molecules/layout";
-import { StatusMark } from "../parts/marks";
+import { StatusMark } from "../parts/status";
 import { Dash } from "../../ui/atoms/marks";
 
 export const paymentCols = {
