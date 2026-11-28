@@ -8,7 +8,7 @@ import { SPEEDS } from "../audio/engine";
 import { viewNow } from "../model/view";
 import { credits } from "../panes/credits";
 import { selectSegment, workOn } from "../panes/shared/links";
-import { show } from "../panes/shared/show";
+import { show } from "@jali-examples/shared/kit/workspace";
 import { markers } from "../panes/markers";
 import { mixer } from "../panes/mixer";
 import type { Services } from "../services";

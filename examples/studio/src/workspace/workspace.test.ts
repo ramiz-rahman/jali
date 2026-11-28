@@ -20,7 +20,8 @@ import { loadSessions, sessionById } from "../sessions/load";
 import type { SegmentData } from "../sessions/types";
 import { slashForSearch, spaceForTransport } from "../shell/keys";
 import { kinds, startStudio } from "./createStudioJali";
-import { openFollowing, sessionInLayout } from "../panes/shared/links";
+import { openFollowing } from "@jali-examples/shared/kit/workspace";
+import { sessionInLayout } from "../panes/shared/links";
 import { sessionOf } from "../panes/shared/refs";
 
 /** The app's workspace as it starts, with nothing shared: a memory address and storage, a fixed size, no DOM focus, no

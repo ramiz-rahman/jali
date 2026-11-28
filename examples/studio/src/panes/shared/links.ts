@@ -1,6 +1,6 @@
 /**
- * How Studio's panes reach each other, shared by the panes, the chrome and ⌘K: which pane shows what, and how a list
- * opens what follows it. (Showing any object in view is show.ts.)
+ * How Studio's panes reach each other, shared by the panes, the chrome and ⌘K: which pane shows what. (Opening what
+ * follows a list, and showing any object in view, are the examples' kit's: `openFollowing` and `show`.)
  *
  * Studio's links between panes: the library selects a session's transcript (`transcript({ session })`) and its
  * followers (transcript, timeline, mixer, markers) show that session; the transcript selects a segment
@@ -10,6 +10,7 @@
  * and `selectSegment`.
  */
 import type { Jali, NodeId, ObjectRef } from "jali-layout";
+import { followerOf } from "@jali-examples/shared/kit/workspace";
 import type { Engine } from "../../audio/engine";
 import type { SessionId } from "../../sessions/ids";
 import { KIND, sessionOf } from "./refs";
@@ -52,22 +53,6 @@ export function selectSegment(jali: Jali, session: SessionId, segment: string) {
 
 /** The library: one in every layout (presets.ts), though the person may close it or open another. */
 const libraryOf = (jali: Jali) => panes(jali).find((p) => p.ref.kind === KIND.library);
-
-/** The pane that follows `list`, of `kind` when one is named. */
-export const followerOf = (jali: Jali, list: NodeId, kind?: string) =>
-  panes(jali).find((p) => p.linkedTo === list && p.follows && (!kind || p.ref.kind === kind));
-
-/**
- * Open `ref` from a list as a detail that follows it: the segment detail for a transcript line. If the list already
- * has a following detail of that kind, that one is shown (and brought to the front if it was folded). Keep it first
- * to keep it, then open another to compare two segments side by side.
- */
-export function openFollowing(jali: Jali, list: NodeId, ref: ObjectRef): NodeId | undefined {
-  const follower = followerOf(jali, list, ref.kind);
-  if (!follower) return jali.actions.openBeside(list, ref).pane;
-  if (follower.where !== "shown") jali.actions.focus(follower.id);
-  return follower.id;
-}
 
 /** The session the person is working on: what the library's followers show, else what any pane shows. */
 export function sessionInLayout(jali: Jali): SessionId | undefined {

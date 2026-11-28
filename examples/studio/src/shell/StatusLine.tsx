@@ -9,7 +9,7 @@ import { BuiltWithJali, Maker } from "@jali-examples/shared/maker/maker";
 import { useTransport } from "../audio/react";
 import { credits } from "../panes/credits";
 import { catalogueOf } from "../sessions/catalog";
-import { show } from "../panes/shared/show";
+import { show } from "@jali-examples/shared/kit/workspace";
 import { keepFocus } from "../ui/atoms/Key";
 
 export function StatusLine() {

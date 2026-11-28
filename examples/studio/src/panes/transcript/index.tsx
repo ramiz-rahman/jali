@@ -30,7 +30,7 @@ import { useHandlers } from "../../ui/lib/useHandlers";
 import { useListbox } from "../../ui/lib/listbox";
 import { usePaneActions } from "../shared/actions";
 import { clip } from "../clip";
-import { openFollowing } from "../shared/links";
+import { openFollowing } from "@jali-examples/shared/kit/workspace";
 import { KIND, segmentOf } from "../shared/refs";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { useSelectionCursor } from "../shared/useSelectionCursor";
