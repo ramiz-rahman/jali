@@ -158,22 +158,33 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The queue's rows (shared panes.css), in this app's look: an inbox, each row a rounded line with no rules between;
-   the open one tinted blue, as a mail client marks the message being read. */
+/* The queue's rows: an inbox, each row a rounded line with no rules between; the open one tinted blue, as a mail
+   client marks the message being read. */
 .rq-list {
+  flex: 1;
+  min-height: 0;
   display: grid;
   align-content: start;
   gap: 2px;
   padding: 6px 8px 12px;
+  overflow: auto;
+  outline: none;
 }
 .rq-item {
+  display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 10px;
   padding: 9px 10px 10px;
   border-bottom: 0;
   border-radius: var(--jali-radius-control);
+  cursor: default;
+  outline: none;
   transition: background-color 120ms ease;
+}
+/* A decided application's name is lighter, unless it is the open one (below). */
+.rq-item[data-status="approved"] .rq-name {
+  font-weight: 400;
 }
 .rq-item:hover {
   background: var(--hover);
@@ -206,13 +217,27 @@
 .rq-item[data-status]:not([data-status="pending"]) .rq-photo {
   opacity: 0.7;
 }
+.rq-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
 .rq-amount {
+  flex: none;
   font-size: var(--type-name);
   font-weight: 550;
   font-variant-numeric: tabular-nums;
 }
 .rq-name {
   font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rq-status {
+  flex: none;
 }
 /* The program before the purpose, in words, one voice: "Conventional purchase", "FHA refinance". It gives way, cut
    short, to where a decided application stands, which is said whole. */
