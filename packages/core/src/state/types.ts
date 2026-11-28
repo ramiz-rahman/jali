@@ -65,6 +65,9 @@ export interface UiState {
   view: ViewState;
   /** The preset last chosen ("Reset layout" rebuilds it); undefined in an instance without presets. */
   presetId: string | undefined;
+  /** The panes the preset last chosen placed, while its layout is the one shown: as many of them as are still there
+   *  keep room beside each other, whatever the pane cap (`paneCapOf`, state/invariants.ts). */
+  presetPanes?: readonly NodeId[] | undefined;
   settings: Settings;
   /** The system's colour preference, for the "system" theme. */
   systemDark: boolean;

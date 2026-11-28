@@ -78,6 +78,8 @@ export function initialState(o: {
     view: { focusHistory: [] },
     // A layout that can't be shown gave way to a preset: the instance is on that preset.
     presetId: (first.preset ?? o.start)?.id,
+    // On a preset's own layout, its panes keep their room (invariants.ts, paneCapOf).
+    ...(first.preset ? { presetPanes: core.tree.panes(first.layout.root).map((p) => p.id) } : {}),
     settings: loadSettings(storage, o.settings),
     systemDark: systemPrefersDark(),
     undoStack: [],

@@ -118,6 +118,8 @@ On a curated page the opened pane is always the shown tab, so the link the perso
 
 Even with room, Jali shows at most 8 panes at once by default. The person can change this in Settings, from 2 to 16. Past the cap, the oldest pane that is not kept, not focused and not a primary view becomes a tab. Every object stays open; only what is shown changes.
 
+A preset shows all its panes, whatever the cap: a preset of nine panes shows nine under the default cap of eight. Once the person changes the layout, what they add meets the cap again, and a pane of the preset they close gives its room up. A layout your app sets with `jali.setLayout` meets the cap as it is.
+
 ## One pane is quiet
 
 Jali's chrome grows only when there is something to arrange. While one pane is on screen, with or without tabs, it fills the space edge to edge, with no border or focus edge, and its header has no tuck or maximise. If it has tabs, each tab's × closes it, so the header has no close button either. Open a second pane and both get their edges and buttons back.

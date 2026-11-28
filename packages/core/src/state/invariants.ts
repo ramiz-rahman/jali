@@ -8,10 +8,22 @@ import { PHONE_BELOW, type Env } from "../env";
 import { objectKey } from "./pane-state";
 import type { UiState } from "./types";
 
+/**
+ * The most panes on screen in `s`: the person's setting, but never fewer than the panes of the preset they chose
+ * that are still there. A preset of nine panes shows nine with the default cap of eight; once the person changes
+ * the layout, what they add meets the setting's cap again (and a pane of the preset they close gives its room up).
+ */
+function paneCapOf(s: Pick<UiState, "settings" | "presetPanes" | "layout">): number {
+  const ids = s.presetPanes;
+  if (!ids?.length) return s.settings.paneCap;
+  const live = new Set(core.tree.panes(s.layout.root).map((p) => p.id));
+  return Math.max(s.settings.paneCap, ids.filter((id) => live.has(id)).length);
+}
+
 /** The fitter's context for `s`. */
 export const contextOf = (env: Env, s: UiState): LayoutContext => ({
   fit: { ...s.area, gap: env.spacing.gap, kinds: env.kinds.registry() },
-  paneCap: s.settings.paneCap,
+  paneCap: paneCapOf(s),
   ...(s.dir === "rtl" ? { dir: s.dir } : {}),
 });
 
@@ -69,8 +81,7 @@ const pastPhone = (env: Env, s: UiState) => s.area.width >= (env.phone?.below ??
  */
 function refitted(env: Env, prev: UiState, next: UiState, patch: Partial<UiState>) {
   const resized = prev.area.width !== next.area.width || prev.area.height !== next.area.height;
-  if (!resized && prev.settings.paneCap === next.settings.paneCap)
-    return { state: next, refit: false };
+  if (!resized && paneCapOf(prev) === paneCapOf(next)) return { state: next, refit: false };
   const state = refitLayout(env, next);
   const refit =
     state.layout !== patch.layout && state.layout !== prev.layout && pastPhone(env, state);

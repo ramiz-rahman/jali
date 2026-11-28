@@ -40,6 +40,8 @@ function landLayout(
     ...change,
     layout: agreed.layout,
     patch: {
+      // A layout of the app's own isn't a preset's: the cap is the setting's (a preset sets its own panes).
+      presetPanes: undefined,
       ...change.patch,
       peekSource: undefined,
       resizeMode: null,
@@ -66,12 +68,14 @@ export function preset(x: Snapshot, id: string | undefined, own = false): Outcom
   // A preset's own layout is checked too: one that names a kind this instance no longer has can't be shown.
   const built = (saved && showableLayout(saved, env)) || showableLayout(p.build, env);
   if (!built) return refuse("invalid");
-  // Fitted around the pane people start in (`focus`), so a phone shows that one; else the first.
-  const initial = startPane(p, built) ?? core.tree.panes(built.root)[0]?.id;
+  // Fitted around the pane people start in (`focus`), so a phone shows that one; else the first. Its panes keep room
+  // beside each other, whatever the pane cap (paneCapOf).
+  const presetPanes = core.tree.panes(built.root).map((n) => n.id);
+  const initial = startPane(p, built) ?? presetPanes[0];
   const fitted = core.resetLayout(
     built,
     { focused: initial, focusHistory: initial ? [initial] : [] },
-    ctx,
+    { ...ctx, paneCap: Math.max(ctx.paneCap, presetPanes.length) },
   );
   const start = startPane(p, fitted);
   const first = start ?? core.tree.panes(fitted.root)[0]?.id;
@@ -82,7 +86,7 @@ export function preset(x: Snapshot, id: string | undefined, own = false): Outcom
   const agreed = agreeWithSelection({ s, ctx, env }, shown, view);
   return landLayout(
     x,
-    { op: "preset", view, msg: say(env).preset(p.label), patch: { presetId: id } },
+    { op: "preset", view, msg: say(env).preset(p.label), patch: { presetId: id, presetPanes } },
     agreed,
   );
 }
