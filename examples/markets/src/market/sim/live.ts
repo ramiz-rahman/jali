@@ -17,17 +17,15 @@ export interface Print {
 
 export interface Live {
   inst: SimInstrument;
-  /** Its own hash, for its draws, and a fixed number for its order book's sizes (book.ts). */
+  /** Its own hash: its draws' stream, and its order book's sizes (book.ts). */
   h: number;
-  key: number;
   spreadTicks: number;
   /** Trades a second, their mean size, and the size step: 10 shares, 1,000 face, 100,000 currency. */
   rate: number;
   size: number;
   lot: number;
 
-  /** Today, and its slots with their running totals before each slot: volume, turnover, highest and lowest price. */
-  day: number;
+  /** Today's slots, with their running totals before each slot: volume, turnover, highest and lowest price. */
   path: DayPath;
   cum: { volume: Float64Array; turnover: Float64Array; high: Float64Array; low: Float64Array };
 
@@ -87,12 +85,10 @@ export function createLive(inst: SimInstrument): Live {
   return {
     inst,
     h,
-    key: hash(inst.symbol),
     spreadTicks: spread,
     rate,
     lot,
     size: rate && inst.assetClass !== "index" ? dailyVolume(inst) / 86_400 / rate : 0,
-    day: Number.NaN,
     path: { at: empty, hi: empty, lo: empty, volume: empty },
     cum: { volume: empty, turnover: empty, high: empty, low: empty },
     slot: -1,

@@ -13,6 +13,7 @@
  *   const stop = market.run();   // or in real time (the app)
  */
 import { aggregate, MINUTE } from "../bars";
+import { isBond } from "../classes";
 import { readWith, createTopicHub } from "../topics";
 import type { Bar, Headline, MarketData, Quote, Range, Topic, Trade } from "../types";
 import { bookOf } from "./book";
@@ -78,7 +79,6 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     day = d;
     model.pin(d);
     for (const l of all) {
-      l.day = d;
       l.path = model.pathOf(l.inst, d);
       l.cum = totals(l);
       l.slot = -1;
@@ -346,9 +346,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       vwap: volume ? (l.cum.turnover[k]! + l.slotTurnover) / volume : l.last,
       tickDir: l.tickDir,
       time: now,
-      ...(l.inst.assetClass === "govt" || l.inst.assetClass === "corp"
-        ? { yield: { pct: l.mid, changeBp: (l.mid - prevLevel) * 100 } }
-        : {}),
+      ...(isBond(l.inst) ? { yield: { pct: l.mid, changeBp: (l.mid - prevLevel) * 100 } } : {}),
     };
     return l.quote;
   }

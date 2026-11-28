@@ -16,8 +16,8 @@ export function bookOf(l: Live, now: number): Book {
     Array.from({ length: l.rate ? LEVELS : 0 }, (_, i) => {
       const price = round(best + dir * i * step, inst.decimals);
       const ticks = Math.round(price / inst.tick);
-      const phase = noise(l.key, ticks) * 4000;
-      const n = noise(l.key, ticks, Math.floor((now + phase) / 4000));
+      const phase = noise(l.h, ticks) * 4000;
+      const n = noise(l.h, ticks, Math.floor((now + phase) / 4000));
       const size =
         i === 0
           ? bestSize
