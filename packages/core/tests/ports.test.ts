@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { createTestStore } from "./fixtures/workspace";
 import { memoryLocation, memoryStorage } from "../src/ports";
-import { createUrlSync } from "../src/url";
+import { createUrlSync } from "../src/url/sync";
 import { decode } from "../src/layout";
 import { linkLayout } from "../src/pane-kinds";
 

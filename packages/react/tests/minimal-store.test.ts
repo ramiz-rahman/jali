@@ -5,7 +5,7 @@ import { definePageEngine as definePage } from "@jali/core/adapter";
 import { definePane } from "@jali/react";
 import { runCommand } from "../../core/src/commands/registry";
 import { storeOf } from "../../core/src/state/instance";
-import { readSearch } from "../../core/src/url";
+import { readSearch } from "../../core/src/url/search";
 import { defaultFeatures, urlSync } from "./features";
 
 const note = definePane("note", {

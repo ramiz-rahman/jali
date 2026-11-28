@@ -2,7 +2,7 @@
  * The address's history: one decision per batch and one per gesture, written once, from the state it ends with. Of the
  * modes asked for meanwhile, the one that does more wins (push > replace > debounce > none).
  */
-import type { UrlSync } from "../url";
+import type { UrlSync } from "../url/sync";
 import type { HistoryMode } from "./commit/outcome";
 import type { UrlState, UrlWriter } from "./types";
 

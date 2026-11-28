@@ -5,7 +5,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row, type Jali } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 const kinds = [
   { kind: "list", title: "List", width: { min: 260, comfortable: 360 } },

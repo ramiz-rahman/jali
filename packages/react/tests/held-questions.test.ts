@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row, type JaliOptions } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import { REPLACE_MS } from "../../core/src/url";
+import { REPLACE_MS } from "../../core/src/url/search";
 import { definePane } from "@jali/react";
 import { close } from "../../core/src/actions/close";
 import { defaultFeatures, urlSync } from "./features";

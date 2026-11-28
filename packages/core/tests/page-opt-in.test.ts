@@ -14,7 +14,7 @@ import {
   type JaliOptions,
 } from "@jali/core";
 import { definePageEngine as definePage, storeOf } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 const ticket = { kind: "ticket", title: "Ticket", params: { id: String } };
 const desk = {

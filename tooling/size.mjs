@@ -52,7 +52,12 @@ const BUDGETS = {
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray
 // mapping's few bytes). Words live in one file, one export per feature, so they are checked by scenario too.
 const FEATURE_FILES = {
-  url: ["core/src/features/url-sync.ts", "core/src/url.ts"],
+  url: [
+    "core/src/url/feature.ts",
+    "core/src/url/search.ts",
+    "core/src/url/sizes.ts",
+    "core/src/url/sync.ts",
+  ],
   palette: ["react/src/dialogs/Palette.tsx"],
   settings: ["react/src/dialogs/Settings.tsx"],
   chooser: ["react/src/dialogs/Chooser.tsx"],

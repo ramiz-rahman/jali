@@ -19,7 +19,7 @@ import {
   type JaliOptions,
 } from "@jali/core";
 import { paneStateFor, storeOf } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };
 const ref = (id: number) => ({ kind: "item", params: { id } });

@@ -29,7 +29,7 @@ import {
   storeOf,
   tabMenuOf,
 } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 const card = { kind: "card", title: "Card", params: { id: Number }, width: { min: 280 } };
 const list = { kind: "list", title: "List", width: { min: 280 } };

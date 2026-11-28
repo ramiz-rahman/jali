@@ -7,7 +7,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, tabs } from "@jali/core";
 import { definePageEngine as definePage, storeOf, layout as L } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 const loan = { kind: "loan", title: "Loan", params: { id: Number }, width: { min: 260 } };
 const note = { kind: "note", title: "Note", params: { id: Number }, width: { min: 200 } };

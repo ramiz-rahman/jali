@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, type Layout } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };
 const pane = (id: string, size: Layout["root"]["size"]) =>

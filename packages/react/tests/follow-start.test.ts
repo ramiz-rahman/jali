@@ -17,7 +17,7 @@ import {
 import { storeOf } from "@jali/core/adapter";
 import { definePane } from "@jali/react";
 import { FOLLOW_MS } from "../../core/src/actions/follow";
-import { REPLACE_MS } from "../../core/src/url";
+import { REPLACE_MS } from "../../core/src/url/search";
 import { defaultFeatures, urlSync } from "./features";
 
 const Nothing = () => null;

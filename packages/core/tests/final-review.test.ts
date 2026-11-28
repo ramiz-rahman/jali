@@ -21,7 +21,7 @@ import {
   storeOf,
 } from "@jali/core/adapter";
 import { answerDiscard, discardQuestion, reportUnsaved } from "@jali/core/testing";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 import { withInput } from "../src/dom/input";
 
 const record = { kind: "record", title: "Record", params: { id: Number }, width: { min: 260 } };

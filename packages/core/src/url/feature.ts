@@ -19,8 +19,9 @@ import {
   type Snapshot,
 } from "../state/commit/outcome";
 import { through } from "../actions/step";
-import { createUrlSync, type UrlRead, type UrlSync, type UrlSyncOptions } from "../url";
-import type { Feature } from "./feature";
+import { createUrlSync, type UrlSync, type UrlSyncOptions } from "./sync";
+import { type UrlRead } from "./search";
+import type { Feature } from "../features/feature";
 import { urlSyncEn as words } from "../state/feature-messages";
 
 const inBrowser = typeof window !== "undefined";

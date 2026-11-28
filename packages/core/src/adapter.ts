@@ -191,7 +191,7 @@ export {
 export { chooserFeature, paletteFeature, settingsFeature } from "./features/dialogs";
 export { renameFeature } from "./features/rename";
 export { popOutFeature, type PopOutWindow } from "./features/pop-out";
-export { urlSync } from "./features/url-sync";
+export { urlSync } from "./url/feature";
 export {
   chooserEn,
   paletteEn,
@@ -323,24 +323,25 @@ export {
 } from "./tokens";
 
 // ---------- the address and what a person keeps ----------
+export { OPEN_MAX } from "./url/search";
+export { createUrlSync, type UrlSync } from "./url/sync";
 export {
-  OPEN_MAX,
-  PERSIST_MS,
-  buildSearch,
-  createUrlSync,
-  decodeRef,
-  encodeRef,
   joinPersonalSizes,
-  readSearch,
   splitPersonalSizes,
   structureKey,
+  type PersonalSizes,
+} from "./url/sizes";
+export {
+  PERSIST_MS,
+  buildSearch,
+  decodeRef,
+  encodeRef,
+  readSearch,
   urlKeys,
   type PageRead,
-  type PersonalSizes,
   type UrlKeys,
   type UrlRead,
-  type UrlSync,
-} from "./url";
+} from "./url/search";
 
 // ---------- small helpers ----------
 export { own } from "./own";

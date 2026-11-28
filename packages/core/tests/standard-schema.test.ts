@@ -22,7 +22,7 @@ import {
   type PaneKindBase,
   layout,
 } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 type Schema<O> = StandardSchemaV1<unknown, O>;
 const schema = <O>(check: (v: unknown) => { value: O } | { message: string }): Schema<O> => ({

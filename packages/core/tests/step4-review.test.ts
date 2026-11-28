@@ -12,7 +12,7 @@ import {
   storeOf,
   tabMenuOf,
 } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 const card = { kind: "card", title: "Card", params: { id: Number }, width: { min: 260 } };
 const scratch = { kind: "scratch", title: "Scratch", scratch: true, width: { min: 200 } };

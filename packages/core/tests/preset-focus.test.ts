@@ -14,7 +14,7 @@ import {
   type JaliOptions,
   type PresetOptions,
 } from "@jali/core";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 280 } };
 const ref = (id: number) => ({ kind: "item", params: { id } });

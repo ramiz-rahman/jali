@@ -26,7 +26,7 @@ import {
   startDividerDrag,
   storeOf,
 } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 afterEach(() => vi.useRealTimers());
 

@@ -122,7 +122,8 @@ export type { Settings, ThemeChoice, Theme } from "./state/settings";
 export { en, type Messages, type MessageOverrides, type ScreenDirection } from "./state/messages";
 
 // ---------- the address and what a person keeps ----------
-export type { UrlSyncOptions, LinkSizes } from "./url";
+export type { UrlSyncOptions } from "./url/sync";
+export type { LinkSizes } from "./url/sizes";
 export {
   memoryLocation,
   memoryStorage,

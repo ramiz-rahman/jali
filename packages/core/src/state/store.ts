@@ -44,7 +44,7 @@ export type { JaliDom } from "../dom/scope";
 import { copyIn } from "./ingress";
 import { paneStateSync, type PaneStateSync } from "./pane-state";
 import { createLifetime } from "./lifetime";
-import type { UrlSync } from "../url";
+import type { UrlSync } from "../url/sync";
 import { createEvents } from "./events";
 import { developmentChecks, firstLayout, freezeTree, initialState } from "./initial";
 import { startUi } from "../boot";

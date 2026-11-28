@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row } from "@jali/core";
 import { definePageEngine as definePage, encodeRef, storeOf } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 
 const list = { kind: "list", title: "List", width: { min: 300 } };
 const card = { kind: "card", title: "Card", params: { id: Number }, width: { min: 300 } };

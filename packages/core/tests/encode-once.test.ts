@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row } from "@jali/core";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 import { encode } from "../src/layout/codec/codec";
 
 vi.mock("../src/layout/codec/codec", async (original) => {

@@ -23,7 +23,7 @@ import {
   type PaneKindBase,
 } from "@jali/core";
 import { storeOf, layout as L } from "@jali/core/adapter";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 import { stabilityBreaches } from "./fixtures/stability";
 
 const kinds: PaneKindBase[] = [

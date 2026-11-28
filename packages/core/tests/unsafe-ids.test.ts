@@ -13,7 +13,7 @@ import {
   type Layout,
   type LayoutInput,
 } from "@jali/core";
-import { urlSync } from "../src/features/url-sync";
+import { urlSync } from "../src/url/feature";
 import { layout as L } from "@jali/core/adapter";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };
