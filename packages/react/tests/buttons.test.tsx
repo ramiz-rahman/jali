@@ -13,7 +13,7 @@ import {
   type PaneButtons,
   type Allow,
 } from "@jali/core";
-import { ALONE_CHROME, CHROME, buttonsOf, storeOf } from "@jali/core/adapter";
+import { CHROME, buttonsOf, storeOf } from "@jali/core/adapter";
 import { JaliRoot, definePane } from "@jali/react";
 import { defaultFeatures, popOut, urlSync } from "./features";
 
@@ -50,7 +50,7 @@ describe("buttons", () => {
   it("Jali chooses when the app doesn't: Tuck, Maximise, Close; Full screen in Maximise's place on a lone pane", () => {
     const x = storeOf(make()).snapshot();
     expect(buttonsOf(x, "a", tiled)).toEqual(["tuck", "maximise", "close"]);
-    expect(buttonsOf(x, "a", { ...tiled, chrome: ALONE_CHROME })).toEqual(["fullScreen", "close"]);
+    expect(buttonsOf(x, "a", { ...tiled, chrome: CHROME.alone })).toEqual(["fullScreen", "close"]);
     expect(buttonsOf(x, "a", { ...tiled, chrome: CHROME.onePane })).toEqual(["close"]);
   });
 

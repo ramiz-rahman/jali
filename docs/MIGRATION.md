@@ -39,9 +39,11 @@ const store = createJaliStore(
 What an app writes with `jali-layout/react` changes only where a row below says so. The rest is for an adapter or a
 test that reads `jali-layout/adapter`.
 
-| Before                                                                  | After                                                                                                         |
-| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `Frame` (`frames()`, `placement()`) left an adapter to work out pausing | `Frame.paused`: hidden, covered by a zoomed pane, or scrolled out of view. A `Frame` made by hand must say it |
+| Before                                                                          | After                                                                                                                                                                                                |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Frame` (`frames()`, `placement()`) left an adapter to work out pausing         | `Frame.paused`: hidden, covered by a zoomed pane, or scrolled out of view. A `Frame` made by hand must say it                                                                                        |
+| `ALONE_CHROME`, and an adapter telling a lone pane by `chrome === ALONE_CHROME` | `CHROME.alone`, and `chrome.alone`                                                                                                                                                                   |
+| A curated page's Single view (its header hidden) was the adapter's own flag     | `Placement.chrome`: `CHROME.pageTiled` or `CHROME.pageOnePane` while `placement(m, view, { page: "single" })`. `Chrome` has `alone`, `header` (`"shown" \| "hidden"`), `menu`, `follow` and `rename` |
 
 # Migrating to 0.1.1
 

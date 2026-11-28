@@ -17,8 +17,6 @@ interface Props {
   title: string;
   zoomed: boolean;
   tabs: boolean;
-  /** A curated page in Single: the header is visually hidden and offers nothing. */
-  bare: boolean;
   draggable: boolean;
   // React's own Ref: its 18 and 19 types differ on whether a RefObject's `current` may be null.
   headerRef: Ref<HTMLDivElement>;
@@ -49,7 +47,9 @@ function Grip({ on }: { on: boolean }) {
 
 /** A pane's header: the grip, its title or tabs, the content's controls and Jali's buttons. */
 export function PaneHeader(props: Props) {
-  const { store, node, chrome, bare, draggable, narrow, openMenu } = props;
+  const { store, node, chrome, draggable, narrow, openMenu } = props;
+  // A curated page's Single view: the header is visually hidden and offers nothing.
+  const shown = chrome.header === "shown";
   const { actions } = store;
   return (
     <div
@@ -62,7 +62,7 @@ export function PaneHeader(props: Props) {
       // popover), and a press there must not drag the pane, nor a double-click maximise it.
       onContextMenu={(e) => {
         if (
-          bare ||
+          !chrome.menu ||
           props.tabs ||
           !inHeader(e) ||
           (e.target as HTMLElement).closest("input, textarea, [contenteditable]")
@@ -73,17 +73,17 @@ export function PaneHeader(props: Props) {
       }}
       onPointerDown={draggable ? (e) => inHeader(e) && startPaneDrag(store, e, node.id) : undefined}
       onDoubleClick={(e) => {
-        if (bare || !chrome.zoomable || !inHeader(e)) return;
+        if (!chrome.zoomable || !inHeader(e)) return;
         if ((e.target as HTMLElement).closest("button")) return;
         actions.toggleZoom(node.id);
       }}
     >
       <Grip on={draggable} />
       {props.children}
-      {props.tools && !bare && narrow < 2 ? (
+      {props.tools && shown && narrow < 2 ? (
         <div className="jali-pane-tools" ref={props.header.target} />
       ) : null}
-      {bare ? null : (
+      {!shown ? null : (
         <HeaderActions
           id={node.id}
           title={props.title}

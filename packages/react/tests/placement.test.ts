@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row } from "@jali/core";
 import {
+  CHROME,
   STACK_GAP,
   SWITCHER_H,
   defaultStackShare,
@@ -85,6 +86,18 @@ describe("placement, tiled", () => {
     const origin = { x: p.inner.left, y: p.inner.top };
     expect(p.frames).toEqual(frames(m, storeOf(jali).get().view, "tiled", size, false, origin));
     expect(placed(make(), { page: true }).p.alone).toBe(false);
+  });
+
+  it("gives every frame its chrome: tiled, alone, or a curated page's Single view with its header hidden", () => {
+    const two = make({ layout: row(note({ id: 1 }), note({ id: 2 })) });
+    expect(placed(two).p.chrome).toBe(CHROME.tiled);
+    expect(placed(make()).p.chrome).toBe(CHROME.alone);
+    expect(placed(two, { page: "split" }).p.chrome).toBe(CHROME.tiled);
+    const single = placed(two, { page: "single" }).p.chrome;
+    expect(single).toBe(CHROME.pageTiled);
+    expect(single).toMatchObject({ header: "hidden", menu: false, follow: false, rename: false });
+    expect(single).toMatchObject({ draggable: false, zoomable: false, island: true });
+    expect(placed(make({ size: PHONE }), { page: "single" }).p.chrome).toBe(CHROME.pageOnePane);
   });
 });
 

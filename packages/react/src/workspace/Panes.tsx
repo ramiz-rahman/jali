@@ -3,8 +3,6 @@ import type { NodeId, ViewState } from "@jali/core";
 import { FoldLine, StackDivider, useKeyboardUp, useStackAnnouncement } from "./Stacked";
 import {
   keepPaneFocus,
-  ALONE_CHROME,
-  CHROME,
   currentPane,
   placement,
   type Chrome,
@@ -45,10 +43,6 @@ function useStackInputs(store: JaliStore) {
   const share = useUi((s) => s.stackShare);
   return { page, keyboardUp, share };
 }
-
-/** One pane on screen, tiled, is quiet, as a plain tab strip would be (ALONE_CHROME). */
-const chromeOf = (single: boolean, alone: boolean): Chrome =>
-  single ? CHROME.onePane : alone ? ALONE_CHROME : CHROME.tiled;
 
 /** The workspace's accessible name: by <JaliRoot aria-label>, a heading it points at, createJali({ label }), or Jali's
  *  own word. Unique on the page. */
@@ -237,9 +231,10 @@ export function Panes() {
   const { page, keyboardUp, share } = useStackInputs(store);
   const setStackRatio = (stackShare: number) => store.set({ stackShare });
   // Every frame's final rect and the divider, from one calculation (placement.ts).
-  const placed = placement(m, view, { area, page: !!page, keyboardUp, share });
-  const { presentation: mode, alone, stacked, frames } = placed;
-  const chrome = chromeOf(single, alone);
+  const placed = placement(m, view, { area, page, keyboardUp, share });
+  // One pane on screen, tiled, is quiet, as a plain tab strip would be (CHROME.alone); a curated page's Single view
+  // hides the header its tabs stand for.
+  const { presentation: mode, alone, stacked, frames, chrome } = placed;
   const hosts = usePlacedContent(store, m, placed, hydrated);
 
   const Landmark = landmarkOf(store);

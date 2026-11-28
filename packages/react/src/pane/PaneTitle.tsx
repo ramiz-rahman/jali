@@ -13,7 +13,8 @@ interface Props {
   face: PaneFace;
   /** The rename field, shown in the title's place while it is renamed. */
   field: ComponentType<{ pane: NodeId; title: string }> | undefined;
-  bare: boolean;
+  /** The Following / Kept toggle shows (`Chrome.follow`). */
+  follow: boolean;
   /** The "Opened" badge's text, when the pane was opened by a link and the boundary is a tint. */
   badge: string | undefined;
   /** Opens the rename field if the title can be renamed now; says whether it did. */
@@ -39,7 +40,7 @@ export function PaneTitle(props: Props) {
       </h2>
       {role && shows !== title ? <span className="jali-pane-sub">{shows}</span> : null}
       <PaneMarks face={face} labelled />
-      {props.bare ? null : <FollowControl node={node} />}
+      {props.follow ? <FollowControl node={node} /> : null}
       {badge === undefined ? null : <span className="jali-badge jali-badge-opened">{badge}</span>}
     </div>
   );

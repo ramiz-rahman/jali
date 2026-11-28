@@ -1,5 +1,4 @@
 import {
-  ALONE_CHROME,
   can,
   paneDomId,
   roleOf,
@@ -59,12 +58,11 @@ function paneRole(store: ReactJaliStore, page: boolean, node: PaneNode) {
 }
 
 /** A grip only where the pane may be dragged: Jali's chrome (never a page's Single view), and the app's `allow`. */
-const useGrip = (id: NodeId, chrome: Chrome, bare: boolean) =>
-  useCan("startDrag", id).ok && chrome.draggable && !bare;
+const useGrip = (id: NodeId, chrome: Chrome) => useCan("startDrag", id).ok && chrome.draggable;
 
 /** Opens the rename field if the title can be renamed now (never in a page's Single view); says whether it did. */
-function startRename(store: JaliStore, id: NodeId, bare: boolean) {
-  if (bare || !can(store, "startRename", id).ok) return false;
+function startRename(store: JaliStore, id: NodeId, chrome: Chrome) {
+  if (!chrome.rename || !can(store, "startRename", id).ok) return false;
   store.actions.startRename(id);
   return true;
 }
@@ -84,12 +82,12 @@ function paneStyle({ rect, hidden }: Frame, full: boolean): CSSProperties {
 function paneClass(
   { focused, zoomed }: Frame,
   chrome: Chrome,
-  s: { alone: boolean; full: boolean; isDragged: boolean; dropTarget: boolean },
+  s: { full: boolean; isDragged: boolean; dropTarget: boolean },
 ) {
   return [
     "jali-pane",
     !chrome.island && "is-bare",
-    s.alone && "is-alone",
+    chrome.alone && "is-alone",
     s.full && "is-bare",
     focused && "is-focused",
     zoomed && "is-zoomed",
@@ -110,20 +108,14 @@ function useHeaderFit(id: NodeId) {
   return { parts, tools, headerRef, narrow };
 }
 
-/** The pane in a curated page: whether there is one, whether the header is bare, and how opened panes are told apart. */
+/** The pane in a curated page: whether there is one, and how opened panes are told apart. */
 function usePagePlace(store: ReactJaliStore, node: PaneNode) {
   const page = useUi((s) => !!s.page);
-  // A curated page in Single: the page tabs name the one view and choose it, so the pane header is visually hidden
-  // and offers nothing (no grip, tuck, maximise or close) that a keyboard user could land on unseen.
-  const bare = useUi((s) => s.page?.mode === "single");
-  const bareRef = useInert(bare);
   const boundary = useUi((s) => s.settings.boundary);
   const role = paneRole(store, page, node);
   // In a curated page, a pane without a role was opened by following a link: it belongs to the investigation.
   const opened = page && !node.role;
   return {
-    bare,
-    bareRef,
     role,
     origin: opened ? "opened" : role ? "role" : undefined,
     boundary: opened ? boundary : undefined,
@@ -147,19 +139,17 @@ const regionName = (store: JaliStore, title: string, label: string | undefined, 
     : { "aria-labelledby": titleId(store.dom.id, id) };
 
 /** A tab strip in the header, for a pane shown as one of a group's tabs. */
-function GroupLead(props: {
-  group: NonNullable<Frame["group"]>;
-  node: PaneNode;
-  bare: boolean;
-  bareRef: (el: HTMLElement | null) => void;
-}) {
+function GroupLead(props: { group: NonNullable<Frame["group"]>; node: PaneNode; chrome: Chrome }) {
+  // A curated page in Single: the page tabs name the one view and choose it, so the header is visually hidden and
+  // offers nothing (no tab, grip, tuck, maximise or close) that a keyboard user could land on unseen.
+  const hiddenRef = useInert(props.chrome.header === "hidden");
   return (
     <>
-      <div className="jali-bare-inert" ref={props.bareRef}>
+      <div className="jali-bare-inert" ref={hiddenRef}>
         <TabStrip group={props.group} owner={props.node.id} />
       </div>
       {/* The shown tab's: a tab that follows a list says so, and can be kept, as a pane on its own can. */}
-      {props.bare ? null : <FollowControl node={props.node} compact />}
+      {props.chrome.follow ? <FollowControl node={props.node} compact /> : null}
     </>
   );
 }
@@ -167,7 +157,6 @@ function GroupLead(props: {
 export const PaneFrame = /* @__PURE__ */ memo(
   function PaneFrame({ frame, chrome, dropTarget }: Props) {
     const { node, hidden, focused, zoomed, covered, group } = frame;
-    const alone = chrome === ALONE_CHROME;
     const store = useStore();
     // What opened it (the ⋯ button, the pane for a right-click or Shift+F10) gets focus back; else the pane.
     const menu = useMenu<PaneMenuAt>(() => store.dom.pane(node.id));
@@ -180,8 +169,8 @@ export const PaneFrame = /* @__PURE__ */ memo(
     const coveredRef = useInert(covered);
     const isDragged = useUi((s) => s.dnd?.dragged === node.id);
     const { parts, tools, headerRef, narrow } = useHeaderFit(node.id);
-    const { bare, bareRef, role, origin, boundary, badge } = usePagePlace(store, node);
-    const draggable = useGrip(node.id, chrome, bare);
+    const { role, origin, boundary, badge } = usePagePlace(store, node);
+    const draggable = useGrip(node.id, chrome);
     const named = useWorkspaceLabel();
     const full = useFullScreen(node.id, hidden);
     const dom = store.dom.id;
@@ -197,7 +186,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
         data-pane={node.id}
         data-kind={node.ref.kind}
         data-focused={flag(focused)}
-        data-alone={flag(alone)}
+        data-alone={flag(chrome.alone)}
         data-full-screen={flag(full)}
         data-framed={flag(chrome.island && !full)}
         data-zoomed={flag(zoomed)}
@@ -214,10 +203,10 @@ export const PaneFrame = /* @__PURE__ */ memo(
         // The pane's menu from the keyboard (Shift+F10 or the menu key), on the pane or its header: a tab opens its
         // own, and the content's keys are the app's.
         onKeyDown={(e) => {
-          const at = keyMenuAt(e, store, !bare);
+          const at = keyMenuAt(e, store, chrome.menu);
           if (at) menu.open({ pane: node.id, ...at }, e.currentTarget);
         }}
-        className={paneClass(frame, chrome, { alone, full, isDragged, dropTarget })}
+        className={paneClass(frame, chrome, { full, isDragged, dropTarget })}
         style={paneStyle(frame, full)}
       >
         <PaneHeader
@@ -227,7 +216,6 @@ export const PaneFrame = /* @__PURE__ */ memo(
           title={title}
           zoomed={zoomed}
           tabs={!!group}
-          bare={bare}
           draggable={draggable}
           headerRef={headerRef}
           header={parts.header}
@@ -236,7 +224,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
           openMenu={menu.open}
         >
           {group ? (
-            <GroupLead group={group} node={node} bare={bare} bareRef={bareRef} />
+            <GroupLead group={group} node={node} chrome={chrome} />
           ) : (
             <PaneTitle
               node={node}
@@ -244,9 +232,9 @@ export const PaneFrame = /* @__PURE__ */ memo(
               id={titleId(dom, node.id)}
               face={face}
               field={RenameField}
-              bare={bare}
+              follow={chrome.follow}
               badge={badge}
-              rename={() => startRename(store, node.id, bare)}
+              rename={() => startRename(store, node.id, chrome)}
             />
           )}
         </PaneHeader>

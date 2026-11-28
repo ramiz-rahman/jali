@@ -2632,3 +2632,17 @@ who has read one example finds their way in another, and can tell what a part ma
   registration still tells subscribers, since titles and sizes change.
 - **Tests:** `packages/core/tests/late-kind-link.test.ts`: such a link opens the app's layout, and stays unread after
   layout ops and the kind's registration.
+
+## 29 Nov 2026 · A lone pane and a page's Single view are chrome, not the adapter's flags (React restructure)
+
+- **Why:** core models how a pane is presented as a capability record (`Chrome`), but React added two presentations
+  by hand: a lone pane, told by object identity (`chrome === ALONE_CHROME`, which a copied chrome silently fails),
+  and a curated page's Single view, a `bare` flag threaded into six places (the menu, double-click, the content's
+  controls, the buttons, follow and rename, the grip).
+- **Now:** `CHROME` has `alone`, `pageTiled` and `pageOnePane` beside `tiled` and `onePane`, each made once, and
+  `Chrome` says what the bare flag meant: `alone`, `header: "shown" | "hidden"`, `menu`, `follow` and `rename`.
+  `placement()` returns the frames' `chrome` (`page: "single"` gives the page's), so each part asks the capability it
+  needs. Single view looks and behaves as before: the header visually hidden and its tabs inert.
+- **API:** `jali-layout/adapter` "may change in any minor version"; `ALONE_CHROME` is gone (docs/MIGRATION.md).
+- **Tests:** `packages/react/tests/placement.test.ts` (each chrome), and the header, alone and page-mode tests as they
+  were.
