@@ -6,22 +6,15 @@
  * the day plan follow it, so moving through the days (J/K or the arrows) shows each one's spending on the map.
  */
 import { WalletIcon } from "@phosphor-icons/react";
-import {
-  definePane,
-  useCommands,
-  useJaliState,
-  usePaneState,
-  type PaneProps,
-} from "jali-layout/react";
+import { definePane, useCommands, usePaneState, type PaneProps } from "jali-layout/react";
 import { oneOf } from "@jali-examples/shared/store";
 import { useSummary } from "../../state/services";
-import { dayNumber } from "../../trip/plan";
-import { useCursorList } from "../../ui/lib/cursor-list";
 import { BUDGET_CATEGORIES, BUDGET_LABEL, SPENDING } from "../../trip/budget";
 import * as f from "../../trip/format";
 import { Segmented } from "../../ui/atoms/segmented";
+import { useDayList } from "../../ui/lib/use-day-list";
 import { useMoves } from "../../workspace/use-hub";
-import { dayNumberOf, dayRef, KIND } from "../../workspace/refs";
+import { KIND } from "../../workspace/refs";
 import { BudgetField } from "./budget-field";
 import { Bookings } from "./bookings";
 import { ByCategory, ByDay } from "./charts";
@@ -34,27 +27,14 @@ function BudgetPane({ node, focused, select, inPeek }: PaneProps) {
   const summary = useSummary();
   const { plan, budget: b } = summary;
   const [view, setView] = usePaneState<View>("view", "day", { parse: oneOf(["day", "category"]) });
-  // The cursor is on the day Jali has selected, as in the overview: it starts on the day its followers show.
-  const [kept, setCursor] = usePaneState<number>("cursor", 1, { parse: dayNumber });
-  const selected = useJaliState((s) => dayNumberOf(s.selection[node.id]?.ref));
-  const cursor = (!inPeek && selected) || kept;
-  const moveTo = (n: number) => {
-    setCursor(n);
-    select(dayRef(n));
-  };
-  const list = useCursorList({
-    items: plan.days.map((d) => d.n),
-    cursor,
-    onMove: moveTo,
+  // The days lead the map and the day plan, as the overview's do.
+  const list = useDayList({
+    node,
+    select,
+    inPeek,
+    focused,
+    days: plan.days.map((d) => d.n),
     onOpen: moves.showDay,
-    actions: [
-      {
-        id: "open-day",
-        title: `Open Day ${cursor}`,
-        keys: ["Enter"],
-        run: () => moves.showDay(cursor),
-      },
-    ],
   });
   useCommands(inPeek || view !== "day" ? [] : list.commands);
 
@@ -107,21 +87,7 @@ function BudgetPane({ node, focused, select, inPeek }: PaneProps) {
         ))}
       </ul>
 
-      {view === "day" ? (
-        <ByDay
-          summary={summary}
-          list={{
-            idPrefix: `${node.id}-day`,
-            cursor,
-            active: focused,
-            onKeyDown: list.onKeyDown,
-            press: list.press,
-            listProps: list.listProps,
-          }}
-        />
-      ) : (
-        <ByCategory budget={b} />
-      )}
+      {view === "day" ? <ByDay summary={summary} list={list} /> : <ByCategory budget={b} />}
 
       <p className="budget-note muted small">
         <WalletIcon size={14} aria-hidden /> The hotels and the flight are booked ahead. What is

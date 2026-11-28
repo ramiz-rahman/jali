@@ -5,34 +5,26 @@ import { DayMark } from "../../ui/atoms/day-mark";
 import * as f from "../../trip/format";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
+import type { DayList } from "../../ui/lib/use-day-list";
 
 /** A day in the list: its mark, date, title and photos, how it travels, and what it costs. A drop target too. */
 export function DayRow({
-  id,
   summary: { day: d, totals, budget },
-  selected,
-  active,
+  option,
   dropping,
-  onClick,
 }: {
-  id: string;
   summary: DaySummary;
-  selected: boolean;
-  active: boolean;
+  /** Its props as an option of the list (ui/lib/use-day-list.ts). */
+  option: ReturnType<DayList["option"]>;
   dropping: boolean;
-  onClick: () => void;
 }) {
   return (
     <div
-      id={id}
-      role="option"
-      aria-selected={selected}
-      data-active={active || undefined}
+      {...option}
       data-drop-day={d.n}
       data-drop-end=""
       data-dropping={dropping || undefined}
       className="trip-day"
-      onClick={onClick}
     >
       <DayMark n={d.n} />
       <span className="trip-day-text">

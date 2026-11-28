@@ -4,52 +4,24 @@
  * trip, one bar per category, against the budget (or the total, when that is more).
  */
 import { WarningIcon } from "@phosphor-icons/react";
-import type { KeyboardEvent } from "react";
 import { BUDGET_CATEGORIES, BUDGET_LABEL, SPENDING, type TripBudget } from "../../trip/budget";
 import type { TripSummary } from "../../trip/summary";
 import { DayMark } from "../../ui/atoms/day-mark";
 import * as f from "../../trip/format";
-
-/** How the pane drives the list of days: the cursor, its keys and a press, from `useCursorList`. */
-export interface DayListProps {
-  /** The rows' ids start with it, for `aria-activedescendant`. */
-  idPrefix: string;
-  cursor: number;
-  active: boolean;
-  onKeyDown: (e: KeyboardEvent) => void;
-  press: (n: number) => void;
-  listProps: Record<string, string>;
-}
+import type { DayList } from "../../ui/lib/use-day-list";
 
 /**
  * The days, as a list the map and the day plan follow (Budget's layout links them to it), each with its spending
  * split by category and the allowance marked.
  */
-export function ByDay({ summary, list }: { summary: TripSummary; list: DayListProps }) {
+export function ByDay({ summary, list }: { summary: TripSummary; list: DayList }) {
   const b = summary.budget;
   // The scale: the day that spends most or the allowance, whichever is more, so the allowance's mark always fits.
   const scale = Math.max(...b.days.map((d) => d.spend), b.allowance, 1) * 1.08;
   return (
-    <div
-      className="budget-days"
-      role="listbox"
-      aria-label="Days"
-      tabIndex={0}
-      aria-activedescendant={`${list.idPrefix}-${list.cursor}`}
-      onKeyDown={list.onKeyDown}
-      {...list.listProps}
-    >
+    <div className="budget-days" {...list.listbox}>
       {summary.days.map(({ day, budget: d }) => (
-        <div
-          key={d.n}
-          id={`${list.idPrefix}-${d.n}`}
-          role="option"
-          aria-selected={d.n === list.cursor}
-          data-active={(d.n === list.cursor && list.active) || undefined}
-          className="budget-day"
-          data-over={d.over || undefined}
-          onClick={() => list.press(d.n)}
-        >
+        <div key={d.n} {...list.option(d.n)} className="budget-day" data-over={d.over || undefined}>
           <span className="budget-day-label">
             {/* The mark is the day's number; its date beside it, as the overview's days print it. */}
             <DayMark n={d.n} size="sm" />
