@@ -6,7 +6,7 @@ import * as core from "../layout/engine";
 import type { LayoutInput } from "../layout/build";
 import type { Direction, Layout } from "../layout/types";
 import type { PaneErrorInfo } from "../pane-kinds";
-import { readLayout } from "../actions/layout";
+import { showableLayout } from "../actions/layout";
 import type { Env, Preset } from "../env";
 import type { StoragePort } from "../ports";
 import { initialArea } from "../tokens";
@@ -133,7 +133,7 @@ export function firstLayout(
 ): { layout: Layout; preset?: Preset; page?: true } {
   // A copy (the app's own object is never frozen or kept). A ref its kind's params can't read still opens, in the
   // kind's `Missing`, as an app's layout always has.
-  const read = (input: LayoutInput | (() => LayoutInput)) => readLayout(input, env, false);
+  const read = (input: LayoutInput | (() => LayoutInput)) => showableLayout(input, env, false);
   // Why the layout given can't be shown, for development and for the error when nothing can be.
   const why = () => (given ? core.validate(given, env.kinds.registry(), { params: false }) : null);
   const done = (r: { layout: Layout; preset?: Preset; page?: true }) => {

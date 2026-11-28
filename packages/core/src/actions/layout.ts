@@ -33,7 +33,7 @@ export function preset(x: Snapshot, id: string | undefined, own = false): Outcom
   if (!p) return null;
   const saved = own ? undefined : p.saved?.();
   // A preset's own layout is checked too: one that names a kind this instance no longer has can't be shown.
-  const built = (saved && readLayout(saved, env)) || readLayout(p.build, env);
+  const built = (saved && showableLayout(saved, env)) || showableLayout(p.build, env);
   if (!built) return refuse("invalid");
   // Fitted around the pane people start in (`focus`), so a phone shows that one; else the first.
   const initial = startPane(p, built) ?? core.tree.panes(built.root)[0]?.id;
@@ -70,7 +70,7 @@ export const resetLayout = (x: Snapshot) => preset(x, x.s.presetId, true);
 
 /** `input` as a layout this instance can show (a copy), or undefined: it names a kind it doesn't have, has two panes
  *  with one id, is malformed, or building it threw. */
-export function readLayout(
+export function showableLayout(
   input: LayoutInput | (() => LayoutInput),
   env: Pick<Snapshot["env"], "kinds">,
   params?: boolean,
@@ -137,14 +137,9 @@ export function arrive(
  */
 export function restoreLayout(x: Snapshot, input: LayoutInput): Outcome {
   const { s, ctx, env } = x;
-  let layout: Layout;
-  try {
-    layout = structuredClone(toLayout(input));
-  } catch {
-    return refuse("invalid");
-  }
   // Malformed is "invalid"; larger than a link holds is "blocked", by the budget every change meets (state/apply.ts).
-  if (!core.validate(layout, env.kinds.registry(), { limits: false }).ok) return refuse("invalid");
+  const layout = showableLayout(input, env);
+  if (!layout) return refuse("invalid");
   const panes = core.tree.panes(layout.root);
   const ids = new Set(panes.map((p) => p.id));
   const history = s.view.focusHistory.filter((id) => ids.has(id));

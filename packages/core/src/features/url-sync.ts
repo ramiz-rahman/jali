@@ -8,7 +8,7 @@
  */
 import { presetById } from "../env";
 import type { ConfirmState, JaliStore } from "../state/store";
-import { arrive, preset, readLayout } from "../actions/layout";
+import { arrive, preset, showableLayout } from "../actions/layout";
 import {
   isChange,
   refuse,
@@ -100,7 +100,7 @@ function arriveBroken(
   latest: Latest,
 ): ActionResult {
   const p = presetById(store.env, named ?? store.get().presetId);
-  const built = p && readLayout(p.build, store.env);
+  const built = p && showableLayout(p.build, store.env);
   url.keepBroken(r.broken);
   const said: Change = {
     op: "patch",
