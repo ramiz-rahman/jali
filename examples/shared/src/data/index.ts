@@ -90,5 +90,7 @@ export function createDataLayer(
     },
     stats: () => ({ fetches, cacheHits }),
     format: (column) => dataset.format?.(column),
+    nameOf: (table, row) =>
+      (dataset.name ? dataset.name(table, row) : (row.name ?? row.title)) ?? null,
   };
 }

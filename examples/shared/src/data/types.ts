@@ -22,6 +22,8 @@ export interface Dataset {
   load(db: PGliteInterface): Promise<void>;
   /** How a column's values read, by its name: money in cents, JSON. Default: as they are. */
   format?(column: string): ColumnFormat | undefined;
+  /** What a row is called, when it has a name: a launch's mission. Default: its `name`, else its `title`. */
+  name?(table: TableName, row: Row): string | number | null | undefined;
   /** What a record calls the rows of `table` that point at it through `column` ("Satellites it owns"). Default:
    *  "Orders by this customer", from the names. */
   related?(table: TableName, column: string): string | undefined;
@@ -110,6 +112,8 @@ export interface DataLayer {
   stats(): { fetches: number; cacheHits: number };
   /** How a column of that name reads, as the dataset says (`Dataset.format`): a query's result columns too. */
   format(column: string): ColumnFormat | undefined;
+  /** What a row of `table` is called, as the dataset says (`Dataset.name`), or null when it has no name. */
+  nameOf(table: TableName, row: Row): string | number | null;
 }
 
 /** Shared object reference used by pane consumers. */

@@ -80,5 +80,7 @@ export const gcat: Dataset = {
       await db.query(`COPY ${table} FROM '/dev/blob'`, [], { blob: new Blob([text]) });
     await db.exec(KEYS);
   },
+  // A launch is known by its mission ("Sputnik 1"); everything else has a name.
+  name: (table, row) => (table === "launches" ? row.mission : row.name),
   related: (table, column) => RELATED[`${table}.${column}`],
 };

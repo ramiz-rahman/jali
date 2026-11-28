@@ -7,6 +7,7 @@ import type { ColumnInfo, ObjectRef, Relation, Row, TableInfo, TableName } from 
 import {
   errorText,
   isLoading,
+  useNameOf,
   useTableInfo,
   useRecord,
   useRelations,
@@ -56,6 +57,7 @@ export function RecordPane({
     openLink,
   });
   const update = useUpdateRow();
+  const nameOf = useNameOf();
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState<Set<string>>(() => new Set());
@@ -86,7 +88,7 @@ export function RecordPane({
   const row = rec.data;
 
   // The header says which record ("customer 1"); the body adds its name, when it has one, rather than say that again.
-  const named = row.name ?? row.title ?? row.mission ?? null;
+  const named = nameOf(table, row);
   // A record whose id is its name (a rocket, "Sputnik 8K71PS") is named by the header already.
   const name = named !== null && String(named) !== id ? named : null;
   const commit = (c: ColumnInfo) => {

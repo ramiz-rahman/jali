@@ -81,6 +81,8 @@ export function useResultRows(runId: string, offset: number, limit: number, opti
 }
 /** How a column of that name reads (`DataLayer.format`), for a grid whose columns aren't a table's: a query's result. */
 export const useFormat = () => useDataLayer().format;
+/** What a row is called (`DataLayer.nameOf`). */
+export const useNameOf = () => useDataLayer().nameOf;
 
 export function useUpdateRow() {
   const layer = useDataLayer();
