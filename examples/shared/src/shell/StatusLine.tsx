@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { useDataLayer } from "../data/react";
 import { Activity, useJaliModel, useJaliState, Shelf } from "jali-layout/react";
 import { BuiltWithJali, Maker } from "../maker/maker";
 import { useShowStats } from "./stats-pref";
-import { useShellMode } from "./mode";
+import { countParts, useShellMode } from "./mode";
 
 export function StatusLine() {
   const tucked = useJaliState((s) => s.layout.overlay?.tucks?.length ?? 0);
@@ -33,19 +33,19 @@ function PaneCount() {
   const tucked = useJaliState((s) => s.layout.overlay?.tucks?.length ?? 0);
   // Panes a curated page hides: no slot and no tab.
   const off = useJaliState((s) => s.layout.overlay?.hidden?.length ?? 0);
-  const folded = m.panes.filter((p) => p.where === "folded").length;
-  const n = m.panes.length - off;
-  const [one, many] = mode.noun;
-  const parts = [
-    `${n} ${n === 1 ? one : many}${mode.onScreen ? " on screen" : ""}`,
-    mode.hidden && off ? `${off} hidden` : "",
-    tucked ? `${tucked} tucked` : "",
-    folded ? `${folded} folded` : "",
-    `Focus: ${focused ? (m.pane(focused)?.title ?? "pane") : "none"}`,
-  ];
+  const parts = countParts(mode, {
+    panes: m.panes.length - off,
+    hidden: off,
+    tucked,
+    folded: m.panes.filter((p) => p.where === "folded").length,
+    focus: focused ? (m.pane(focused)?.title ?? "pane") : undefined,
+  });
   return (
     <span className="status-main" data-testid="status-main">
-      {parts.filter(Boolean).join(" · ")}
+      {/* Each part its own text, as the parts always were. */}
+      {parts.map((part, i) => (
+        <Fragment key={i}>{part}</Fragment>
+      ))}
     </span>
   );
 }

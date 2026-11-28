@@ -1,11 +1,11 @@
 import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { definePane, useActivity, type PaneProps } from "jali-layout/react";
-import type { ParamValue } from "jali-layout";
+import type { PaneActivity, ParamValue } from "jali-layout";
 import { useState } from "react";
 import type { TableInfo, Row } from "../../../data/types";
 import { useNameOf, useTableInfo, useRecord, useRelated } from "../../../data/hooks";
 import { singular, tableRef } from "../../../data/refs";
-import { isLoading } from "../../../ui/lib/gate";
+import { isLoading, type Gateable } from "../../../ui/lib/gate";
 import { Shell } from "../../../ui/atoms/states";
 import { Loaded } from "../../../ui/molecules/Loaded";
 import { Field } from "./Field";
@@ -56,21 +56,13 @@ export function RecordPane({
       return n;
     });
 
-  useActivity(
-    editor.pending
-      ? "working"
-      : isLoading(rec)
-        ? "loading"
-        : rec.isError || editor.failed
-          ? "error"
-          : "idle",
-  );
+  useActivity(activityOf(rec, editor));
 
   return (
     <Loaded
       queries={[cat, rec]}
       value={info && row ? { info, row } : undefined}
-      gone={!info ? `Table "${table}"` : `${singular(table)} ${id}`}
+      gone={goneOf(table, id, info)}
       onRetry={() => {
         void rec.refetch();
       }}
@@ -91,6 +83,17 @@ export function RecordPane({
     </Loaded>
   );
 }
+
+/** What the record pane is doing: saving, reading its record, or failed at either. */
+function activityOf(rec: Gateable, editor: FieldEditor): PaneActivity {
+  if (editor.pending) return "working";
+  if (isLoading(rec)) return "loading";
+  return rec.isError || editor.failed ? "error" : "idle";
+}
+
+/** What isn't there: the table, else the record. */
+const goneOf = (table: string, id: string, info: TableInfo | undefined) =>
+  info ? `${singular(table)} ${id}` : `Table "${table}"`;
 
 function RecordBody({
   table,

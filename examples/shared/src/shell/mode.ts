@@ -6,7 +6,7 @@
 import type { CSSProperties } from "react";
 import { useJaliState } from "jali-layout/react";
 
-const MODES = {
+export const MODES = {
   page: {
     /** What the top bar holds: the page's own bar, or the presets. */
     bar: "page",
@@ -44,3 +44,23 @@ export type ShellMode = (typeof MODES)[keyof typeof MODES];
 /** The mode the shell is in: a page while Jali shows one, else a layout. */
 export const useShellMode = (): ShellMode =>
   MODES[useJaliState((s) => (s.page ? "page" : "layout"))];
+
+/**
+ * The status line's count, in the mode's words: "3 panes · 1 hidden · 2 tucked · Focus: launches". In parts, as the
+ * line renders them, so each stays its own run of text.
+ */
+export function countParts(
+  mode: ShellMode,
+  c: { panes: number; hidden: number; tucked: number; folded: number; focus: string | undefined },
+): string[] {
+  const [one, many] = mode.noun;
+  return [
+    `${c.panes} ${c.panes === 1 ? one : many}${mode.onScreen ? " on screen" : ""}`,
+    mode.hidden && c.hidden ? ` · ${c.hidden} hidden` : "",
+    c.tucked ? ` · ${c.tucked} tucked` : "",
+    c.folded ? ` · ${c.folded} folded` : "",
+    " · ",
+    "Focus: ",
+    c.focus ?? "none",
+  ].filter(Boolean);
+}
