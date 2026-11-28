@@ -11,8 +11,9 @@ import type { QueryClient } from "@tanstack/react-query";
 export type TableName = string;
 
 /**
- * A database an app starts with: its tables, how to fill them, and how its names read. Loan review's is the sample
- * (sample-sql.ts); Data Studio's is GCAT's record of every orbital launch (examples/data-studio/src/data/gcat.ts).
+ * A database an app starts with: its tables, how to fill them, and how its names read. Each app has its own: Data
+ * Studio's is GCAT's record of every orbital launch (examples/data-studio/src/data/gcat.ts), Loan review's a made-up
+ * lender's book (loan-book.ts, for now).
  */
 export interface Dataset {
   /** Its tables, in the order a catalog lists them. */
@@ -107,6 +108,8 @@ export interface DataLayer {
   invalidateEntities(keys: EntityKey[]): Promise<void>;
   /** Count of network-equivalent fetches (PGlite calls), for proving "no extra request" in the demo. */
   stats(): { fetches: number; cacheHits: number };
+  /** How a column of that name reads, as the dataset says (`Dataset.format`): a query's result columns too. */
+  format(column: string): ColumnFormat | undefined;
 }
 
 /** Shared object reference used by pane consumers. */

@@ -14,11 +14,10 @@ import {
   type PaneProps,
 } from "jali-layout/react";
 import { useEffect, useRef, useState } from "react";
-import { resultFormat } from "@jali-examples/shared/data/labels";
 import { text } from "@jali-examples/shared/store";
 import type { ResultHandle, Row } from "@jali-examples/shared/data/types";
 import { Grid, type GridColumn } from "@jali-examples/shared/panes/grid/Grid";
-import { errorText, useRun } from "@jali-examples/shared/data/hooks";
+import { errorText, useFormat, useRun } from "@jali-examples/shared/data/hooks";
 import { formatCount, formatMs } from "@jali-examples/shared/panes/format";
 import { chartRef } from "@jali-examples/shared/panes/shared/refs";
 import { Empty, ErrorState, Loading, Shell } from "@jali-examples/shared/panes/shared/states";
@@ -201,6 +200,7 @@ function ResultGrid({
   focused: boolean;
 }) {
   const [sel, setSel] = useState<number | null>(null);
+  const format = useFormat();
   const w = useResultWindow(handle.runId, handle.rowCount, paused);
   useEffect(() => {
     setSel(null);
@@ -209,7 +209,7 @@ function ResultGrid({
   const columns: GridColumn[] = handle.columns.map((name) => ({
     name,
     type: typeFromRows(rows, name),
-    format: resultFormat(name),
+    format: format(name),
   }));
   if (w.q.isError) return <ErrorState message={errorText(w.q) ?? ""} />;
   if (!handle.rowCount) return <Empty title="No rows" hint="The query ran and matched nothing." />;

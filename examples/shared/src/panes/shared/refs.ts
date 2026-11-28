@@ -34,7 +34,7 @@ export function foreignKeyRef(
   return recordRef(column.references.table, String(value));
 }
 
-export { singular } from "../../data/tables";
+export { singular } from "../../data/names";
 
 export function tableInfoOf(catalog: TableInfo[] | undefined, name: string): TableInfo | undefined {
   return catalog?.find((t) => t.name === name);

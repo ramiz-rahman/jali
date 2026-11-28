@@ -1,4 +1,4 @@
-import { singular } from "./tables";
+import { singular } from "./names";
 import { keys } from "./keys";
 import { ident, condition, contains, idFields } from "./sql";
 import type { DataLayer, Dataset, EntityKey, Relation, Row, TableInfo, TableName } from "./types";
@@ -199,9 +199,7 @@ export function createDataApi(deps: {
       for (const g of group(pointing)) {
         const name = g.table.replaceAll("_", " ").replace(/^./, (x) => x.toUpperCase());
         rel.push({
-          label:
-            dataset.related?.(g.table, g.column) ??
-            `${name} ${g.table === "reviews" ? "of" : "by"} this ${singular(table)}`,
+          label: dataset.related?.(g.table, g.column) ?? `${name} by this ${singular(table)}`,
           table: g.table,
           where: g.where,
           count: 0,
@@ -262,13 +260,6 @@ export function createDataApi(deps: {
       }
       const idWhere = idFields(primaryKeys, meta, id);
       const w = condition(idWhere, fields.length + 1);
-      const previous =
-        table === "products" && fields.includes("price_cents")
-          ? await call<Row>(
-              `SELECT price_cents FROM products WHERE ${condition(idWhere).sql}`,
-              Object.values(idWhere),
-            )
-          : undefined;
       const assignments = fields.map((c, i) => `${ident(c)} = $${i + 1}`).join(", ");
       const updated = await call<Row>(
         `UPDATE ${ident(table)} SET ${assignments} WHERE ${w.sql} RETURNING *`,
@@ -276,14 +267,6 @@ export function createDataApi(deps: {
       );
       if (!updated.rows.length) return [];
       const changed: EntityKey[] = [{ table, id }];
-      if (previous?.rows[0] && previous.rows[0].price_cents !== updated.rows[0]!.price_cents) {
-        const audit = await call<{ id: number }>(
-          `SELECT id FROM audit_log WHERE entity_type='product' AND entity_id=$1
-          AND action='price_changed' ORDER BY id DESC LIMIT 1`,
-          [id],
-        );
-        if (audit.rows[0]) changed.push({ table: "audit_log", id: String(audit.rows[0].id) });
-      }
       for (const result of results.values())
         if (result.table === table)
           result.rows = result.rows.map((row) => {

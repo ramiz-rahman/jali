@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { singular } from "./tables";
+import { singular } from "./names";
 
 describe("table names", () => {
   it("names one row of a table", () => {

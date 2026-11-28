@@ -1,7 +1,6 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { QueryClient, hashKey } from "@tanstack/react-query";
 import { workerDatabase } from "./worker";
-import { sampleDataset } from "./sample-sql";
 import { createResultStore } from "./result-store";
 import { createCatalog } from "./catalog";
 import { createDataApi, createEntities } from "./entities";
@@ -17,7 +16,7 @@ const key = (e: EntityKey) => `${e.table}:${e.id}`;
  * and every query run off its thread. Without one, the database runs in the page, as tests and a small dataset do.
  */
 export function createDataLayer(
-  dataset: Dataset = sampleDataset,
+  dataset: Dataset,
   { worker }: { worker?: () => Worker } = {},
 ): DataLayer {
   const inWorker = worker ? workerDatabase(worker()) : undefined;
@@ -90,5 +89,6 @@ export function createDataLayer(
       });
     },
     stats: () => ({ fetches, cacheHits }),
+    format: (column) => dataset.format?.(column),
   };
 }

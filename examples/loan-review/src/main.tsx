@@ -3,6 +3,7 @@
  * views from those parties) and mounts it.
  */
 import { createDataLayer } from "@jali-examples/shared/data";
+import { loanBook } from "@jali-examples/shared/data/loan-book";
 import { start } from "@jali-examples/shared/start";
 import { loadParties } from "./data/parties";
 import { LOAN_REVIEW } from "./workspace/page";
@@ -22,5 +23,5 @@ import "@fontsource/be-vietnam-pro/latin-500.css";
 import "@fontsource/be-vietnam-pro/latin-600.css";
 import "./styles/theme.css";
 
-const data = createDataLayer();
+const data = createDataLayer(loanBook);
 void loadParties(data.api).then((parties) => start(createLoanReview(parties), LOAN_REVIEW, data));

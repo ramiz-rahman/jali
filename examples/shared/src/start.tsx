@@ -1,8 +1,7 @@
-/** Starts an app on the shared sample database and shell: Data Studio and Loan review differ only in their workspace. */
+/** Starts an app on the shared database and shell: Data Studio and Loan review differ in their workspace and data. */
 import { createRoot } from "react-dom/client";
 import type { Jali } from "jali-layout";
 import { storeOf } from "jali-layout/adapter";
-import { createDataLayer } from "./data";
 import type { DataLayer } from "./data/types";
 import { App, type AppChrome } from "./shell/App";
 // Jali's faces, which these apps use as their own (tokens.css), then the shell's styles and Jali's.
@@ -15,11 +14,11 @@ import "./shell/styles/index.css";
 import "jali-layout/styles.css";
 
 /**
- * Mounts the app. `chrome` is what its bar says (its name; on a curated page, what one item is called). `data` is the
- * sample database, when the app made it first to read from it before its workspace (Loan review's bindings);
- * otherwise one is made here.
+ * Mounts the app. `chrome` is what its bar says (its name; on a curated page, what one item is called). `data` is its
+ * database (`createDataLayer(dataset)`), which an app may read from before it makes its workspace (Loan review's
+ * bindings).
  */
-export function start(jali: Jali, chrome: AppChrome, data: DataLayer = createDataLayer()) {
+export function start(jali: Jali, chrome: AppChrome, data: DataLayer) {
   // Right-to-left mode (`?dir=rtl`): the page reads right to left, as an Arabic or Hebrew app does. Jali follows the page.
   if (new URLSearchParams(location.search).get("dir") === "rtl")
     document.documentElement.dir = "rtl";
