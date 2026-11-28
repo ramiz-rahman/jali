@@ -15,14 +15,14 @@
 import { aggregate, MINUTE } from "../bars";
 import { isBond } from "../classes";
 import { readWith, createTopicHub } from "../topics";
-import type { Bar, Headline, MarketData, Quote, Range, Topic, Trade } from "../types";
+import type { Bar, MarketData, Quote, Range, Topic, Trade } from "../types";
 import { bookOf } from "./book";
 import { dayOf, dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
 import { createDailyBars, DAYS_SHOWN, pathBars, SLOTTED_DAYS } from "./history";
 import { INSTRUMENTS, type SimInstrument } from "./instruments";
 import { createLive, newSlot, round, type Live } from "./live";
 import { createModel, indexLevel } from "./model";
-import { newsOf, type Dated } from "./news";
+import { createNewsFeed } from "./feed";
 import { noise, STREAM } from "./random";
 import {
   lastBefore,
@@ -58,7 +58,6 @@ export interface Simulator extends MarketData {
 
 /** Recent trades kept for a tape. */
 const TAPE = 200;
-const MAX_NEWS = 300;
 
 /** What one tick did to an instrument: its price changed; a trade printed. */
 interface Tick {
@@ -85,10 +84,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
   let day = Number.NaN;
   /** The day's slots: what slot.ts needs of the market. */
   let ctx: SlotContext = { seed, day, ticks: TICKS, tickMs, model };
-  /** Headlines out so far (newest first), those still to come today (oldest first), and those new this tick. */
-  let news: Headline[] = [];
-  let upcoming: Headline[] = [];
-  let freshNews: Headline[] = [];
+  const feed = createNewsFeed(model, instruments);
   /** What the last move changed: the instruments whose price moved or traded, and those that traded. */
   let changes = { moved: new Set<string>(), traded: new Set<string>() };
 
@@ -104,19 +100,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       l.slot = newSlot(-1);
     }
     minuteBars.clear();
-    // Yesterday's news and today's, each numbered by its day so a headline keeps its id.
-    const numbered = (items: Dated[], of: number): Headline[] =>
-      items.map(({ time, draft }, i) => ({ id: of * 1000 + i, time, ...draft }));
-    const items = [
-      ...numbered(newsOf({ model, instruments }, d - 1, false), d - 1),
-      ...numbered(newsOf({ model, instruments }, d, true), d),
-    ];
-    news = items
-      .filter((h) => h.time <= now)
-      .reverse()
-      .slice(0, MAX_NEWS);
-    upcoming = items.filter((h) => h.time > now);
-    freshNews = [...news];
+    feed.setDay(d, now);
   }
 
   /** Before each slot: the day's volume, turnover, and highest and lowest price so far. */
@@ -201,12 +185,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       note(l, tick);
     }
 
-    while (upcoming.length && upcoming[0]!.time <= now) {
-      const h = upcoming.shift()!;
-      news.unshift(h);
-      freshNews.push(h);
-    }
-    if (news.length > MAX_NEWS) news.length = MAX_NEWS;
+    feed.advance(now);
   }
 
   /** The slot's trades whose ticks have come, up to tick `j`. */
@@ -365,7 +344,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     book: (t) => bookOf(live(t.symbol), now),
     trades: (t) => [...tapeOf(live(t.symbol))],
     bars: (t) => barsOf(live(t.symbol), t.range),
-    news: ({ symbol }) => (symbol ? news.filter((h) => h.symbols.includes(symbol)) : [...news]),
+    news: ({ symbol }) => feed.headlines(symbol),
     clock: () => now,
   });
   const hub = createTopicHub(read);
@@ -381,7 +360,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       case "trades":
         return changes.traded.has(t.symbol);
       case "news":
-        return freshNews.some((h) => !t.symbol || h.symbols.includes(t.symbol));
+        return feed.fresh(t.symbol);
       case "clock":
         return true;
     }
@@ -389,11 +368,11 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
 
   function settle() {
     hub.notify(changed);
-    freshNews = [];
+    feed.settle();
   }
 
   moveTo(now, false);
-  freshNews = [];
+  feed.settle();
 
   return {
     instruments,
