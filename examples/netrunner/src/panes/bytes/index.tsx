@@ -8,13 +8,15 @@
  * field; Escape lets go. A header in the strip, or a field in the dissection, is held the same way. A decrypted QUIC
  * Initial can be shown as it was on the wire or as plaintext.
  */
-import { useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Binary } from "lucide-react";
 import { SegmentedControl } from "#src/vendor/cyberspec/components/ui/segmented-control.tsx";
 import { byteIndex, displayLayer } from "#src/packets/fields.ts";
 import { endPreview, highlightKey, lockField, previewField } from "#src/packets/highlight.ts";
 import { LAYER_NAMES } from "#src/packets/types.ts";
 import { runKey } from "#src/ui/lib/keys.ts";
+import { useWidth } from "#src/ui/lib/use-width.ts";
+import { usePaneBody } from "#src/ui/molecules/pane-body.tsx";
 import { useHighlight } from "../capture";
 import { definePacketPane, type PacketPaneProps } from "../packet-pane";
 import { Matrix } from "./matrix";
@@ -41,21 +43,8 @@ function Dump({ capture, packet: p }: PacketPaneProps) {
   const [mode, setMode] = useState<"wire" | "plain">("wire");
   const data = mode === "plain" && p.plain ? p.plain : p.data;
 
-  const host = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(600);
   // Measured on the pane's body, not the deck: side by side, the deck narrows itself to what it holds.
-  useLayoutEffect(() => {
-    const el = host.current?.parentElement;
-    if (!el) return;
-    const measure = () => {
-      const css = getComputedStyle(el);
-      setWidth(el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight));
-    };
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    measure();
-    return () => ro.disconnect();
-  }, []);
+  const width = useWidth(usePaneBody(), { content: true });
   // Side by side from a modest width, the dump at eight bytes a row or sixteen; the decoder takes what is left.
   const wide = width >= STACK;
   const perRow = (wide ? width - GAP - READOUT : width) >= SIXTEEN ? 16 : 8;
@@ -123,7 +112,6 @@ function Dump({ capture, packet: p }: PacketPaneProps) {
 
   return (
     <div
-      ref={host}
       className="pk-bytes-deck"
       data-wide={wide ? "" : undefined}
       style={
