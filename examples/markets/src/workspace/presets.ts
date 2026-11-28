@@ -23,28 +23,6 @@ export interface Desk extends PresetOptions {
   tab: string;
 }
 
-/** The one desk on real prices, from Kraken; its book and trades are the exchange's own. */
-const crypto: Desk = {
-  id: "crypto",
-  label: "Crypto desk",
-  tab: "Crypto",
-  layout: row(
-    pane(watchlist({ list: "crypto" }), { id: "watch", weight: 0.9 }),
-    column(
-      { weight: 1.7 },
-      pane(chart({ symbol: "BTCUSD" }), { id: "chart", ...follows, weight: 1.5 }),
-      row(
-        pane(book({ symbol: "BTCUSD" }), { id: "book", ...follows }),
-        pane(tape({ symbol: "BTCUSD" }), { id: "tape", ...follows }),
-      ),
-    ),
-    column(
-      pane(quote({ symbol: "BTCUSD" }), { id: "quote", ...follows }),
-      pane(blotter(), { id: "blotter", weight: 1.3 }),
-    ),
-  ),
-};
-
 export const desks: Desk[] = [
   {
     id: "equities",
@@ -67,7 +45,27 @@ export const desks: Desk[] = [
       ),
     ),
   },
-  crypto,
+  // The one desk on real prices, from Kraken; its book and trades are the exchange's own.
+  {
+    id: "crypto",
+    label: "Crypto desk",
+    tab: "Crypto",
+    layout: row(
+      pane(watchlist({ list: "crypto" }), { id: "watch", weight: 0.9 }),
+      column(
+        { weight: 1.7 },
+        pane(chart({ symbol: "BTCUSD" }), { id: "chart", ...follows, weight: 1.5 }),
+        row(
+          pane(book({ symbol: "BTCUSD" }), { id: "book", ...follows }),
+          pane(tape({ symbol: "BTCUSD" }), { id: "tape", ...follows }),
+        ),
+      ),
+      column(
+        pane(quote({ symbol: "BTCUSD" }), { id: "quote", ...follows }),
+        pane(blotter(), { id: "blotter", weight: 1.3 }),
+      ),
+    ),
+  },
   {
     id: "rates",
     label: "Rates desk",
