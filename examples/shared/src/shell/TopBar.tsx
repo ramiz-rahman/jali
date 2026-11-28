@@ -5,6 +5,7 @@ import { LinkSimpleHorizontalIcon } from "@phosphor-icons/react/dist/csr/LinkSim
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { SquaresFourIcon } from "@phosphor-icons/react/dist/csr/SquaresFour";
 import { IconButton, useJaliShortcut, useJali, useJaliState, PageBar } from "jali-layout/react";
+import { useShellMode } from "./mode";
 import { copyLink } from "jali-layout";
 import { JaliLockup } from "./JaliLockup";
 import type { AppChrome } from "./App";
@@ -80,7 +81,7 @@ function LayoutsMenu() {
 export function TopBar({ name, itemNoun = "item", credit }: AppChrome) {
   const store = useJali();
   const paletteKeys = useJaliShortcut("palette.toggle");
-  const page = useJaliState((s) => !!s.page);
+  const mode = useShellMode();
   return (
     <header className="topbar" data-jali-chrome="">
       <div className="brand">
@@ -107,7 +108,7 @@ export function TopBar({ name, itemNoun = "item", credit }: AppChrome) {
           </span>
         )}
       </div>
-      {page ? (
+      {mode.bar === "page" ? (
         <PageBar />
       ) : !store.presets.length ? null : (
         <>
@@ -120,7 +121,7 @@ export function TopBar({ name, itemNoun = "item", credit }: AppChrome) {
       <div className="topbar-right">
         <IconButton
           onClick={() => void copyLink(store)}
-          label={page ? `Copy link to this ${itemNoun}` : "Copy link to this layout"}
+          label={`Copy link to this ${mode.linkTo === "item" ? itemNoun : "layout"}`}
           title="Copy link"
         >
           <LinkSimpleHorizontalIcon size={16} aria-hidden />
