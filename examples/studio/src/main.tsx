@@ -6,7 +6,7 @@
 import { createRoot } from "react-dom/client";
 import { connectMediaKeys } from "./audio/mediaKeys";
 import { workOn } from "./panes/library";
-import { sessionInLayout } from "./panes/links";
+import { sessionInLayout } from "./panes/shared/links";
 import { createServices } from "./services";
 import { FIRST_SESSION } from "./sessions/ids";
 import { loadSession } from "./sessions/load";

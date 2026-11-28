@@ -9,8 +9,8 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { keyHint } from "jali-layout";
 import { useCommands } from "jali-layout/react";
-import { Key, type KeyProps } from "../ui/atoms/Key";
-import { typingIn } from "../ui/lib/input";
+import { Key, type KeyProps } from "../../ui/atoms/Key";
+import { typingIn } from "../../ui/lib/input";
 
 /**
  * A key an action answers to: `KeyboardEvent.key` (a letter in either case), with the modifiers it needs. Any other

@@ -6,7 +6,7 @@
  * (`clipOf`, beside its kind in clip/).
  */
 import type { ObjectRef } from "jali-layout";
-import { isSession, type SessionId } from "../sessions/ids";
+import { isSession, type SessionId } from "../../sessions/ids";
 
 /** The session `ref` names, if it names one in the library. */
 export function sessionOf(ref: ObjectRef | undefined): SessionId | undefined {

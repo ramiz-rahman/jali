@@ -10,10 +10,10 @@
 import type { ComponentType } from "react";
 import type { ObjectRef } from "jali-layout";
 import { definePane, type PaneOptionsReact, type PaneProps } from "jali-layout/react";
-import { useSessionTransport, type SessionTransport } from "../audio/react";
-import { useSessionView } from "../model/react";
-import type { SessionView } from "../model/view";
-import { catalogueFor, type Catalogue } from "../sessions/catalog";
+import { useSessionTransport, type SessionTransport } from "../../audio/react";
+import { useSessionView } from "../../model/react";
+import type { SessionView } from "../../model/view";
+import { catalogueFor, type Catalogue } from "../../sessions/catalog";
 import { sessionOf } from "./refs";
 import { Missing, SessionMissing } from "./states";
 

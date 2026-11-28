@@ -10,14 +10,14 @@ import {
 } from "@phosphor-icons/react";
 import type { ObjectRef } from "jali-layout";
 import { definePane, useLauncher, type PaneProps } from "jali-layout/react";
-import { useTransport } from "../audio/react";
-import { catalogueOf } from "../sessions/catalog";
-import { FaceKey } from "../ui/molecules/FaceKey";
-import { library } from "./library";
-import { markers } from "./markers";
-import { mixer } from "./mixer";
-import { timeline } from "./timeline";
-import { transcript } from "./transcript";
+import { useTransport } from "../../audio/react";
+import { catalogueOf } from "../../sessions/catalog";
+import { FaceKey } from "../../ui/molecules/FaceKey";
+import { library } from "../library";
+import { markers } from "../markers";
+import { mixer } from "../mixer";
+import { timeline } from "../timeline";
+import { transcript } from "../transcript";
 
 const VIEWS = [
   { label: "transcript", make: transcript, Icon: TextAlignLeftIcon },

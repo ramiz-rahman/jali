@@ -20,7 +20,7 @@ import { loadSessions, sessionById } from "../sessions/load";
 import type { SegmentData } from "../sessions/types";
 import { slashForSearch, spaceForTransport } from "../shell/keys";
 import { createStudioJali, kinds } from "./createStudioJali";
-import { openFollowing, sessionInLayout } from "../panes/links";
+import { openFollowing, sessionInLayout } from "../panes/shared/links";
 
 /** The app's workspace with nothing shared: a memory address and storage, a fixed size, no DOM focus, no sound. */
 function testJali({ search = "", width = 1440, height = 808 } = {}) {

@@ -12,9 +12,9 @@ import { SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { useActivity } from "jali-layout/react";
 import { useServices } from "../../services";
 import { useSize } from "../../ui/lib/canvas";
-import { usePaneActions } from "../actions";
-import { NotInTransport } from "../states";
-import { defineSessionPane, type SessionPaneProps } from "../sessionPane";
+import { usePaneActions } from "../shared/actions";
+import { NotInTransport } from "../shared/states";
+import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { MeterLoopProvider, useMeterLoop } from "./meters";
 import { Master, Strip } from "./Strip";
 

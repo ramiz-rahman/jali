@@ -8,7 +8,7 @@ import { SPEEDS } from "../audio/engine";
 import { viewNow } from "../model/view";
 import { credits } from "../panes/credits";
 import { workOn } from "../panes/library";
-import { show } from "../panes/links";
+import { show } from "../panes/shared/links";
 import { markers } from "../panes/markers";
 import { mixer } from "../panes/mixer";
 import { selectSegment } from "../panes/transcript";

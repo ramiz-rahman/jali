@@ -7,7 +7,7 @@
  * (`clip({ session, segment })`) and the segment detail that follows it shows that segment.
  */
 import type { Jali, NodeId, ObjectRef } from "jali-layout";
-import type { SessionId } from "../sessions/ids";
+import type { SessionId } from "../../sessions/ids";
 import { sessionOf } from "./refs";
 
 const panes = (jali: Jali) => jali.model().panes;

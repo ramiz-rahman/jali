@@ -14,12 +14,12 @@ import { useServices } from "../../services";
 import { catalogueOf } from "../../sessions/catalog";
 import { FIRST_SESSION, SESSION_IDS, type SessionId } from "../../sessions/ids";
 import { useListbox } from "../../ui/lib/listbox";
-import { usePaneActions } from "../actions";
-import { libraryOf, openFollowing } from "../links";
+import { usePaneActions } from "../shared/actions";
+import { libraryOf, openFollowing } from "../shared/links";
 import { mixer } from "../mixer";
-import { LIBRARY_KIND, sessionOf } from "../refs";
+import { LIBRARY_KIND, sessionOf } from "../shared/refs";
 import { transcript } from "../transcript";
-import { useSelectionCursor } from "../useSelectionCursor";
+import { useSelectionCursor } from "../shared/useSelectionCursor";
 import { Cartridge } from "./Cartridge";
 
 /**

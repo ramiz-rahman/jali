@@ -9,7 +9,7 @@
  */
 import type { ReactNode } from "react";
 import { pad } from "../../sessions/format";
-import { ActionKey, type PaneAction } from "../actions";
+import { ActionKey, type PaneAction } from "../shared/actions";
 
 export interface TranscriptActions {
   follow: PaneAction;

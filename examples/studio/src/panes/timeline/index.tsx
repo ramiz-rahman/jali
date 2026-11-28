@@ -17,8 +17,8 @@ import { clock } from "../../sessions/format";
 import { prepare, screenPalette, useSize } from "../../ui/lib/canvas";
 import { keyTarget, useWheel, wheelDelta } from "../../ui/lib/input";
 import { clipOf } from "../clip";
-import { NotInTransport } from "../states";
-import { defineSessionPane, type SessionPaneProps } from "../sessionPane";
+import { NotInTransport } from "../shared/states";
+import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { drawTimeline, RULER, type Lane } from "./draw";
 
 /** Each lane's share of the height: a track with words in the transcript a little more than one without. */

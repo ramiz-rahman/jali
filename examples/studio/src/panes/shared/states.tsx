@@ -5,12 +5,12 @@
 import type { ObjectRef } from "jali-layout";
 import type { MissingProps } from "jali-layout/react";
 import { PlayIcon } from "@phosphor-icons/react";
-import { useTransport } from "../audio/react";
-import { useServices } from "../services";
-import { catalogueOf } from "../sessions/catalog";
-import type { SessionId } from "../sessions/ids";
-import { Key } from "../ui/atoms/Key";
-import { StatusDisplay } from "../ui/molecules/StatusDisplay";
+import { useTransport } from "../../audio/react";
+import { useServices } from "../../services";
+import { catalogueOf } from "../../sessions/catalog";
+import type { SessionId } from "../../sessions/ids";
+import { Key } from "../../ui/atoms/Key";
+import { StatusDisplay } from "../../ui/molecules/StatusDisplay";
 import { libraryRef } from "./refs";
 
 /** A pane whose object is gone: "no signal", and a key that shows the library in its place. */

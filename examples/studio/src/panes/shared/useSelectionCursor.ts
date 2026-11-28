@@ -12,7 +12,7 @@
 import { useEffect } from "react";
 import type { ObjectRef } from "jali-layout";
 import { useJali, useJaliState, usePaneState, type PaneProps } from "jali-layout/react";
-import { stringOrNull } from "../storage";
+import { stringOrNull } from "../../storage";
 import { followerOf } from "./links";
 
 export function useSelectionCursor<Id extends string>({

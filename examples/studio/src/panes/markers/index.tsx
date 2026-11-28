@@ -5,16 +5,16 @@
 import { useState } from "react";
 import { BookmarkSimpleIcon, PencilSimpleIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import { usePaneState } from "jali-layout/react";
-import { usePosition } from "../audio/react";
-import { markerIndexAt } from "../model/markers";
-import { useServices } from "../services";
-import { clock } from "../sessions/format";
-import { stringOrNull } from "../storage";
-import { useListbox } from "../ui/lib/listbox";
-import { InlineField } from "../ui/molecules/InlineField";
-import { StatusDisplay } from "../ui/molecules/StatusDisplay";
-import { ActionKey, usePaneActions, type PaneAction } from "./actions";
-import { defineSessionPane, type SessionPaneProps } from "./sessionPane";
+import { usePosition } from "../../audio/react";
+import { markerIndexAt } from "../../model/markers";
+import { useServices } from "../../services";
+import { clock } from "../../sessions/format";
+import { stringOrNull } from "../../storage";
+import { useListbox } from "../../ui/lib/listbox";
+import { InlineField } from "../../ui/molecules/InlineField";
+import { StatusDisplay } from "../../ui/molecules/StatusDisplay";
+import { ActionKey, usePaneActions, type PaneAction } from "../shared/actions";
+import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 
 function Markers({ paused, node, focused, view, transport }: SessionPaneProps) {
   const { engine, notify } = useServices();

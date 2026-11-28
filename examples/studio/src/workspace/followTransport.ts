@@ -11,7 +11,7 @@ import type { Jali } from "jali-layout";
 import type { Engine } from "../audio/engine";
 import { clip } from "../panes/clip";
 import { workOn } from "../panes/library";
-import { sessionOf } from "../panes/refs";
+import { sessionOf } from "../panes/shared/refs";
 
 /** Brings every layout opened from now on to the transport's session. Returns the stop. */
 export function layoutsFollowTransport(jali: Jali, engine: Engine): () => void {

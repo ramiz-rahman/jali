@@ -30,9 +30,9 @@ import type { SegmentData } from "../../sessions/types";
 import { stringOrNull } from "../../storage";
 import { Key } from "../../ui/atoms/Key";
 import { Picker } from "../../ui/molecules/Picker";
-import { usePaneActions } from "../actions";
-import { sessionOf } from "../refs";
-import { Missing, NotInTransport, SegmentMissing } from "../states";
+import { usePaneActions } from "../shared/actions";
+import { sessionOf } from "../shared/refs";
+import { Missing, NotInTransport, SegmentMissing } from "../shared/states";
 import { MiniWave } from "./MiniWave";
 
 const clipParams = { session: String, segment: String };
