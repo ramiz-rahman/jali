@@ -1,6 +1,6 @@
 import * as core from "../layout/engine";
 import type { NodeId, ObjectRef } from "../layout/types";
-import { refuse, type Outcome, type Snapshot } from "../state/apply";
+import { refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { openBeside } from "./open";
 import { peekSheet } from "./peek-sheet";
 import { FOLLOW_MS, follow, followerOnScreen, followLater, sameRef } from "./follow";

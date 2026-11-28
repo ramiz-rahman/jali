@@ -265,7 +265,7 @@ describe("no hard-coded words", () => {
       ...files(join(core, "actions")),
       ...files(join(core, "commands")),
       join(core, "boot.ts"),
-      join(core, "state/apply.ts"),
+      ...files(join(core, "state/commit")),
       join(core, "state/model.ts"),
       join(core, "state/store.ts"),
       join(core, "dividers/resize.ts"),

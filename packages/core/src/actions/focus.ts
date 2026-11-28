@@ -1,6 +1,6 @@
 import * as core from "../layout/engine";
 import type { Edge, NodeId, ViewState } from "../layout/types";
-import { refuse, type Outcome, type Snapshot } from "../state/apply";
+import { refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { layoutNeeded, type Step } from "./step";
 import { say } from "../state/messages";
 import { reveal } from "./tuck";

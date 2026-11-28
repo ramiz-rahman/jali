@@ -11,7 +11,7 @@ import type { Keymap } from "../commands/keymap";
 import type { Messages } from "./messages";
 import type { ActionName, JaliActions, JaliDialogs, JaliPage } from "../actions/public";
 import { bindSteps, isPublicStep } from "../actions";
-import type { ActionResult, Toast } from "./apply";
+import type { ActionResult, Toast } from "./commit/outcome";
 import { publicModel, type JaliModel } from "./model";
 import type { PaneActivity } from "../pane-kinds";
 import type { Settings } from "./settings";

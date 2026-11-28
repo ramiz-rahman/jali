@@ -13,7 +13,7 @@ import type {
   ObjectRef,
   ViewState,
 } from "./layout/types";
-import type { HistoryMode } from "./state/apply";
+import type { HistoryMode } from "./state/commit/outcome";
 import type { ItemId } from "./profile";
 import type { UrlState, UrlWriter } from "./state/store";
 import { readLayout, readRef } from "./pane-kinds";

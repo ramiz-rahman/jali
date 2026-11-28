@@ -4,7 +4,13 @@ import * as core from "../layout/engine";
 import type { NodeId, ObjectRef, PaneNode } from "../layout/types";
 import { closeMany } from "../layout/ops/close";
 import { restoreClosed } from "../layout/ops/restore";
-import { refuse, type Outcome, type RefusalStep, type Snapshot, type Toast } from "../state/apply";
+import {
+  refuse,
+  type Outcome,
+  type RefusalStep,
+  type Snapshot,
+  type Toast,
+} from "../state/commit/outcome";
 import type { PageClosing } from "../profile";
 import { messagesOf, say } from "../state/messages";
 import { closedPanes, forgetObject, pushUndo } from "../state/undo";

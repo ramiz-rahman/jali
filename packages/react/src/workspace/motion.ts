@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 const SLIDE_MS = 220;
 
-/** True from the commit that carries a reshape until its slide has played (layout stability, state/apply.ts). The class
+/** True from the commit that carries a reshape until its slide has played (layout stability, state/commit/policy.ts). The class
  *  lands in the same commit as the new rects, so panes slide from where they were. */
 export function useReshapeMotion(reshapes: number): boolean {
   const seen = useRef(reshapes);

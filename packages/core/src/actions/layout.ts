@@ -2,7 +2,7 @@ import * as core from "../layout/engine";
 import type { Layout, ViewState } from "../layout/types";
 import { keepOwnParams } from "../pane-kinds";
 import { presetById, startPane } from "../env";
-import { refuse, type Change, type Outcome, type Snapshot } from "../state/apply";
+import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import type { Step } from "./step";
 import { toLayout, type LayoutInput } from "../layout/build";
 import { messagesOf, say } from "../state/messages";
@@ -138,7 +138,7 @@ export function arrive(
  */
 export function restoreLayout(x: Snapshot, input: LayoutInput): Outcome {
   const { s, ctx, env } = x;
-  // Malformed is "invalid"; larger than a link holds is "blocked", by the budget every change meets (state/apply.ts).
+  // Malformed is "invalid"; larger than a link holds is "blocked", by the budget every change meets (state/commit/land.ts).
   const layout = showableLayout(input, env);
   if (!layout) return refuse("invalid");
   const panes = core.tree.panes(layout.root);

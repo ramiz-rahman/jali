@@ -1,7 +1,7 @@
 /** What a pane's content reports to the instance: unsaved work, its ⌘K commands and its own state. */
 export { mergeReports, type PaneReport, type PaneReportPatch } from "../state/reports";
 import type { NodeId, ObjectRef } from "../layout/types";
-import { each, refuse, type Change, type Outcome, type Snapshot } from "../state/apply";
+import { each, refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { DIRECT, DIRECT_SEQ, withMaps, withReport, type PaneReportPatch } from "../state/reports";
 import { follow } from "./follow";
 import { say } from "../state/messages";

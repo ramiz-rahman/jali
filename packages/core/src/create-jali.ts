@@ -28,7 +28,7 @@ import {
 } from "./pane-kinds";
 import { browserStorage, memoryStorage, type StoragePort } from "./ports";
 import type { ProfileBase } from "./profile";
-import type { BeforeClose } from "./state/apply";
+import type { BeforeClose } from "./state/commit/outcome";
 import type { Jali, PageOf } from "./state/instance";
 import { createJaliStore, type JaliConfig, type UrlWriter } from "./state/store";
 import type { Feature } from "./features/feature";

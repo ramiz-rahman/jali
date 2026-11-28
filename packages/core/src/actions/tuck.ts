@@ -1,6 +1,6 @@
 import * as core from "../layout/engine";
 import type { NodeId, TuckRefusal } from "../layout/types";
-import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/apply";
+import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/commit/outcome";
 import { layoutNeeded, type Step } from "./step";
 import { messagesOf, say } from "../state/messages";
 import { forgetTuck, pushUndo, tuckOrder } from "../state/undo";

@@ -7,7 +7,7 @@
  * length of a link) is the run's to give, and comes back typed when it runs.
  */
 import type { NodeId } from "../layout/types";
-import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/apply";
+import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/commit/outcome";
 import { say } from "../state/messages";
 import { notAllowed, type PaneControl } from "./allow";
 import type { Arg } from "./args";

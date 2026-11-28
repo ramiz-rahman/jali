@@ -110,7 +110,7 @@ export type {
   Done,
   Toast,
   HistoryMode,
-} from "./state/apply";
+} from "./state/commit/outcome";
 
 // ---------- the instance's state ----------
 export type { PageState, Selection, UrlState, UrlWriter } from "./state/store";

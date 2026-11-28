@@ -41,7 +41,6 @@ export { boot, flushPaneState, startUi, type StartOptions } from "./boot";
 export {
   createJaliStore,
   type ChooserState,
-  type ConfirmState,
   type DndState,
   type JaliDom,
   type UiState,
@@ -50,18 +49,12 @@ export {
 } from "./state/store";
 export {
   DONE,
-  POLICY,
-  apply,
   each,
-  geometryOf,
   isChange,
   isRefusal,
-  leavingPanes,
   refuse,
-  wouldLoseWork,
   type Agreed,
   type AnswerStep,
-  type ApplyIO,
   type Asked,
   type Change,
   type CloseReason,
@@ -74,7 +67,11 @@ export {
   type Outcome,
   type RefusalStep,
   type Snapshot,
-} from "./state/apply";
+} from "./state/commit/outcome";
+export { POLICY, geometryOf } from "./state/commit/policy";
+export { apply } from "./state/commit/run";
+export type { ApplyIO } from "./state/commit/proposal";
+export { leavingPanes, wouldLoseWork, type ConfirmState } from "./state/commit/guard";
 export {
   buildModel,
   modelCache,

@@ -18,7 +18,7 @@ import {
   type Deferred,
   type Outcome,
   type Snapshot,
-} from "../state/apply";
+} from "../state/commit/outcome";
 import { say } from "../state/messages";
 import type { UiState } from "../state/store";
 import { own as ownOf } from "../own";

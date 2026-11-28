@@ -38,7 +38,7 @@ import {
 } from "../profile";
 import { type Env } from "../env";
 import type { CommandDef } from "../commands/registry";
-import { isChange, refuse, type Outcome, type Snapshot } from "../state/apply";
+import { isChange, refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { messagesOf, say } from "../state/messages";
 import { pageEn } from "../state/page-messages";
 import type { PagePrefs } from "../state/page-prefs";
@@ -308,7 +308,7 @@ function slotFor({ s, m }: Snapshot): NodeId | undefined {
 }
 
 /**
- * A tab click never reshapes the layout (layout stability, state/apply.ts). Single: that view replaces the one shown.
+ * A tab click never reshapes the layout (layout stability, state/commit/policy.ts). Single: that view replaces the one shown.
  * Split view: on screen, it is focused; behind another tab, its tab is chosen; off screen, it takes the place of the
  * view you're in, at exactly that size, and that view goes back to the tabs. Placing a view beside is a drag or ⌥-click.
  */

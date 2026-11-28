@@ -11,7 +11,7 @@ import * as core from "../layout/engine";
 import { sameRef } from "../layout/ops/ref";
 import { currentInput, type JaliInput } from "../dom/input";
 import type { ActionName } from "../actions/public";
-import type { Op } from "./apply";
+import type { Op } from "./commit/outcome";
 import type { JaliEvent, JaliEvents } from "./instance";
 import type { UiState } from "./store";
 import type { Layout, ObjectRef, PaneNode } from "../layout/types";

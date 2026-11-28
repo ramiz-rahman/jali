@@ -9,7 +9,7 @@
  */
 import type { NodeId, ObjectRef } from "../layout/types";
 import { can } from "../actions";
-import type { ActionResult } from "../state/apply";
+import type { ActionResult } from "../state/commit/outcome";
 import type { JaliStore } from "../state/store";
 
 /** One item in a tab's menu. */

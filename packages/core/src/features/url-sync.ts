@@ -7,7 +7,8 @@
  *   createJali({ panes, layout, features: [urlSync({ location, prefix: "n.", sizes: "link" })] });
  */
 import { presetById } from "../env";
-import type { ConfirmState, JaliStore } from "../state/store";
+import type { JaliStore } from "../state/store";
+import type { ConfirmState } from "../state/commit/guard";
 import { arrive, preset, showableLayout } from "../actions/layout";
 import {
   isChange,
@@ -16,7 +17,7 @@ import {
   type Change,
   type Outcome,
   type Snapshot,
-} from "../state/apply";
+} from "../state/commit/outcome";
 import { through } from "../actions/step";
 import { createUrlSync, type UrlRead, type UrlSync, type UrlSyncOptions } from "../url";
 import type { Feature } from "./feature";

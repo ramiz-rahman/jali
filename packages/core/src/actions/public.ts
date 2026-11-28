@@ -18,7 +18,7 @@
  */
 import type { Edge, NodeId, ObjectRef } from "../layout/types";
 import type { ItemId, ViewMode } from "../profile";
-import type { ActionResult, Snapshot } from "../state/apply";
+import type { ActionResult, Snapshot } from "../state/commit/outcome";
 import type { Settings } from "../state/settings";
 import { sameRef } from "./follow";
 import { openPaneFor, type OpenBesideOptions } from "./open";

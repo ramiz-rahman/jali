@@ -5,7 +5,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { ObjectRef, PaneNode } from "../src/layout/types";
 import { FOLLOW_MS } from "../src/actions/follow";
-import { geometryOf, type HistoryMode } from "../src/state/apply";
+import type { HistoryMode } from "../src/state/commit/outcome";
+import { geometryOf } from "../src/state/commit/policy";
 import { createTestStore } from "./fixtures/workspace";
 import type { JaliStore } from "../src/state/store";
 

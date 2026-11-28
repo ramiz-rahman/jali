@@ -1,5 +1,5 @@
 import type { NodeId, ObjectRef } from "../layout/types";
-import type { Change, Snapshot } from "../state/apply";
+import type { Change, Snapshot } from "../state/commit/outcome";
 import { say } from "../state/messages";
 
 /** The peek sheet itself: open (or move) it to `ref`, or close it (`null`). Its own module: opening beside

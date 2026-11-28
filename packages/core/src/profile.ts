@@ -22,7 +22,7 @@ import type {
 import type { LayoutInput } from "./layout/build";
 import type { CommandDef } from "./commands/registry";
 import type { MessageOverrides } from "./state/messages";
-import type { Outcome, RefusalStep, Snapshot } from "./state/apply";
+import type { Outcome, RefusalStep, Snapshot } from "./state/commit/outcome";
 import type { Step } from "./actions/step";
 import type { Placement } from "./layout/ops/open";
 import type { UiState } from "./state/store";

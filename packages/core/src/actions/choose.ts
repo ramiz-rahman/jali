@@ -4,7 +4,7 @@
  * Enter to choose, Esc to close, read out as a combobox over a listbox. Its words are the app's (`title`, `label`,
  * `hint`) and Jali's messages (`chooser.choose*`).
  */
-import { refuse, type Outcome, type Snapshot } from "../state/apply";
+import { refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { hasFeature } from "../features/feature";
 
 /** What `jali.actions.choose` asks the person for. `T` is whatever the app's items are. */

@@ -1,9 +1,9 @@
 /**
- * Layout stability (state/apply.ts): focus and swap ops never move a pane. Each step runs through the store, which
+ * Layout stability (state/commit/policy.ts): focus and swap ops never move a pane. Each step runs through the store, which
  * reports any focus or swap op whose rects changed; the test also compares the geometry itself.
  */
 import { beforeEach, describe, expect, it } from "vite-plus/test";
-import { geometryOf } from "../src/state/apply";
+import { geometryOf } from "../src/state/commit/policy";
 import { createTestStore } from "./fixtures/workspace";
 import type { JaliStore } from "../src/state/store";
 

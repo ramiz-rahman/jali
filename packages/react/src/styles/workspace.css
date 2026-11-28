@@ -85,7 +85,7 @@
   .jali-layout.is-one-pane {
     background: var(--jali-surface);
   }
-  /* A reshape (state/apply.ts): panes slide to their new place; dividers wait until they land. */
+  /* A reshape (state/commit/policy.ts): panes slide to their new place; dividers wait until they land. */
   .jali-layout.is-reshaping .jali-pane {
     transition:
       left 180ms,

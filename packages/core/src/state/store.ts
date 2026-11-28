@@ -31,14 +31,9 @@ import { bindSteps, stepOf, type Actions, type StepArgs, type StepName } from ".
 import { refusalOf } from "../actions/step";
 import type { ActionName } from "../actions/public";
 import {
-  apply,
   type ActionResult,
-  type ApplyIO,
-  type Agreed,
-  type Asked,
   type BeforeClose,
   type Deferred,
-  type Intent,
   type HistoryMode,
   type LinkState,
   type Outcome,
@@ -46,9 +41,12 @@ import {
   refuse,
   type Snapshot,
   type Toast,
-} from "./apply";
+} from "./commit/outcome";
+import { apply } from "./commit/run";
+import type { ApplyIO } from "./commit/proposal";
+import type { ConfirmState } from "./commit/guard";
 import { createInstance, type Jali, type JaliEvent, type JaliEvents } from "./instance";
-import { trackInput, type JaliInput } from "../dom/input";
+import { trackInput } from "../dom/input";
 import { modelCache, type Model } from "./model";
 import type { Settings } from "./settings";
 import type { PagePrefs } from "./page-prefs";
@@ -92,23 +90,6 @@ export interface DndState {
   label?: string | undefined;
   /** Over its own tab strip: where the tab would go (workspace/dnd.ts). */
   tabAt?: import("../workspace/dnd").TabDrop | undefined;
-}
-/** "Discard unsaved changes?": the panes that would lose work, and the action held (state/apply.ts, held questions).
- *  Discard runs the action again: made if it still loses only the work asked about, else asked again. */
-export interface ConfirmState {
-  panes: NodeId[];
-  /** The panes asked about, with the objects they showed. */
-  asked: Asked;
-  /** What was agreed before the question (the host's `beforeClose` yes). */
-  agreed: Agreed;
-  /** The public action held, which the `layout` event names when Discard makes it. */
-  action?: ActionName | undefined;
-  intent: Intent;
-  /** How the question ended: what the answer did, or `"kept"` (Keep editing, or a newer question took its place). */
-  settled: Promise<ActionResult>;
-  settle(r: ActionResult | Promise<ActionResult>): void;
-  /** Whoever asked for the held action: Discard makes it as theirs, as a host's held yes does. */
-  input: JaliInput;
 }
 /** A chooser dialog: ⌘K "Add to tabs of…" (`merge`), or an item asked for by the app (`choose`, actions/choose.ts). */
 export type ChooserState =
@@ -175,7 +156,7 @@ export interface UiState {
   /** The reading direction the panes are laid out in: right to left, a row starts at the right. Read from the page
    *  when the instance is measured, unless `createJali({ dir })` fixed it. */
   dir: Direction;
-  /** Layout changes of the reshape class so far (state/apply.ts): the layout animates on a new one. */
+  /** Layout changes of the reshape class so far (state/commit/policy.ts): the layout animates on a new one. */
   reshapes: number;
   /** A page tab hovered with ⌥ held: the instance previews where it would open beside. */
   ghost: string | null;

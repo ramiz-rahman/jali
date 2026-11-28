@@ -7,7 +7,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, tabs } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
 import { definePane } from "@jali/react";
-import { geometryOf } from "../../core/src/state/apply";
+import { geometryOf } from "../../core/src/state/commit/policy";
 import { stabilityBreaches } from "../../core/tests/fixtures/stability";
 import { defaultFeatures, urlSync } from "./features";
 

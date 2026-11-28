@@ -20,7 +20,7 @@ import { urlSync } from "./features/url-sync";
 import { storeOf, type AnyJali, type Jali, type PageOf } from "./state/instance";
 import type { NodeId } from "./layout/types";
 import type { ChooseOptions } from "./actions/choose";
-import type { ActionResult } from "./state/apply";
+import type { ActionResult } from "./state/commit/outcome";
 import { paneStateFor } from "./state/pane-state";
 
 export interface TestJaliOptions<

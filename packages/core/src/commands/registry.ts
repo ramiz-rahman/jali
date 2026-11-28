@@ -10,7 +10,7 @@ import { hasFeature, serviceOf, type FeatureId } from "../features/feature";
 import { activeTabId, focusShelfChip } from "../dom/focus";
 import type { Env } from "../env";
 import { can, type StepArgs, type StepName } from "../actions";
-import { DONE, type ActionResult } from "../state/apply";
+import { DONE, type ActionResult } from "../state/commit/outcome";
 import { messagesOf, type ScreenDirection } from "../state/messages";
 import type { JaliStore } from "../state/store";
 import { storeOf, type AnyJali, type Jali } from "../state/instance";

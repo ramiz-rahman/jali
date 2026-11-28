@@ -1,6 +1,6 @@
 import * as core from "../layout/engine";
 import type { Layout, NodeId } from "../layout/types";
-import { refuse, type Outcome, type Snapshot } from "../state/apply";
+import { refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { say } from "../state/messages";
 import { clampSize, geometryFor, nearestDivider } from "../dividers/resize";
 import { through, type ControlUse, type Step } from "./step";

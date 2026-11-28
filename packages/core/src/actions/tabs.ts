@@ -1,7 +1,7 @@
 import * as core from "../layout/engine";
 import { treeSide } from "../layout/geometry/direction";
 import type { NodeId } from "../layout/types";
-import { refuse, type Outcome, type Snapshot } from "../state/apply";
+import { refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { paneFor, type PaneTarget } from "./public";
 import { uses, type Step } from "./step";
 import { messagesOf, say } from "../state/messages";

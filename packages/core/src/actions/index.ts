@@ -20,7 +20,7 @@ import {
   type Outcome,
   type RefusalStep,
   type Snapshot,
-} from "../state/apply";
+} from "../state/commit/outcome";
 import type { Settings } from "../state/settings";
 import type { JaliStore } from "../state/store";
 import { serviceOf } from "../features/feature";

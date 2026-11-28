@@ -11,7 +11,7 @@ import type {
 } from "../layout/types";
 import type { PageOpening } from "../profile";
 import type { PaneKinds } from "../pane-kinds";
-import { refuse, type Change, type Outcome, type Snapshot } from "../state/apply";
+import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import type { Model } from "../state/model";
 import { say } from "../state/messages";
 import { follow, followLater, sameRef, setKept } from "./follow";

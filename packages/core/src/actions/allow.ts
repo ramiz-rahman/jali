@@ -9,7 +9,7 @@
  */
 import type { NodeId, PaneNode } from "../layout/types";
 import type { ViewMode } from "../profile";
-import { refuse, type RefusalStep, type Snapshot } from "../state/apply";
+import { refuse, type RefusalStep, type Snapshot } from "../state/commit/outcome";
 import { say } from "../state/messages";
 import { hasFeature } from "../features/feature";
 

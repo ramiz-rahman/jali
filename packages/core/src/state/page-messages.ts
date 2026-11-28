@@ -3,7 +3,7 @@
  * `en` so that an app without a page doesn't ship them; a page's engine (actions/page.ts) adds them to the
  * instance's messages, under any translation's. `en` (state/messages.ts) has them too, for translators.
  */
-import type { Toast } from "./apply";
+import type { Toast } from "./commit/outcome";
 
 const panes = (n: number) => (n === 1 ? "pane" : "panes");
 

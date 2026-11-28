@@ -19,7 +19,7 @@ import {
 } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
 import { stepOf } from "../src/actions";
-import { each } from "../src/state/apply";
+import { each } from "../src/state/commit/outcome";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };
 const ref = (id: number) => ({ kind: "item", params: { id } });

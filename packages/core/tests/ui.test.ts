@@ -8,7 +8,7 @@ import { formatChord, parseKeys } from "../src/commands/format";
 import { mergeTargets } from "../src/actions/tabs";
 import { openPaneFor } from "../src/actions/open";
 import { dropText } from "../src/state/messages";
-import { POLICY } from "../src/state/apply";
+import { POLICY } from "../src/state/commit/policy";
 import { createTestStore } from "./fixtures/workspace";
 
 const store = createTestStore();

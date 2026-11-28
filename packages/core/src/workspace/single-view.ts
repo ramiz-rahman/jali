@@ -4,7 +4,7 @@
  */
 import * as core from "../layout/engine";
 import type { LayoutNode, NodeId, ViewState } from "../layout/types";
-import type { Outcome, Snapshot } from "../state/apply";
+import type { Outcome, Snapshot } from "../state/commit/outcome";
 import type { Model } from "../state/model";
 
 export interface WideSnapshot {

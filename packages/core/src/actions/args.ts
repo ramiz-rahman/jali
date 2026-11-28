@@ -8,7 +8,7 @@
 import type { Edge, ObjectRef } from "../layout/types";
 import type { ItemId } from "../profile";
 import { checkRef } from "../pane-kinds";
-import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/apply";
+import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/commit/outcome";
 import { say } from "../state/messages";
 import type { PaneTarget } from "./public";
 import type { Step } from "./step";

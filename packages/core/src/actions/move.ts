@@ -1,6 +1,6 @@
 import * as core from "../layout/engine";
 import type { Edge, NodeId } from "../layout/types";
-import { refuse, type Snapshot } from "../state/apply";
+import { refuse, type Snapshot } from "../state/commit/outcome";
 import { say } from "../state/messages";
 import { putBack } from "./tuck";
 import { treeSide } from "../layout/geometry/direction";

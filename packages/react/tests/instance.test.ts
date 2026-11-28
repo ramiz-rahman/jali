@@ -17,7 +17,7 @@ import {
 } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
 import { REPLACE_MS } from "../../core/src/url";
-import { geometryOf } from "../../core/src/state/apply";
+import { geometryOf } from "../../core/src/state/commit/policy";
 import { definePane } from "@jali/react";
 import { defaultFeatures, urlSync } from "./features";
 

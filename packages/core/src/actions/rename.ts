@@ -4,7 +4,7 @@
  * `title` from params).
  */
 import type { NodeId, ObjectRef } from "../layout/types";
-import { refuse, type Outcome, type Snapshot } from "../state/apply";
+import { refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { objectKey } from "../state/pane-state";
 import type { Step } from "./step";
 
