@@ -20,19 +20,17 @@ export function PacketHead({
   capture,
   p,
   detail,
-  className = "pk-packet-head",
   source = false,
   children,
 }: {
   capture: Capture;
   p: Packet;
   detail: ReactNode;
-  className?: string;
   source?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <div className={className}>
+    <div className="pk-packet-head">
       <p className="pk-packet-title">
         <span className="pk-mono">#{p.n}</span> <b>{p.protocol}</b>{" "}
         <span className="pk-muted">{detail}</span>

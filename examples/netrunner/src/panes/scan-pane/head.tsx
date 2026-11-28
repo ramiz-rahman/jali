@@ -1,5 +1,4 @@
 /** The strip at the top of a scan pane that says whose data it is, where it stays, and how to forget it. */
-import type { ReactNode } from "react";
 import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { formatInfo } from "#src/scans/detect.ts";
@@ -21,7 +20,7 @@ export function ScanOwner({ loaded }: { loaded: LoadedScan }) {
 }
 
 /** The strip over a scan pane's content. */
-export function ScanHead({ loaded, children }: { loaded: LoadedScan; children?: ReactNode }) {
+export function ScanHead({ loaded }: { loaded: LoadedScan }) {
   return (
     <header className="scan-head">
       <div className="scan-head-line">
@@ -30,7 +29,6 @@ export function ScanHead({ loaded, children }: { loaded: LoadedScan; children?: 
         <span className="scan-head-format">{formatInfo(loaded.format).label}</span>
         {loaded.addedAt ? <span className="scan-head-format">{time(loaded.addedAt)}</span> : null}
       </div>
-      {children}
       {loaded.sample ? null : (
         <div className="scan-head-line">
           <span className="scan-note">Never leaves this browser.</span>
