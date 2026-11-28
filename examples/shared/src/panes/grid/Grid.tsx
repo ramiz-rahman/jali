@@ -195,24 +195,36 @@ export function Grid(p: Props) {
 
   const listKeys = useListKeys(p.total, cur, move);
 
+  const page = Math.max(1, Math.floor(height / ROW_H) - 2);
+  const openMenu = () => {
+    const at = document.getElementById(rowId(cur)) ?? bodyRef.current;
+    if (!at) return false;
+    const r = at.getBoundingClientRect();
+    setMenu({ i: cur, x: r.left + 24, y: r.bottom - 4 });
+  };
+  // Past J/K (useListKeys): each key, when it applies, and what it does. One that returns false did nothing.
+  const keys: { is(e: React.KeyboardEvent): boolean; run(): void | false }[] = [
+    { is: (e) => e.key === "Home", run: () => move(0) },
+    { is: (e) => e.key === "End", run: () => move(p.total - 1) },
+    { is: (e) => e.key === "PageDown", run: () => move(cur + page) },
+    { is: (e) => e.key === "PageUp", run: () => move(cur - page) },
+    {
+      is: (e) => e.key === " " && !e.metaKey && !e.ctrlKey && !e.altKey && cur >= 0 && !!p.peek,
+      run: () => peekAt(cur),
+    },
+    {
+      is: (e) => (e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) && cur >= 0,
+      run: openMenu,
+    },
+    {
+      is: (e) => e.key === "Enter" && e.altKey && cur >= 0 && !!p.openBeside,
+      run: () => openAt(cur),
+    },
+  ];
   const onKeyDown = (e: React.KeyboardEvent) => {
-    if ((e.target as HTMLElement).tagName === "INPUT") return;
-    const page = Math.max(1, Math.floor(height / ROW_H) - 2);
-    if (listKeys(e)) return;
-    if (e.key === "Home") move(0);
-    else if (e.key === "End") move(p.total - 1);
-    else if (e.key === "PageDown") move(cur + page);
-    else if (e.key === "PageUp") move(cur - page);
-    else if (e.key === " " && !e.metaKey && !e.ctrlKey && !e.altKey && cur >= 0 && p.peek)
-      peekAt(cur);
-    else if ((e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey)) && cur >= 0) {
-      const at = document.getElementById(rowId(cur)) ?? bodyRef.current;
-      if (!at) return;
-      const r = at.getBoundingClientRect();
-      setMenu({ i: cur, x: r.left + 24, y: r.bottom - 4 });
-    } else if (e.key === "Enter" && e.altKey && cur >= 0 && p.openBeside) openAt(cur);
-    else return;
-    e.preventDefault();
+    if ((e.target as HTMLElement).tagName === "INPUT" || listKeys(e)) return;
+    const key = keys.find((k) => k.is(e));
+    if (key && key.run() !== false) e.preventDefault();
   };
 
   return (
