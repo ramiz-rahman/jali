@@ -124,18 +124,19 @@ button.rv-rel:hover .rv-rel-go {
   text-underline-offset: 2px;
 }
 
-/* Nothing to show: the words alone, centred in the view rather than stuck to its top. */
-.rv:has(> .pk-state) {
-  display: flex;
-}
-.rv .pk-state {
+/* Nothing to show: a card at the top of the view, as every view's content is, saying so and why. */
+.rv > .pk-state {
   display: grid;
-  justify-items: center;
   gap: 4px;
-  margin: auto;
-  padding: 16px;
-  max-width: 300px;
-  text-wrap: balance;
+  margin: 0;
+  padding: 18px 20px 20px;
+  max-width: var(--rv-max);
+  text-align: start;
+  background: var(--island);
+  border: 1px solid var(--line);
+  border-radius: var(--lr-radius-card);
+  box-shadow: var(--lr-card-shadow);
+  text-wrap: pretty;
 }
 .rv .pk-state b {
   margin: 0;
