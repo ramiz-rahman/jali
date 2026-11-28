@@ -27,7 +27,7 @@ export function pct(ratio: number, digits = 1) {
 }
 
 /** A term in months, as said: "30-year", "15-year", "18 months". */
-export const term = (months: number) => (months % 12 ? `${months} months` : `${months / 12}-year`);
+const term = (months: number) => (months % 12 ? `${months} months` : `${months / 12}-year`);
 
 /**
  * A loan's term as said, or a line's draw and repayment: "30-year", "10-year draw, 20-year repayment"; `brief`, a

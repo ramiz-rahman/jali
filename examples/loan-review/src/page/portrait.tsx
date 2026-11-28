@@ -56,12 +56,18 @@ export const PHOTOS = new Set<string>([
   "william-parker",
 ]);
 
-export function Portrait({ name, className }: { name: string | undefined; className?: string }) {
+export function Portrait({
+  name,
+  className,
+}: {
+  name: string | undefined;
+  className?: string | undefined;
+}) {
   // Keyed by name, so a new borrower's photo gets its own chance to load.
   return <Face key={name ?? ""} name={name} className={className} />;
 }
 
-function Face({ name, className }: { name: string | undefined; className?: string }) {
+function Face({ name, className }: { name: string | undefined; className?: string | undefined }) {
   const [failed, setFailed] = useState(false);
   return (
     <span className={`lr-portrait ${className ?? ""}`} aria-hidden>
