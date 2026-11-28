@@ -149,6 +149,14 @@
     background: none;
     color: var(--jali-text-subtle);
   }
+  /* Without hover (touch), a pane's buttons show on the focused pane only: a tap on another pane's header focuses it,
+     and its buttons come, so a stray tap never lands on a button it couldn't see. Hidden, not gone: the header keeps
+     its room, and nothing moves as focus does. */
+  @media (hover: none) {
+    .jali-pane:not(.is-focused):not(:focus-within) .jali-pane-actions {
+      visibility: hidden;
+    }
+  }
   /* On the whole screen, the way out always shows. */
   .jali-pane[data-full-screen] .jali-pane-actions .jali-icon-btn.jali-act-fullscreen {
     opacity: 1;
