@@ -15,8 +15,6 @@ export const recordRef = (table: TableName, id: string | number): ObjectRef => (
   kind: "record",
   params: { table, id: typeof id === "string" && /^-?(0|[1-9]\d*)$/.test(id) ? Number(id) : id },
 });
-/** The table a table-shaped ref points at. */
-export const tableOf = (ref: ObjectRef): TableName => String(ref.params.table ?? "");
 export const tableRef = (table: TableName): ObjectRef => ({ kind: "table", params: { table } });
 export const erRef = (table: TableName): ObjectRef => ({ kind: "er", params: { table } });
 export const chartRef = (runId: string): ObjectRef => ({ kind: "chart", params: { runId } });

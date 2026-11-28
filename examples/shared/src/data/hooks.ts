@@ -3,7 +3,6 @@ import type { Row, TableName, RowsQuery } from "./types";
 import { useDataLayer } from "./react";
 
 type Pause = { paused?: boolean };
-export type RowsOpts = RowsQuery;
 /**
  * A paused read does no work but keeps listening: it never fetches (`enabled`), and it stays subscribed to its cache
  * entry, so an answer someone else fetched for the same key reaches it while it is out of sight. Its pane shows the
@@ -18,7 +17,7 @@ export function useCatalog(options?: Pause) {
     layer.queryClient,
   );
 }
-export function useRows(table: TableName, opts: RowsOpts = {}, options?: Pause) {
+export function useRows(table: TableName, opts: RowsQuery = {}, options?: Pause) {
   const layer = useDataLayer();
   return useQuery(
     {
@@ -30,7 +29,7 @@ export function useRows(table: TableName, opts: RowsOpts = {}, options?: Pause) 
   );
 }
 /** Several reads of one table at once, one per query, in order; each its own cache entry. */
-export function useRowsMany(table: TableName, queries: RowsOpts[], options?: Pause) {
+export function useRowsMany(table: TableName, queries: RowsQuery[], options?: Pause) {
   const layer = useDataLayer();
   return useQueries(
     {

@@ -385,7 +385,6 @@ export function isEditable(c: ColumnInfo): boolean {
     !c.references &&
     !isNumericType(c.type) &&
     c.format !== "json" &&
-    !c.name.endsWith("_at") &&
-    c.name !== "email_verified"
+    !c.name.endsWith("_at")
   );
 }
