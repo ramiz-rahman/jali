@@ -879,7 +879,7 @@
     },
     "examples/shared/src/data/entities.ts": {
       "crap_high": {
-        "count": 2
+        "count": 1
       },
       "crap_moderate": {
         "count": 1
