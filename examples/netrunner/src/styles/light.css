@@ -4,8 +4,8 @@
  * to hold 4.5:1 on white.
  */
 [data-theme="light"] {
-  --jali-font: var(--hs-font);
-  --jali-font-mono: var(--hs-mono);
+  --jali-font: var(--nr-font);
+  --jali-font-mono: var(--nr-mono);
   --jali-canvas: #e9e8ef;
   --jali-surface: #f7f7fa;
   --jali-surface-raised: #ffffff;
@@ -16,11 +16,11 @@
   --jali-radius-control: 0px;
   --jali-radius-menu: 0px;
 
-  --hs-layer-link: #6a3fc4;
-  --hs-layer-net: #00727c;
-  --hs-layer-transport: #8a6200;
-  --hs-layer-app: #0f7a3a;
-  --hs-layer-crypt: #b3123c;
+  --nr-layer-link: #6a3fc4;
+  --nr-layer-net: #00727c;
+  --nr-layer-transport: #8a6200;
+  --nr-layer-app: #0f7a3a;
+  --nr-layer-crypt: #b3123c;
 }
 
 [data-theme="light"] [data-skin="cyber"] {
@@ -31,7 +31,7 @@
   --cy-ink: #2b2b3a;
   --cy-ink-hi: #0e0e16;
   --cy-ink-mute: #565670;
-  --hs-accent-ink: oklch(from var(--cy-accent) min(l, 0.47) c h);
+  --nr-accent-ink: oklch(from var(--cy-accent) min(l, 0.47) c h);
   --cy-signal: #00727c;
   --cy-flag: #8a6200;
   --cy-ok: #0f7a3a;

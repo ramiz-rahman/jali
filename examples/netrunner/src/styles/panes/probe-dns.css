@@ -16,13 +16,13 @@
   }
 
   /* The kit sets every list in a panel with dashes and padding; these lists draw their own. */
-  .hs-measure .dnsz .dnsz-zone > li {
+  .live-measure .dnsz .dnsz-zone > li {
     padding-inline: 0;
   }
-  .hs-measure .dnsz :is(.dnsz-zone, .dnsz-recs, .dnsz-hints ul) > li:not([data-open])::before {
+  .live-measure .dnsz :is(.dnsz-zone, .dnsz-recs, .dnsz-hints ul) > li:not([data-open])::before {
     content: none;
   }
-  .hs-measure .dnsz :is(p, .dnsz-why) {
+  .live-measure .dnsz :is(p, .dnsz-why) {
     max-width: none;
   }
 
@@ -36,9 +36,9 @@
   }
   .dnsz-summary > p {
     color: var(--cy-ink);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
   .dnsz-summary strong {
     color: var(--cy-ink-hi);
@@ -50,8 +50,8 @@
   .dnsz-count {
     margin-inline-start: 8px;
     color: var(--cy-signal);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     font-variant-numeric: tabular-nums;
     animation: var(--cy-fx-pulse, none) 1.2s ease-in-out infinite;
   }
@@ -63,9 +63,9 @@
     border: 1px solid var(--cy-line-deco);
     background: none;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
     letter-spacing: 0.03em;
     cursor: pointer;
   }
@@ -101,9 +101,9 @@
     padding-inline-start: 12px;
     border-inline-start: 2px solid var(--cy-line-ctl);
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
     animation: var(--cy-fx-in, none) 220ms var(--cy-ease-snap) backwards;
   }
   .dnsz-lock {
@@ -170,17 +170,17 @@
     gap: 1px;
     min-width: 0;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-lead);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-lead);
+    font-weight: var(--nr-weight-title);
     letter-spacing: 0.04em;
     line-height: 1.1;
   }
   .dnsz-type > small {
     overflow: hidden;
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-body);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-body);
     letter-spacing: 0.01em;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -197,8 +197,8 @@
     overflow: hidden;
     max-width: 100%;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -207,15 +207,15 @@
   }
   .dnsz-more {
     color: var(--cy-signal);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
   .dnsz-none,
   .dnsz-what {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
   .dnsz-what {
     color: var(--cy-ink);
@@ -228,8 +228,8 @@
     align-items: center;
     gap: 14px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -361,14 +361,14 @@
   .dnsz-rec-value {
     min-width: 0;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     overflow-wrap: anywhere;
   }
   .dnsz-rec-by {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     white-space: nowrap;
   }
   [data-only] > .dnsz-rec-by {
@@ -377,8 +377,8 @@
   .dnsz-rec-note {
     grid-column: 1 / -1;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     overflow-wrap: anywhere;
   }
   .dnsz-all {
@@ -397,26 +397,26 @@
     padding: 0;
     list-style: none;
   }
-  .hs-measure .dnsz .dnsz-hints ul > li {
+  .live-measure .dnsz .dnsz-hints ul > li {
     display: inline-flex;
     gap: 6px;
     padding: 3px 8px;
     border: 1px solid var(--cy-line-ctl);
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
   .dnsz-hints li > span {
     color: var(--cy-ink-mute);
   }
-  .hs-measure .dnsz .dnsz-hints li[data-tone="signal"] {
+  .live-measure .dnsz .dnsz-hints li[data-tone="signal"] {
     border-color: var(--cy-signal);
     color: var(--cy-signal);
   }
   .dnsz-hints > p {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
   }
 
   /* The question and both resolvers' responses: one small table, resolver by property. */
@@ -434,14 +434,14 @@
   .dnsz-question > span,
   .dnsz-resolvers tbody th {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
     letter-spacing: 0.02em;
   }
-  .hs-measure .dnsz-question code {
+  .live-measure .dnsz-question code {
     color: var(--cy-ink-hi);
-    font-size: var(--hs-text-mono);
+    font-size: var(--nr-text-mono);
   }
   .dnsz-question code::after {
     content: "";
@@ -457,8 +457,8 @@
     width: 100%;
     border-collapse: collapse;
     table-layout: fixed;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
   .dnsz-resolvers :is(th, td) {
     padding: 5px 12px 5px 0;
@@ -472,17 +472,17 @@
   }
   .dnsz-resolvers thead th {
     color: var(--cy-ink-hi);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
   .dnsz-resolvers thead small {
     margin-inline-start: 8px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     font-weight: 400;
     letter-spacing: 0;
     text-transform: none;
@@ -551,24 +551,24 @@
   /* A type whose answer changed since the one before: yellow, the colour of the thing to look at. */
   .dnsz-changed {
     color: var(--cy-flag);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
   .dnsz-change {
     padding-inline-start: 10px;
     border-inline-start: 2px solid var(--cy-flag);
     color: var(--cy-ink);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
     overflow-wrap: anywhere;
     animation: var(--cy-fx-in, none) 220ms var(--cy-ease-snap) backwards;
   }
   .dnsz-change code {
     margin-inline-start: 12px;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     white-space: nowrap;
   }
   .dnsz-change code[data-change="removed"] {
@@ -580,9 +580,9 @@
     padding-inline-start: 10px;
     border-inline-start: 2px solid var(--cy-line-ctl);
     color: var(--cy-ink);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
   .dnsz-verdict[data-tone="ok"] {
     border-color: var(--cy-signal);

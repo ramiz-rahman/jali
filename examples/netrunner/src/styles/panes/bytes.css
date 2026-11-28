@@ -65,8 +65,8 @@
     align-self: end;
     padding-inline-start: 6px;
     color: var(--cy-ink);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     line-height: 1.2;
     white-space: nowrap;
   }
@@ -148,18 +148,18 @@
 
   .pk-seg-name {
     color: var(--pk-layer, var(--cy-ink-mute));
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     line-height: 1.1;
     text-transform: uppercase;
   }
 
   .pk-seg-meta {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     line-height: 1.2;
     white-space: nowrap;
   }
@@ -240,8 +240,8 @@
   .pk-mx-well {
     position: relative;
     width: max-content;
-    font-family: var(--hs-mono);
-    font-size: var(--pk-mx-size, var(--hs-text-mono));
+    font-family: var(--nr-mono);
+    font-size: var(--pk-mx-size, var(--nr-text-mono));
     cursor: crosshair;
   }
 
@@ -498,10 +498,10 @@
     min-width: 0;
     margin: 0;
     color: var(--pk-layer-ink);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     line-height: 1.2;
     text-transform: uppercase;
   }
@@ -553,17 +553,17 @@
 
   .pk-ro-title {
     color: var(--cy-ink-hi);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-title);
+    font-weight: var(--nr-weight-title);
     line-height: 1.15;
   }
 
   .pk-ro-idle {
     color: var(--cy-ink);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   /* The bytes, each in a tile with what it reads as under it, then what they make: c6 33 64 0a = 198.51.100.10. */
@@ -580,9 +580,9 @@
     gap: 10px;
     margin: 0;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-readout);
-    font-weight: var(--hs-weight-body);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-readout);
+    font-weight: var(--nr-weight-body);
     overflow-wrap: anywhere;
   }
 
@@ -613,7 +613,7 @@
     padding: 3px 5px 4px;
     border: 1px solid color-mix(in srgb, var(--pk-layer-ink) 45%, transparent);
     background: color-mix(in srgb, var(--pk-layer-ink) 12%, transparent);
-    font-family: var(--hs-mono);
+    font-family: var(--nr-mono);
     transition:
       border-color 140ms linear,
       background-color 140ms linear;
@@ -621,14 +621,14 @@
 
   .pk-tile > b {
     color: var(--cy-ink-hi);
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-body);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-body);
     line-height: 1.2;
   }
 
   .pk-tile > i {
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-micro);
+    font-size: var(--nr-text-micro);
     font-style: normal;
     line-height: 1.2;
   }
@@ -649,10 +649,10 @@
     padding-block-start: 5px;
     border-block-start: 1px solid var(--cy-ink-mute);
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     line-height: 1.1;
     text-align: center;
     text-transform: uppercase;
@@ -667,8 +667,8 @@
     align-self: center;
     padding-inline-start: 2px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
   }
 
   /* The value, once, and the gloss under it. */
@@ -683,18 +683,18 @@
 
   .pk-ro-value {
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-readout);
-    font-weight: var(--hs-weight-body);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-readout);
+    font-weight: var(--nr-weight-body);
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
 
   .pk-ro-gloss {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   /* Bit by bit, as Wireshark draws it: the field's bits among dots, its name, its value. A row is a button that
@@ -751,7 +751,7 @@
   /* In a narrow decoder a row's bits go over its name and value, and the name is set smaller. */
   @container (max-width: 330px) {
     .pk-ro-title {
-      font-size: var(--hs-text-body);
+      font-size: var(--nr-text-body);
     }
 
     .pk-ro-bits button {
@@ -766,16 +766,16 @@
 
   .pk-ro-bits code {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     white-space: pre;
   }
 
   .pk-ro-bit-name,
   .pk-ro-holds button > span:first-child {
     min-width: 0;
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
     line-height: 1.35;
   }
 
@@ -783,8 +783,8 @@
   .pk-ro-holds button > span:nth-child(2) {
     overflow: hidden;
     color: var(--cy-ink);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -808,7 +808,7 @@
   .pk-ro-bits button[data-set] code,
   .pk-ro-bits button[data-set] .pk-ro-bit-value {
     color: var(--pk-layer-ink);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   .pk-ro-bits button[data-focus] {
@@ -823,16 +823,16 @@
 
   .pk-ro-why {
     color: var(--cy-ink);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   .pk-ro-where {
     padding-block-start: 2px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .pk-sr {

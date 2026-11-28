@@ -71,13 +71,13 @@
 
   .dv-subnet b {
     color: var(--cy-ink-hi);
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-strong);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-strong);
   }
 
   .dv-subnet span {
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-label);
+    font-size: var(--nr-text-label);
   }
 
   /* The legend: each kind's mark, name and count. Picking one isolates it. */
@@ -96,9 +96,9 @@
     border: 1px solid var(--cy-line-deco);
     background: transparent;
     color: var(--cy-ink);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
     letter-spacing: 0.04em;
     cursor: pointer;
     clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
@@ -128,8 +128,8 @@
 
   .dv-key-n {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     letter-spacing: 0;
   }
 
@@ -154,7 +154,7 @@
   :is(.dv-swatch, .dv-c)[data-kind="router"] {
     background: var(--dv-k);
     color: var(--cy-panel);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   :is(.dv-swatch, .dv-c, .dv-t)[data-kind="private"] {
@@ -227,8 +227,8 @@
   .dv-row-at {
     padding-inline-end: 6px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     text-align: end;
     opacity: 0.75;
     transition:
@@ -249,8 +249,8 @@
     box-sizing: border-box;
     width: var(--dv-cell);
     height: var(--dv-cell);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     transition: opacity 140ms linear;
   }
 
@@ -273,7 +273,7 @@
 
   .dv-c[data-kind] {
     color: var(--cy-ink-hi);
-    font-weight: var(--hs-weight-body);
+    font-weight: var(--nr-weight-body);
   }
 
   .dv-c[data-kind="silent"] {
@@ -317,10 +317,10 @@
   .dv-lane-label {
     padding-inline-start: 2px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
@@ -340,20 +340,20 @@
     border: 1px solid var(--dv-k);
     background: color-mix(in srgb, var(--dv-k) 14%, transparent);
     color: var(--cy-ink);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     transition: opacity 140ms linear;
   }
 
   .dv-t b {
-    font-weight: var(--hs-weight-body);
+    font-weight: var(--nr-weight-body);
   }
 
   .dv-t span {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
     letter-spacing: 0.04em;
   }
 
@@ -518,10 +518,10 @@
   .dv-mac-label,
   .dv-mac-cap,
   .dv-bits-label {
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
@@ -547,8 +547,8 @@
   .dv-ro-count {
     min-width: 7ch;
     color: var(--cy-ink);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     text-align: center;
   }
 
@@ -588,18 +588,18 @@
     margin: 0;
     overflow-wrap: anywhere;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-title);
+    font-weight: var(--nr-weight-title);
     line-height: 1.15;
   }
 
   .dv-ro-value {
     margin: 0;
     color: var(--dv-k);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-readout);
-    font-weight: var(--hs-weight-body);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-readout);
+    font-weight: var(--nr-weight-body);
     line-height: 1.35;
     overflow-wrap: anywhere;
   }
@@ -613,9 +613,9 @@
   .dv-ro-hint {
     margin: 0;
     color: var(--cy-ink);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   .dv-ro-hint {
@@ -647,8 +647,8 @@
   .dv-ro-facts dd {
     margin: 0;
     color: var(--cy-ink);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     overflow-wrap: anywhere;
   }
 
@@ -698,9 +698,9 @@
     border: 1px solid color-mix(in srgb, var(--h) 60%, transparent);
     background: color-mix(in srgb, var(--h) 12%, transparent);
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-body);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-body);
   }
 
   .dv-mac[data-local] .dv-mac-half[data-half="oui"] .dv-mac-row b {
@@ -712,7 +712,7 @@
     padding-block-start: 4px;
     border-block-start: 2px solid var(--h);
     color: var(--cy-ink);
-    font-size: var(--hs-text-label);
+    font-size: var(--nr-text-label);
     letter-spacing: 0.06em;
   }
 
@@ -747,9 +747,9 @@
     height: 22px;
     border: 1px solid var(--cy-line-deco);
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
-    font-weight: var(--hs-weight-regular);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
+    font-weight: var(--nr-weight-regular);
   }
 
   .dv-bits-row b:not([data-flag]) {
@@ -767,7 +767,7 @@
     top: 100%;
     margin-top: 2px;
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-micro);
+    font-size: var(--nr-text-micro);
   }
 
   .dv-bits-row b[data-flag="group"]::after {
@@ -793,14 +793,14 @@
     padding: 0;
     list-style: none;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
   }
 
   .dv-bits-say b {
     margin-inline-end: 4px;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
   }
 
   .dv-bits-say li[data-on] {

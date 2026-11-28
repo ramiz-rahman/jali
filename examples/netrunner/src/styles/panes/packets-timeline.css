@@ -35,8 +35,8 @@
     gap: 2px 14px;
     min-width: 0;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     line-height: 1.4;
   }
 
@@ -79,10 +79,10 @@
     border: 1px solid var(--cy-line-deco);
     background: transparent;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
     line-height: 1;
     cursor: pointer;
@@ -197,8 +197,8 @@
     height: 18px;
     margin-top: -6px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     line-height: 1;
   }
 
@@ -265,8 +265,8 @@
     background: color-mix(in srgb, var(--cy-panel-2) 96%, transparent);
     box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
     color: var(--cy-ink);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     line-height: 1.45;
     pointer-events: none;
     clip-path: polygon(
@@ -286,7 +286,7 @@
 
   .pk-tl-tip-head b {
     color: var(--cy-ink-hi);
-    font-weight: var(--hs-weight-strong);
+    font-weight: var(--nr-weight-strong);
   }
 
   .pk-tl-tip-proto {

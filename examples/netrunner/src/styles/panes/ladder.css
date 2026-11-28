@@ -7,10 +7,10 @@
 @layer app {
   .pk-verdict {
     margin: 0;
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    font-weight: var(--hs-weight-regular);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    font-weight: var(--nr-weight-regular);
+    line-height: var(--nr-leading-note);
     max-width: 80ch;
   }
 
@@ -90,8 +90,8 @@
 
   .pk-ladder-addr {
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     overflow-wrap: anywhere;
   }
 
@@ -151,8 +151,8 @@
     gap: 4px;
     min-width: 0;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .pk-ladder-window > span {
@@ -234,8 +234,8 @@
     padding-block-start: 2px;
     border-block-start: 1px solid var(--cy-line-deco);
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     line-height: 1;
     overflow: hidden;
     white-space: nowrap;
@@ -244,7 +244,7 @@
   .pk-ladder-seg[data-active] .pk-ladder-seg-n {
     border-block-start: 2px solid var(--cy-accent);
     padding-block-start: 1px;
-    color: var(--hs-accent-ink);
+    color: var(--nr-accent-ink);
   }
 
   /* Where the packet in view sits in the conversation, or the replay's capture time as it runs. */
@@ -252,8 +252,8 @@
     flex: none;
     min-width: 11ch;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-body);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-body);
     font-variant-numeric: tabular-nums;
     text-align: end;
     white-space: nowrap;
@@ -262,7 +262,7 @@
   .pk-ladder-clock small {
     margin-inline: 2px;
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-micro);
+    font-size: var(--nr-text-micro);
   }
 
   .pk-ladder-clock[data-live] {
@@ -277,14 +277,14 @@
     align-items: center;
     padding-inline-start: 8px;
     border-inline-start: 2px solid transparent;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
   }
 
   .pk-ladder-cols {
     height: 24px;
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-micro);
+    font-size: var(--nr-text-micro);
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
@@ -347,25 +347,25 @@
     padding: 1px 4px;
     border: 1px solid var(--cy-line-ctl);
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     line-height: 1.2;
   }
 
   .pk-ladder-chapter-title {
     color: var(--cy-ink);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
   .pk-ladder-chapter-stat {
     margin-inline-start: auto;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     white-space: nowrap;
   }
 
@@ -373,16 +373,16 @@
     margin: 6px 0 0;
     max-width: 62ch;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   .pk-ladder-chapter[data-active] .pk-ladder-chapter-n {
     border-color: var(--cy-accent);
     background: var(--cy-accent);
     color: var(--cy-on-solid);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   .pk-ladder-chapter[data-active] .pk-ladder-chapter-title {
@@ -478,7 +478,7 @@
   }
 
   .pk-ladder-row[data-current] .pk-ladder-label {
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   .pk-ladder-peer {
@@ -499,7 +499,7 @@
     flex: none;
     width: 12px;
     height: 12px;
-    color: var(--hs-layer-crypt);
+    color: var(--nr-layer-crypt);
   }
 
   .pk-ladder-size {
@@ -533,7 +533,7 @@
 
   .pk-ladder-gap > span {
     grid-column: 3;
-    font-size: var(--hs-text-micro);
+    font-size: var(--nr-text-micro);
     letter-spacing: 0.04em;
   }
 

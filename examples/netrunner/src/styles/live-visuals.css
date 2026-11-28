@@ -5,129 +5,129 @@
  */
 @layer app {
   /* ---------------------------------------------------------------- the speed dials */
-  .hs-gauge {
+  .live-gauge {
     display: grid;
     justify-items: center;
     gap: 4px;
     min-width: 0;
   }
-  .hs-gauge-dial {
+  .live-gauge-dial {
     display: block;
     overflow: visible;
   }
-  .hs-gauge-seg {
+  .live-gauge-seg {
     stroke: var(--cy-line-deco);
     stroke-width: 3.2px;
   }
-  .hs-gauge-seg[data-lit] {
+  .live-gauge-seg[data-lit] {
     stroke: var(--cy-signal);
   }
-  .hs-gauge-tick {
+  .live-gauge-tick {
     stroke: var(--cy-ink-mute);
     stroke-width: 1px;
   }
-  .hs-gauge-label {
+  .live-gauge-label {
     fill: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
-  .hs-gauge-needle line {
+  .live-gauge-needle line {
     stroke: var(--cy-accent);
     stroke-width: 2.5px;
   }
-  .hs-gauge-needle[data-moves] {
+  .live-gauge-needle[data-moves] {
     transition: transform var(--cy-t-slow) var(--cy-ease-out);
   }
-  .hs-gauge-hub {
+  .live-gauge-hub {
     fill: var(--cy-panel);
     stroke: var(--cy-accent);
     stroke-width: 2px;
   }
-  .hs-gauge-name {
+  .live-gauge-name {
     margin: 0;
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
-  .hs-gauge > .hs-note {
+  .live-gauge > .live-note {
     margin: 0;
     text-align: center;
   }
 
   /* ---------------------------------------------------------------- the certificate timeline */
   /* The kit sets every list in a panel with dashes; these draw their own markers. */
-  .hs-measure :is(.hs-certline-rows, .hs-certline-legend) > li {
+  .live-measure :is(.live-certline-rows, .live-certline-legend) > li {
     padding-inline-start: 0;
   }
-  .hs-measure :is(.hs-certline-rows, .hs-certline-legend) > li::before {
+  .live-measure :is(.live-certline-rows, .live-certline-legend) > li::before {
     content: none;
   }
-  .hs-certline {
-    --hs-cert-valid: var(--cy-signal);
-    --hs-cert-soon: var(--cy-flag);
-    --hs-cert-expired: var(--cy-ink-mute);
+  .live-certline {
+    --nr-cert-valid: var(--cy-signal);
+    --nr-cert-soon: var(--cy-flag);
+    --nr-cert-expired: var(--cy-ink-mute);
     display: grid;
     gap: 10px;
     min-width: 0;
   }
-  .hs-certline-legend {
+  .live-certline-legend {
     display: flex;
     flex-wrap: wrap;
     gap: 4px 16px;
     margin: 0;
     padding: 0;
     color: var(--cy-ink);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     list-style: none;
   }
-  .hs-certline-legend > li {
+  .live-certline-legend > li {
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
-  .hs-measure .hs-certline-legend > li::before {
+  .live-measure .live-certline-legend > li::before {
     content: "";
     position: static;
     width: 14px;
     height: 7px;
-    background: var(--hs-cert-valid);
+    background: var(--nr-cert-valid);
   }
-  .hs-measure .hs-certline-legend > [data-tone="soon"]::before {
-    background: var(--hs-cert-soon);
+  .live-measure .live-certline-legend > [data-tone="soon"]::before {
+    background: var(--nr-cert-soon);
   }
-  .hs-measure .hs-certline-legend > [data-tone="expired"]::before {
-    background: var(--hs-cert-expired);
+  .live-measure .live-certline-legend > [data-tone="expired"]::before {
+    background: var(--nr-cert-expired);
   }
-  .hs-measure .hs-certline-legend > [data-tone="not-yet"]::before {
-    border: 1px solid var(--hs-cert-valid);
+  .live-measure .live-certline-legend > [data-tone="not-yet"]::before {
+    border: 1px solid var(--nr-cert-valid);
     background: none;
   }
-  .hs-certline-field {
+  .live-certline-field {
     position: relative;
     min-width: 0;
     padding: 24px 10px;
     border: 1px solid var(--cy-line-deco);
   }
-  .hs-certline-axis {
+  .live-certline-axis {
     position: absolute;
     inset: 4px 10px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
-  .hs-certline-axis > span {
+  .live-certline-axis > span {
     position: absolute;
     top: 0;
     translate: -50% 0;
     white-space: nowrap;
   }
-  .hs-certline-axis > span:first-child {
+  .live-certline-axis > span:first-child {
     translate: 0 0;
   }
-  .hs-certline-axis > .hs-certline-now-label {
+  .live-certline-axis > .live-certline-now-label {
     top: auto;
     bottom: 0;
     z-index: 1;
@@ -135,31 +135,31 @@
     background: var(--cy-panel);
     color: var(--cy-ink-hi);
   }
-  .hs-certline-scroll {
+  .live-certline-scroll {
     position: relative;
     max-height: 300px;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .hs-certline-grid {
+  .live-certline-grid {
     position: absolute;
     inset: 0;
     pointer-events: none;
   }
-  .hs-certline-grid > i {
+  .live-certline-grid > i {
     position: absolute;
     top: 0;
     bottom: 0;
     width: 1px;
     background: var(--cy-line-deco);
   }
-  .hs-certline-grid > .hs-certline-now {
+  .live-certline-grid > .live-certline-now {
     z-index: 1;
     width: 2px;
     translate: -50% 0;
     background: var(--cy-ink-hi);
   }
-  .hs-certline-rows {
+  .live-certline-rows {
     position: relative;
     display: grid;
     gap: 2px;
@@ -168,7 +168,7 @@
     list-style: none;
   }
   /* Each row is a 24px target with the gap (WCAG 2.5.8); the bar drawn in it stays 8px. */
-  .hs-certline-rows button {
+  .live-certline-rows button {
     position: relative;
     display: block;
     width: 100%;
@@ -178,56 +178,56 @@
     background: none;
     cursor: pointer;
   }
-  .hs-certline-rows button:hover {
+  .live-certline-rows button:hover {
     background: var(--cy-fill-hover);
   }
-  .hs-certline-rows button:focus-visible {
+  .live-certline-rows button:focus-visible {
     outline: 1px solid var(--cy-signal);
     outline-offset: 1px;
   }
-  .hs-certline-bar {
+  .live-certline-bar {
     position: absolute;
     top: 7px;
     bottom: 7px;
-    background: var(--hs-cert-valid);
+    background: var(--nr-cert-valid);
   }
-  [data-tone="soon"] > .hs-certline-bar {
-    background: var(--hs-cert-soon);
+  [data-tone="soon"] > .live-certline-bar {
+    background: var(--nr-cert-soon);
   }
-  [data-tone="expired"] > .hs-certline-bar {
-    background: var(--hs-cert-expired);
+  [data-tone="expired"] > .live-certline-bar {
+    background: var(--nr-cert-expired);
   }
-  [data-tone="not-yet"] > .hs-certline-bar {
-    border: 1px solid var(--hs-cert-valid);
+  [data-tone="not-yet"] > .live-certline-bar {
+    border: 1px solid var(--nr-cert-valid);
     background: none;
   }
-  [data-revoked] > .hs-certline-bar {
+  [data-revoked] > .live-certline-bar {
     background: repeating-linear-gradient(135deg, var(--cy-accent) 0 3px, transparent 3px 6px);
   }
-  .hs-certline-rows button[aria-pressed="true"] {
+  .live-certline-rows button[aria-pressed="true"] {
     background: var(--cy-fill-hover);
   }
-  .hs-certline-rows button[aria-pressed="true"] > .hs-certline-bar {
+  .live-certline-rows button[aria-pressed="true"] > .live-certline-bar {
     top: 1px;
     bottom: 1px;
     outline: 1px solid var(--cy-line-hot);
     outline-offset: 1px;
   }
   /* The chosen certificate, set out as the probe's other records are. */
-  .hs-cert-card {
+  .live-cert-card {
     display: grid;
     gap: 10px;
     min-width: 0;
     padding-top: 12px;
     border-top: 1px solid var(--cy-line-deco);
   }
-  .hs-cert-card > header {
+  .live-cert-card > header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 8px;
   }
-  .hs-cert-card h4 {
+  .live-cert-card h4 {
     overflow-wrap: anywhere;
   }
 }

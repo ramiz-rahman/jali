@@ -29,11 +29,11 @@ const HEADROOM = 4;
 const FLAG_R = 4.5;
 
 const LAYER_VARS: Record<Layer, string> = {
-  link: "--hs-layer-link",
-  net: "--hs-layer-net",
-  transport: "--hs-layer-transport",
-  app: "--hs-layer-app",
-  crypt: "--hs-layer-crypt",
+  link: "--nr-layer-link",
+  net: "--nr-layer-net",
+  transport: "--nr-layer-transport",
+  app: "--nr-layer-app",
+  crypt: "--nr-layer-crypt",
 };
 
 const seconds = (s: number) =>

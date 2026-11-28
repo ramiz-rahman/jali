@@ -51,8 +51,8 @@
   }
 
   .pk-count {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     color: var(--cy-ink-mute);
     white-space: nowrap;
   }
@@ -90,11 +90,11 @@
 
   .pk-summary {
     margin: 0;
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
     max-width: 75ch;
-    font-family: var(--hs-read);
-    font-weight: var(--hs-weight-regular);
+    font-family: var(--nr-read);
+    font-weight: var(--nr-weight-regular);
   }
 
   .pk-warning,
@@ -102,7 +102,7 @@
     flex-basis: 100%;
     margin: 0;
     color: var(--cy-flag);
-    font-size: var(--hs-text-label);
+    font-size: var(--nr-text-label);
   }
 
   .pk-open-error {
@@ -116,8 +116,8 @@
     gap: 0 10px;
     align-items: center;
     padding: 0 8px;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
   }
 
   .pk-head {
@@ -125,10 +125,10 @@
     padding-block: 4px;
     border-block-end: 1px solid var(--cy-line-deco);
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
@@ -227,7 +227,7 @@
     padding: 0 4px;
     background: var(--cy-flag);
     color: var(--cy-void);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   .pk-c-no,
@@ -242,7 +242,7 @@
 
   .pk-c-proto[data-layer] {
     color: var(--pk-layer);
-    font-weight: var(--hs-weight-body);
+    font-weight: var(--nr-weight-body);
   }
 
   .pk-c-addr {
@@ -292,8 +292,8 @@
   .pk-syntax dt code,
   .pk-record code,
   .pk-list .state code {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     color: var(--cy-signal);
     overflow-wrap: anywhere;
   }
@@ -301,19 +301,19 @@
   .pk-syntax dd {
     margin: 0;
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-note);
-    font-family: var(--hs-read);
-    font-weight: var(--hs-weight-regular);
-    line-height: var(--hs-leading-note);
+    font-size: var(--nr-text-note);
+    font-family: var(--nr-read);
+    font-weight: var(--nr-weight-regular);
+    line-height: var(--nr-leading-note);
   }
 
   .pk-record {
     display: grid;
     gap: 8px;
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
-    font-family: var(--hs-read);
-    font-weight: var(--hs-weight-regular);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
+    font-family: var(--nr-read);
+    font-weight: var(--nr-weight-regular);
   }
 
   .pk-record p {
@@ -330,8 +330,8 @@
     border: 2px dashed var(--cy-signal);
     background: color-mix(in srgb, var(--cy-panel) 88%, transparent);
     color: var(--cy-signal);
-    font-size: var(--hs-text-lead);
-    font-weight: var(--hs-weight-strong);
+    font-size: var(--nr-text-lead);
+    font-weight: var(--nr-weight-strong);
     pointer-events: none;
   }
 

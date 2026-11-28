@@ -27,7 +27,7 @@ const NAMES_OPEN = 12;
 
 /** Under a source that asked to be left alone for a while: until when, and that a new Probe waits too. */
 const cooldownNote = (at: number) => (
-  <p className="hs-note">
+  <p className="live-note">
     Retry after {new Date(at).toLocaleTimeString()}. A new Probe respects this cooldown too.
   </p>
 );
@@ -83,8 +83,8 @@ function ProbeBody({ params, paused, openHere, openBeside }: PaneProps<typeof pr
     openBeside(probe({ domain: name }));
   };
   return (
-    <PaneBody className="hs-measure hs-probe">
-      <header className="hs-measure-head">
+    <PaneBody className="live-measure live-probe">
+      <header className="live-measure-head">
         <div>
           <h2>Probe a domain</h2>
           <p>
@@ -94,7 +94,7 @@ function ProbeBody({ params, paused, openHere, openBeside }: PaneProps<typeof pr
         </div>
       </header>
       <form
-        className="hs-probe-form"
+        className="live-probe-form"
         onSubmit={(event) => {
           event.preventDefault();
           submit();
@@ -126,9 +126,9 @@ function ProbeBody({ params, paused, openHere, openBeside }: PaneProps<typeof pr
           <Panel title="DNS / two resolvers" actions={<Live>Live · Cloudflare + Google</Live>}>
             <DnsConsole session={session} open={dnsOpen} setOpen={setDnsOpen} paused={paused} />
           </Panel>
-          <div className="hs-probe-section" data-probe-section="certs" tabIndex={-1}>
+          <div className="live-probe-section" data-probe-section="certs" tabIndex={-1}>
             <Panel title="Certificate transparency" actions={<Live>Live · Cert Spotter</Live>}>
-              <p className="hs-note">
+              <p className="live-note">
                 The first page of logged issuances, subdomains included: evidence a certificate was
                 issued, not that a server presents it today.
               </p>
@@ -148,20 +148,23 @@ function ProbeBody({ params, paused, openHere, openBeside }: PaneProps<typeof pr
                 }
               </Section>
               {discovered.length ? (
-                <details className="hs-discoveries hs-names" open={discovered.length <= NAMES_OPEN}>
+                <details
+                  className="live-discoveries live-names"
+                  open={discovered.length <= NAMES_OPEN}
+                >
                   <summary>Names in these certificates · {discovered.length}</summary>
                   <ul>
                     {discovered.map((name) => (
                       <li key={name}>
                         {name.startsWith("*.") ? (
-                          <span className="hs-name" title="A wildcard is a pattern, not a host">
+                          <span className="live-name" title="A wildcard is a pattern, not a host">
                             {name}
                             <small>pattern</small>
                           </span>
                         ) : (
                           <button
                             type="button"
-                            className="hs-name"
+                            className="live-name"
                             onClick={() => probeBeside(name)}
                             aria-label={`Probe ${name} in a pane beside`}
                             title="Probe in a pane beside"

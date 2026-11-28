@@ -9,8 +9,8 @@ body,
 body {
   background: var(--jali-canvas);
   color: var(--jali-text);
-  font-family: var(--hs-font);
-  font-weight: var(--hs-weight-body);
+  font-family: var(--nr-font);
+  font-weight: var(--nr-weight-body);
 }
 
 @layer app {
@@ -34,9 +34,9 @@ body {
   }
 
   .topbar-name {
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-size: var(--nr-text-title);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
@@ -54,7 +54,7 @@ body {
     min-width: 0;
     padding: 4px 12px;
     border-top: 1px solid var(--jali-border);
-    font-size: var(--hs-text-label);
+    font-size: var(--nr-text-label);
   }
 
   .status-focus {
@@ -92,8 +92,8 @@ body {
   }
 
   .brand-name {
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
+    font-size: var(--nr-text-title);
+    font-weight: var(--nr-weight-title);
     letter-spacing: 0.12em;
     line-height: 1;
     text-transform: uppercase;
@@ -125,8 +125,8 @@ body {
   }
 
   .topbar kbd {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-label);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-label);
   }
 
   /* The palette's button shows its keys where there is a keyboard, and a search glass on a touch screen. */
@@ -213,18 +213,18 @@ body {
  */
 @layer app {
   .jali-pane[data-framed] {
-    --hs-pane-line: var(--cy-line-deco);
-    --hs-bar: color-mix(in srgb, var(--cy-ink-hi) 4%, var(--cy-panel));
+    --nr-pane-line: var(--cy-line-deco);
+    --nr-bar: color-mix(in srgb, var(--cy-ink-hi) 4%, var(--cy-panel));
     --jali-pane-shadow-focused: none;
     gap: 0;
     border: 0;
-    border-inline-start: 4px solid var(--hs-pane-line);
+    border-inline-start: 4px solid var(--nr-pane-line);
     background: none;
   }
 
   .jali-pane[data-focused][data-framed] {
-    --hs-pane-line: var(--cy-accent);
-    --hs-bar: color-mix(in srgb, var(--cy-accent) 9%, var(--cy-panel));
+    --nr-pane-line: var(--cy-accent);
+    --nr-bar: color-mix(in srgb, var(--cy-accent) 9%, var(--cy-panel));
   }
 
   /* The lit frame already says which pane has focus, so the kit's ring round a focused element would be a second
@@ -235,8 +235,8 @@ body {
 
   /* During a drag the only lit frame is the drop's (Jali dims the pane in hand and unlights the focused one). */
   [data-jali][data-dragging="pane"] .jali-pane[data-focused][data-framed] {
-    --hs-pane-line: var(--cy-line-deco);
-    --hs-bar: color-mix(in srgb, var(--cy-ink-hi) 4%, var(--cy-panel));
+    --nr-pane-line: var(--cy-line-deco);
+    --nr-bar: color-mix(in srgb, var(--cy-ink-hi) 4%, var(--cy-panel));
   }
 
   /* The peek sits over the panes, on the same dark, so Jali's hairline is lost against them. It takes a pane's frame
@@ -259,11 +259,11 @@ body {
      and run on into the body. */
   .jali-pane[data-framed] > .jali-pane-header {
     gap: 10px;
-    border: 1px solid var(--hs-pane-line);
+    border: 1px solid var(--nr-pane-line);
     border-block-end: 0;
     border-inline-start: 0;
-    box-shadow: inset 0 -1px 0 var(--hs-pane-line);
-    background: var(--hs-bar);
+    box-shadow: inset 0 -1px 0 var(--nr-pane-line);
+    background: var(--nr-bar);
     color: var(--cy-ink);
   }
 
@@ -292,9 +292,9 @@ body {
   }
 
   .jali-pane[data-framed] .jali-pane-title h2 {
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-title);
     letter-spacing: 0.03em;
   }
 
@@ -309,7 +309,7 @@ body {
   }
 
   .jali-pane[data-framed] .jali-tab-item {
-    --hs-tab-sep: color-mix(in srgb, currentColor 28%, transparent);
+    --nr-tab-sep: color-mix(in srgb, currentColor 28%, transparent);
     border: 1px solid transparent;
     border-block: 0;
     clip-path: polygon(
@@ -334,8 +334,8 @@ body {
 
   /* A tab is a pane's title, so it is set as the titles are. */
   .jali-pane[data-framed] .jali-tab-title {
-    font-family: var(--hs-font);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-font);
+    font-weight: var(--nr-weight-title);
     letter-spacing: 0.03em;
   }
 
@@ -345,17 +345,17 @@ body {
     position: absolute;
     inset-block: 25%;
     inset-inline-start: -1px;
-    border-inline-start: 1px solid var(--hs-tab-sep);
+    border-inline-start: 1px solid var(--nr-tab-sep);
     pointer-events: none;
   }
 
   .jali-pane[data-framed] .jali-tab-item:has(> .jali-tab[aria-selected="true"]) {
-    border-color: var(--hs-pane-line);
+    border-color: var(--nr-pane-line);
     background:
       linear-gradient(
           to top right,
           transparent calc(50% - 1.5px),
-          var(--hs-pane-line) calc(50% - 1px)
+          var(--nr-pane-line) calc(50% - 1px)
         )
         right top / var(--cy-cut-sm) var(--cy-cut-sm) no-repeat border-box,
       var(--cy-panel);
@@ -393,7 +393,7 @@ body {
   }
 
   .jali-pane[data-framed] .jali-tab-sep {
-    background: var(--hs-tab-sep, currentColor);
+    background: var(--nr-tab-sep, currentColor);
     opacity: 0.5;
   }
 
@@ -429,14 +429,14 @@ body {
 
   /* The body: the same line, the plain panel, and the object's one cut corner, its edge drawn across the cut. */
   .jali-pane[data-framed] > .jali-pane-content {
-    border: 1px solid var(--hs-pane-line);
+    border: 1px solid var(--nr-pane-line);
     border-block-start: 0;
     border-inline-start: 0;
     background:
       linear-gradient(
           to bottom right,
           transparent calc(50% - 1.5px),
-          var(--hs-pane-line) calc(50% - 1px)
+          var(--nr-pane-line) calc(50% - 1px)
         )
         right bottom / var(--cy-cut) var(--cy-cut) no-repeat border-box,
       var(--cy-panel);
@@ -456,8 +456,8 @@ body {
     border-color: currentColor;
     background: none;
     color: inherit;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }

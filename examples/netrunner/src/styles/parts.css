@@ -3,8 +3,8 @@
   .pane-body {
     height: 100%;
     overflow: auto;
-    font-size: var(--hs-text-body);
-    line-height: var(--hs-leading-body);
+    font-size: var(--nr-text-body);
+    line-height: var(--nr-leading-body);
   }
 
   .state {
@@ -20,8 +20,8 @@
 
   .state-title {
     margin: 0;
-    font-size: var(--hs-text-lead);
-    font-weight: var(--hs-weight-strong);
+    font-size: var(--nr-text-lead);
+    font-weight: var(--nr-weight-strong);
   }
 
   .state-text {
@@ -44,7 +44,7 @@
      item names in tracked upper case, which is fine for a word and hard to scan for a list of titles. */
   [data-kit="item-list-name"] {
     color: var(--cy-ink-hi);
-    font-weight: var(--hs-weight-strong);
+    font-weight: var(--nr-weight-strong);
     letter-spacing: 0;
     text-transform: none;
   }
@@ -90,10 +90,10 @@
   .prose {
     display: grid;
     gap: 10px;
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    font-weight: var(--hs-weight-regular);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    font-weight: var(--nr-weight-regular);
+    line-height: var(--nr-leading-note);
   }
   .prose :where(p, ul, ol) {
     margin: 0;
@@ -108,12 +108,12 @@
   }
   .prose strong {
     color: var(--cy-ink-hi);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
   .prose code {
     padding: 0 0.25em;
     background: color-mix(in srgb, var(--cy-signal) 12%, transparent);
-    font-family: var(--hs-mono);
+    font-family: var(--nr-mono);
     font-size: 0.875em;
     overflow-wrap: anywhere;
   }
@@ -136,10 +136,10 @@
   [data-kit="hint"],
   [data-kit="alert-text"],
   .state-text {
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    font-weight: var(--hs-weight-regular);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    font-weight: var(--nr-weight-regular);
+    line-height: var(--nr-leading-note);
     letter-spacing: normal;
   }
 
@@ -151,7 +151,7 @@
   [data-kit="select-value-text"],
   [data-kit="select-item-text"],
   [data-kit="item-list-meta"],
-  .hs-unit {
+  .live-unit {
     text-transform: none;
     letter-spacing: normal;
   }
@@ -176,19 +176,19 @@
   [data-kit="item-list-meta"],
   [data-kit="select-value-code"],
   [data-kit="text-field-tag"] {
-    font-size: var(--hs-text-micro);
+    font-size: var(--nr-text-micro);
   }
 
   /* A caption beside a drawing: axis names, units, the time a point was sent. Mono at the app's smallest size. */
-  .hs-caption {
+  .live-caption {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
-  /* Headings, three steps: a pane's own heading (--hs-text-title, sentence case), a panel's title (--hs-text-lead,
+  /* Headings, three steps: a pane's own heading (--nr-text-title, sentence case), a panel's title (--nr-text-lead,
      the kit's tracked capitals, at one size whether or not the panel has a title bar), then labels. */
   [data-kit="panel-title"] {
-    font-size: var(--hs-text-lead);
+    font-size: var(--nr-text-lead);
   }
 }

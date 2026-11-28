@@ -1,49 +1,49 @@
 /* Measurement and domain-probe layout: narrow panes keep values readable and wrap long wire fields. */
 @layer app {
-  .hs-measure {
+  .live-measure {
     display: grid;
     align-content: start;
     gap: 22px;
     min-width: 0;
     padding: 16px;
-    --cy-text-micro: var(--hs-text-micro);
-    --cy-text-xs: var(--hs-text-micro);
-    --cy-text-sm: var(--hs-text-label);
-    --cy-text-md: var(--hs-text-body);
-    --cy-text-lg: var(--hs-text-lead);
-    --cy-text-xl: var(--hs-text-title);
-    --cy-text-2xl: var(--hs-text-figure);
-    --cy-text-3xl: var(--hs-text-figure);
-    font-size: var(--hs-text-body);
-    line-height: var(--hs-leading-body);
+    --cy-text-micro: var(--nr-text-micro);
+    --cy-text-xs: var(--nr-text-micro);
+    --cy-text-sm: var(--nr-text-label);
+    --cy-text-md: var(--nr-text-body);
+    --cy-text-lg: var(--nr-text-lead);
+    --cy-text-xl: var(--nr-text-title);
+    --cy-text-2xl: var(--nr-text-figure);
+    --cy-text-3xl: var(--nr-text-figure);
+    font-size: var(--nr-text-body);
+    line-height: var(--nr-leading-body);
   }
-  .hs-measure :where(h2, h3, h4, h5, p) {
+  .live-measure :where(h2, h3, h4, h5, p) {
     margin: 0;
   }
-  .hs-measure h2 {
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
+  .live-measure h2 {
+    font-size: var(--nr-text-title);
+    font-weight: var(--nr-weight-title);
   }
-  .hs-measure h4 {
-    font-size: var(--hs-text-lead);
-    font-weight: var(--hs-weight-strong);
+  .live-measure h4 {
+    font-size: var(--nr-text-lead);
+    font-weight: var(--nr-weight-strong);
   }
-  .hs-measure h5 {
-    font-size: var(--hs-text-label);
-    letter-spacing: var(--hs-tracking-label);
-    font-weight: var(--hs-weight-strong);
+  .live-measure h5 {
+    font-size: var(--nr-text-label);
+    letter-spacing: var(--nr-tracking-label);
+    font-weight: var(--nr-weight-strong);
   }
-  .hs-measure code {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+  .live-measure code {
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     overflow-wrap: anywhere;
   }
-  .hs-measure :where([data-kit="panel-body"]) {
+  .live-measure :where([data-kit="panel-body"]) {
     display: grid;
     gap: 16px;
     min-width: 0;
   }
-  .hs-measure
+  .live-measure
     :where(
       [data-kit="panel"],
       [data-kit="panel-surface"],
@@ -52,145 +52,145 @@
     ) {
     min-width: 0;
   }
-  .hs-measure [data-kit="panel-head"] {
+  .live-measure [data-kit="panel-head"] {
     flex-wrap: wrap;
     gap: 8px;
   }
   /* The kit's decorative micro-print is 8px and mixes its ink below contrast. Keep the code legible too. */
-  .hs-measure [data-micro] {
+  .live-measure [data-micro] {
     color: var(--cy-ink-mute);
     opacity: 1;
   }
-  .hs-measure [data-kit="panel-actions"] {
+  .live-measure [data-kit="panel-actions"] {
     max-width: 100%;
     overflow-wrap: anywhere;
   }
-  .hs-measure-head {
+  .live-measure-head {
     display: flex;
     flex-wrap: wrap;
     align-items: start;
     justify-content: space-between;
     gap: 14px;
   }
-  .hs-measure-head > div {
+  .live-measure-head > div {
     flex: 1 1 230px;
   }
-  .hs-measure-head p {
+  .live-measure-head p {
     color: var(--cy-ink-mute);
     margin-top: 6px;
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
     font-weight: 400;
-    line-height: var(--hs-leading-note);
+    line-height: var(--nr-leading-note);
   }
-  .hs-measure-head [data-kit="badge"] {
+  .live-measure-head [data-kit="badge"] {
     white-space: normal;
     overflow-wrap: anywhere;
     max-width: 100%;
   }
-  .hs-note {
+  .live-note {
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
     overflow-wrap: anywhere;
-    font-family: var(--hs-read);
+    font-family: var(--nr-read);
     font-weight: 400;
   }
   /* A sentence that matters more than a note: the reading face at note size, in the reading ink. */
-  .hs-say {
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+  .live-say {
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
     font-weight: 400;
-    line-height: var(--hs-leading-note);
+    line-height: var(--nr-leading-note);
   }
-  .hs-actions {
+  .live-actions {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
   }
-  .hs-readouts {
+  .live-readouts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
     gap: 22px;
   }
-  .hs-facts {
+  .live-facts {
     display: grid;
     gap: 0;
     margin: 0;
     min-width: 0;
   }
-  .hs-facts > div {
+  .live-facts > div {
     display: flex;
     flex-wrap: wrap;
     gap: 6px 14px;
     padding: 10px 0;
     border-bottom: 1px solid var(--cy-line-deco);
   }
-  .hs-facts dt {
+  .live-facts dt {
     flex: 1 1 160px;
     color: var(--cy-ink-mute);
   }
-  .hs-facts dd {
+  .live-facts dd {
     flex: 2 1 160px;
     margin: 0;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     overflow-wrap: anywhere;
   }
-  .hs-facts dt .hs-note {
+  .live-facts dt .live-note {
     display: block;
     padding-top: 4px;
   }
-  .hs-measure [data-kit="hex-stat-group"] {
+  .live-measure [data-kit="hex-stat-group"] {
     max-width: 360px;
     justify-self: center;
     width: 100%;
   }
-  .hs-measure [data-kit="signal-graph"] {
+  .live-measure [data-kit="signal-graph"] {
     min-width: 0;
   }
   /* The transfer table is read, not picked from: no selection column or "N of M selected". */
-  .hs-measure [data-col="select"],
-  .hs-measure [data-kit="data-table-foot"] {
+  .live-measure [data-col="select"],
+  .live-measure [data-kit="data-table-foot"] {
     display: none;
   }
 
-  .hs-measure [data-kit="data-table"] {
+  .live-measure [data-kit="data-table"] {
     min-width: 0;
     max-width: 100%;
   }
-  .hs-measure [data-kit="terminal"] {
+  .live-measure [data-kit="terminal"] {
     min-width: 0;
   }
-  .hs-measure [data-kit="feed-text"] {
+  .live-measure [data-kit="feed-text"] {
     overflow-wrap: anywhere;
   }
-  .hs-measure details > summary {
+  .live-measure details > summary {
     cursor: pointer;
     color: var(--cy-signal);
     padding-block: 8px;
-    font-size: var(--hs-text-label);
+    font-size: var(--nr-text-label);
   }
-  .hs-probe-form {
+  .live-probe-form {
     display: flex;
     flex-wrap: wrap;
     align-items: end;
     gap: 12px;
   }
-  .hs-probe-form [data-kit="field"] {
+  .live-probe-form [data-kit="field"] {
     flex: 1 1 220px;
     min-width: 0;
   }
 }
 /* Around the world (the M-Lab comparison): its places in columns, and the consent dialog's link in the signal ink. */
 @layer app {
-  .hs-world [data-kit="checkbox-group"] {
+  .live-world [data-kit="checkbox-group"] {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
     gap: 2px 16px;
   }
-  .hs-world-link {
+  .live-world-link {
     color: var(--cy-signal);
     text-underline-offset: 2px;
   }

@@ -47,8 +47,8 @@
   }
 
   .run-mono {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
   }
 
   /* ---- The status strip ---- */
@@ -69,16 +69,16 @@
     gap: 0 10px;
     min-width: 0;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
   }
 
   .run-status-text b {
     color: var(--cy-ink-hi);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
@@ -209,13 +209,13 @@
 
   .run-n {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .run-step[data-selected] .run-n {
     color: var(--cy-ink-hi);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   .run-who {
@@ -226,8 +226,8 @@
   .run-addr {
     overflow-wrap: anywhere;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-note);
   }
 
   .run-step[data-kind="silent"] .run-addr {
@@ -237,7 +237,7 @@
 
   .run-step[data-kind="destination"] .run-addr {
     color: var(--cy-ok);
-    font-weight: var(--hs-weight-strong);
+    font-weight: var(--nr-weight-strong);
   }
 
   .run-sub {
@@ -250,7 +250,7 @@
   }
 
   .run-sub > .run-mono {
-    font-size: var(--hs-text-micro);
+    font-size: var(--nr-text-micro);
   }
 
   .run-tag {
@@ -258,9 +258,9 @@
     align-items: baseline;
     gap: 6px;
     color: var(--tag, var(--cy-ink));
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
     letter-spacing: 0.02em;
   }
 
@@ -291,20 +291,20 @@
 
   .run-ms b {
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-note);
-    font-weight: var(--hs-weight-strong);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-note);
+    font-weight: var(--nr-weight-strong);
   }
 
   .run-ms small {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .run-step[data-kind="silent"] .run-ms b {
     color: var(--cy-ink-mute);
-    font-weight: var(--hs-weight-regular);
+    font-weight: var(--nr-weight-regular);
   }
 
   /* The artefact's figure is real, but it is the router's reply time: underlined as not the path's. */
@@ -441,10 +441,10 @@
 
   .run-gate-text b {
     color: var(--zone);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     line-height: 1.2;
     text-transform: uppercase;
   }
@@ -456,9 +456,9 @@
   .run-gate-text span {
     max-width: 62ch;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   /* ---- A long link ---- */
@@ -476,22 +476,22 @@
 
   .run-jump b {
     color: var(--cy-flag);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-title);
   }
 
   /* Latency a hop adds without being a jump: said quietly beside the extra wire it earns. */
   .run-jump[data-quiet] b {
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-micro);
-    font-weight: var(--hs-weight-regular);
+    font-size: var(--nr-text-micro);
+    font-weight: var(--nr-weight-regular);
   }
 
   .run-jump span {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
   }
 
   /* ---- The chosen hop, open ---- */
@@ -507,9 +507,9 @@
     border-left: 2px solid var(--cy-accent);
     background: color-mix(in srgb, var(--cy-panel) 70%, transparent);
     color: var(--cy-ink);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
     animation: var(--cy-fx-in, none) 240ms var(--cy-ease-snap) backwards;
   }
 
@@ -539,10 +539,10 @@
 
   .run-facts dt {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     line-height: 21px;
     text-transform: uppercase;
   }
@@ -572,19 +572,19 @@
 
   .run-end-text b {
     color: var(--cy-flag);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
   .run-end-text span {
     max-width: 62ch;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   /* ---- The sweep ---- */

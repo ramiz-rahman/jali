@@ -14,7 +14,7 @@
     min-width: 0;
   }
 
-  .hs-measure .ptr p {
+  .live-measure .ptr p {
     max-width: none;
     margin: 0;
   }
@@ -29,37 +29,37 @@
   }
   .ptr-domain {
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-strong);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-strong);
     overflow-wrap: anywhere;
   }
   .ptr-status {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   /* ---------------------------------------------------------------- tree */
-  .hs-measure .ptr-tree {
+  .live-measure .ptr-tree {
     position: relative;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .hs-measure .ptr-tree > li {
+  .live-measure .ptr-tree > li {
     position: relative;
     padding: 0;
   }
   /* The spine: down every branch, and to the last one's tick. */
-  .hs-measure .ptr-tree > li::before {
+  .live-measure .ptr-tree > li::before {
     content: "";
     position: absolute;
     inset-block: 0;
     inset-inline-start: 6px;
     border-inline-start: 1px solid var(--ptr-wire);
   }
-  .hs-measure .ptr-tree > li:last-child::before {
+  .live-measure .ptr-tree > li:last-child::before {
     inset-block-end: auto;
     height: 21px;
   }
@@ -167,10 +167,10 @@
   .ptr-label {
     grid-column: 2;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
   .ptr-node[data-locked] .ptr-label {
@@ -184,19 +184,19 @@
     gap: 2px 12px;
     min-width: 0;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-body);
-    line-height: var(--hs-leading-body);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-body);
+    line-height: var(--nr-leading-body);
     overflow-wrap: anywhere;
   }
   .ptr-value small {
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-note);
+    font-size: var(--nr-text-note);
   }
   .ptr-value:is([data-state="loading"], [data-state="idle"]) {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
   }
   .ptr-value[data-state="loading"] > span[aria-hidden] {
     animation: var(--cy-fx-pulse, none) 1.2s ease-in-out infinite;
@@ -207,8 +207,8 @@
 
   .ptr-ms {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     font-variant-numeric: tabular-nums;
     text-align: end;
     white-space: nowrap;
@@ -231,10 +231,10 @@
     justify-content: space-between;
     gap: 12px;
   }
-  .hs-measure .ptr-ro-bar p {
+  .live-measure .ptr-ro-bar p {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
   .ptr-ro-close {
     display: inline-grid;
@@ -274,33 +274,33 @@
   }
   .ptr-ro-rows dt {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
     overflow-wrap: anywhere;
   }
   .ptr-ro-rows dd {
     margin: 0;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
     overflow-wrap: anywhere;
   }
   .ptr-ro-rows [data-mono] {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
   }
   .ptr-ro-rows dt[data-mono] {
     color: var(--cy-ink);
   }
 
-  .hs-measure .ptr-ro-caveat {
+  .live-measure .ptr-ro-caveat {
     padding-inline-start: 10px;
     border-inline-start: 2px solid var(--ptr-wire);
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
   .ptr-ro-failed {
     display: flex;
@@ -309,10 +309,10 @@
     justify-content: space-between;
     gap: 8px 16px;
   }
-  .hs-measure .ptr-ro-failed p {
+  .live-measure .ptr-ro-failed p {
     color: var(--cy-flag);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
   }
   .ptr-ro-go {
     display: flex;
@@ -321,14 +321,14 @@
   }
 
   /* ---------------------------------------------------------------- checks */
-  .hs-measure .ptr-checks {
+  .live-measure .ptr-checks {
     display: grid;
     gap: 6px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .hs-measure .ptr-checks > li {
+  .live-measure .ptr-checks > li {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -340,7 +340,7 @@
     background: var(--cy-panel);
     animation: var(--cy-fx-in, none) 220ms var(--cy-ease-snap) backwards;
   }
-  .hs-measure .ptr-checks > li::before {
+  .live-measure .ptr-checks > li::before {
     content: none;
   }
   .ptr-checks > li[data-tone="problem"] {
@@ -349,21 +349,21 @@
   .ptr-checks > li[data-tone="note"] {
     border-inline-start-color: var(--cy-flag);
   }
-  .hs-measure .ptr-checks p {
+  .live-measure .ptr-checks p {
     flex: 1 1 260px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
   .ptr-checks strong {
     color: var(--cy-ink-hi);
-    font-weight: var(--hs-weight-strong);
+    font-weight: var(--nr-weight-strong);
   }
   .ptr-checks span {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     white-space: nowrap;
   }
 
@@ -395,11 +395,11 @@
   }
 
   /* The certificate section, when the trace brings it into view. */
-  .hs-probe-section:focus {
+  .live-probe-section:focus {
     outline: none;
   }
   /* The names in the certificates: a grid of hosts, each one a probe of its own. */
-  .hs-measure .hs-names ul {
+  .live-measure .live-names ul {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 2px 16px;
@@ -407,13 +407,13 @@
     padding: 4px 0 0;
     list-style: none;
   }
-  .hs-measure .hs-names li {
+  .live-measure .live-names li {
     padding: 0;
   }
-  .hs-measure .hs-names li::before {
+  .live-measure .live-names li::before {
     content: none;
   }
-  .hs-name {
+  .live-name {
     display: inline-flex;
     align-items: baseline;
     gap: 8px;
@@ -422,27 +422,27 @@
     border: 0;
     background: none;
     color: var(--cy-ink);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     text-align: start;
     overflow-wrap: anywhere;
   }
-  .hs-name small {
+  .live-name small {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-micro);
   }
-  button.hs-name {
+  button.live-name {
     cursor: pointer;
   }
   @media (hover: hover) {
-    button.hs-name:hover {
+    button.live-name:hover {
       color: var(--cy-signal);
       text-decoration: underline;
       text-underline-offset: 3px;
     }
   }
-  button.hs-name:focus-visible {
+  button.live-name:focus-visible {
     outline: 2px solid var(--cy-signal);
     outline-offset: 2px;
   }

@@ -23,8 +23,8 @@
     border-bottom: 1px solid var(--cy-line-deco);
     color: var(--cy-ink-hi);
     caret-color: var(--cy-accent);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-body);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-body);
   }
 
   .jali-palette-input::placeholder {
@@ -58,15 +58,15 @@
   .jali-palette-group,
   .jali-palette-id {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .jali-palette-item kbd {
     padding: 1px 5px;
     border: 1px solid var(--cy-line-deco);
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 }

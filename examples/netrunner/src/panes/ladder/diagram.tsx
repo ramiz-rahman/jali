@@ -574,12 +574,12 @@ function Endpoints({ model }: { model: LadderModel }) {
   return (
     <div className="pk-ladder-ends">
       <p className="pk-ladder-end">
-        <span className="hs-caption">{model.roles[0]} · capture point</span>
+        <span className="live-caption">{model.roles[0]} · capture point</span>
         <span className="pk-ladder-addr">{model.left}</span>
       </p>
       <span className="pk-ladder-link" aria-hidden />
       <p className="pk-ladder-end" data-side="right">
-        <span className="hs-caption">{model.hostView ? "Peers" : model.roles[1]}</span>
+        <span className="live-caption">{model.hostView ? "Peers" : model.roles[1]}</span>
         <span className="pk-ladder-addr">{model.right}</span>
       </p>
     </div>

@@ -71,10 +71,10 @@ export function Gauge({
   const lit = Math.round(at * SEGMENTS);
   const title = direction === "download" ? "Download" : "Upload";
   return (
-    <div className="hs-gauge" data-direction={direction} data-live={live || undefined} ref={ref}>
+    <div className="live-gauge" data-direction={direction} data-live={live || undefined} ref={ref}>
       {width ? (
         <svg
-          className="hs-gauge-dial"
+          className="live-gauge-dial"
           width={size}
           height={height}
           viewBox={`0 0 ${size} ${height}`}
@@ -88,7 +88,7 @@ export function Gauge({
             return (
               <line
                 key={i}
-                className="hs-gauge-seg"
+                className="live-gauge-seg"
                 data-lit={i < lit || undefined}
                 x1={x1}
                 y1={y1}
@@ -104,9 +104,9 @@ export function Gauge({
             const [lx, ly] = polar(cx, cy, r + 15, t);
             return (
               <g key={v}>
-                <line className="hs-gauge-tick" x1={x1} y1={y1} x2={x2} y2={y2} />
+                <line className="live-gauge-tick" x1={x1} y1={y1} x2={x2} y2={y2} />
                 <text
-                  className="hs-gauge-label"
+                  className="live-gauge-label"
                   x={lx}
                   y={ly}
                   textAnchor={t < 0.3 ? "end" : t > 0.7 ? "start" : "middle"}
@@ -118,7 +118,7 @@ export function Gauge({
             );
           })}
           <g
-            className="hs-gauge-needle"
+            className="live-gauge-needle"
             data-moves={moves || undefined}
             style={{
               transform: `rotate(${START + SWEEP * at}deg)`,
@@ -127,15 +127,15 @@ export function Gauge({
           >
             <line x1={cx} y1={cy} x2={cx + r - 14} y2={cy} />
           </g>
-          <circle className="hs-gauge-hub" cx={cx} cy={cy} r={4.5} />
+          <circle className="live-gauge-hub" cx={cx} cy={cy} r={4.5} />
         </svg>
       ) : null}
       {value === undefined ? (
-        <p className="hs-gauge-name">{title}</p>
+        <p className="live-gauge-name">{title}</p>
       ) : (
         <Readout label={title} value={value} precision={2} unit="Mbps" />
       )}
-      <p className="hs-note">{gaugeNote(transfer, live)}</p>
+      <p className="live-note">{gaugeNote(transfer, live)}</p>
     </div>
   );
 }

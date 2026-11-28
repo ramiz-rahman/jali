@@ -1,7 +1,7 @@
 /*
  * The dissection (panes/packet/): the packet's headers as a stack of slabs, each in its
  * layer's colour, opening to its fields; and the inspector docked under them. Colour marks only what is a layer's:
- * a slab's rail and tag, the chosen row, the inspector's edge and bytes. Names read in --hs-read, values in mono.
+ * a slab's rail and tag, the chosen row, the inspector's edge and bytes. Names read in --nr-read, values in mono.
  */
 @layer app {
   /* Rows at their content's height: the docked inspector scrolls inside itself, so it would otherwise be squeezed.
@@ -34,9 +34,9 @@
 
   .pk-dx-count {
     margin-inline-start: 6px;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
-    font-weight: var(--hs-weight-regular);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
+    font-weight: var(--nr-weight-regular);
     letter-spacing: 0;
     color: var(--cy-ink-mute);
   }
@@ -111,10 +111,10 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
     line-height: 1.2;
     color: var(--pk-layer);
@@ -128,8 +128,8 @@
 
   .pk-dx-sum {
     min-width: 0;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     line-height: 1.45;
     color: var(--cy-ink-hi);
     overflow-wrap: anywhere;
@@ -139,15 +139,15 @@
     display: none;
     grid-column: 3 / -1;
     margin-top: 2px;
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-label);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-label);
     line-height: 1.4;
     color: var(--cy-ink-mute);
   }
 
   .pk-dx-span {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .pk-dx-slab[aria-expanded="true"] > .pk-dx-head .pk-dx-full {
@@ -238,8 +238,8 @@
 
   .pk-dx-name {
     min-width: 0;
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-label);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-label);
     line-height: 1.4;
     color: var(--cy-ink-mute);
     overflow-wrap: anywhere;
@@ -253,8 +253,8 @@
 
   .pk-dx-val {
     min-width: 0;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     line-height: 1.45;
     color: var(--cy-ink-hi);
     overflow-wrap: anywhere;
@@ -266,8 +266,8 @@
 
   .pk-dx-size {
     grid-column: 4;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     color: color-mix(in srgb, var(--cy-ink-mute) 80%, transparent);
     white-space: nowrap;
     text-align: end;
@@ -353,10 +353,10 @@
   .pk-hint {
     margin: 2px 0 0;
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
-    font-family: var(--hs-read);
-    font-weight: var(--hs-weight-regular);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
+    font-family: var(--nr-read);
+    font-weight: var(--nr-weight-regular);
   }
 
   .pk-dx-dock {
@@ -406,34 +406,34 @@
     display: flex;
     justify-content: space-between;
     gap: 12px;
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
     color: var(--pk-layer);
   }
 
   .pk-dx-dock-span {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
-    font-weight: var(--hs-weight-regular);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
+    font-weight: var(--nr-weight-regular);
     letter-spacing: 0;
     text-transform: none;
     color: var(--cy-ink-mute);
   }
 
   .pk-dx-dock-name {
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-lead);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-lead);
+    font-weight: var(--nr-weight-title);
     line-height: 1.2;
     color: var(--cy-ink-hi);
   }
 
   .pk-dx-dock-val {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-body);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-body);
     line-height: 1.45;
     color: var(--cy-ink-hi);
     overflow-wrap: anywhere;
@@ -444,24 +444,24 @@
   }
 
   .pk-dx-dock-hex {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     letter-spacing: 0.04em;
     color: var(--pk-layer);
     overflow-wrap: anywhere;
   }
 
   .pk-dx-dock-note {
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-label);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-label);
     color: var(--cy-ink-mute);
   }
 
   .pk-dx-dock .pk-dx-dock-why {
     margin-top: 4px;
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
     color: var(--cy-ink);
     max-width: 68ch;
   }

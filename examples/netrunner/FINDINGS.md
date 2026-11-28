@@ -75,7 +75,7 @@ What Jali, or building Jali with CyberSpec, made hard. Each entry: what we wante
 
 - **Wanted:** one readable type scale for the connection and probe tools at phone width. **In the way:**
   CyberSpec's decorative `Panel` codes use 8px micro-print and mixed ink that fails contrast in both themes.
-  **Did:** mapped the kit's type tokens to `--hs-*` within these panes and gave panel codes the normal muted ink;
+  **Did:** mapped the kit's type tokens to the app's (`--nr-*`, once `--hs-*`) within these panes and gave panel codes the normal muted ink;
   vendored components are unchanged.
 - **Wanted:** compact selectable latency series with sample counts. **In the way:** `HexStat` is always a button,
   so using it as a passive statistic would imply an action. **Did:** made its three nodes switch the signal graph

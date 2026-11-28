@@ -50,8 +50,8 @@ export function WorldPanel() {
   );
   const chosen = PLACES.filter((p) => places.includes(p.id));
   return (
-    <Panel title="Around the world" className="hs-world">
-      <p className="hs-note">
+    <Panel title="Around the world" className="live-world">
+      <p className="live-note">
         The same kind of test against Measurement Lab’s servers in other places. Further away means
         a longer round trip, and one connection gets less through. Optional, and asked before it
         runs: M-Lab publishes every test.
@@ -66,7 +66,7 @@ export function WorldPanel() {
           <Checkbox key={p.id} value={p.id} label={p.label} />
         ))}
       </CheckboxGroup>
-      <div className="hs-actions">
+      <div className="live-actions">
         <Button
           tone="primary"
           disabled={running || busy || !places.length}
@@ -77,7 +77,7 @@ export function WorldPanel() {
         {running ? <Button onClick={cancelMlab}>Cancel</Button> : null}
       </div>
       {busy ? (
-        <p className="hs-note">
+        <p className="live-note">
           Waits for the measurement above to finish, so they don’t share the link.
         </p>
       ) : null}
@@ -94,7 +94,7 @@ export function WorldPanel() {
         <p>
           Your results will be public, with your IP address and the time of each test. That is
           M-Lab’s policy, not this app’s:{" "}
-          <a className="hs-world-link" href={MLAB.privacy} target="_blank" rel="noreferrer">
+          <a className="live-world-link" href={MLAB.privacy} target="_blank" rel="noreferrer">
             M-Lab’s privacy policy
           </a>
           .
@@ -145,15 +145,15 @@ export function WorldPanel() {
         />
       ) : null}
       {failed.length ? (
-        <div className="hs-note">
+        <div className="live-note">
           <Causes failures={failed} />
         </div>
       ) : null}
       {session.status === "cancelled" ? (
-        <p className="hs-note">Cancelled. Places that finished keep their results.</p>
+        <p className="live-note">Cancelled. Places that finished keep their results.</p>
       ) : null}
       {session.results.length ? (
-        <p className="hs-note">
+        <p className="live-note">
           Round trip is the lowest the server’s kernel saw. One connection each way, as M-Lab’s test
           runs it; your line’s own speed is the measurement above.
         </p>

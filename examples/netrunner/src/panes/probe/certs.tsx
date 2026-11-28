@@ -109,8 +109,8 @@ export function CertTimeline({ certs }: { certs: readonly Certificate[] }) {
   };
   const counts = (tone: CertTone) => line.rows.filter((r) => r.tone === tone).length;
   return (
-    <div className="hs-certline">
-      <ul className="hs-certline-legend" aria-label="Certificates by date window">
+    <div className="live-certline">
+      <ul className="live-certline-legend" aria-label="Certificates by date window">
         <li data-tone="valid">within dates · {counts("valid")}</li>
         <li data-tone="soon">
           ends within {SOON_DAYS} days · {counts("soon")}
@@ -120,26 +120,26 @@ export function CertTimeline({ certs }: { certs: readonly Certificate[] }) {
           <li data-tone="not-yet">not yet valid · {counts("not-yet")}</li>
         ) : null}
       </ul>
-      <div className="hs-certline-field">
-        <div className="hs-certline-axis" aria-hidden>
+      <div className="live-certline-field">
+        <div className="live-certline-axis" aria-hidden>
           {line.ticks.map((t) => (
             <span key={`${t.at}-${t.label}`} style={{ left: `${t.at * 100}%` }}>
               {t.label}
             </span>
           ))}
-          <span className="hs-certline-now-label" style={{ left: `${line.now * 100}%` }}>
+          <span className="live-certline-now-label" style={{ left: `${line.now * 100}%` }}>
             today
           </span>
         </div>
-        <div className="hs-certline-scroll">
-          <div className="hs-certline-grid" aria-hidden>
+        <div className="live-certline-scroll">
+          <div className="live-certline-grid" aria-hidden>
             {line.ticks.map((t) => (
               <i key={`${t.at}-${t.label}`} style={{ left: `${t.at * 100}%` }} />
             ))}
-            <i className="hs-certline-now" style={{ left: `${line.now * 100}%` }} />
+            <i className="live-certline-now" style={{ left: `${line.now * 100}%` }} />
           </div>
           <ul
-            className="hs-certline-rows"
+            className="live-certline-rows"
             aria-label="Certificates on a timeline, newest first"
             onKeyDown={move}
           >
@@ -158,7 +158,7 @@ export function CertTimeline({ certs }: { certs: readonly Certificate[] }) {
                     onClick={() => setPicked(r.cert.id)}
                   >
                     <span
-                      className="hs-certline-bar"
+                      className="live-certline-bar"
                       style={{ left: `${r.start * 100}%`, width: `max(3px, ${r.width * 100}%)` }}
                     />
                   </button>
@@ -169,7 +169,7 @@ export function CertTimeline({ certs }: { certs: readonly Certificate[] }) {
         </div>
       </div>
       {chosen ? (
-        <article className="hs-cert-card" data-tone={certTone(chosen, now)} aria-live="polite">
+        <article className="live-cert-card" data-tone={certTone(chosen, now)} aria-live="polite">
           <header>
             <h4>{chosen.issuer}</h4>
             <Badge tone={certificateWindow(chosen, now) === "valid" ? "mute" : "flag"}>
@@ -177,7 +177,7 @@ export function CertTimeline({ certs }: { certs: readonly Certificate[] }) {
               {certificateWindow(chosen, now) === "valid" ? ` · ${daysLeft(chosen, now)}` : ""}
             </Badge>
           </header>
-          <dl className="hs-facts">
+          <dl className="live-facts">
             <div>
               <dt>Not before</dt>
               <dd>{chosen.before}</dd>
@@ -204,11 +204,11 @@ export function CertTimeline({ certs }: { certs: readonly Certificate[] }) {
         </article>
       ) : null}
       {line.unreadable ? (
-        <p className="hs-note">
+        <p className="live-note">
           {line.unreadable} certificates had dates this page could not read; they are in the table.
         </p>
       ) : null}
-      <details className="hs-discoveries">
+      <details className="live-discoveries">
         <summary>Every certificate as a table · {certs.length}</summary>
         <DataTable<Certificate>
           caption="Certificates in this response, as the source lists them"

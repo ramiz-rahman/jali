@@ -78,8 +78,8 @@ function ConnectionPane({ paused }: PaneProps) {
   ]);
   const bloat = bufferbloat(session.idle, session.downloadLatency, session.uploadLatency);
   return (
-    <PaneBody className="hs-measure hs-connection">
-      <header className="hs-measure-head">
+    <PaneBody className="live-measure live-connection">
+      <header className="live-measure-head">
         <div>
           <h2>Your connection</h2>
           <p>
@@ -127,7 +127,7 @@ function TracePanel({ session }: { session: ConnectionSession }) {
       <RemoteState label="Cloudflare trace" value={session.trace} retry={() => void loadTrace()}>
         {(trace) => (
           <>
-            <dl className="hs-facts">
+            <dl className="live-facts">
               {[
                 ["Public IP", trace.ip],
                 ["Cloudflare colo", trace.colo],
@@ -143,7 +143,7 @@ function TracePanel({ session }: { session: ConnectionSession }) {
                 </div>
               ))}
             </dl>
-            <p className="hs-note">
+            <p className="live-note">
               Trace reports the address Cloudflare sees; VPNs and proxies change it. Country is
               inferred from that address. WARP is Cloudflare’s tunnel status. The speed origin may
               use HTTP/1.1 while other origins use HTTP/3.
@@ -184,7 +184,7 @@ function RunPanel({
     >
       {/* The answer first: once there are figures, they lead the panel. */}
       {idle || down || up || measuring ? (
-        <div className="hs-readouts">
+        <div className="live-readouts">
           {idle ? (
             <Readout label="Idle median" value={idle.median} precision={1} unit="ms" />
           ) : null}
@@ -217,7 +217,7 @@ function RunPanel({
           <Causes failures={session.errors} />
         </Failed>
       ) : null}
-      <div className="hs-actions">
+      <div className="live-actions">
         <Tooltip
           content={`${RUN.idleSamples} idle samples, download and upload until steady, latency under load, then an HTTP/3 check`}
         >
@@ -228,7 +228,7 @@ function RunPanel({
         {running ? <Button onClick={cancelConnection}>Cancel</Button> : null}
       </div>
       {/* What a run costs, said before it starts; after, a short line. */}
-      <p className={session.status === "idle" ? "hs-say" : "hs-note"}>
+      <p className={session.status === "idle" ? "live-say" : "live-note"}>
         Each direction runs until its rate and latency hold steady, for at most{" "}
         <strong>
           {RUN.maxMs / 1000} s or {RUN.maxBytes / 1_000_000} MB
@@ -236,12 +236,12 @@ function RunPanel({
         . A faster link uses more data: about 40 MB each way at 100 Mbps.
       </p>
       {session.status === "idle" ? (
-        <p className="hs-note">
+        <p className="live-note">
           For a fair baseline, pause other downloads and keep this tab in front while it runs.
         </p>
       ) : null}
       {session.finishedAt ? (
-        <p className="hs-note">
+        <p className="live-note">
           Finished {new Date(session.finishedAt).toLocaleTimeString()}. Download and upload are the
           median half-second rate after each direction’s first second, which is TCP’s ramp-up. Kept
           until you reload; run again after changing network.
@@ -262,7 +262,7 @@ function LatencyPanel({ session, idle }: { session: ConnectionSession; idle: Idl
   const series = SERIES.find((s) => s.key === graph) ?? SERIES[0];
   return (
     <Panel title="Latency under the lens">
-      <p className="hs-note">
+      <p className="live-note">
         {session.probe === PROBES[1]
           ? `${PROBES[0].host} did not answer, so these are small GETs to speed.cloudflare.com, which go through a Cloudflare Worker and add its time.`
           : `Small no-store GETs to ${PROBES[0].host}/cdn-cgi/trace, answered at Cloudflare's edge on a connection of their own, so they never wait behind a transfer.`}{" "}
@@ -292,11 +292,11 @@ function LatencyPanel({ session, idle }: { session: ConnectionSession; idle: Idl
         precision={1}
         live={session.status === "running"}
       />
-      <p className="hs-note">
+      <p className="live-note">
         Fixed 0–500 ms graph; larger values clip visually, but remain in the statistics.
       </p>
       {idle ? (
-        <dl className="hs-facts hs-facts-compact">
+        <dl className="live-facts live-facts-compact">
           <div>
             <dt>Minimum</dt>
             <dd>{ms(idle.min)}</dd>
@@ -334,7 +334,7 @@ function LoadedFigure({ label, loaded }: { label: string; loaded: Loaded }) {
 function BufferbloatPanel({ down, up, worst }: { down: Loaded; up: Loaded; worst?: number }) {
   return (
     <Panel title="Loaded latency / bufferbloat">
-      <dl className="hs-facts">
+      <dl className="live-facts">
         <LoadedFigure label="Download loaded median" loaded={down} />
         <LoadedFigure label="Upload loaded median" loaded={up} />
       </dl>
@@ -362,7 +362,7 @@ function BufferbloatPanel({ down, up, worst }: { down: Loaded; up: Loaded; worst
           direction. Very short transfers may finish before enough loaded pings complete.
         </Empty>
       )}
-      <p className="hs-note">
+      <p className="live-note">
         Lab scale for max(download median, upload median) − idle median: A &lt;5 ms; B 5–&lt;30; C
         30–&lt;60; D 60–&lt;100; E 100–200; F &gt;200. A negative delta is sampling variation.
         Loaded samples are taken during each transfer from its second second on, and it keeps going
@@ -417,14 +417,14 @@ function ThroughputPanel({ session }: { session: ConnectionSession }) {
             precision={1}
             live={live}
           />
-          <p className="hs-note">{gaugeNote(transfer, live)}</p>
+          <p className="live-note">{gaugeNote(transfer, live)}</p>
         </>
       ) : (
         <Empty title="No transfer yet">
           Each direction’s half-second rates appear here as it runs, including a partial run.
         </Empty>
       )}
-      <p className="hs-note">
+      <p className="live-note">
         The first second is TCP’s slow start, and is left out of the result. Each direction runs on{" "}
         {RUN.connections} connections and stops once {RUN.settleWindows} half-seconds in a row agree
         within {RUN.settleBand * 100}% and latency under load has stopped rising: a router’s queue
@@ -432,7 +432,7 @@ function ThroughputPanel({ session }: { session: ConnectionSession }) {
         other traffic on the link.
       </p>
       {shown === "upload" ? (
-        <p className="hs-note">
+        <p className="live-note">
           The upload line is what the server confirmed, not what your browser handed to its send
           buffer, so it trails the transfer by up to a request.
         </p>
@@ -461,14 +461,14 @@ function ServerPanel({ tcp }: { tcp?: TcpStats }) {
   return (
     <Panel title="What the server sees">
       {tcp ? (
-        <dl className="hs-facts">
+        <dl className="live-facts">
           {TCP_FIGURES.map(([key, label, explanation, unit]) => {
             const value = tcp[key];
             return (
               <div key={key}>
                 <dt>
                   {label} <code>{key}</code>
-                  <span className="hs-note">{explanation}</span>
+                  <span className="live-note">{explanation}</span>
                 </dt>
                 <dd>
                   {value === undefined
@@ -485,7 +485,7 @@ function ServerPanel({ tcp }: { tcp?: TcpStats }) {
           QUIC paths may omit TCP fields.
         </Empty>
       )}
-      <p className="hs-note">
+      <p className="live-note">
         Latest cfL4 snapshot from a transfer’s response on the speed endpoint, not lifetime totals
         for your network. RTT values are converted from µs to ms.
       </p>

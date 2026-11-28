@@ -10,7 +10,7 @@
      beside the content. The band tabs lose the kit's "02 / 03" counter and its yellow flags: the counts are quiet
      facts here, and yellow is the suggestion's. */
   .wifi {
-    --hs-kick-w: 136px;
+    --nr-kick-w: 136px;
   }
 
   .wifi [data-kit="tabs-count"] {
@@ -20,8 +20,8 @@
   .wifi [data-kit="tabs-flag"] {
     border-color: var(--cy-line-deco);
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-weight: var(--hs-weight-body);
+    font-family: var(--nr-mono);
+    font-weight: var(--nr-weight-body);
   }
 
   /* ---- Your connection ---- */
@@ -57,7 +57,7 @@
 
   .own[data-tone="accent"] {
     --q: var(--cy-accent);
-    --q-ink: var(--hs-accent-ink);
+    --q-ink: var(--nr-accent-ink);
   }
 
   @container (min-width: 820px) {
@@ -100,26 +100,26 @@
   .own-kicker {
     margin: 0 0 2px;
     color: var(--v);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     line-height: 1.2;
     text-transform: uppercase;
   }
 
   .own-ssid {
     color: var(--cy-ink-hi);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-title);
+    font-weight: var(--nr-weight-title);
     line-height: 1.15;
     overflow-wrap: anywhere;
   }
 
   .own-where {
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-micro);
+    font-size: var(--nr-text-micro);
     line-height: 1.4;
   }
 
@@ -162,9 +162,9 @@
     max-width: 86ch;
     margin: 0;
     color: var(--cy-ink);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   /* ---- The gauge ----
@@ -181,8 +181,8 @@
     grid-template-rows: var(--lg-over) var(--lg-track) var(--lg-ruler) var(--lg-under);
     min-width: 0;
     padding-top: 2px;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .link-gauge:not([data-headroom]) {
@@ -216,7 +216,7 @@
 
   .lg-snr-label b {
     color: var(--lg-ink);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   /* The bands: each a quiet tint with its colour as a rule along the bottom; yours lit. */
@@ -234,9 +234,9 @@
     min-width: 0;
     overflow: hidden;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
     letter-spacing: 0.02em;
     white-space: nowrap;
     background: color-mix(in srgb, var(--cy-ink-mute) 7%, transparent);
@@ -250,7 +250,7 @@
 
   .lg-zone[data-on] {
     color: var(--cy-ink-hi);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
     background: color-mix(in srgb, var(--z) 20%, transparent);
     box-shadow: inset 0 -2px 0 var(--z);
   }
@@ -413,10 +413,10 @@
   .lg-sig-label {
     left: clamp(14px, var(--sig), calc(100% - 14px));
     color: var(--lg-ink);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
@@ -504,17 +504,17 @@
 
   @container (min-width: 640px) {
     .verdict {
-      grid-template-columns: var(--hs-kick-w) minmax(0, 1fr) auto;
+      grid-template-columns: var(--nr-kick-w) minmax(0, 1fr) auto;
     }
   }
 
   .verdict-kicker,
   .tuner-kicker {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
@@ -533,15 +533,15 @@
   .verdict-line {
     margin: 0;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-strong);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-title);
+    font-weight: var(--nr-weight-strong);
     line-height: 1.2;
   }
 
   .verdict-line b {
     color: var(--v);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   .verdict-width {
@@ -551,10 +551,10 @@
   .verdict-why {
     margin: 0;
     color: var(--cy-ink);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    font-weight: var(--hs-weight-regular);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    font-weight: var(--nr-weight-regular);
+    line-height: var(--nr-leading-note);
   }
 
   .verdict-show {
@@ -670,7 +670,7 @@
 
   .tuner[data-level="congested"] {
     --lvl: var(--cy-accent);
-    --lvl-ink: var(--hs-accent-ink);
+    --lvl-ink: var(--nr-accent-ink);
   }
 
   /* Recessed RF oscilloscope well with CyberSpec four-corner brackets (matching Devices and Bytes). */
@@ -722,9 +722,9 @@
 
   .tuner-deck-band {
     color: var(--cy-ink);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
     letter-spacing: 0.04em;
   }
 
@@ -734,8 +734,8 @@
 
   .tuner-deck-meta {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .tuner-deck-key {
@@ -750,9 +750,9 @@
     align-items: center;
     gap: 6px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
     letter-spacing: 0.04em;
   }
 
@@ -843,12 +843,12 @@
 
   .tuner-tick[data-clean] {
     fill: var(--cy-ink);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   .tuner-tick[data-on] {
     fill: var(--lvl-ink);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   /* Channels the scan says this computer may not use where it is. */
@@ -1031,7 +1031,7 @@
 
   .tuner-ghost-pill text {
     fill: var(--cy-ink);
-    font-weight: var(--hs-weight-strong);
+    font-weight: var(--nr-weight-strong);
   }
 
   /* RF carriers: crisp normal compositing so cyan (you) and red (collisions) never muddy together. */
@@ -1137,7 +1137,7 @@
 
   .tuner-crosshair-badge text {
     fill: var(--cy-ink-hi);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   /* Crisp opaque-backed SSID micro-tags. */
@@ -1179,12 +1179,12 @@
 
   .tuner-label[data-kind="hit"] .tuner-name {
     fill: var(--cy-ink-hi);
-    font-weight: var(--hs-weight-strong);
+    font-weight: var(--nr-weight-strong);
   }
 
   .tuner-label[data-kind="me"] .tuner-name {
     fill: var(--cy-signal);
-    font-weight: var(--hs-weight-title);
+    font-weight: var(--nr-weight-title);
   }
 
   .tuner-tag path {
@@ -1197,10 +1197,10 @@
   }
 
   .tuner-tag text {
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
   }
 
   .tuner-tag[data-kind="you"] path {
@@ -1280,9 +1280,9 @@
   .tuner-block {
     display: block;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-figure);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-figure);
+    font-weight: var(--nr-weight-title);
     letter-spacing: 0.03em;
     line-height: 1.05;
   }
@@ -1311,10 +1311,10 @@
 
   .tuner-level {
     color: var(--lvl-ink);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
@@ -1347,10 +1347,10 @@
   .tuner-foot-note {
     margin: 0;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    font-weight: var(--hs-weight-regular);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    font-weight: var(--nr-weight-regular);
+    line-height: var(--nr-leading-note);
   }
 
   .tuner-clear {
@@ -1370,8 +1370,8 @@
 
   .tuner-hits-cols {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .tuner-hit-list {
@@ -1389,7 +1389,7 @@
     gap: 4px 12px;
     padding: 4px 6px;
     margin-inline: -6px;
-    font-size: var(--hs-text-body);
+    font-size: var(--nr-text-body);
     transition: background-color var(--cy-t-fast) linear;
   }
 
@@ -1407,7 +1407,7 @@
   .tuner-hit-name {
     overflow: hidden;
     color: var(--cy-ink-hi);
-    font-weight: var(--hs-weight-strong);
+    font-weight: var(--nr-weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -1423,8 +1423,8 @@
   }
 
   .tuner-hit-how {
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
   }
 
   .tuner-hit-bar {
@@ -1443,8 +1443,8 @@
     display: block;
     padding: 2px 6px;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
   }
 
   @container (max-width: 480px) {
@@ -1482,9 +1482,9 @@
   .tuner-foot {
     margin: 0;
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   /* The load key sits in the spectrum's header after the shapes' key, set off by a rule and named. */
@@ -1506,8 +1506,8 @@
 
   .tuner-legend-name {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .tuner-legend .tuner-deck-item i {

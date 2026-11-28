@@ -64,8 +64,8 @@
       100% 100%,
       0 100%
     );
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     line-height: 1.45;
     color: var(--cy-ink);
     animation: var(--cy-fx-in, none) 200ms var(--cy-ease-snap) backwards;
@@ -82,9 +82,9 @@
   .scan-tip-title {
     overflow-wrap: anywhere;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-title);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-title);
     letter-spacing: 0.02em;
   }
 
@@ -106,8 +106,8 @@
   .tuner-svg {
     display: block;
     overflow: visible;
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   /* Labels over drawings carry a halo of the well's colour, so a line passing behind never cuts a word.

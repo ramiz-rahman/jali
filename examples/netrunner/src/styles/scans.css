@@ -36,23 +36,23 @@
   }
 
   .scan-head-title {
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
+    font-size: var(--nr-text-title);
+    font-weight: var(--nr-weight-title);
     line-height: 1.2;
   }
 
   .scan-head-format {
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-label);
-    line-height: var(--hs-leading-body);
+    font-size: var(--nr-text-label);
+    line-height: var(--nr-leading-body);
   }
 
   .scan-note {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    font-weight: var(--hs-weight-regular);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    font-weight: var(--nr-weight-regular);
+    line-height: var(--nr-leading-note);
   }
 
   .scan-note {
@@ -60,15 +60,15 @@
   }
 
   .mono {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
   }
 
   /* The tables' selection column is the kit's: these tables are read, not picked from. */
   .net-table [data-col="select"],
-  .dev-table [data-col="select"],
+  .dv-table [data-col="select"],
   .net-table [data-kit="data-table-foot"],
-  .dev-table [data-kit="data-table-foot"] {
+  .dv-table [data-kit="data-table-foot"] {
     display: none;
   }
 
@@ -118,9 +118,9 @@
   .scan-recipe-what {
     margin: 0;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   .scan-way {
@@ -143,18 +143,18 @@
 
   .scan-way-title {
     margin: 0;
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-title);
-    letter-spacing: var(--hs-tracking-label);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-title);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
 
   .scan-way-gain,
   .scan-way-note {
     margin: 0;
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    line-height: var(--nr-leading-note);
   }
 
   .scan-way-note {
@@ -165,7 +165,7 @@
     padding: 0 0.25em;
     background: color-mix(in srgb, var(--cy-signal) 12%, transparent);
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
+    font-family: var(--nr-mono);
     font-size: 0.875em;
     overflow-wrap: anywhere;
   }
@@ -177,8 +177,8 @@
     gap: 8px;
     margin-top: 2px;
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-label);
-    letter-spacing: var(--hs-tracking-label);
+    font-size: var(--nr-text-label);
+    letter-spacing: var(--nr-tracking-label);
   }
 
   .scan-way-step-n {
@@ -188,8 +188,8 @@
     height: 18px;
     border: 1px solid var(--cy-line-deco);
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
   }
 
   .scan-way-link {
@@ -198,8 +198,8 @@
     gap: 6px;
     width: fit-content;
     color: var(--cy-signal);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
     text-underline-offset: 3px;
   }
 
@@ -227,8 +227,8 @@
   .cmd-line-text {
     min-width: 0;
     color: var(--cy-ink-hi);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -266,8 +266,8 @@
   }
 
   .scan-textarea {
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-mono);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-mono);
   }
 
   .scan-actions {
@@ -292,7 +292,7 @@
 
   .net-name,
   .net-signal,
-  .dev-notes {
+  .dv-notes {
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
@@ -304,12 +304,12 @@
     font-style: italic;
   }
 
-  .dev-muted {
+  .dv-muted {
     color: var(--cy-ink-mute);
   }
 
   /* ---- Devices ---- */
-  .dev-counts {
+  .dv-counts {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 12px;
@@ -342,7 +342,7 @@
 
   .fig-none-value {
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-figure);
+    font-size: var(--nr-text-figure);
     line-height: 1;
   }
 }

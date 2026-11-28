@@ -106,7 +106,7 @@ const NOTES: {
 
 function Notes({ r }: { r: DeviceRow }) {
   return (
-    <span className="dev-notes">
+    <span className="dv-notes">
       {NOTES.filter((n) => n.when(r)).map((n) => (
         <Badge key={n.text} tone={n.tone} title={n.title}>
           {n.text}
@@ -168,9 +168,9 @@ function columns(
             {r.vendor}
           </span>
         ) : r.randomised ? (
-          <span className="dev-muted">None: private MAC</span>
+          <span className="dv-muted">None: private MAC</span>
         ) : r.mac ? (
-          <span className="dev-muted">Unknown</span>
+          <span className="dv-muted">Unknown</span>
         ) : (
           "—"
         ),
@@ -330,7 +330,7 @@ function DevicesView({ loaded }: ScanPaneProps<"devices">) {
           rows={shown}
           selected={locked ? [locked.row.id] : []}
           defaultSort={{ column: "ip", direction: "ascending" }}
-          className="dev-table"
+          className="dv-table"
         />
       ) : null}
       <Collapsible label="What this list can and cannot see" summary="read before trusting a count">

@@ -21,7 +21,7 @@
     overflow-wrap: anywhere;
   }
   .lessons [data-kit="item-list-meta"] {
-    font-size: var(--hs-text-micro);
+    font-size: var(--nr-text-micro);
   }
   /* What is still to read is a neutral track, as in a lesson's step track: in the dark theme the kit's line colour is
      a red, and red says something went wrong. */
@@ -45,7 +45,7 @@
     grid-row: 2;
   }
   .lessons [data-kit="item-list-name"] {
-    font-size: var(--hs-text-body);
+    font-size: var(--nr-text-body);
     line-height: 1.25;
   }
 
@@ -63,9 +63,9 @@
     flex-direction: column;
     height: 100%;
     overflow: auto;
-    font-size: var(--hs-text-body);
-    line-height: var(--hs-leading-prose);
-    font-weight: var(--hs-weight-body);
+    font-size: var(--nr-text-body);
+    line-height: var(--nr-leading-prose);
+    font-weight: var(--nr-weight-body);
     /* CyberSpec's text is its accent; long prose reads in its high ink instead. */
     color: var(--cy-ink-hi);
     scroll-padding-block-end: 72px;
@@ -90,10 +90,10 @@
     display: flex;
     align-items: baseline;
     gap: 10px;
-    color: var(--hs-accent-ink);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    color: var(--nr-accent-ink);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
   .lesson-kicker {
@@ -104,16 +104,16 @@
   }
   .lesson-head h2 {
     color: var(--cy-ink-hi);
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-strong);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-strong);
     line-height: 1.3;
   }
   .lesson-promise {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    font-weight: var(--hs-weight-regular);
-    line-height: var(--hs-leading-note);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    font-weight: var(--nr-weight-regular);
+    line-height: var(--nr-leading-note);
   }
 
   /* The track: CyberSpec's segmented bar, one segment per step, each a key. Read steps hold the accent, the current
@@ -217,16 +217,16 @@
     background: none;
     color: var(--cy-ink-mute);
     font: inherit;
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-body);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-body);
     line-height: 1.3;
     text-align: start;
     cursor: pointer;
   }
   .lesson-outline-num {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-micro);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-micro);
     font-variant-numeric: tabular-nums;
   }
   .lesson-outline-num svg {
@@ -269,8 +269,8 @@
   }
   .lesson-num {
     color: var(--cy-signal);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-label);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-label);
     letter-spacing: 0;
   }
   .lesson-num[data-total] {
@@ -279,8 +279,8 @@
   .lesson-page h3 {
     margin-block: -6px 4px;
     color: var(--cy-ink-hi);
-    font-size: var(--hs-text-title);
-    font-weight: var(--hs-weight-title);
+    font-size: var(--nr-text-title);
+    font-weight: var(--nr-weight-title);
     line-height: 1.15;
     text-wrap: balance;
   }
@@ -291,10 +291,10 @@
   .lesson-page .prose,
   .glossary-def {
     color: var(--cy-ink);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-read);
-    font-weight: var(--hs-weight-regular);
-    line-height: var(--hs-leading-read);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-read);
+    font-weight: var(--nr-weight-regular);
+    line-height: var(--nr-leading-read);
   }
   .lesson-page .prose {
     gap: 16px;
@@ -303,7 +303,7 @@
   /* The step's first paragraph leads, a step up and in the high ink. */
   .lesson-page > .prose > p:first-child {
     color: var(--cy-ink-hi);
-    font-size: var(--hs-text-lead);
+    font-size: var(--nr-text-lead);
   }
 
   /* A glossary link: reads as text, behaves as a key. */
@@ -354,26 +354,26 @@
   }
   .lesson-lab-label {
     color: var(--cy-signal);
-    font-size: var(--hs-text-micro);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-size: var(--nr-text-micro);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     line-height: 1.3;
     text-transform: uppercase;
   }
   .lesson-lab-what {
     overflow: hidden;
     color: var(--cy-ink-hi);
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-strong);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-strong);
     line-height: 1.3;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .lesson-lab-state {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-read);
-    font-size: var(--hs-text-note);
-    font-weight: var(--hs-weight-regular);
+    font-family: var(--nr-read);
+    font-size: var(--nr-text-note);
+    font-weight: var(--nr-weight-regular);
     white-space: nowrap;
   }
 
@@ -425,10 +425,10 @@
   }
   .lesson-try-command dt {
     color: var(--cy-ink-mute);
-    font-family: var(--hs-font);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-family: var(--nr-font);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
   }
   .lesson-try-command dd {
     min-width: 0;
@@ -454,8 +454,8 @@
     grid-row: 1 / span 2;
     padding-block-start: 0.35em;
     color: var(--cy-signal);
-    font-family: var(--hs-mono);
-    font-size: var(--hs-text-label);
+    font-family: var(--nr-mono);
+    font-size: var(--nr-text-label);
   }
   .lesson-check > li > * {
     grid-column: 2;
@@ -485,16 +485,16 @@
     min-width: 0;
     overflow: hidden;
     color: var(--cy-ink);
-    font-size: var(--hs-text-body);
-    font-weight: var(--hs-weight-body);
+    font-size: var(--nr-text-body);
+    font-weight: var(--nr-weight-body);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .lesson-next-label {
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-label);
-    font-weight: var(--hs-weight-strong);
-    letter-spacing: var(--hs-tracking-label);
+    font-size: var(--nr-text-label);
+    font-weight: var(--nr-weight-strong);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
   @container (max-width: 420px) {
@@ -518,8 +518,8 @@
       border-block-end: 0;
     }
     .lesson-head h2 {
-      font-size: var(--hs-text-title);
-      font-weight: var(--hs-weight-title);
+      font-size: var(--nr-text-title);
+      font-weight: var(--nr-weight-title);
     }
     .lesson-track {
       display: none;
@@ -541,7 +541,7 @@
       padding: 24px 0 40px;
     }
     .lesson-page h3 {
-      font-size: var(--hs-text-display);
+      font-size: var(--nr-text-display);
     }
   }
   /* The glossary: the list beside the entry when there is room, under it when there is not. */
@@ -582,13 +582,13 @@
   .glossary-ref {
     margin: 12px 0 0;
     color: var(--cy-ink-mute);
-    font-size: var(--hs-text-label);
+    font-size: var(--nr-text-label);
   }
   .glossary-related h3 {
     margin: 16px 0 6px;
     color: var(--cy-signal);
-    font-size: var(--hs-text-label);
-    letter-spacing: var(--hs-tracking-label);
+    font-size: var(--nr-text-label);
+    letter-spacing: var(--nr-tracking-label);
     text-transform: uppercase;
   }
   .glossary-related ul {
