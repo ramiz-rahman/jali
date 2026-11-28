@@ -18,6 +18,7 @@ import { useMoreBelow } from "../../ui/hooks/useMoreBelow";
 import { prepareTicket } from "../../workspace/actions";
 import { chart } from "../chart";
 import { Known, symbolParams } from "../instrument";
+import { QUOTE } from "../kinds";
 import { DayRange } from "./DayRange";
 import { figures, type YearRange } from "./figures";
 import { Touch } from "./Touch";
@@ -190,7 +191,7 @@ function useYearRange(inst: Instrument, paused: boolean): YearRange | null {
   );
 }
 
-export const quote = definePane("quote", {
+export const quote = definePane(QUOTE, {
   params: symbolParams,
   title: ({ symbol }) => `${symbol} quote`,
   icon: InfoIcon,

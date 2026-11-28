@@ -318,14 +318,6 @@
         "count": 1
       }
     },
-    "examples/markets/src/panes/watchlist/index.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 2
-      }
-    },
     "examples/markets/src/shell/App.tsx": {
       "crap_high": {
         "count": 1
