@@ -786,7 +786,9 @@
   color: #b3bef2;
 }
 
-/* ---------- review queue (loan review) ---------- */
+/* ---------- review queue (loan review) ----------
+   Loan review's, not shared: its own queue.css restates most of these. Left here while Loan review is restructured;
+   they move to (or are dropped in favour of) examples/loan-review/src/page/queue/queue.css then. */
 .rq-list {
   flex: 1;
   min-height: 0;
