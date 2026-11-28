@@ -15,7 +15,7 @@ For every example:
 
 For Data Studio and Loan review:
 
-- `src/data/`: the data layer, which owns no data: `createDataLayer(dataset)` puts an app's `Dataset` (its tables, how to fill them, how its columns read and its rows are named) in PGlite, in the browser, behind one query cache, with its React hooks (`useRows`, `useRecord`, `useRelated`, ...) and the refs the panes open (`refs.ts`). `testing.ts` is a small dataset for its own tests. Data Studio's dataset is GCAT, in Data Studio; Loan review's book (`loan-book.ts`, `mortgage-book.ts`) is here until it moves to Loan review.
+- `src/data/`: the data layer, which owns no data: `createDataLayer(dataset)` puts an app's `Dataset` (its tables, how to fill them, how its columns read and its rows are named) in PGlite, in the browser, behind one query cache, with its React hooks (`useRows`, `useRecord`, `useRelated`, ...) and the refs the panes open (`refs.ts`). `testing.ts` is a small dataset for its own tests. Each app's dataset is its own: GCAT in Data Studio, the loan book in Loan review.
 - `src/panes/`: the table, record and related panes and the grid, with their styles (`panes.css`).
 - `src/ui/`: the parts the panes are made of, in tiers as every example's are (`atomic.test.ts`): `atoms/states.tsx` (loading, empty, error, gone), `molecules/` (`PaneGate`, and `Loaded`, the gate with the view it lets through), `lib/` (copying a cell's raw value, focus, J/K, a read's state).
 - `src/shell/`: the app's chrome around `<JaliRoot>`: the top bar, the status line, the toasts, the stats setting, the styles and tokens, and the two modes it can be in (`mode.ts`: a layout of panes, or a curated page).

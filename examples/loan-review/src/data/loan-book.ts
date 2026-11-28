@@ -1,10 +1,6 @@
-/**
- * Loan review's database: a fictional US home lender's book (mortgage-book.ts makes its rows). It is Loan review's,
- * kept here only until Loan review's own restructure lands; then it moves to examples/loan-review/src/data/ unchanged,
- * with mortgage-book.ts beside it.
- */
-import { loanBook as generate, loanBookTables } from "./mortgage-book";
-import type { Dataset } from "./types";
+/** Loan review's database, as the shared data layer loads it: a fictional US home lender's book (generate.ts makes its rows). */
+import type { Dataset } from "@jali-examples/shared/data/types";
+import { fillLoanBook, loanBookTables } from "./generate";
 
 type Value = string | number | null;
 const quote = (s: string) => "'" + s.replaceAll("'", "''") + "'";
@@ -13,7 +9,7 @@ const literal = (v: Value) => (v === null ? "NULL" : typeof v === "number" ? Str
 /** The book's tables and rows, as SQL: a hundred rows a statement. */
 function statements() {
   const out = [...loanBookTables];
-  generate((table, rows) => {
+  fillLoanBook((table, rows) => {
     for (let i = 0; i < rows.length; i += 100)
       out.push(
         `INSERT INTO ${table} VALUES ${rows
@@ -41,4 +37,4 @@ export const loanBook: Dataset = {
   format: (column) => (column === "amount_cents" ? "money" : undefined),
 };
 
-export { applicationFacts, LOAN_BOOK } from "./mortgage-book";
+export { applicationFacts, LOAN_BOOK } from "./generate";

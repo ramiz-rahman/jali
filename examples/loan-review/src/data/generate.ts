@@ -1024,7 +1024,7 @@ const CASES: Case[] = [
 
 /* ---------- the book ---------- */
 
-export function loanBook(insert: (table: string, rows: Value[][]) => void) {
+export function fillLoanBook(insert: (table: string, rows: Value[][]) => void) {
   insert(
     "loan_officers",
     OFFICERS.map(([name, branch], i) => [

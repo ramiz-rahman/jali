@@ -31,7 +31,7 @@ The folders are the examples' standard shape (`docs/EXAMPLES-STANDARD.md`): impo
 - `src/styles/`: `theme.css`, the app's own look, set on Jali's tokens: a modern business app (white surfaces on a light grey frame, soft corners, Be Vietnam Pro), one blue for what is chosen and for the next thing to do, statuses as soft pills, amber for what waits for a decision. Data Studio keeps Jali's default look. Beside it, the stylesheets of the parts every view shares (`layout.css`, `links.css`, `marks.css`, `figures.css`).
 - The data layer, the record and related panes it builds on, and the top bar come from [`examples/shared`](../shared).
 
-The borrowers, properties, officers and mortgages are made up (`examples/shared/src/data/mortgage-book.ts`), and the top bar says so. The applicants' photos (`public/media/applicants/`, one per application, a couple's showing both) are AI-generated, of made-up people, made with OpenAI's image generation through the Codex CLI. Rates, limits and fees follow the US market as of November 2026: a 30-year fixed near 7.2%, the $832,750 baseline conforming limit, FHA's 1.75% upfront premium, VA's funding fee and USDA's guarantee fee.
+The borrowers, properties, officers and mortgages are made up (`src/data/generate.ts`), and the top bar says so. The applicants' photos (`public/media/applicants/`, one per application, a couple's showing both) are AI-generated, of made-up people, made with OpenAI's image generation through the Codex CLI. Rates, limits and fees follow the US market as of November 2026: a 30-year fixed near 7.2%, the $832,750 baseline conforming limit, FHA's 1.75% upfront premium, VA's funding fee and USDA's guarantee fee.
 
 ## Tests
 

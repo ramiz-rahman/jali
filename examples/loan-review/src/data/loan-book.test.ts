@@ -1,6 +1,6 @@
-/** Loan review's book, as the data layer loads it (loan-book.ts). Moves with it to examples/loan-review. */
+/** Loan review's book, as the data layer loads it (loan-book.ts). */
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import { createDataLayer } from "./index";
+import { createDataLayer } from "@jali-examples/shared/data";
 import { applicationFacts, LOAN_BOOK, loanBook } from "./loan-book";
 
 describe("the loan book", () => {

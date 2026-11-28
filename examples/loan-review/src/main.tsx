@@ -3,7 +3,7 @@
  * views from those parties) and mounts it.
  */
 import { createDataLayer } from "@jali-examples/shared/data";
-import { loanBook } from "@jali-examples/shared/data/loan-book";
+import { loanBook } from "./data/loan-book";
 import { start } from "@jali-examples/shared/start";
 import { loadParties } from "./data/parties";
 import { LOAN_REVIEW } from "./workspace/page";

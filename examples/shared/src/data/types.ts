@@ -13,7 +13,7 @@ export type TableName = string;
 /**
  * A database an app starts with: its tables, how to fill them, and how its names read. Each app has its own: Data
  * Studio's is GCAT's record of every orbital launch (examples/data-studio/src/data/gcat.ts), Loan review's a made-up
- * lender's book (loan-book.ts, for now).
+ * lender's book (Loan review's src/data/loan-book.ts).
  */
 export interface Dataset {
   /** Its tables, in the order a catalog lists them. */

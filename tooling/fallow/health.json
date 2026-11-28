@@ -882,7 +882,7 @@
         "count": 1
       }
     },
-    "examples/shared/src/data/mortgage-book.ts": {
+    "examples/loan-review/src/data/generate.ts": {
       "complexity_critical": {
         "count": 2
       },
@@ -1583,7 +1583,7 @@
     "tooling/size.mjs:complexity",
     "examples/netrunner/src/packets/dissect/quic.ts:complexity",
     "packages/react/tests/public-api.test.ts:hidden coupling",
-    "examples/shared/src/data/mortgage-book.ts:complexity"
+    "examples/loan-review/src/data/generate.ts:complexity"
   ],
   "file_lines_categories": true
 }

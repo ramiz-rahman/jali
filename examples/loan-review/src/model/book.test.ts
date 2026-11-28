@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { sampleDatabaseSql } from "@jali-examples/shared/data/sample-sql";
+import { loanBookTables } from "../data/generate";
 import { BOOK, parse, rateType, readEach } from "./book";
 import { first, purchase } from "./fixtures";
 import { isDecidable, isOpen, isWaiting, queueOrder, statusWords } from "./statuses";
@@ -10,7 +10,7 @@ const mortgage = { ...first(), rate_type: "Fixed" };
 
 describe("the loan book", () => {
   it("reads every column the database has, and no other", () => {
-    const sql = sampleDatabaseSql();
+    const sql = loanBookTables.join("\n");
     for (const [name, t] of Object.entries(BOOK)) {
       const ddl = new RegExp(`CREATE TABLE ${name} \\((.*)\\);`).exec(sql)?.[1] ?? "";
       const columns = ddl.split(/,\s*/).map((c) => c.trim().split(/\s+/)[0]);

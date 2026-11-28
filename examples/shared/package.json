@@ -7,7 +7,6 @@
   "exports": {
     "./data": "./src/data/index.ts",
     "./data/hooks": "./src/data/hooks.ts",
-    "./data/loan-book": "./src/data/loan-book.ts",
     "./data/refs": "./src/data/refs.ts",
     "./data/result-store": "./src/data/result-store.ts",
     "./data/types": "./src/data/types.ts",
