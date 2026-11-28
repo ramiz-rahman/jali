@@ -1,8 +1,6 @@
 /*
  * The packet list: toolbar, rows drawn in view only, the flagged and cursor rows, help, and the drop target.
  */
-@import "./packets-timeline.css";
-
 @layer app {
   /* The packet list. */
   .pk-list {

@@ -1,7 +1,4 @@
 /* Measurement and domain-probe layout: narrow panes keep values readable and wrap long wire fields. */
-@import "./live-visuals.css";
-@import "./panes/probe-dns.css";
-@import "./panes/probe-trace.css";
 @layer app {
   .hs-measure {
     display: grid;

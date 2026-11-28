@@ -3,11 +3,6 @@
  * CyberSpec's tokens, so both themes follow without anything here naming a theme. The Devices pane's subnet
  * map is in panes/devices.css, the Wi-Fi tuner in panes/wifi.css, the Path pane's route trace in panes/path.css.
  */
-@import "./scans-visuals.css";
-@import "./panes/devices.css";
-@import "./panes/path.css";
-@import "./panes/wifi.css";
-
 @layer app {
   /* Shared by the four panes. */
   .scans,

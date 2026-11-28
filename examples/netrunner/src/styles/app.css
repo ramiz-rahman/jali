@@ -2,6 +2,9 @@
  * The app's styles. The cascade layer order (base, jali, CyberSpec's ui-sdk and cyber.*, then app) is declared in
  * index.html, before any stylesheet loads, so the app's rules win over Jali's and CyberSpec's without !important.
  * CyberSpec's own sheets come in with its components (each imports its CSS).
+ *
+ * Every sheet is imported here and nowhere else, in cascade order: an area's visuals and its panes' sheets before
+ * the area's own, which may build on them.
  */
 @import "jali-layout/styles.css";
 @import "./tokens.css";
@@ -10,11 +13,19 @@
 @import "./palette.css";
 @import "./parts.css";
 @import "./packets.css";
+@import "./panes/packets-timeline.css";
 @import "./panes/packets.css";
 @import "./panes/packet.css";
 @import "./panes/bytes.css";
 @import "./panes/layers.css";
 @import "./panes/ladder.css";
+@import "./live-visuals.css";
+@import "./panes/probe-dns.css";
+@import "./panes/probe-trace.css";
 @import "./live.css";
+@import "./scans-visuals.css";
+@import "./panes/devices.css";
+@import "./panes/path.css";
+@import "./panes/wifi.css";
 @import "./scans.css";
 @import "./course.css";
