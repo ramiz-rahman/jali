@@ -6,7 +6,7 @@
  * Narrow, it grows down, never sideways (diagram.tsx).
  */
 import type { ObjectRef } from "jali-layout";
-import { definePane, useCommands, useJali, useJaliState, type PaneProps } from "jali-layout/react";
+import { definePane, useCommands, useJaliState, type PaneProps } from "jali-layout/react";
 import { ArrowRightLeft } from "lucide-react";
 import { useState } from "react";
 import { Select } from "#src/vendor/cyberspec/components/ui/select.tsx";
@@ -23,7 +23,7 @@ import { Empty } from "#src/ui/molecules/states.tsx";
 import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
 import { CaptureGate } from "../packet-pane/gate";
 import { Provenance } from "../packet-pane/head";
-import { selectUpstream } from "../lab";
+import { useLab, type Lab } from "../lab";
 import { compare } from "../compare";
 import { packet } from "../packet";
 import { packetOf } from "../refs";
@@ -38,6 +38,7 @@ function LadderView({
   openHere,
   openBeside,
 }: PaneProps<typeof ladderParams>) {
+  const lab = useLab({ node, select, openBeside });
   const other = counterpart(params.capture);
   useCommands([
     {
@@ -49,7 +50,7 @@ function LadderView({
   return (
     <PaneBody className="pk-ladder-pane">
       <CaptureGate id={params.capture} onOpened={(capture) => openHere(ladder({ capture }))}>
-        {(capture) => <LadderBody capture={capture} node={node} select={select} />}
+        {(capture) => <LadderBody capture={capture} node={node} lab={lab} />}
       </CaptureGate>
     </PaneBody>
   );
@@ -58,9 +59,8 @@ function LadderView({
 function LadderBody({
   capture,
   node,
-  select,
-}: { capture: Capture } & Pick<PaneProps, "node" | "select">) {
-  const jali = useJali();
+  lab,
+}: { capture: Capture; lab: Lab } & Pick<PaneProps, "node">) {
   // The packet in view: the list's (or lesson's) selection when this ladder follows one, else its own.
   const source = useJaliState((s) => (node.linkedTo ? s.selection[node.linkedTo]?.ref : undefined));
   const own = useJaliState((s) => s.selection[node.id]?.ref);
@@ -69,8 +69,7 @@ function LadderBody({
     return at?.capture === capture.id ? at.n : undefined;
   };
   const current = pick(source) ?? pick(own);
-  const selectPacket = (n: number) =>
-    selectUpstream(jali, { node, select }, packet({ capture: capture.id, n }));
+  const selectPacket = (n: number) => lab.selectUpstream(packet({ capture: capture.id, n }));
 
   // Which conversation: the one the packet in view belongs to, so picking a packet anywhere brings its conversation
   // here; else the last one shown, else the capture's best. The host's whole traffic, once chosen, stays until

@@ -5,7 +5,8 @@ import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import type { Step as StepData } from "#src/course/types.ts";
 import { guessOs, OS_LABEL, type Os } from "#src/scans/commands.ts";
 import { CommandLine } from "#src/ui/molecules/command-line.tsx";
-import { kindsOf, type Lab } from "../lab";
+import { kindRules } from "../kind-rules";
+import type { Lab } from "../lab";
 import { Prose } from "../prose";
 import { targetRef } from "../refs";
 
@@ -48,7 +49,7 @@ export function TryIt({
       {tryIt.result ? <Prose body={tryIt.result} onTerm={onTerm} /> : null}
       {resolved.ok ? (
         <Button size="sm" tone="signal" onClick={() => lab.show(resolved.ref)}>
-          Open {kindsOf(jali).title(resolved.ref)}
+          Open {kindRules(jali).title(resolved.ref)}
         </Button>
       ) : null}
     </aside>

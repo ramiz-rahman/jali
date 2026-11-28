@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { listCommands } from "jali-layout";
 import { testJaliOptions } from "jali-layout/testing";
 import { LESSONS } from "#src/course/lessons/index.ts";
-import { kindsOf } from "#src/panes/lab.ts";
+import { kindRules } from "#src/panes/kind-rules.ts";
 import { targetRef } from "#src/panes/refs.ts";
 import { kinds } from "./kinds";
 import { presets } from "./presets";
@@ -73,7 +73,7 @@ describe("the Netrunner workspace", () => {
  */
 describe("the course's prose", () => {
   const jali = testJali();
-  const registry = kindsOf(jali);
+  const registry = kindRules(jali);
   const lab = jali.model().panes.filter((p) => p.linkedTo === "lesson" && p.follows);
   const steps = LESSONS.flatMap((l) =>
     l.steps.map((step, i) => ({

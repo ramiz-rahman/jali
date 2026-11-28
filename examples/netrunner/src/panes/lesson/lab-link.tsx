@@ -7,7 +7,8 @@ import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { Reticle } from "#src/vendor/cyberspec/components/ui/reticle.tsx";
 import type { Resolved } from "#src/course/refs.ts";
 import { captureTitle } from "#src/packets/captures.ts";
-import { kindsOf, type Lab } from "../lab";
+import { kindRules } from "../kind-rules";
+import type { Lab } from "../lab";
 import { packetOf } from "../refs";
 
 /**
@@ -48,7 +49,7 @@ export function LabLink({ resolved, lab }: { resolved: Resolved; lab: Lab }) {
 
 /** What the lab shows, by name: a packet with its capture's, which its short pane title leaves to the list. */
 function labTitle(jali: Jali, ref: ObjectRef): string {
-  const title = kindsOf(jali).title(ref);
+  const title = kindRules(jali).title(ref);
   const at = packetOf(ref);
   return at ? `${title} · ${captureTitle(at.capture)}` : title;
 }

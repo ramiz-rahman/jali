@@ -9,13 +9,12 @@ import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
 import {
   definePane,
   useCommands,
-  useJali,
   useJaliState,
   usePaneState,
   useTitle,
   type PaneProps,
 } from "jali-layout/react";
-import { keyHint, type ObjectRef } from "jali-layout";
+import { keyHint } from "jali-layout";
 import { Rows3 } from "lucide-react";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { Collapsible } from "#src/vendor/cyberspec/components/ui/collapsible.tsx";
@@ -32,7 +31,7 @@ import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
 import { CaptureGate } from "../packet-pane/gate";
 import { OpenButton, useOpenCapture, type OpenCapture } from "../packet-pane/open-capture";
 import { RecordSteps } from "./record-steps";
-import { openFollower } from "../lab";
+import { useLab } from "../lab";
 import { bytes } from "../bytes";
 import { compare } from "../compare";
 import { ladder } from "../ladder";
@@ -77,7 +76,7 @@ function ListBody({
   file: OpenCapture;
 }) {
   const { node, focused, select, peek, openHere, openBeside } = pane;
-  const jali = useJali();
+  const lab = useLab(pane);
   const [filterText, setFilterText] = usePaneState("filter", "", {
     parse: (v) => (typeof v === "string" ? v : undefined),
   });
@@ -115,19 +114,8 @@ function ListBody({
     select(packet({ capture: capture.id, n: cursorN }), hidden ? { inResults: false } : undefined);
   }, [hidden, cursorN, capture.id, select]);
 
-  const openKind = (ref: ObjectRef) => openFollower(jali, node.id, ref);
-  /**
-   * A tap or click picks a packet. Where nothing following the list is on screen and its dissection is folded, tucked
-   * or a tab away (a phone shows one pane), it goes on to the dissection, as a list does on a phone. Beside the list,
-   * the panes following it show the packet already; and a maximised list stays as it is (the rest are hidden).
-   */
-  const pick = (n: number) => {
-    moveTo(n);
-    const followers = jali.model().panes.filter((f) => f.linkedTo === node.id && f.follows);
-    const dissection = followers.find((f) => f.ref.kind === "packet");
-    const away = dissection && dissection.where !== "shown" && dissection.where !== "hidden";
-    if (away && !followers.some((f) => f.where === "shown")) jali.actions.focus(dissection.id);
-  };
+  /** A tap or click picks a packet, and goes on to the dissection only when nothing following the list is on screen. */
+  const pick = (n: number) => lab.show(packet(of(n)), "quiet");
   const nextWhere = (test: (p: Packet) => boolean) => {
     const from = cursorN ?? 0;
     const next = rows.find((p) => p.n > from && test(p)) ?? rows.find(test);
@@ -141,24 +129,24 @@ function ListBody({
       title: current ? `Open packet ${current.n}'s dissection beside` : "Open dissection beside",
       keys: keyHint("Enter"),
       disabled: noPacket,
-      run: () => current && openKind(packet(of(current.n))),
+      run: () => current && lab.open(packet(of(current.n))),
     },
     {
       id: "open-bytes",
       title: "Open bytes beside",
       disabled: noPacket,
-      run: () => current && openKind(bytes(of(current.n))),
+      run: () => current && lab.open(bytes(of(current.n))),
     },
     {
       id: "open-layers",
       title: "Open layers beside",
       disabled: noPacket,
-      run: () => current && openKind(layers(of(current.n))),
+      run: () => current && lab.open(layers(of(current.n))),
     },
     {
       id: "open-ladder",
       title: "Open ladder diagram beside",
-      run: () => openKind(ladder({ capture: capture.id })),
+      run: () => lab.open(ladder({ capture: capture.id })),
     },
     {
       id: "compare",
@@ -193,7 +181,7 @@ function ListBody({
     const row = to === null ? undefined : rows[to];
     if (row) moveTo(row.n);
     else if (!bare(e)) return;
-    else if (e.key === "Enter" && current) openKind(packet(of(current.n)));
+    else if (e.key === "Enter" && current) lab.open(packet(of(current.n)));
     else if (e.key === " " && current) peek(packet(of(current.n)));
     else return;
     e.preventDefault();
@@ -344,7 +332,7 @@ function ListBody({
                   index={index}
                   setSize={rows.length}
                   top={index * list.rowHeight}
-                  onClick={() => (p.n === cursorN ? openKind(packet(of(p.n))) : pick(p.n))}
+                  onClick={() => (p.n === cursorN ? lab.open(packet(of(p.n))) : pick(p.n))}
                 />
               );
             })}
