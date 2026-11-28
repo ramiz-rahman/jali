@@ -51,6 +51,30 @@
       },
       // jali-layout: re-exports the two.
       { "name": "package", "patterns": ["packages/jali/src/**"] },
+      // Netrunner's tiers (README, "Structure"): the four areas know no React and nothing of the panes or the UI; the
+      // UI knows the areas only by type. Listed before "apps", as the first zone that matches a file is its zone.
+      {
+        "name": "netrunner-areas",
+        "patterns": [
+          "examples/netrunner/src/{course,packets,live,scans}/**",
+          "examples/netrunner/src/{store,format}.ts"
+        ]
+      },
+      { "name": "netrunner-ui", "patterns": ["examples/netrunner/src/ui/**"] },
+      // Trips' layers (README, "Structure"): each imports only the ones below it, and a pane never imports another.
+      { "name": "trips-trip", "patterns": ["examples/trips/src/trip/**"] },
+      { "name": "trips-state", "patterns": ["examples/trips/src/state/**"] },
+      { "name": "trips-workspace", "patterns": ["examples/trips/src/workspace/**"] },
+      { "name": "trips-ui", "patterns": ["examples/trips/src/ui/**"] },
+      { "name": "trips-panes", "autoDiscover": ["examples/trips/src/panes"] },
+      { "name": "trips-shell", "patterns": ["examples/trips/src/shell/**"] },
+      { "name": "trips-styles", "patterns": ["examples/trips/src/styles/**"] },
+      {
+        "name": "trips-app",
+        "patterns": ["examples/trips/src/{main.tsx,create-trips-jali.ts,workspace.test.ts}"]
+      },
+      // The parts the examples share: they know only Jali.
+      { "name": "examples-shared", "patterns": ["examples/shared/src/**"] },
       // The apps import jali-layout as an app outside the repo would. fallow follows its re-exports to the files that
       // define them, so the apps may reach core and react, but only through their entries (jali-layout's own).
       { "name": "apps", "patterns": ["examples/*/src/**", "apps/docs/src/**"] }
@@ -59,7 +83,80 @@
       { "from": "core", "allow": [] },
       { "from": "react", "allow": ["core"] },
       { "from": "package", "allow": ["core", "react"] },
-      { "from": "apps", "allow": ["package", "core", "react"] }
+      { "from": "netrunner-areas", "allow": ["package", "core"] },
+      {
+        "from": "netrunner-ui",
+        "allow": ["netrunner-areas", "package", "core", "react"]
+      },
+      { "from": "trips-trip", "allow": [] },
+      {
+        "from": "trips-state",
+        "allow": ["trips-trip", "examples-shared", "package", "core", "react"]
+      },
+      {
+        "from": "trips-workspace",
+        "allow": ["trips-trip", "trips-state", "examples-shared", "package", "core", "react"]
+      },
+      {
+        "from": "trips-ui",
+        "allow": [
+          "trips-trip",
+          "trips-state",
+          "trips-workspace",
+          "examples-shared",
+          "package",
+          "core",
+          "react"
+        ]
+      },
+      {
+        "from": "trips-panes",
+        "allow": [
+          "trips-trip",
+          "trips-state",
+          "trips-workspace",
+          "trips-ui",
+          "examples-shared",
+          "package",
+          "core",
+          "react"
+        ]
+      },
+      {
+        "from": "trips-shell",
+        "allow": [
+          "trips-trip",
+          "trips-state",
+          "trips-workspace",
+          "trips-ui",
+          "examples-shared",
+          "package",
+          "core",
+          "react"
+        ]
+      },
+      { "from": "trips-styles", "allow": ["package", "core", "react"] },
+      {
+        "from": "trips-app",
+        "allow": [
+          "trips-trip",
+          "trips-state",
+          "trips-workspace",
+          "trips-ui",
+          "trips-panes",
+          "trips-shell",
+          "trips-styles",
+          "examples-shared",
+          "package",
+          "core",
+          "react"
+        ]
+      },
+      { "from": "examples-shared", "allow": ["package", "core", "react"] },
+      {
+        "from": "apps",
+        "allow": ["netrunner-areas", "netrunner-ui", "examples-shared", "package", "core", "react"]
+      }
     ]
   },
   // What was here when fallow came in. `pnpm fallow:prune` drops what has since been fixed; nothing is ever added.
