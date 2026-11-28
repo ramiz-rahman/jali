@@ -182,25 +182,28 @@ describe("the pan dial", () => {
 });
 
 describe("the fader", () => {
+  // Studio's levels (model/levels.ts), given to the fader as the mixer gives them.
+  const RANGE = { min: -60, max: 6 };
+
   it("has a taper with 0 dB three quarters up and −6 dB at the middle", () => {
-    expect(dbToFader(6)).toBeCloseTo(1);
-    expect(dbToFader(0)).toBeCloseTo(0.708, 2);
-    expect(dbToFader(-6)).toBeCloseTo(0.5, 2);
-    expect(faderToDb(dbToFader(-12))).toBeCloseTo(-12);
-    expect(faderToDb(0)).toBe(-60);
+    expect(dbToFader(6, RANGE)).toBeCloseTo(1);
+    expect(dbToFader(0, RANGE)).toBeCloseTo(0.708, 2);
+    expect(dbToFader(-6, RANGE)).toBeCloseTo(0.5, 2);
+    expect(faderToDb(dbToFader(-12, RANGE), RANGE)).toBeCloseTo(-12);
+    expect(faderToDb(0, RANGE)).toBe(-60);
   });
 
   it("settles near 0 dB into its detent, unless fine", () => {
-    expect(settle(0.6)).toBe(0);
-    expect(settle(-0.7)).toBe(0);
-    expect(settle(0.6, true)).toBe(0.6);
-    expect(settle(-61)).toBe(-60);
-    expect(settle(9)).toBe(6);
+    expect(settle(0.6, RANGE)).toBe(0);
+    expect(settle(-0.7, RANGE)).toBe(0);
+    expect(settle(0.6, RANGE, true)).toBe(0.6);
+    expect(settle(-61, RANGE)).toBe(-60);
+    expect(settle(9, RANGE)).toBe(6);
   });
 
   const setup = (value = -6) => {
     const onChange = vi.fn();
-    render(<Fader label="Level" value={value} onChange={onChange} />);
+    render(<Fader label="Level" value={value} range={RANGE} onChange={onChange} />);
     const fader = screen.getByRole("slider", { name: "Level" });
     const travel = fader.querySelector(".fader-travel")!;
     (travel as HTMLElement).getBoundingClientRect = () => ({
@@ -224,8 +227,8 @@ describe("the fader", () => {
     fireEvent.pointerDown(cap, { button: 0, clientY: 110, pointerId: 1 });
     expect(onChange).not.toHaveBeenCalled();
     // 20px up is a tenth of the travel, from where the cap was.
-    const at = dbToFader(-6);
-    const db = (p: number) => Math.round(faderToDb(p) * 10) / 10;
+    const at = dbToFader(-6, RANGE);
+    const db = (p: number) => Math.round(faderToDb(p, RANGE) * 10) / 10;
     fireEvent.pointerMove(cap, { clientY: 90, pointerId: 1 });
     expect(onChange).toHaveBeenLastCalledWith(db(at + 0.1));
     // With Shift, 20px more is a quarter as far.
@@ -241,7 +244,7 @@ describe("the fader", () => {
       clientY: 150,
       pointerId: 1,
     });
-    expect(onChange).toHaveBeenLastCalledWith(Math.round(faderToDb(0.25) * 10) / 10);
+    expect(onChange).toHaveBeenLastCalledWith(Math.round(faderToDb(0.25, RANGE) * 10) / 10);
     fireEvent.pointerUp(fader, { pointerId: 1 });
     fireEvent.doubleClick(fader);
     expect(onChange).toHaveBeenLastCalledWith(0);

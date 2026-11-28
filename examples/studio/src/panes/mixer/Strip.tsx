@@ -6,7 +6,7 @@
  */
 import type { ReactNode } from "react";
 import { MASTER_METERS } from "../../audio/graph";
-import { dbLabel } from "../../ui/lib/levels";
+import { dbLabel, LEVELS } from "../../model/levels";
 import type { Channel } from "../../model/mix";
 import type { SessionView } from "../../model/view";
 import { colourOf } from "../../sessions/derive";
@@ -151,6 +151,7 @@ function Module({
           label={fader.label}
           className={fader.className}
           value={fader.value}
+          range={LEVELS}
           valueText={`${dbLabel(fader.value)} dB`}
           onChange={fader.onChange}
         />
@@ -204,7 +205,7 @@ function Scale() {
           key={db}
           data-db={db}
           data-zero={db === 0 ? "" : undefined}
-          style={{ bottom: `${dbToFader(db) * 100}%` }}
+          style={{ bottom: `${dbToFader(db, LEVELS) * 100}%` }}
         >
           {/* As a console prints it: +6 above the line, plain numbers below. A minus beside each tick reads as two. */}
           <span>{db > 0 ? `+${db}` : Math.abs(db)}</span>

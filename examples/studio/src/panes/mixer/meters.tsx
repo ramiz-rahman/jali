@@ -11,7 +11,7 @@
  */
 import { createContext, useCallback, useContext, useRef } from "react";
 import { useFrame } from "../../audio/react";
-import { SILENCE_DB } from "../../ui/lib/levels";
+import { LEVELS, SILENCE_DB } from "../../model/levels";
 import { clamp } from "../../ui/lib/numbers";
 import { useServices } from "../../services";
 import { Lamp } from "../../ui/atoms/Lamp";
@@ -86,7 +86,7 @@ function drawMeter(m: Meter, peak: number, now: number, dt: number, c: ScreenPal
     m.hold = peak;
     m.heldAt = now;
   }
-  const y = (db: number) => h - dbToFader(db) * h;
+  const y = (db: number) => h - dbToFader(db, LEVELS) * h;
   const hot = y(-3);
   const warm = y(-12);
   const colour = (cy: number) => (cy < hot ? c.played : cy < warm ? AMBER : c.text);
