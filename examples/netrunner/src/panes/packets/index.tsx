@@ -28,6 +28,7 @@ import type { Capture, Packet } from "#src/packets/types.ts";
 import { FLAG_MEANS, isRetransmission } from "#src/packets/tcp-analysis.ts";
 import { bare, listMove } from "#src/ui/lib/keys.ts";
 import { Empty } from "#src/ui/molecules/states.tsx";
+import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
 import { CaptureGate } from "../packet-pane/gate";
 import { OpenButton, useOpenCapture, type OpenCapture } from "../packet-pane/open-capture";
 import { RecordSteps } from "./record-steps";
@@ -53,7 +54,7 @@ function PacketList(pane: PaneProps<typeof packetsParams>) {
   const show = (capture: string) => openHere(packets({ capture }));
   const file = useOpenCapture(show);
   return (
-    <div className="pane-body pk-list" {...file.dropProps}>
+    <PaneBody className="pk-list" {...file.dropProps}>
       {file.input}
       <CaptureGate id={params.capture} onOpened={show}>
         {(capture) => <ListBody capture={capture} pane={pane} file={file} />}
@@ -61,7 +62,7 @@ function PacketList(pane: PaneProps<typeof packetsParams>) {
       <p className="pk-drop" aria-hidden>
         Drop a .pcap or .pcapng to open it
       </p>
-    </div>
+    </PaneBody>
   );
 }
 
