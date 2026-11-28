@@ -18,9 +18,6 @@ import { Lamp } from "../../ui/atoms/Lamp";
 import { prepare, screenPalette, type ScreenPalette } from "../../ui/lib/canvas";
 import { dbToFader } from "../../ui/molecules/Fader";
 
-/** The meters' middle zone, between the pale low cells and the orange top: the one colour added to the accent
- *  rules, and only for meters. */
-const AMBER = "#f2b33d";
 /** One LED cell's height, with a pixel between cells. */
 const CELL = 3;
 
@@ -89,7 +86,7 @@ function drawMeter(m: Meter, peak: number, now: number, dt: number, c: ScreenPal
   const y = (db: number) => h - dbToFader(db, LEVELS) * h;
   const hot = y(-3);
   const warm = y(-12);
-  const colour = (cy: number) => (cy < hot ? c.played : cy < warm ? AMBER : c.text);
+  const colour = (cy: number) => (cy < hot ? c.played : cy < warm ? c.warm : c.text);
   const top = m.level > SILENCE_DB + 1 ? y(m.level) : h + 1;
   for (let cy = h - CELL; cy >= 0; cy -= CELL + 1) {
     g.fillStyle = cy + CELL > top ? colour(cy) : c.line;

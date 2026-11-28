@@ -52,6 +52,9 @@ const TOKENS = {
   bright: "--scr-bright",
   /** What has played, the playhead, a loop, a selection: signal orange. */
   played: "--scr-hot",
+  /** A meter's middle zone, between the pale low cells and the orange top: the one colour added to the accent rules,
+   *  and only for meters. */
+  warm: "--scr-warm",
   /** Printed text. */
   text: "--scr-ink",
   /** Secondary print and strong rules. */
