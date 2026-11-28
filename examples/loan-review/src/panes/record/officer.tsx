@@ -57,19 +57,24 @@ export function OfficerView({ row: o }: { row: Officer }) {
         side={
           <Section title="On file">
             <RelatedList>
+              {/* The lists by name only: the Book already says how many. */}
               <CountLink
                 to={loansBy(o.id, o.name)}
                 count={mortgages?.length}
                 noun="loan"
-                label={book ? counted(book.open, "open loan") : undefined}
-                note={book ? `${book.loans} in all` : undefined}
+                label={counted(undefined, "loan")}
               />
               <CountLink
                 to={applicationsFrom(o.id, o.name)}
                 count={pipeline?.length}
                 noun="application"
+                label={counted(undefined, "application")}
               />
-              <CountLink to={clientsOf(o.id, o.name)} noun="borrower" />
+              <CountLink
+                to={clientsOf(o.id, o.name)}
+                noun="borrower"
+                label={counted(undefined, "borrower")}
+              />
             </RelatedList>
           </Section>
         }

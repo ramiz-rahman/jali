@@ -27,7 +27,8 @@ export function BorrowerMortgages({ rows: loans, label }: ListProps<"mortgages">
         title={`${plural(loans.length, "mortgage")} since ${monthYear(oldest.originated_on)}`}
       />
       <dl className="rv-stats rv-stats-strip">
-        <BookTotals book={bookOf(loans)} />
+        {/* The title says how many. */}
+        <BookTotals book={bookOf(loans)} counted={false} />
         <LastYear paid={paid} />
       </dl>
       {behind ? <DelinquentNote loan={behind} paid={paid} /> : null}

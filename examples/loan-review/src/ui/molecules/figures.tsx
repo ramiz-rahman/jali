@@ -104,10 +104,14 @@ export function BookStats({ book, pipeline }: { book: Book; pipeline?: number | 
   );
 }
 
-/** What a book has borrowed and owes now: the first two of a list's totals. */
-export const BookTotals = ({ book }: { book: Book }) => (
+/** What a book has borrowed and owes now: the first two of a list's totals. Not `counted` where the title says how many. */
+export const BookTotals = ({ book, counted = true }: { book: Book; counted?: boolean }) => (
   <>
-    <Stat label="Originated" value={usd(book.originated)} note={plural(book.loans, "loan")} />
+    <Stat
+      label="Originated"
+      value={usd(book.originated)}
+      note={counted ? plural(book.loans, "loan") : undefined}
+    />
     <Stat
       label="Owed now"
       value={book.balance ? usd(book.balance) : "Nothing"}
