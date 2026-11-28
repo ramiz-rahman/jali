@@ -18,8 +18,8 @@ import { closeThen } from "./close";
  * tab. And `jali.actions.choose`: pick one of the app's items for a command that asks for one ("Open chart for…").
  */
 export function Chooser() {
-  const chooser = useUi((s) => s.chooser);
-  if (!chooser) return null;
+  // The top dialog (root/Dialogs.tsx), so open.
+  const chooser = useUi((s) => s.chooser)!;
   return chooser.kind === "merge" ? (
     <MergeDialog chooser={chooser} />
   ) : (
@@ -49,7 +49,7 @@ function ChooseDialog({ request }: { request: ChooseOptions<unknown> }) {
   );
   const hasCurrent = "current" in request && request.current !== undefined;
   const isCurrent = (c: Choice) => hasCurrent && Object.is(c.item, request.current);
-  const close = () => void store.actions.closeChooser();
+  const close = () => void store.run("closeDialog", "chooser");
   const t = store.messages.chooser;
   return (
     <ListDialog<Choice>
@@ -96,7 +96,7 @@ function MergeDialog({ chooser }: { chooser: Extract<ChooserState, { kind: "merg
     () => mergeTargets(store.snapshot(), chooser.source),
     [store, chooser.source],
   );
-  const close = () => void store.actions.closeChooser();
+  const close = () => void store.run("closeDialog", "chooser");
   const title = m.title(chooser.source);
   const t = store.messages.chooser;
   return (

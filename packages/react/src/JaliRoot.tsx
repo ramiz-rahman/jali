@@ -20,22 +20,19 @@
 import type { Jali } from "@jali/core";
 import {
   useEffect,
-  useMemo,
-  useRef,
-  useState,
   useSyncExternalStore,
   type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { spacingVars, storeOf, topDialog } from "@jali/core/adapter";
-import { partOf } from "./features/feature-parts";
+import { spacingVars, storeOf } from "@jali/core/adapter";
 import { Announcer } from "./chrome/Announcer";
-import { ConfirmDiscard } from "./dialogs/ConfirmDiscard";
+import { Dialogs } from "./root/Dialogs";
+import { useHeadingLabel } from "./root/useHeadingLabel";
 import { IconsProvider } from "./icons/context";
-import { defaultIcons } from "./icons/default";
-import type { JaliIcon, JaliIcons } from "./icons/types";
+import { useIcons } from "./icons/useIcons";
+import type { JaliIcons } from "./icons/types";
 import { Guard } from "./chrome/Guard";
 import { InstanceScope, StoreProvider, useStore } from "./state/context";
 import { useJaliTheme } from "./state/hooks";
@@ -74,35 +71,6 @@ export interface JaliRootProps extends HTMLAttributes<HTMLDivElement> {
   "aria-labelledby"?: string;
 }
 
-/** The same icons, name by name: an inline `icons={{ close: MyClose }}` is a new object on every render. */
-const sameIcons = (a: Partial<JaliIcons> | undefined, b: Partial<JaliIcons> | undefined) => {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  const names = Object.keys(a) as (keyof JaliIcons)[];
-  return names.length === Object.keys(b).length && names.every((n) => a[n] === b[n]);
-};
-
-/** Jali's icons with the host's over them, a new object only when one of the host's changes. */
-function useIcons(icons: Partial<JaliIcons> | undefined): JaliIcons {
-  const kept = useRef(icons);
-  if (!sameIcons(kept.current, icons)) kept.current = icons;
-  const own = kept.current;
-  return useMemo(() => {
-    if (!own) return defaultIcons;
-    const all = { ...defaultIcons };
-    // Each of the host's inside a boundary: one that throws draws Jali's own.
-    for (const [name, Own] of Object.entries(own) as [keyof JaliIcons, JaliIcon][]) {
-      const Fallback = defaultIcons[name];
-      all[name] = (props) => (
-        <Guard fallback={() => <Fallback {...props} />}>
-          <Own {...props} />
-        </Guard>
-      );
-    }
-    return all;
-  }, [own]);
-}
-
 export function JaliRoot({ jali, icons, ...props }: JaliRootProps) {
   return (
     <JaliProvider jali={jali} icons={icons}>
@@ -138,22 +106,8 @@ function Root({
   const tokens = Object.fromEntries(
     Object.entries(rest.style ?? {}).filter(([k]) => k.startsWith("--jali-")),
   ) as CSSProperties;
-  // A heading's text, for the landmarks inside, read once the heading is in the page (and when it changes).
-  const [heading, setHeading] = useState<string>();
-  useEffect(() => {
-    if (!by) return setHeading(undefined);
-    const read = () => setHeading(document.getElementById(by)?.textContent?.trim() || undefined);
-    read();
-    const el = document.getElementById(by);
-    if (!el || typeof MutationObserver === "undefined") return;
-    const watch = new MutationObserver(read);
-    watch.observe(el, { characterData: true, childList: true, subtree: true });
-    return () => watch.disconnect();
-  }, [by]);
-  const named = useMemo(
-    () => ({ label: label?.trim() || heading, by: label?.trim() ? undefined : by }),
-    [label, heading, by],
-  );
+  // The name the landmarks inside carry: the host's, or its heading's text.
+  const named = useHeadingLabel(label, by);
   return (
     <LabelContext.Provider value={named}>
       <div
@@ -209,49 +163,6 @@ function Root({
           )}
     </LabelContext.Provider>
   );
-}
-
-/**
- * Jali's dialogs, one at a time: the discard question over the chooser, over ⌘K, over Settings. The one beneath comes
- * back when the one above closes (core's `topDialog`). Each but the discard question is its feature's part
- * (`palette()`, `settings()`, `chooser()`): core's steps never open one the instance doesn't have.
- */
-function Dialogs({
-  settingsExtra,
-  onError,
-}: {
-  settingsExtra: ReactNode;
-  onError?: ((error: unknown) => void) | undefined;
-}) {
-  const store = useStore();
-  const env = store.env;
-  const Palette = partOf(env, "palette");
-  const Settings = partOf(env, "settings");
-  const Chooser = partOf(env, "chooser");
-  // Core keeps no dialog whose feature the instance lacks (its steps refuse it), so the top one is always drawable.
-  const top = useUi(topDialog);
-  // A dialog that throws closes through its own close step (as Esc does) and tells the host, so it never stays open in
-  // state, drawing nothing and hiding the dialogs after it. Keyed by dialog: the next one starts clean.
-  const guarded = (close: () => unknown, dialog: ReactNode) => (
-    <Guard
-      key={top}
-      onError={(error) => {
-        close();
-        onError?.(error);
-      }}
-    >
-      {dialog}
-    </Guard>
-  );
-  return top === "confirm"
-    ? guarded(() => store.actions.keepEditing(), <ConfirmDiscard />)
-    : top === "chooser" && Chooser
-      ? guarded(() => store.actions.closeChooser(), <Chooser />)
-      : top === "palette" && Palette
-        ? guarded(() => store.run("dialogs.closePalette"), <Palette />)
-        : top === "settings" && Settings
-          ? guarded(() => store.run("dialogs.closeSettings"), <Settings>{settingsExtra}</Settings>)
-          : null;
 }
 
 /** In place of the root's children when something in them threw: the instance's name, could not be shown, Retry. */

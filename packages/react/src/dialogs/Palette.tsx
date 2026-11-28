@@ -2,18 +2,13 @@ import type { ListedCommand } from "@jali/core";
 import { listCommands } from "@jali/core/adapter";
 import { useSyncExternalStore } from "react";
 import { useStore } from "../state/context";
-import { useUi } from "../state/select";
 import { ListDialog } from "./ListDialog";
 import { closeThen } from "./close";
 
 /**
- * ⌘K: every instance command. People see title, group and shortcut; the stable id lives in data-command-id. While it
+ * ⌘K, while it is the top dialog (root/Dialogs.tsx): every instance command. People see title, group and shortcut; the stable id lives in data-command-id. While it
  * has just opened, a second ⌘ chord runs a command straight away (⌘K ⌘M); the listed shortcuts teach those chords.
  */
-export function Palette() {
-  const open = useUi((s) => s.paletteOpen);
-  return open ? <PaletteDialog /> : null;
-}
 
 /**
  * Where a match goes, lowest first: its title starts with the text, a word in it does, the title has it inside a
@@ -29,12 +24,12 @@ function rankCommand(c: ListedCommand, t: string) {
   return 2;
 }
 
-function PaletteDialog() {
+export function Palette() {
   const store = useStore();
   // The same array until something it lists changes: focus, the layout, what each pane reports.
   const read = () => listCommands(store.jali);
   const items = useSyncExternalStore(store.subscribe, read, read);
-  const close = () => store.run("dialogs.closePalette");
+  const close = () => store.run("closeDialog", "palette");
   const t = store.messages.palette;
   return (
     <ListDialog<ListedCommand>

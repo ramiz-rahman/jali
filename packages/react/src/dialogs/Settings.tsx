@@ -14,20 +14,19 @@ const THEMES: { id: ThemeChoice; label: "themeSystem" | "themeLight" | "themeDar
   { id: "dark", label: "themeDark" },
 ];
 
-/** Jali's settings. `children` are the host's own fieldsets, shown last. */
+/** Jali's settings, while they are the top dialog (root/Dialogs.tsx). `children` are the host's own fieldsets, shown
+ *  last. */
 export function SettingsPanel({ children }: { children?: ReactNode } = {}) {
   const icon = useJaliIcons();
   const store = useStore();
   const id = store.dom.id;
-  const open = useUi((s) => s.settingsOpen);
   const settings = useUi((s) => s.settings);
   // A curated page's own settings, which its parts bring (definePage).
   const PageSettings = store.env.profile?.[PAGE_PARTS]?.Settings;
   const t = store.messages.settings;
   const first = useRef<HTMLInputElement>(null);
-  if (!open) return null;
   const set = (patch: Partial<S>) => store.actions.changeSettings(patch);
-  const close = () => store.run("dialogs.closeSettings");
+  const close = () => store.run("closeDialog", "settings");
   return (
     <ModalDialog
       scrim="jali-scrim jali-scrim-light"

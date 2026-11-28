@@ -1,4 +1,3 @@
-import type { ConfirmState } from "@jali/core/adapter";
 import { useRef } from "react";
 import { ModalDialog } from "../a11y/ModalDialog";
 import { bold, Parts } from "../ui/message-parts";
@@ -11,12 +10,9 @@ import { useStore } from "../state/context";
  * (focused, Esc and a click outside); Discard makes the change that was held, exactly as it was asked for.
  */
 export function ConfirmDiscard() {
-  const confirm = useUi((s) => s.confirm);
-  return confirm ? <DiscardDialog confirm={confirm} /> : null;
-}
-
-/** The question while it is open: it hears the panes it lists (their names and unsaved work), and no other. */
-function DiscardDialog({ confirm }: { confirm: ConfirmState }) {
+  // The top dialog (root/Dialogs.tsx), so open. It hears the panes it lists (their names and unsaved work), and no
+  // other.
+  const confirm = useUi((s) => s.confirm)!;
   const store = useStore();
   const nodes = useModelValue((m) => confirm.panes.map((id) => m.pane(id)), shallow);
   const faceOf = usePaneFaces(confirm.panes);

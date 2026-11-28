@@ -5,7 +5,7 @@ The React half of [`jali-layout`](../jali): an internal workspace package, never
 ## Where things are
 
 - `src/index.ts` is the public surface (`jali-layout/react` re-exports it name by name). `src/internal.ts` adds what the published package needs beyond it: the features and `defaultFeatures`.
-- `src/JaliRoot.tsx`: the root, `<JaliView>` and the dialog layer.
+- `src/JaliRoot.tsx`: the root, `<JaliView>` and the dialog layer; `src/root/`: the dialogs by name (`Dialogs.tsx`, one close step for each, core's `closeDialog`) and the landmarks' name.
 - `src/state/`: the instance in React: its provider, DOM scope and per-instance lifetime (`context.tsx`), Jali's own selectors (`select.ts`), the public hooks (`hooks.ts`), and server rendering and hydration (`ssr.ts`).
 - `src/workspace/`: the panes (`Panes.tsx` composes them), their element's measurement, placement, rows that scroll, stacked view, drags and full screen.
 - `src/pane/`: a pane's frame, header, tabs and menu. `content.tsx` is the one place that decides where a pane's content renders (`PaneOutlet`); `actions.ts` is the pane-action model the header and the menu share.
