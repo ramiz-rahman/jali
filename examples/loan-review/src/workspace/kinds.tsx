@@ -1,13 +1,13 @@
 /**
  * The review's pane kinds: Overview, and the record and list views the tabs and links open. Each view's reads pause
- * while its pane is out of sight (data/hooks.ts: `Paused`), given here once for all of them.
+ * while its pane is out of sight (data/paused.tsx: `Paused`), given here once for all of them.
  */
 import type { ComponentType } from "react";
 import { FileTextIcon, LayoutIcon, LinkSimpleHorizontalIcon } from "@phosphor-icons/react";
 import { definePane, type Pane, type PaneProps } from "jali-layout/react";
 import { recordParams } from "@jali-examples/shared/panes/kinds/record";
 import { relatedIdentity } from "@jali-examples/shared/panes/kinds/related";
-import { Paused } from "../data/hooks";
+import { Paused } from "../data/paused";
 import { KIND, listParams, recordTitle } from "./refs";
 import { ReviewListPane } from "../panes/list";
 import { OverviewPane } from "../panes/overview";

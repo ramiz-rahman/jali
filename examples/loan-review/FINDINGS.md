@@ -73,3 +73,13 @@ As in Markets and Data Studio: the app has its own `.icon-btn` because `.jali-ic
 **Workaround.** `useLinkVerb` works the rule out again from the page's mode (`useJaliState`) and the app's own persona (`src/workspace/persona.ts`). That copies Jali's policy, and it stays right only while the two agree: a kind's own `allow`, or a rule Jali adds later, would make the tooltip promise the wrong thing.
 
 **Suggested change.** Let a pane ask before it acts. Either `usePane().linkAction(ref)` returning `"peek" | "beside" | "refused"`, or a public `useCan(step, ...args)` over the same gate the chrome uses. Then the tooltip, an icon or a disabled state reads the same answer the click gets.
+
+## 8. A component outside a pane can't ask whether it is in one
+
+**Wanted.** One set of read hooks for the header and the queue (outside every pane) and for the views (inside one), each pausing while its pane is out of sight.
+
+**What happened.** `usePane()` throws outside a pane (`usePaneContext`), so a hook that both kinds of component call can't read its pane's `paused` itself.
+
+**Workaround.** Each pane kind gives `<Paused value={paused}>` once (`src/workspace/kinds.tsx`), and every hook in `src/data/hooks.ts` reads `usePaused()` (`src/data/paused.tsx`), false outside a pane. Data Studio threads `paused` as a prop instead.
+
+**Suggested change.** Either the examples' shared data layer owns the context (`paused.tsx` moves there unchanged, and `useRows`/`useRecord` read it as their default), or Jali offers a non-throwing `usePane({ optional: true })` or `usePaused()`.

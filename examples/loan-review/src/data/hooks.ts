@@ -1,9 +1,9 @@
 /**
  * What the review reads from the database, typed (model/book.ts). A pane that is out of sight stops reading: every
- * hook here reads `usePaused()`, which each review pane gives (workspace/kinds.tsx) and which is false outside them,
+ * hook here reads `usePaused()`, which each review pane gives (workspace/kinds.tsx, paused.tsx) and which is false outside them,
  * for the header and the queue.
  */
-import { createContext, useCallback, useContext, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import {
   isLoading,
   useRecord,
@@ -28,12 +28,7 @@ import {
 } from "../model/book";
 import { bookOf, paidOf, type Qualifying } from "../model/underwriting";
 import { applicationsFrom, loansBy, mortgagesOf, type ListRef } from "../workspace/refs";
-
-/** Whether the pane reading is out of sight. A review pane gives it; outside one (the header, the queue) it is false. */
-export const Paused = createContext(false);
-
-/** Whether this component's reads are paused: its pane is out of sight. */
-const usePaused = () => useContext(Paused);
+import { usePaused } from "./paused";
 
 /**
  * The most rows each read asks for (the data layer reads 100 without a limit). Each is above what the sample holds,
