@@ -233,9 +233,6 @@
     "examples/data-studio/src/panes/kinds/query.tsx": {
       "complexity_critical": {
         "count": 1
-      },
-      "crap_critical": {
-        "count": 1
       }
     },
     "examples/loan-review/src/model/signals/loan.ts": {
@@ -900,13 +897,7 @@
       }
     },
     "examples/shared/src/panes/grid/Grid.tsx": {
-      "complexity_critical": {
-        "count": 1
-      },
       "complexity_moderate": {
-        "count": 1
-      },
-      "crap_critical": {
         "count": 1
       },
       "crap_moderate": {
@@ -918,28 +909,12 @@
         "count": 1
       }
     },
-    "examples/shared/src/panes/kinds/record.tsx": {
-      "complexity_high": {
-        "count": 2
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
     "examples/shared/src/panes/kinds/table.tsx": {
       "complexity_high": {
         "count": 1
       }
     },
-    "examples/shared/src/panes/shared/useListKeys.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "examples/shared/src/shell/StatusLine.tsx": {
-      "complexity_critical": {
-        "count": 1
-      },
       "crap_critical": {
         "count": 1
       }
