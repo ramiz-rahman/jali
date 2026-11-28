@@ -30,7 +30,7 @@ import { CITY } from "../../trip/cities";
 import { wordsFor } from "../../trip/modes";
 import { candidatesNear } from "../../trip/nearby";
 import { placeById } from "../../trip/places";
-import { dayNumber } from "../../trip/plan";
+import { dayNumber } from "../../trip/bundled-plan";
 import type { DaySummary } from "../../trip/summary";
 import * as f from "../../trip/format";
 import { Segmented } from "../../ui/atoms/segmented";

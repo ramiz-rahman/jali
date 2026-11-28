@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { CITY } from "./cities";
 import { offerDay, offerLabel, offerOf, offersDay, offerTitle } from "./offer";
 import { mustPlace } from "./places";
-import { DEFAULT_PLAN } from "./plan";
+import { DEFAULT_PLAN } from "./bundled-plan";
 
 const offer = (id: string) => offerOf(DEFAULT_PLAN, mustPlace(id));
 const days = (id: string) => {

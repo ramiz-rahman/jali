@@ -20,7 +20,7 @@ import { idOrNull } from "../../state/saved";
 import { CITY } from "../../trip/cities";
 import { cents } from "../../trip/money";
 import { mustPlace } from "../../trip/places";
-import { dayNumber } from "../../trip/plan";
+import { dayNumber } from "../../trip/bundled-plan";
 import type { DaySummary } from "../../trip/summary";
 import { useCursorList } from "../../ui/lib/cursor-list";
 import { useTopOnChange } from "../../ui/lib/scroll-top";

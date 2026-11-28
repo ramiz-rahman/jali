@@ -5,7 +5,8 @@
 import { CITIES, type CityId } from "../trip/cities";
 import { isMode, type Mode } from "../trip/modes";
 import { isPlannableIn, placeById } from "../trip/places";
-import { DEFAULT_PLAN, type Day, type Plan } from "../trip/plan";
+import { DEFAULT_PLAN } from "../trip/bundled-plan";
+import type { Day, Plan } from "../trip/plan";
 import {
   createKeptStore,
   createStore,

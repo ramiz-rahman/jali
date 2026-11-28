@@ -5,7 +5,7 @@
  * nothing. The list is a listbox with its rows as options (`aria-activedescendant`), its keys a cursor list's.
  */
 import { useJaliState, usePaneState, type PaneProps } from "jali-layout/react";
-import { dayNumber } from "../../trip/plan";
+import { dayNumber } from "../../trip/bundled-plan";
 import { dayNumberOf, dayRef } from "../../workspace/refs";
 import { useCursorList } from "./cursor-list";
 

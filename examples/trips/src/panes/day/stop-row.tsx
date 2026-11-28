@@ -2,7 +2,7 @@
 import type { PointerEvent } from "react";
 import { AirplaneTiltIcon, DotsSixVerticalIcon, HouseLineIcon } from "@phosphor-icons/react";
 import type { Place } from "../../trip/places";
-import type { Step, StepRole } from "../../trip/plan";
+import type { Step, StepRole } from "../../trip/route";
 import type { RowProps } from "../../ui/lib/cursor-list";
 import * as f from "../../trip/format";
 import { CATEGORY_ICON } from "../../ui/lib/icons";

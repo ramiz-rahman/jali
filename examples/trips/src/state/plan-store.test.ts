@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { DEFAULT_PLAN, dayTotals, moveStop, setHotel } from "../trip/plan";
+import { DEFAULT_PLAN } from "../trip/bundled-plan";
+import { moveStop, setHotel } from "../trip/plan";
+import { dayTotals } from "../trip/route";
 import { createPlanStore, readPlan } from "./plan-store";
 
 describe("keeping the plan on this device", () => {

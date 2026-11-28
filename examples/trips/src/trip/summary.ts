@@ -5,7 +5,8 @@
  */
 import { allowanceOf, dayBudget, tripBudget, type DayBudget, type TripBudget } from "./budget";
 import { optimiseDay, type Optimised } from "./optimise";
-import { dayTotals, type Day, type DayTotals, type Plan } from "./plan";
+import type { Day, Plan } from "./plan";
+import { dayTotals, type DayTotals } from "./route";
 
 export interface DaySummary {
   day: Day;

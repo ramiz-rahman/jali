@@ -7,14 +7,13 @@
  * city it leaves (`from`): a ride to the airport, the flight, then its stops in the new city and that city's hotel.
  * Stops are always in the day's city, so no leg but the flight crosses the country.
  *
- * The functions on a plan are pure, so tests and the optimiser use them without a store. Reading a stored plan back
- * is the store's (state/plan-store.ts).
+ * Here: the plan's shape, the queries on it, what a place is to it, and the pure changes, so tests and the optimiser
+ * use them without a store. The bundled trip is bundled-plan.ts; a day's route and its times, route.ts. Reading a
+ * stored plan back is the store's (state/plan-store.ts).
  */
-import { CITY, type CityId } from "./cities";
-import { cents } from "./money";
+import type { CityId } from "./cities";
 import type { Mode } from "./modes";
 import { isPlannableIn, mustPlace, placeById, type Place } from "./places";
-import { leg, type Leg } from "./travel";
 
 export interface Day {
   /** 1 to 7. */
@@ -43,127 +42,6 @@ export interface Plan {
   modes: Record<string, Mode>;
 }
 
-export const DEFAULT_PLAN: Plan = {
-  version: 2,
-  name: "Thailand",
-  budget: 1150,
-  hotels: { bkk: "h-riverside", hkt: "h-kata" },
-  days: [
-    {
-      n: 1,
-      date: "2027-02-11",
-      title: "Temples of the old city",
-      city: "bkk",
-      // A first draft, not yet in the best order: "Optimise order" has something to do.
-      stops: [
-        "wat-arun",
-        "grand-palace",
-        "f-khaomangai",
-        "wat-pho",
-        "museum-siam",
-        "pak-khlong",
-        "f-thatien",
-      ],
-    },
-    {
-      n: 2,
-      date: "2027-02-12",
-      title: "Chinatown, silk and the park",
-      city: "bkk",
-      stops: [
-        "wat-traimit",
-        "talat-noi",
-        "f-coffee",
-        "jim-thompson",
-        "erawan",
-        "lumphini",
-        "yaowarat",
-        "f-noodle",
-      ],
-    },
-    {
-      n: 3,
-      date: "2027-02-13",
-      title: "Markets and the Golden Mount",
-      city: "bkk",
-      stops: [
-        "chatuchak",
-        "f-coconut",
-        "marble-temple",
-        "golden-mount",
-        "f-goldenmount",
-        "giant-swing",
-        "khao-san",
-        "f-phraathit",
-      ],
-    },
-    {
-      n: 4,
-      date: "2027-02-14",
-      title: "Fly to Phuket",
-      city: "hkt",
-      from: "bkk",
-      stops: ["karon-beach", "f-katagrill"],
-    },
-    {
-      n: 5,
-      date: "2027-02-15",
-      title: "Old Town and the temples",
-      city: "hkt",
-      stops: [
-        "old-town",
-        "f-dimsum",
-        "khao-rang",
-        "f-rang",
-        "wat-chalong",
-        "big-buddha",
-        "f-chalong",
-      ],
-    },
-    {
-      n: 6,
-      date: "2027-02-16",
-      title: "Beaches of the south",
-      city: "hkt",
-      stops: ["promthep", "kata-beach", "nai-harn", "f-fruit", "kata-view"],
-    },
-    {
-      n: 7,
-      date: "2027-02-17",
-      title: "The north: a waterfall and quiet bays",
-      city: "hkt",
-      stops: [
-        "bang-pae",
-        "f-bangpae",
-        "surin",
-        "kamala",
-        "f-surin",
-        "patong",
-        "bangla",
-        "f-patong",
-      ],
-    },
-  ],
-  // Day 5 is already on a hired scooter; Day 7 still goes by taxi, and is over its allowance for it.
-  modes: {
-    "h-kata|old-town": "scooter",
-    "f-dimsum|khao-rang": "scooter",
-    "f-rang|wat-chalong": "scooter",
-    "big-buddha|wat-chalong": "scooter",
-    "big-buddha|f-chalong": "scooter",
-    "f-chalong|h-kata": "scooter",
-  },
-};
-
-/** How many days the trip has: a link or a stored cursor naming another (an older, shorter trip's) is not read. */
-const DAY_COUNT = DEFAULT_PLAN.days.length;
-
-/** A day's number from a link or storage: 1 to DAY_COUNT, else undefined. */
-export function dayNumber(v: unknown): number | undefined {
-  const n = Number(v);
-  return typeof v !== "object" && Number.isInteger(n) && n >= 1 && n <= DAY_COUNT ? n : undefined;
-}
-
 export const dayOf = (plan: Plan, n: number): Day | undefined => plan.days.find((d) => d.n === n);
 
 /** The day a place is planned on, if any. */
@@ -185,103 +63,6 @@ export const isHotel = (plan: Plan, id: string) => Object.values(plan.hotels).in
 /** Every stop planned in a city, in day order. */
 export const stopsIn = (plan: Plan, city: CityId): Place[] =>
   daysIn(plan, city).flatMap((d) => d.stops.map(mustPlace));
-
-export interface Route {
-  /** Every place the day passes, from its first hotel to its last. */
-  places: Place[];
-  /** The index in `places` of the first stop (after the hotel, or after the flight on the transfer day). */
-  first: number;
-}
-
-/** A day's route: from the hotel (and, on the transfer day, by the airports), through the stops, to the hotel. */
-export function routeOf(plan: Plan, day: Day, stops: readonly string[] = day.stops): Route {
-  const start = day.from
-    ? [
-        hotelOf(plan, day.from),
-        mustPlace(CITY[day.from].airport),
-        mustPlace(CITY[day.city].airport),
-      ]
-    : [hotelOf(plan, day.city)];
-  return {
-    places: [...start, ...stops.map(mustPlace), hotelOf(plan, day.city)],
-    first: start.length,
-  };
-}
-
-/**
- * What a place is to a day's route: where it starts, the transfer day's airports (the one it leaves from, the one it
- * lands at), a stop, or where it ends (back at the hotel, or checking in at the new city's).
- */
-export type StepRole = "start" | "airport" | "landing" | "stop" | "back" | "check-in";
-
-/** One place on a day's route, in order: what it is to the day, the leg that reaches it, and when the person is there. */
-export interface Step {
-  place: Place;
-  role: StepRole;
-  /** The leg that reaches it; the start has none. */
-  legIn?: Leg | undefined;
-  /** Reached, in minutes after midnight. */
-  arrive: number;
-  /** Left: after its visit for a stop; a hotel or an airport keeps no one. */
-  leave: number;
-}
-
-export interface DayTotals {
-  route: Route;
-  legs: Leg[];
-  /** The route as the day lives it, from 09:00: each place with the leg to it and its times. */
-  steps: Step[];
-  travelMin: number;
-  /** Fares within the city, in dollars (not the flight). */
-  transport: number;
-  /** The flight's fare, on the transfer day. */
-  flight: number;
-  /** Time at the stops, in minutes. */
-  visitMin: number;
-  /** Tickets and meals, in dollars. */
-  spend: number;
-  /** Back at the hotel. */
-  endsAt: number;
-}
-
-const DAY_START_MIN = 9 * 60;
-
-/** The role of the place at `k` in a route of `count` places whose stops begin at `first`. */
-function roleAt(day: Day, k: number, count: number, first: number): StepRole {
-  if (k === 0) return "start";
-  if (k === count - 1) return day.from ? "check-in" : "back";
-  if (k < first) return k === first - 1 ? "landing" : "airport";
-  return "stop";
-}
-
-export function dayTotals(plan: Plan, day: Day, stops: readonly string[] = day.stops): DayTotals {
-  const route = routeOf(plan, day, stops);
-  const { places, first } = route;
-  const legs = places.slice(1).map((p, i) => leg(places[i]!, p, plan.modes));
-  const sum = <T>(xs: readonly T[], of: (x: T) => number) => xs.reduce((s, x) => s + of(x), 0);
-  const visits = stops.map(mustPlace);
-  // Each place is reached after the leg to it; a stop then keeps the person for its visit.
-  const steps: Step[] = [];
-  let at = DAY_START_MIN;
-  places.forEach((place, k) => {
-    const legIn = legs[k - 1];
-    const role = roleAt(day, k, places.length, first);
-    const arrive = at + (legIn?.minutes ?? 0);
-    at = arrive + (role === "stop" ? place.visitMin : 0);
-    steps.push({ place, role, legIn, arrive, leave: at });
-  });
-  return {
-    route,
-    legs,
-    steps,
-    travelMin: sum(legs, (l) => l.minutes),
-    transport: cents(sum(legs, (l) => (l.mode === "flight" ? 0 : l.cost))),
-    flight: cents(sum(legs, (l) => (l.mode === "flight" ? l.cost : 0))),
-    visitMin: sum(visits, (p) => p.visitMin),
-    spend: cents(sum(visits, (p) => p.price)),
-    endsAt: at,
-  };
-}
 
 /** What a place is to the plan: a stop on a day (and which), one of the hotels, or not in it. */
 export type Standing =

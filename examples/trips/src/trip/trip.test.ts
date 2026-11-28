@@ -2,19 +2,9 @@ import { describe, expect, it } from "vite-plus/test";
 import { CITY } from "./cities";
 import { optimiseDay } from "./optimise";
 import { PLACES, mustPlace } from "./places";
-import {
-  canPlan,
-  DEFAULT_PLAN,
-  dayOf,
-  dayTotals,
-  moveStop,
-  reorder,
-  routeOf,
-  setBudget,
-  setHotel,
-  setMode,
-  type Plan,
-} from "./plan";
+import { DEFAULT_PLAN } from "./bundled-plan";
+import { canPlan, dayOf, moveStop, reorder, setBudget, setHotel, setMode, type Plan } from "./plan";
+import { dayTotals, routeOf } from "./route";
 import { summarise } from "./summary";
 import { autoMode, FLIGHT, haversineKm, leg, legKey, modesFor, travel } from "./travel";
 

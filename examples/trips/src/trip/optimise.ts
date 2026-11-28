@@ -7,7 +7,8 @@
  * the same every time.
  */
 import { cents } from "./money";
-import { dayTotals, type Day, type DayTotals, type Plan } from "./plan";
+import type { Day, Plan } from "./plan";
+import { dayTotals, type DayTotals } from "./route";
 import { leg } from "./travel";
 
 export interface Optimised {

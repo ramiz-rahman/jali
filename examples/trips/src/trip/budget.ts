@@ -7,15 +7,8 @@
  */
 import { cents } from "./money";
 import { mustPlace, type Place } from "./places";
-import {
-  daysIn,
-  dayTotals,
-  hotelOf,
-  transferDay,
-  type Day,
-  type DayTotals,
-  type Plan,
-} from "./plan";
+import { daysIn, hotelOf, transferDay, type Day, type Plan } from "./plan";
+import { dayTotals, type DayTotals } from "./route";
 import { FLIGHT } from "./travel";
 import { CITIES, type CityId } from "./cities";
 
