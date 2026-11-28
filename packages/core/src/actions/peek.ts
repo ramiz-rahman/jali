@@ -59,11 +59,7 @@ export function select(
   ref: ObjectRef | null,
   opts: { inResults?: boolean } = {},
 ): Outcome {
-  if (!ref) {
-    if (!Object.hasOwn(s.selection, source)) return null;
-    const { [source]: _gone, ...selection } = s.selection;
-    return { op: "select", patch: { selection }, defer: followLater(source, null) };
-  }
+  if (!ref) return unselect(s, source);
   const inResults = opts.inResults ?? true,
     prev = own(s.selection, source);
   const moved = !prev || !sameRef(prev.ref, ref);
@@ -77,11 +73,23 @@ export function select(
     op: "select",
     ...(peekFollows ? { view: { ...s.view, peek: ref } } : {}),
     ...(patch ? { patch } : {}),
-    // Any follower: a later selection also replaces a follow still waiting for an earlier one. A list's first
-    // selection (none before it, or none since it showed another object: follow drops it) follows at once; moves
-    // after it wait until the selection rests, so holding J doesn't follow every row.
-    ...(moved && core.followers(s.layout, source).length
-      ? { defer: followLater(source, ref, prev ? FOLLOW_MS : 0) }
-      : {}),
+    ...(moved ? followAfter(s, source, ref, !!prev) : {}),
   };
+}
+
+/** No item is selected in `source`: its followers keep what they show. */
+function unselect(s: Snapshot["s"], source: NodeId): Outcome {
+  if (!Object.hasOwn(s.selection, source)) return null;
+  const { [source]: _gone, ...selection } = s.selection;
+  return { op: "select", patch: { selection }, defer: followLater(source, null) };
+}
+
+/**
+ * Any follower: a later selection also replaces a follow still waiting for an earlier one. A list's first selection
+ * (none before it, or none since it showed another object: follow drops it) follows at once; moves after it wait
+ * until the selection rests, so holding J doesn't follow every row.
+ */
+function followAfter(s: Snapshot["s"], source: NodeId, ref: ObjectRef, hadOne: boolean) {
+  if (!core.followers(s.layout, source).length) return {};
+  return { defer: followLater(source, ref, hadOne ? FOLLOW_MS : 0) };
 }
