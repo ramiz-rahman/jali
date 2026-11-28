@@ -8,7 +8,7 @@ import { useJali, useJaliModel, useJaliState } from "jali-layout/react";
 import { useServices } from "../state/services";
 import { hubOf, selectedPlace } from "./hub";
 import { createMoves, type Moves } from "./moves";
-import { WHOLE_TRIP } from "./refs";
+import { isWholeTrip, WHOLE_TRIP } from "../trip/bundled-plan";
 
 /** The app's moves (moves.ts), bound to this workspace and its services. */
 export function useMoves(): Moves {
@@ -29,5 +29,5 @@ export function useSelectedPlace(): string | null {
  */
 export function useMapDay(): number {
   const day = useJaliModel((m) => Number(hubOf(m)?.ref.params.day ?? WHOLE_TRIP));
-  return day === WHOLE_TRIP ? 1 : day;
+  return isWholeTrip(day) ? 1 : day;
 }

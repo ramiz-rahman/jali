@@ -7,10 +7,10 @@ import { CITIES, CITY, cityModes, type CityId } from "../../trip/cities";
 import { MODES, type Mode } from "../../trip/modes";
 import { centroid } from "../../trip/nearby";
 import { mustPlace, placeById, type Place } from "../../trip/places";
+import { isWholeTrip } from "../../trip/bundled-plan";
 import { daysIn, type Day, type Plan } from "../../trip/plan";
 import type { DaySummary, TripSummary } from "../../trip/summary";
 import { dayColor } from "../../ui/lib/colors";
-import { WHOLE_TRIP } from "../../workspace/refs";
 
 export type Theme = "light" | "dark";
 
@@ -27,7 +27,7 @@ export interface Pin {
 }
 
 /** Whether the map of `dayN` shows day `n` as its own (the whole trip shows every day). */
-const showsDay = (dayN: number, n: number) => dayN === WHOLE_TRIP || dayN === n;
+const showsDay = (dayN: number, n: number) => isWholeTrip(dayN) || dayN === n;
 
 /**
  * Every pin for the map of `dayN`: each planned stop (the day's own, or another day's), the hotels, the airports,
@@ -138,7 +138,7 @@ export function badgesFor(plan: Plan): Badge[] {
 /** The places to frame for a day: its own city's part of the route (on the transfer day, from the landing). */
 export function framePoints(summary: TripSummary, dayN: number): Place[] {
   const { plan } = summary;
-  if (dayN === WHOLE_TRIP)
+  if (isWholeTrip(dayN))
     return [...Object.values(plan.hotels), ...plan.days.flatMap((d) => d.stops)].map(mustPlace);
   const d = summary.day(dayN);
   return d ? d.totals.route.places.filter((p) => p.city === d.day.city) : [];

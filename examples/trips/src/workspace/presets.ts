@@ -7,8 +7,8 @@
  * reopens the same arrangement.
  */
 import { pane, row, type PresetOptions } from "jali-layout";
-import { DEFAULT_PLAN } from "../trip/bundled-plan";
-import { budgetRef, dayRef, exploreRef, mapRef, placeRef, tripRef, WHOLE_TRIP } from "./refs";
+import { DEFAULT_PLAN, WHOLE_TRIP } from "../trip/bundled-plan";
+import { budgetRef, dayRef, exploreRef, mapRef, placeRef, tripRef } from "./refs";
 
 const followsOverview = { linkedTo: "overview", follows: true } as const;
 const followsMap = { linkedTo: "map", follows: true } as const;

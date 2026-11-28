@@ -4,15 +4,8 @@ import { PlusIcon } from "@phosphor-icons/react";
 import { definePane, useLauncher, type PaneProps } from "jali-layout/react";
 import { usePlan } from "../../state/services";
 import { DayMark } from "../../ui/atoms/day-mark";
-import {
-  budgetRef,
-  dayRef,
-  exploreRef,
-  KIND,
-  mapRef,
-  tripRef,
-  WHOLE_TRIP,
-} from "../../workspace/refs";
+import { budgetRef, dayRef, exploreRef, KIND, mapRef, tripRef } from "../../workspace/refs";
+import { WHOLE_TRIP } from "../../trip/bundled-plan";
 import "./launcher.css";
 
 function Launcher({ openHere, dismiss }: PaneProps) {

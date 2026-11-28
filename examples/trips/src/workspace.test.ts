@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { listCommands, type Jali } from "jali-layout";
 import { chooserRequest, testJaliOptions } from "jali-layout/testing";
 import { createServices } from "./state/services";
-import { DEFAULT_PLAN } from "./trip/bundled-plan";
+import { DEFAULT_PLAN, WHOLE_TRIP } from "./trip/bundled-plan";
 import { dayOf } from "./trip/plan";
 import { selectedPlace } from "./workspace/hub";
 import { createMoves } from "./workspace/moves";
-import { dayRef, mapRef, placeRef, WHOLE_TRIP } from "./workspace/refs";
+import { dayRef, mapRef, placeRef } from "./workspace/refs";
 import { createTripsJali, kinds } from "./create-trips-jali";
 
 /** The app's workspace with nothing shared: a memory address and storage, a fixed size, no DOM focus. */

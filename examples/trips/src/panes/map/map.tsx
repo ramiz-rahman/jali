@@ -30,12 +30,12 @@ import { CITY } from "../../trip/cities";
 import { wordsFor } from "../../trip/modes";
 import { candidatesNear } from "../../trip/nearby";
 import { placeById } from "../../trip/places";
-import { dayNumber } from "../../trip/bundled-plan";
+import { dayNumber, isWholeTrip, WHOLE_TRIP } from "../../trip/bundled-plan";
 import type { DaySummary } from "../../trip/summary";
 import * as f from "../../trip/format";
 import { Segmented } from "../../ui/atoms/segmented";
 import { placeShownBeside } from "../../workspace/hub";
-import { dayNumberOf, KIND, mapRef, WHOLE_TRIP } from "../../workspace/refs";
+import { dayNumberOf, KIND, mapRef } from "../../workspace/refs";
 import { useMoves, useSelectedPlace } from "../../workspace/use-hub";
 import { TripMap, type Scene } from "./controller";
 import { badgesFor, cardFor, framePoints, keyModes, pinsFor, routesFor } from "./features";
@@ -85,8 +85,8 @@ function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) 
           { id: "frame", title: "Frame the day on the map", run: () => tm.current?.frame() },
           {
             id: "all",
-            title: params.day ? "Show every day on the map" : "Showing every day",
-            disabled: params.day ? false : "Showing every day already",
+            title: isWholeTrip(params.day) ? "Showing every day" : "Show every day on the map",
+            disabled: isWholeTrip(params.day) ? "Showing every day already" : false,
             run: () => showOnMap(WHOLE_TRIP),
           },
         ],
@@ -222,7 +222,7 @@ export const map = definePane(KIND.map, {
     const n = dayNumberOf(selected);
     return n === null ? undefined : { day: n };
   },
-  title: ({ day }) => (day ? `Map of Day ${day}` : "Trip map"),
+  title: ({ day }) => (isWholeTrip(day) ? "Trip map" : `Map of Day ${day}`),
   icon: MapTrifoldIcon,
   width: { min: 360, comfortable: 640 },
   height: { min: 300 },

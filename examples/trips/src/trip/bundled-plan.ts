@@ -121,3 +121,9 @@ export function dayNumber(v: unknown): number | undefined {
   const n = Number(v);
   return typeof v !== "object" && Number.isInteger(n) && n >= 1 && n <= DAY_COUNT ? n : undefined;
 }
+
+/** What the map shows for the whole trip, rather than one day: 0, the day number no day has. */
+export const WHOLE_TRIP = 0;
+
+/** Whether a map's day is the whole trip, said rather than read from 0 being falsy. */
+export const isWholeTrip = (day: number) => day === WHOLE_TRIP;

@@ -4,6 +4,7 @@
  * pointing at another never import a pane, so no pane imports another and nothing imports in a circle.
  */
 import type { ObjectRef } from "jali-layout";
+import { WHOLE_TRIP } from "../trip/bundled-plan";
 import type { Category } from "../trip/places";
 
 export const KIND = {
@@ -15,9 +16,6 @@ export const KIND = {
   budget: "budget",
   launcher: "launcher",
 } as const;
-
-/** What the map shows for the whole trip, rather than one day. */
-export const WHOLE_TRIP = 0;
 
 export const tripRef = (): ObjectRef => ({ kind: KIND.trip, params: {} });
 export const budgetRef = (): ObjectRef => ({ kind: KIND.budget, params: {} });
