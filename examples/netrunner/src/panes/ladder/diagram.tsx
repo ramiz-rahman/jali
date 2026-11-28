@@ -21,7 +21,6 @@ import {
   memo,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -32,77 +31,148 @@ import { ChevronLeft, ChevronRight, Lock, Pause, Play } from "lucide-react";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { Readout } from "#src/vendor/cyberspec/components/ui/readout.tsx";
 import { topLayer } from "#src/packets/fields.ts";
-import type { Arrow, Chapter, LadderModel, Phase } from "#src/packets/ladder.ts";
+import type { Arrow, LadderModel } from "#src/packets/ladder.ts";
 import type { Capture, Layer } from "#src/packets/types.ts";
 import { pad2 } from "#src/format.ts";
 import { useFxMoves } from "#src/ui/lib/motion.ts";
 import { runKey } from "#src/ui/lib/keys.ts";
 import { usePaneBody } from "#src/ui/molecules/pane-body.tsx";
 import { chapterAt, ms, msText, planRows, span, type RowPlan } from "./layout";
+import { useKeepInView } from "./use-keep-in-view";
+import { useRowGeometry } from "./use-geometry";
+import { useLadderWindow, WINDOW, type View } from "./use-window";
 import { LadderBuffer, chapterNumber } from "./buffer";
 import { useReplay } from "./use-replay";
 import { LadderFlight, LadderWire } from "./wire";
 
-/** The most packets shown at once. */
-const WINDOW = 240;
-
-interface Geometry {
-  ys: number[];
-  tops: number[];
-  width: number;
-  height: number;
+/** The capture time at the replay's line (`y`), read between the rows it sits between. */
+function timeAt(ys: readonly number[], arrows: readonly Arrow[], y: number): number | undefined {
+  const i = ys.findIndex((r) => r > y);
+  if (i <= 0) return i === 0 ? arrows[0]?.t : arrows.at(-1)?.t;
+  const ya = ys[i - 1] ?? 0;
+  const yb = ys[i] ?? ya;
+  const ta = arrows[i - 1]?.t ?? 0;
+  const tb = arrows[i]?.t ?? ta;
+  return ta + ((tb - ta) * (y - ya)) / Math.max(1, yb - ya);
 }
 
-const sameGeometry = (a: Geometry, b: Geometry) =>
-  a.width === b.width &&
-  a.height === b.height &&
-  a.ys.length === b.ys.length &&
-  a.ys.every((y, i) => y === b.ys[i]) &&
-  a.tops.length === b.tops.length &&
-  a.tops.every((y, i) => y === b.tops[i]);
-
-/** The packets in view: the window's arrows, its chapters cut to it (numbered as in the whole), its round trips. */
-interface View {
-  arrows: Arrow[];
-  chapters: Chapter[];
-  numbers: number[];
-  phases: Phase[];
-  start: number;
-  end: number;
+/** The clock on the bar: the replay's time while it runs, else the packet in view's place, else how many there are. */
+function Clock({
+  playT,
+  unit,
+  position,
+  count,
+}: {
+  /** The replay's time, written. */
+  playT: string | undefined;
+  unit: "s" | "ms";
+  /** The packet in view's place in the whole conversation, from 1. */
+  position: number | undefined;
+  count: number;
+}) {
+  const live = playT !== undefined;
+  return (
+    <span className="pk-ladder-clock" aria-hidden data-live={live ? "" : undefined}>
+      {live ? (
+        <>
+          <small>T+</small>
+          {playT}
+          <small>{unit}</small>
+        </>
+      ) : position !== undefined ? (
+        <>
+          {pad2(position)}
+          <small>/{count}</small>
+        </>
+      ) : (
+        <>
+          {count}
+          <small>pkts</small>
+        </>
+      )}
+    </span>
+  );
 }
 
-function windowOf(model: LadderModel, start: number): View {
-  const all = model.arrows.length;
-  // Only the handshake's round trips are drawn: one timed elsewhere wouldn't meet as a V.
-  const phases = model.rttFrom === "handshake" ? model.phases : [];
-  if (all <= WINDOW)
-    return {
-      arrows: model.arrows,
-      chapters: model.chapters,
-      numbers: model.chapters.map((_, k) => k),
-      phases,
-      start: 0,
-      end: all,
-    };
-  const end = Math.min(all, start + WINDOW);
-  const arrows = model.arrows.slice(start, end);
-  const inView = model.chapters
-    .map((c, k) => ({ c, k }))
-    .filter(({ c }) => c.to >= start && c.from < end);
-  const ns = new Set(arrows.map((a) => a.n));
-  return {
-    arrows,
-    chapters: inView.map(({ c }) => ({
-      ...c,
-      title: c.from < start ? `${c.title}, continued` : c.title,
-      from: Math.max(c.from, start) - start,
-      to: Math.min(c.to, end - 1) - start,
-    })),
-    numbers: inView.map(({ k }) => k),
-    phases: phases.filter((p) => ns.has(p.from) && ns.has(p.to)),
-    start,
-    end,
-  };
+function ReplayButton({
+  playing,
+  disabled,
+  onToggle,
+}: {
+  playing: boolean;
+  disabled: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <Button
+      size="sm"
+      tone="ghost"
+      onClick={onToggle}
+      aria-pressed={playing}
+      disabled={disabled}
+      title={
+        playing ? "Pause the replay (Space)" : "Replay the conversation in capture order (Space)"
+      }
+    >
+      {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+      {playing ? "Pause" : "Replay"}
+    </Button>
+  );
+}
+
+/** Under the bar of a long conversation: which packets are in the window, and Earlier and Later to move it. */
+function WindowBar({
+  view,
+  count,
+  shift,
+}: {
+  view: View;
+  count: number;
+  shift: (dir: -1 | 1) => void;
+}) {
+  return (
+    <div className="pk-ladder-window">
+      <span>
+        Packets {view.start + 1}–{view.end} of {count.toLocaleString("en")}
+      </span>
+      <Button
+        size="sm"
+        tone="ghost"
+        disabled={view.start === 0}
+        onClick={() => shift(-1)}
+        title="The packets before these"
+      >
+        <ChevronLeft aria-hidden />
+        Earlier
+      </Button>
+      <Button
+        size="sm"
+        tone="ghost"
+        disabled={view.end >= count}
+        onClick={() => shift(1)}
+        title="The packets after these"
+      >
+        Later
+        <ChevronRight aria-hidden />
+      </Button>
+    </div>
+  );
+}
+
+/** The log's column heads, the wire's two ends among them. */
+function Columns({ unit, roles }: { unit: "s" | "ms"; roles: readonly [string, string] }) {
+  return (
+    <div className="pk-ladder-cols" aria-hidden>
+      <span className="pk-ladder-t">{`T+${unit}`}</span>
+      <span />
+      <span>Packet</span>
+      <span className="pk-ladder-size">Size</span>
+      <span className="pk-ladder-cols-ends">
+        <span>{roles[0]}</span>
+        <span>{roles[1]}</span>
+      </span>
+    </div>
+  );
 }
 
 /** The diagram: shared by this pane and the comparison. */
@@ -130,19 +200,7 @@ export function LadderDiagram({
   const [ownPick, setOwnPick] = useState<number>();
   const cur = current ?? ownPick;
 
-  // The window: it moves to the packet in view when that changes to one outside it, and to the top for another
-  // conversation; Earlier and Later move it by hand.
-  const [start, setStart] = useState(0);
-  const [seen, setSeen] = useState<{ model: LadderModel; cur?: number }>({ model, cur });
-  if (seen.model !== model || seen.cur !== cur) {
-    setSeen({ model, cur });
-    const i = full.findIndex((a) => a.n === cur);
-    let s = seen.model !== model ? 0 : start;
-    if (i >= 0 && (i < s || i >= s + WINDOW))
-      s = Math.max(0, Math.min(full.length - WINDOW, i - Math.floor(WINDOW / 4)));
-    if (s !== start) setStart(s);
-  }
-  const view = useMemo(() => windowOf(model, start), [model, start]);
+  const { view, setStart } = useLadderWindow(model, cur);
   const { arrows, chapters } = view;
   const windowed = full.length > WINDOW;
   const plan = useMemo(() => planRows(arrows, chapters, model.rtt), [arrows, chapters, model.rtt]);
@@ -166,42 +224,9 @@ export function LadderDiagram({
   const secs = (full.at(-1)?.t ?? 0) >= 10;
   const timeText = (t: number) => (secs ? t.toFixed(3) : msText(t));
 
-  // Where the rows and chapter headers landed, for the wire: measured when the log's layout changes (a chapter's
-  // sentence wraps), not on every render.
   const body = usePaneBody();
-  const list = useRef<HTMLDivElement>(null);
-  const wire = useRef<HTMLDivElement>(null);
+  const { geo, list, wire, rows, heads, setRow } = useRowGeometry(arrows, chapters, plan);
   const sticky = useRef<HTMLDivElement>(null);
-  const rows = useRef<(HTMLDivElement | null)[]>([]);
-  const heads = useRef<(HTMLDivElement | null)[]>([]);
-  const [geo, setGeo] = useState<Geometry>({ ys: [], tops: [], width: 0, height: 0 });
-  const measure = () => {
-    const el = list.current;
-    if (!el) return;
-    const next: Geometry = {
-      ys: arrows.map((_, i) => {
-        const r = rows.current[i];
-        return r ? r.offsetTop + r.offsetHeight / 2 : 0;
-      }),
-      tops: chapters.map((_, k) => heads.current[k]?.offsetTop ?? 0),
-      width: wire.current?.clientWidth ?? 0,
-      height: el.offsetHeight,
-    };
-    setGeo((g) => (sameGeometry(g, next) ? g : next));
-  };
-  const remeasure = useRef(measure);
-  remeasure.current = measure;
-  useLayoutEffect(() => remeasure.current(), [arrows, chapters, plan]);
-  useLayoutEffect(() => {
-    const el = list.current;
-    if (!el) return;
-    const ro = new ResizeObserver(() => remeasure.current());
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  const setRow = useCallback((i: number, el: HTMLDivElement | null) => {
-    rows.current[i] = el;
-  }, []);
 
   const pick = (n: number) => {
     setOwnPick(n);
@@ -221,28 +246,7 @@ export function LadderDiagram({
     latest.current.focus();
   }, []);
 
-  // Keep the packet in view in view when a list, a lesson or the replay moves it: below the bar that stays over the
-  // log, where it sits once stuck (the pane body's top edge). Only the pane's own body scrolls, never the page. Not on
-  // opening: the ends and figures above the log are the first thing to read.
-  const opened = useRef(false);
-  useEffect(() => {
-    const row = at >= 0 ? rows.current[at] : null;
-    const scroller = body?.current;
-    const bar = sticky.current;
-    if (!opened.current) {
-      opened.current = true;
-      return;
-    }
-    if (!row || !scroller || !bar) return;
-    const r = row.getBoundingClientRect();
-    const edge = scroller.getBoundingClientRect();
-    const top = edge.top + bar.offsetHeight + 8;
-    const bottom = edge.bottom - 8;
-    if (r.top < top) scroller.scrollTop -= top - r.top;
-    else if (r.bottom > bottom) scroller.scrollTop += Math.min(r.bottom - bottom, r.top - top);
-    // A ref's object never changes; the effect follows the arrow and the start.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [at, start]);
+  useKeepInView({ at, start: view.start, rows, bar: sticky });
 
   const { ys } = geo;
   const topY = (ys[0] ?? 0) - (arrows[0]?.out ? 12 : plan.drop + 12);
@@ -315,17 +319,7 @@ export function LadderDiagram({
       " ": togglePlay,
     });
 
-  // The capture time at the replay's line, read between the rows it sits between.
-  const playT = (() => {
-    if (playY === null) return undefined;
-    const i = ys.findIndex((y) => y > playY);
-    if (i <= 0) return i === 0 ? arrows[0]?.t : arrows.at(-1)?.t;
-    const ya = ys[i - 1] ?? 0;
-    const yb = ys[i] ?? ya;
-    const ta = arrows[i - 1]?.t ?? 0;
-    const tb = arrows[i]?.t ?? ta;
-    return ta + ((tb - ta) * (playY - ya)) / Math.max(1, yb - ya);
-  })();
+  const playT = playY === null ? undefined : timeAt(ys, arrows, playY);
   const futureFrom = playY === null ? undefined : ys.findIndex((y) => y > playY + 0.5);
   const cuts = useMemo(() => plan.rows.flatMap((r, i) => (r.gap?.cut ? [i] : [])), [plan]);
   const replaying = playY !== null && moves;
@@ -339,21 +333,7 @@ export function LadderDiagram({
 
       <div className="pk-ladder-sticky" ref={sticky}>
         <div className="pk-ladder-hud">
-          <Button
-            size="sm"
-            tone="ghost"
-            onClick={togglePlay}
-            aria-pressed={replay.playing}
-            disabled={full.length < 2}
-            title={
-              replay.playing
-                ? "Pause the replay (Space)"
-                : "Replay the conversation in capture order (Space)"
-            }
-          >
-            {replay.playing ? <Pause aria-hidden /> : <Play aria-hidden />}
-            {replay.playing ? "Pause" : "Replay"}
-          </Button>
+          <ReplayButton playing={replay.playing} disabled={full.length < 2} onToggle={togglePlay} />
           <LadderBuffer
             arrows={arrows}
             chapters={chapters}
@@ -369,67 +349,15 @@ export function LadderDiagram({
             }}
             onHover={setHover}
           />
-          <span
-            className="pk-ladder-clock"
-            aria-hidden
-            data-live={playT !== undefined ? "" : undefined}
-          >
-            {playT !== undefined ? (
-              <>
-                <small>T+</small>
-                {timeText(playT)}
-                <small>{secs ? "s" : "ms"}</small>
-              </>
-            ) : at >= 0 ? (
-              <>
-                {pad2(position)}
-                <small>/{full.length}</small>
-              </>
-            ) : (
-              <>
-                {full.length}
-                <small>pkts</small>
-              </>
-            )}
-          </span>
+          <Clock
+            playT={playT === undefined ? undefined : timeText(playT)}
+            unit={secs ? "s" : "ms"}
+            position={at >= 0 ? position : undefined}
+            count={full.length}
+          />
         </div>
-        {windowed ? (
-          <div className="pk-ladder-window">
-            <span>
-              Packets {view.start + 1}–{view.end} of {full.length.toLocaleString("en")}
-            </span>
-            <Button
-              size="sm"
-              tone="ghost"
-              disabled={view.start === 0}
-              onClick={() => shift(-1)}
-              title="The packets before these"
-            >
-              <ChevronLeft aria-hidden />
-              Earlier
-            </Button>
-            <Button
-              size="sm"
-              tone="ghost"
-              disabled={view.end >= full.length}
-              onClick={() => shift(1)}
-              title="The packets after these"
-            >
-              Later
-              <ChevronRight aria-hidden />
-            </Button>
-          </div>
-        ) : null}
-        <div className="pk-ladder-cols" aria-hidden>
-          <span className="pk-ladder-t">{secs ? "T+s" : "T+ms"}</span>
-          <span />
-          <span>Packet</span>
-          <span className="pk-ladder-size">Size</span>
-          <span className="pk-ladder-cols-ends">
-            <span>{model.roles[0]}</span>
-            <span>{model.roles[1]}</span>
-          </span>
-        </div>
+        {windowed ? <WindowBar view={view} count={full.length} shift={shift} /> : null}
+        <Columns unit={secs ? "s" : "ms"} roles={model.roles} />
       </div>
 
       <div
