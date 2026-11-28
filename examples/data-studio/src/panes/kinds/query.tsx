@@ -10,6 +10,7 @@ import {
   useJali,
   usePaneAttributes,
   usePaneState,
+  usePaused,
   useUnsaved,
   type PaneProps,
 } from "jali-layout/react";
@@ -110,14 +111,7 @@ function useQueryRun({
 
 type QueryRun = ReturnType<typeof useQueryRun>;
 
-function QueryPane({
-  params,
-  node,
-  paused,
-  focused,
-  openBeside,
-  select,
-}: PaneProps<typeof queryParams>) {
+function QueryPane({ params, node, focused, openBeside, select }: PaneProps<typeof queryParams>) {
   const q = useQueryRun({ params, node, openBeside, select });
   const { handle } = q;
 
@@ -171,7 +165,7 @@ function QueryPane({
         }}
       />
       <div className="pk-split" />
-      <QueryResult q={q} paused={paused} focused={focused} />
+      <QueryResult q={q} focused={focused} />
     </Shell>
   );
 }
@@ -206,10 +200,10 @@ function QueryBar({ q, writes }: { q: QueryRun; writes: boolean }) {
 }
 
 /** Under the SQL: the error, the result's grid, or why there is none yet. */
-function QueryResult({ q, paused, focused }: { q: QueryRun; paused: boolean; focused: boolean }) {
+function QueryResult({ q, focused }: { q: QueryRun; focused: boolean }) {
   if (q.error) return <ErrorState title="The query failed" message={q.error} />;
   if (q.running && !q.handle) return <Loading />;
-  if (q.handle) return <ResultGrid handle={q.handle} paused={paused} focused={focused} />;
+  if (q.handle) return <ResultGrid handle={q.handle} focused={focused} />;
   return q.held && q.ran === q.start ? (
     <Empty
       title="This query hasn't run"
@@ -220,18 +214,11 @@ function QueryResult({ q, paused, focused }: { q: QueryRun; paused: boolean; foc
   );
 }
 
-function ResultGrid({
-  handle,
-  paused,
-  focused,
-}: {
-  handle: ResultHandle;
-  paused: boolean;
-  focused: boolean;
-}) {
+function ResultGrid({ handle, focused }: { handle: ResultHandle; focused: boolean }) {
   const [sel, setSel] = useState<number | null>(null);
   const format = useFormat();
-  const w = useResultWindow(handle.runId, handle.rowCount, paused);
+  // Its pane's paused, asked here rather than passed down from the pane.
+  const w = useResultWindow(handle.runId, handle.rowCount, usePaused());
   useEffect(() => {
     setSel(null);
   }, [handle.runId]);
