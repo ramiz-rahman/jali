@@ -32,13 +32,13 @@ const shows = (jali: Jali, kind: string, ref: ObjectRef) =>
 export const LAB_PLACE = { id: "packet", kind: "packet" } as const;
 
 /** Where a source's `ref` is shown, or will be: on screen already, behind a tab or a fold, in the lab's place, beside. */
-type Plan =
+export type Plan =
   | { to: "shown" }
   | { to: "front"; pane: NodeId }
   | { to: "place"; pane: NodeId; ref: ObjectRef }
   | { to: "beside" };
 
-function planFor(jali: Jali, followers: readonly PaneOf[], ref: ObjectRef): Plan {
+export function planFor(jali: Jali, followers: readonly PaneOf[], ref: ObjectRef): Plan {
   const place = followers.find((f) => f.id === LAB_PLACE.id);
   // A ref the place's own kind shows (a packet) is the place's to show, even where a tab below could show it too.
   const home = place ? kindsOf(jali).follow(LAB_PLACE.kind, ref) : undefined;
