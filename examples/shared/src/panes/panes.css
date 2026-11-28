@@ -9,10 +9,7 @@
   --z700: #3f3f46;
   --z900: var(--jali-text);
   --pk-danger: #b42318;
-  --chart-label: #3f3f46;
-  --er-label: #18181b;
-  --er-head: #fafafa;
-  --er-link: #a1a1aa;
+  --er-head: #f4f4f5;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -383,6 +380,68 @@
   stroke-width: 1;
 }
 
+/* The entity diagram (Data Studio's er.tsx): drawn at the pane's width, so its text keeps the type scale's sizes. A key
+   column reads in the text colour with its kind (PK, FK) in the accent at the line's end; the rest are muted. */
+.er {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px 12px;
+}
+.er svg {
+  display: block;
+  margin-inline: auto;
+}
+.er-fill {
+  fill: var(--jali-surface);
+}
+.er-head {
+  fill: var(--er-head);
+}
+.er-rule {
+  stroke: var(--z200);
+}
+.er-frame {
+  fill: none;
+  stroke: var(--z300);
+}
+.er-box:not(.is-current) {
+  cursor: pointer;
+}
+.er-box:not(.is-current):hover .er-frame {
+  stroke: var(--z500);
+}
+.er-box.is-current .er-head {
+  fill: var(--accent-soft);
+}
+.er-box.is-current .er-frame {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.er-name {
+  font: 500 var(--type-meta) var(--sans);
+  fill: var(--jali-text);
+}
+.er-col {
+  font: 400 var(--type-caption) var(--mono);
+  fill: var(--z500);
+}
+.is-key .er-col {
+  fill: var(--jali-text);
+}
+.er-key {
+  font: 500 var(--type-caption) var(--mono);
+  fill: var(--accent);
+}
+.er-more {
+  font: 400 var(--type-caption) var(--sans);
+  fill: var(--z400);
+}
+.er-link {
+  fill: none;
+  stroke: var(--z300);
+}
+
 /* A column picker in a pane's bar: Radix's Select in Jali's tokens. The list opens on <body>, where the tokens apply. */
 .pk-pick {
   display: inline-flex;
@@ -676,8 +735,6 @@
   --z500: #a1a1aa;
   --z700: #d4d4d8;
   --pk-danger: #f87171;
-  --chart-label: #fafafa;
-  --er-label: #fafafa;
   --er-head: #232327;
 }
 @media (prefers-color-scheme: dark) {
@@ -686,20 +743,11 @@
     --z500: #a1a1aa;
     --z700: #d4d4d8;
     --pk-danger: #f87171;
-    --chart-label: #fafafa;
-    --er-label: #fafafa;
     --er-head: #232327;
   }
 }
 :where(.dark, [data-theme="dark"]) .pk-chip.key {
   color: #b3bef2;
-}
-:where(.dark, [data-theme="dark"]) .pk svg text {
-  fill: var(--jali-text-muted);
-}
-:where(.dark, [data-theme="dark"]) .pk svg text[style*="18181B"],
-:where(.dark, [data-theme="dark"]) .pk svg text[style*="3F3F46"] {
-  fill: var(--jali-text) !important;
 }
 
 /* ---------- review queue (loan review) ---------- */

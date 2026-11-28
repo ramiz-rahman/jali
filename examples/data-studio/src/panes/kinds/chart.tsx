@@ -5,7 +5,8 @@ import { definePane, type PaneProps } from "jali-layout/react";
 import { optional } from "jali-layout";
 import { Select } from "radix-ui";
 import type { Row } from "@jali-examples/shared/data/types";
-import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useWidth } from "./useWidth";
 import { isLoading } from "@jali-examples/shared/data/hooks";
 import { UnknownRun } from "@jali-examples/shared/data/result-store";
 import { formatCompact, formatCount } from "@jali-examples/shared/panes/format";
@@ -193,21 +194,6 @@ export function axisTicks(min: number, max: number): number[] {
 
 /** A value or a tick as a figure: in full (1,190, not 1.2k, which 1,182 would also be), short only from a million. */
 export const figure = (n: number) => (Math.abs(n) < 1e6 ? formatCount(n) : formatCompact(n));
-
-/** An element's content width in whole pixels, kept up to date; 0 until it is measured. */
-function useWidth(ref: RefObject<HTMLElement | null>) {
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    setWidth(Math.floor(el.clientWidth));
-    if (typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => setWidth(Math.floor(el.clientWidth)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref]);
-  return width;
-}
 
 /** Which column a bar's label or length comes from: Radix's Select (a listbox with type-ahead), in Jali's tokens. */
 function ColumnSelect({
