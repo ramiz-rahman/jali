@@ -18,7 +18,7 @@
     "./panes/format": "./src/panes/format.ts",
     "./panes/grid/Grid": "./src/panes/grid/Grid.tsx",
     "./panes/grid/useWindow": "./src/panes/grid/useWindow.ts",
-    "./panes/kinds/record": "./src/panes/kinds/record.tsx",
+    "./panes/kinds/record": "./src/panes/kinds/record/index.tsx",
     "./panes/kinds/related": "./src/panes/kinds/related.tsx",
     "./panes/kinds/table": "./src/panes/kinds/table.tsx",
     "./panes/shared/PaneGate": "./src/ui/molecules/PaneGate.tsx",
