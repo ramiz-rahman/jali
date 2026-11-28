@@ -32,7 +32,7 @@ export function OverviewPane({ params: { item } }: PaneProps<{ item: number }>) 
   return (
     <View label="Overview">
       <div className="ov">
-        <Checks signals={assessment.signals} tally={assessment.tally} ratios={assessment.ratios} />
+        <Checks signals={assessment.signals} tally={assessment.tally} />
         <PaymentCard app={app} qualifying={assessment.qualifying} />
         <BorrowerCard app={app} borrower={borrower} book={book} />
         <PropertyCard app={app} property={property} />

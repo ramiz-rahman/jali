@@ -1,19 +1,17 @@
 /**
- * The underwriting figures drawn: each ratio as a gauge against its program limit, the new payment as a stacked
- * bar with its lines, and a book of mortgages in a few numbers. Each gauge is a ratio of the assessment
- * (model/ratios.ts), toned as its signal, so a gauge, the header's figure and the line in "What to check" that
- * explains it always agree.
+ * The underwriting figures drawn: a ratio as a gauge against its program limit, the new payment as a stacked bar
+ * with its lines, and a book of mortgages in a few numbers. A gauge is what its signal measured (model/signals),
+ * in its signal's tone, so "What to check" and the Application view draw the same one.
  */
 import type { ReactNode } from "react";
-import type { Ratio } from "../../model/ratios";
-import type { Tone } from "../../model/signals";
+import type { RatioGauge, RatioSignal, Tone } from "../../model/signals";
 import type { Book, Housing } from "../../model/underwriting";
 import { pct, plural, usd } from "../format";
 
-/** One ratio on a track, with the program's limit marked. */
-export function Gauge({ ratio }: { ratio: Ratio }) {
-  const { label, value, at, limit, limitLabel, tone, note } = ratio;
-  const [min, max] = ratio.scale;
+/** One ratio on a track, with the program's limit marked, in its signal's tone. */
+export function Gauge({ gauge, tone }: { gauge: RatioGauge; tone: Tone }) {
+  const { label, value, at, limit, limitLabel, note } = gauge;
+  const [min, max] = gauge.scale;
   const place = (v: number) => `${Math.max(0, Math.min(1, (v - min) / (max - min))) * 100}%`;
   return (
     <div className="rv-gauge" data-tone={tone}>
@@ -22,7 +20,7 @@ export function Gauge({ ratio }: { ratio: Ratio }) {
         <span className="rv-gauge-value">{value}</span>
       </div>
       <div className="rv-gauge-track" aria-hidden>
-        <span className="rv-gauge-fill" style={{ width: place(at ?? min) }} />
+        <span className="rv-gauge-fill" style={{ width: place(at) }} />
         <span className="rv-gauge-limit" style={{ left: place(limit) }} />
       </div>
       <div className="rv-gauge-foot">
@@ -33,11 +31,11 @@ export function Gauge({ ratio }: { ratio: Ratio }) {
   );
 }
 
-/** The ratios an application qualifies on (model/ratios.ts), each against its limit, toned as the signals tone them. */
-export const Qualifiers = ({ ratios }: { ratios: Ratio[] }) => (
+/** The ratios an application qualifies on, each against its limit. */
+export const Qualifiers = ({ ratios }: { ratios: RatioSignal[] }) => (
   <div className="rv-gauges">
-    {ratios.map((ratio) => (
-      <Gauge key={ratio.id} ratio={ratio} />
+    {ratios.map((r) => (
+      <Gauge key={r.id} gauge={r.gauge} tone={r.tone} />
     ))}
   </div>
 );

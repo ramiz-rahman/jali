@@ -8,7 +8,7 @@ import type { Application } from "../rows";
 import { CONFORMING_LIMIT_CENTS, type Qualifying } from "../underwriting";
 import { amountShort, rateKind } from "../words";
 import { rate, usd } from "../../ui/format";
-import type { AreaCheck, Finding } from "./index";
+import type { AreaCheck, Finding } from ".";
 
 export const loan: AreaCheck = ({ app }: Case, qualifying) =>
   [
@@ -17,6 +17,7 @@ export const loan: AreaCheck = ({ app }: Case, qualifying) =>
     qualifying && secondLien(app, qualifying),
     app.occupancy !== "Primary residence"
       ? {
+          kind: "note",
           id: "occupancy",
           tone: "info",
           text: app.occupancy,
@@ -28,6 +29,7 @@ export const loan: AreaCheck = ({ app }: Case, qualifying) =>
       : undefined,
     app.rate_type.kind === "arm" && app.purpose !== "Rate-and-term refinance"
       ? {
+          kind: "note",
           id: "arm",
           tone: "info",
           text: rateKind(app),
@@ -42,6 +44,7 @@ function limit(app: Application): Finding | undefined {
   const policy = guidelines(app.program).conforming;
   if (policy === "within" && over > 0)
     return {
+      kind: "note",
       id: "limit",
       tone: "risk",
       text: "Above the conforming limit",
@@ -50,12 +53,14 @@ function limit(app: Application): Finding | undefined {
   if (policy !== "above") return undefined;
   return over <= 0
     ? {
+        kind: "note",
         id: "limit",
         tone: "warn",
         text: "Within the conforming limit",
         detail: "Could be a conventional loan",
       }
     : {
+        kind: "note",
         id: "limit",
         tone: "info",
         text: `Jumbo by ${usd(over)}`,
@@ -71,6 +76,7 @@ function refinance(app: Application, qualifying: Qualifying): Finding | undefine
     const now = qualifying.housing.principalInterest;
     const old = paysOff[0]!;
     return {
+      kind: "note",
       id: "benefit",
       tone: now < was ? "ok" : "warn",
       text: now < was ? `Saves ${usd(was - now)} a month` : `Costs ${usd(now - was)} more a month`,
@@ -80,6 +86,7 @@ function refinance(app: Application, qualifying: Qualifying): Finding | undefine
   if (app.purpose === "Cash-out refinance") {
     const first = paysOff.find((m) => m.lien_position === 1);
     return {
+      kind: "note",
       id: "cashout",
       tone: first && first.note_rate < app.note_rate - 1.5 ? "warn" : "info",
       text: `${usd(qualifying.cashOut)} cash out`,
@@ -98,6 +105,7 @@ function secondLien(app: Application, qualifying: Qualifying): Finding | undefin
   const first = staysBehind.find((m) => m.lien_position === 1) ?? staysBehind[0]!;
   const line = isLine(app);
   return {
+    kind: "note",
     id: "second",
     tone: "info",
     text: `Keeps the ${rate(first.note_rate)} first mortgage`,

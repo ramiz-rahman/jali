@@ -241,11 +241,6 @@
         "count": 1
       }
     },
-    "examples/loan-review/src/model/signals/collateral.ts": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
     "examples/loan-review/src/model/signals/loan.ts": {
       "complexity_moderate": {
         "count": 1

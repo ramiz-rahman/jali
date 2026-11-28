@@ -5,17 +5,12 @@
  */
 import { Loading } from "@jali-examples/shared/panes/shared/states";
 import type { Assessment } from "../../model/assessment";
-import type { Ratio } from "../../model/ratios";
 import { AREAS, type Signal } from "../../model/signals";
 import { plural } from "../../ui/format";
-import { Gauge } from "../../ui/molecules/figures";
 import { ToneIcon } from "../../ui/atoms/marks";
+import { Gauge } from "../../ui/molecules/figures";
 
-export function Checks({
-  signals,
-  tally,
-  ratios,
-}: Pick<Assessment, "signals" | "tally" | "ratios">) {
+export function Checks({ signals, tally }: Pick<Assessment, "signals" | "tally">) {
   return (
     <section className="ov-checks" aria-label="What to check" data-area="checks">
       <header className="ov-checks-head">
@@ -31,12 +26,7 @@ export function Checks({
       {signals.length ? (
         <div className="ov-areas">
           {AREAS.map((a) => (
-            <Area
-              key={a.id}
-              label={a.label}
-              items={signals.filter((s) => s.area === a.id)}
-              ratios={ratios}
-            />
+            <Area key={a.id} label={a.label} items={signals.filter((s) => s.area === a.id)} />
           ))}
         </div>
       ) : (
@@ -47,29 +37,30 @@ export function Checks({
 }
 
 /** One of the three Cs (or the loan): its signals, worst first; a ratio's signal as its gauge. */
-function Area({ label, items, ratios }: { label: string; items: Signal[]; ratios: Ratio[] }) {
+function Area({ label, items }: { label: string; items: Signal[] }) {
   if (!items.length) return null;
   return (
     // The area's worst signal (they come worst first) colours its rule, so a reader sees which C to look at.
     <div className="ov-area" data-tone={items[0]?.tone}>
       <h4>{label}</h4>
       <ul>
-        {items.map((s) => {
-          const ratio = ratios.find((r) => r.id === s.id);
-          return (
-            <li key={s.id} data-tone={s.tone} className={ratio ? "has-gauge" : undefined}>
-              <ToneIcon tone={s.tone} />
-              {ratio ? (
-                <Gauge ratio={ratio} />
-              ) : (
-                <span>
-                  <b>{s.text}</b>
-                  {s.detail ? <span className="ov-detail">{s.detail}</span> : null}
-                </span>
-              )}
-            </li>
-          );
-        })}
+        {items.map((s) => (
+          <li
+            key={s.id}
+            data-tone={s.tone}
+            className={s.kind === "ratio" ? "has-gauge" : undefined}
+          >
+            <ToneIcon tone={s.tone} />
+            {s.kind === "ratio" ? (
+              <Gauge gauge={s.gauge} tone={s.tone} />
+            ) : (
+              <span>
+                <b>{s.text}</b>
+                {s.detail ? <span className="ov-detail">{s.detail}</span> : null}
+              </span>
+            )}
+          </li>
+        ))}
       </ul>
     </div>
   );
