@@ -2,7 +2,7 @@ import { TableIcon } from "@phosphor-icons/react/dist/csr/Table";
 import { definePane, useJaliState, type PaneProps } from "jali-layout/react";
 import { sameRef } from "jali-layout";
 import { useEffect, useMemo, useState } from "react";
-import type { ObjectRef, Row, TableName, ColumnInfo } from "../../data/types";
+import type { Row, TableName, ColumnInfo } from "../../data/types";
 import { Grid, type GridColumn } from "../grid/Grid";
 import { useTableInfo, isLoading } from "../../data/hooks";
 import { formatCount } from "../format";
@@ -24,18 +24,10 @@ export function TableGrid({
   peek,
   select,
   label,
-  columns: columnNames,
-  orderBy,
-  rowRef,
-  audit = false,
 }: Pick<PaneProps, "node" | "paused" | "focused" | "openBeside" | "peek" | "select"> & {
   table: TableName;
   fixedWhere?: Record<string, string | number>;
   label: string;
-  columns?: string[];
-  orderBy?: string | undefined;
-  rowRef?: (row: Row) => ObjectRef | null;
-  audit?: boolean;
 }) {
   const cat = useTableInfo(table, paused);
   const info = cat.data;
@@ -58,16 +50,14 @@ export function TableGrid({
   // Unsorted, it asks for no order: the data layer orders by the primary key itself (entities.ts), so an edit never
   // moves a row. Naming the key here, once the table's columns arrived, made the first page a second cache entry and
   // fetched it twice.
-  const order = orderByString(sort) ?? orderBy;
+  const order = orderByString(sort);
   const w = useWindowRows(table, { where, contains, orderBy: order }, paused);
   // A filter or sort keeps the selection on the same row; a row filtered out stays in the following detail, noted.
-  const rowRefFor = info
-    ? (rowRef ?? ((row: Row) => recordRef(table, rowId(info.columns, row))))
-    : null;
+  const refOf = (row: Row) => (info ? recordRef(table, rowId(info.columns, row)) : null);
   const report = useSelectionAcrossResults(
     JSON.stringify([where, contains, order]),
     w,
-    rowRefFor,
+    info ? refOf : null,
     setSelected,
     select,
   );
@@ -75,10 +65,10 @@ export function TableGrid({
   // (the kind `selects: "record"`), or one a link or Back gives it. A row past the loaded window isn't marked.
   const jaliSelected = useJaliState((s) => s.selection[node.id]?.ref);
   useEffect(() => {
-    if (!jaliSelected || !rowRefFor) return;
-    const i = w.rows.findIndex((r) => sameRef(rowRefFor(r) ?? undefined, jaliSelected));
+    if (!jaliSelected) return;
+    const i = w.rows.findIndex((r) => sameRef(refOf(r) ?? undefined, jaliSelected));
     if (i >= 0) setSelected(w.offset + i);
-    // rowRefFor is remade each render; the rows and the selection are what change what it finds.
+    // refOf is remade each render; the rows and the selection are what change what it finds.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jaliSelected, w.rows, w.offset]);
 
@@ -86,24 +76,20 @@ export function TableGrid({
     return <PaneGate queries={[cat, w.q]} gone={!info ? `Table "${table}"` : undefined} />;
   }
 
-  const columns: GridColumn[] = info.columns
-    .filter((c) => !columnNames || columnNames.includes(c.name))
-    .map((c: ColumnInfo) => ({
-      name: c.name,
-      type: c.type,
-      format: c.format,
-      badge: c.primaryKey ? "PK" : c.references ? "FK" : undefined,
-    }));
-  const refFor = rowRef ?? ((row: Row) => recordRef(table, rowId(info.columns, row)));
+  const columns: GridColumn[] = info.columns.map((c: ColumnInfo) => ({
+    name: c.name,
+    type: c.type,
+    format: c.format,
+    badge: c.primaryKey ? "PK" : c.references ? "FK" : undefined,
+  }));
 
   return (
     <Shell>
       <GridBar
         total={w.total}
-        audit={audit}
         filtered={filtered}
         onClear={
-          !audit && (sort || filtered)
+          sort || filtered
             ? () => {
                 setSort(null);
                 setFilters({});
@@ -124,22 +110,17 @@ export function TableGrid({
           selected={selected}
           onSelect={setSelected}
           focused={focused}
-          empty={<NoRows filtered={filtered} audit={audit} />}
-          rowRef={refFor}
+          empty={<NoRows filtered={filtered} />}
+          rowRef={refOf}
           select={report}
           peek={peek}
           openBeside={openBeside}
-          rowLabel={(ref) =>
-            audit
-              ? `Open ${ref.params.table} ${ref.params.id} beside`
-              : `Open ${singular(table)} ${ref.params.id} beside`
-          }
+          rowLabel={(ref) => `Open ${singular(table)} ${ref.params.id} beside`}
           sort={sort}
-          onSort={audit ? undefined : (c) => setSort((s) => nextSort(s, c))}
+          onSort={(c) => setSort((s) => nextSort(s, c))}
           filters={filters}
-          onFilter={audit ? undefined : (c, t) => setFilters((f) => ({ ...f, [c]: t }))}
-          link={(value, row, column) => {
-            if (audit && column.name === "entity_id") return rowRef?.(row) ?? null;
+          onFilter={(c, t) => setFilters((f) => ({ ...f, [c]: t }))}
+          link={(value, _row, column) => {
             const infoColumn = info.columns.find((c) => c.name === column.name);
             return infoColumn ? foreignKeyRef(infoColumn, value) : null;
           }}
@@ -150,25 +131,22 @@ export function TableGrid({
   );
 }
 
-/** The grid's bar: how many rows (or audit events) there are, and Clear once a sort or filter is on. */
+/** The grid's bar: how many rows there are, and Clear once a sort or filter is on. */
 function GridBar({
   total,
-  audit,
   filtered,
   onClear,
 }: {
   total: number;
-  audit: boolean;
   filtered: boolean;
   onClear: (() => void) | undefined;
 }) {
-  const noun = audit ? "event" : "row";
   return (
     <div className="pk-bar">
       <span className="grow pk-meta">
-        <span className="pk-fig">{formatCount(total)}</span> {noun}
+        <span className="pk-fig">{formatCount(total)}</span> row
         {total === 1 ? "" : "s"}
-        {audit ? ", newest first" : filtered ? " (filtered)" : ""}
+        {filtered ? " (filtered)" : ""}
       </span>
       {onClear && (
         <button className="pk-btn" onClick={onClear}>
@@ -180,11 +158,11 @@ function GridBar({
 }
 
 /** What the grid says when it has no rows: that the filters matched nothing, or that there are none yet. */
-function NoRows({ filtered, audit }: { filtered: boolean; audit: boolean }) {
+function NoRows({ filtered }: { filtered: boolean }) {
   return filtered ? (
     <Empty title="No rows match" hint="Change or clear the filters." />
   ) : (
-    <Empty title={`No ${audit ? "events" : "rows"} yet`} />
+    <Empty title="No rows yet" />
   );
 }
 
