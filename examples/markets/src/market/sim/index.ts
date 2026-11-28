@@ -159,10 +159,10 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     }));
   }
 
-  /** The touch at tick `j` of the slot whose levels are `l.micro`. */
-  function touch(l: Live, j: number): [number, number] {
+  /** The touch at tick `j` of a slot whose levels, tick by tick, are `micro`. */
+  function touchAt(l: Live, micro: Float64Array, j: number): [number, number] {
     const { inst } = l;
-    const p = price(l, l.micro[j]!);
+    const p = price(l, micro[j]!);
     const spread = l.spreadTicks * inst.tick;
     const bid = round(Math.floor((p - spread / 2) / inst.tick + 1e-6) * inst.tick, inst.decimals);
     return [bid, round(bid + spread, inst.decimals)];
@@ -190,14 +190,11 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
 
   /** A finished slot's trades, at the prices they printed at. */
   function slotTrades(l: Live, k: number): Trade[] {
-    const saved = l.micro;
-    l.micro = microOf(l, k);
-    const out = printsOf(l, k).map((p, i) => {
-      const [bid, ask] = touch(l, p.tick);
+    const micro = microOf(l, k);
+    return printsOf(l, k).map((p, i) => {
+      const [bid, ask] = touchAt(l, micro, p.tick);
       return tradeOf(l, k, i, p, p.side === "buy" ? ask : bid);
     });
-    l.micro = saved;
-    return out;
   }
 
   /** The last trade before the slot in progress, for its last price after a jump. */
@@ -236,7 +233,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       }
       const before = l.mid;
       l.mid = l.micro[j]!;
-      const [bid, ask] = touch(l, j);
+      const [bid, ask] = touchAt(l, l.micro, j);
       if (bid !== l.bid || ask !== l.ask || l.mid !== before) l.moved = true;
       l.bid = bid;
       l.ask = ask;
@@ -286,7 +283,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
   function printUpTo(l: Live, j: number, detailed: boolean) {
     while (l.printed < l.prints.length && l.prints[l.printed]!.tick <= j) {
       const print = l.prints[l.printed]!;
-      const [bid, ask] = touch(l, print.tick);
+      const [bid, ask] = touchAt(l, l.micro, print.tick);
       const at = print.side === "buy" ? ask : bid;
       const trade = tradeOf(l, l.slot, l.printed, print, at);
       l.printed++;
@@ -356,7 +353,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     const out: Trade[] = [];
     // The slot in progress, as far as it has printed, then the slots before it.
     l.prints.slice(0, l.printed).forEach((p, i) => {
-      const [bid, ask] = touch(l, p.tick);
+      const [bid, ask] = touchAt(l, l.micro, p.tick);
       out.unshift(tradeOf(l, l.slot, i, p, p.side === "buy" ? ask : bid));
     });
     for (let s = l.slot - 1; s >= Math.max(0, l.slot - TAPE_SLOTS) && out.length < TAPE; s--)
