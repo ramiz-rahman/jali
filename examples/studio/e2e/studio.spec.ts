@@ -60,7 +60,7 @@ test("the sound goes on while the mixer is folded away", async ({ page }) => {
 });
 
 // The mixer reports "live" while it plays: the "N folded" chip says so, and the mixer's entry in its menu carries the
-// mark, drawn as Studio's lamp on Jali's public part.
+// mark, drawn as Studio's lamp in Jali's place (<JaliRoot parts>).
 test("a folded mixer shows that it is live", async ({ page }) => {
   await layout(page, "Mix").click();
   await transport(page, "Play").click();
@@ -69,7 +69,7 @@ test("a folded mixer shows that it is live", async ({ page }) => {
   await expect(chip).toHaveAttribute("data-activity", "live");
   await chip.click();
   const entry = page.getByRole("menuitem", { name: /Mixer/ });
-  const mark = entry.locator('.jali-activity[data-activity="live"]');
+  const mark = entry.locator('.activity-lamp[data-activity="live"]');
   await expect(mark).toBeVisible();
   await expect(mark).toHaveAttribute("aria-label", "Live");
   await page.keyboard.press("Escape");

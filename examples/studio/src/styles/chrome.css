@@ -372,40 +372,41 @@
     box-shadow: 0 1px 0 var(--seam-lit);
   }
   /*
-   * The activity marks, drawn as the family's lamps on Jali's public parts (.jali-activity after a pane's name, in a tab
-   * and in menus; .jali-activity-shape on the shelf and the "N folded" chip), keyed by data-activity. Nothing is
-   * stripped: Jali's size, circle and flex rules stay, and the lamp's lens is the part's ::after. Colour comes from the
-   * same lamp parts as everything else: lit orange while live (it pulses, as the playing session's lamp does: the
+   * The activity marks: the family's lamp, drawn in Jali's place (ui/molecules/ActivityLamp.tsx, given to
+   * <JaliRoot parts>), keyed by data-activity. Lit orange while live (it pulses, as the playing session's lamp does: the
    * mixer is live while it plays) and lit steady while working, amber for needs-you, red for an error, an unlit lamp
-   * while loading.
+   * while loading. On the shelf, needs-you and an error keep a shape of their own: "!" and a cross.
    */
-  .jali-activity {
+  .activity-lamp {
     position: relative;
+    flex: none;
+    display: inline-block;
+    border-radius: 50%;
     width: var(--lamp);
     height: var(--lamp);
     background: var(--led-off);
     box-shadow: var(--lamp-socket);
   }
-  .jali-activity:is([data-activity="working"], [data-activity="live"]) {
+  .activity-lamp:is([data-activity="working"], [data-activity="live"]) {
     background: var(--led-on);
     box-shadow:
       0 0 0 1px var(--lamp-ring),
       var(--lamp-glow);
   }
-  .jali-activity[data-activity="needs-you"] {
+  .activity-lamp[data-activity="needs-you"] {
     background: var(--jali-blocked);
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--jali-blocked) 25%, transparent),
       0 0 7px color-mix(in srgb, var(--jali-blocked) 80%, transparent);
   }
-  .jali-activity[data-activity="error"] {
+  .activity-lamp[data-activity="error"] {
     background: var(--jali-failed);
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--jali-failed) 25%, transparent),
       0 0 7px color-mix(in srgb, var(--jali-failed) 80%, transparent);
   }
   /* The lens: a small highlight on a lit lamp's upper left. */
-  .jali-activity:not([data-activity="loading"])::after {
+  .activity-lamp:not([data-activity="loading"])::after {
     content: "";
     position: absolute;
     top: 1px;
@@ -416,32 +417,25 @@
     background: var(--lit-5);
   }
   @media (prefers-reduced-motion: no-preference) {
-    .jali-activity[data-activity="live"] {
+    .activity-lamp[data-activity="live"] {
       animation: lamp-live 1.4s ease-in-out infinite;
     }
   }
-
-  /* The shelf's shapes keep their meaning by shape: "!" and the cross stay as Jali draws them, in the status
-     colours. Working and live are a lamp, drawn in ::before, in place of Jali's spinning ring and breathing dot. */
-  .jali-activity-shape:is([data-activity="working"], [data-activity="live"]) {
-    border: 0;
-    padding: 0;
-    animation: none;
-    background: none;
-  }
-  .jali-activity-shape:is([data-activity="working"], [data-activity="live"])::before {
-    content: "";
-    width: var(--lamp);
-    height: var(--lamp);
+  .activity-sign {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 0.75rem;
+    height: 0.75rem;
     border-radius: 50%;
-    background: var(--led-on);
-    box-shadow:
-      0 0 0 1px var(--lamp-ring),
-      var(--lamp-glow);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .jali-activity-shape[data-activity="live"]::before {
-      animation: lamp-live 1.4s ease-in-out infinite;
+    /* The sign, in the smallest type, inside its 0.75rem mark. */
+    font-size: var(--type-fine);
+    font-weight: 600;
+    line-height: 1;
+    color: var(--jali-on-status);
+    background: var(--jali-blocked);
+    &[data-activity="error"] {
+      background: var(--jali-failed);
     }
   }
 }

@@ -5,16 +5,20 @@
 import type { Jali } from "jali-layout";
 import { JaliRoot, JaliView } from "jali-layout/react";
 import { ServicesProvider, type Services } from "../services";
+import { ActivityLamp } from "../ui/molecules/ActivityLamp";
 import { useAppKeys } from "./keys";
 import { StatusLine } from "./StatusLine";
 import { Toasts } from "./Toasts";
 import { TopBar } from "./TopBar";
 
+/** Jali's parts Studio draws itself: the activity mark, as its lamp. */
+const PARTS = { activity: ActivityLamp };
+
 export function App({ jali, services }: { jali: Jali; services: Services }) {
   useAppKeys(jali, services.engine);
   return (
     <ServicesProvider services={services}>
-      <JaliRoot jali={jali} className="app" overlays={<Toasts />}>
+      <JaliRoot jali={jali} className="app" overlays={<Toasts />} parts={PARTS}>
         <TopBar />
         <JaliView />
         <StatusLine />

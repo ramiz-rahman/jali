@@ -55,7 +55,8 @@ function Clip({
   const dirty = note !== null && note !== saved;
   const noteId = useId();
 
-  useTitle(`${name} · ${view.speakerName(speaker)}`);
+  // Squeezed into a tab beside others, the segment's number ("#12").
+  useTitle(`${name} · ${view.speakerName(speaker)}`, { short: `#${n}` });
   // After the pane's title in "Discard unsaved changes?", which names the segment.
   useUnsaved(dirty && "an unsaved note");
   // Jali keeps a follower where it is while it has unsaved work, and its header still reads Following

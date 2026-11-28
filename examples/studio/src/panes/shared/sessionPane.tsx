@@ -15,6 +15,7 @@ import type { ComponentType, ReactNode } from "react";
 import type { ObjectRef } from "jali-layout";
 import {
   definePane,
+  useTitle,
   type MissingProps,
   type PaneOptionsReact,
   type PaneProps,
@@ -101,6 +102,8 @@ export function defineSessionPane<
 
   function SessionPane(props: PaneProps<ParamsOf<E>>) {
     const p = props.params as ParamsOf<E>;
+    // A tab squeezed beside others says the pane's name ("Mixer") rather than cutting the session's title off.
+    useTitle(title ? null : titleOf(p), { short: shortOf(p) });
     const view = useSessionView(p.session);
     const transport = useSessionTransport(p.session);
     const found = view && find(view, p);
@@ -111,12 +114,13 @@ export function defineSessionPane<
     return <Body {...props} view={view} transport={transport} item={found.item} notLoaded={note} />;
   }
   SessionPane.displayName = `SessionPane(${kind})`;
+  const shortOf = ({ session }: ParamsOf<E>) => {
+    const c = findCatalogue(session);
+    return typeof name === "function" ? name(c) : (name ?? kind);
+  };
   const titleOf =
     title ??
-    (({ session }: ParamsOf<E>) => {
-      const c = findCatalogue(session);
-      return `${typeof name === "function" ? name(c) : (name ?? kind)} · ${c?.title ?? session}`;
-    });
+    ((p: ParamsOf<E>) => `${shortOf(p)} · ${findCatalogue(p.session)?.title ?? p.session}`);
   const kindOptions: PaneOptionsReact<ParamsOf<E>> = {
     ...options,
     title: titleOf,
