@@ -1,10 +1,10 @@
 /**
- * A designed view's gate: while its read loads or fails, the pane says so (`PaneGate`, with a retry) and reports its
- * activity; once the data is there, the view renders with it.
+ * A designed view's gate: while its read loads or fails, the pane says so (shared's `Loaded`, with a retry) and
+ * reports its activity; once the data is there, the view renders with it.
  */
 import type { ReactNode } from "react";
 import { useActivity } from "jali-layout/react";
-import { PaneGate } from "@jali-examples/shared/panes/shared/PaneGate";
+import { Loaded as Gate } from "@jali-examples/shared/ui/molecules/Loaded";
 import type { Read } from "../../data/hooks";
 
 export function Loaded<T>({
@@ -19,15 +19,16 @@ export function Loaded<T>({
   children: (data: T) => ReactNode;
 }) {
   useActivity(query.isLoading ? "loading" : query.isError ? "error" : "idle");
-  if (query.isLoading || query.isError || query.data == null)
-    return (
-      <PaneGate
-        queries={[query]}
-        gone={gone}
-        onRetry={() => {
-          void query.refetch();
-        }}
-      />
-    );
-  return children(query.data);
+  return (
+    <Gate
+      queries={[query]}
+      value={query.data}
+      gone={gone}
+      onRetry={() => {
+        void query.refetch();
+      }}
+    >
+      {children}
+    </Gate>
+  );
 }
