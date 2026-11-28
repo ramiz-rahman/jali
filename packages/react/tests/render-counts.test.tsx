@@ -85,8 +85,8 @@ vi.mock("../src/dividers/DividerLayer", async (original) => {
   const React = await import("react");
   return { ...mod, DividerLayer: profiled(React, mod.DividerLayer, () => counts.dividers++) };
 });
-vi.mock("../src/chrome/SwitcherItem", async (original) => {
-  const mod = await original<typeof import("../src/chrome/SwitcherItem")>();
+vi.mock("../src/switcher/SwitcherItem", async (original) => {
+  const mod = await original<typeof import("../src/switcher/SwitcherItem")>();
   const React = await import("react");
   return {
     ...mod,
@@ -100,13 +100,13 @@ vi.mock("../src/pane/PaneMenu", async (original) => {
   const React = await import("react");
   return { ...mod, PaneMenu: profiled(React, mod.PaneMenu, () => counts.chrome.push("tabMenu")) };
 });
-vi.mock("../src/chrome/Peek", async (original) => {
-  const mod = await original<typeof import("../src/chrome/Peek")>();
+vi.mock("../src/peek/Peek", async (original) => {
+  const mod = await original<typeof import("../src/peek/Peek")>();
   const React = await import("react");
   return { ...mod, Peek: profiled(React, mod.Peek, () => counts.chrome.push("peek")) };
 });
-vi.mock("../src/chrome/Shelf", async (original) => {
-  const mod = await original<typeof import("../src/chrome/Shelf")>();
+vi.mock("../src/shelf/Shelf", async (original) => {
+  const mod = await original<typeof import("../src/shelf/Shelf")>();
   const React = await import("react");
   return { ...mod, Shelf: profiled(React, mod.Shelf, () => counts.chrome.push("shelf")) };
 });

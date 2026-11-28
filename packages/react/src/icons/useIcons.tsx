@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { Guard } from "../chrome/Guard";
+import { Guard } from "../ui/Guard";
 import { defaultIcons } from "./default";
 import type { JaliIcon, JaliIcons } from "./types";
 

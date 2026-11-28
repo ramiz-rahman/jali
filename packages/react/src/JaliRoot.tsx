@@ -27,13 +27,13 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { spacingVars, storeOf } from "@jali/core/adapter";
-import { Announcer } from "./chrome/Announcer";
+import { Announcer } from "./root/Announcer";
 import { Dialogs } from "./root/Dialogs";
 import { useHeadingLabel } from "./root/useHeadingLabel";
 import { IconsProvider } from "./icons/context";
 import { useIcons } from "./icons/useIcons";
 import type { JaliIcons } from "./icons/types";
-import { Guard } from "./chrome/Guard";
+import { Guard } from "./ui/Guard";
 import { InstanceScope, StoreProvider, useStore } from "./state/context";
 import { useJaliTheme } from "./state/hooks";
 import { useUi } from "./state/select";

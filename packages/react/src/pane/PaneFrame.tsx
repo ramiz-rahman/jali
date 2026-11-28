@@ -16,7 +16,7 @@ import { DropZoneLabel } from "../workspace/DropIndicator";
 import { FollowControl, NotInResults } from "./FollowControl";
 import { PaneHeader } from "./PaneHeader";
 import { PaneTitle } from "./PaneTitle";
-import { TabStrip } from "./TabStrip";
+import { TabStrip } from "../tabs/TabStrip";
 import { usePaneFace } from "./face";
 import { FrameContext, useFrame } from "./frame-context";
 import { useInert } from "./inert";

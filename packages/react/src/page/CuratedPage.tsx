@@ -3,7 +3,7 @@ import type { ItemId } from "@jali/core";
 import { scoped, useStore } from "../state/context";
 import { useUi } from "../state/select";
 import { Panes } from "../workspace/Panes";
-import { Guard } from "../chrome/Guard";
+import { Guard } from "../ui/Guard";
 import { PageTabs } from "./PageTabs";
 
 /** The curated page: the queue at the left; the item's header, its tabs and the panes at the right. */

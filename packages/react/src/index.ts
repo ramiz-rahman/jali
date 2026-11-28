@@ -51,10 +51,10 @@ export { keyBelongsToContent } from "@jali/core/adapter";
 // ---------- chrome of your own, inside <JaliRoot> around <JaliView /> ----------
 // The dialogs, the live region and the panes themselves are the root's: every way of using Jali gets them.
 export { PageBar } from "./page/PageBar";
-export { Shelf } from "./chrome/Shelf";
+export { Shelf } from "./shelf/Shelf";
 export { KindIcon } from "./pane/icons";
 export { Activity } from "./pane/Activity";
-export { IconButton, type IconButtonProps } from "./chrome/IconButton";
+export { IconButton, type IconButtonProps } from "./ui/IconButton";
 export { Menu, type MenuProps, type MenuAt } from "./a11y/Menu";
 
 // ---------- icons ----------

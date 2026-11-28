@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 import { topDialog, type DialogName } from "@jali/core/adapter";
 import { ConfirmDiscard } from "../dialogs/ConfirmDiscard";
 import { partOf } from "../features/feature-parts";
-import { Guard } from "../chrome/Guard";
+import { Guard } from "../ui/Guard";
 import { useStore, type ReactJaliStore } from "../state/context";
 import { useUi } from "../state/select";
 

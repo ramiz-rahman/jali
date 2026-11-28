@@ -94,7 +94,7 @@ test.describe("A list's detail follows its selection", () => {
     await expect(keep).toHaveAccessibleName("Following launches");
     await app.row("launches", /^1957 BET\b/).click();
     await expect(app.heading("launch")).toHaveText("launch 1957 BET");
-    // The live region reads what is said within 30ms as one announcement (chrome/Announcer.tsx). The detail shows
+    // The live region reads what is said within 30ms as one announcement (root/Announcer.tsx in @jali/react). The detail shows
     // launch 1957 BET as the follow is said, so a ⌥↵ pressed at once was read with it: "Showing launch 1957 BET launch 1957 BET kept", about
     // one run in 20. Wait until the follow has been said on its own.
     await expect(app.announcer()).toHaveText("Showing launch 1957 BET");

@@ -17,8 +17,8 @@ import {
   type ModelGeometry,
   type Placement,
 } from "@jali/core/adapter";
-import { PaneSwitcher } from "../chrome/PaneSwitcher";
-import { Peek } from "../chrome/Peek";
+import { PaneSwitcher } from "../switcher/PaneSwitcher";
+import { Peek } from "../peek/Peek";
 import { DividerLayer } from "../dividers/DividerLayer";
 import { PaneFrame } from "../pane/PaneFrame";
 import { ContentHosts, PaneContent, useContentHosts } from "../pane/content";

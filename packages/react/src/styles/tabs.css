@@ -148,7 +148,7 @@
   .jali-tab.is-active {
     color: var(--jali-text);
   }
-  /* The shown tab's underline: one per strip, under the tab and its close button as one (pane/TabIndicator.tsx). */
+  /* The shown tab's underline: one per strip, under the tab and its close button as one (tabs/TabIndicator.tsx). */
   .jali-tabs,
   .jali-tabs-pinned {
     position: relative;

@@ -1,7 +1,7 @@
 import { useJaliIcons } from "../icons/context";
 import { useStore } from "../state/context";
 import { ICON } from "../icons/sized";
-import { Guard } from "../chrome/Guard";
+import { Guard } from "../ui/Guard";
 
 /**
  * The kind's icon, or the instance's `defaultKind` icon (a square) for an unknown kind or one without an icon. By

@@ -9,7 +9,7 @@ import { useStore } from "../state/context";
 import { useCan, useUi } from "../state/select";
 import { TabIndicator } from "./TabIndicator";
 import { TabItem } from "./TabItem";
-import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
+import { PaneMenu, type PaneMenuAt } from "../pane/PaneMenu";
 import { TabOverflow } from "./TabOverflow";
 import { ICON } from "../icons/sized";
 import { useRovingKeys } from "../a11y/roving";
