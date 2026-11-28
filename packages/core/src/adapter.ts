@@ -85,6 +85,7 @@ export { UNDO_MAX, forgetTuck, pruneUndo, pushUndo, tuckOrder } from "./state/un
 export {
   DEFAULT_SETTINGS,
   PANE_CAP_MAX,
+  PANE_CAP_UI,
   applyTheme,
   loadSettings,
   resolveTheme,

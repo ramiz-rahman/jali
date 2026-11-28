@@ -18,7 +18,7 @@
  * interactive meanwhile. Nothing waits in an instance rendered in the browser.
  */
 import { useSyncExternalStore } from "react";
-import { SERVER_PLATFORM, type JaliStore, type Keymap } from "@jali/core/adapter";
+import { SERVER_PLATFORM, type JaliStore, type KeySequence, type Keymap } from "@jali/core/adapter";
 import { useStore } from "./context";
 
 const noSubscribe = () => () => {};
@@ -30,6 +30,10 @@ export const useHydrated = (): boolean =>
     () => true,
     () => false,
   );
+
+/** The Escape key, as a tooltip names it (`keymap.format(ESCAPE)`): what closes a dialog, the peek, or a maximised
+ *  or full-screen pane. */
+export const ESCAPE: KeySequence = [{ key: "Escape" }];
 
 /** The instance's keymap for printing labels: the server's platform until the page has hydrated. */
 export function useKeymap(): Keymap {

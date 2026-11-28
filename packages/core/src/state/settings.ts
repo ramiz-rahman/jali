@@ -23,6 +23,9 @@ const KEY = "settings";
 /** The most panes on screen a person can ask for. The settings dialog offers 2 to 16; an app's default or a saved
  *  value may go to this. */
 export const PANE_CAP_MAX = 64;
+/** The pane caps the settings panel offers: the engine takes 1 to `PANE_CAP_MAX` from an app, a person picks from
+ *  these. */
+export const PANE_CAP_UI = { min: 2, max: 16 } as const;
 
 /** What each setting may hold. Anything else, from storage or a call, is not used. */
 const CHECKS: { [K in keyof Settings]: (v: unknown) => boolean } = {

@@ -15,7 +15,7 @@ import { UnsavedMark } from "../pane/Unsaved";
 import { usePaneFaces } from "../pane/face";
 import { useCan, useDerived, useUi } from "../state/select";
 import { useStore } from "../state/context";
-import { useKeymap } from "../state/ssr";
+import { ESCAPE, useKeymap } from "../state/ssr";
 import { ICON } from "../icons/sized";
 import { useLandmarkName } from "../a11y/landmark";
 
@@ -154,7 +154,7 @@ function PeekActions(props: {
         className="jali-icon-btn"
         onClick={() => actions.closePeek()}
         aria-label={t.close}
-        title={t.closeTip(keymap.format([{ key: "Escape" }]))}
+        title={t.closeTip(keymap.format(ESCAPE))}
       >
         <icon.close {...ICON.header} aria-hidden />
       </button>

@@ -4,8 +4,9 @@ import { ModalDialog } from "../a11y/ModalDialog";
 import { useJaliIcons } from "../icons/context";
 
 import { useStore } from "../state/context";
+import { ESCAPE } from "../state/ssr";
 import { useUi } from "../state/select";
-import { PALETTE_ID, commandById, parseKeys } from "@jali/core/adapter";
+import { PALETTE_ID, PANE_CAP_UI, commandById, parseKeys } from "@jali/core/adapter";
 import { PAGE_PARTS } from "../page/contract";
 
 const THEMES: { id: ThemeChoice; label: "themeSystem" | "themeLight" | "themeDark" }[] = [
@@ -95,31 +96,33 @@ export function SettingsPanel({ children }: { children?: ReactNode } = {}) {
 
 /**
  * The pane cap's field. What the person types is a draft until they leave the field or press Enter, and is clamped
- * to 2–16 then: each keystroke applied would refold the layout as they type, and "12" would pass through 2. The
+ * to the panel's range then (`PANE_CAP_UI`, 2–16): each keystroke applied would refold the layout as they type, and "12" would pass through 2. The
  * spinner's steps (and the arrow keys) apply at once.
  */
 function PaneCap({ cap, set }: { cap: number; set: (cap: number) => void }) {
   const [draft, setDraft] = useState<string | null>(null);
   const n = Number(draft);
+  const { min, max } = PANE_CAP_UI;
+  const clamp = (v: number) => Math.max(min, Math.min(max, v));
   const commit = () => {
     if (draft === null) return;
     setDraft(null);
-    if (draft.trim() && Number.isFinite(n)) set(Math.max(2, Math.min(16, Math.round(n))));
+    if (draft.trim() && Number.isFinite(n)) set(clamp(Math.round(n)));
   };
   return (
     <input
       type="number"
-      min={2}
-      max={16}
+      min={min}
+      max={max}
       step={1}
       value={draft ?? cap}
-      aria-invalid={draft !== null && !(n >= 2 && n <= 16) ? true : undefined}
+      aria-invalid={draft !== null && !(n >= min && n <= max) ? true : undefined}
       onChange={(e) => {
         // A typed character comes with its kind of input; a step of the spinner or an arrow key comes without.
         if ((e.nativeEvent as InputEvent).inputType) setDraft(e.target.value);
         else if (e.target.value) {
           setDraft(null);
-          set(Math.max(2, Math.min(16, Number(e.target.value))));
+          set(clamp(Number(e.target.value)));
         }
       }}
       onBlur={commit}
@@ -146,7 +149,7 @@ function KeyboardList() {
   rows.push({
     id: "escape",
     title: t.escapeKey,
-    keys: keymap.format([{ key: "Escape" }]),
+    keys: keymap.format(ESCAPE),
   });
   return (
     <fieldset>

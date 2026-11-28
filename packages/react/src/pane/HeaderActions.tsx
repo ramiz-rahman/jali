@@ -10,7 +10,7 @@ import {
 import { useJaliIcons } from "../icons/context";
 import { useDerived, useUi } from "../state/select";
 import { useStore } from "../state/context";
-import { useKeymap } from "../state/ssr";
+import { ESCAPE, useKeymap } from "../state/ssr";
 import { useCanPopOut, usePoppedOut } from "./popped";
 import { paneActionsOf, popOutItem, type PaneActionId } from "./actions";
 import { ICON } from "../icons/sized";
@@ -210,7 +210,7 @@ function ZoomButton({ id, title, zoomed }: { id: string; title: string; zoomed: 
       aria-label={zoomed ? t.restore(title) : t.maximise(title)}
       title={
         zoomed
-          ? keys.withKeys(t.restoreTip, keymap.format([{ key: "Escape" }]))
+          ? keys.withKeys(t.restoreTip, keymap.format(ESCAPE))
           : keys.withKeys(t.maximiseTip, keymap.label("pane.zoom"))
       }
     >
@@ -239,7 +239,7 @@ function FullScreenButton({ id, title }: { id: string; title: string }) {
       aria-pressed={full}
       title={
         full
-          ? keys.withKeys(t.exitFullScreenTip, keymap.format([{ key: "Escape" }]))
+          ? keys.withKeys(t.exitFullScreenTip, keymap.format(ESCAPE))
           : keys.withKeys(t.fullScreenTip, keymap.label("pane.fullscreen"))
       }
     >
