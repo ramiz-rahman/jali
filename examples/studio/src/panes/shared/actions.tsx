@@ -22,6 +22,8 @@ export interface PaneKey {
   mod?: boolean;
   alt?: boolean;
   shift?: boolean;
+  /** It also answers while a field is being typed in (the note's ⌘S): every other key there is the field's. */
+  inFields?: boolean;
 }
 
 export interface PaneAction {
@@ -79,8 +81,10 @@ export function usePaneActions(actions: readonly PaneAction[]): (e: KeyboardEven
       })),
   );
   return (e) => {
-    if (typingIn(e)) return false;
-    const action = actions.find((a) => a.keys?.some((k) => matches(k, e)));
+    const typing = typingIn(e);
+    const action = actions.find((a) =>
+      a.keys?.some((k) => (!typing || k.inFields) && matches(k, e)),
+    );
     if (!action) return false;
     e.preventDefault();
     if (!action.disabled) action.run();

@@ -81,13 +81,17 @@ function Clip({
     playing && inSegment() ? engine.pause() : engine.cue(session.id, seg.start, true);
   const toggleLoop = () => engine.toggleSegmentLoop(session.id, seg);
 
-  usePaneActions([
+  const onNoteKey = usePaneActions([
     { id: "play", title: `Play ${word} ${n}`, run: play },
     { id: "loop", title: looping ? "Stop looping" : `Loop ${word} ${n}`, run: toggleLoop },
     {
       id: "save-note",
       title: "Save the note",
-      keys: [{ key: "s", mod: true }],
+      // The note's own keys, answered in its field: ⌘S or ⌘↵.
+      keys: [
+        { key: "s", mod: true, inFields: true },
+        { key: "Enter", mod: true, inFields: true },
+      ],
       disabled: dirty ? false : "No unsaved note",
       run: saveNote,
     },
@@ -168,13 +172,7 @@ function Clip({
             value={note ?? saved}
             placeholder="A note for the edit: a retake, a cut, a fact to check."
             onChange={(e) => setNote(e.target.value)}
-            onKeyDown={(e) => {
-              // The note's own keys: ⌘S or ⌘↵ saves it.
-              if ((e.key === "s" || e.key === "Enter") && (e.metaKey || e.ctrlKey)) {
-                e.preventDefault();
-                if (dirty) saveNote();
-              }
-            }}
+            onKeyDown={onNoteKey}
           />
           <div className="notepad-keys">
             {/* Says only what nothing else does: that the page holds something not saved. An empty page says "no

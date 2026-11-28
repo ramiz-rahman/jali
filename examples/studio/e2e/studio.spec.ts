@@ -450,3 +450,16 @@ test("a pane kept on a session the transport isn't playing says Not loaded; the 
   await expect(pane("markers").locator(".not-live")).toHaveCount(0);
   await expect(pane("timeline").locator(".not-live")).toHaveCount(0);
 });
+
+test("the segment's note saves with ⌘S or ⌘↵ from its field", async ({ page }) => {
+  const note = page.locator('.jali-pane[data-pane="clip"] textarea');
+  const state = page.locator('.jali-pane[data-pane="clip"] .notepad-state');
+  for (const keys of ["ControlOrMeta+s", "ControlOrMeta+Enter"]) {
+    await note.fill(`Check the take (${keys})`);
+    await expect(state).toHaveText("Not saved");
+    await note.press(keys);
+    await expect(state).toHaveText("");
+    await expect(note).toHaveValue(`Check the take (${keys})`);
+    await expect(note).toBeFocused();
+  }
+});
