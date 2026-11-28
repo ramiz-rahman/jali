@@ -73,7 +73,9 @@
         "name": "trips-app",
         "patterns": ["examples/trips/src/{main.tsx,create-trips-jali.ts,workspace.test.ts}"]
       },
-      // The parts the examples share: they know only Jali.
+      // The examples' kit: what each example would otherwise write itself. It knows only Jali, not the rest of shared.
+      { "name": "examples-kit", "patterns": ["examples/shared/src/kit/**"] },
+      // The parts the examples share: they know only Jali, and the kit.
       { "name": "examples-shared", "patterns": ["examples/shared/src/**"] },
       // The apps import jali-layout as an app outside the repo would. fallow follows its re-exports to the files that
       // define them, so the apps may reach core and react, but only through their entries (jali-layout's own).
@@ -91,11 +93,19 @@
       { "from": "trips-trip", "allow": [] },
       {
         "from": "trips-state",
-        "allow": ["trips-trip", "examples-shared", "package", "core", "react"]
+        "allow": ["trips-trip", "examples-kit", "examples-shared", "package", "core", "react"]
       },
       {
         "from": "trips-workspace",
-        "allow": ["trips-trip", "trips-state", "examples-shared", "package", "core", "react"]
+        "allow": [
+          "trips-trip",
+          "trips-state",
+          "examples-kit",
+          "examples-shared",
+          "package",
+          "core",
+          "react"
+        ]
       },
       {
         "from": "trips-ui",
@@ -103,6 +113,7 @@
           "trips-trip",
           "trips-state",
           "trips-workspace",
+          "examples-kit",
           "examples-shared",
           "package",
           "core",
@@ -116,6 +127,7 @@
           "trips-state",
           "trips-workspace",
           "trips-ui",
+          "examples-kit",
           "examples-shared",
           "package",
           "core",
@@ -129,6 +141,7 @@
           "trips-state",
           "trips-workspace",
           "trips-ui",
+          "examples-kit",
           "examples-shared",
           "package",
           "core",
@@ -146,16 +159,26 @@
           "trips-panes",
           "trips-shell",
           "trips-styles",
+          "examples-kit",
           "examples-shared",
           "package",
           "core",
           "react"
         ]
       },
-      { "from": "examples-shared", "allow": ["package", "core", "react"] },
+      { "from": "examples-kit", "allow": ["package", "core", "react"] },
+      { "from": "examples-shared", "allow": ["examples-kit", "package", "core", "react"] },
       {
         "from": "apps",
-        "allow": ["netrunner-areas", "netrunner-ui", "examples-shared", "package", "core", "react"]
+        "allow": [
+          "netrunner-areas",
+          "netrunner-ui",
+          "examples-kit",
+          "examples-shared",
+          "package",
+          "core",
+          "react"
+        ]
       }
     ]
   },
