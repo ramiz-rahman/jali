@@ -21,6 +21,7 @@ export { definePage } from "./page/define";
 // ---------- inside a pane ----------
 export {
   usePane,
+  usePaused,
   useActivity,
   useUnsaved,
   useCommands,

@@ -15,12 +15,21 @@
  * call's (on a first mount; after that, the latest mounted). A call that unmounts takes only its own report away.
  */
 import type { ObjectRef, PaneActivity, PaneCommand, Params } from "@jali/core";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { openPaneFor, sameRef, type PaneHost, type PaneReportPatch } from "@jali/core/adapter";
 import type { Pane, PaneProps, ParamsOfPane } from "../define";
 import { shallow, useKept, useModel, useUi } from "../state/select";
-import { usePaneContext } from "./context";
+import { PaneContext, usePaneContext } from "./context";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
 declare const process: { env: { NODE_ENV?: string } };
@@ -43,6 +52,15 @@ export function usePane(kind?: Pane): PaneProps<Params> {
     /* no `process`: production */
   }
   return props;
+}
+
+/**
+ * Whether the pane this is called in is paused (out of sight: hidden behind a tab or a maximised pane, folded, tucked,
+ * or scrolled out of its row), as its `paused` prop says. `false` outside a pane, so a hook that panes and an app's
+ * own chrome share (a data read that waits while its pane is out of sight) can call it anywhere.
+ */
+export function usePaused(): boolean {
+  return useContext(PaneContext)?.props.paused ?? false;
 }
 
 /** Render order across every pane: a parent renders (and so mounts) before its children. */

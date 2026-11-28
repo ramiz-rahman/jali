@@ -453,6 +453,18 @@ The pane's `PaneProps`, for components below the kind's own: `const { params, op
 
 **Returns** `PaneProps<P>`:
 
+### usePaused
+
+*hook*, from `jali-layout/react`
+
+```ts
+usePaused(): boolean
+```
+
+Whether the pane it is called in is paused: out of sight, behind a tab or a maximised pane, folded, tucked or scrolled out of its row (the pane's `paused` prop). `false` outside a pane, so a hook your panes and your own chrome share can call it anywhere: a data read that waits while its pane is out of sight, `useRows(table, query, { paused: usePaused() })`, needs no prop threaded down to it and no provider of your own. Unlike `usePane`, it never throws.
+
+**Returns** `boolean`:
+
 ### useActivity
 
 *hook*, from `jali-layout/react`

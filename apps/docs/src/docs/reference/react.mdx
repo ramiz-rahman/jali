@@ -165,6 +165,14 @@ The pane's <Ref to="PaneProps" />, for components below the kind's own: `const {
 
 </Entry>
 
+<Entry name="usePaused" kind="hook" from="jali-layout/react" signature={`usePaused(): boolean`} compact>
+
+Whether the pane it is called in is paused: out of sight, behind a tab or a maximised pane, folded, tucked or scrolled out of its row (the pane's `paused` prop). `false` outside a pane, so a hook your panes and your own chrome share can call it anywhere: a data read that waits while its pane is out of sight, `useRows(table, query, { paused: usePaused() })`, needs no prop threaded down to it and no provider of your own. Unlike `usePane`, it never throws.
+
+<Returns type="boolean" />
+
+</Entry>
+
 <Entry name="useActivity" kind="hook" from="jali-layout/react" signature={`useActivity(activity: PaneActivity | undefined): void`} compact>
 
 Report what the pane is doing (`"loading"`, `"working"`, `"live"`, `"needs-you"`, `"error"` or `"idle"`), for its header, its tab, the shelf and the status line. `"working"` is work the person waits for; `"live"` is ongoing, healthy work that is meant to go on, such as recording, streaming or playback, and reads "Live" rather than "Working". `undefined` clears it, the same as `"idle"`, and so does the component unmounting. Reported again whenever it changes.

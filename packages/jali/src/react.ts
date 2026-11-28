@@ -16,6 +16,7 @@ export {
 // ---------- inside a pane ----------
 export {
   usePane,
+  usePaused,
   useActivity,
   useUnsaved,
   useCommands,

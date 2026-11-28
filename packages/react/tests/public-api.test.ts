@@ -68,6 +68,7 @@ describe("public API", () => {
       "usePane",
       "usePaneAttributes",
       "usePaneState",
+      "usePaused",
       "useTitle",
       "useUnsaved",
     ]);
