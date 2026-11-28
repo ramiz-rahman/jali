@@ -2683,3 +2683,20 @@ who has read one example finds their way in another, and can tell what a part ma
   `--jali-activity-*` tokens of their own: each a fallback over the status token they'd default to, which cost the
   stylesheet more than its budget allowed for a second name for the same colour.
 - **`usePaused()`** returns false outside a pane, so a shared hook can call it anywhere.
+
+## 29 Nov 2026 · Framework-free code is core's: the budgets re-split (React restructure)
+
+- **Why:** the review's move 5 put React's framework-free code in core (the tab groups, a pane's host, measuring,
+  `pressed()`'s listening and Pop out's window, each given React's markup), so bytes moved from React's share to
+  core's. The owner's rule: each JS budget is what its package ships plus about 1.2%, and the move must not grow the
+  two together by more than 0.3 KB gzipped in any scenario.
+- **The move (gzipped KB, core + React):** just before it (the restructure's steps 1–10) → just after it: bare 89.74 →
+  89.91, minimal 93.08 → 93.24, full 106.24 → 106.59, own-icons 97.81 → 98.05, headless 57.44 → 57.44, `+pressed`
+  90.38 → 90.65, `+popOut` 91.16 → 91.29, `+page` 96.03 → 96.27. Every scenario within 0.3 but `full` (+0.35, Pop out
+  and `pressed()` both): names crossing between the two packages can't be shortened by the app's minifier. The fold
+  and stack announcements were first moved into the store and moved back (the rules stay core's, `foldWords`,
+  `stackWords`): a headless instance shipped 0.3 KB of words for a live region it doesn't have.
+- **The round, start to end (core / React / together):** bare 62.53 / 27.26 / 89.79 → 63.92 / 26.62 / 90.54; full
+  72.54 / 33.78 / 106.32 → 75.73 / 31.47 / 107.20; headless 57.31 → 57.57; the stylesheet 8.86 → 8.89. The rest of the
+  growth is the owner's decisions (short titles, the activity slot, the preset cap, the touch rule, `usePaused`).
+- **Now:** core bare 64.7, minimal 68.1, full 76.7, headless 58.3; React bare 27.0, full 31.9 (`tooling/size.mjs`).

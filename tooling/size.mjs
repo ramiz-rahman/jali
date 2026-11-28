@@ -31,22 +31,27 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Raised again on 28 Nov 2026 (the owner's decision): splitting the functions fallow found over the complexity limits
 // cost about 2.6 KB in core and 2 KB in React. Each budget is what ships plus about 1%, as before; docs/DECISIONS.md,
 // "Smaller functions cost about 4.6 KB gzipped", has the numbers.
+//
+// Re-split on 29 Nov 2026 (the owner's decision, the React restructure): React's framework-free code moved into core
+// (the tab groups, a pane's host, measuring, pressed() and Pop out's window), so core's share grew and React's shrank.
+// Each JS budget is again what that package ships plus about 1.2%, rounded up to 0.1 KB; the stylesheet's stays 8.9.
+// docs/DECISIONS.md, "Framework-free code is core's: the budgets re-split", has the table.
 const BUDGETS = {
-  bare: { core: 63.1, react: 27.6, css: 8.9, phosphor: 0 },
-  minimal: { core: 66.6, react: 27.6, css: 8.9, phosphor: 0 },
-  full: { core: 73.3, react: 34.2, css: 8.9, phosphor: 1.7 },
-  "own-icons": { core: 67.8, react: 31.2, css: 8.9, phosphor: 0 },
-  headless: { core: 57.9 },
+  bare: { core: 64.7, react: 27.0, css: 8.9, phosphor: 0 },
+  minimal: { core: 68.1, react: 27.0, css: 8.9, phosphor: 0 },
+  full: { core: 76.7, react: 31.9, css: 8.9, phosphor: 1.7 },
+  "own-icons": { core: 69.8, react: 30.2, css: 8.9, phosphor: 0 },
+  headless: { core: 58.3 },
   layout: { core: 12.2 },
-  "+url": { core: 66.6, react: 27.6 },
-  "+palette": { core: 63.6, react: 28.7 },
-  "+settings": { core: 63.5, react: 28.5 },
-  "+chooser": { core: 63.3, react: 28.9 },
-  "+rename": { core: 63.2, react: 28.1 },
-  "+popOut": { core: 63.3, react: 28.8 },
-  "+pressed": { core: 63.1, react: 28.3 },
-  "+defaults": { core: 67.6, react: 30.7 },
-  "+page": { core: 68.6, react: 28.7 },
+  "+url": { core: 68.1, react: 27.0 },
+  "+palette": { core: 65.2, react: 28.0 },
+  "+settings": { core: 65.2, react: 27.9 },
+  "+chooser": { core: 64.9, react: 28.3 },
+  "+rename": { core: 64.8, react: 27.5 },
+  "+popOut": { core: 66.0, react: 27.1 },
+  "+pressed": { core: 65.3, react: 27.1 },
+  "+defaults": { core: 69.7, react: 29.6 },
+  "+page": { core: 70.1, react: 28.0 },
 };
 
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray
