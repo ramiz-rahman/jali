@@ -6,14 +6,7 @@
 import { useRef } from "react";
 import { MapPinIcon, QuestionIcon } from "@phosphor-icons/react";
 import type { JaliModel, NodeId, PaneCommand } from "jali-layout";
-import {
-  definePane,
-  useCommands,
-  useJali,
-  useJaliModel,
-  usePane,
-  type PaneProps,
-} from "jali-layout/react";
+import { definePane, useCommands, useJaliModel, usePane, type PaneProps } from "jali-layout/react";
 import { usePlan, useServices } from "../../state/services";
 import { CITY } from "../../trip/cities";
 import { photoOf } from "../../trip/photos";
@@ -23,9 +16,10 @@ import { Empty } from "../../ui/atoms/empty";
 import { useTopOnChange } from "../../ui/lib/scroll-top";
 import { CATEGORY_ICON } from "../../ui/lib/icons";
 import { Photo } from "../../ui/molecules/photo";
-import { offerPlace, offerTitle } from "../../workspace/choosers";
-import { keptPlaces, selectPlace } from "../../workspace/hub";
+import { offerTitle } from "../../workspace/choosers";
+import { keptPlaces } from "../../workspace/hub";
 import { KIND } from "../../workspace/refs";
+import { useMoves } from "../../workspace/use-hub";
 import { Facts } from "./facts";
 import { Nearby } from "./nearby";
 import { PlanLine } from "./plan-line";
@@ -57,8 +51,8 @@ function keptToCompare(m: JaliModel, p: Place, except?: NodeId): Place | null {
 }
 
 function PlaceBody({ p }: { p: Place }) {
-  const jali = useJali();
   const services = useServices();
+  const moves = useMoves();
   const { node, inPeek } = usePane();
   const plan = usePlan();
   const planned = dayWith(plan, p.id);
@@ -67,7 +61,7 @@ function PlaceBody({ p }: { p: Place }) {
   // A hotel kept in the pane beside, in the same city: this one is read against it, figure by figure.
   const except = inPeek ? undefined : node.id;
   const kept = useJaliModel((m) => keptToCompare(m, p, except));
-  const offer = () => offerPlace(jali, services, p);
+  const offer = () => moves.offer(p);
 
   const yours = isHotel(plan, p.id);
   const commands: (PaneCommand | false)[] = [
@@ -87,7 +81,7 @@ function PlaceBody({ p }: { p: Place }) {
     {
       id: "map",
       title: `Show ${p.name} on the map`,
-      run: () => selectPlace(jali, services, p.id),
+      run: () => moves.select(p.id),
     },
   ];
   useCommands(inPeek ? [] : commands.filter((c): c is PaneCommand => !!c));

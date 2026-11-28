@@ -1,10 +1,21 @@
 /**
- * The hub (hub.ts) for components: the place selected on the map, and the day the map shows, each re-rendering only
- * when it changes. Reading the model inside a state selector is cheap: Jali caches it per change.
+ * The hub (hub.ts) for components: the app's moves, the place selected on the map, and the day the map shows, each
+ * of the last two re-rendering only when it changes. Reading the model inside a state selector is cheap: Jali
+ * caches it per change.
  */
+import { useMemo } from "react";
 import { useJali, useJaliModel, useJaliState } from "jali-layout/react";
+import { useServices } from "../state/services";
 import { hubOf, selectedPlace } from "./hub";
+import { createMoves, type Moves } from "./moves";
 import { WHOLE_TRIP } from "./refs";
+
+/** The app's moves (moves.ts), bound to this workspace and its services. */
+export function useMoves(): Moves {
+  const jali = useJali();
+  const services = useServices();
+  return useMemo(() => createMoves(jali, services), [jali, services]);
+}
 
 /** The place selected on the map ("the place"), if any. */
 export function useSelectedPlace(): string | null {

@@ -3,7 +3,7 @@
  * there, each one press from being on the day (trip/nearby.ts). "Find a place" asks for anything else in the city.
  */
 import { MagnifyingGlassIcon, PlusIcon } from "@phosphor-icons/react";
-import { useJali, usePane } from "jali-layout/react";
+import { usePane } from "jali-layout/react";
 import { usePlan, useServices } from "../../state/services";
 import { CITY } from "../../trip/cities";
 import { wordsFor } from "../../trip/modes";
@@ -14,18 +14,17 @@ import * as f from "../../trip/format";
 import { CATEGORY_ICON } from "../../ui/lib/icons";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
-import { choosePlace } from "../../workspace/choosers";
-import { selectPlace } from "../../workspace/hub";
+import { useMoves } from "../../workspace/use-hub";
 
 export function Suggestions({ day }: { day: Day }) {
-  const jali = useJali();
   const services = useServices();
+  const moves = useMoves();
   const from = usePane().node.id;
   const near = closeToDay(usePlan(), day);
   const city = CITY[day.city].name;
   const add = (id: string) => services.changes.addToDay(id, day.n);
   const find = () =>
-    choosePlace(jali, services, `Add to Day ${day.n}…`, (q) => add(q.id), {
+    moves.askPlace(`Add to Day ${day.n}…`, (q) => add(q.id), {
       only: (q) => q.city === day.city && isPlannable(q),
       placeholder: `A place in ${city}`,
       hint: (q) => `${q.kind}, ${q.area}`,
@@ -43,7 +42,7 @@ export function Suggestions({ day }: { day: Day }) {
                 <button
                   type="button"
                   className="day-more-main"
-                  onClick={() => selectPlace(jali, services, q.id, { from })}
+                  onClick={() => moves.select(q.id, { from })}
                   title={`Show ${q.name}`}
                 >
                   <Photo photo={photoOf(q.id)} className="day-more-photo" />

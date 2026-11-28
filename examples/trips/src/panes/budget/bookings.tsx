@@ -2,15 +2,13 @@
  * What is booked ahead: each city's hotel for its nights, and the flight between them, in the order the trip meets
  * them. A hotel opens in the place pane, where a cheaper one can be chosen (Stay); the flight is fixed.
  */
-import { useJali } from "jali-layout/react";
-import { useServices } from "../../state/services";
 import { CITY } from "../../trip/cities";
 import type { Booking, TripBudget } from "../../trip/budget";
 import * as f from "../../trip/format";
 import { CATEGORY_ICON } from "../../ui/lib/icons";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
-import { selectPlace } from "../../workspace/hub";
+import { useMoves } from "../../workspace/use-hub";
 
 export function Bookings({ budget, disabled }: { budget: TripBudget; disabled?: boolean }) {
   return (
@@ -36,8 +34,7 @@ function BookingRow({
   booking: Booking;
   disabled?: boolean | undefined;
 }) {
-  const jali = useJali();
-  const services = useServices();
+  const moves = useMoves();
   if (b.kind === "flight") {
     const Icon = CATEGORY_ICON.airport;
     return (
@@ -60,7 +57,7 @@ function BookingRow({
       type="button"
       className="budget-booking"
       disabled={disabled}
-      onClick={() => selectPlace(jali, services, b.place.id, { open: true })}
+      onClick={() => moves.select(b.place.id, { open: true })}
     >
       <Photo photo={photoOf(b.place.id)} className="budget-booking-mark" />
       <span className="budget-booking-text">

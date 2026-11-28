@@ -4,14 +4,13 @@
  */
 import type { ComponentType } from "react";
 import { AirplaneTiltIcon, CheckIcon, PlusIcon } from "@phosphor-icons/react";
-import { useJali } from "jali-layout/react";
 import { useServices } from "../../state/services";
 import { CITY } from "../../trip/cities";
 import type { Category, Place } from "../../trip/places";
 import { daysIn, dayWith, hotelOf, standingOf, transferDay, type Plan } from "../../trip/plan";
 import * as f from "../../trip/format";
 import { DayMark } from "../../ui/atoms/day-mark";
-import { offerPlace } from "../../workspace/choosers";
+import { useMoves } from "../../workspace/use-hub";
 
 interface LineProps {
   p: Place;
@@ -62,9 +61,8 @@ function HotelLine({ p, plan }: LineProps) {
 }
 
 function StopLine({ p, plan }: LineProps) {
-  const jali = useJali();
-  const services = useServices();
-  const { changes } = services;
+  const { changes } = useServices();
+  const moves = useMoves();
   const standing = standingOf(plan, p.id);
   if (standing.kind === "stop") {
     const { day, index } = standing;
@@ -80,7 +78,7 @@ function StopLine({ p, plan }: LineProps) {
           </span>
         </p>
         <div className="place-actions">
-          <button type="button" className="btn" onClick={() => offerPlace(jali, services, p)}>
+          <button type="button" className="btn" onClick={() => moves.offer(p)}>
             Move to another day
           </button>
           <button

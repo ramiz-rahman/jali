@@ -31,7 +31,7 @@ export interface Services {
   changes: PlanChanges;
   /** The results of the Explore pane on screen, which the map shows as candidates. */
   results: Store<Results | null>;
-  /** The place last asked to be shown, which every map brings into view (workspace/hub.ts, `selectPlace`). */
+  /** The place last asked to be shown, which every map brings into view (workspace/moves.ts, `select`). */
   reveal: Store<Reveal | null>;
   /** A short message for the person, with an optional Undo. */
   notify: Notify;

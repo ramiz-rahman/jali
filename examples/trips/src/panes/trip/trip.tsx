@@ -22,8 +22,9 @@ import * as f from "../../trip/format";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
 import { scrollIntoRow } from "../../ui/lib/scroll-into-row";
-import { dayPaneOf, selectPlace, showDay } from "../../workspace/hub";
+import { dayPaneOf } from "../../workspace/hub";
 import { dayNumberOf, dayRef, KIND } from "../../workspace/refs";
+import { useMoves } from "../../workspace/use-hub";
 import { BudgetSummary } from "./budget-summary";
 import { DayRow } from "./day-row";
 import "./trip.css";
@@ -31,6 +32,7 @@ import "./trip.css";
 function TripPane({ node, focused, select, inPeek }: PaneProps) {
   const jali = useJali();
   const services = useServices();
+  const moves = useMoves();
   const summary = useSummary();
   const { plan } = summary;
   const [kept, setCursor] = usePaneState<number>("cursor", 1, { parse: dayNumber });
@@ -42,7 +44,7 @@ function TripPane({ node, focused, select, inPeek }: PaneProps) {
   const cities = CITIES.map((c) => ({ c, hotel: hotelOf(plan, c), days: daysIn(plan, c) }));
   const first = plan.days[0]!;
   const last = plan.days[plan.days.length - 1]!;
-  const open = (n: number) => showDay(jali, n);
+  const open = (n: number) => moves.showDay(n);
   const moveTo = (n: number) => {
     setCursor(n);
     select(dayRef(n));
@@ -75,7 +77,7 @@ function TripPane({ node, focused, select, inPeek }: PaneProps) {
           ...cities.map(({ c, hotel }) => ({
             id: `hotel-${c}`,
             title: `Show ${hotel.name}, the hotel in ${CITY[c].name}`,
-            run: () => selectPlace(jali, services, hotel.id, { open: true }),
+            run: () => moves.select(hotel.id, { open: true }),
           })),
         ],
   );
@@ -109,7 +111,7 @@ function TripPane({ node, focused, select, inPeek }: PaneProps) {
               key={c}
               type="button"
               className="trip-hotel"
-              onClick={() => selectPlace(jali, services, hotel.id, { open: true })}
+              onClick={() => moves.select(hotel.id, { open: true })}
             >
               <Photo photo={photoOf(hotel.id)} className="trip-hotel-photo" />
               <span>

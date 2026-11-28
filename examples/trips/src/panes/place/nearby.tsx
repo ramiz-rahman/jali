@@ -1,7 +1,7 @@
 /** A place's neighbours in its own city (trip/nearby.ts): stays, food and sights, the three nearest of each. */
 import { useMemo, type KeyboardEvent } from "react";
-import { useJali, usePane } from "jali-layout/react";
-import { usePlan, useServices } from "../../state/services";
+import { usePane } from "jali-layout/react";
+import { usePlan } from "../../state/services";
 import { CITY } from "../../trip/cities";
 import { wordsFor } from "../../trip/modes";
 import { neighbours } from "../../trip/nearby";
@@ -11,14 +11,13 @@ import * as f from "../../trip/format";
 import { DayMark } from "../../ui/atoms/day-mark";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
-import { selectPlace } from "../../workspace/hub";
+import { useMoves } from "../../workspace/use-hub";
 import { placeRef } from "../../workspace/refs";
 
 const GROUPS = ["stay", "food", "sight"] as const;
 
 export function Nearby({ p }: { p: Place }) {
-  const jali = useJali();
-  const services = useServices();
+  const moves = useMoves();
   const { node, peek, inPeek } = usePane();
   const from = inPeek ? undefined : node.id;
   const plan = usePlan();
@@ -52,7 +51,7 @@ export function Nearby({ p }: { p: Place }) {
                   <button
                     type="button"
                     className="nearby-row"
-                    onClick={() => selectPlace(jali, services, q.id, { from })}
+                    onClick={() => moves.select(q.id, { from })}
                     onKeyDown={(e) => onKeyDown(e, q.id)}
                     title={inPeek ? undefined : "Show it. Space to peek."}
                   >

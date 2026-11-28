@@ -34,9 +34,9 @@ import { dayNumber } from "../../trip/plan";
 import type { DaySummary } from "../../trip/summary";
 import * as f from "../../trip/format";
 import { Segmented } from "../../ui/atoms/segmented";
-import { placeShownBeside, selectPlace } from "../../workspace/hub";
+import { placeShownBeside } from "../../workspace/hub";
 import { dayNumberOf, KIND, mapRef, WHOLE_TRIP } from "../../workspace/refs";
-import { useSelectedPlace } from "../../workspace/use-hub";
+import { useMoves, useSelectedPlace } from "../../workspace/use-hub";
 import { TripMap, type Scene } from "./controller";
 import { badgesFor, cardFor, framePoints, keyModes, pinsFor, routesFor } from "./features";
 import { PlaceCard } from "./place-card";
@@ -50,6 +50,7 @@ const mapParams = {
 function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) {
   const jali = useJali();
   const services = useServices();
+  const moves = useMoves();
   const summary = useSummary();
   const { plan } = summary;
   const theme = useJaliTheme();
@@ -71,7 +72,7 @@ function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) 
   }, [explored, selected, plan]);
   const scene = useScene({ day: params.day, theme, paused, candidates, selected, reveal });
   const tm = useTripMap(box, scene, inPeek, {
-    pick: (id) => selectPlace(jali, services, id, { from: node.id }),
+    pick: (id) => moves.select(id, { from: node.id }),
     failed: setFailed,
   });
 

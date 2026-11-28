@@ -29,10 +29,9 @@ import * as f from "../../trip/format";
 import { DayMark } from "../../ui/atoms/day-mark";
 import { Empty } from "../../ui/atoms/empty";
 import { Stat } from "../../ui/atoms/stat";
-import { offerPlace } from "../../workspace/choosers";
-import { onlyDayPane, selectPlace } from "../../workspace/hub";
+import { onlyDayPane } from "../../workspace/hub";
 import { KIND, placeRef } from "../../workspace/refs";
-import { useSelectedPlace } from "../../workspace/use-hub";
+import { useMoves, useSelectedPlace } from "../../workspace/use-hub";
 import { AddCurrent } from "./add-current";
 import { LegRow } from "./leg-row";
 import { Endpoint, Stop } from "./stop-row";
@@ -63,8 +62,8 @@ function DayBody({
   summary: { day, totals, budget, best },
 }: PaneProps<typeof dayParams> & { summary: DaySummary }) {
   const jali = useJali();
-  const services = useServices();
-  const { changes } = services;
+  const { changes } = useServices();
+  const moves = useMoves();
   const [stored, setCursor] = usePaneState<string | null>("cursor", null, { parse: idOrNull });
   const draggedId = useDraggedFrom(day.n);
   const dropIndex = useDropIndex(day.n, day.stops.length);
@@ -78,7 +77,7 @@ function DayBody({
   const at = cursor ? stops.indexOf(cursor) : -1;
   const cur = cursor ? mustPlace(cursor) : null;
   const shift = (by: number) => at >= 0 && changes.moveWithinDay(day.n, at, at + by);
-  const moveToDay = () => cur && offerPlace(jali, services, cur);
+  const moveToDay = () => cur && moves.offer(cur);
   const remove = () => cursor && changes.removeFromPlan(cursor);
 
   const list = useCursorList({
@@ -86,10 +85,10 @@ function DayBody({
     cursor,
     onMove: (id) => {
       setCursor(id);
-      if (!inPeek) selectPlace(jali, services, id, { from: node.id });
+      if (!inPeek) moves.select(id, { from: node.id });
       else select(placeRef(id));
     },
-    onOpen: (id) => selectPlace(jali, services, id, { from: node.id, open: true }),
+    onOpen: (id) => moves.select(id, { from: node.id, open: true }),
     actions: [
       { id: "peek", keys: ["Space"], run: () => cursor && peek(placeRef(cursor)) },
       {

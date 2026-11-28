@@ -3,8 +3,9 @@ import { listCommands, type Jali } from "jali-layout";
 import { chooserRequest, testJaliOptions } from "jali-layout/testing";
 import { createServices } from "./state/services";
 import { DEFAULT_PLAN, dayOf } from "./trip/plan";
-import { currentPlace, selectPlace, showDay } from "./workspace/hub";
-import { dayRef, placeRef, WHOLE_TRIP } from "./workspace/refs";
+import { selectedPlace } from "./workspace/hub";
+import { createMoves } from "./workspace/moves";
+import { dayRef, mapRef, placeRef, WHOLE_TRIP } from "./workspace/refs";
 import { createTripsJali, kinds } from "./create-trips-jali";
 
 /** The app's workspace with nothing shared: a memory address and storage, a fixed size, no DOM focus. */
@@ -13,8 +14,11 @@ function testJali({ search = "", width = 1440, height = 900 } = {}) {
   const services = createServices({ persist: false, notify: (t) => notes.push(t) });
   const { options, location } = testJaliOptions({ search, size: { width, height } });
   const jali = createTripsJali(services, options);
-  return { jali, location, services, notes };
+  return { jali, location, services, notes, moves: createMoves(jali, services) };
 }
+
+/** The place selected on the map, read now. */
+const currentPlace = (jali: Jali) => selectedPlace(jali.get(), jali.model());
 
 /** What the chooser was asked (the engine's state: what Jali's chooser dialog renders). */
 const chooser = (jali: Jali) => {
@@ -78,19 +82,29 @@ describe("the trips workspace", () => {
 
   it("selects a place everywhere: the list, the map, and the place pane that follows the map", () => {
     vi.useFakeTimers();
-    const { jali, services } = testJali();
-    selectPlace(jali, services, "wat-pho", { from: "day" });
+    const { moves, jali } = testJali();
+    moves.select("wat-pho", { from: "day" });
     expect(jali.get().selection.day?.ref).toEqual(placeRef("wat-pho"));
     expect(currentPlace(jali)).toBe("wat-pho");
     vi.advanceTimersByTime(200);
     expect(shows(jali, "place")).toEqual({ id: "wat-pho" });
   });
 
+  it("clears the place on every map, not only the one asked", () => {
+    const { moves, jali } = testJali();
+    const second = jali.actions.openBeside("map", mapRef(2)).pane!;
+    moves.select("wat-pho", { from: "day" });
+    expect(jali.get().selection[second]?.ref).toEqual(placeRef("wat-pho"));
+    moves.clear();
+    expect(currentPlace(jali)).toBeNull();
+    expect(jali.get().selection[second]?.ref).toBeUndefined();
+  });
+
   it("compares two places: keep one, select another, and a second place pane opens beside it", () => {
     vi.useFakeTimers();
-    const { jali, services } = testJali();
+    const { moves, jali } = testJali();
     jali.actions.setKept("place", true);
-    const opened = selectPlace(jali, services, "h-silom");
+    const opened = moves.select("h-silom");
     expect(opened).toBeTruthy();
     expect(jali.model().pane(opened)).toMatchObject({
       linkedTo: "map",
@@ -102,7 +116,7 @@ describe("the trips workspace", () => {
       ref: placeRef("grand-palace"),
     });
     // The next one goes to the following pane; the kept one stays.
-    selectPlace(jali, services, "h-kata");
+    moves.select("h-kata");
     vi.advanceTimersByTime(200);
     expect(shows(jali, opened!)).toEqual({ id: "h-kata" });
     expect(shows(jali, "place")).toEqual({ id: "grand-palace" });
@@ -135,21 +149,21 @@ describe("the trips workspace", () => {
   });
 
   it("showing a day out of view focuses its pane, which the week then scrolls to (e2e)", () => {
-    const { jali } = testJali({ width: 1440 });
+    const { moves, jali } = testJali({ width: 1440 });
     jali.actions.preset("days");
     expect(jali.model().pane("day-7")?.where).toBe("hidden");
-    showDay(jali, 7);
+    moves.showDay(7);
     expect(jali.get().view.focused).toBe("day-7");
   });
 
   it("keeps the layout, the day and the place in the address: a link reopens them", () => {
     vi.useFakeTimers();
-    const { jali, location, services } = testJali();
+    const { moves, jali, location } = testJali();
     jali.actions.select("overview", dayRef(6));
     // The day and the map follow the overview first: a map that moves to another day rests on that day's first place,
     // dropping one chosen on its old day, as a person's next click always comes after.
     vi.advanceTimersByTime(250);
-    selectPlace(jali, services, "nai-harn", { from: "day" });
+    moves.select("nai-harn", { from: "day" });
     // The follow, then the address: a replace is written at most every 250 ms.
     vi.advanceTimersByTime(250);
     const link = location.search();
@@ -196,7 +210,7 @@ describe("the trips workspace", () => {
 
   it("leads the map and the day plan from the budget's days in Budget, opening on Day 7", () => {
     vi.useFakeTimers();
-    const { jali } = testJali();
+    const { moves, jali } = testJali();
     jali.actions.preset("budget");
     expect(jali.model().pane("overview")).toBeUndefined();
     expect(jali.model().pane("map")).toMatchObject({ linkedTo: "budget", follows: true });
@@ -206,7 +220,7 @@ describe("the trips workspace", () => {
     expect(shows(jali, "day")).toEqual({ n: 5 });
     expect(shows(jali, "map")).toEqual({ day: 5 });
     // Showing a day there goes through the budget too.
-    showDay(jali, 2);
+    moves.showDay(2);
     expect(shows(jali, "day")).toEqual({ n: 2 });
   });
 
@@ -273,11 +287,11 @@ describe("the trips workspace", () => {
   });
 
   it("shows a day: the pane that has it, else the overview's following day", () => {
-    const { jali } = testJali();
-    showDay(jali, 2);
+    const { moves, jali } = testJali();
+    moves.showDay(2);
     expect(shows(jali, "day")).toEqual({ n: 2 });
     expect(jali.get().view.focused).toBe("day");
     jali.actions.preset("days");
-    expect(showDay(jali, 7)).toBe("day-7");
+    expect(moves.showDay(7)).toBe("day-7");
   });
 });

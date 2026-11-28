@@ -7,7 +7,7 @@
 import { useEffect, useId, useMemo, useRef } from "react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { oneOf, optional } from "jali-layout";
-import { definePane, useCommands, useJali, usePaneState, type PaneProps } from "jali-layout/react";
+import { definePane, useCommands, usePaneState, type PaneProps } from "jali-layout/react";
 import { usePlan, useServices, type Results } from "../../state/services";
 import { idOrNull } from "../../state/saved";
 import { CITIES, CITY } from "../../trip/cities";
@@ -18,10 +18,9 @@ import { useCursorList } from "../../ui/lib/cursor-list";
 import { Field } from "../../ui/molecules/field";
 import { Empty } from "../../ui/atoms/empty";
 import { Segmented } from "../../ui/atoms/segmented";
-import { offerPlace, offerTitle } from "../../workspace/choosers";
-import { selectPlace } from "../../workspace/hub";
+import { offerTitle } from "../../workspace/choosers";
 import { KIND, placeRef } from "../../workspace/refs";
-import { useMapDay, useSelectedPlace } from "../../workspace/use-hub";
+import { useMapDay, useMoves, useSelectedPlace } from "../../workspace/use-hub";
 import {
   inCity,
   NEAR,
@@ -47,8 +46,8 @@ const CATEGORIES = [
 ] as const;
 
 function ExplorePane({ params, node, paused, peek, inPeek }: PaneProps<typeof exploreParams>) {
-  const jali = useJali();
   const services = useServices();
+  const moves = useMoves();
   const plan = usePlan();
   const current = useSelectedPlace();
   const mapDay = useMapDay();
@@ -97,15 +96,15 @@ function ExplorePane({ params, node, paused, peek, inPeek }: PaneProps<typeof ex
   }, [ids, paused, node.id, services, inPeek]);
 
   const cur = (cursor && rows.find((r) => r.p.id === cursor)?.p) || null;
-  const add = () => cur && offerPlace(jali, services, cur);
+  const add = () => cur && moves.offer(cur);
   const list = useCursorList({
     items: ids,
     cursor: cur?.id ?? null,
     onMove: (id) => {
       setCursor(id);
-      selectPlace(jali, services, id, { from: node.id });
+      moves.select(id, { from: node.id });
     },
-    onOpen: (id) => selectPlace(jali, services, id, { from: node.id, open: true }),
+    onOpen: (id) => moves.select(id, { from: node.id, open: true }),
     keepInView: true,
     actions: [
       {
@@ -226,7 +225,7 @@ function ExplorePane({ params, node, paused, peek, inPeek }: PaneProps<typeof ex
               cursor={r.p.id === cur?.id}
               selected={r.p.id === current}
               row={list.row(r.p.id)}
-              onAdd={() => offerPlace(jali, services, r.p)}
+              onAdd={() => moves.offer(r.p)}
             />
           ))}
         </ul>

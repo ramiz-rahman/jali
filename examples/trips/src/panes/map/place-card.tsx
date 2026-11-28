@@ -1,6 +1,5 @@
 /** The selected place, over the bottom of the map, where no place pane says it already: what it is, and the next step. */
 import { XIcon } from "@phosphor-icons/react";
-import { useJali } from "jali-layout/react";
 import { useServices } from "../../state/services";
 import { CITY } from "../../trip/cities";
 import { isPlannable, type Place } from "../../trip/places";
@@ -11,7 +10,7 @@ import { CATEGORY_ICON } from "../../ui/lib/icons";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
 import { offerLabel } from "../../workspace/choosers";
-import { selectPlace } from "../../workspace/hub";
+import { useMoves } from "../../workspace/use-hub";
 
 /** Where the place stands in the plan, in the card's words. */
 function whereText(s: Standing, p: Place): string {
@@ -37,8 +36,8 @@ export function PlaceCard({
   plan: Plan;
   from: string;
 }) {
-  const jali = useJali();
   const services = useServices();
+  const moves = useMoves();
   const standing = standingOf(plan, p.id);
   const on = standing.kind === "stop" ? standing.day : undefined;
   const Icon = CATEGORY_ICON[p.category];
@@ -66,7 +65,7 @@ export function PlaceCard({
         className="map-card-close icon-btn"
         aria-label="Clear the selection"
         title="Clear the selection"
-        onClick={() => jali.actions.select(from, null)}
+        onClick={moves.clear}
       >
         <XIcon size={16} aria-hidden />
       </button>
@@ -83,7 +82,7 @@ export function PlaceCard({
         <button
           type="button"
           className="btn"
-          onClick={() => selectPlace(jali, services, p.id, { from, open: true })}
+          onClick={() => moves.select(p.id, { from, open: true })}
         >
           Details
         </button>

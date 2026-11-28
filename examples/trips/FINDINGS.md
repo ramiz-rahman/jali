@@ -10,7 +10,7 @@ Trips is built on the public API alone (`@jali/core`, `@jali/react`, and `storeO
 
 **What happened.** Jali's selection belongs to a list pane, and a detail follows one list (`linkedTo`). A place pane can follow the map, or the day plan, or Explore, but not "whichever the person used last". There is no workspace-level "current object".
 
-**Workaround.** The map is the hub. Every place pane follows the map (`linkedTo: "map"`). A day plan or Explore list reports its own selection as usual and then hands the same ref to every map pane with `jali.actions.select(mapId, ref)` (`selectPlace` in `src/workspace/hub.ts`, the one module that knows the convention). Components that want "the place" read the map pane's selection with `useJaliState` (`useSelectedPlace` in `src/workspace/use-hub.ts`), which needs `jali.model()` inside the selector to find the map's id.
+**Workaround.** The map is the hub. Every place pane follows the map (`linkedTo: "map"`). A day plan or Explore list reports its own selection as usual and then hands the same ref to every map pane with `jali.actions.select(mapId, ref)` (`select` in `src/workspace/moves.ts`, which with `hub.ts` is the one place that knows the convention). Components that want "the place" read the map pane's selection with `useJaliState` (`useSelectedPlace` in `src/workspace/use-hub.ts`), which needs `jali.model()` inside the selector to find the map's id.
 
 It works, and it still runs through Jali's own selection and followers (the rest delay, Keep, comparing, one history entry). But it is a convention every app of this shape must invent, and calling `select` for a pane from outside it is not something the docs describe.
 
@@ -44,11 +44,11 @@ It works, and it still runs through Jali's own selection and followers (the rest
 
 **What happened.** `jali.actions.openBeside("map", ref)` focuses `map`, not the pane the person was in. The docs say "focus stays in `pane`", which reads as "focus does not move", but it means "focus goes to `pane`". For a pane opening its own link the two are the same; for code acting for another pane they are not.
 
-**Workaround.** `selectPlace` notes `view.focused` before `openBeside` and focuses it again after.
+**Workaround.** `selectPlace` (now `moves.select`) noted `view.focused` before `openBeside` and focused it again after.
 
 **Suggested change.** Say plainly that focus moves to `pane`, and add an option to leave focus alone: `openBeside(pane, ref, { focus: false })`.
 
-**Now (27 Nov 2026).** Fixed in Jali: the reference says focus goes to `pane`, and `openBeside(pane, ref, { focus: false })` leaves it where it is (a pane that opens in front of its source, or on a phone, still takes it). `selectPlace` passes it and no longer puts focus back itself.
+**Now (27 Nov 2026).** Fixed in Jali: the reference says focus goes to `pane`, and `openBeside(pane, ref, { focus: false })` leaves it where it is (a pane that opens in front of its source, or on a phone, still takes it). `moves.select` passes it and no longer puts focus back itself.
 
 ## 5. The app's undo and Jali's undo are two separate things
 
@@ -84,7 +84,7 @@ What doesn't work: a day folded into a tab can't be a drop target. Its pane is m
 
 **Suggested change.** `jali.model().isShown(id)` and a `useIsShown(id)` hook.
 
-**Now (27 Nov 2026).** Fixed in Jali: both. The map reads `useIsShown(results?.pane)`, and the app's own `isShown` helper is gone (`selectPlace` asks `m.isShown`).
+**Now (27 Nov 2026).** Fixed in Jali: both. The map reads `useIsShown(results?.pane)`, and the app's own `isShown` helper is gone (`moves.select` asks `m.isShown`).
 
 ## 8. Following and Keep crowd the title in a narrow header
 
@@ -123,7 +123,7 @@ The trip changed from one compact city (Lisbon) to two cities 680 km apart (Bang
 
 **The default pane cap folds a preset on a screen with room.** Days lays out seven days, the map and the place: nine panes. Jali's default cap is 8, so one day folded even at 3200 pixels wide. The workspace test caught it, not the eye: the folded tab looked like any fold for room. The app passed `settings: { paneCap: 10 }`, but that is only the default for a person with no saved settings, and a preset can't say "I am nine panes". Suggested change: let a preset raise the cap while it is in use (`{ id, label, layout, paneCap }`), and say in the shelf when a pane folded for the cap rather than for room. Now: Days is a row that scrolls, which the cap counts as one pane, so Trips keeps Jali's default.
 
-**A selection can't say where it came from.** The map flies to a place when the person picks it, but must not fly when the app sets the map's selection to match a place pane the layout brought (finding 2's watch): on a Phuket day it would fly to a Bangkok place. Jali's events carry `input` (person, code, agent), but a selection fires no event and records no source. Suggested change: a `select` event with `input`, or `select(ref, { quiet: true })` for selections the app makes that should not count as the person's. Now: the app no longer guesses from the selection. Every pick the person makes goes through one function (`selectPlace` in `src/workspace/hub.ts`), which also asks the maps to show the place (`services.reveal`); a layout, a link or Back changes the selection without asking, so the map keeps its framing. It works because the app owns every pick. A `source` on the selection would let an app with picks Jali makes for it (a list's own Space or click) tell them apart without that convention.
+**A selection can't say where it came from.** The map flies to a place when the person picks it, but must not fly when the app sets the map's selection to match a place pane the layout brought (finding 2's watch): on a Phuket day it would fly to a Bangkok place. Jali's events carry `input` (person, code, agent), but a selection fires no event and records no source. Suggested change: a `select` event with `input`, or `select(ref, { quiet: true })` for selections the app makes that should not count as the person's. Now: the app no longer guesses from the selection. Every pick the person makes goes through one function (`select` in `src/workspace/moves.ts`), which also asks the maps to show the place (`services.reveal`); a layout, a link or Back changes the selection without asking, so the map keeps its framing. It works because the app owns every pick. A `source` on the selection would let an app with picks Jali makes for it (a list's own Space or click) tell them apart without that convention.
 
 **Saved state has no version.** The plan's own key could be versioned (`trips:plan:v2`). Jali's saved pane state (a cursor on a Lisbon place, Explore's filters) sits under the storage prefix with no version, so the app changed its prefix (`trips-thailand`) to leave it behind; a person's saved settings went with it. Suggested change: `createJali({ storage: { prefix, version } })`, dropping pane state from another version and keeping settings.
 

@@ -9,7 +9,6 @@ import { WalletIcon } from "@phosphor-icons/react";
 import {
   definePane,
   useCommands,
-  useJali,
   useJaliState,
   usePaneState,
   type PaneProps,
@@ -21,7 +20,7 @@ import { useCursorList } from "../../ui/lib/cursor-list";
 import { BUDGET_CATEGORIES, BUDGET_LABEL, SPENDING } from "../../trip/budget";
 import * as f from "../../trip/format";
 import { Segmented } from "../../ui/atoms/segmented";
-import { showDay } from "../../workspace/hub";
+import { useMoves } from "../../workspace/use-hub";
 import { dayNumberOf, dayRef, KIND } from "../../workspace/refs";
 import { BudgetField } from "./budget-field";
 import { Bookings } from "./bookings";
@@ -31,7 +30,7 @@ import "./budget.css";
 type View = "day" | "category";
 
 function BudgetPane({ node, focused, select, inPeek }: PaneProps) {
-  const jali = useJali();
+  const moves = useMoves();
   const summary = useSummary();
   const { plan, budget: b } = summary;
   const [view, setView] = usePaneState<View>("view", "day", { parse: oneOf(["day", "category"]) });
@@ -47,13 +46,13 @@ function BudgetPane({ node, focused, select, inPeek }: PaneProps) {
     items: plan.days.map((d) => d.n),
     cursor,
     onMove: moveTo,
-    onOpen: (n) => showDay(jali, n),
+    onOpen: moves.showDay,
     actions: [
       {
         id: "open-day",
         title: `Open Day ${cursor}`,
         keys: ["Enter"],
-        run: () => showDay(jali, cursor),
+        run: () => moves.showDay(cursor),
       },
     ],
   });
