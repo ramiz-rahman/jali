@@ -16,10 +16,10 @@ import {
   type JaliOptions,
 } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import { REPLACE_MS } from "../../core/src/url/search";
-import { geometryOf } from "../../core/src/state/commit/policy";
-import { definePane } from "@jali/react";
-import { defaultFeatures, urlSync } from "./features";
+import { REPLACE_MS } from "../src/url/search";
+import { geometryOf } from "../src/state/commit/policy";
+import { definePane } from "./fixtures/kinds";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const list = definePane("orders", { title: "Orders", Component: () => null });
 const order = definePane("order", {

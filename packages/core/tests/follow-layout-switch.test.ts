@@ -6,9 +6,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { FOLLOW_MS } from "../../core/src/actions/follow";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { FOLLOW_MS } from "../src/actions/follow";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const Nothing = () => null;
 const watchlist = definePane("watchlist", { title: "Watchlist", Component: Nothing });

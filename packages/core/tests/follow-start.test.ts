@@ -15,10 +15,10 @@ import {
   type PresetOptions,
 } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { FOLLOW_MS } from "../../core/src/actions/follow";
-import { REPLACE_MS } from "../../core/src/url/search";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { FOLLOW_MS } from "../src/actions/follow";
+import { REPLACE_MS } from "../src/url/search";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const Nothing = () => null;
 const symbol = { symbol: String };

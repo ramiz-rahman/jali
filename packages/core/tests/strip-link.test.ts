@@ -4,10 +4,10 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, type Jali } from "@jali/core";
-import { definePane } from "@jali/react";
-import { storeOf } from "../../core/src/state/instance";
-import { readSearch, REPLACE_MS } from "../../core/src/url/search";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { storeOf } from "../src/state/instance";
+import { readSearch, REPLACE_MS } from "../src/url/search";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const day = definePane("day", {
   params: { n: Number },

@@ -15,11 +15,11 @@ import {
   type AnyJali,
 } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { FOLLOW_MS } from "../../core/src/actions/follow";
-import { geometryOf } from "../../core/src/state/commit/policy";
-import { stabilityBreaches } from "../../core/tests/fixtures/stability";
-import { defaultFeatures, noUrl, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { FOLLOW_MS } from "../src/actions/follow";
+import { geometryOf } from "../src/state/commit/policy";
+import { stabilityBreaches } from "./fixtures/stability";
+import { defaultFeatures, noUrl, urlSync } from "./fixtures/features";
 
 const Nothing = () => null;
 const watchlist = definePane("watchlist", { title: "Watchlist", Component: Nothing });

@@ -6,9 +6,9 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, type JaliOptions } from "@jali/core";
 import { loadPaneState, storeOf } from "@jali/core/adapter";
-import { FOLLOW_MS } from "../../core/src/actions/follow";
-import { definePane } from "@jali/react";
-import { defaultFeatures, noUrl, urlSync } from "./features";
+import { FOLLOW_MS } from "../src/actions/follow";
+import { definePane } from "./fixtures/kinds";
+import { defaultFeatures, noUrl, urlSync } from "./fixtures/features";
 
 const orders = definePane("orders", {
   title: "Orders",

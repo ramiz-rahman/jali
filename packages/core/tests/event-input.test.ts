@@ -1,8 +1,8 @@
 /** Every event says where its change came from (`input`): a person's pointer or key, an agent, or the app's code. */
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row, type JaliInput } from "@jali/core";
-import { definePane } from "@jali/react";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 import { storeOf } from "@jali/core/adapter";
 
 const note = definePane("note", {

@@ -2,11 +2,11 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, type JaliOptions } from "@jali/core";
 import { definePageEngine as definePage } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { runCommand } from "../../core/src/commands/registry";
-import { storeOf } from "../../core/src/state/instance";
-import { readSearch } from "../../core/src/url/search";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { runCommand } from "../src/commands/registry";
+import { storeOf } from "../src/state/instance";
+import { readSearch } from "../src/url/search";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const note = definePane("note", {
   params: { id: Number },

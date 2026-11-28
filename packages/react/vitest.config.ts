@@ -7,7 +7,8 @@ import {
 import react from "@vitejs/plugin-react";
 
 // @jali/react's tests (`vp test run` at the root runs them as the "react" project): tests/, and src/bundle.test.ts.
-// Every test that renders or defines a pane is here; none imports an example app (the apps' own suites test them).
+// Every test that renders is here; the engine's own are core's. None imports an example app (the apps' own suites
+// test them).
 // A test that needs a whole instance uses core's fixture (packages/core/tests/fixtures/workspace.ts). The packages
 // resolve to their source, never a stale dist/.
 export default defineConfig({

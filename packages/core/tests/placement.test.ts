@@ -15,8 +15,8 @@ import {
   stackShare,
   storeOf,
 } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const note = definePane("note", {
   params: { id: Number },

@@ -13,10 +13,10 @@ import {
   type Edge,
 } from "@jali/core";
 import { storeOf, layout } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { createTestStore } from "../../core/tests/fixtures/workspace";
-import type { JaliStore } from "../../core/src/state/store";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { createTestStore } from "./fixtures/workspace";
+import type { JaliStore } from "../src/state/store";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const video = definePane("video", {
   params: { id: Number },

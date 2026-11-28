@@ -6,10 +6,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, tabs } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { geometryOf } from "../../core/src/state/commit/policy";
-import { stabilityBreaches } from "../../core/tests/fixtures/stability";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { geometryOf } from "../src/state/commit/policy";
+import { stabilityBreaches } from "./fixtures/stability";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const Nothing = () => null;
 const list = definePane("orders", { title: "Orders", width: { min: 300 }, Component: Nothing });

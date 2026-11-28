@@ -10,8 +10,8 @@ import {
   type DeepReadonly,
   type Layout,
 } from "@jali/core";
-import { definePane } from "@jali/react";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 import { layout, storeOf } from "@jali/core/adapter";
 
 const list = definePane("list", {

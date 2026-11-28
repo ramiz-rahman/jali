@@ -15,8 +15,8 @@ import {
   type UrlState,
 } from "@jali/core";
 import { definePageEngine as definePage, layout, encodeRef, storeOf } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const queryParams = { sql: String, autorun: appOnly(Boolean) };
 const query = definePane("query", {

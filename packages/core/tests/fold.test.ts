@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row } from "@jali/core";
 import { frames, hingeOf, storeOf } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const box = (left: number, top: number, right: number, bottom: number) => ({
   left,

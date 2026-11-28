@@ -5,8 +5,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, type LayoutInput } from "@jali/core";
 import { paneStateFor, savePaneState, storeOf } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const orders = definePane("orders", {
   params: { region: String },

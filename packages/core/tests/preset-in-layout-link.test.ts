@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row, type PresetOptions } from "@jali/core";
-import { definePane } from "@jali/react";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const Nothing = () => null;
 const list = definePane("orders", { title: "Orders", Component: Nothing });

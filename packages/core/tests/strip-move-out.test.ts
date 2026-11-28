@@ -5,11 +5,11 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, type Jali } from "@jali/core";
-import { definePane } from "@jali/react";
-import { runCommand } from "../../core/src/commands/registry";
-import { tabMenuOf } from "../../core/src/commands/tab-menu";
-import { storeOf } from "../../core/src/state/instance";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { runCommand } from "../src/commands/registry";
+import { tabMenuOf } from "../src/commands/tab-menu";
+import { storeOf } from "../src/state/instance";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const day = definePane("day", {
   params: { n: Number },

@@ -13,8 +13,8 @@ import {
   type PresetOptions,
 } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import { definePane } from "@jali/react";
-import { defaultFeatures, urlSync } from "./features";
+import { definePane } from "./fixtures/kinds";
+import { defaultFeatures, urlSync } from "./fixtures/features";
 
 const Nothing = () => null;
 const narrow = definePane("narrow", { title: "Narrow", width: { min: 240 }, Component: Nothing });
