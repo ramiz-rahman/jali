@@ -11,9 +11,7 @@ import type { Keymap } from "../commands/keymap";
 import type { Messages } from "./messages";
 import type { ActionName, JaliActions, JaliDialogs, JaliPage } from "../actions/public";
 import { bindSteps, isPublicStep } from "../actions";
-import { restoreLayout } from "../actions/layout";
-import { refuse, type ActionResult, type Toast } from "./apply";
-import { copyIn } from "./ingress";
+import type { ActionResult, Toast } from "./apply";
 import { publicModel, type JaliModel } from "./model";
 import type { PaneActivity } from "../pane-kinds";
 import type { Settings } from "./settings";
@@ -225,7 +223,8 @@ export function storeOf(jali: AnyJali): JaliStore {
 /** The public steps of one group (`""`: `jali.actions`; `"page"`, `"dialogs"`), each through the store's `run`. */
 const group = (store: JaliStore, prefix: string) =>
   bindSteps(store.run, (name) => {
-    if (!isPublicStep(name)) return undefined;
+    // `setLayout` is the instance's own method, not one of `jali.actions`.
+    if (!isPublicStep(name) || name === "setLayout") return undefined;
     const dot = name.indexOf(".");
     const [g, n] = dot < 0 ? ["", name] : [name.slice(0, dot), name.slice(dot + 1)];
     return g === prefix ? n : undefined;
@@ -244,15 +243,7 @@ export function createInstance(store: JaliStore): Jali {
     model: () => model(store.model(), store.get()),
     on: store.on,
     getLayout: () => store.get().layout,
-    setLayout: (layout) => {
-      let given: typeof layout;
-      try {
-        given = copyIn(layout);
-      } catch {
-        return store.apply(() => refuse("invalid"), "setLayout");
-      }
-      return store.apply((x) => restoreLayout(x, given), "setLayout");
-    },
+    setLayout: (layout) => store.run("setLayout", layout),
     keymap: store.keymap,
     presets: Object.freeze(store.env.presets.map(({ id, label }) => Object.freeze({ id, label }))),
     messages: store.messages,

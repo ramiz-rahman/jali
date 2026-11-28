@@ -9,7 +9,9 @@
  * commits the step once and returns its `ActionResult`, refusals and all.
  */
 import type { Edge, NodeId } from "../layout/types";
+import type { LayoutInput } from "../layout/build";
 import type { OpenPage, PageEngine } from "../profile";
+import type { Jali } from "../state/instance";
 import {
   DONE,
   isChange,
@@ -84,6 +86,7 @@ import {
   openSettings,
   preset,
   resetLayout,
+  restoreLayout,
   toggleCentreDrop,
 } from "./layout";
 import {
@@ -281,6 +284,8 @@ export const STEPS = /* @__PURE__ */ (() =>
       run: resetLayout,
     }),
     autoLayout: checked(NONE, autoLayout),
+    // `jali.setLayout`, the instance's own. The step reads the layout, and refuses one it can't show.
+    setLayout: checked([arg.object<LayoutInput>()], restoreLayout),
     // Each setting is read by `settingsWith`, which refuses a patch it can't use.
     changeSettings: checked([arg.object<Partial<Settings>>()], changeSettings),
 
@@ -371,10 +376,10 @@ export type Actions = {
   ) => ActionResult;
 };
 
-/** Every step written on its own is a public action, and every public action but `setLayout` is one. */
+/** Every step written on its own is a public action, and every public action is one. */
 type Public = { [N in StepName]: Steps[N] extends readonly unknown[] ? never : N }[StepName];
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
-type OneNamePerAction = Same<Public, Exclude<ActionName, "setLayout">>;
+type OneNamePerAction = Same<Public, ActionName>;
 const oneNamePerAction: OneNamePerAction = true;
 void oneNamePerAction;
 
@@ -392,7 +397,9 @@ type PublicMethod<N extends Public> = N extends `page.${infer K extends keyof Ja
     ? JaliDialogs[K]
     : N extends keyof JaliActions
       ? JaliActions[N]
-      : never;
+      : N extends "setLayout"
+        ? Jali["setLayout"]
+        : never;
 /** Each public action takes, in `jali.actions`, `jali.page` and `jali.dialogs`, exactly what its step takes. */
 type SameArgs = {
   [N in Public]: Same<Parameters<PublicMethod<N>>, StepArgs<N>>;
