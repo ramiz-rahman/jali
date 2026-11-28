@@ -3,14 +3,21 @@ import { definePane, useActivity, useJaliState, type PaneProps } from "jali-layo
 import { sameRef, type ParamValue } from "jali-layout";
 import { copyRaw } from "../shared/copyRaw";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ColumnInfo, ObjectRef, Relation, Row, TableInfo, TableName } from "../../data/types";
+import type {
+  ColumnInfo,
+  ObjectRef,
+  RelatedList,
+  Row,
+  TableInfo,
+  TableName,
+} from "../../data/types";
 import {
   errorText,
   isLoading,
   useNameOf,
   useTableInfo,
   useRecord,
-  useRelations,
+  useRelated,
   useUpdateRow,
 } from "../../data/hooks";
 import {
@@ -22,7 +29,7 @@ import {
   rawText,
   isNumericType,
 } from "../format";
-import { foreignKeyRef, relationRef, rowId, singular, tableRef } from "../shared/refs";
+import { foreignKeyRef, relatedRef, rowId, singular, tableRef } from "../shared/refs";
 import { ErrorState, Loading, NullChip, Shell } from "../shared/states";
 import { PaneGate } from "../shared/PaneGate";
 
@@ -44,15 +51,15 @@ export function RecordPane({
   const cat = useTableInfo(table, paused);
   const rec = useRecord(table, id, { paused });
   const info = cat.data;
-  // Its relations are read here as well as in the list below (one query, cached), so the link cursor knows them.
-  const rels = useRelations(table, id, rec.data ?? {}, { paused: paused || !rec.data });
+  // The lists that point here: Related records shows them, and the link cursor knows them.
+  const related = useRelated(table, id, rec.data ?? {}, { paused: paused || !rec.data });
   const openBeside = useLinkCursor({
     node,
     table,
     id,
     info,
     row: rec.data ?? undefined,
-    rels: rels.data,
+    lists: related.data,
     select,
     openLink,
   });
@@ -221,7 +228,7 @@ export function RecordPane({
               );
             })}
           </div>
-          <Relations table={table} id={id} row={row} paused={paused} openBeside={openBeside} />
+          <Related related={related} openBeside={openBeside} />
         </div>
       </div>
     </Shell>
@@ -229,11 +236,12 @@ export function RecordPane({
 }
 
 /**
- * A record is also a list: of its links (its keys, and the related lists that point at it). The link opened from it
- * is its selection, so the pane it opens follows the record. When the record changes (the list it follows moved on),
- * it selects the same link of the new record, and that pane moves too: the customer beside an order follows the order.
- * As the layout opens, Jali starts the selection on what its follower shows (`selects: "record"`), and the cursor
- * learns which link that is. Returns the `openBeside` to use for links: it selects the link first.
+ * A record is also a list: of its links, its keys (the records it points at) and the related lists that point at it.
+ * The link opened from it is its selection, so the pane it opens follows the record. When the record changes (the
+ * list it follows moved on), it selects the same link of the new record, and that pane moves too: the customer beside
+ * an order follows the order. As the layout opens, Jali starts the selection on what its follower shows (`selects:
+ * "record"`), and the cursor learns which link that is. Returns the `openBeside` to use for links: it selects the
+ * link first.
  */
 function useLinkCursor({
   node,
@@ -241,7 +249,7 @@ function useLinkCursor({
   id,
   info,
   row,
-  rels,
+  lists,
   select,
   openLink,
 }: Pick<PaneProps, "node" | "select"> & {
@@ -249,20 +257,21 @@ function useLinkCursor({
   id: string;
   info: TableInfo | undefined;
   row: Row | undefined;
-  rels: Relation[] | undefined;
+  lists: RelatedList[] | undefined;
   openLink: PaneProps["openBeside"];
 }): PaneProps["openBeside"] {
   const selected = useJaliState((s) => s.selection[node.id]?.ref);
-  // Each link of this record by a name that holds from one record to the next: a key's column, a list's label. Only
-  // once the row loaded is this record's (a row still loading names nothing yet).
+  // Each link of this record by what names it from one record to the next: a key by its column, a list by its label
+  // (a column's name is an identifier, a label is words, so the two never clash). Only once the row loaded is this
+  // record's (a row still loading names nothing yet).
   const links = useMemo(() => {
     const m = new Map<string, ObjectRef | null>();
     if (!info || !row || rowId(info.columns, row) !== id) return m;
     for (const c of info.columns)
-      if (c.references) m.set(`key:${c.name}`, foreignKeyRef(c, row[c.name] ?? null));
-    for (const r of rels ?? []) m.set(`list:${r.label}`, relationRef(r));
+      if (c.linksTo) m.set(c.name, foreignKeyRef(c, row[c.name] ?? null));
+    for (const list of lists ?? []) m.set(list.label, relatedRef(list));
     return m;
-  }, [info, row, rels, id]);
+  }, [info, row, lists, id]);
   const on = useRef<string | null>(null);
   // Learn the link the selection names: one opened here, or the follower's object as the layout opened.
   useEffect(() => {
@@ -317,28 +326,22 @@ function JsonValue({ text, open, toggle }: { text: string; open: boolean; toggle
   );
 }
 
-function Relations({
-  table,
-  id,
-  row,
-  paused,
+/** The lists of rows that point at this record, each a link to them. Its own keys are its fields' links, above. */
+function Related({
+  related,
   openBeside,
 }: {
-  table: TableName;
-  id: string;
-  row: Row;
-  paused: boolean;
+  related: ReturnType<typeof useRelated>;
   openBeside: PaneProps["openBeside"];
 }) {
-  const rels = useRelations(table, id, row, { paused });
-  const list = rels.data ?? [];
+  const list = related.data ?? [];
   return (
     <>
       <div className="pk-sec">Related records</div>
-      {isLoading(rels) ? (
+      {isLoading(related) ? (
         <Loading />
-      ) : rels.isError ? (
-        <ErrorState message={errorText(rels) ?? ""} />
+      ) : related.isError ? (
+        <ErrorState message={errorText(related) ?? ""} />
       ) : list.length === 0 ? (
         <div className="pk-meta" style={{ padding: "4px 14px" }}>
           Nothing points here.
@@ -346,7 +349,7 @@ function Relations({
       ) : (
         <div className="rec-related">
           {list.map((r) => (
-            <RelationLink key={r.label + r.table} rel={r} openBeside={openBeside} />
+            <RelatedLink key={r.label + r.table} list={r} openBeside={openBeside} />
           ))}
         </div>
       )}
@@ -354,17 +357,23 @@ function Relations({
   );
 }
 
-function RelationLink({ rel, openBeside }: { rel: Relation; openBeside: PaneProps["openBeside"] }) {
+function RelatedLink({
+  list,
+  openBeside,
+}: {
+  list: RelatedList;
+  openBeside: PaneProps["openBeside"];
+}) {
   return (
     <div className="pk-field" style={{ minHeight: 28 }}>
       <button
         className="pk-link"
         style={{ textAlign: "left" }}
-        onClick={() => openBeside(relationRef(rel))}
+        onClick={() => openBeside(relatedRef(list))}
       >
-        {rel.label}
+        {list.label}
       </button>
-      <span className="pk-fig pk-meta">{formatCount(rel.count)}</span>
+      <span className="pk-fig pk-meta">{formatCount(list.count)}</span>
     </div>
   );
 }

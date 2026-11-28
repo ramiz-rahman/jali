@@ -1,4 +1,11 @@
-import type { ColumnInfo, ObjectRef, Relation, Row, TableInfo, TableName } from "../../data/types";
+import type {
+  ColumnInfo,
+  ObjectRef,
+  RelatedList,
+  Row,
+  TableInfo,
+  TableName,
+} from "../../data/types";
 
 /** Composite primary keys are joined with ":" in column order, e.g. "789:2". */
 export function rowId(columns: ColumnInfo[], row: Row): string {
@@ -19,19 +26,32 @@ export const tableRef = (table: TableName): ObjectRef => ({ kind: "table", param
 export const erRef = (table: TableName): ObjectRef => ({ kind: "er", params: { table } });
 export const chartRef = (runId: string): ObjectRef => ({ kind: "chart", params: { runId } });
 
-/** A relation becomes a related pane: its where clause is flattened to column/value params. */
-export function relationRef(rel: Relation): ObjectRef {
-  const [column, value] = Object.entries(rel.where)[0] ?? ["", ""];
-  return { kind: "related", params: { table: rel.table, column, value, label: rel.label } };
+/**
+ * A related list as a related pane. A one-column key is its `column` and `value`, as a link writes them; a composite
+ * key's columns and values go whole, as `where` (JSON).
+ */
+export function relatedRef(list: RelatedList): ObjectRef {
+  const entries = Object.entries(list.where);
+  const [only] = entries;
+  const rows =
+    entries.length === 1 && only
+      ? { column: only[0], value: only[1] }
+      : {
+          where: JSON.stringify(Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b)))),
+        };
+  return { kind: "related", params: { table: list.table, ...rows, label: list.label } };
 }
 
-/** The foreign key value of a cell, as a link to the record it points at. Null cells and plain columns have no link. */
+/**
+ * A key cell as a link to the record its value is the id of (`ColumnInfo.linksTo`). Null cells, plain columns and a
+ * column that is only part of a composite key have no link.
+ */
 export function foreignKeyRef(
   column: ColumnInfo,
   value: string | number | null | undefined,
 ): ObjectRef | null {
-  if (!column.references || value === null || value === undefined || value === "") return null;
-  return recordRef(column.references.table, String(value));
+  if (!column.linksTo || value === null || value === undefined || value === "") return null;
+  return recordRef(column.linksTo, String(value));
 }
 
 export { singular } from "../../data/names";

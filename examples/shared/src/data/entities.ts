@@ -1,7 +1,15 @@
 import { singular } from "./names";
 import { keys } from "./keys";
 import { ident, condition, contains, idFields } from "./sql";
-import type { DataLayer, Dataset, EntityKey, Relation, Row, TableInfo, TableName } from "./types";
+import type {
+  DataLayer,
+  Dataset,
+  EntityKey,
+  RelatedList,
+  Row,
+  TableInfo,
+  TableName,
+} from "./types";
 import { UnknownRun, type createResultStore } from "./result-store";
 
 export function createEntities(
@@ -22,12 +30,8 @@ export function createEntities(
       const own = entity(meta, row);
       if (own) out.push(own);
       for (const col of meta.columns)
-        if (col.references && row[col.name] != null) {
-          const target = await info(col.references.table);
-          const pk = target.columns.filter((c) => c.primaryKey);
-          if (pk.length === 1 && pk[0]!.name === col.references.column)
-            out.push({ table: target.name, id: String(row[col.name]) });
-        }
+        if (col.linksTo && row[col.name] != null)
+          out.push({ table: col.linksTo, id: String(row[col.name]) });
     }
     return out;
   };
@@ -41,17 +45,10 @@ type Call = <T extends Record<string, unknown>>(
   rows: T[];
   fields: { name: string }[];
 }>;
-/** "owner_id" -> "Owner", "loan_officer_id" -> "Loan officer": what a key column names, as a link's label. */
-const keyLabel = (column: string) =>
-  column
-    .replace(/_id$/, "")
-    .replaceAll("_", " ")
-    .replace(/^./, (x) => x.toUpperCase());
-
-/** One key column of a link: the column the link's rows are matched on, and the referenced column it pairs with. */
+/** One key column of a list: the column its rows are matched on, and the referenced column it pairs with. */
 interface KeyPart {
   table: TableName;
-  /** The key column, which names the link. */
+  /** The key column, which names the list. */
   column: string;
   /** The column of `table` matched against `value`. */
   match: string;
@@ -60,8 +57,8 @@ interface KeyPart {
   value: string | number;
 }
 /**
- * Key columns grouped into links as the keys they come from: the columns of one composite key (order_items' order_id
- * and customer_id, which reference two columns of orders) make one link; two keys to the same column (a satellite's
+ * Key columns grouped into lists as the keys they come from: the columns of one composite key (order_items' order_id
+ * and customer_id, which reference two columns of orders) make one list; two keys to the same column (a satellite's
  * owner and manufacturer, both an organisation's id) make two.
  */
 function group(parts: KeyPart[]) {
@@ -158,30 +155,12 @@ export function createDataApi(deps: {
       track(keys.record(table, id), [...(await entities(table, result.rows)), { table, id }]);
       return result.rows[0] ?? null;
     },
-    async relations(table, row) {
+    async related(table, row) {
       const meta = await info(table);
       const own = entity(meta, row);
       const entries = await entities(table, [row]);
-      const rel: Relation[] = [];
-      // What this record points at, one link a key, named for its column ("Owner", "Launch").
-      const outgoing = group(
-        meta.columns.flatMap((c) =>
-          c.references && row[c.name] != null
-            ? [
-                {
-                  table: c.references.table,
-                  column: c.name,
-                  match: c.references.column,
-                  pairs: c.references.column,
-                  value: row[c.name]!,
-                },
-              ]
-            : [],
-        ),
-      );
-      for (const g of outgoing)
-        rel.push({ label: keyLabel(g.column), table: g.table, where: g.where, count: 0 });
-      // What points at this record, one link a key, named as the dataset says, else from the names.
+      const rel: RelatedList[] = [];
+      // What points at this record, one list a key, named as the dataset says, else from the names.
       const pointing: KeyPart[] = [];
       for (const ref of meta.referencedBy) {
         const target = await info(ref.table);
@@ -218,7 +197,7 @@ export function createDataApi(deps: {
         );
         for (const count of counts.rows) rel[count.idx]!.count = Number(count.count);
       }
-      if (own) track(keys.relations(table, own.id), entries);
+      if (own) track(keys.related(table, own.id), entries);
       return rel;
     },
     async run(sql) {

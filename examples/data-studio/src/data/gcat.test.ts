@@ -31,12 +31,16 @@ describe("GCAT, as Data Studio loads it", () => {
     });
   });
 
-  it("links a record both ways, one link a key, named in words", async () => {
+  it("links a record both ways: its keys to records, and lists of what points at it, named in words", async () => {
     const org = await api.record("organisations", "NASA");
-    const labels = (await api.relations("organisations", org!)).map((r) => r.label);
+    const labels = (await api.related("organisations", org!)).map((r) => r.label);
     expect(labels).toEqual(expect.arrayContaining(["Satellites it owns", "Launches it ran"]));
-    const sat = await api.record("satellites", "S00002");
-    const out = (await api.relations("satellites", sat!)).map((r) => r.label);
-    expect(out).toEqual(expect.arrayContaining(["Launch", "Owner", "Manufacturer"]));
+    const satellites = (await api.catalog()).find((t) => t.name === "satellites")!;
+    const linksTo = Object.fromEntries(satellites.columns.map((c) => [c.name, c.linksTo]));
+    expect(linksTo).toMatchObject({
+      launch_id: "launches",
+      owner_id: "organisations",
+      manufacturer_id: "organisations",
+    });
   });
 });

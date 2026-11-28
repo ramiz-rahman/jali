@@ -26,7 +26,7 @@ describe("the loan book", () => {
       });
     }
     const borrower = await api.record("borrowers", "9");
-    expect(await api.relations("borrowers", borrower!)).toContainEqual(
+    expect(await api.related("borrowers", borrower!)).toContainEqual(
       expect.objectContaining({ table: "mortgages", where: { borrower_id: 9 } }),
     );
   });

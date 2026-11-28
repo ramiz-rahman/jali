@@ -16,7 +16,7 @@ import {
   formatMs,
   isNumericType,
 } from "./format";
-import { foreignKeyRef, recordRef, relationRef, rowId } from "./shared/refs";
+import { foreignKeyRef, recordRef, relatedRef, rowId } from "./shared/refs";
 
 const col = (name: string, type = "text", extra: Partial<ColumnInfo> = {}): ColumnInfo => ({
   name,
@@ -66,7 +66,10 @@ describe("relation links", () => {
     expect(rowId(cols, { order_id: 789, line_number: 2, quantity: 1 })).toBe("789:2");
   });
   it("links foreign keys to records, never nulls", () => {
-    const fk = col("customer_id", "integer", { references: { table: "customers", column: "id" } });
+    const fk = col("customer_id", "integer", {
+      references: { table: "customers", column: "id" },
+      linksTo: "customers",
+    });
     // A whole-number id is a number however it was read, so a grid's row and a link name the same object.
     expect(foreignKeyRef(fk, 69)).toEqual({
       kind: "record",
@@ -80,9 +83,9 @@ describe("relation links", () => {
     expect(recordRef("order_items", "789:2").params.id).toBe("789:2");
     expect(recordRef("codes", "007").params.id).toBe("007");
   });
-  it("turns a relation into a related ref", () => {
+  it("turns a related list into a related ref", () => {
     expect(
-      relationRef({
+      relatedRef({
         label: "Orders by Amina Okafor",
         table: "orders",
         count: 1,
@@ -96,6 +99,20 @@ describe("relation links", () => {
         value: 69,
         label: "Orders by Amina Okafor",
       },
+    });
+  });
+  it("keeps a composite key's columns whole, in one order", () => {
+    expect(
+      relatedRef({
+        label: "Order items by this order",
+        table: "order_items",
+        count: 2,
+        where: { order_id: 21, customer_id: 1 },
+      }).params,
+    ).toEqual({
+      table: "order_items",
+      where: '{"customer_id":1,"order_id":21}',
+      label: "Order items by this order",
     });
   });
   it("titles refs", () => {

@@ -44,7 +44,14 @@ export interface ColumnInfo {
   type: string;
   nullable: boolean;
   primaryKey: boolean;
+  /** The column it is a foreign key to: alone, or one part of a composite key. */
   references?: { table: TableName; column: string };
+  /**
+   * The table whose record this column's value is the id of: a key to that table's one-column primary key. A column
+   * that is only part of a composite key (order_items' customer_id, with order_id, references an order) names no
+   * record, so it has none.
+   */
+  linksTo?: TableName;
 }
 export interface TableInfo {
   name: TableName;
@@ -53,12 +60,17 @@ export interface TableInfo {
   referencedBy: { table: TableName; column: string }[];
 }
 
-export interface Relation {
+/**
+ * Rows that point at a record, one list a key: "Launches of this rocket". `where` is the key's columns and this
+ * record's values, so a composite key is matched whole. What a record points at is its own key columns
+ * (`ColumnInfo.linksTo`), not a list.
+ */
+export interface RelatedList {
   label: string;
   table: TableName;
   where: Record<string, string | number>;
   count: number;
-} // e.g. "Orders by this customer"
+}
 
 /** A query run's results live in a result store by handle; grid, chart and inspector share the handle, never a copy. */
 export interface ResultHandle {
@@ -85,7 +97,8 @@ export interface DataApi {
   catalog(): Promise<TableInfo[]>;
   rows(table: TableName, opts: RowsQuery): Promise<{ rows: Row[]; total: number }>;
   record(table: TableName, id: string): Promise<Row | null>;
-  relations(table: TableName, row: Row): Promise<Relation[]>;
+  /** The lists of rows that point at this one, each counted. */
+  related(table: TableName, row: Row): Promise<RelatedList[]>;
   run(sql: string): Promise<ResultHandle>;
   resultRows(runId: string, offset: number, limit: number): Row[];
   /** Mutations write to PGlite and return the entity keys they changed, for invalidation. */
@@ -97,7 +110,7 @@ export interface Keys {
   catalog(): readonly unknown[];
   rows(table: TableName, opts: RowsQuery): readonly unknown[];
   record(table: TableName, id: string): readonly unknown[];
-  relations(table: TableName, id: string): readonly unknown[];
+  related(table: TableName, id: string): readonly unknown[];
   result(runId: string): readonly unknown[];
   resultPage(runId: string, offset: number, limit: number): readonly unknown[];
 }
@@ -106,7 +119,7 @@ export interface DataLayer {
   api: DataApi;
   keys: Keys;
   queryClient: QueryClient;
-  /** After a mutation: invalidate every cached query that contains any of these entities (rows lists, records, relations, result sets that include them). */
+  /** After a mutation: invalidate every cached query that contains any of these entities (rows lists, records, related lists, result sets that include them). */
   invalidateEntities(keys: EntityKey[]): Promise<void>;
   /** Count of network-equivalent fetches (PGlite calls), for proving "no extra request" in the demo. */
   stats(): { fetches: number; cacheHits: number };

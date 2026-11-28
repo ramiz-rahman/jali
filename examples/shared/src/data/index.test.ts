@@ -39,22 +39,26 @@ describe("data layer", () => {
       "Invalid filter column",
     );
   });
-  it("describes outgoing and incoming relations", async () => {
-    const order = await api.record("orders", "21");
-    const relations = await api.relations("orders", order!);
-    expect(relations).toContainEqual({
-      label: "Customer",
-      table: "customers",
-      where: { id: 1 },
-      count: 1,
-    });
+  it("lists the rows that point at a record, a composite key whole; what it points at is its key columns", async () => {
     const customer = await api.record("customers", "1");
-    expect(await api.relations("customers", customer!)).toContainEqual({
-      label: "Orders by this customer",
-      table: "orders",
-      where: { customer_id: 1 },
-      count: 2,
-    });
+    expect(await api.related("customers", customer!)).toEqual([
+      { label: "Orders by this customer", table: "orders", where: { customer_id: 1 }, count: 2 },
+    ]);
+    const order = await api.record("orders", "21");
+    expect(await api.related("orders", order!)).toEqual([
+      {
+        label: "Order items by this order",
+        table: "order_items",
+        where: { order_id: 21, customer_id: 1 },
+        count: 2,
+      },
+    ]);
+    // An order's customer is its key column, not a list: the catalog says which record it names.
+    const orders = (await api.catalog()).find((t) => t.name === "orders")!;
+    expect(orders.columns.find((c) => c.name === "customer_id")?.linksTo).toBe("customers");
+    const items = (await api.catalog()).find((t) => t.name === "order_items")!;
+    expect(items.columns.find((c) => c.name === "order_id")?.linksTo).toBe("orders");
+    expect(items.columns.find((c) => c.name === "customer_id")?.linksTo).toBeUndefined();
   });
   it("invalidates affected entities and lists without touching others", async () => {
     const opts = { where: { customer_id: 11 } };
@@ -63,8 +67,8 @@ describe("data layer", () => {
       queryFn: () => api.record("customers", "11"),
     });
     await queryClient.fetchQuery({
-      queryKey: keys.relations("customers", "11"),
-      queryFn: () => api.relations("customers", customer!),
+      queryKey: keys.related("customers", "11"),
+      queryFn: () => api.related("customers", customer!),
     });
     await queryClient.fetchQuery({
       queryKey: keys.rows("customers", {}),
@@ -81,7 +85,7 @@ describe("data layer", () => {
     await layer.invalidateEntities(await api.updateRow("customers", "11", { name: "Changed" }));
     for (const k of [
       keys.record("customers", "11"),
-      keys.relations("customers", "11"),
+      keys.related("customers", "11"),
       keys.rows("customers", {}),
       keys.rows("orders", opts),
     ])
@@ -107,8 +111,8 @@ describe("data layer", () => {
         affected: true,
       },
       {
-        key: keys.relations("customers", "1"),
-        fn: () => api.relations("customers", customer!),
+        key: keys.related("customers", "1"),
+        fn: () => api.related("customers", customer!),
         affected: true,
       },
       {

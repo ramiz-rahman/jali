@@ -86,8 +86,12 @@ export function createCatalog(
             nullable: c.is_nullable === "YES",
             primaryKey: cs.some((x) => x.constraint_type === "PRIMARY KEY"),
           };
-          if (fk?.foreign_table && fk.foreign_column)
+          if (fk?.foreign_table && fk.foreign_column) {
             col.references = { table: fk.foreign_table, column: fk.foreign_column };
+            const target = primaryKeys.get(fk.foreign_table) ?? [];
+            if (target.length === 1 && target[0] === fk.foreign_column)
+              col.linksTo = fk.foreign_table;
+          }
           return col;
         }),
       referencedBy: constraints.rows

@@ -53,12 +53,13 @@ export function useRecord(table: TableName, id: string, options?: Pause) {
     layer.queryClient,
   );
 }
-export function useRelations(table: TableName, id: string, row: Row, options?: Pause) {
+/** The lists of rows that point at a record. */
+export function useRelated(table: TableName, id: string, row: Row, options?: Pause) {
   const layer = useDataLayer();
   return useQuery(
     {
-      queryKey: layer.keys.relations(table, id),
-      queryFn: () => layer.api.relations(table, row),
+      queryKey: layer.keys.related(table, id),
+      queryFn: () => layer.api.related(table, row),
       ...activity(options),
     },
     layer.queryClient,

@@ -4,9 +4,32 @@ import { definePane, type PaneProps } from "jali-layout/react";
 import { useMemo } from "react";
 import { TableGrid } from "./table";
 
+/**
+ * The rows a related pane lists: its one key column and value, or a composite key's `where` (relatedRef, refs.ts). A
+ * `where` that isn't columns and values (a link edited by hand) is read as no `where`.
+ */
+function whereOf({ column, value, where }: Params): Record<string, string | number> {
+  const whole = typeof where === "string" ? parseWhere(where) : undefined;
+  return whole ?? { [String(column)]: typeof value === "number" ? value : String(value) };
+}
+function parseWhere(text: string): Record<string, string | number> | undefined {
+  try {
+    const v: unknown = JSON.parse(text);
+    if (typeof v !== "object" || v === null || Array.isArray(v)) return undefined;
+    const entries = Object.entries(v);
+    return entries.length &&
+      entries.every(([, x]) => typeof x === "string" || typeof x === "number")
+      ? (v as Record<string, string | number>)
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function RelatedPane(p: PaneProps) {
-  const { table, column, value, label } = p.params;
-  const where = useMemo(() => ({ [String(column)]: value as string | number }), [column, value]);
+  const { table, label } = p.params;
+  const key = JSON.stringify(whereOf(p.params));
+  const where = useMemo(() => JSON.parse(key) as Record<string, string | number>, [key]);
   return (
     <TableGrid
       {...p}
@@ -22,10 +45,11 @@ export function RelatedPane(p: PaneProps) {
  * customer", Loan review's "Loan history"), so a link that names the same rows another way goes to the pane already
  * showing them. Every kind that `shows: "related"` uses this, so they still match across kinds.
  */
-export const relatedIdentity = ({ table, column, value }: Params) => [
-  String(table),
-  String(column),
-  String(value),
+export const relatedIdentity = (params: Params) => [
+  String(params.table),
+  ...Object.entries(whereOf(params))
+    .sort(([a], [b]) => a.localeCompare(b))
+    .flatMap(([column, value]) => [column, String(value)]),
 ];
 
 export const relatedKind = definePane("related", {
