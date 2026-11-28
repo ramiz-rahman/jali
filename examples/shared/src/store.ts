@@ -125,6 +125,12 @@ export const text = (v: unknown): string | undefined => (typeof v === "string" ?
 export const nonEmpty = (v: unknown): string | undefined =>
   typeof v === "string" && v ? v : undefined;
 
+/** A reader that also takes null, as itself: an id or a choice that may be none (`orNull(text)`). */
+export const orNull =
+  <T>(read: (v: unknown) => T | undefined) =>
+  (v: unknown): T | null | undefined =>
+    v === null ? null : read(v);
+
 /** The entries of an array that `item` can read; undefined when `v` is not an array. */
 export function arrayOf<T>(v: unknown, item: (x: unknown) => T | undefined): T[] | undefined {
   if (!Array.isArray(v)) return undefined;
