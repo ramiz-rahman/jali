@@ -52,8 +52,6 @@ export function QueueRail({
           <b>Underwriting queue</b>
           <span className="pk-meta">
             <span className="rail-count">{waiting}</span> waiting
-            {/* J/K are keys: a phone's sheet is touched. */}
-            {sheet ? null : " · J/K to move"}
           </span>
         </div>
         {sheet ? null : (
