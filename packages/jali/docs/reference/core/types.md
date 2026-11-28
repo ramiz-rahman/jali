@@ -1314,7 +1314,7 @@ interface Command {
 }
 ```
 
-A command. `run` gets the instance. Your own commands go in `createJali({ commands })`, with a group of your own if you like. `keys` binds your command, written as `keyboard.keymap` writes keys (`"Mod+B"`, or several). They are bound as written, and `keyboard.keymap` can rebind or unbind them. `disabled` is asked each time ⌘K lists commands and each time the command's key is pressed: return `true` while it can't run, or the reason as text. Whether any command can run now is in [`listCommands`](../core.md#listcommands) (`disabled`, `reason`).
+A command. `run` gets the instance. Your own commands go in `createJali({ commands })`, with a group of your own if you like. `keys` binds your command, written as `keyboard.keymap` writes keys (`"Mod+B"`, or several). They are bound as written, and `keyboard.keymap` can rebind or unbind them. A command with one of Jali's ids (`layout.reset`) replaces Jali's: ⌘K lists yours in its place, and Jali's keys for it run yours. `disabled` is asked each time ⌘K lists commands and each time the command's key is pressed: return `true` while it can't run, or the reason as text. Whether any command can run now is in [`listCommands`](../core.md#listcommands) (`disabled`, `reason`).
 
 ### Keymap
 

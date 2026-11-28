@@ -92,7 +92,8 @@ export interface JaliOptions<
   pageTheme?: boolean;
   /** Your own commands: listed in ⌘K after Jali's, each with its own `keys` and a `disabled` check if it needs one
    *  (`{ id: "app.refresh", title: "Refresh data", group: "App", keys: "Mod+K Mod+U", run: () => refetch() }`).
-   *  `keyboard.keymap` rebinds or unbinds them like Jali's. A Jali id wins. */
+   *  `keyboard.keymap` rebinds or unbinds them like Jali's. One with one of Jali's ids replaces Jali's command, in ⌘K
+   *  and on its keys (Jali's own buttons and menus still run Jali's action). */
   commands?: readonly Command[];
   /**
    * Jali's keys: which it takes, what they are bound to, and which the app keeps.
