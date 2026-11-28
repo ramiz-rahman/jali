@@ -146,6 +146,9 @@ describe("the trips workspace", () => {
     vi.useFakeTimers();
     const { jali, location, services } = testJali();
     jali.actions.select("overview", dayRef(6));
+    // The day and the map follow the overview first: a map that moves to another day rests on that day's first place,
+    // dropping one chosen on its old day, as a person's next click always comes after.
+    vi.advanceTimersByTime(250);
     selectPlace(jali, services, "nai-harn", { from: "day" });
     // The follow, then the address: a replace is written at most every 250 ms.
     vi.advanceTimersByTime(250);
