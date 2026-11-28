@@ -196,7 +196,13 @@ export {
 } from "./features/feature";
 export { chooserFeature, paletteFeature, settingsFeature } from "./features/dialogs";
 export { renameFeature } from "./features/rename";
-export { popOutFeature, type PopOutWindow } from "./features/pop-out";
+export {
+  createPopOutWindow,
+  popOutFeature,
+  type FloatingWindow,
+  type PopOutMarkup,
+  type PopOutWindow,
+} from "./features/pop-out";
 export { urlSync } from "./url/feature";
 export {
   chooserEn,
@@ -266,6 +272,8 @@ export {
 } from "./dom/direction";
 export { observeResize } from "./dom/resize";
 export { watchKeyboard, watchMeasure, type MeasureOptions } from "./dom/measure";
+export { pressedFeature, type PressedMarkup } from "./features/pressed";
+export { foldWords, stackWords } from "./state/room-words";
 
 // ---------- drags, dividers and the instance's geometry ----------
 export { isDividerDragging, startDividerDrag } from "./gestures/divider-drag";

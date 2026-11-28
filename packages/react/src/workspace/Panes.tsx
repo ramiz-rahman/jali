@@ -32,6 +32,7 @@ import { Strip, useFocusIntoStrip } from "./Scroller";
 import { useEngaged, useMeasure } from "./element";
 import { useReshapeMotion } from "./motion";
 import { DragLayer } from "./DragLayer";
+import { useFoldAnnouncements, useStackAnnouncement } from "./announce";
 import { useFullScreen } from "./fullscreen";
 
 /** A data-* flag on the layout: present and empty when on, absent when off. */
@@ -155,16 +156,18 @@ function usePlacement(store: JaliStore) {
 
 /**
  * The layout's element as it lives: measured into the core (once its panes hydrate, for an instance that hydrates a
- * server's HTML, read on its first render; the store says what the room changes), its reshape motion, the browser's
- * full screen, focus kept on the focused pane and brought into its row. Each pane's content renders once in a flat list
+ * server's HTML, read on its first render), its reshape motion, the browser's full screen, what the room changing
+ * says, focus kept on the focused pane and brought into its row. Each pane's content renders once in a flat list
  * (content.tsx), but not while hydrating, when it is inside the frames.
  */
 function useLayoutElement(store: ReactJaliStore, where: ReturnType<typeof usePlacement>) {
-  const { m, view, placed } = where;
+  const { m, view, area, placed } = where;
   const hydrating = useRef(!useHydrated()).current;
   const ref = useMeasure(store, hydrating);
   const sliding = useReshapeMotion(useUi((s) => s.reshapes));
   useFullScreen(store, m);
+  useFoldAnnouncements(store, m, area);
+  useStackAnnouncement(store, m, placed.stacked);
   useKeepFocus(store, m, view);
   useFocusIntoStrip(store);
   const hosts = useContentHosts(store, !hydrating);

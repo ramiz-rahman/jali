@@ -8,7 +8,7 @@
 import type { ComponentType, ReactNode } from "react";
 import type { NodeId } from "@jali/core";
 import { partsReader } from "@jali/core/adapter";
-import type { ReactPopOut } from "./pop-out";
+import type { FloatingWindow } from "@jali/core/adapter";
 
 export interface ReactParts {
   /** ⌘K's palette (`palette()`). */
@@ -20,7 +20,7 @@ export interface ReactParts {
   /** The field that renames a pane in place (`rename()`). */
   renameField: ComponentType<{ pane: NodeId; title: string }>;
   /** Pop out's window as the chrome reads it (`popOut()`): the core's window, and where a popped-out pane renders. */
-  popOut: ReactPopOut;
+  popOut: FloatingWindow;
 }
 
 /** A part one of React's features gave the instance, if it has that feature. */

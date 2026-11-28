@@ -22,7 +22,8 @@ const files = (dir: string): string[] =>
         ? [p]
         : [];
   });
-const code = files(src)
+// And core's features that mark React's controls through the DOM port (pressed()'s data-pressed).
+const code = [...files(src), ...files(join(__dirname, "../../core/src/features"))]
   .map((f) => readFileSync(f, "utf8"))
   .join("\n");
 

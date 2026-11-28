@@ -1,4 +1,4 @@
-/** data-pressed (the `pressed()` feature, react/src/features/pressed.ts): on Jali's controls while held, by the pointer or by Space or Enter. */
+/** data-pressed (the `pressed()` feature, core/src/features/pressed.ts): on Jali's controls while held, by the pointer or by Space or Enter. */
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row, tabs } from "@jali/core";
