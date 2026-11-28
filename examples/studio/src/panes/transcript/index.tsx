@@ -28,7 +28,7 @@ import type { SegmentData } from "../../sessions/types";
 import { asBoolean } from "../../storage";
 import { useHandlers } from "../../ui/lib/useHandlers";
 import { useListbox } from "../../ui/lib/listbox";
-import { usePaneActions, type PaneAction } from "../shared/actions";
+import { usePaneActions } from "../shared/actions";
 import { clip } from "../clip";
 import { openFollowing } from "../shared/links";
 import { KIND, segmentOf } from "../shared/refs";
@@ -164,19 +164,20 @@ function Transcript({
       run: () => setFollow(!follow),
       face: "auto-scroll",
     },
-    get: session.clock
-      ? {
-          id: "get",
-          title: "Time the lines on the mission clock (GET)",
-          tip: "Time the lines on the mission clock (GET), as NASA's transcript prints them",
-          latched: onGet,
-          run: () => setOnGet(!onGet),
-          face: "GET",
-        }
-      : undefined,
+    // The mission clock latch, only for a session that has one.
+    ...(session.clock && {
+      get: {
+        id: "get",
+        title: "Time the lines on the mission clock (GET)",
+        tip: "Time the lines on the mission clock (GET), as NASA's transcript prints them",
+        latched: onGet,
+        run: () => setOnGet(!onGet),
+        face: "GET",
+      },
+    }),
   };
   const onActionKey = usePaneActions([
-    ...Object.values(actions).filter((a): a is PaneAction => a !== undefined),
+    ...Object.values(actions),
     {
       id: "peek",
       title: "Peek",
