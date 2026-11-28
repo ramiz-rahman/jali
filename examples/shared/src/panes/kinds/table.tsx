@@ -1,8 +1,8 @@
 import { TableIcon } from "@phosphor-icons/react/dist/csr/Table";
 import { definePane, useJaliState, type PaneProps } from "jali-layout/react";
 import { sameRef } from "jali-layout";
-import { useEffect, useMemo, useState } from "react";
-import type { Row, TableName, ColumnInfo } from "../../data/types";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ObjectRef, Row, TableName, ColumnInfo } from "../../data/types";
 import { Grid, type GridColumn } from "../grid/Grid";
 import { useTableInfo, isLoading } from "../../data/hooks";
 import { formatCount } from "../format";
@@ -33,7 +33,6 @@ export function TableGrid({
   const info = cat.data;
   const [sort, setSort] = useState<SortState>(null);
   const [filters, setFilters] = useState<Record<string, string>>({});
-  const [selected, setSelected] = useState<number | null>(null);
 
   // What the person typed: a number column matches the number, a text column any value that contains the text.
   const { where, contains } = useMemo(() => {
@@ -54,23 +53,9 @@ export function TableGrid({
   const w = useWindowRows(table, { where, contains, orderBy: order }, paused);
   // A filter or sort keeps the selection on the same row; a row filtered out stays in the following detail, noted.
   const refOf = (row: Row) => (info ? recordRef(table, rowId(info.columns, row)) : null);
-  const report = useSelectionAcrossResults(
-    JSON.stringify([where, contains, order]),
-    w,
-    info ? refOf : null,
-    setSelected,
-    select,
-  );
-  // The cursor sits on what Jali has selected for this list: the row its following detail shows as the layout opens
-  // (the kind `selects: "record"`), or one a link or Back gives it. A row past the loaded window isn't marked.
-  const jaliSelected = useJaliState((s) => s.selection[node.id]?.ref);
-  useEffect(() => {
-    if (!jaliSelected) return;
-    const i = w.rows.findIndex((r) => sameRef(refOf(r) ?? undefined, jaliSelected));
-    if (i >= 0) setSelected(w.offset + i);
-    // refOf is remade each render; the rows and the selection are what change what it finds.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [jaliSelected, w.rows, w.offset]);
+  const results = JSON.stringify([where, contains, order]);
+  const report = useSelectionAcrossResults(results, w, info ? refOf : null, select);
+  const selected = useCursorAt(node.id, results, w, refOf);
 
   if (isLoading(cat) || cat.isError || !info || w.q.isError) {
     return <PaneGate queries={[cat, w.q]} gone={!info ? `Table "${table}"` : undefined} />;
@@ -108,7 +93,6 @@ export function TableGrid({
           startOffset={w.offset}
           onRange={w.onRange}
           selected={selected}
-          onSelect={setSelected}
           focused={focused}
           empty={<NoRows filtered={filtered} />}
           rowRef={refOf}
@@ -129,6 +113,34 @@ export function TableGrid({
       )}
     </Shell>
   );
+}
+
+/**
+ * Where the cursor is: the row of what Jali has selected for this list (the row its following detail shows as the
+ * layout opens, the kind being `selects: "record"`; one a click, J/K, a link or Back gives it). Derived, never stored.
+ * A row scrolled past the loaded window keeps its place while the same results are shown; one Jali selects that isn't
+ * loaded isn't marked.
+ */
+function useCursorAt(
+  list: string,
+  results: string,
+  w: { rows: Row[]; offset: number },
+  refOf: (row: Row) => ObjectRef | null,
+): number | null {
+  const selectedRef = useJaliState((s) => s.selection[list]?.ref);
+  const kept = useRef<{ results: string; ref: ObjectRef; at: number } | null>(null);
+  const found = selectedRef
+    ? w.rows.findIndex((r) => sameRef(refOf(r) ?? undefined, selectedRef))
+    : -1;
+  const was = kept.current;
+  const at =
+    found >= 0
+      ? w.offset + found
+      : was && was.results === results && sameRef(was.ref, selectedRef)
+        ? was.at
+        : null;
+  kept.current = at === null || !selectedRef ? null : { results, ref: selectedRef, at };
+  return at;
 }
 
 /** The grid's bar: how many rows there are, and Clear once a sort or filter is on. */

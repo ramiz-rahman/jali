@@ -29,8 +29,10 @@ interface Props {
   /** Absolute index of rows[0]. */
   startOffset: number;
   onRange(start: number, end: number): void;
+  /** The cursor's row. A grid whose rows are objects derives it from Jali's selection (TableGrid). */
   selected: number | null;
-  onSelect(i: number): void;
+  /** A grid whose rows have no ref keeps its own cursor (a query's result). */
+  onSelect?(i: number): void;
   rowRef?(row: Row): ObjectRef | null;
   link?(value: string | number | null, row: Row, column: GridColumn): ObjectRef | null;
   select?(ref: ObjectRef | null): void;
@@ -170,7 +172,7 @@ export function Grid(p: Props) {
     return row ? (p.rowRef?.(row) ?? null) : null;
   };
   const selectAt = (i: number) => {
-    p.onSelect(i);
+    p.onSelect?.(i);
     p.select?.(refAt(i));
   };
   // Opening a row selects it first, so the detail it opens follows the list (or the list's detail shows it).
