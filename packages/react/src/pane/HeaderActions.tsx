@@ -5,7 +5,6 @@ import {
   own,
   buttonsOf,
   tuckHome,
-  type Chrome,
   type PaneButton,
 } from "@jali/core/adapter";
 import { useJaliIcons } from "../icons/context";
@@ -15,21 +14,8 @@ import { useKeymap } from "../state/ssr";
 import { useCanPopOut, usePoppedOut } from "./popped";
 import { paneActionsOf, popOutItem, type PaneActionId } from "./actions";
 import { ICON } from "../icons/sized";
-import { menuAt, type MenuAt } from "../a11y/Menu";
-import type { NarrowLevel } from "./header-width";
-
-interface P {
-  id: string;
-  title: string;
-  zoomed: boolean;
-  chrome: Chrome;
-  /** The header shows a tab strip. */
-  tabs: boolean;
-  /** How far a narrow header has given way (header-width.ts): 1 or more, the buttons the menu also offers move into it. */
-  narrow?: NarrowLevel;
-  /** Open the pane's menu, from the ⋯ button. */
-  onMenu: (at: MenuAt, opener: HTMLElement) => void;
-}
+import { menuAt } from "../a11y/Menu";
+import { useFrame } from "./frame-context";
 
 /** The menu item each button stands for: the ⋯ shows when the menu offers something no button does. */
 const COVERS: Record<PaneButton, PaneActionId> = {
@@ -70,7 +56,14 @@ const samePlan = (a: Plan, b: Plan) =>
  * The header's buttons (`buttons`: Jali's choice unless the app's), then ⋯ for the rest of the pane's menu: 26px
  * targets, 4px apart. Tuck is a plain minus: it puts the pane behind the pane it would join.
  */
-export function HeaderActions({ id, title, zoomed, chrome, tabs, narrow = 0, onMenu }: P) {
+export function HeaderActions() {
+  // How far a narrow header has given way (`narrow`, header-width.ts): 1 or more, the buttons the menu also offers
+  // move into it. A header that shows a tab strip (`tabs`) has no Close of its own unless the chrome says so.
+  const { node, frame, face, chrome, narrow, openMenu } = useFrame();
+  const { id } = node;
+  const { title } = face;
+  const { zoomed } = frame;
+  const tabs = !!frame.group;
   const icon = useJaliIcons();
   const store = useStore();
   const { pane: t, keys } = store.messages;
@@ -186,7 +179,10 @@ export function HeaderActions({ id, title, zoomed, chrome, tabs, narrow = 0, onM
         aria-haspopup="menu"
         title={keys.withKeys(t.menuTip, "Shift+F10")}
         onClick={(e) =>
-          onMenu(menuAt(e.currentTarget, store.get().dir, { end: true }), e.currentTarget)
+          openMenu(
+            { pane: id, ...menuAt(e.currentTarget, store.get().dir, { end: true }) },
+            e.currentTarget,
+          )
         }
       >
         <icon.menu {...ICON.header} aria-hidden />

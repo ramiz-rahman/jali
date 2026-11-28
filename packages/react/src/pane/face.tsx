@@ -59,7 +59,8 @@ function faceOf(env: Parameters<typeof titleOf>[0], node: PaneNode, r: Reports):
 export function usePaneFace(node: PaneNode): PaneFace {
   const store = useStore();
   const r = useUi((s) => reportsOf(s, node.id), shallow);
-  return faceOf(store.env, node, r);
+  // The same object while they are the same: a frame's context and a tab's effects depend on it.
+  return useMemo(() => faceOf(store.env, node, r), [store, node, r]);
 }
 
 /**

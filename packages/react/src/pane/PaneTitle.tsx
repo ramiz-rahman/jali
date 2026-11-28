@@ -1,46 +1,47 @@
-import type { NodeId, PaneNode } from "@jali/core";
-import type { ComponentType } from "react";
-import { FollowControl } from "./FollowControl";
-import { PaneIcon, PaneMarks, type PaneFace } from "./face";
+import { can, type Chrome, type JaliStore } from "@jali/core/adapter";
+import type { NodeId } from "@jali/core";
+import { partOf } from "../features/feature-parts";
+import { useStore } from "../state/context";
 import { useUi } from "../state/select";
+import { titleId } from "../dom/ids";
+import { FollowControl } from "./FollowControl";
+import { PaneIcon, PaneMarks } from "./face";
+import { useFrame } from "./frame-context";
 
-interface Props {
-  node: PaneNode;
-  /** It fills a role in the curated page on screen: what it shows goes beside the role's name. */
-  role: boolean;
-  /** The title's DOM id, which names the pane's region. */
-  id: string;
-  face: PaneFace;
-  /** The rename field, shown in the title's place while it is renamed. */
-  field: ComponentType<{ pane: NodeId; title: string }> | undefined;
-  /** The Following / Kept toggle shows (`Chrome.follow`). */
-  follow: boolean;
-  /** The "Opened" badge's text, when the pane was opened by a link and the boundary is a tint. */
-  badge: string | undefined;
-  /** Opens the rename field if the title can be renamed now; says whether it did. */
-  rename: () => boolean;
+/** Opens the rename field if the title can be renamed now (never in a page's Single view); says whether it did. */
+function startRename(store: JaliStore, id: NodeId, chrome: Chrome) {
+  if (!chrome.rename || !can(store, "startRename", id).ok) return false;
+  store.actions.startRename(id);
+  return true;
 }
 
-/** A pane's title, and what is said beside it, for a pane on its own (a tab strip names its panes itself). */
-export function PaneTitle(props: Props) {
-  const { node, role, face, field: Field, badge, rename } = props;
+/**
+ * A pane's title, and what is said beside it, for a pane on its own (a tab strip names its panes itself). `role`: it
+ * fills a role in the curated page on screen, so what it shows goes beside the role's name. `badge`: the "Opened"
+ * badge's text, when a link opened it and the boundary is a tint.
+ */
+export function PaneTitle({ role, badge }: { role: boolean; badge: string | undefined }) {
+  const store = useStore();
+  const { node, face, chrome } = useFrame();
   const { title, shows } = face;
   const renaming = useUi((s) => s.renaming?.pane === node.id);
+  // The rename field, if the instance has renaming (rename()), in the title's place while it is renamed.
+  const Field = partOf(store.env, "renameField");
   return (
     <div className="jali-pane-title">
       <PaneIcon node={node} at="title" />
       <h2
-        id={props.id}
+        id={titleId(store.dom.id, node.id)}
         onDoubleClick={(e) => {
           // A title that can be renamed opens the field; anywhere else in the header maximises.
-          if (rename()) e.stopPropagation();
+          if (startRename(store, node.id, chrome)) e.stopPropagation();
         }}
       >
         {renaming && Field ? <Field pane={node.id} title={title} /> : title}
       </h2>
       {role && shows !== title ? <span className="jali-pane-sub">{shows}</span> : null}
       <PaneMarks face={face} labelled />
-      {props.follow ? <FollowControl node={node} /> : null}
+      {chrome.follow ? <FollowControl node={node} /> : null}
       {badge === undefined ? null : <span className="jali-badge jali-badge-opened">{badge}</span>}
     </div>
   );

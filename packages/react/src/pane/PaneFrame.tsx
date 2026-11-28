@@ -1,5 +1,4 @@
 import {
-  can,
   paneDomId,
   roleOf,
   sameFrame,
@@ -8,7 +7,7 @@ import {
   type Chrome,
 } from "@jali/core/adapter";
 import type { NodeId, PaneNode } from "@jali/core";
-import { memo, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import { memo, useMemo, useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { focusOnEnter, PaneOutlet, usePaneParts } from "./content";
 import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
 import { useCan, useUi } from "../state/select";
@@ -19,7 +18,7 @@ import { PaneHeader } from "./PaneHeader";
 import { PaneTitle } from "./PaneTitle";
 import { TabStrip } from "./TabStrip";
 import { usePaneFace } from "./face";
-import { partOf } from "../features/feature-parts";
+import { FrameContext, useFrame } from "./frame-context";
 import { useInert } from "./inert";
 import { useHasHeaderControls } from "./header-slot";
 import { useNarrowHeader } from "./header-width";
@@ -60,13 +59,6 @@ function paneRole(store: ReactJaliStore, page: boolean, node: PaneNode) {
 /** A grip only where the pane may be dragged: Jali's chrome (never a page's Single view), and the app's `allow`. */
 const useGrip = (id: NodeId, chrome: Chrome) => useCan("startDrag", id).ok && chrome.draggable;
 
-/** Opens the rename field if the title can be renamed now (never in a page's Single view); says whether it did. */
-function startRename(store: JaliStore, id: NodeId, chrome: Chrome) {
-  if (!chrome.rename || !can(store, "startRename", id).ok) return false;
-  store.actions.startRename(id);
-  return true;
-}
-
 /** Where the pane sits: its rect in the workspace, or the whole window in full screen. */
 function paneStyle({ rect, hidden }: Frame, full: boolean): CSSProperties {
   if (full) return { position: "fixed", inset: 0 };
@@ -96,16 +88,6 @@ function paneClass(
   ]
     .filter(Boolean)
     .join(" ");
-}
-
-/** The pane's parts, wherever its content renders (content.tsx); the content's own controls (useHeaderActions), and
- *  how far a narrow header has given way to keep its title. */
-function useHeaderFit(id: NodeId) {
-  const parts = usePaneParts(id);
-  const tools = useHasHeaderControls(parts.header);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const narrow = useNarrowHeader(headerRef, tools ? 2 : 1);
-  return { parts, tools, headerRef, narrow };
 }
 
 /** The pane in a curated page: whether there is one, and how opened panes are told apart. */
@@ -139,38 +121,65 @@ const regionName = (store: JaliStore, title: string, label: string | undefined, 
     : { "aria-labelledby": titleId(store.dom.id, id) };
 
 /** A tab strip in the header, for a pane shown as one of a group's tabs. */
-function GroupLead(props: { group: NonNullable<Frame["group"]>; node: PaneNode; chrome: Chrome }) {
+function GroupLead({ group }: { group: NonNullable<Frame["group"]> }) {
+  const { node, chrome } = useFrame();
   // A curated page in Single: the page tabs name the one view and choose it, so the header is visually hidden and
   // offers nothing (no tab, grip, tuck, maximise or close) that a keyboard user could land on unseen.
-  const hiddenRef = useInert(props.chrome.header === "hidden");
+  const hiddenRef = useInert(chrome.header === "hidden");
   return (
     <>
       <div className="jali-bare-inert" ref={hiddenRef}>
-        <TabStrip group={props.group} owner={props.node.id} />
+        <TabStrip group={group} owner={node.id} />
       </div>
       {/* The shown tab's: a tab that follows a list says so, and can be kept, as a pane on its own can. */}
-      {props.chrome.follow ? <FollowControl node={props.node} compact /> : null}
+      {chrome.follow ? <FollowControl node={node} compact /> : null}
     </>
   );
+}
+
+/**
+ * What the frame knows, for its header's parts (frame-context.ts): its own face only (another pane's title or marks
+ * don't re-render it), its parts wherever its content renders (content.tsx), the content's own controls
+ * (useHeaderActions), how far a narrow header has given way to keep its title, its grip, and its menu, which gives
+ * focus back to what opened it (the ⋯ button, the pane for a right-click or Shift+F10), else the pane.
+ */
+function useFrameValue(frame: Frame, chrome: Chrome) {
+  const { node } = frame;
+  const store = useStore();
+  const menu = useMenu<PaneMenuAt>(() => store.dom.pane(node.id));
+  const face = usePaneFace(node);
+  const parts = usePaneParts(node.id);
+  const tools = useHasHeaderControls(parts.header);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const narrow = useNarrowHeader(headerRef, tools ? 2 : 1);
+  const draggable = useGrip(node.id, chrome);
+  const value = useMemo(
+    () => ({
+      node,
+      frame,
+      chrome,
+      face,
+      headerRef,
+      narrow,
+      slot: parts.header,
+      tools,
+      draggable,
+      openMenu: menu.open,
+    }),
+    [node, frame, chrome, face, narrow, parts.header, tools, draggable, menu.open],
+  );
+  return { value, menu, parts };
 }
 
 export const PaneFrame = /* @__PURE__ */ memo(
   function PaneFrame({ frame, chrome, dropTarget }: Props) {
     const { node, hidden, focused, zoomed, covered, group } = frame;
     const store = useStore();
-    // What opened it (the ⋯ button, the pane for a right-click or Shift+F10) gets focus back; else the pane.
-    const menu = useMenu<PaneMenuAt>(() => store.dom.pane(node.id));
-    // The rename field, if the instance has renaming (rename()).
-    const RenameField = partOf(store.env, "renameField");
-    // Its own face only: another pane's title or marks don't re-render this frame.
-    const face = usePaneFace(node);
-    const { title } = face;
-    const dirty = !!face.unsaved;
+    const { value, menu, parts } = useFrameValue(frame, chrome);
+    const { face, narrow } = value;
     const coveredRef = useInert(covered);
     const isDragged = useUi((s) => s.dnd?.dragged === node.id);
-    const { parts, tools, headerRef, narrow } = useHeaderFit(node.id);
     const { role, origin, boundary, badge } = usePagePlace(store, node);
-    const draggable = useGrip(node.id, chrome);
     const named = useWorkspaceLabel();
     const full = useFullScreen(node.id, hidden);
     const dom = store.dom.id;
@@ -181,7 +190,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
         {...face.attributes}
         id={paneDomId(dom, node.id)}
         role="region"
-        {...regionName(store, title, named.label, node.id)}
+        {...regionName(store, face.title, named.label, node.id)}
         tabIndex={-1}
         data-pane={node.id}
         data-kind={node.ref.kind}
@@ -192,7 +201,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
         data-zoomed={flag(zoomed)}
         data-dragged={flag(isDragged)}
         data-drop-target={flag(dropTarget)}
-        data-unsaved={flag(dirty)}
+        data-unsaved={flag(!!face.unsaved)}
         data-origin={origin}
         data-boundary={boundary}
         data-covered={flag(covered)}
@@ -209,35 +218,11 @@ export const PaneFrame = /* @__PURE__ */ memo(
         className={paneClass(frame, chrome, { full, isDragged, dropTarget })}
         style={paneStyle(frame, full)}
       >
-        <PaneHeader
-          store={store}
-          node={node}
-          chrome={chrome}
-          title={title}
-          zoomed={zoomed}
-          tabs={!!group}
-          draggable={draggable}
-          headerRef={headerRef}
-          header={parts.header}
-          tools={tools}
-          narrow={narrow}
-          openMenu={menu.open}
-        >
-          {group ? (
-            <GroupLead group={group} node={node} chrome={chrome} />
-          ) : (
-            <PaneTitle
-              node={node}
-              role={!!role}
-              id={titleId(dom, node.id)}
-              face={face}
-              field={RenameField}
-              follow={chrome.follow}
-              badge={badge}
-              rename={() => startRename(store, node.id, chrome)}
-            />
-          )}
-        </PaneHeader>
+        <FrameContext.Provider value={value}>
+          <PaneHeader>
+            {group ? <GroupLead group={group} /> : <PaneTitle role={!!role} badge={badge} />}
+          </PaneHeader>
+        </FrameContext.Provider>
         {menu.at ? <PaneMenu at={menu.at} commands={narrow === 2} onClose={menu.close} /> : null}
         {dropTarget ? <DropZoneLabel paneId={node.id} /> : null}
         <NotInResults node={node} />

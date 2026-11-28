@@ -1229,9 +1229,6 @@
       }
     },
     "packages/react/src/pane/HeaderActions.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      },
       "crap_moderate": {
         "count": 1
       }
