@@ -1,7 +1,7 @@
 /** Credit: the score against the program's minimum, and how the borrower has paid their mortgages with us. */
 import type { Case } from "../case";
 import { guidelines } from "../programs";
-import type { Application, Borrower, Mortgage, Payment } from "../rows";
+import type { Application, Borrower, Mortgage, Payment } from "../book";
 import { NEAR_MINIMUM, SCORE_SCALE, scoreBand, STRONG_SCORE } from "../scores";
 import { isDelinquent } from "../statuses";
 import { paidOf, paidTone } from "../underwriting";

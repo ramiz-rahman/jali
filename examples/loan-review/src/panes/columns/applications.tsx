@@ -4,7 +4,7 @@
  * What a dropped column says is its `brief` (ui/molecules/layout.tsx: `Table`).
  */
 import type { ReactNode } from "react";
-import type { Application } from "../../model/rows";
+import type { Application } from "../../model/book";
 import { product } from "../../model/words";
 import { day, usd, usdShort } from "../../ui/format";
 import { recordRef } from "../../workspace/refs";

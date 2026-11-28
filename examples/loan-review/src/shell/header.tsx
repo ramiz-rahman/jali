@@ -11,7 +11,7 @@
  */
 import { HashIcon, HouseLineIcon, MapPinIcon } from "@phosphor-icons/react";
 import { useAssessment } from "../data/hooks";
-import type { Application, Property } from "../model/rows";
+import type { Application, Property } from "../model/book";
 import { amountLabel, cityLine, household, product } from "../model/words";
 import { day, usd } from "../ui/format";
 import { useChrome } from "./chrome";

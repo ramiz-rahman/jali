@@ -1,5 +1,5 @@
 /** The columns of a table of borrowers: an officer's clients, with their job, income and score. */
-import type { Borrower } from "../../model/rows";
+import type { Borrower } from "../../model/book";
 import { usdShort } from "../../ui/format";
 import { recordRef } from "../../workspace/refs";
 import type { Col } from "../../ui/molecules/layout";

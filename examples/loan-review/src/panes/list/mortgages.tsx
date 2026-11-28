@@ -5,7 +5,7 @@
 import { WarningIcon } from "@phosphor-icons/react";
 import { Empty } from "@jali-examples/shared/panes/shared/states";
 import { useBorrowerName, usePayments } from "../../data/hooks";
-import type { Mortgage } from "../../model/rows";
+import type { Mortgage } from "../../model/book";
 import { isDelinquent } from "../../model/statuses";
 import { bookOf, paidTone, type Paid } from "../../model/underwriting";
 import { offTime, onTime } from "../../model/words";

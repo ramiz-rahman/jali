@@ -1,7 +1,7 @@
 /** A mortgage: its terms, balance and every payment of the last year, with its borrower, home and officer. */
 import { usePayments } from "../../data/hooks";
 import { isLine } from "../../model/programs";
-import type { Mortgage } from "../../model/rows";
+import type { Mortgage } from "../../model/book";
 import { cityState, lienWord, loanTerm, rateKind } from "../../model/words";
 import { day, rate, usd } from "../../ui/format";
 import {

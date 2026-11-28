@@ -4,7 +4,7 @@
  * (`{ ...cols.loan, pri: 2 }`). What a dropped column says is its `brief` (ui/molecules/layout.tsx: `Table`).
  */
 import type { ReactNode } from "react";
-import type { Mortgage, Payment } from "../../model/rows";
+import type { Mortgage, Payment } from "../../model/book";
 import { isOpen } from "../../model/statuses";
 import { lienLine } from "../../model/words";
 import { rate, usd } from "../../ui/format";

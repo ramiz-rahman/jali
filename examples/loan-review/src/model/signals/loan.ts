@@ -4,7 +4,7 @@
  */
 import type { Case } from "../case";
 import { guidelines, isLine, isSecondLien } from "../programs";
-import type { Application } from "../rows";
+import type { Application } from "../book";
 import { CONFORMING_LIMIT_CENTS, type Qualifying } from "../underwriting";
 import { amountShort, rateKind } from "../words";
 import { rate, usd } from "../../ui/format";

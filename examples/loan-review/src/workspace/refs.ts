@@ -1,5 +1,5 @@
 /**
- * What the review knows about each loan-book table (the reviewer's word for its rows, the icon a link to one shows),
+ * The icon a link to each loan-book table shows (its word for its rows is model/book.ts's),
  * and the refs its links open, with the params of the kinds that show them (kinds.tsx). This module renders nothing,
  * so the views and the kinds can both import it.
  */
@@ -14,7 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { optional, type ObjectRef, type ParamValue } from "jali-layout";
 import { singular } from "@jali-examples/shared/panes/shared/refs";
-import type { BookTable } from "../model/rows";
+import { BOOK, isBookTable, type BookTable, type ListColumn } from "../model/book";
 
 /** The review's pane kinds' ids: kinds.tsx defines them, and the refs below name them. */
 export const KIND = {
@@ -23,21 +23,19 @@ export const KIND = {
   list: "review-related",
 } as const;
 
-export const TABLES: Record<BookTable, { noun: string; icon: Icon }> = {
-  loan_applications: { noun: "Application", icon: FileTextIcon },
-  borrowers: { noun: "Borrower", icon: UserIcon },
-  properties: { noun: "Property", icon: HouseLineIcon },
-  loan_officers: { noun: "Loan officer", icon: IdentificationBadgeIcon },
-  mortgages: { noun: "Mortgage", icon: BankIcon },
-  payments: { noun: "Payment", icon: CalendarCheckIcon },
+/** The icon a link to a table's rows shows. Its word for them is the table's (model/book.ts: `noun`). */
+export const ICONS: Record<BookTable, Icon> = {
+  loan_applications: FileTextIcon,
+  borrowers: UserIcon,
+  properties: HouseLineIcon,
+  loan_officers: IdentificationBadgeIcon,
+  mortgages: BankIcon,
+  payments: CalendarCheckIcon,
 };
-
-/** Whether `table` is one of the loan book's (a link may name any table the database has). */
-export const isBookTable = (table: string): table is BookTable => Object.hasOwn(TABLES, table);
 
 /** A record's name in a pane title or a tab: the reviewer's word for it, with its number ("Application #4"). */
 export const recordTitle = (table: string, id: string | number) =>
-  `${isBookTable(table) ? TABLES[table].noun : singular(table)} #${id}`;
+  `${isBookTable(table) ? BOOK[table].noun : singular(table)} #${id}`;
 
 /** A key as a link carries it: a number, or text. */
 const key = (v: ParamValue): string | number => (typeof v === "number" ? v : String(v));
@@ -53,9 +51,6 @@ export const recordRef = (table: BookTable, id: number): ObjectRef => ({
   kind: KIND.record,
   params: { table, id },
 });
-
-/** The columns a list is told by: whose rows it shows. */
-export type ListColumn = "borrower_id" | "property_id" | "loan_officer_id";
 
 /** A ref to a list of one loan-book table's rows. */
 export interface ListRef extends ObjectRef {

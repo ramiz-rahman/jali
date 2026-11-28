@@ -21,7 +21,7 @@ import {
   type Mortgage,
   type Officer,
   type Payment,
-} from "../model/rows";
+} from "../model/book";
 import { bookOf, paidOf } from "../model/underwriting";
 
 /** Whether the pane reading is out of sight. A review pane gives it; outside one (the header, the queue) it is false. */

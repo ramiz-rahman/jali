@@ -5,7 +5,7 @@ import { reviewListKind } from "./kinds";
 import type { Parties } from "../data/parties";
 import { loanReviewOptions } from "./index";
 
-const parties: Parties = (id) => ({ id, borrower: 1, property: 1, officer: 1 });
+const parties: Parties = (id) => ({ id, borrower_id: 1, property_id: 1, loan_officer_id: 1 });
 
 describe("Loan review's workspace", () => {
   it("goes to the open Mortgages view for a link that names the borrower's mortgages another way", () => {

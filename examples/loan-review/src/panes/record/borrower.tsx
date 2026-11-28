@@ -1,6 +1,6 @@
 /** A borrower: who they are, their income, debts and assets, their record with us, and their files. */
 import { useBookRows, useCount, useMortgagesOf, usePayments } from "../../data/hooks";
-import type { Borrower, Payment } from "../../model/rows";
+import type { Borrower, Payment } from "../../model/book";
 import { scoreBand } from "../../model/scores";
 import { bookOf, type Book, type Paid } from "../../model/underwriting";
 import { cityState, household, nmls, onTime } from "../../model/words";

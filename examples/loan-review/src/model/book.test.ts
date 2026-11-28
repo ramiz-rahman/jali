@@ -1,8 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
-import { parse, rateType } from "./rows";
+import { sampleDatabaseSql } from "@jali-examples/shared/data/sample-sql";
+import { BOOK, parse, rateType } from "./book";
 import { isOpen, queueOrder } from "./statuses";
 
-describe("rows", () => {
+describe("the loan book", () => {
+  it("reads every column the database has, and no other", () => {
+    const sql = sampleDatabaseSql();
+    for (const [name, t] of Object.entries(BOOK)) {
+      const ddl = new RegExp(`CREATE TABLE ${name} \\((.*)\\);`).exec(sql)?.[1] ?? "";
+      const columns = ddl.split(/,\s*/).map((c) => c.trim().split(/\s+/)[0]);
+      expect(Object.keys(t.columns), name).toEqual(columns);
+    }
+  });
+
   it("reads how the rate moves", () => {
     expect(rateType("Fixed")).toEqual({ kind: "fixed" });
     expect(rateType("Variable")).toEqual({ kind: "variable" });

@@ -1,7 +1,7 @@
 /** Collateral: LTV (or CLTV) against the program's limit, the appraisal, flood zone, condo and mortgage insurance. */
 import type { Case } from "../case";
 import { guidelines, isPurchase, isSecondLien, maxLtv } from "../programs";
-import type { Application, Property } from "../rows";
+import type { Application, Property } from "../book";
 import { inFloodZone, LIMIT_TOLERANCE, type Qualifying } from "../underwriting";
 import { pct, usd } from "../../ui/format";
 import type { AreaCheck, Finding } from ".";

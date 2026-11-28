@@ -1,5 +1,5 @@
 /** A sample case for the model's tests: a first-time buyer's conventional purchase in Austin, and a first mortgage. */
-import type { Application, Borrower, Mortgage, Payment, Property } from "./rows";
+import type { Application, Borrower, Mortgage, Payment, Property } from "./book";
 import type { PaymentStatus } from "./statuses";
 import { monthlyPayment } from "./underwriting";
 

@@ -1,5 +1,5 @@
 /** The columns of a table of payments: what was due and when, and how it was paid. */
-import type { Payment } from "../../model/rows";
+import type { Payment } from "../../model/book";
 import { day, usd } from "../../ui/format";
 import type { Col } from "../../ui/molecules/layout";
 import { StatusMark } from "../parts/status";

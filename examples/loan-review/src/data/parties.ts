@@ -1,29 +1,18 @@
 /**
  * Who each application is for (its borrower, property and loan officer), read from the database once, before the
  * page opens. Jali binds a page's views to an item synchronously (`definePage({ bind })`), so the bindings are read
- * here up front and handed to the workspace (workspace/index.ts: `createLoanReview(parties)`), whose page binds its views
- * from them. The sample is the review's own and nothing in Loan review edits it, so what is read at the start stays
- * true for the visit.
+ * here up front and handed to the workspace (workspace/index.ts: `createLoanReview(parties)`), whose page binds its
+ * views from them. The sample is the review's own and nothing in Loan review edits it, so what is read at the start
+ * stays true for the visit.
  */
 import type { DataApi } from "@jali-examples/shared/data/types";
+import { parse, type Application } from "../model/book";
 import { MOST } from "./hooks";
 
-/** One application's parties, by id. */
-export interface ApplicationParties {
-  id: number;
-  borrower: number;
-  property: number;
-  officer: number;
-}
-
-/** Every application's parties, by application id. */
-export type Parties = (application: number) => ApplicationParties;
-
-/** A whole number id, or undefined. */
-const idOf = (v: unknown) => {
-  const n = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
-  return Number.isInteger(n) && n > 0 ? n : undefined;
-};
+/** Every application's parties by application id: the ids on it, named as the database names them. */
+export type Parties = (
+  application: number,
+) => Pick<Application, "id" | "borrower_id" | "property_id" | "loan_officer_id">;
 
 /**
  * Reads every application's parties. Called once, before the workspace is made. An application the database
@@ -31,15 +20,6 @@ const idOf = (v: unknown) => {
  */
 export async function loadParties(api: DataApi): Promise<Parties> {
   const { rows } = await api.rows("loan_applications", { limit: MOST.applications });
-  const byId = new Map<number, ApplicationParties>();
-  for (const r of rows) {
-    const [id, borrower, property, officer] = [
-      r.id,
-      r.borrower_id,
-      r.property_id,
-      r.loan_officer_id,
-    ].map(idOf);
-    if (id && borrower && property && officer) byId.set(id, { id, borrower, property, officer });
-  }
-  return (id) => byId.get(id) ?? { id, borrower: 0, property: 0, officer: 0 };
+  const byId = new Map(rows.map(parse.loan_applications).map((a) => [a.id, a]));
+  return (id) => byId.get(id) ?? { id, borrower_id: 0, property_id: 0, loan_officer_id: 0 };
 }

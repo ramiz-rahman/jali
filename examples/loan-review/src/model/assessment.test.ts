@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { assess } from "./assessment";
 import type { Case } from "./case";
 import { borrower, first, home, paid, purchase } from "./fixtures";
-import type { Application, Mortgage } from "./rows";
+import type { Application, Mortgage } from "./book";
 import { RATIO_ORDER, type RatioId, type RatioSignal } from "./signals";
 import type { PaymentStatus } from "./statuses";
 import { monthlyPayment, paidOf, paidTone, qualify } from "./underwriting";

@@ -1,7 +1,7 @@
 /** Capacity: DTI against the program's limits, reserves after closing, and how steady the income is. */
 import type { Case } from "../case";
 import { guidelines, type ProgramRules } from "../programs";
-import type { Borrower } from "../rows";
+import type { Borrower } from "../book";
 import type { Qualifying } from "../underwriting";
 import { reserveSpan } from "../words";
 import { pct, plural, usd } from "../../ui/format";

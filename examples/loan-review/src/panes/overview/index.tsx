@@ -8,7 +8,7 @@
 import type { PaneProps } from "jali-layout/react";
 import { Loading } from "@jali-examples/shared/panes/shared/states";
 import { useAssessment, useOfficerBook } from "../../data/hooks";
-import type { Application, Borrower, Mortgage, Officer, Payment, Property } from "../../model/rows";
+import type { Application, Borrower, Mortgage, Officer, Payment, Property } from "../../model/book";
 import { inFloodZone, type Book, type Paid, type Qualifying } from "../../model/underwriting";
 import { cityLine, historyLine, household, nmls, owed, product, tenure } from "../../model/words";
 import { rate, usd } from "../../ui/format";

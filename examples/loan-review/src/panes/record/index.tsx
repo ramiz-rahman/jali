@@ -6,8 +6,7 @@ import type { ComponentType } from "react";
 import type { PaneProps } from "jali-layout/react";
 import { recordParams, RecordPane } from "@jali-examples/shared/panes/kinds/record";
 import { useBookRecordQuery } from "../../data/hooks";
-import type { BookRows, BookTable } from "../../model/rows";
-import { isBookTable, TABLES } from "../../workspace/refs";
+import { BOOK, isBookTable, type BookRows, type BookTable } from "../../model/book";
 import { Loaded } from "../../ui/molecules/gate";
 import { ApplicationView } from "./application";
 import { BorrowerView } from "./borrower";
@@ -37,7 +36,7 @@ export function ReviewRecordPane(p: PaneProps<typeof recordParams>) {
 function Designed<T extends BookTable>({ table, id }: { table: T; id: string }) {
   const View: ComponentType<{ row: BookRows[T] }> = VIEWS[table]!;
   return (
-    <Loaded query={useBookRecordQuery(table, id)} gone={`${TABLES[table].noun} ${id}`}>
+    <Loaded query={useBookRecordQuery(table, id)} gone={`${BOOK[table].noun} ${id}`}>
       {(row) => <View row={row} />}
     </Loaded>
   );

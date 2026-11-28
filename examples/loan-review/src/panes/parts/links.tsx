@@ -7,9 +7,9 @@ import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import type { ObjectRef } from "jali-layout";
 import { useJaliState, usePane } from "jali-layout/react";
 import { useBookRecord } from "../../data/hooks";
-import type { BookRows } from "../../model/rows";
+import { BOOK, nameOf, type BookRows, type BookTable, type Named } from "../../model/book";
 import { counted, pluralOf } from "../../ui/format";
-import { recordRef, refKey, TABLES, type ListRef } from "../../workspace/refs";
+import { ICONS, recordRef, refKey, type ListRef } from "../../workspace/refs";
 import { PERSONA } from "../../workspace/persona";
 import { Portrait } from "../../ui/atoms/portrait";
 
@@ -90,11 +90,6 @@ function Related({
   );
 }
 
-type Named = "borrowers" | "properties" | "loan_officers";
-
-/** What a linked record is called: a person by name, a home by its street address. */
-const called = (row: BookRows[Named]) => ("name" in row ? row.name : row.address);
-
 /**
  * A link to a borrower, property or officer by id: it reads the record itself, and names it once it loads (until
  * then, the table's word for it). `note` says what it is to this view; `avatar` shows initials instead of the icon.
@@ -111,8 +106,9 @@ export function RecordLink<T extends Named>({
   avatar?: boolean;
 }) {
   const row = useBookRecord(table, id);
-  const { icon: Icon, noun } = TABLES[table];
-  const name = row && called(row);
+  const Icon = ICONS[table as BookTable];
+  const { noun } = BOOK[table];
+  const name = row && nameOf(table, row);
   return (
     <Related
       to={recordRef(table, id)}
@@ -143,7 +139,7 @@ export function CountLink({
   label?: ReactNode;
   note?: ReactNode;
 }) {
-  const Icon = TABLES[to.params.table].icon;
+  const Icon = ICONS[to.params.table];
   return (
     <Related
       to={count ? to : undefined}

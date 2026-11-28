@@ -3,7 +3,7 @@
  * where something is owed: with no liens, the value is the whole story, and "On file" says there are none.
  */
 import { useCount, useLiensOn } from "../../data/hooks";
-import type { Property } from "../../model/rows";
+import type { Property } from "../../model/book";
 import { AS_OF_YEAR, bookOf, inFloodZone, type Book } from "../../model/underwriting";
 import { cityLine } from "../../model/words";
 import { pct, plural, usd } from "../../ui/format";

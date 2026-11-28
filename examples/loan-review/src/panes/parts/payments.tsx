@@ -1,5 +1,5 @@
 /** A mortgage's payments as dots, oldest first, said for a screen reader as how many were on time. */
-import type { Payment } from "../../model/rows";
+import type { Payment } from "../../model/book";
 import { paidOf } from "../../model/underwriting";
 import { onTime } from "../../model/words";
 import { Dash } from "../../ui/atoms/marks";

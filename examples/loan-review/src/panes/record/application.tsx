@@ -1,7 +1,7 @@
 /** An application: its terms, how it qualifies, what the payment is made of, and who and what it is for. */
 import { useAssessment, useCount } from "../../data/hooks";
 import { guidelines } from "../../model/programs";
-import type { Application } from "../../model/rows";
+import type { Application } from "../../model/book";
 import {
   AS_OF_YEAR,
   CONFORMING_LIMIT_CENTS,

@@ -18,7 +18,7 @@ import {
 import { useJali } from "jali-layout/react";
 import { useUpdateRow } from "@jali-examples/shared/data/hooks";
 import { useBorrowerName } from "../data/hooks";
-import type { Application } from "../model/rows";
+import type { Application } from "../model/book";
 import { DECISIONS, isWaiting, type ApplicationStatus } from "../model/statuses";
 import { PERSONA } from "../workspace/persona";
 import { useQueue } from "./queue/use-queue";

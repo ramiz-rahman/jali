@@ -4,7 +4,7 @@
  */
 import type { ReactNode } from "react";
 import { useBorrowerName } from "../../data/hooks";
-import type { Application } from "../../model/rows";
+import type { Application } from "../../model/book";
 import { applicationCols as cols } from "../columns/applications";
 import { Table, View, ViewHead } from "../../ui/molecules/layout";
 import type { ListProps } from "./index";

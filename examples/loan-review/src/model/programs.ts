@@ -8,7 +8,7 @@
  * loans, HUD for FHA, the VA and USDA for theirs, and a typical lender's for jumbo loans and second liens. They are
  * a reviewer's prompts, not an underwriting engine.
  */
-import type { Application, Occupancy, Program, Purpose } from "./rows";
+import type { Application, Occupancy, Program, Purpose } from "./book";
 
 /** Which of a program's LTV limits a purpose falls under. */
 type LtvLimit = "purchase" | "refinance" | "cashOut";

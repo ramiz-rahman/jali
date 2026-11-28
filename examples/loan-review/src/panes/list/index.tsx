@@ -8,8 +8,14 @@ import type { ComponentType } from "react";
 import type { PaneProps } from "jali-layout/react";
 import { RelatedPane } from "@jali-examples/shared/panes/kinds/related";
 import { MOST, useBookQuery } from "../../data/hooks";
-import type { BookRows, BookTable } from "../../model/rows";
-import { isBookTable, type ListColumn, type listParams } from "../../workspace/refs";
+import {
+  BOOK,
+  isBookTable,
+  type BookRows,
+  type BookTable,
+  type ListColumn,
+} from "../../model/book";
+import type { listParams } from "../../workspace/refs";
 import { Loaded } from "../../ui/molecules/gate";
 import { Applications, BorrowerApplications } from "./applications";
 import { BorrowerList } from "./borrowers";
@@ -23,22 +29,16 @@ export interface ListProps<T extends BookTable> {
 
 type List<T extends BookTable> = ComponentType<ListProps<T>>;
 
-/** A table's lists: how its rows are ordered, a list for some columns, and the one for any other. */
+/** A table's lists: one for some columns, and the one for any other. Their rows read in the table's order. */
 interface Design<T extends BookTable> {
-  order: string;
   byColumn?: Partial<Record<ListColumn, List<T>>>;
   otherwise: List<T>;
 }
 
 const LISTS: { [T in BookTable]?: Design<T> } = {
-  mortgages: {
-    order: "originated_on DESC",
-    byColumn: { borrower_id: BorrowerMortgages },
-    otherwise: BookMortgages,
-  },
-  borrowers: { order: "name ASC", otherwise: BorrowerList },
+  mortgages: { byColumn: { borrower_id: BorrowerMortgages }, otherwise: BookMortgages },
+  borrowers: { otherwise: BorrowerList },
   loan_applications: {
-    order: "submitted_at DESC",
     byColumn: { borrower_id: BorrowerApplications },
     otherwise: Applications,
   },
@@ -69,7 +69,7 @@ function Designed<T extends BookTable>({
   const List = design.byColumn?.[column as ListColumn] ?? design.otherwise;
   const query = useBookQuery(table, {
     where: { [column]: value },
-    orderBy: design.order,
+    orderBy: BOOK[table].order,
     limit: MOST.list,
   });
   return <Loaded query={query}>{(rows) => <List rows={rows} label={label} />}</Loaded>;

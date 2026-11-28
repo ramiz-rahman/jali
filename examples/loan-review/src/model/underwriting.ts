@@ -3,7 +3,7 @@
  * CLTV, DTI, reserves), and a set of mortgages or payments summed up. Each program's rules are programs.ts. Pure.
  */
 import { guidelines, isLine, isPurchase, isRefinance, isSecondLien } from "./programs";
-import type { Application, Borrower, Mortgage, Payment, Property } from "./rows";
+import type { Application, Borrower, Mortgage, Payment, Property } from "./book";
 import { pmiRate } from "./scores";
 import { isDelinquent, isOpen, type PaymentStatus } from "./statuses";
 

@@ -11,11 +11,16 @@ describe("parties", () => {
     const parties = await loadParties(
       withApplications([{ id: 4, borrower_id: 9, property_id: "12", loan_officer_id: 3 }]),
     );
-    expect(parties(4)).toEqual({ id: 4, borrower: 9, property: 12, officer: 3 });
+    expect(parties(4)).toMatchObject({
+      id: 4,
+      borrower_id: 9,
+      property_id: 12,
+      loan_officer_id: 3,
+    });
   });
 
   it("gives an application the database doesn't have ids no row has, so its views say it can't be found", async () => {
     const parties = await loadParties(withApplications([]));
-    expect(parties(99)).toEqual({ id: 99, borrower: 0, property: 0, officer: 0 });
+    expect(parties(99)).toEqual({ id: 99, borrower_id: 0, property_id: 0, loan_officer_id: 0 });
   });
 });

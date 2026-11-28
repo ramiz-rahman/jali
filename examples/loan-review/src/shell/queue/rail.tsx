@@ -10,7 +10,7 @@
 import { useEffect, useRef } from "react";
 import { useListKeys } from "@jali-examples/shared/panes/shared/useListKeys";
 import { useBorrowerName } from "../../data/hooks";
-import type { Application } from "../../model/rows";
+import type { Application } from "../../model/book";
 import { APPLICATION_STATUS, isWaiting } from "../../model/statuses";
 import { purposeShort } from "../../model/words";
 import { monthDay, usdShort } from "../../ui/format";

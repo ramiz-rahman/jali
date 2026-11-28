@@ -4,7 +4,7 @@
  */
 import { monthYear, plural, usd } from "../ui/format";
 import { guidelines, isLine } from "./programs";
-import type { Mortgage, Program, Purpose, RateType } from "./rows";
+import type { Mortgage, Program, Purpose, RateType } from "./book";
 import type { Book, Paid } from "./underwriting";
 
 /** A term in months, as said: "30-year", "15-year", "18 months". */

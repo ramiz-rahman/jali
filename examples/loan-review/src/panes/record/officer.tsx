@@ -4,7 +4,7 @@
  */
 import { EnvelopeSimpleIcon, PhoneIcon } from "@phosphor-icons/react";
 import { useBorrowerName, useCount, useOfficerBook } from "../../data/hooks";
-import type { Officer } from "../../model/rows";
+import type { Officer } from "../../model/book";
 import { nmls } from "../../model/words";
 import { counted } from "../../ui/format";
 import { applicationsFrom, clientsOf, loansBy } from "../../workspace/refs";
