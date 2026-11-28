@@ -116,11 +116,14 @@ export interface UiState {
   /** Titles panes set from their data (useTitle), in place of their kind's title. Not saved; a pane that shows
    *  another object loses its title until it sets one again. */
   titles: Record<NodeId, string>;
+  /** Short titles panes gave beside their title (`useTitle(title, { short })`), for a tab too narrow for the whole
+   *  title ("#4" for "Application 4"). Cleared with the title. */
+  shortTitles: Record<NodeId, string>;
   /** `data-*` attributes panes set from their data (usePaneAttributes), put on everything that stands for the pane.
    *  Not saved; cleared, like a title, when the pane closes or shows another object. */
   paneAttributes: Record<NodeId, PaneAttributes>;
   /** What each caller of the pane hooks reports, per pane and caller: the one source of `activity`, `unsaved`,
-   *  `paneCommands`, `titles` and `paneAttributes`, which are made from it (state/reports.ts) and written nowhere
+   *  `paneCommands`, `titles`, `shortTitles` and `paneAttributes`, which are made from it (state/reports.ts) and written nowhere
    *  else. */
   paneReports: Record<NodeId, Record<string, PaneReport>>;
   /** Each pane's own state (usePaneState): JSON values, kept through folds, tabs and reloads, dropped on close. */

@@ -1,8 +1,8 @@
 /**
  * What panes report about themselves, with one owner. Each caller of the pane hooks (useActivity, useUnsaved,
- * useCommands, useTitle, usePaneAttributes) keeps its own report in `paneReports`; the five maps the rest of the
- * instance reads (`activity`, `unsaved`, `paneCommands`, `titles`, `paneAttributes`) are made from those reports here,
- * and nowhere else. A report changed, a pane closed, a pane showing another object, work discarded: each changes the
+ * useCommands, useTitle, usePaneAttributes) keeps its own report in `paneReports`; the six maps the rest of the
+ * instance reads (`activity`, `unsaved`, `paneCommands`, `titles`, `shortTitles`, `paneAttributes`) are made from
+ * those reports here, and nowhere else. A report changed, a pane closed, a pane showing another object, work discarded: each changes the
  * reports, and the maps follow from them (`withMaps`). A map, and each pane's entry in it, keeps its object while what
  * it says is unchanged, so a part that reads one pane's title doesn't render for another pane's activity.
  *
@@ -32,6 +32,8 @@ export interface PaneReport {
   unsaved?: string;
   commands?: PaneCommand[];
   title?: string;
+  /** A short title for a tab too narrow for the whole one. */
+  shortTitle?: string;
   attributes?: PaneAttributes;
 }
 
@@ -41,16 +43,23 @@ export type PaneReportPatch = {
 };
 
 type Field = keyof PaneReportPatch;
-const FIELDS: readonly Field[] = ["activity", "unsaved", "commands", "title", "attributes"];
+const FIELDS: readonly Field[] = [
+  "activity",
+  "unsaved",
+  "commands",
+  "title",
+  "shortTitle",
+  "attributes",
+];
 /** The fields about the object a pane shows: they go when it shows another. */
-const OF_OBJECT: readonly Field[] = ["title", "attributes"];
+const OF_OBJECT: readonly Field[] = ["title", "shortTitle", "attributes"];
 
 /** Every pane's reports, by caller. */
 export type Reports = UiState["paneReports"];
 /** The maps made from the reports. */
 export type ReportMaps = Pick<
   UiState,
-  "activity" | "unsaved" | "paneCommands" | "titles" | "paneAttributes"
+  "activity" | "unsaved" | "paneCommands" | "titles" | "shortTitles" | "paneAttributes"
 >;
 
 /**
@@ -71,6 +80,7 @@ export function mergeReports(reports: readonly PaneReport[]) {
     unsaved: texts.length ? texts.join(", ") : null,
     commands: commands.length ? commands : null,
     title: last("title") ?? null,
+    shortTitle: last("shortTitle") ?? null,
     attributes: last("attributes") ?? null,
   };
 }
@@ -171,6 +181,7 @@ const JALI_DATA = /* @__PURE__ */ new Set(
     "role",
     "shape",
     "shelf",
+    "short",
     "single",
     "state",
     "summary",
@@ -223,7 +234,7 @@ function mapOf<T>(
   return changed ? next : prev;
 }
 
-/** The five maps `reports` make, each keeping its object (and each entry its own) from `prev` while unchanged. */
+/** The six maps `reports` make, each keeping its object (and each entry its own) from `prev` while unchanged. */
 function reportMaps(reports: Reports, prev: ReportMaps): ReportMaps {
   const ids = Object.keys(reports);
   const merged = new Map(ids.map((id) => [id, mergeReports(Object.values(reports[id]!))]));
@@ -246,6 +257,7 @@ function reportMaps(reports: Reports, prev: ReportMaps): ReportMaps {
       sameList,
     ),
     titles: mapOf(ids, (id) => merged.get(id)!.title ?? undefined, prev.titles, is),
+    shortTitles: mapOf(ids, (id) => merged.get(id)!.shortTitle ?? undefined, prev.shortTitles, is),
     paneAttributes: mapOf(
       ids,
       (id) => ownAttributes(merged.get(id)!.attributes),

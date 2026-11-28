@@ -25,6 +25,8 @@ export interface PaneFace {
   shows: string;
   /** The title its content gave (`useTitle`), if it gave one. */
   named: string | undefined;
+  /** The short title its content gave beside it (`useTitle(title, { short })`), for a narrow tab. */
+  short: string | undefined;
   /** Its unsaved work, in its own words (`useUnsaved`), if it has some. */
   unsaved: string | undefined;
   /** What it is doing (`useActivity`), unless idle. */
@@ -36,6 +38,7 @@ export interface PaneFace {
 /** What one pane reports, read from the state's per-pane records. */
 const reportsOf = (s: UiState, id: NodeId) => ({
   title: own(s.titles, id),
+  short: own(s.shortTitles, id),
   unsaved: own(s.unsaved, id),
   activity: own(s.activity, id),
   attributes: own(s.paneAttributes, id),
@@ -49,6 +52,7 @@ function faceOf(env: Parameters<typeof titleOf>[0], node: PaneNode, r: Reports):
     title: titleOf(env, node, live),
     shows: r.title ?? env.kinds.title(node.ref),
     named: r.title,
+    short: r.short,
     unsaved: r.unsaved,
     activity: r.activity,
     attributes: r.attributes,
@@ -70,13 +74,14 @@ export function usePaneFace(node: PaneNode): PaneFace {
 export function usePaneFaces(ids: readonly NodeId[]): (node: PaneNode) => PaneFace {
   const store = useStore();
   const titles = useEntriesOf((s) => s.titles, ids);
+  const shortTitles = useEntriesOf((s) => s.shortTitles, ids);
   const unsaved = useEntriesOf((s) => s.unsaved, ids);
   const activity = useEntriesOf((s) => s.activity, ids);
   const attributes = useEntriesOf((s) => s.paneAttributes, ids);
   return useMemo(() => {
-    const all = { titles, unsaved, activity, paneAttributes: attributes } as UiState;
+    const all = { titles, shortTitles, unsaved, activity, paneAttributes: attributes } as UiState;
     return (node: PaneNode) => faceOf(store.env, node, reportsOf(all, node.id));
-  }, [store, titles, unsaved, activity, attributes]);
+  }, [store, titles, shortTitles, unsaved, activity, attributes]);
 }
 
 /** A pane's icon at one of Jali's places (`ICON`): its role's while a curated page shows it in one, else its kind's. */

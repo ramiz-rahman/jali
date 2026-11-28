@@ -102,6 +102,7 @@ export function initialState(o: {
     confirm: null,
     paneCommands: {},
     titles: {},
+    shortTitles: {},
     paneAttributes: {},
     paneReports: {},
     ...o.paneStates.read(),

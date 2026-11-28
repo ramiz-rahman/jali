@@ -51,7 +51,7 @@ function useTabFace(t: PaneNode, onLaidOut: () => void): PaneFace {
     mounted.current = true;
     // Reports when what the tab shows changes; the parent's callback is read as it is then.
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [face.title, face.attributes, dirty]);
+  }, [face.title, face.short, face.attributes, dirty]);
   return face;
 }
 
@@ -125,8 +125,17 @@ function TabFace(props: { tab: Tab; face: PaneFace; titleId: string | undefined 
         </span>
       ) : null}
       <PaneIcon node={node} at="tab" />
-      <span className="jali-tab-title" id={props.titleId}>
-        {props.face.title}
+      {/* A short title (useTitle's `short`) takes the whole one's place once the tab is too narrow for it (the strip
+          marks it `data-short`, tabs.css): the whole title stays the tab's name and tooltip. */}
+      <span className="jali-tab-label">
+        <span className="jali-tab-title" id={props.titleId}>
+          {props.face.title}
+        </span>
+        {props.face.short ? (
+          <span className="jali-tab-short" aria-hidden>
+            {props.face.short}
+          </span>
+        ) : null}
       </span>
       <Activity activity={props.face.activity} />
       {folded ? (

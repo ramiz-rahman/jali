@@ -167,7 +167,7 @@
      title is still its name and tooltip. */
   .jali-tabs > .jali-tab-item {
     flex: 1 1 0;
-    min-width: 6rem;
+    min-width: var(--jali-tab-min, 6rem);
     max-width: max-content;
     & > .jali-tab {
       flex: 0 1 auto;
@@ -176,14 +176,33 @@
     }
   }
   .jali-tabs > .jali-tab-item:has(> .jali-tab.is-active) {
-    min-width: min(6rem, 100%);
+    min-width: min(var(--jali-tab-min, 6rem), 100%);
   }
-  .jali-tab-title {
+  /* A tab's whole title and its short one (useTitle's `short`) share one place: the short one shows once the tab is
+     squeezed below the whole title (`data-short`, which the strip marks as it measures), and is cut short only if it
+     doesn't fit either. The whole title stays laid out, so it is measured, and stays the tab's name and tooltip. */
+  .jali-tab-label {
+    display: grid;
+    grid-template-columns: minmax(0, max-content);
+    min-width: 0;
+    & > * {
+      grid-area: 1 / 1;
+    }
+  }
+  .jali-tab-title,
+  .jali-tab-short {
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     font-weight: 500;
+  }
+  .jali-tab-short,
+  .jali-tab[data-short] .jali-tab-title {
+    visibility: hidden;
+  }
+  .jali-tab[data-short] .jali-tab-short {
+    visibility: visible;
   }
   /* Close: a 24px hit area 4px from the label. It shows on hover, keyboard focus, or the active tab; touch has no hover. */
   .jali-tab-close {
@@ -232,7 +251,7 @@
    and middle-click, Delete and the menu still close it. */
   @container jali-header (max-width: 32rem) {
     .jali-tab-item[data-pinned] {
-      & .jali-tab-title,
+      & .jali-tab-label,
       & .jali-tab-space,
       & > .jali-tab-actions {
         display: none;
@@ -355,7 +374,7 @@
     margin: 0 0.25rem;
     background: var(--jali-text-subtle);
   }
-  .jali-tab.is-folded .jali-tab-title {
+  .jali-tab.is-folded :is(.jali-tab-title, .jali-tab-short) {
     font-style: italic;
     font-weight: 400;
     padding-right: 2px; /* italics lean right in either direction */

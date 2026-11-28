@@ -121,16 +121,24 @@ export function useCommands(commands: readonly PaneCommand[]): void {
  * and announcements, in place of the kind's `title`. `null` or `undefined` goes back to the kind's title. Cleared when
  * the component unmounts or the pane shows another object; not saved. In the peek sheet it names the sheet, for the
  * object it shows; a sheet whose content gives none takes the name of a pane showing the same object, else the kind's.
+ *
+ * `short`: a shorter name for a tab too narrow for the whole one ("#4" for "Application 4"). The tab shows it once it
+ * is squeezed below the whole title, and cuts it short with "…" only if that doesn't fit either. Its tooltip, its
+ * accessible name, the tab menus and ⌘K keep the whole title.
  */
-export function useTitle(title: string | null | undefined): void {
+export function useTitle(
+  title: string | null | undefined,
+  options: { short?: string | null | undefined } = {},
+): void {
   const { host, props } = usePaneContext("useTitle");
   const report = useReporter(host);
   const text = title || null;
+  const short = (text && options.short) || null;
   // The instance drops a title when the pane shows another object; this sets the new object's again.
   const shows = useKept(props.node.ref, sameRef);
   useEffect(() => {
-    report({ title: text });
-  }, [report, text, shows]);
+    report({ title: text, shortTitle: short });
+  }, [report, text, short, shows]);
   useEffect(() => () => report(null), [report]);
 }
 

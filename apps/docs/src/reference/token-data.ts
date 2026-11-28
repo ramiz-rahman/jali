@@ -290,6 +290,12 @@ export const TOKEN_PURPOSE: Record<string, TokenInfo> = {
     purpose:
       "Icons in a tab: its kind's icon, close, put back, New tab, and the pane switcher's icons. A folded tab's mark is this − 1px; a pinned tab's pin and the \"+N\" and \"N folded\" chips' icons this − 2px.",
   },
+  "--jali-tab-min": {
+    group: "Shape and type",
+    swatch: "size",
+    purpose:
+      'The narrowest a tab gets in a strip too short for every title, before the strip scrolls and "+N" shows: a few letters, or the tab\'s short title (`useTitle(title, { short })`), and its ×.',
+  },
   "--jali-icon-menu": {
     group: "Shape and type",
     swatch: "size",

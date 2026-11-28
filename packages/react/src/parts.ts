@@ -270,6 +270,11 @@ export const parts = {
         means: "Flag: the layout folded this pane into tabs; it returns when there's room.",
       },
       { name: "data-tucked", means: "Flag: tucked; shown here until it is put back." },
+      {
+        name: "data-short",
+        means:
+          "Flag: too narrow for its whole title, so it shows its short one (`.jali-tab-short`, from `useTitle(title, { short })`).",
+      },
       unsaved,
       pressed,
     ],
@@ -280,6 +285,13 @@ export const parts = {
     element: "span",
     area: "Tabs",
     what: "A tab's name, inside `.jali-tab`. Give it `min-width: 0` to let it shrink first when you add to the tab.",
+    attributes: [],
+  },
+  tabShort: {
+    selector: ".jali-tab-short",
+    element: "span",
+    area: "Tabs",
+    what: "A tab's short title (`useTitle(title, { short })`), in the whole title's place while the tab is too narrow for it (`[data-short]`). Only where the pane gave one.",
     attributes: [],
   },
   tabClose: {

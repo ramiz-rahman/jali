@@ -64,6 +64,18 @@ function keepShownRoom(el: HTMLElement, shown: HTMLElement | null): number {
   return want;
 }
 
+/** A tab squeezed below its whole title shows its short one, where its pane gave one (tabs.css, `data-short`). */
+function markShort(bar: HTMLElement) {
+  for (const tab of bar.querySelectorAll<HTMLElement>('.jali-tablist [role="tab"]')) {
+    const whole = tab.querySelector<HTMLElement>(".jali-tab-title");
+    const short = !!tab.querySelector(".jali-tab-short");
+    tab.toggleAttribute(
+      "data-short",
+      short && !!whole && whole.scrollWidth > whole.clientWidth + 1,
+    );
+  }
+}
+
 /**
  * Whether the tabs overflow. Without the overflow button, when they are wider than the strip. (Read from the page,
  * not state: the resize observer calls the measure of the render it was set up in.)
@@ -127,6 +139,7 @@ function useOverflow(strip: Ref<HTMLDivElement>, bar: Ref<HTMLDivElement>, laidO
     // Never "+0" on a strip that overflows by less than a tab's rounding.
     if (over) n = Math.max(n, 1);
     if (counted.current !== n) setHiddenCount((counted.current = n));
+    if (bar.current) markShort(bar.current);
     // No fade while the shown tab fills the strip: it is shortened to fit, and a fade would hide its ×.
     fadeEdges(el, el, !!shown && want >= el.clientWidth - 1);
   };

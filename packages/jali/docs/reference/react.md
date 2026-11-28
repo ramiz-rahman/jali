@@ -480,7 +480,7 @@ Several components in a pane may each report: the pane has unsaved work while an
 *hook*, from `jali-layout/react`
 
 ```ts
-useTitle(title: string | null | undefined): void
+useTitle(title: string | null | undefined, options?: { short?: string | null }): void
 ```
 
 Name the pane from its data: `useTitle(customer.data?.name)` shows "Acme Ltd" rather than the kind's "Customer 12". While set, it replaces the kind's `title` in the header, the tab, the shelf, the palette, the switcher, announcements and `jali.model().pane(id)?.title`, and the peek sheet while it shows the same object. In a curated page, the view's label still names the pane, and this title is shown beside it. `null` or `undefined` goes back to the kind's title.
@@ -488,6 +488,8 @@ Name the pane from its data: `useTitle(customer.data?.name)` shows "Acme Ltd" ra
 When several components in a pane set a title, the innermost one wins (after the first mount, the one mounted last); one unmounting goes back to the next.
 
 It is cleared when the component unmounts and when the pane shows another object, then set again from the next render. It is not saved, so a reload shows the kind's title until the data loads.
+
+`short` is a shorter name for a tab too narrow for the whole one: `useTitle("Application 4 for Ada Lovelace", { short: "#4" })`. A tab squeezed below its whole title (down to `--jali-tab-min`) shows the short one, and shortens that with an ellipsis only if it doesn't fit either. Its tooltip, its accessible name, the tab menus, ⌘K and announcements keep the whole title. It goes with the title.
 
 In the peek sheet's own content, it names the sheet, for the object the sheet shows: on a curated page in Single view, where links peek, the sheet says "Acme Ltd" rather than "Customer 12" even when no pane shows that customer. The sheet takes, in order: its own content's `useTitle`, then that of a pane in the layout showing the same object, then the kind's `title`. Its own name goes when the sheet closes or shows another object.
 
