@@ -4,7 +4,7 @@
  * (`usePaneState`) and writes here when the person saves; everything else is written here at once.
  *
  * Every change is to one session, so changes go through that session's editor, made from its data:
- * `edits.session(data).addMarker(t)`. The data is what each change is checked against (a line put back as recorded,
+ * `edits.editorFor(data).addMarker(t)`. The data is what each change is checked against (a line put back as recorded,
  * the tracks a mute clears), so an editor never depends on what happens to have loaded.
  */
 import { createStore, type Store } from "@jali-examples/shared/store";
@@ -72,7 +72,7 @@ export type Edits = Store<AllEdits> & {
   /** One session's edits; a session nobody has changed has none. */
   of(session: SessionId): SessionEdits;
   /** The editor of one session, checked against its data. */
-  session(data: SessionData): SessionEditor;
+  editorFor(data: SessionData): SessionEditor;
 };
 
 const KEY = "studio:edits:v1";
@@ -88,7 +88,7 @@ export function createEdits(persist = true): Edits {
 
   const of = (session: SessionId) => editsOrNone(store.get()[session]);
 
-  function session(data: SessionData): SessionEditor {
+  function editorFor(data: SessionData): SessionEditor {
     const { id } = data;
     const change = (fn: (e: SessionEdits) => Partial<SessionEdits>) =>
       store.set((all) => ({ ...all, [id]: { ...of(id), ...fn(of(id)) } }));
@@ -142,5 +142,5 @@ export function createEdits(persist = true): Edits {
     };
   }
 
-  return { ...store, of, session };
+  return { ...store, of, editorFor };
 }

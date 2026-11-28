@@ -7,9 +7,8 @@ import type { Loop } from "../../audio/engine";
 import { clamp } from "../../ui/lib/numbers";
 import { clock } from "../../sessions/format";
 import type { MarkerData, SegmentData, TrackData } from "../../sessions/types";
-import type { Envelope } from "../../sessions/derive";
 import type { ScreenPalette } from "../../ui/lib/canvas";
-import { drawBars, drawPlayhead } from "../../ui/lib/waveform";
+import { drawBars, drawPlayhead, type Envelope } from "../../ui/lib/waveform";
 
 /** The ruler: a row of timecodes over a row of flags. */
 export const RULER = 36;

@@ -147,5 +147,5 @@ export const catalogueOf = (session: SessionId | { id: SessionId }): Catalogue =
   CATALOGUE[typeof session === "string" ? session : session.id];
 
 /** The same for a name from a link, which can name anything: `undefined` for one that isn't a session. */
-export const catalogueFor = (id: string): Catalogue | undefined =>
+export const findCatalogue = (id: string): Catalogue | undefined =>
   isSession(id) ? CATALOGUE[id] : undefined;

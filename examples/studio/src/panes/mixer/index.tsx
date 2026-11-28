@@ -27,8 +27,12 @@ function Mixer({ paused, view, transport }: SessionPaneProps) {
 
   useActivity(transport.loading ? "loading" : transport.playing ? "live" : undefined);
   usePaneActions([
-    { id: "reset", title: "Reset the mix", run: () => view.edit.resetMix() },
-    { id: "unmute", title: "Unmute and unsolo every track", run: () => view.edit.clearMuteSolo() },
+    { id: "reset", title: "Reset the mix", run: () => view.editor.resetMix() },
+    {
+      id: "unmute",
+      title: "Unmute and unsolo every track",
+      run: () => view.editor.clearMuteSolo(),
+    },
   ]);
 
   return (

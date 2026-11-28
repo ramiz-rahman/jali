@@ -53,7 +53,7 @@ export function useCorrections(view: SessionView) {
     startEditing: (id: string) => setEditing(id),
     stopEditing: () => setEditing(null),
     save() {
-      view.edit.saveCorrections(changed);
+      view.editor.saveCorrections(changed);
       close();
     },
     discard: close,

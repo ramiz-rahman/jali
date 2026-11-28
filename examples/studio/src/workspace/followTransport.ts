@@ -21,7 +21,7 @@ export function layoutsFollowTransport(jali: Jali, engine: Engine): () => void {
     preset = jali.get().presetId;
     const { session } = engine.get();
     workOn(jali, engine, session);
-    const first = engine.session().segments[0];
+    const first = engine.sessionData().segments[0];
     if (!first) return;
     for (const p of jali.model().panes)
       if (p.ref.kind === clip.kind && !p.follows && sessionOf(p.ref) !== session)

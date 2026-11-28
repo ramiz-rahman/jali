@@ -264,7 +264,7 @@ describe("the studio workspace", () => {
 
   it("jumps to a marker, the person's own included", () => {
     const { jali, services } = testJali();
-    services.edits.session(sessionById(APOLLO)!).addMarker(42.5, "Good quote");
+    services.edits.editorFor(sessionById(APOLLO)!).addMarker(42.5, "Good quote");
     run(jali, "studio.marker");
     const request = chooser(jali);
     const mine = request.items.find((m) => request.label(m) === "Good quote")!;
@@ -362,7 +362,7 @@ describe("sessions of three, eight and four tracks", () => {
     expect(channelOf(DINNER, edits.of(DINNER).mix, "p05").pan).toBeLessThan(0);
     expect(channelOf(DINNER, edits.of(DINNER).mix, "p08").pan).toBeGreaterThan(0);
     const song = sessionById(SONG)!;
-    edits.session(sessionById(SONG)!).setChannel("bass", { solo: true });
+    edits.editorFor(sessionById(SONG)!).setChannel("bass", { solo: true });
     expect(audible(SONG, edits.of(SONG).mix, "bass", song.tracks)).toBe(true);
     expect(audible(SONG, edits.of(SONG).mix, "drums", song.tracks)).toBe(false);
     // A solo in the song mutes nothing in the landing.
@@ -414,10 +414,10 @@ describe("corrections", () => {
     const { edits } = createServices({ persist: false, audio: false });
     const seg = sessionById(APOLLO)!.segments[0]!;
     edits
-      .session(sessionById(APOLLO)!)
+      .editorFor(sessionById(APOLLO)!)
       .saveCorrections({ [seg.id]: "Eagle, you are looking great." });
     expect(edits.of(APOLLO).corrections[seg.id]).toBe("Eagle, you are looking great.");
-    edits.session(sessionById(APOLLO)!).saveCorrections({ [seg.id]: seg.text });
+    edits.editorFor(sessionById(APOLLO)!).saveCorrections({ [seg.id]: seg.text });
     expect(edits.of(APOLLO).corrections[seg.id]).toBeUndefined();
   });
 });

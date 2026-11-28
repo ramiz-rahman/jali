@@ -21,7 +21,7 @@ import { useSessionTransport } from "../../audio/react";
 import { useSessionView } from "../../model/react";
 import type { SessionView } from "../../model/view";
 import { useServices } from "../../services";
-import { catalogueFor, catalogueOf } from "../../sessions/catalog";
+import { findCatalogue, catalogueOf } from "../../sessions/catalog";
 import { segmentById, trackById } from "../../sessions/derive";
 import { capitalise } from "../../sessions/format";
 import type { SessionId } from "../../sessions/ids";
@@ -71,7 +71,7 @@ function ClipBody({
   const speaker = view.speakerOf(seg);
   const { inTransport, playing, loop } = useSessionTransport(session.id);
   const looping = loop?.segment === seg.id;
-  const saved = view.edits.notes[seg.id] ?? "";
+  const saved = view.changes.notes[seg.id] ?? "";
   const [note, setNote] = usePaneState<string | null>("note", null, { parse: stringOrNull });
   const text = view.textOf(seg);
   const dirty = note !== null && note !== saved;
@@ -89,13 +89,13 @@ function ClipBody({
 
   const inSegment = () => engine.position() >= seg.start && engine.position() < seg.end;
   const saveNote = () => {
-    view.edit.saveNote(seg.id, note ?? saved);
+    view.editor.saveNote(seg.id, note ?? saved);
     setNote(null);
   };
   const setSpeaker = (to: string) => {
-    view.edit.setSegmentSpeaker(seg.id, to);
+    view.editor.setSegmentSpeaker(seg.id, to);
     notify(`${Word} ${n} is now ${view.speakerName(to)}'s`, {
-      undo: () => view.edit.setSegmentSpeaker(seg.id, speaker),
+      undo: () => view.editor.setSegmentSpeaker(seg.id, speaker),
     });
   };
 
@@ -221,7 +221,7 @@ export const clip = definePane("clip", {
   params: clipParams,
   title: ({ session, segment }) => {
     const n = (sessionById(session)?.segments.findIndex((x) => x.id === segment) ?? -1) + 1;
-    const Word = capitalise(catalogueFor(session)?.words.segment ?? "segment");
+    const Word = capitalise(findCatalogue(session)?.words.segment ?? "segment");
     return n ? `${Word} ${n}` : Word;
   },
   icon: WaveformIcon,

@@ -36,17 +36,17 @@ function Markers({ paused, node, focused, view, transport }: SessionPaneProps) {
   };
   const add = () => {
     const t = inTransport ? engine.position() : 0;
-    const m = view.edit.addMarker(t, `Marker at ${clock(t)}`);
+    const m = view.editor.addMarker(t, `Marker at ${clock(t)}`);
     setCursor(m.id);
     setRenaming(m.id);
   };
   const remove = (id: string) => {
     const gone = markers.find((m) => m.id === id);
     const next = markers[at + 1] ?? markers[at - 1];
-    view.edit.removeMarker(id);
+    view.editor.removeMarker(id);
     if (id === cursor) setCursor(next?.id ?? null);
     // A delete is one key: it can be taken back.
-    if (gone) notify(`Deleted “${gone.label}”`, { undo: () => view.edit.restoreMarker(gone) });
+    if (gone) notify(`Deleted “${gone.label}”`, { undo: () => view.editor.restoreMarker(gone) });
   };
   const nothing = current ? false : "Nothing selected";
 
@@ -88,8 +88,8 @@ function Markers({ paused, node, focused, view, transport }: SessionPaneProps) {
     restore: {
       id: "restore",
       title: "Restore the session's own markers",
-      disabled: view.edits.markers ? false : "They are as the session came",
-      run: () => view.edit.resetMarkers(),
+      disabled: view.changes.markers ? false : "They are as the session came",
+      run: () => view.editor.resetMarkers(),
     },
   } satisfies Record<string, PaneAction>;
   const onActionKey = usePaneActions(Object.values(actions));
@@ -140,7 +140,7 @@ function Markers({ paused, node, focused, view, transport }: SessionPaneProps) {
                   label="Marker's name"
                   value={m.label}
                   onDone={(label) => {
-                    if (label?.trim()) view.edit.renameMarker(m.id, label.trim());
+                    if (label?.trim()) view.editor.renameMarker(m.id, label.trim());
                     setRenaming(null);
                     list.ref.current?.focus();
                   }}

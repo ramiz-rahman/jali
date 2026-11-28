@@ -29,7 +29,7 @@ export function Strip({ track, view }: { track: TrackData; view: SessionView }) 
   const name = view.trackName(track);
   const lines = view.trackLines(track);
   const colour = colourOf(view.session, track.id);
-  const set = (patch: Partial<Channel>) => view.edit.setChannel(track.id, patch);
+  const set = (patch: Partial<Channel>) => view.editor.setChannel(track.id, patch);
   return (
     <Module
       className="mx-module"
@@ -84,13 +84,13 @@ export function Master({ view }: { view: SessionView }) {
       fader={{
         label: "Master level",
         className: "fader-master",
-        value: view.edits.masterGain,
-        onChange: (g) => view.edit.setMasterGain(g),
+        value: view.changes.masterGain,
+        onChange: (g) => view.editor.setMasterGain(g),
       }}
     >
       <Key
         className="mx-btn mx-btn-wide"
-        onClick={() => view.edit.resetMix()}
+        onClick={() => view.editor.resetMix()}
         title="Reset every fader, pan, mute and solo"
       >
         reset mix

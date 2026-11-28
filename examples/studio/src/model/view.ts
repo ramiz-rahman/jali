@@ -10,9 +10,10 @@ import { audible, channelOf, type Channel } from "./mix";
 
 export interface SessionView {
   session: SessionData;
-  edits: SessionEdits;
-  /** The session's changes: `view.edit.renameSpeaker(…)`. */
-  edit: SessionEditor;
+  /** What the person has changed in it. */
+  changes: SessionEdits;
+  /** The way to change it: `view.editor.renameSpeaker(…)`. */
+  editor: SessionEditor;
   /** The person's markers, else the session's own, in time order. */
   markers: MarkerData[];
   speakerName(speaker: string): string;
@@ -46,8 +47,8 @@ export function viewOf(
   const textOf = (seg: SegmentData) => edits.corrections[seg.id] ?? seg.text;
   return {
     session,
-    edits,
-    edit,
+    changes: edits,
+    editor: edit,
     markers: markersOf(session, edits),
     speakerName,
     speakerCode: (id) => speaker(id)?.code,
@@ -69,4 +70,4 @@ export function viewOf(
 
 /** The view of `session` now, for a command: it reads the edits once. */
 export const viewNow = (edits: Edits, session: SessionData) =>
-  viewOf(session, edits.of(session.id), edits.session(session));
+  viewOf(session, edits.of(session.id), edits.editorFor(session));

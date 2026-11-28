@@ -15,7 +15,7 @@ export function connectMediaKeys(engine: Engine) {
     // a browser without these actions
   }
   engine.subscribe(() => {
-    const s = engine.session();
+    const s = engine.sessionData();
     ms.playbackState = engine.get().playing ? "playing" : "paused";
     if (ms.metadata?.title !== s.title && typeof MediaMetadata !== "undefined")
       ms.metadata = new MediaMetadata({

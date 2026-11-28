@@ -2,6 +2,7 @@
  * What the app derives from a session's data: its tracks' names, colours and envelopes, the segment or word at a time,
  * and word times for a corrected line. Plain functions of the delivered data, so commands and tests use them too.
  */
+import type { Envelope } from "../ui/lib/waveform";
 import { catalogueOf, PALETTE, type ChannelColour } from "./catalog";
 import type { SegmentData, SessionData, TrackData, WordTime } from "./types";
 
@@ -20,37 +21,34 @@ export function colourOf(session: SessionData, track: string): ChannelColour {
   return PALETTE[Math.max(0, i) % PALETTE.length]!;
 }
 
-/** A track's loudness over time, for drawing: 0 to 1 (delivered as 0 to 99, one scale for every track of a session). */
-export interface Envelope {
+/** A track's loudness over time, as a waveform draws it: 0 to 1 (delivered as 0 to 99, one scale for every track of a
+ *  session). */
+interface TrackEnvelope extends Envelope {
   peaks: Float32Array;
-  /** Values per second of the session's clock. */
-  perSecond: number;
-  /** The loudest value, so a quiet track can be scaled up to its box. */
-  loudest: number;
 }
 
 /** The delivered envelopes have one value per 20 ms. */
 const PEAKS_PER_SECOND = 50;
 
-const envelopeFrom = (peaks: Float32Array): Envelope => ({
+const envelopeFrom = (peaks: Float32Array): TrackEnvelope => ({
   peaks,
   perSecond: PEAKS_PER_SECOND,
   loudest: peaks.reduce((m, v) => Math.max(m, v), 0) || 1,
 });
 
-const envelopes = new WeakMap<object, Envelope>();
-const remember = (key: object, make: () => Envelope) => {
+const envelopes = new WeakMap<object, TrackEnvelope>();
+const remember = (key: object, make: () => TrackEnvelope) => {
   let e = envelopes.get(key);
   if (!e) envelopes.set(key, (e = make()));
   return e;
 };
 
 /** A track's envelope across the whole session, made once. */
-export const envelopeOf = (track: TrackData): Envelope =>
+export const envelopeOf = (track: TrackData): TrackEnvelope =>
   remember(track, () => envelopeFrom(Float32Array.from(track.peaks, (v) => v / 99)));
 
 /** The whole session in one envelope, the loudest track at each moment: the library's thumbnails. Made once. */
-export const overviewOf = (session: SessionData): Envelope =>
+export const overviewOf = (session: SessionData): TrackEnvelope =>
   remember(session, () => {
     const all = session.tracks.map((t) => envelopeOf(t).peaks);
     const out = new Float32Array(Math.max(0, ...all.map((a) => a.length)));

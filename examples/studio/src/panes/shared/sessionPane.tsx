@@ -13,7 +13,7 @@ import { definePane, type PaneOptionsReact, type PaneProps } from "jali-layout/r
 import { useSessionTransport, type SessionTransport } from "../../audio/react";
 import { useSessionView } from "../../model/react";
 import type { SessionView } from "../../model/view";
-import { catalogueFor, type Catalogue } from "../../sessions/catalog";
+import { findCatalogue, type Catalogue } from "../../sessions/catalog";
 import { sessionOf } from "./refs";
 import { Missing, SessionMissing } from "./states";
 
@@ -56,7 +56,7 @@ export function defineSessionPane<const K extends string>(
     ...options,
     params: sessionParams,
     title: ({ session }) => {
-      const c = catalogueFor(session);
+      const c = findCatalogue(session);
       return `${typeof name === "string" ? name : name(c)} · ${c?.title ?? session}`;
     },
     follow: followSession,

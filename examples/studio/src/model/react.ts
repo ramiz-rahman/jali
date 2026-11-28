@@ -21,7 +21,7 @@ export function useSessionView(id: string): SessionView | undefined {
   const session = useSession(id);
   const mine = useSessionEdits(id);
   return useMemo(
-    () => (session ? viewOf(session, editsOrNone(mine), edits.session(session)) : undefined),
+    () => (session ? viewOf(session, editsOrNone(mine), edits.editorFor(session)) : undefined),
     [session, mine, edits],
   );
 }

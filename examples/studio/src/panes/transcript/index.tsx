@@ -215,7 +215,7 @@ function Transcript({ node, paused, focused, select, peek, view, transport }: Se
     save: () => corrections.save(),
     rename: (seg) => setRenaming(seg.id),
     renamed: (seg, newName) => {
-      if (newName?.trim()) view.edit.renameSpeaker(view.speakerOf(seg), newName);
+      if (newName?.trim()) view.editor.renameSpeaker(view.speakerOf(seg), newName);
       setRenaming(null);
     },
   });

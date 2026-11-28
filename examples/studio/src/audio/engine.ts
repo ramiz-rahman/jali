@@ -52,7 +52,7 @@ export interface Engine extends Store<TransportState> {
   readonly audio: boolean;
   position(): number;
   /** The data of the session in the transport. */
-  session(): SessionData;
+  sessionData(): SessionData;
   /** Put `session` in the transport, paused at its start; its data and audio load first if they must. */
   load(session: SessionId): void;
   play(from?: number): void;
@@ -262,7 +262,7 @@ export function createEngine({
   const engine: Engine = {
     ...store,
     audio,
-    session,
+    sessionData: session,
     position() {
       const { playing, at, rate } = get();
       if (!playing || hand) return at;

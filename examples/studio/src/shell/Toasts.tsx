@@ -47,7 +47,7 @@ function useAudioErrorToast(engine: Engine) {
       if (t.status !== "error") return void (told = undefined);
       if (told === t.session) return;
       told = t.session;
-      toast.error(`The audio for “${engine.session().title}” didn't load`, {
+      toast.error(`The audio for “${engine.sessionData().title}” didn't load`, {
         description: `${t.missing ?? "A track"} did not arrive. Check the connection, then try again.`,
         duration: Infinity,
         action: { label: "Try again", onClick: () => engine.load(t.session) },

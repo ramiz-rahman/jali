@@ -19,7 +19,7 @@ import { clock, opening } from "../sessions/format";
 import { SESSION_IDS } from "../sessions/ids";
 
 export function studioCommands({ engine, edits, layouts, settings, notify }: Services): Command[] {
-  const view = () => viewNow(edits, engine.session());
+  const view = () => viewNow(edits, engine.sessionData());
   const session = () => engine.get().session;
   return [
     { id: "studio.play", title: "Play or pause", group: "Transport", run: () => engine.toggle() },
@@ -72,7 +72,7 @@ export function studioCommands({ engine, edits, layouts, settings, notify }: Ser
       group: "Transport",
       run: () => {
         const t = engine.position();
-        edits.session(engine.session()).addMarker(t, `Marker at ${clock(t)}`);
+        edits.editorFor(engine.sessionData()).addMarker(t, `Marker at ${clock(t)}`);
         notify(`Marker added at ${clock(t)}`);
       },
     },
@@ -96,7 +96,10 @@ export function studioCommands({ engine, edits, layouts, settings, notify }: Ser
       group: "Transport",
       run: () => {
         if (engine.get().loop) return engine.setLoop(null);
-        engine.toggleSegmentLoop(session(), segmentForLoop(engine.session(), engine.position()));
+        engine.toggleSegmentLoop(
+          session(),
+          segmentForLoop(engine.sessionData(), engine.position()),
+        );
       },
     },
     {

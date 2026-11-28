@@ -43,7 +43,6 @@
   "unlisted_dependencies": [],
   "unlisted_binaries": [],
   "duplicate_exports": [
-    "duplicate-export:Envelope:examples/studio/src/sessions/derive.ts|examples/studio/src/ui/lib/waveform.ts",
     "duplicate-export:clone:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
     "duplicate-export:close:packages/core/src/actions/close.ts|packages/core/src/layout/ops/close.ts",
     "duplicate-export:closeOthers:packages/core/src/actions/close.ts|packages/core/src/layout/ops/close.ts",
