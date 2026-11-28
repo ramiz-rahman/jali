@@ -176,7 +176,7 @@ export const EXAMPLES: ExampleApp[] = [
     ],
   },
   {
-    id: "handshake",
+    id: "netrunner",
     name: "Netrunner",
     summary:
       "A network lab with the course beside the tools: read packets layer by layer, measure your connection, and learn how it all works.",

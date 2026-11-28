@@ -41,6 +41,7 @@ interface Stored {
   addedAt: number;
 }
 
+// Under the app's first name (Handshake), so a visitor's scans survive the rename.
 const KEY = "handshake.scans";
 /** localStorage holds about 5 MB; a Wi-Fi JSON is tens of KB. Past this a new scan is kept for the session only. */
 const BUDGET = 1_500_000;

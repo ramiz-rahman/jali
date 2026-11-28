@@ -1,5 +1,5 @@
 /**
- * `useFollowers(id)` (Handshake FINDINGS, Packets): the panes that follow a source's selection, so a source can ask
+ * `useFollowers(id)` (Netrunner FINDINGS, Packets): the panes that follow a source's selection, so a source can ask
  * whether anything beside it shows what it selects. A plain link or a kept detail doesn't follow.
  */
 import { act, cleanup, render } from "@testing-library/react";

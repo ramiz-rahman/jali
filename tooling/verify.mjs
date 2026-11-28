@@ -61,7 +61,7 @@ const ports = {
   MARKETS_URL: await url(),
   STUDIO_URL: await url(),
   TRIPS_URL: await url(),
-  HANDSHAKE_URL: await url(),
+  NETRUNNER_URL: await url(),
   DOCS_URL: await url(),
   SITE_URL: await url(),
 };
@@ -182,7 +182,7 @@ const GATES = [
     cmd: ["pnpm", "exec", "playwright", "test"],
     detail: playwright,
   },
-  ...["data-studio", "loan-review", "markets", "studio", "trips", "handshake"].map((name) => ({
+  ...["data-studio", "loan-review", "markets", "studio", "trips", "netrunner"].map((name) => ({
     name: `e2e-${name}`,
     full: true,
     browser: true,

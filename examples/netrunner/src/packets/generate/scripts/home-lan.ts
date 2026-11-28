@@ -186,7 +186,7 @@ function homeLanScript(): Script {
   );
   // And the first thing anyone does on a new network: ping the router.
   const echo = new W()
-    .bytes(text("handshake-lab-ping").subarray(0, 16))
+    .bytes(text("netrunner-lab-ping").subarray(0, 16))
     .bytes(new Uint8Array(40))
     .out();
   tape.add(2040.0, v4("laptop", L.ip, R.ip, 1, icmpEcho(8, 0x4d2, 1, echo), ids), "ping-request");

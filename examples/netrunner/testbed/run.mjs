@@ -3,12 +3,12 @@
  * The connection test bed: runs the Connection pane's measurement over links with known speed, delay, loss and router
  * queue, beside a reference measurement over the same path, and reports how far apart they are.
  *
- *   node examples/handshake/testbed/run.mjs                 every scenario
- *   node examples/handshake/testbed/run.mjs cable lossy     the named ones
- *   node examples/handshake/testbed/run.mjs --repeat 3      each scenario three times
+ *   node examples/netrunner/testbed/run.mjs                 every scenario
+ *   node examples/netrunner/testbed/run.mjs cable lossy     the named ones
+ *   node examples/netrunner/testbed/run.mjs --repeat 3      each scenario three times
  *
  * Needs Docker (OrbStack on macOS). The containers stay up between runs; `docker compose -f
- * examples/handshake/testbed/compose.yaml down` removes them. Results go to testbed/results/.
+ * examples/netrunner/testbed/compose.yaml down` removes them. Results go to testbed/results/.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";

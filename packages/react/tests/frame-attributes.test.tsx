@@ -1,5 +1,5 @@
 /**
- * Public attributes for a theme that draws its own pane frame (Handshake FINDINGS, "The pane frame"): `data-framed` on
+ * Public attributes for a theme that draws its own pane frame (Netrunner FINDINGS, "The pane frame"): `data-framed` on
  * a pane drawn as an island (not a lone pane, a phone's or one on the whole screen), and `data-dragging` on the root
  * while a pane or a divider is dragged. Before, a theme read the private `.is-bare` and `body.jali-pane-dragging`.
  */

@@ -11,7 +11,7 @@ export const MLAB = {
   locate: "https://locate.measurementlab.net/v2/nearest/ndt/ndt7",
   protocol: "net.measurementlab.ndt.v7",
   /** M-Lab asks clients to name themselves, so it can tell their tests apart. */
-  clientName: "jali-handshake",
+  clientName: "jali-netrunner",
   /**
    * Each direction stops once its rate settles (as the main test's does), or at these limits. The data limit gives a
    * gigabit link about two and a half seconds, past TCP's ramp-up; the consent dialog states the most a run can use.

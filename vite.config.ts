@@ -23,7 +23,7 @@ export default defineConfig({
       "examples/studio/src/sessions/data/**",
       "examples/studio/scripts/audio/checks/**",
       // CyberSpec's source, kept as its shadcn registry writes it, so an update from the registry diffs cleanly.
-      "examples/handshake/src/vendor/**",
+      "examples/netrunner/src/vendor/**",
       // A search engine's site-verification file: its content is checked exactly as the engine issued it.
       "apps/docs/public/google*.html",
     ],
@@ -36,7 +36,7 @@ export default defineConfig({
     categories: { correctness: "error", suspicious: "error" },
     options: { typeAware: true },
     // CyberSpec's source is kept as its registry writes it (see fmt above).
-    ignorePatterns: ["examples/handshake/src/vendor/**"],
+    ignorePatterns: ["examples/netrunner/src/vendor/**"],
     rules: {
       "react/rules-of-hooks": "error",
       "react/exhaustive-deps": ["error", { additionalHooks: "useIsomorphicLayoutEffect" }],

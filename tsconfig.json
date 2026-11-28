@@ -18,5 +18,5 @@
     "types": ["vitest/globals"]
   },
   "include": ["packages/*/tests", "e2e", "packages/*/src", "examples/*/src"],
-  "exclude": ["examples/handshake"]
+  "exclude": ["examples/netrunner"]
 }

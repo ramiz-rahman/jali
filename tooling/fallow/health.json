@@ -241,12 +241,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/course/markup.ts": {
+    "examples/netrunner/src/course/markup.ts": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/live/connection.ts": {
+    "examples/netrunner/src/live/connection.ts": {
       "complexity_moderate": {
         "count": 1
       },
@@ -254,12 +254,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/live/mlab.ts": {
+    "examples/netrunner/src/live/mlab.ts": {
       "crap_high": {
         "count": 1
       }
     },
-    "examples/handshake/src/live/probe-insights.ts": {
+    "examples/netrunner/src/live/probe-insights.ts": {
       "complexity_moderate": {
         "count": 1
       },
@@ -267,7 +267,7 @@
         "count": 2
       }
     },
-    "examples/handshake/src/live/probe-model.ts": {
+    "examples/netrunner/src/live/probe-model.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -275,7 +275,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/live/probe-trace.ts": {
+    "examples/netrunner/src/live/probe-trace.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -283,7 +283,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/live/probe.ts": {
+    "examples/netrunner/src/live/probe.ts": {
       "complexity_moderate": {
         "count": 1
       },
@@ -291,7 +291,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/packets/dissect/arp.ts": {
+    "examples/netrunner/src/packets/dissect/arp.ts": {
       "complexity_high": {
         "count": 1
       },
@@ -299,7 +299,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/packets/dissect/dhcp.ts": {
+    "examples/netrunner/src/packets/dissect/dhcp.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -313,7 +313,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/packets/dissect/dns.ts": {
+    "examples/netrunner/src/packets/dissect/dns.ts": {
       "complexity_high": {
         "count": 1
       },
@@ -327,7 +327,7 @@
         "count": 3
       }
     },
-    "examples/handshake/src/packets/dissect/http.ts": {
+    "examples/netrunner/src/packets/dissect/http.ts": {
       "complexity_high": {
         "count": 1
       },
@@ -335,7 +335,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/packets/dissect/icmp.ts": {
+    "examples/netrunner/src/packets/dissect/icmp.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -349,7 +349,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/packets/dissect/index.ts": {
+    "examples/netrunner/src/packets/dissect/index.ts": {
       "complexity_high": {
         "count": 2
       },
@@ -357,7 +357,7 @@
         "count": 2
       }
     },
-    "examples/handshake/src/packets/dissect/ip.ts": {
+    "examples/netrunner/src/packets/dissect/ip.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -368,17 +368,17 @@
         "count": 1
       }
     },
-    "examples/handshake/src/packets/dissect/ipv4.ts": {
+    "examples/netrunner/src/packets/dissect/ipv4.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/packets/dissect/link.ts": {
+    "examples/netrunner/src/packets/dissect/link.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/packets/dissect/quic.ts": {
+    "examples/netrunner/src/packets/dissect/quic.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -392,7 +392,7 @@
         "count": 2
       }
     },
-    "examples/handshake/src/packets/dissect/tls.ts": {
+    "examples/netrunner/src/packets/dissect/tls.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -406,7 +406,7 @@
         "count": 3
       }
     },
-    "examples/handshake/src/packets/dissect/transport.ts": {
+    "examples/netrunner/src/packets/dissect/transport.ts": {
       "complexity_moderate": {
         "count": 2
       },
@@ -414,7 +414,7 @@
         "count": 2
       }
     },
-    "examples/handshake/src/packets/filter.ts": {
+    "examples/netrunner/src/packets/filter.ts": {
       "complexity_high": {
         "count": 1
       },
@@ -422,12 +422,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/packets/generate/build.ts": {
+    "examples/netrunner/src/packets/generate/build.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/packets/generate/scripts/tape.ts": {
+    "examples/netrunner/src/packets/generate/scripts/tape.ts": {
       "complexity_high": {
         "count": 1
       },
@@ -435,12 +435,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/packets/ladder-real.test.ts": {
+    "examples/netrunner/src/packets/ladder-real.test.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/packets/ladder.ts": {
+    "examples/netrunner/src/packets/ladder.ts": {
       "complexity_critical": {
         "count": 4
       },
@@ -451,7 +451,7 @@
         "count": 2
       }
     },
-    "examples/handshake/src/packets/read.ts": {
+    "examples/netrunner/src/packets/read.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -459,7 +459,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/packets/tcp-analysis.ts": {
+    "examples/netrunner/src/packets/tcp-analysis.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -467,7 +467,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/bytes/decode.ts": {
+    "examples/netrunner/src/panes/bytes/decode.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -475,7 +475,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/bytes/index.tsx": {
+    "examples/netrunner/src/panes/bytes/index.tsx": {
       "complexity_critical": {
         "count": 1
       },
@@ -486,7 +486,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/bytes/matrix.tsx": {
+    "examples/netrunner/src/panes/bytes/matrix.tsx": {
       "complexity_moderate": {
         "count": 1
       },
@@ -494,7 +494,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/bytes/readout.tsx": {
+    "examples/netrunner/src/panes/bytes/readout.tsx": {
       "complexity_critical": {
         "count": 1
       },
@@ -502,7 +502,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/connection/index.tsx": {
+    "examples/netrunner/src/panes/connection/index.tsx": {
       "complexity_critical": {
         "count": 1
       },
@@ -510,7 +510,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/devices/index.tsx": {
+    "examples/netrunner/src/panes/devices/index.tsx": {
       "complexity_high": {
         "count": 1
       },
@@ -518,12 +518,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/devices/map.tsx": {
+    "examples/netrunner/src/panes/devices/map.tsx": {
       "complexity_high": {
         "count": 1
       }
     },
-    "examples/handshake/src/panes/devices/readout.tsx": {
+    "examples/netrunner/src/panes/devices/readout.tsx": {
       "complexity_critical": {
         "count": 1
       },
@@ -531,7 +531,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/ladder/diagram.tsx": {
+    "examples/netrunner/src/panes/ladder/diagram.tsx": {
       "complexity_critical": {
         "count": 2
       },
@@ -548,7 +548,7 @@
         "count": 3
       }
     },
-    "examples/handshake/src/panes/ladder/index.tsx": {
+    "examples/netrunner/src/panes/ladder/index.tsx": {
       "complexity_high": {
         "count": 1
       },
@@ -556,12 +556,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/ladder/wire.tsx": {
+    "examples/netrunner/src/panes/ladder/wire.tsx": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/panes/layers/model.ts": {
+    "examples/netrunner/src/panes/layers/model.ts": {
       "complexity_high": {
         "count": 3
       },
@@ -569,7 +569,7 @@
         "count": 3
       }
     },
-    "examples/handshake/src/panes/layers/roles.ts": {
+    "examples/netrunner/src/panes/layers/roles.ts": {
       "complexity_high": {
         "count": 1
       },
@@ -580,12 +580,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/layers/stack.tsx": {
+    "examples/netrunner/src/panes/layers/stack.tsx": {
       "complexity_high": {
         "count": 1
       }
     },
-    "examples/handshake/src/panes/lesson.tsx": {
+    "examples/netrunner/src/panes/lesson.tsx": {
       "complexity_moderate": {
         "count": 1
       },
@@ -593,17 +593,17 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/packet/dissection-tree.tsx": {
+    "examples/netrunner/src/panes/packet/dissection-tree.tsx": {
       "crap_moderate": {
         "count": 2
       }
     },
-    "examples/handshake/src/panes/packet/index.tsx": {
+    "examples/netrunner/src/panes/packet/index.tsx": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/panes/packets/index.tsx": {
+    "examples/netrunner/src/panes/packets/index.tsx": {
       "complexity_critical": {
         "count": 1
       },
@@ -611,7 +611,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/packets/timeline.tsx": {
+    "examples/netrunner/src/panes/packets/timeline.tsx": {
       "complexity_critical": {
         "count": 1
       },
@@ -619,7 +619,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/path/run-model.ts": {
+    "examples/netrunner/src/panes/path/run-model.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -627,7 +627,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/path/run.tsx": {
+    "examples/netrunner/src/panes/path/run.tsx": {
       "complexity_critical": {
         "count": 2
       },
@@ -641,7 +641,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/probe/dns-model.ts": {
+    "examples/netrunner/src/panes/probe/dns-model.ts": {
       "complexity_high": {
         "count": 1
       },
@@ -652,7 +652,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/probe/dns.tsx": {
+    "examples/netrunner/src/panes/probe/dns.tsx": {
       "complexity_high": {
         "count": 2
       },
@@ -663,7 +663,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/probe/trace.tsx": {
+    "examples/netrunner/src/panes/probe/trace.tsx": {
       "complexity_high": {
         "count": 1
       },
@@ -674,12 +674,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/prose.tsx": {
+    "examples/netrunner/src/panes/prose.tsx": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/panes/scans/index.tsx": {
+    "examples/netrunner/src/panes/scans/index.tsx": {
       "complexity_high": {
         "count": 1
       },
@@ -687,7 +687,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/scans/recipe.tsx": {
+    "examples/netrunner/src/panes/scans/recipe.tsx": {
       "complexity_moderate": {
         "count": 2
       },
@@ -695,7 +695,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/wifi/index.tsx": {
+    "examples/netrunner/src/panes/wifi/index.tsx": {
       "complexity_high": {
         "count": 3
       },
@@ -706,12 +706,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/wifi/link-gauge.tsx": {
+    "examples/netrunner/src/panes/wifi/link-gauge.tsx": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/panes/wifi/tuner-layout.ts": {
+    "examples/netrunner/src/panes/wifi/tuner-layout.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -719,17 +719,17 @@
         "count": 1
       }
     },
-    "examples/handshake/src/panes/wifi/tuner-readout.tsx": {
+    "examples/netrunner/src/panes/wifi/tuner-readout.tsx": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/panes/wifi/tuner.tsx": {
+    "examples/netrunner/src/panes/wifi/tuner.tsx": {
       "complexity_critical": {
         "count": 1
       }
     },
-    "examples/handshake/src/scans/channels.ts": {
+    "examples/netrunner/src/scans/channels.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -737,12 +737,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/scans/detect.ts": {
+    "examples/netrunner/src/scans/detect.ts": {
       "complexity_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/scans/devices-analysis.ts": {
+    "examples/netrunner/src/scans/devices-analysis.ts": {
       "complexity_critical": {
         "count": 1
       },
@@ -750,12 +750,12 @@
         "count": 1
       }
     },
-    "examples/handshake/src/scans/devices.ts": {
+    "examples/netrunner/src/scans/devices.ts": {
       "complexity_high": {
         "count": 1
       }
     },
-    "examples/handshake/src/scans/path-analysis.ts": {
+    "examples/netrunner/src/scans/path-analysis.ts": {
       "complexity_critical": {
         "count": 2
       },
@@ -763,7 +763,7 @@
         "count": 2
       }
     },
-    "examples/handshake/src/scans/path.ts": {
+    "examples/netrunner/src/scans/path.ts": {
       "complexity_high": {
         "count": 1
       },
@@ -774,7 +774,7 @@
         "count": 1
       }
     },
-    "examples/handshake/src/scans/wifi.ts": {
+    "examples/netrunner/src/scans/wifi.ts": {
       "complexity_high": {
         "count": 2
       },
@@ -785,22 +785,22 @@
         "count": 1
       }
     },
-    "examples/handshake/src/shell/top-bar.tsx": {
+    "examples/netrunner/src/shell/top-bar.tsx": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/src/ui/lib/keys.ts": {
+    "examples/netrunner/src/ui/lib/keys.ts": {
       "crap_moderate": {
         "count": 1
       }
     },
-    "examples/handshake/testbed/client/measure.mjs": {
+    "examples/netrunner/testbed/client/measure.mjs": {
       "crap_moderate": {
         "count": 2
       }
     },
-    "examples/handshake/testbed/harness/main.ts": {
+    "examples/netrunner/testbed/harness/main.ts": {
       "crap_high": {
         "count": 1
       },
@@ -808,7 +808,7 @@
         "count": 1
       }
     },
-    "examples/handshake/testbed/server/server.mjs": {
+    "examples/netrunner/testbed/server/server.mjs": {
       "crap_critical": {
         "count": 1
       },
@@ -1569,11 +1569,11 @@
     "examples/trips/src/trip/nearby.ts:high impact",
     "packages/core/src/layout/geometry/extent.ts:high impact",
     "examples/data-studio/src/panes/kinds/chart.tsx:dead code",
-    "examples/handshake/src/scans/net.ts:high impact",
+    "examples/netrunner/src/scans/net.ts:high impact",
     "packages/core/src/url.ts:high impact",
     "packages/core/src/actions/close.ts:high impact",
-    "examples/handshake/src/scans/devices-analysis.ts:high impact",
-    "examples/handshake/src/packets/dissect/ip.ts:high impact",
+    "examples/netrunner/src/scans/devices-analysis.ts:high impact",
+    "examples/netrunner/src/packets/dissect/ip.ts:high impact",
     "packages/core/src/layout/ops/tabs.ts:circular dependency",
     "packages/core/src/state/settings.ts:high impact",
     "packages/core/src/actions/page.ts:dead code",
@@ -1592,7 +1592,7 @@
     "examples/studio/src/panes/links.ts:high impact",
     "packages/react/src/pane/TabStrip.tsx:complexity",
     "examples/trips/src/workspace/hub.ts:high impact",
-    "examples/handshake/src/packets/tcp-analysis.ts:high impact",
+    "examples/netrunner/src/packets/tcp-analysis.ts:high impact",
     "examples/shared/src/panes/kinds/record.tsx:complexity",
     "packages/core/src/boot.ts:high impact",
     "packages/core/src/dom/focus.ts:high impact",
@@ -1606,13 +1606,13 @@
     "examples/shared/e2e/quality.ts:dead code",
     "packages/core/src/features/url-sync.ts:high impact",
     "examples/loan-review/src/kinds.tsx:dead code",
-    "examples/handshake/src/panes/bytes/index.tsx:complexity",
-    "examples/handshake/src/scans/path-analysis.ts:high impact",
+    "examples/netrunner/src/panes/bytes/index.tsx:complexity",
+    "examples/netrunner/src/scans/path-analysis.ts:high impact",
     "packages/core/src/layout/fit/hold.ts:high impact",
     "packages/react/src/chrome/Shelf.tsx:hidden coupling",
     "examples/markets/src/panes/news.tsx:circular dependency",
     "examples/markets/src/market/kraken/index.ts:high impact",
-    "examples/handshake/src/panes/layers/model.ts:complexity",
+    "examples/netrunner/src/panes/layers/model.ts:complexity",
     "packages/core/src/layout/tree/insert.ts:high impact",
     "packages/react/src/features/pressed.ts:high impact",
     "apps/docs/src/client/islands.ts:untested risk",
@@ -1623,111 +1623,111 @@
     "packages/core/src/layout/fit/priority.ts:high impact",
     "examples/markets/src/workspace/actions.ts:high impact",
     "examples/studio/src/audio/react.ts:high impact",
-    "examples/handshake/src/packets/ladder.ts:high impact",
+    "examples/netrunner/src/packets/ladder.ts:high impact",
     "examples/loan-review/src/model/rows.ts:dead code",
     "packages/react/src/pane/TabItem.tsx:complexity",
-    "examples/handshake/src/packets/dissect/dns.ts:complexity",
+    "examples/netrunner/src/packets/dissect/dns.ts:complexity",
     "packages/core/src/dom/input.ts:high impact",
     "packages/react/src/chrome/SwitcherItem.tsx:high impact",
-    "examples/handshake/src/panes/packets/index.tsx:complexity",
+    "examples/netrunner/src/panes/packets/index.tsx:complexity",
     "examples/studio/src/ui/lib/input.ts:high impact",
     "packages/core/src/workspace/frames.ts:high impact",
     "packages/core/src/commands/tab-menu.ts:complexity",
     "packages/core/src/layout/test/legacy-fit/resolve.ts:complexity",
-    "examples/handshake/src/panes/devices/map-model.ts:high impact",
+    "examples/netrunner/src/panes/devices/map-model.ts:high impact",
     "examples/markets/src/model/lists.ts:high impact",
     "examples/markets/src/model/trading.ts:high impact",
     "examples/trips/src/ui/drag.ts:high impact",
     "packages/react/src/a11y/Menu.tsx:high impact",
-    "examples/handshake/src/panes/wifi/tuner-model.ts:high impact",
+    "examples/netrunner/src/panes/wifi/tuner-model.ts:high impact",
     "examples/trips/src/panes/explore/explore.tsx:complexity",
     "packages/core/src/commands/format.ts:high impact",
-    "examples/handshake/src/live/probe-model.ts:high impact",
+    "examples/netrunner/src/live/probe-model.ts:high impact",
     "examples/markets/src/market/sim/model.ts:complexity",
     "packages/react/src/a11y/ModalDialog.tsx:high impact",
     "examples/studio/src/sessions/derive.ts:high impact",
     "packages/core/src/layout/test/legacy-fit/overlay.ts:high impact",
     "examples/loan-review/src/model/words.ts:high impact",
-    "examples/handshake/src/live/mlab.ts:high impact",
-    "examples/handshake/src/scans/path.ts:high impact",
+    "examples/netrunner/src/live/mlab.ts:high impact",
+    "examples/netrunner/src/scans/path.ts:high impact",
     "packages/core/src/dom/direction.ts:high impact",
     "examples/markets/src/panes/blotter/Ticket.tsx:complexity",
     "packages/core/src/actions/step.ts:high impact",
     "packages/react/src/pane/TabOverflow.tsx:hidden coupling",
-    "examples/handshake/src/course/progress.ts:high impact",
+    "examples/netrunner/src/course/progress.ts:high impact",
     "packages/core/src/layout/ops/arrange.ts:complexity",
     "apps/docs/src/live/figures/Frame.tsx:complexity",
     "packages/core/src/layout/geometry/shares.ts:high impact",
-    "examples/handshake/src/ui/lib/keys.ts:high impact",
+    "examples/netrunner/src/ui/lib/keys.ts:high impact",
     "apps/docs/src/live/tree/nodes.ts:high impact",
-    "examples/handshake/src/scans/devices.ts:high impact",
+    "examples/netrunner/src/scans/devices.ts:high impact",
     "apps/docs/src/shell/mdx/media.client.ts:untested risk",
     "examples/markets/src/panes/book.tsx:hidden coupling",
     "packages/core/src/layout/build.ts:high impact",
     "examples/trips/src/panes/day/day.tsx:complexity",
     "packages/core/src/layout/geometry/scroll.ts:high impact",
     "examples/markets/src/ui/format.ts:high impact",
-    "examples/handshake/src/packets/bytes.ts:high impact",
+    "examples/netrunner/src/packets/bytes.ts:high impact",
     "examples/markets/src/market/react.tsx:high impact",
     "apps/docs/src/shell/mdx/install.client.ts:untested risk",
-    "examples/handshake/src/panes/bytes/decode.ts:complexity",
+    "examples/netrunner/src/panes/bytes/decode.ts:complexity",
     "packages/core/src/dividers/drag.ts:untested risk",
     "examples/trips/src/ui/cursor-list.ts:high impact",
-    "examples/handshake/src/course/pages.ts:high impact",
-    "examples/handshake/src/live/probe-trace.ts:complexity",
-    "examples/handshake/src/panes/packets/timeline.tsx:complexity",
-    "examples/handshake/src/packets/fields.ts:high impact",
+    "examples/netrunner/src/course/pages.ts:high impact",
+    "examples/netrunner/src/live/probe-trace.ts:complexity",
+    "examples/netrunner/src/panes/packets/timeline.tsx:complexity",
+    "examples/netrunner/src/packets/fields.ts:high impact",
     "examples/shared/src/store.ts:high impact",
-    "examples/handshake/src/scans/kinds.ts:high impact",
+    "examples/netrunner/src/scans/kinds.ts:high impact",
     "examples/studio/src/model/markers.ts:high impact",
     "packages/core/src/state/events.ts:untested risk",
     "packages/core/src/workspace/stack.ts:high impact",
     "examples/markets/src/panes/chart/axes.ts:high impact",
-    "examples/handshake/src/panes/wifi/tuner-layout.ts:high impact",
+    "examples/netrunner/src/panes/wifi/tuner-layout.ts:high impact",
     "examples/markets/src/panes/tape.tsx:hidden coupling",
     "packages/react/src/pane/popped.ts:high impact",
     "e2e/fixtures/app.ts:high impact",
     "packages/core/src/own.ts:high impact",
-    "examples/handshake/src/scans/channels.ts:high impact",
+    "examples/netrunner/src/scans/channels.ts:high impact",
     "packages/core/src/dom/scope.ts:high impact",
     "examples/trips/src/state/saved.ts:high impact",
-    "examples/handshake/src/panes/bytes/units.ts:high impact",
+    "examples/netrunner/src/panes/bytes/units.ts:high impact",
     "examples/shared/src/data/entities.ts:untested risk",
     "packages/core/src/state/undo.ts:high impact",
     "apps/docs/e2e/islands.ts:high impact",
-    "examples/handshake/src/packets/highlight.ts:high impact",
-    "examples/handshake/src/panes/wifi/tuner.tsx:complexity",
+    "examples/netrunner/src/packets/highlight.ts:high impact",
+    "examples/netrunner/src/panes/wifi/tuner.tsx:complexity",
     "examples/markets/src/panes/blotter/index.tsx:circular dependency",
     "packages/react/src/workspace/Scroller.tsx:complexity",
-    "examples/handshake/src/panes/bytes/readout.tsx:complexity",
+    "examples/netrunner/src/panes/bytes/readout.tsx:complexity",
     "examples/markets/src/market/sim/news.ts:complexity",
     "apps/docs/src/examples/ExampleApp.tsx:hidden coupling",
-    "examples/handshake/src/panes/path/run-model.ts:complexity",
+    "examples/netrunner/src/panes/path/run-model.ts:complexity",
     "examples/studio/src/shell/TopBar.tsx:hidden coupling",
     "examples/shared/src/panes/grid/useWindow.ts:high impact",
-    "examples/handshake/src/packets/read.ts:complexity",
+    "examples/netrunner/src/packets/read.ts:complexity",
     "packages/react/src/pane/FollowControl.tsx:hidden coupling",
     "examples/shared/src/shell/StatusLine.tsx:complexity",
-    "examples/handshake/src/panes/ladder/diagram.tsx:complexity",
+    "examples/netrunner/src/panes/ladder/diagram.tsx:complexity",
     "packages/react/src/dom.ts:high impact",
     "packages/core/src/layout/test/legacy-fit/priority.ts:high impact",
-    "examples/handshake/src/panes/path/run.tsx:complexity",
+    "examples/netrunner/src/panes/path/run.tsx:complexity",
     "packages/core/tests/fuzz.test.ts:complexity",
     "packages/react/src/workspace/DropIndicator.tsx:hidden coupling",
     "tooling/consumers.mjs:untested risk",
     "examples/studio/e2e/slab.spec.ts:complexity",
     "apps/docs/src/live/workspace/ClientOnly.tsx:high impact",
     "examples/studio/e2e/panes.spec.ts:complexity",
-    "examples/handshake/src/course/markup.ts:high impact",
+    "examples/netrunner/src/course/markup.ts:high impact",
     "tooling/public-types.mjs:untested risk",
     "examples/markets/src/shell/TopBar.tsx:hidden coupling",
     "examples/loan-review/src/page/header.tsx:hidden coupling",
-    "examples/handshake/src/panes/devices/readout.tsx:complexity",
-    "examples/handshake/src/packets/dissect/icmp.ts:complexity",
-    "examples/handshake/src/panes/devices/map.tsx:complexity",
-    "examples/handshake/src/panes/probe/dns.tsx:complexity",
+    "examples/netrunner/src/panes/devices/readout.tsx:complexity",
+    "examples/netrunner/src/packets/dissect/icmp.ts:complexity",
+    "examples/netrunner/src/panes/devices/map.tsx:complexity",
+    "examples/netrunner/src/panes/probe/dns.tsx:complexity",
     "tooling/size.mjs:complexity",
-    "examples/handshake/src/packets/dissect/quic.ts:complexity",
+    "examples/netrunner/src/packets/dissect/quic.ts:complexity",
     "packages/react/tests/public-api.test.ts:hidden coupling",
     "examples/shared/src/data/mortgage-book.ts:complexity"
   ],

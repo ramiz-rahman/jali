@@ -1,4 +1,4 @@
-# Findings: Handshake
+# Findings: Netrunner
 
 What Jali, or building Jali with CyberSpec, made hard. Each entry: what we wanted, what got in the way, what we did.
 

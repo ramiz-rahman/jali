@@ -69,7 +69,7 @@ const NAV: NavSection[] = [
       { path: "/examples/markets" },
       { path: "/examples/studio" },
       { path: "/examples/trips" },
-      { path: "/examples/handshake" },
+      { path: "/examples/netrunner" },
     ],
   },
 ];

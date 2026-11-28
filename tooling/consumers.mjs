@@ -25,7 +25,7 @@
  *   node tooling/consumers.mjs
  *
  * It reads the repo through TypeScript's own checker (typescript/unstable/sync, over the root tsconfig.json with
- * Handshake added: tooling/consumers.tsconfig.json), so a name is matched by what it resolves to, never by its spelling.
+ * Netrunner added: tooling/consumers.tsconfig.json), so a name is matched by what it resolves to, never by its spelling.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";

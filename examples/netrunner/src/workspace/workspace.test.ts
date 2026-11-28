@@ -7,12 +7,12 @@ import { captureMark } from "#src/packets/captures.ts";
 import { kindsOf } from "#src/panes/lab.ts";
 import { kinds } from "./kinds";
 import { presets } from "./presets";
-import { createHandshakeJali } from "./create-handshake-jali";
+import { createNetrunnerJali } from "./create-netrunner-jali";
 
 /** The app's workspace with nothing shared: a memory address and storage, a fixed size, no DOM focus. */
 function testJali({ search = "", width = 1440, height = 900 } = {}) {
   const { options } = testJaliOptions({ search, size: { width, height } });
-  return createHandshakeJali(options);
+  return createNetrunnerJali(options);
 }
 
 const ids = (jali: ReturnType<typeof testJali>) => jali.model().panes.map((p) => p.id);

@@ -20,7 +20,7 @@ const outArg = process.argv.find((a) => a.startsWith("--out="));
 const out = resolve(root, outArg ? outArg.slice("--out=".length) : "site");
 
 /** The example apps the site hosts, by folder. The docs' examples page links into each. */
-export const HOSTED = ["data-studio", "loan-review", "markets", "studio", "trips", "handshake"];
+export const HOSTED = ["data-studio", "loan-review", "markets", "studio", "trips", "netrunner"];
 
 const run = (cmd, args, label) => {
   const started = Date.now();

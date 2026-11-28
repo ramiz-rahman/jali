@@ -15,21 +15,21 @@ const LEVELS: readonly { level: FxLevel; title: string }[] = [
 
 export const effectCommands: Command[] = [
   ...LEVELS.map(({ level, title }): Command => ({
-    id: `handshake.effects-${level}`,
+    id: `netrunner.effects-${level}`,
     title,
     group: "Settings",
     disabled: () => (fxLevel() === level ? "In use" : false),
     run: () => setFxLevel(level),
   })),
   {
-    id: "handshake.sound-on",
+    id: "netrunner.sound-on",
     title: "Turn interface sounds on",
     group: "Settings",
     disabled: () => (soundEnabled() ? "Sounds are on" : false),
     run: () => setSoundEnabled(true),
   },
   {
-    id: "handshake.sound-off",
+    id: "netrunner.sound-off",
     title: "Turn interface sounds off",
     group: "Settings",
     disabled: () => (soundEnabled() ? false : "Sounds are off"),

@@ -2612,3 +2612,12 @@ who has read one example finds their way in another, and can tell what a part ma
   nested 25.5 → 23.6 ms; a resize step (draw, refit, draw) the same within 0.5 ms.
 - **Now:** every JS budget in `tooling/size.mjs` is what the scenario ships plus about 1% (the room the budgets had
   before), rounded up to 0.1 KB: core bare 63.1, full 73.3, headless 57.9, layout 12.2; React bare 27.6, full 34.2.
+
+## 28 Nov 2026 · The network lab is Netrunner everywhere, not only on its title bar
+
+- **Why:** the app has been called Netrunner since its design sweep, but its folder, package, scripts, docs page and
+  addresses still said Handshake, which is also a word the app itself teaches (TCP's, QUIC's), so code read twice.
+- **Now:** `examples/netrunner`, `@jali-examples/netrunner`, `pnpm netrunner`, `pnpm verify e2e-netrunner`
+  (`NETRUNNER_URL`), `/examples/netrunner` and `/apps/netrunner/`; the old addresses redirect (netlify.toml).
+- **Kept:** the storage keys (`createJali({ storage: "handshake" })`, `handshake.scans`, `handshake.course.progress`),
+  so a visitor's layouts, scans and progress survive. Jali has no way to move stored data to a new key.

@@ -10,7 +10,7 @@
     "build": "tsc -b && vp build examples/data-studio && vp build examples/loan-review",
     "build:site": "node tooling/build-site.mjs",
     "preview:site": "node tooling/serve-site.mjs",
-    "typecheck": "tsc -b --noEmit && tsc --noEmit -p apps/docs && tsc --noEmit -p packages/react/type-tests && tsc --noEmit -p packages/jali/type-tests && tsc --noEmit -p examples/handshake",
+    "typecheck": "tsc -b --noEmit && tsc --noEmit -p apps/docs && tsc --noEmit -p packages/react/type-tests && tsc --noEmit -p packages/jali/type-tests && tsc --noEmit -p examples/netrunner",
     "verify": "node tooling/verify.mjs",
     "test": "vp test run && vp test run --config apps/docs/vitest.config.ts && node tooling/docs-check.mjs && node tooling/agent-docs.mjs --check",
     "e2e": "playwright test",
@@ -33,7 +33,7 @@
     "trips": "vp dev examples/trips",
     "minimal": "vp dev examples/minimal",
     "own-icons": "vp dev examples/own-icons",
-    "handshake": "vp dev examples/handshake"
+    "netrunner": "vp dev examples/netrunner"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

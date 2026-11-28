@@ -67,6 +67,7 @@ export function fraction(progress: Progress, id: string, pages: number): number 
   return pages > 0 ? readCount(progress, id, pages) / pages : 0;
 }
 
+// Under the app's first name (Handshake), so a visitor's progress survives the rename.
 const saved = stored("handshake.course.progress", parseProgress);
 
 /** The person's progress, loaded once from the browser and saved back on every change. */

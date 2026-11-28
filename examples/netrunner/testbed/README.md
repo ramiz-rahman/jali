@@ -28,21 +28,21 @@ TCP's ramp-up), counted where the bytes arrive, with latency probed on a separat
 Needs Docker; on macOS, OrbStack. From the repository root:
 
 ```sh
-node examples/handshake/testbed/run.mjs                # every scenario
-node examples/handshake/testbed/run.mjs cable lossy    # the named ones
-node examples/handshake/testbed/run.mjs --repeat 3     # each three times
+node examples/netrunner/testbed/run.mjs                # every scenario
+node examples/netrunner/testbed/run.mjs cable lossy    # the named ones
+node examples/netrunner/testbed/run.mjs --repeat 3     # each three times
 ```
 
 The first run builds the images. A full pass takes about ten minutes. Each run writes a table and the raw samples to
 `results/` (not committed). The containers stay up between runs; remove them with
-`docker compose -f examples/handshake/testbed/compose.yaml down`.
+`docker compose -f examples/netrunner/testbed/compose.yaml down`.
 
 ## The M-Lab comparison
 
 `--mlab` checks the pane's other test, Around the world (`src/live/mlab.ts`), instead of the main one:
 
 ```sh
-node examples/handshake/testbed/run.mjs --mlab
+node examples/netrunner/testbed/run.mjs --mlab
 ```
 
 The **ndt** service is M-Lab's own server (`measurementlab/ndt-server`), in the server's network on `10.231.2.12`, so

@@ -5,7 +5,7 @@
  */
 import { createRoot } from "react-dom/client";
 import { App } from "./shell/app";
-import { createHandshakeJali } from "./workspace/create-handshake-jali";
+import { createNetrunnerJali } from "./workspace/create-netrunner-jali";
 // Faces: Rajdhani for the interface (CyberSpec's own first choice), Atkinson Hyperlegible Mono for code, bytes, addresses and figures.
 // Self-hosted, so the app makes no request to a font service. Then the app's styles, which import Jali's first.
 import "@fontsource/rajdhani/400.css";
@@ -21,5 +21,5 @@ import "@fontsource/atkinson-hyperlegible-mono/600.css";
 import "@fontsource/atkinson-hyperlegible-mono/700.css";
 import "./styles/app.css";
 
-const jali = createHandshakeJali();
+const jali = createNetrunnerJali();
 createRoot(document.getElementById("root")!).render(<App jali={jali} />);

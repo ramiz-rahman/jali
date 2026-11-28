@@ -18,6 +18,7 @@ const courseStep = (lesson: RegExp, step: number, tab: RegExp) => async (page: P
 };
 
 qualitySuite({
+  // createNetrunnerJali's storage, still under the app's first name.
   storage: "handshake",
   layouts: [
     ...LAYOUTS.map((name) => ({ name, open: (page: Page) => openLayout(page, name) })),

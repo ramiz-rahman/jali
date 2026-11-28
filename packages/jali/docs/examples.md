@@ -9,7 +9,7 @@ Each one is a whole app, not a demo of one feature, and each runs here in your b
 - [Markets](https://jali.ramizrahman.com/examples/markets): A market terminal for shares, bonds, currencies, indices and crypto, laid out as desks.
 - [Studio](https://jali.ramizrahman.com/examples/studio): An audio session editor: a transcript that lights up word by word, a timeline, a mixer and markers, all following one playhead.
 - [Trips](https://jali.ramizrahman.com/examples/trips): A map-first planner for a week in Thailand: the days, each day's stops and travel, hotels to compare, and the budget, around a big map.
-- [Netrunner](https://jali.ramizrahman.com/examples/handshake): A network lab with the course beside the tools: read packets layer by layer, measure your connection, and learn how it all works.
+- [Netrunner](https://jali.ramizrahman.com/examples/netrunner): A network lab with the course beside the tools: read packets layer by layer, measure your connection, and learn how it all works.
 
 ## The smallest app
 
