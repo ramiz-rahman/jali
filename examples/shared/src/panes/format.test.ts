@@ -37,6 +37,8 @@ describe("formatting", () => {
     expect(formatCompact(1500)).toBe("1.5k");
     expect(isNumericType("INTEGER")).toBe(true);
     expect(isNumericType("text")).toBe(false);
+    // A query result's column is typed from its values: "number" lines up as a number does.
+    expect(isNumericType("number")).toBe(true);
   });
   it("cycles sort", () => {
     const a = nextSort(null, "name");

@@ -1,7 +1,7 @@
 import type { ColumnInfo } from "../data/types";
 
 export const NUMERIC_TYPES =
-  /^(int|integer|bigint|smallint|numeric|decimal|real|double|float|serial)/i;
+  /^(int|integer|bigint|smallint|numeric|decimal|real|double|float|serial|number)/i;
 export const isNumericType = (type: string) => NUMERIC_TYPES.test(type.trim());
 
 /** Column header text: money columns drop "_cents" and read as a plain title ("unit_price_cents" -> "Unit price"). */
