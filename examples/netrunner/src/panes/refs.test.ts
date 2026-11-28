@@ -1,6 +1,7 @@
 /** Refs read back into what they name: a packet, a lesson, a loaded scan; anything else reads as nothing. */
 import { describe, expect, it } from "vitest";
-import { lessonIdOf, packetOf, scanIdOf, scanRef } from "./refs";
+import { captureMark } from "#src/packets/captures.ts";
+import { lessonIdOf, packetOf, scanIdOf, scanRef, targetRef } from "./refs";
 
 describe("reading refs", () => {
   it("reads a packet, whether its number came as a number or as text from a link", () => {
@@ -23,5 +24,15 @@ describe("reading refs", () => {
     expect(lessonIdOf({ kind: "glossary", params: { id: "tcp" } })).toBeUndefined();
     expect(scanIdOf(scanRef("wifi", "sample-wifi"))).toBe("sample-wifi");
     expect(scanIdOf({ kind: "probe", params: { scan: "x" } })).toBeUndefined();
+  });
+
+  it("reads a lesson's target: a packet by its mark, a pane's ref as it is, and says when a mark is not there", () => {
+    const at = targetRef({ capture: "dns", mark: "query-a" });
+    expect(at.ok && packetOf(at.ref)).toEqual({ capture: "dns", n: captureMark("dns", "query-a") });
+    expect(targetRef(scanRef("wifi", "sample-wifi"))).toEqual({
+      ok: true,
+      ref: scanRef("wifi", "sample-wifi"),
+    });
+    expect(targetRef({ capture: "dns", mark: "nothing" }).ok).toBe(false);
   });
 });

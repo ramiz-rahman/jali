@@ -19,14 +19,14 @@ import { Tooltip } from "#src/vendor/cyberspec/components/ui/tooltip.tsx";
 import { LESSONS, lessonById } from "#src/course/lessons/index.ts";
 import { clampStep, isCheck, pagesOf } from "#src/course/pages.ts";
 import { progressStore, recordVisit } from "#src/course/progress.ts";
-import { resolveTarget, type Resolved } from "#src/course/refs.ts";
+import type { Resolved } from "#src/course/refs.ts";
 import type { Lesson as LessonData, Step as StepData } from "#src/course/types.ts";
-import { captureMark, captureTitle } from "#src/packets/captures.ts";
+import { captureTitle } from "#src/packets/captures.ts";
 import { pad2 } from "#src/format.ts";
 import { guessOs, OS_LABEL, type Os } from "#src/scans/commands.ts";
 import { CommandLine } from "./scans/recipe";
 import { kindsOf, useLab, type Lab } from "./lab";
-import { packetOf } from "./refs";
+import { packetOf, targetRef } from "./refs";
 import { Prose } from "./prose";
 import { Empty } from "#src/ui/molecules/states.tsx";
 import { useStore } from "#src/ui/lib/use-store.ts";
@@ -100,7 +100,7 @@ function usesArrows(target: EventTarget | null): boolean {
 
 /** A step's target as a ref, or why it can't be shown. Steps are static data, so this is worked out once per step. */
 const resolvedFor = (step: StepData | undefined): Resolved | undefined =>
-  step?.show ? resolveTarget(step.show, captureMark) : undefined;
+  step?.show ? targetRef(step.show) : undefined;
 
 function Step({ data, page, paused, select, openHere, peek, lab }: StepProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -401,7 +401,7 @@ function TryIt({
   onTerm: (id: string) => void;
 }) {
   const jali = useJali();
-  const resolved = resolveTarget(tryIt.open, captureMark);
+  const resolved = targetRef(tryIt.open);
   return (
     <aside className="lesson-try" aria-label="Try it on your network">
       <Badge tone="flag">Try it on your network</Badge>

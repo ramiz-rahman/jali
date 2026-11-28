@@ -8,6 +8,10 @@
  * undefined while the others are made.
  */
 import type { ObjectRef } from "jali-layout";
+import { LESSONS } from "#src/course/lessons/index.ts";
+import { resolveTarget, type Resolved } from "#src/course/refs.ts";
+import type { Target } from "#src/course/types.ts";
+import { captureMark } from "#src/packets/captures.ts";
 import { scanKindOf } from "#src/scans/kinds.ts";
 import type { ScanKind } from "#src/scans/types.ts";
 
@@ -24,6 +28,16 @@ export function packetOf(ref: ObjectRef | undefined): PacketAt | undefined {
   return typeof capture === "string" && Number.isFinite(Number(n))
     ? { capture, n: Number(n) }
     : undefined;
+}
+
+/** The ref a lesson's target names: a pane's ref as it is, a packet by its mark in its capture. */
+export const targetRef = (target: Target): Resolved => resolveTarget(target, captureMark);
+
+/** The packet the course's first step shows: the course's tools open on it, so nothing moves when the lesson selects it. */
+export function courseStart(): PacketAt | undefined {
+  const shown = LESSONS[0]?.steps[0]?.show;
+  const resolved = shown ? targetRef(shown) : undefined;
+  return resolved?.ok ? packetOf(resolved.ref) : undefined;
 }
 
 /** The lesson `ref` names, by id, if it names one. */

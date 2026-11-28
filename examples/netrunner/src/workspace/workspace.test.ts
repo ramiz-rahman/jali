@@ -2,9 +2,8 @@ import { describe, expect, it } from "vite-plus/test";
 import { listCommands } from "jali-layout";
 import { testJaliOptions } from "jali-layout/testing";
 import { LESSONS } from "#src/course/lessons/index.ts";
-import { resolveTarget } from "#src/course/refs.ts";
-import { captureMark } from "#src/packets/captures.ts";
 import { kindsOf } from "#src/panes/lab.ts";
+import { targetRef } from "#src/panes/refs.ts";
 import { kinds } from "./kinds";
 import { presets } from "./presets";
 import { createNetrunnerJali } from "./create-netrunner-jali";
@@ -17,7 +16,7 @@ function testJali({ search = "", width = 1440, height = 900 } = {}) {
 
 const ids = (jali: ReturnType<typeof testJali>) => jali.model().panes.map((p) => p.id);
 
-describe("the handshake workspace", () => {
+describe("the Netrunner workspace", () => {
   it("opens on the course: the outline, the lesson that follows it, and the tools that follow the lesson", () => {
     const jali = testJali();
     expect(jali.get().presetId).toBe("course");
@@ -88,7 +87,7 @@ describe("the course's prose", () => {
     const beside = steps.filter((s) => /beside this lesson/i.test(s.text));
     expect(beside.length).toBeGreaterThan(0);
     for (const { where, step } of beside) {
-      const resolved = step.show ? resolveTarget(step.show, captureMark) : undefined;
+      const resolved = step.show ? targetRef(step.show) : undefined;
       const shown =
         resolved?.ok && lab.some((p) => registry.follow(p.ref.kind, resolved.ref) !== undefined);
       expect(shown, where).toBe(true);

@@ -7,8 +7,6 @@
  */
 import { column, pane, row, tabs, type PresetOptions } from "jali-layout";
 import { LESSONS } from "#src/course/lessons/index.ts";
-import { resolveTarget } from "#src/course/refs.ts";
-import { captureMark } from "#src/packets/captures.ts";
 import { SAMPLE_IDS } from "#src/scans/store.ts";
 import { bytes } from "#src/panes/bytes/index.tsx";
 import { connection } from "#src/panes/connection/index.tsx";
@@ -19,7 +17,7 @@ import { lesson } from "#src/panes/lesson.tsx";
 import { lessons } from "#src/panes/lessons.tsx";
 import { packet } from "#src/panes/packet/index.tsx";
 import { packets } from "#src/panes/packets/index.tsx";
-import { packetOf } from "#src/panes/refs.ts";
+import { courseStart } from "#src/panes/refs.ts";
 import { LAB_PLACE } from "#src/panes/lab.ts";
 import { path } from "#src/panes/path/index.tsx";
 import { probe } from "#src/panes/probe/index.tsx";
@@ -35,9 +33,7 @@ const LAB = { capture: "tcp-lifecycle", n: 1 };
  * with the lesson from the start.
  */
 const firstLesson = LESSONS[0];
-const firstShown = firstLesson?.steps[0]?.show;
-const firstRef = firstShown ? resolveTarget(firstShown, captureMark) : undefined;
-const start = (firstRef?.ok ? packetOf(firstRef.ref) : undefined) ?? LAB;
+const start = courseStart() ?? LAB;
 
 const toLesson = { linkedTo: "lesson", follows: true } as const;
 const toPackets = { linkedTo: "packets", follows: true } as const;
