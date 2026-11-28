@@ -246,7 +246,8 @@
   color: var(--act-done);
 }
 
-/* Phones: the queue is a sheet opened from the header's "N waiting" button (sheet.tsx). */
+/* Phones: the queue is a sheet opened from the header's "N waiting" button (sheet.tsx), an inbox with its count at
+   the header's top right, beside the chevron; on the collapsed line, before the chevron. */
 .item-queue,
 .queue-sheet {
   display: none;
@@ -270,14 +271,27 @@
     cursor: pointer;
     transition: background-color 140ms ease;
   }
-  @media (max-width: 420px) {
-    .item-queue-word {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
+  .item-head:not([data-compact]) .item-queue {
+    position: absolute;
+    top: 8px;
+    right: 44px;
+    height: 32px;
+  }
+  /* The count alone, but on the collapsed line of a phone with room for the word; a screen reader hears it whole. */
+  .item-queue-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (min-width: 421px) {
+    .item-head[data-compact] .item-queue-word {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
     }
   }
   .item-queue:active {
@@ -293,15 +307,19 @@
     z-index: 60;
     flex-direction: column;
     background: var(--island);
-    padding-top: 44px;
   }
   .queue-sheet .rail {
     flex: 1;
     border-right: 0;
   }
+  /* The close on the title's line, as a sheet's header has it. */
+  .queue-sheet .rail-head {
+    padding: 20px 56px 10px 20px;
+  }
   .queue-sheet-close {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    z-index: 1;
+    top: 14px;
+    right: 12px;
   }
 }

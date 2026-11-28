@@ -1,6 +1,6 @@
 /** Phones have no rail: a "N waiting" button in the header opens the queue as a sheet. Hidden from 768px up. */
 import { useRef, useState } from "react";
-import { FunnelSimpleIcon, XIcon } from "@phosphor-icons/react";
+import { TrayIcon, XIcon } from "@phosphor-icons/react";
 import { IconButton, useJali } from "jali-layout/react";
 import { QueueRail } from "./rail";
 import { useQueue } from "./use-queue";
@@ -23,8 +23,8 @@ export function QueueSheet({ item }: { item: number }) {
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <FunnelSimpleIcon size={14} aria-hidden /> <span className="pk-mono">{waiting}</span>
-        {/* The narrowest phones show the count alone, beside the decision; a screen reader hears it whole. */}
+        <TrayIcon size={16} aria-hidden /> <span className="pk-mono">{waiting}</span>
+        {/* The full header and the narrowest phones show the count alone; a screen reader hears it whole. */}
         <span className="item-queue-word"> waiting</span>
       </button>
       {open ? (

@@ -458,7 +458,7 @@
 }
 
 /* Phones. The photo and the name with its pill, the address; the decision across the width; then the facts two by
-   two, with the queue at the band's end; the chevron at the top right corner. */
+   two; the queue and the chevron at the top right corner. */
 @media (max-width: 767px) {
   /* The demo's persona switch stays off a phone's header: the page tabs need the height. */
   .item-role {
@@ -480,9 +480,10 @@
     height: 48px;
     font-size: var(--type-name);
   }
+  /* Clear of the queue and the chevron at the top right. */
   .item-head:not([data-compact]) .item-name {
     flex: 1 1 0;
-    padding-right: 28px;
+    padding-right: 96px;
   }
   .item-head:not([data-compact]) .item-title {
     flex-wrap: wrap;
