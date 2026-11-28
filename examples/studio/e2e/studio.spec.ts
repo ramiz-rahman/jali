@@ -419,3 +419,34 @@ test("a deleted marker can be taken back, and the session's own restored", async
   await page.keyboard.press("Enter");
   await expect(rows).toHaveCount(5);
 });
+
+test("a pane kept on a session the transport isn't playing says Not loaded; the markers and a peeked detail don't", async ({
+  page,
+}) => {
+  const pane = (id: string) => page.locator(`.jali-pane[data-pane="${id}"]`);
+  const keep = (id: string) => header(page, id).locator(".jali-follow-toggle").click();
+  const sessions = page.getByRole("listbox", { name: "Sessions" });
+  // Edit: keep the transcript and the segment detail on the landing, then work on the dinner.
+  await keep("transcript");
+  await keep("clip");
+  await sessions.getByRole("option", { name: /Never had an orange/ }).click();
+  await expect(header(page, "timeline")).toContainText("Never had an orange");
+  await expect(pane("transcript").locator(".not-live")).toContainText("Not loaded.");
+  await expect(pane("clip").locator(".not-live")).toContainText("Not loaded.");
+  await expect(pane("timeline").locator(".not-live")).toHaveCount(0);
+  // The kept transcript peeks its line: the segment detail in the peek doesn't say it.
+  await page.locator(".tr-rows").focus();
+  await page.keyboard.press("Shift+Space");
+  await expect(page.locator(".jali-peek .clip")).toBeVisible();
+  await expect(page.locator(".jali-peek .not-live")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  // Mix: a kept mixer says it; kept markers don't.
+  await layout(page, "Mix").click();
+  await keep("mixer");
+  await keep("markers");
+  await sessions.getByRole("option", { name: /The Eagle has landed/ }).click();
+  await expect(header(page, "timeline")).toContainText("The Eagle has landed");
+  await expect(pane("mixer").locator(".not-live")).toContainText("Not loaded.");
+  await expect(pane("markers").locator(".not-live")).toHaveCount(0);
+  await expect(pane("timeline").locator(".not-live")).toHaveCount(0);
+});
