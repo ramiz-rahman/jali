@@ -149,6 +149,16 @@ The trip changed from one compact city (Lisbon) to two cities 680 km apart (Bang
 
 **Suggested change.** Drop the idle buttons whenever the title would otherwise be cut, not at a fixed width (a container query can't see the title, but the header can measure it, as the fold already measures panes). Or let an app set the width below which they drop (`--jali-header-quiet-below`).
 
+## 14. A pane can't be scrolled into view without taking the focus
+
+**Wanted.** In Days, J and K in the overview move through the week, and the day chosen glides into view in the row that scrolls, while the keys stay in the overview.
+
+**What happened.** `focus` scrolls a pane into view, but it also moves the focus to it, so the next J lands in the day, not in the list. Jali has no "show this pane where it sits" without focusing it.
+
+**Workaround.** The overview finds the day's pane (`dayPaneOf`, workspace/hub.ts) and `ui/lib/scroll-into-row.ts` walks up from its element to the nearest ancestor that scrolls sideways and scrolls it by the difference. It reads the DOM by `data-pane` and computed style, which is Jali's to know.
+
+**Suggested change.** `jali.actions.reveal(id)` (or `focus(id, { focus: false })`): scroll the pane into view in its row, without moving the focus or the keys.
+
 ## Not about Jali
 
 - MapLibre 6 loads its Web Worker from beside its own module. Bundled by Vite, the worker can't be found ("Worker failed to load"). `setWorkerUrl` with a `?url` import of `maplibre-gl/dist/maplibre-gl-worker.mjs` fixes it.
