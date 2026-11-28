@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { listCommands, type DeepReadonly, type Jali, type LayoutNode } from "jali-layout";
 import { chooserRequest, reportUnsaved, testJaliOptions } from "jali-layout/testing";
-import { openFollowing, show } from "./actions";
+import { openFollowing, show } from "./show";
 import { createSimulator } from "../market/sim";
 import { chart } from "../panes/chart";
 import { quote } from "../panes/quote";

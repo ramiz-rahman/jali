@@ -13,7 +13,8 @@ import { curve } from "../panes/curve";
 import { news } from "../panes/news";
 import { INSTRUMENT_VIEWS, shows } from "../panes/views";
 import { SIDE } from "../ui/format";
-import { prepareTicket, show, showBlotter, watchlistFor } from "./actions";
+import { prepareTicket, showBlotter, watchlistFor } from "./actions";
+import { show } from "./show";
 
 const SIDES: Side[] = ["buy", "sell"];
 
