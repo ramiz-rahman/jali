@@ -4,10 +4,18 @@ import { readKept, writeKept } from "@jali-examples/shared/store";
 import { createSimulator } from "../market/sim";
 import { createSavedLayouts, KEPT_LAYOUTS } from "../workspace/savedLayouts";
 import { KEPT_LEDGER } from "./ledger-kept";
-import { createLists, DEFAULT_LISTS, KEPT_LISTS } from "./lists";
+import { createPairs } from "../market/kraken/pairs";
+import { createLists, defaultLists, keptLists } from "./lists";
 import { createTrading } from "./trading";
 
 afterEach(() => localStorage.clear());
+
+/** The app's market as the lists see it: the simulated instruments and the live crypto. */
+const market = {
+  instruments: [...createSimulator({ seed: 1 }).instruments, ...createPairs().map((p) => p.inst)],
+};
+const KEPT_LISTS = keptLists(market);
+const DEFAULT_LISTS = defaultLists(market);
 
 const HOSTILE = [
   "{",
@@ -25,7 +33,7 @@ describe("kept data", () => {
     for (const raw of HOSTILE) {
       for (const key of [KEPT_LISTS.key, KEPT_LEDGER.key, KEPT_LAYOUTS.key])
         localStorage.setItem(key, raw);
-      expect(createLists().get()).toEqual(DEFAULT_LISTS);
+      expect(createLists(market).get()).toEqual(DEFAULT_LISTS);
       expect(createTrading(createSimulator({ seed: 1 })).get()).toEqual(KEPT_LEDGER.fallback);
       expect(createSavedLayouts().get("rates")).toBeUndefined();
     }
@@ -47,11 +55,11 @@ describe("kept data", () => {
   });
 
   it("writes with its version, and reads it back", () => {
-    const lists = createLists();
+    const lists = createLists(market);
     lists.add("core", "BTCUSD");
     expect(JSON.parse(localStorage.getItem(KEPT_LISTS.key) ?? "")).toMatchObject({ v: 1 });
     expect(
-      createLists()
+      createLists(market)
         .get()
         .find((l) => l.id === "core")?.symbols,
     ).toContain("BTCUSD");

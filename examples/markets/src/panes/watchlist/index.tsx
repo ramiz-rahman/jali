@@ -17,7 +17,7 @@ import { text } from "@jali-examples/shared/store";
 import { isBond } from "../../market/classes";
 import { useMarket, useQuotes } from "../../market/react";
 import type { Instrument } from "../../market/types";
-import { DEFAULT_LISTS, listName, useList } from "../../model/lists";
+import { LISTS, listName, useList } from "../../model/lists";
 import { useServices } from "../../services";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "../../ui/atoms/select";
 import { Empty } from "../../ui/molecules/Empty";
@@ -166,7 +166,7 @@ function Watchlist({
         <Select value={params.list} onValueChange={(list) => openHere(watchlist({ list }))}>
           <SelectTrigger aria-label="Switch list">Switch list</SelectTrigger>
           <SelectContent>
-            {DEFAULT_LISTS.map((l) => (
+            {LISTS.map((l) => (
               <SelectItem key={l.id} value={l.id}>
                 {l.name}
               </SelectItem>

@@ -24,7 +24,7 @@ export function createServices(market: MarketData, { persist = true } = {}): Ser
   return {
     market,
     trading: createTrading(market, persist),
-    lists: createLists(persist),
+    lists: createLists(market, persist),
     savedLayouts: createSavedLayouts(persist),
     ticket: createTicketInbox(),
   };

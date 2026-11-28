@@ -21,8 +21,6 @@ const PAIRS: PairRow[] = [
   ["DOTUSD", "DOT/USD", "Polkadot", 4],
 ];
 
-export const CRYPTO_SYMBOLS: readonly string[] = PAIRS.map(([symbol]) => symbol);
-
 /** The book's depth, and how many trades the tape keeps. */
 export const DEPTH = 10;
 const TAPE = 200;

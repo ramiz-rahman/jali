@@ -5,7 +5,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { PlusIcon } from "@phosphor-icons/react";
 import { definePane, useLauncher, type PaneProps } from "jali-layout/react";
-import { DEFAULT_LISTS } from "../model/lists";
+import { LISTS } from "../model/lists";
 import { useMarket } from "../market/react";
 import { blotter } from "./blotter";
 import { book } from "./book";
@@ -81,7 +81,7 @@ function Launcher({ openHere, dismiss }: PaneProps) {
       <section>
         <h3>The market</h3>
         <div className="launcher-grid">
-          {DEFAULT_LISTS.map((l) => (
+          {LISTS.map((l) => (
             <button
               key={l.id}
               type="button"

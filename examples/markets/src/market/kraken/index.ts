@@ -19,7 +19,6 @@ import { applyBook, applyTicker, applyTrades, createPairs, forget, type Pair } f
 import { connectKraken, type SocketClass, type Stream } from "./socket";
 
 export { HISTORY_RETRY_MS } from "./history";
-export { CRYPTO_SYMBOLS } from "./pairs";
 export type { SocketLike } from "./socket";
 
 export interface KrakenOptions {
