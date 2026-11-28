@@ -83,3 +83,5 @@ As in Markets and Data Studio: the app has its own `.icon-btn` because `.jali-ic
 **Workaround.** Each pane kind gives `<Paused value={paused}>` once (`src/workspace/kinds.tsx`), and every hook in `src/data/hooks.ts` reads `usePaused()` (`src/data/paused.tsx`), false outside a pane. Data Studio threads `paused` as a prop instead.
 
 **Suggested change.** Either the examples' shared data layer owns the context (`paused.tsx` moves there unchanged, and `useRows`/`useRecord` read it as their default), or Jali offers a non-throwing `usePane({ optional: true })` or `usePaused()`.
+
+**Fixed in Jali:** `usePaused()` from `jali-layout/react`, the pane's `paused` and false outside a pane. Every hook in `src/data/hooks.ts` reads it; `paused.tsx` and the kinds' `<Paused>` went.

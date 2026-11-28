@@ -3,10 +3,11 @@
  * property, loan officer, mortgage). A table without one is Data Studio's record.
  */
 import type { ComponentType } from "react";
-import type { PaneProps } from "jali-layout/react";
+import { useTitle, type PaneProps } from "jali-layout/react";
 import { recordParams, RecordPane } from "@jali-examples/shared/panes/kinds/record";
 import { useBookRecordQuery } from "../../data/hooks";
 import { BOOK, isBookTable, type BookRows, type BookTable } from "../../model/book";
+import { recordTitle } from "../../workspace/refs";
 import { Loaded } from "../../ui/molecules/gate";
 import { ApplicationView } from "./application";
 import { BorrowerView } from "./borrower";
@@ -25,6 +26,9 @@ const VIEWS: { [T in BookTable]?: ComponentType<{ row: BookRows[T] }> } = {
 
 export function ReviewRecordPane(p: PaneProps<typeof recordParams>) {
   const { table, id } = p.params;
+  // An application's tab, squeezed beside others, says "#4" rather than "Applicat…"; its name stays whole.
+  const application = table === "loan_applications";
+  useTitle(application ? recordTitle(table, id) : null, { short: `#${id}` });
   return isBookTable(table) && VIEWS[table] ? (
     <Designed table={table} id={String(id)} />
   ) : (

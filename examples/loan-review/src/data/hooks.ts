@@ -1,7 +1,7 @@
 /**
  * What the review reads from the database, typed (model/book.ts). A pane that is out of sight stops reading: every
- * hook here reads `usePaused()`, which each review pane gives (workspace/kinds.tsx, paused.tsx) and which is false outside them,
- * for the header and the queue.
+ * hook here reads Jali's `usePaused()`, its pane's `paused`, which is false outside a pane, for the header and the
+ * queue.
  */
 import { useCallback, useMemo } from "react";
 import {
@@ -29,7 +29,7 @@ import {
 } from "../model/book";
 import { bookOf, paidOf, type Qualifying } from "../model/underwriting";
 import { applicationsFrom, loansBy, mortgagesOf, type ListRef } from "../workspace/refs";
-import { usePaused } from "./paused";
+import { usePaused } from "jali-layout/react";
 
 /**
  * The most rows each read asks for (the data layer reads 100 without a limit). Each is above what the sample holds,
