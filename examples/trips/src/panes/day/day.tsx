@@ -70,7 +70,7 @@ function DayBody({
   const dropIndex = useDropIndex(day.n, day.stops.length);
   const current = useSelectedPlace();
   // "Add the selected place to this day" shows in the one day pane, or the focused one when several are open.
-  const alone = onlyDayPane(useJaliModel());
+  const alone = useJaliModel(onlyDayPane);
   const hint = useId();
 
   const stops = day.stops;

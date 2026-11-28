@@ -2,7 +2,7 @@
  * The hub (hub.ts) for components: the place selected on the map, and the day the map shows, each re-rendering only
  * when it changes. Reading the model inside a state selector is cheap: Jali caches it per change.
  */
-import { useJali, useJaliState } from "jali-layout/react";
+import { useJali, useJaliModel, useJaliState } from "jali-layout/react";
 import { hubOf, selectedPlace } from "./hub";
 import { WHOLE_TRIP } from "./refs";
 
@@ -17,7 +17,6 @@ export function useSelectedPlace(): string | null {
  * centre (or while there is no map).
  */
 export function useMapDay(): number {
-  const jali = useJali();
-  const day = useJaliState(() => Number(hubOf(jali.model())?.ref.params.day ?? WHOLE_TRIP));
+  const day = useJaliModel((m) => Number(hubOf(m)?.ref.params.day ?? WHOLE_TRIP));
   return day === WHOLE_TRIP ? 1 : day;
 }

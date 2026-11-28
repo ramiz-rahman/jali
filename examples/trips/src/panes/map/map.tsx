@@ -54,7 +54,8 @@ function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) 
   const { plan } = summary;
   const theme = useJaliTheme();
   const selected = useSelectedPlace();
-  const model = useJaliModel();
+  // Only whether a place pane beside says it all: the whole model would re-render the map on every layout change.
+  const placeBeside = useJaliModel((m) => placeShownBeside(m, node.id));
   const results = useStore(services.results, (r) => r);
   const reveal = useStore(services.reveal, (r) => r);
   const box = useRef<HTMLDivElement>(null);
@@ -92,7 +93,7 @@ function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) 
   if (inPeek) return <div className="pane-body map-peek">Open the map in a pane to see it.</div>;
 
   const day = summary.day(params.day);
-  const card = cardFor(selected, day, placeShownBeside(model, node.id));
+  const card = cardFor(selected, day, placeBeside);
   return (
     <div className="pane-body map" data-paused={paused || undefined}>
       <div ref={box} className="map-canvas" />

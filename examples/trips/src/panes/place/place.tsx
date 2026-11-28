@@ -65,7 +65,8 @@ function PlaceBody({ p }: { p: Place }) {
   const Icon = CATEGORY_ICON[p.category];
   const photo = photoOf(p.id);
   // A hotel kept in the pane beside, in the same city: this one is read against it, figure by figure.
-  const kept = keptToCompare(useJaliModel(), p, inPeek ? undefined : node.id);
+  const except = inPeek ? undefined : node.id;
+  const kept = useJaliModel((m) => keptToCompare(m, p, except));
   const offer = () => offerPlace(jali, services, p);
 
   const yours = isHotel(plan, p.id);
