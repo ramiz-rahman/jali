@@ -305,14 +305,6 @@
         "count": 2
       }
     },
-    "examples/markets/src/panes/news.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "examples/markets/src/panes/quote/index.tsx": {
       "complexity_moderate": {
         "count": 1

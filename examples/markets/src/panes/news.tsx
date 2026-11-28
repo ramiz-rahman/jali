@@ -22,6 +22,24 @@ import { quote } from "./quote";
 
 const FRESH_MS = 90_000;
 
+/**
+ * What a list with no headlines says: a coin has no news feed, an instrument has none today, or the market has none
+ * yet. `only` is the instrument the list is about; `source`, where its prices come from when they are real.
+ */
+export function emptyNews(only: string | undefined, source: string | undefined) {
+  if (only && source)
+    return {
+      title: `No news feed for ${only}`,
+      text: `Its prices are real, from ${source}, but there is no free news feed tagged by coin. All markets shows the simulated headlines.`,
+    };
+  if (only)
+    return {
+      title: `No news about ${only} today`,
+      text: "Switch to all markets to see the day's headlines.",
+    };
+  return { title: "No market news yet", text: "The day's headlines show here as they come." };
+}
+
 /** `symbol` is optional: without it, the pane shows the whole market's news. */
 const newsParams = { symbol: optional(String) };
 
@@ -51,6 +69,7 @@ function News({ params, paused, node, openBeside }: PaneProps<typeof newsParams>
   const toggle = (id: number) => setOpen((o) => (o === id ? null : id));
   // Only the current headline and its symbols are in the Tab order.
   const current = Math.min(at, headlines.length - 1);
+  const empty = emptyNews(only, source);
 
   return (
     <div className="pane-body news">
@@ -126,14 +145,9 @@ function News({ params, paused, node, openBeside }: PaneProps<typeof newsParams>
             );
           })}
         </ul>
-      ) : only && source ? (
-        <Empty icon={<NewspaperIcon size={20} aria-hidden />} title={`No news feed for ${only}`}>
-          Its prices are real, from {source}, but there is no free news feed tagged by coin. All
-          markets shows the simulated headlines.
-        </Empty>
       ) : (
-        <Empty icon={<NewspaperIcon size={20} aria-hidden />} title={`No news about ${only} today`}>
-          Switch to all markets to see the day's headlines.
+        <Empty icon={<NewspaperIcon size={20} aria-hidden />} title={empty.title}>
+          {empty.text}
         </Empty>
       )}
     </div>
