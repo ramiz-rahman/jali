@@ -71,6 +71,8 @@ function isKey(e: KeyboardEvent, keys: string): boolean {
   return pressed.length === 1 ? e.key.toLowerCase() === pressed.toLowerCase() : e.key === pressed;
 }
 
+export type CursorList<T> = ReturnType<typeof useCursorList<T>>;
+
 export function useCursorList<T>({
   items,
   cursor,

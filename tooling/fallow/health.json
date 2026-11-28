@@ -1068,22 +1068,6 @@
         "count": 2
       }
     },
-    "examples/trips/src/panes/day/day.tsx": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
-    "examples/trips/src/panes/explore/explore.tsx": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
     "examples/trips/src/panes/map/controller.ts": {
       "crap_high": {
         "count": 1
