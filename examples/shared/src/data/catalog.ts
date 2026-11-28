@@ -1,10 +1,6 @@
 import { ident } from "./sql";
-import type { ColumnInfo, Dataset, TableInfo, TableName } from "./types";
-
-type Call = <T extends Record<string, unknown>>(
-  sql: string,
-  params?: unknown[],
-) => Promise<{ rows: T[] }>;
+import type { Db } from "./db";
+import type { ColumnInfo, TableInfo, TableName } from "./types";
 interface ColumnRow extends Record<string, unknown> {
   table_name: string;
   column_name: string;
@@ -20,20 +16,15 @@ interface ConstraintRow extends Record<string, unknown> {
   foreign_column: string | null;
   ordinal_position: number;
 }
-export function createCatalog(
-  dataset: Dataset,
-  ready: () => Promise<void>,
-  call: Call,
-  primaryKeys: Map<TableName, string[]>,
-  onCacheHit: () => void,
-) {
+/** The dataset's tables as the database has them: columns, keys, what points at each, and how many rows. */
+export function createCatalog({ dataset, ready, call, hit }: Db) {
   const names = dataset.tables;
   let metadata: TableInfo[] | undefined;
   // The read in flight: panes that open together (a list and its record) wait for one read, not one each.
   let reading: Promise<TableInfo[]> | undefined;
   const catalog = async (): Promise<TableInfo[]> => {
     if (metadata) {
-      onCacheHit();
+      hit();
       return metadata;
     }
     return (reading ??= read().finally(() => (reading = undefined)));
@@ -60,17 +51,15 @@ export function createCatalog(
         .map((n) => `SELECT '${n}' AS name, count(*)::int AS count FROM ${ident(n)}`)
         .join(" UNION ALL "),
     );
-    for (const name of names) {
-      primaryKeys.set(
-        name,
-        constraints.rows
-          .filter((c) => c.table_name === name && c.constraint_type === "PRIMARY KEY")
-          .sort((a, b) => a.ordinal_position - b.ordinal_position)
-          .map((c) => c.column_name),
-      );
-    }
+    // Each table's primary key, its columns in the key's order (which needn't be the columns' own).
+    const primaryKey = (name: TableName) =>
+      constraints.rows
+        .filter((c) => c.table_name === name && c.constraint_type === "PRIMARY KEY")
+        .sort((a, b) => a.ordinal_position - b.ordinal_position)
+        .map((c) => c.column_name);
     metadata = names.map((name) => ({
       name,
+      primaryKey: primaryKey(name),
       rowCount: Number(counts.rows.find((r) => r.name === name)?.count ?? 0),
       columns: columns.rows
         .filter((c) => c.table_name === name)
@@ -88,7 +77,7 @@ export function createCatalog(
           };
           if (fk?.foreign_table && fk.foreign_column) {
             col.references = { table: fk.foreign_table, column: fk.foreign_column };
-            const target = primaryKeys.get(fk.foreign_table) ?? [];
+            const target = primaryKey(fk.foreign_table);
             if (target.length === 1 && target[0] === fk.foreign_column)
               col.linksTo = fk.foreign_table;
           }
@@ -101,8 +90,9 @@ export function createCatalog(
     return metadata;
   };
   const info = async (table: TableName) => {
-    if (!names.includes(table)) throw new Error(`Unknown table: ${table}`);
-    return (await catalog()).find((t) => t.name === table)!;
+    const found = names.includes(table) && (await catalog()).find((t) => t.name === table);
+    if (!found) throw new Error(`Unknown table: ${table}`);
+    return found;
   };
   return { catalog, info };
 }

@@ -1,4 +1,4 @@
-import type { TableInfo, TableName } from "./types";
+import type { TableInfo } from "./types";
 
 export const ident = (s: string) => `"${s.replaceAll('"', '""')}"`;
 export const condition = (fields: Record<string, string | number | null>, start = 1) => ({
@@ -16,11 +16,10 @@ export const contains = (fields: Record<string, string>, start = 1) => {
     values: columns.map((c) => `%${(fields[c] ?? "").replace(/[\\%_]/g, (m) => `\\${m}`)}%`),
   };
 };
-export const idFields = (primaryKeys: Map<TableName, string[]>, meta: TableInfo, id: string) => {
-  const pk = (primaryKeys.get(meta.name) ?? []).map((name) =>
-    meta.columns.find((c) => c.name === name)!,
-  );
+/** A record's id as its primary key's columns and values: "789:2" is order 789's line 2. */
+export const idFields = (meta: TableInfo, id: string) => {
   const parts = id.split(":");
-  if (parts.length !== pk.length) throw new Error("Invalid primary key");
-  return Object.fromEntries(pk.map((c, i) => [c.name, parts[i]!]));
+  if (!meta.primaryKey.length || parts.length !== meta.primaryKey.length)
+    throw new Error("Invalid primary key");
+  return Object.fromEntries(meta.primaryKey.map((column, i) => [column, parts[i] ?? ""]));
 };

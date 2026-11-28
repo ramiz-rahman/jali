@@ -1,27 +1,17 @@
 import { singular } from "./names";
 import { keys } from "./keys";
 import { ident, condition, contains, idFields } from "./sql";
-import type {
-  DataLayer,
-  Dataset,
-  EntityKey,
-  RelatedList,
-  Row,
-  TableInfo,
-  TableName,
-} from "./types";
+import type { DataLayer, EntityKey, RelatedList, Row, TableInfo, TableName } from "./types";
 import { UnknownRun, type createResultStore } from "./result-store";
+import type { createCatalog } from "./catalog";
+import type { Db } from "./db";
 
-export function createEntities(
-  info: (table: TableName) => Promise<TableInfo>,
-  primaryKeys: Map<TableName, string[]>,
-) {
+/** Which entities rows are: each row's own, and each record a key of it names. */
+function createEntities(info: (table: TableName) => Promise<TableInfo>) {
   const entity = (table: TableInfo, row: Row): EntityKey | undefined => {
-    const pk = (primaryKeys.get(table.name) ?? []).map((name) =>
-      table.columns.find((c) => c.name === name)!,
-    );
-    if (!pk.length || pk.some((c) => row[c.name] == null)) return;
-    return { table: table.name, id: pk.map((c) => String(row[c.name])).join(":") };
+    const pk = table.primaryKey;
+    if (!pk.length || pk.some((c) => row[c] == null)) return;
+    return { table: table.name, id: pk.map((c) => String(row[c])).join(":") };
   };
   const entities = async (table: TableName, rows: Row[]) => {
     const meta = await info(table);
@@ -38,13 +28,6 @@ export function createEntities(
   return { entity, entities };
 }
 
-type Call = <T extends Record<string, unknown>>(
-  sql: string,
-  params?: unknown[],
-) => Promise<{
-  rows: T[];
-  fields: { name: string }[];
-}>;
 /** One key column of a list: the column its rows are matched on, and the referenced column it pairs with. */
 interface KeyPart {
   table: TableName;
@@ -84,32 +67,17 @@ function group(parts: KeyPart[]) {
   return out;
 }
 
-export function createDataApi(deps: {
-  dataset: Dataset;
-  ready: () => Promise<void>;
-  catalog: DataLayer["api"]["catalog"];
-  info: (table: TableName) => Promise<TableInfo>;
-  call: Call;
-  primaryKeys: Map<TableName, string[]>;
-  entity: ReturnType<typeof createEntities>["entity"];
-  entities: ReturnType<typeof createEntities>["entities"];
-  track: (key: readonly unknown[], entities: EntityKey[]) => void;
-  results: ReturnType<typeof createResultStore>;
-  onCacheHit: () => void;
-}): DataLayer["api"] {
-  const {
-    dataset,
-    ready,
-    catalog,
-    info,
-    call,
-    primaryKeys,
-    entity,
-    entities,
-    track,
-    results,
-    onCacheHit,
-  } = deps;
+/**
+ * What the panes read and write, over `db`: rows, records, related lists, query results and edits. Each read tells
+ * `track` which entities its answer holds, so an edit to one invalidates every answer it is in.
+ */
+export function createDataApi(
+  { dataset, ready, call, hit }: Db,
+  { catalog, info }: ReturnType<typeof createCatalog>,
+  results: ReturnType<typeof createResultStore>,
+  track: (key: readonly unknown[], entities: EntityKey[]) => void,
+): DataLayer["api"] {
+  const { entity, entities } = createEntities(info);
   const names = dataset.tables;
   let nextRun = 0;
   // Results live in memory for this visit. A run id names its visit too, so an id from an earlier visit (in a link,
@@ -135,7 +103,7 @@ export function createDataApi(deps: {
         throw new Error("Invalid orderBy");
       const columns = sort
         ? [`${ident(sort[1]!)} ${sort[2]?.toUpperCase() ?? "ASC"}`]
-        : (primaryKeys.get(table) ?? []).map((c) => `${ident(c)} ASC`);
+        : meta.primaryKey.map((c) => `${ident(c)} ASC`);
       const order = columns.length ? ` ORDER BY ${columns.join(", ")}` : "";
       const result = await call<{ rows: Row[]; total: number }>(
         `SELECT (SELECT count(*)::int FROM ${ident(table)} WHERE ${w.sql}) AS total,
@@ -150,7 +118,7 @@ export function createDataApi(deps: {
     async record(table, id) {
       await ready();
       const meta = await info(table);
-      const w = condition(idFields(primaryKeys, meta, id));
+      const w = condition(idFields(meta, id));
       const result = await call<Row>(`SELECT * FROM ${ident(table)} WHERE ${w.sql}`, w.values);
       track(keys.record(table, id), [...(await entities(table, result.rows)), { table, id }]);
       return result.rows[0] ?? null;
@@ -220,7 +188,7 @@ export function createDataApi(deps: {
     resultRows(runId, offset, limit) {
       const result = results.get(runId);
       if (!result) throw new UnknownRun(runId, results.wasLetGo(runId) ? "let-go" : "earlier");
-      onCacheHit();
+      hit();
       return result.rows.slice(offset, offset + limit);
     },
     async updateRow(table, id, patch) {
@@ -237,27 +205,19 @@ export function createDataApi(deps: {
       ) {
         throw new Error("Invalid or primary key column");
       }
-      const idWhere = idFields(primaryKeys, meta, id);
+      const idWhere = idFields(meta, id);
       const w = condition(idWhere, fields.length + 1);
       const assignments = fields.map((c, i) => `${ident(c)} = $${i + 1}`).join(", ");
       const updated = await call<Row>(
         `UPDATE ${ident(table)} SET ${assignments} WHERE ${w.sql} RETURNING *`,
         [...Object.values(patch), ...w.values],
       );
-      if (!updated.rows.length) return [];
-      const changed: EntityKey[] = [{ table, id }];
-      for (const result of results.values())
-        if (result.table === table)
-          result.rows = result.rows.map((row) => {
-            if (entity(meta, row)?.id !== id) return row;
-            const changes = Object.fromEntries(
-              fields
-                .filter((field) => field in row && row[field] !== updated.rows[0]![field])
-                .map((field) => [field, updated.rows[0]![field]!]),
-            );
-            return Object.keys(changes).length ? { ...row, ...changes } : row;
-          });
-      return changed;
+      const [row] = updated.rows;
+      if (!row) return [];
+      // A query's results that hold this row show the edit without running again.
+      const edited = Object.fromEntries(fields.map((field) => [field, row[field] ?? null]));
+      results.patch(table, (r) => entity(meta, r)?.id === id, edited);
+      return [{ table, id }];
     },
   };
 }

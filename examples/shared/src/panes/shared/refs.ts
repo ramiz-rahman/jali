@@ -7,11 +7,11 @@ import type {
   TableName,
 } from "../../data/types";
 
-/** Composite primary keys are joined with ":" in column order, e.g. "789:2". */
-export function rowId(columns: ColumnInfo[], row: Row): string {
-  const pk = columns.filter((c) => c.primaryKey);
-  const cols = pk.length ? pk : columns.slice(0, 1);
-  return cols.map((c) => String(row[c.name] ?? "")).join(":");
+/** A row's id: its primary key's values, a composite key's joined with ":" in the key's order ("789:2"). A table
+ *  without a primary key is named by its first column. */
+export function rowId(info: TableInfo, row: Row): string {
+  const pk = info.primaryKey.length ? info.primaryKey : info.columns.slice(0, 1).map((c) => c.name);
+  return pk.map((c) => String(row[c] ?? "")).join(":");
 }
 
 /**

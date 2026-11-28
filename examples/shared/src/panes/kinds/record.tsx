@@ -266,7 +266,7 @@ function useLinkCursor({
   // record's (a row still loading names nothing yet).
   const links = useMemo(() => {
     const m = new Map<string, ObjectRef | null>();
-    if (!info || !row || rowId(info.columns, row) !== id) return m;
+    if (!info || !row || rowId(info, row) !== id) return m;
     for (const c of info.columns)
       if (c.linksTo) m.set(c.name, foreignKeyRef(c, row[c.name] ?? null));
     for (const list of lists ?? []) m.set(list.label, relatedRef(list));

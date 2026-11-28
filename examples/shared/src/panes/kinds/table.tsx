@@ -52,7 +52,7 @@ export function TableGrid({
   const order = orderByString(sort);
   const w = useWindowRows(table, { where, contains, orderBy: order }, paused);
   // A filter or sort keeps the selection on the same row; a row filtered out stays in the following detail, noted.
-  const refOf = (row: Row) => (info ? recordRef(table, rowId(info.columns, row)) : null);
+  const refOf = (row: Row) => (info ? recordRef(table, rowId(info, row)) : null);
   const results = JSON.stringify([where, contains, order]);
   const report = useSelectionAcrossResults(results, w, info ? refOf : null, select);
   const selected = useCursorAt(node.id, results, w, refOf);

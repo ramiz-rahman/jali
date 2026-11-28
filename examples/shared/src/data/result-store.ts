@@ -53,8 +53,15 @@ export function createResultStore({
       return results.get(runId);
     },
     wasLetGo: (runId: string) => letGo.has(runId),
-    values() {
-      return results.values();
+    /** An edit to a row of `table` (the one `is` picks), in every result read from that table that holds it. */
+    patch(table: TableName, is: (row: Row) => boolean, edited: Row) {
+      for (const result of results.values())
+        if (result.table === table)
+          result.rows = result.rows.map((row) => {
+            if (!is(row)) return row;
+            const changes = Object.entries(edited).filter(([f, v]) => f in row && row[f] !== v);
+            return changes.length ? { ...row, ...Object.fromEntries(changes) } : row;
+          });
     },
   };
 }

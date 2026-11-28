@@ -57,13 +57,17 @@ describe("formatting", () => {
 });
 
 describe("relation links", () => {
-  it("joins composite keys in column order", () => {
-    const cols = [
-      col("order_id", "integer", { primaryKey: true }),
+  it("joins composite keys in the key's order, which needn't be the columns'", () => {
+    const columns = [
       col("line_number", "integer", { primaryKey: true }),
+      col("order_id", "integer", { primaryKey: true }),
       col("quantity", "integer"),
     ];
-    expect(rowId(cols, { order_id: 789, line_number: 2, quantity: 1 })).toBe("789:2");
+    const info = { name: "order_items", rowCount: 1, columns, referencedBy: [] };
+    const row = { order_id: 789, line_number: 2, quantity: 1 };
+    expect(rowId({ ...info, primaryKey: ["order_id", "line_number"] }, row)).toBe("789:2");
+    // No primary key: the first column names the row.
+    expect(rowId({ ...info, primaryKey: [] }, row)).toBe("2");
   });
   it("links foreign keys to records, never nulls", () => {
     const fk = col("customer_id", "integer", {

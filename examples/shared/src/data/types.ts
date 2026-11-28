@@ -55,6 +55,8 @@ export interface ColumnInfo {
 }
 export interface TableInfo {
   name: TableName;
+  /** Its primary key's columns, in the key's order: a composite key's id joins their values with ":". */
+  primaryKey: string[];
   rowCount: number;
   columns: ColumnInfo[];
   referencedBy: { table: TableName; column: string }[];
