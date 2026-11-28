@@ -7,7 +7,7 @@ import { Grid, type GridColumn } from "../grid/Grid";
 import { useTableInfo, isLoading } from "../../data/hooks";
 import { formatCount } from "../format";
 import { foreignKeyRef, recordRef, rowId, singular } from "../shared/refs";
-import { Loading, Shell } from "../shared/states";
+import { Empty, Loading, Shell } from "../shared/states";
 import { useWindowRows } from "../grid/useWindow";
 import { nextSort, orderByString, parseFilter, type SortState } from "../grid/grid-state";
 import { PaneGate } from "../shared/PaneGate";
@@ -135,6 +135,13 @@ export function TableGrid({
           selected={selected}
           onSelect={setSelected}
           focused={focused}
+          empty={
+            filtered ? (
+              <Empty title="No rows match" hint="Change or clear the filters." />
+            ) : (
+              <Empty title={`No ${audit ? "events" : "rows"} yet`} />
+            )
+          }
           rowRef={refFor}
           select={report}
           peek={peek}

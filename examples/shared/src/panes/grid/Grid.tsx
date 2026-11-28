@@ -44,6 +44,8 @@ interface Props {
   onLink?: ((ref: ObjectRef) => void) | undefined;
   focused?: boolean | undefined;
   label: string;
+  /** What the grid says under its header when it has no rows (a filter that matched nothing). */
+  empty?: React.ReactNode;
 }
 
 // A text id ("1957 ALP", "Sputnik 8K71PS") is text: it gets a text column's room, not a number's.
@@ -364,6 +366,7 @@ export function Grid(p: Props) {
             );
           })}
         </div>
+        {p.total === 0 && p.empty}
       </div>
       {menu && (
         <RowMenu
