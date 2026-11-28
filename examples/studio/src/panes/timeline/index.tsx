@@ -14,7 +14,7 @@ import { clamp } from "../../ui/lib/numbers";
 import { useServices } from "../../services";
 import { colourOf, envelopeOf, hasTranscript } from "../../sessions/derive";
 import { clock } from "../../sessions/format";
-import { keyTarget, useWheel, wheelDelta } from "../../ui/lib/input";
+import { keyTarget, pointerX, useWheel, wheelDelta } from "../../ui/lib/input";
 import { KIND, segmentOf } from "../shared/refs";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { drawTimeline, RULER, type Lane } from "./draw";
@@ -81,8 +81,6 @@ function Timeline({ paused, view, transport, notLoaded }: SessionPaneProps) {
   }, [height, session, view, selected]);
 
   const timeAt = (x: number) => clamp((x / width) * session.duration, 0, session.duration);
-  const xAt = (e: PointerEvent<HTMLDivElement>) =>
-    e.clientX - e.currentTarget.getBoundingClientRect().left;
   /** Move the playhead to `t`: heard as a scrub while this session plays, else put in the transport there. */
   const scrubTo = (t: number) => (inTransport ? engine.scrub(t) : engine.cue(session.id, t));
 
@@ -92,11 +90,11 @@ function Timeline({ paused, view, transport, notLoaded }: SessionPaneProps) {
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = inTransport;
-    scrubTo(timeAt(xAt(e)));
+    scrubTo(timeAt(pointerX(e)));
   };
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    setHover(xAt(e));
-    if (drag.current) engine.scrub(timeAt(xAt(e)));
+    setHover(pointerX(e));
+    if (drag.current) engine.scrub(timeAt(pointerX(e)));
   };
   const onPointerUp = () => {
     drag.current = false;

@@ -46,3 +46,7 @@ export const plain = (e: KeyLike) => !e.metaKey && !e.ctrlKey && !e.altKey;
 export function keyTarget<T>(e: KeyLike, table: Partial<Record<string, T>>): T | undefined {
   return plain(e) && Object.hasOwn(table, e.key) ? table[e.key] : undefined;
 }
+
+/** Where a pointer is across the element whose handler has it, in CSS pixels from its left edge. */
+export const pointerX = (e: { clientX: number; currentTarget: Element }) =>
+  e.clientX - e.currentTarget.getBoundingClientRect().left;

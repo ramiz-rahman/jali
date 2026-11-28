@@ -6,12 +6,13 @@
  * [ and ], with a fine baseline between them. State lives in the bars: the context outside the segment dim, the
  * segment's own bars bright, the played part orange. Looping over the segment lights the brackets orange.
  */
-import { useState, type PointerEvent } from "react";
+import { useState } from "react";
 import { useGlass } from "../../audio/react";
 import { useServices } from "../../services";
 import { envelopeOf, trackById } from "../../sessions/derive";
 import { clockTenths } from "../../sessions/format";
 import type { SegmentData, SessionData } from "../../sessions/types";
+import { pointerX } from "../../ui/lib/input";
 import { drawBars, drawPlayhead } from "../../ui/lib/waveform";
 
 /** The context shown either side of the segment, in seconds. */
@@ -75,8 +76,6 @@ export function MiniWave({
     [seg, hover, inTransport, looping],
   );
   const timeAt = (x: number) => from + (x / Math.max(1, width)) * (to - from);
-  const xAt = (e: PointerEvent<HTMLDivElement>) =>
-    e.clientX - e.currentTarget.getBoundingClientRect().left;
 
   // The glass is a display: the segment's in and out on its top line, as the transport's display prints its time.
   return (
@@ -91,8 +90,8 @@ export function MiniWave({
       <div
         ref={box}
         className="clip-wave-plot"
-        onPointerDown={(e) => engine.cue(session.id, timeAt(xAt(e)), engine.get().playing)}
-        onPointerMove={(e) => setHover(xAt(e))}
+        onPointerDown={(e) => engine.cue(session.id, timeAt(pointerX(e)), engine.get().playing)}
+        onPointerMove={(e) => setHover(pointerX(e))}
         onPointerLeave={() => setHover(null)}
       >
         <canvas ref={canvas} />
