@@ -159,7 +159,7 @@ function Inspect({ r, s, id }: { r: HopRow; s: RunStep; id?: string }) {
 }
 
 export function RouteRun({
-  runKey,
+  scanId,
   summary,
   target,
   cursor,
@@ -169,7 +169,7 @@ export function RouteRun({
   label,
 }: {
   /** The scan's id: the sweep plays once per scan per visit. */
-  runKey: string;
+  scanId: string;
   summary: PathSummary;
   target?: string;
   cursor: number;
@@ -198,12 +198,12 @@ export function RouteRun({
   };
 
   useEffect(() => {
-    if (!moves || played.has(runKey)) return;
-    played.add(runKey);
+    if (!moves || played.has(scanId)) return;
+    played.add(scanId);
     play();
     // Only on first sight of this scan.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [runKey]);
+  }, [scanId]);
 
   useEffect(() => {
     if (!moves && running) finish();

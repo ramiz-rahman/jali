@@ -157,6 +157,7 @@ export async function dissectAll(
       out.info ||= "Malformed packet";
     }
     packets.push({
+      ...out,
       n: i + 1,
       time: frame.time,
       rel: meta.rel,
@@ -164,17 +165,9 @@ export async function dissectAll(
       wireLength: frame.wireLength,
       linkType: frame.linkType,
       iface: frame.iface,
-      headers: out.headers,
-      plain: out.plain,
       src: out.src || "—",
       dst: out.dst || "—",
       protocol: out.protocol || "Frame",
-      info: out.info,
-      protos: out.protos,
-      flow: out.flow,
-      stream: out.stream,
-      tcp: out.tcp,
-      analysis: out.analysis,
     });
     // Thousands of packets: let the page paint and answer input between batches.
     if (i % 2000 === 1999) {

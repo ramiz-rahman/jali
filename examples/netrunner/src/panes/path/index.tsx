@@ -94,7 +94,7 @@ function PathView({ loaded }: ScanPaneProps<"path">) {
         />
       </div>
       <RouteRun
-        runKey={loaded.id}
+        scanId={loaded.id}
         summary={summary}
         target={target}
         cursor={at}

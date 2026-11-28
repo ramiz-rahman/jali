@@ -3,7 +3,7 @@
  * took before the request could leave. The main conversation is the busiest TCP stream or QUIC connection; a
  * capture without one (DNS lookups, traceroute, joining a network) shows everything to and from the capturing host.
  */
-import type { Capture, Packet } from "./types";
+import type { Capture, Packet, ProtoId } from "./types";
 import { isRetransmission } from "./tcp-analysis";
 
 export interface Arrow {
@@ -66,7 +66,7 @@ export interface LadderModel {
   summary: string;
 }
 
-const has = (p: Packet, proto: string) => p.protos.has(proto as never);
+const has = (p: Packet, proto: ProtoId) => p.protos.has(proto);
 
 /** The short label on an arrow: the handshake step or message, not the whole Info line. */
 function arrowLabel(p: Packet): string {
