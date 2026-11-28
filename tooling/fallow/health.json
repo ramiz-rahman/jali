@@ -254,21 +254,6 @@
         "count": 1
       }
     },
-    "examples/loan-review/src/page/header.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "examples/loan-review/src/views/overview/index.tsx": {
-      "complexity_high": {
-        "count": 1
-      }
-    },
-    "examples/loan-review/src/views/records/borrower.tsx": {
-      "crap_high": {
-        "count": 1
-      }
-    },
     "examples/markets/src/market/kraken/frames.ts": {
       "crap_moderate": {
         "count": 1

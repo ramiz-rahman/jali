@@ -116,17 +116,25 @@ function record(
   return [
     since,
     ["Mortgages", book ? loansSaid(book) : "…"],
-    [
-      "Owed now",
-      book ? (book.balance ? usd(book.balance) : "Nothing") : "…",
-      book?.delinquent ? <span className="rv-warn">{book.delinquent} delinquent</span> : undefined,
-    ],
-    [
-      "Payments",
-      payments.paid?.total ? onTime(payments.paid) : book && !book.open ? "No open loans" : "…",
-      payments.paid?.total ? <Payments rows={payments.all} /> : undefined,
-    ],
+    owedNow(book),
+    paymentsMade(book, payments),
   ];
+}
+
+/** What they owe now, and how many of their loans are delinquent. */
+const owedNow = (book: Book | undefined): Fact => [
+  "Owed now",
+  book ? (book.balance ? usd(book.balance) : "Nothing") : "…",
+  book?.delinquent ? <span className="rv-warn">{book.delinquent} delinquent</span> : undefined,
+];
+
+/** How they have paid: on time or not, with each payment as a mark. */
+function paymentsMade(
+  book: Book | undefined,
+  { all, paid }: { all?: Payment[] | undefined; paid?: Paid | undefined },
+): Fact {
+  if (paid?.total) return ["Payments", onTime(paid), <Payments key="dots" rows={all} />];
+  return ["Payments", book && !book.open ? "No open loans" : "…"];
 }
 
 /** How many they have borrowed and how many are open: "2 · 1 open", or "1 open" when all of them are. */

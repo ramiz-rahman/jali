@@ -11,6 +11,7 @@
  */
 import { HashIcon, HouseLineIcon, MapPinIcon } from "@phosphor-icons/react";
 import { useAssessment } from "../data";
+import type { Application, Property } from "../model/rows";
 import { amountLabel, cityLine, day, household, product, usd } from "../model/words";
 import { useChrome } from "./chrome";
 import { CollapseToggle } from "./collapse-toggle";
@@ -23,20 +24,7 @@ export function ApplicationHeader({ item }: { item: number }) {
   const { app, borrower, property } = useAssessment(item);
   const collapsed = useChrome().header;
   const name = borrower ? household(borrower.name, borrower.co_borrower) : "…";
-  const facts = app
-    ? [
-        { id: "amount", label: amountLabel(app), value: usd(app.amount_cents) },
-        app.purchase_price_cents
-          ? { id: "price", label: "Purchase price", value: usd(app.purchase_price_cents) }
-          : {
-              id: "value",
-              label: "Home value",
-              value: property ? usd(property.value_cents) : "…",
-            },
-        { id: "program", label: "Program", value: product(app) },
-        { id: "submitted", label: "Submitted", value: day(app.submitted_at) },
-      ]
-    : [];
+  const facts = app ? headlineFacts(app, property) : [];
 
   return (
     <section
@@ -51,30 +39,7 @@ export function ApplicationHeader({ item }: { item: number }) {
             <h1>{name}</h1>
             {app ? <StatusPill key={app.status} status={app.status} /> : null}
           </div>
-          <ul className="item-meta">
-            {property ? (
-              <>
-                <li className="item-where">
-                  <MapPinIcon size={15} aria-hidden />
-                  {property.address}, {cityLine(property)}
-                </li>
-                <li className="item-type">
-                  <HouseLineIcon size={15} aria-hidden />
-                  {property.property_type}
-                  {app && app.occupancy !== "Primary residence" ? `, ${app.occupancy}` : ""}
-                </li>
-              </>
-            ) : null}
-            {app ? (
-              <li className="item-number">
-                <HashIcon size={15} aria-hidden />
-                <span>
-                  Application {item}
-                  <span className="item-purpose"> · {app.purpose}</span>
-                </span>
-              </li>
-            ) : null}
-          </ul>
+          <Meta item={item} app={app} property={property} />
         </div>
         {app ? (
           <div className="item-state">
@@ -98,4 +63,54 @@ export function ApplicationHeader({ item }: { item: number }) {
       </div>
     </section>
   );
+}
+
+/** Under the name: where the home is, what it is, and which application this is. */
+function Meta({
+  item,
+  app,
+  property,
+}: {
+  item: number;
+  app: Application | undefined;
+  property: Property | undefined;
+}) {
+  return (
+    <ul className="item-meta">
+      {property ? (
+        <>
+          <li className="item-where">
+            <MapPinIcon size={15} aria-hidden />
+            {property.address}, {cityLine(property)}
+          </li>
+          <li className="item-type">
+            <HouseLineIcon size={15} aria-hidden />
+            {property.property_type}
+            {app && app.occupancy !== "Primary residence" ? `, ${app.occupancy}` : ""}
+          </li>
+        </>
+      ) : null}
+      {app ? (
+        <li className="item-number">
+          <HashIcon size={15} aria-hidden />
+          <span>
+            Application {item}
+            <span className="item-purpose"> · {app.purpose}</span>
+          </span>
+        </li>
+      ) : null}
+    </ul>
+  );
+}
+
+/** The four facts under the header: how much, against what (the price, else the home's value), program, when. */
+function headlineFacts(app: Application, property: Property | undefined) {
+  return [
+    { id: "amount", label: amountLabel(app), value: usd(app.amount_cents) },
+    app.purchase_price_cents
+      ? { id: "price", label: "Purchase price", value: usd(app.purchase_price_cents) }
+      : { id: "value", label: "Home value", value: property ? usd(property.value_cents) : "…" },
+    { id: "program", label: "Program", value: product(app) },
+    { id: "submitted", label: "Submitted", value: day(app.submitted_at) },
+  ];
 }
