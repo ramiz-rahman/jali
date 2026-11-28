@@ -339,6 +339,10 @@
 .pk-field:hover {
   background: var(--z50);
 }
+/* A table's header row (the structure's Column, Type, Keys): it labels the rows, so it doesn't light up as one. */
+.pk-field.pk-head:hover {
+  background: none;
+}
 .pk-field .k {
   color: var(--z500);
   font-size: var(--type-meta);

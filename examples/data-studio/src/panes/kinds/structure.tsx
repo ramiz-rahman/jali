@@ -30,7 +30,7 @@ function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string
         <div role="table" aria-label={`${table} columns`}>
           <div
             role="row"
-            className="pk-field pk-meta"
+            className="pk-field pk-meta pk-head"
             style={{ gridTemplateColumns: "1.2fr 1fr 70px" }}
           >
             <span role="columnheader">Column</span>
