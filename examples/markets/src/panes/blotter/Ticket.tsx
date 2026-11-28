@@ -13,11 +13,12 @@ import {
 } from "react";
 import { keyHint } from "jali-layout";
 import { useCommands, usePane, usePaneState, useUnsaved } from "jali-layout/react";
-import { isRecord, oneOf, text, useStore } from "@jali-examples/shared/store";
+import { isRecord, text, useStore } from "@jali-examples/shared/store";
 import { facts } from "../../market/classes";
 import { useQuote } from "../../market/react";
 import type { Instrument, Quote, Side } from "../../market/types";
 import { inUsd, notional, type OrderType } from "../../model/ledger";
+import { parseOrderType, parseSide } from "../../model/ledger-kept";
 import type { TicketInbox, TicketRequest } from "../../model/ticket";
 import { useServices } from "../../services";
 import * as f from "../../ui/format";
@@ -36,9 +37,9 @@ const BLANK: Draft = { symbol: "", side: "buy", qty: "", type: "market", limit: 
 const parseDraft = (v: unknown): Draft | undefined => {
   if (!isRecord(v)) return undefined;
   const symbol = text(v.symbol);
-  const side = oneOf<Side>(["buy", "sell"])(v.side);
+  const side = parseSide(v.side);
   const qty = text(v.qty);
-  const type = oneOf<OrderType>(["market", "limit"])(v.type);
+  const type = parseOrderType(v.type);
   const limit = text(v.limit);
   return symbol !== undefined && side && qty !== undefined && type && limit !== undefined
     ? { symbol, side, qty, type, limit }

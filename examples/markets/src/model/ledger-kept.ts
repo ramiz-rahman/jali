@@ -25,8 +25,9 @@ import {
   type Position,
 } from "./ledger";
 
-const side = oneOf<Side>(["buy", "sell"]);
-const orderType = oneOf<OrderType>(["market", "limit"]);
+/** A side or an order type as read back: the ticket's draft reads them the same way. */
+export const parseSide = oneOf<Side>(["buy", "sell"]);
+export const parseOrderType = oneOf<OrderType>(["market", "limit"]);
 const status = oneOf<OrderStatus>(["working", "filled", "cancelled"]);
 
 /** Every field read, or undefined when one didn't. */
@@ -53,12 +54,12 @@ function order(v: unknown): Order | undefined {
   const o = whole({
     id: positiveInteger(v.id),
     symbol: nonEmpty(v.symbol),
-    side: side(v.side),
+    side: parseSide(v.side),
     qty: positive(v.qty),
     status: status(v.status),
     time: finite(v.time),
   });
-  const type = orderType(v.type);
+  const type = parseOrderType(v.type);
   const limit = positive(v.limit);
   if (!o || !type) return undefined;
   if (type === "market") return { ...o, type };
@@ -71,7 +72,7 @@ function fill(v: unknown): Fill | undefined {
     id: positiveInteger(v.id),
     orderId: positiveInteger(v.orderId),
     symbol: nonEmpty(v.symbol),
-    side: side(v.side),
+    side: parseSide(v.side),
     qty: positive(v.qty),
     price: positive(v.price),
     time: finite(v.time),
