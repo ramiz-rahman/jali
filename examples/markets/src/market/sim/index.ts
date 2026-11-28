@@ -20,10 +20,20 @@ import { bookOf } from "./book";
 import { dayOf, dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
 import { createDailyBars, DAYS_SHOWN, pathBars, SLOTTED_DAYS } from "./history";
 import { INSTRUMENTS, type SimInstrument } from "./instruments";
-import { createLive, newSlot, round, type Live, type Print } from "./live";
-import { createModel, indexLevel, SHAPE } from "./model";
+import { createLive, newSlot, round, type Live } from "./live";
+import { createModel, indexLevel } from "./model";
 import { newsOf, type Dated } from "./news";
-import { createRandom, noise, seedOf, STREAM } from "./random";
+import { noise, STREAM } from "./random";
+import {
+  lastBefore,
+  microOf,
+  printed,
+  printsOf,
+  TAPE_SLOTS,
+  touchAt,
+  tradesOf,
+  type SlotContext,
+} from "./slot";
 
 export interface SimulatorOptions {
   /** Default 1. The same seed is the same market, at every moment. */
@@ -46,9 +56,8 @@ export interface Simulator extends MarketData {
   run(): () => void;
 }
 
-/** Recent trades kept for a tape, and how far back one is filled when first asked for. */
+/** Recent trades kept for a tape. */
 const TAPE = 200;
-const TAPE_SLOTS = 40;
 const MAX_NEWS = 300;
 
 /** What one tick did to an instrument: its price changed; a trade printed. */
@@ -74,6 +83,8 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
 
   let now = options.start ?? Date.now();
   let day = Number.NaN;
+  /** The day's slots: what slot.ts needs of the market. */
+  let ctx: SlotContext = { seed, day, ticks: TICKS, tickMs, model };
   /** Headlines out so far (newest first), those still to come today (oldest first), and those new this tick. */
   let news: Headline[] = [];
   let upcoming: Headline[] = [];
@@ -85,6 +96,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
 
   function setDay(d: number) {
     day = d;
+    ctx = { seed, day, ticks: TICKS, tickMs, model };
     model.pin(d);
     for (const l of all) {
       l.path = model.pathOf(l.inst, d);
@@ -129,80 +141,6 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     return cum;
   }
 
-  // ---------- a slot ----------
-
-  /** The slot's levels, tick by tick: from its start to its end, wandering inside its range. */
-  function microOf(l: Live, k: number): Float64Array {
-    const { at, hi, lo } = l.path;
-    const a = at[k]!;
-    const b = at[k + 1]!;
-    const r = createRandom(seedOf(seed, STREAM.micro, l.h, day, k));
-    const sd = (model.slotVol(l.inst, k, a) / Math.sqrt(TICKS)) * 0.8;
-    const walk = new Float64Array(TICKS + 1);
-    for (let j = 1; j <= TICKS; j++) walk[j] = walk[j - 1]! + sd * r.gauss();
-    const micro = new Float64Array(TICKS + 1);
-    for (let j = 0; j <= TICKS; j++) {
-      const x = a + ((b - a) * j) / TICKS + walk[j]! - (walk[TICKS]! * j) / TICKS;
-      micro[j] = Math.min(hi[k]!, Math.max(lo[k]!, x));
-    }
-    return micro;
-  }
-
-  /** The slot's trades: how many as busy as the hour is, sizes adding up to its volume, leaning with its move. */
-  function printsOf(l: Live, k: number): Print[] {
-    if (!l.rate) return [];
-    const r = createRandom(seedOf(seed, STREAM.prints, l.h, day, k));
-    const n = Math.min(80, r.poisson(l.rate * SHAPE[k]! * (SLOT_MS / 1000)));
-    if (!n) return [];
-    const weights = Array.from({ length: n }, () => Math.exp(0.9 * r.gauss() - 0.4));
-    const sum = weights.reduce((s, w) => s + w, 0);
-    const { at } = l.path;
-    const rise = price(l, at[k + 1]!) - price(l, at[k]!);
-    const lean = Math.max(-0.3, Math.min(0.3, rise / (price(l, at[k]!) * 0.0004 + 1e-12)));
-    const ticks = Array.from({ length: n }, () => r.int(0, TICKS - 1)).sort((a, b) => a - b);
-    return ticks.map((tick, i) => ({
-      tick,
-      side: r.next() < 0.5 + lean ? "buy" : "sell",
-      size: Math.max(l.lot, Math.round((l.path.volume[k]! * weights[i]!) / sum / l.lot) * l.lot),
-    }));
-  }
-
-  /** The touch at tick `j` of a slot whose levels, tick by tick, are `micro`. */
-  function touchAt(l: Live, micro: Float64Array, j: number): [number, number] {
-    const { inst } = l;
-    const p = price(l, micro[j]!);
-    const spread = l.spreadTicks * inst.tick;
-    const bid = round(Math.floor((p - spread / 2) / inst.tick + 1e-6) * inst.tick, inst.decimals);
-    return [bid, round(bid + spread, inst.decimals)];
-  }
-
-  const tradeOf = (l: Live, k: number, i: number, p: Print, at: number): Trade => ({
-    id: (day * SLOTS + k) * 128 + i,
-    symbol: l.inst.symbol,
-    price: at,
-    size: p.size,
-    side: p.side,
-    time: dayStart(day) + k * SLOT_MS + p.tick * tickMs,
-  });
-
-  /** A finished slot's trades, at the prices they printed at. */
-  function slotTrades(l: Live, k: number): Trade[] {
-    const micro = microOf(l, k);
-    return printsOf(l, k).map((p, i) => {
-      const [bid, ask] = touchAt(l, micro, p.tick);
-      return tradeOf(l, k, i, p, p.side === "buy" ? ask : bid);
-    });
-  }
-
-  /** The last trade before the slot in progress, for its last price after a jump. */
-  function lastBefore(l: Live, k: number): number | undefined {
-    for (let s = k - 1; s >= Math.max(0, k - TAPE_SLOTS); s--) {
-      const t = slotTrades(l, s);
-      if (t.length) return t[t.length - 1]!.price;
-    }
-    return undefined;
-  }
-
   // ---------- moving on ----------
 
   /** The market at `t`. `detailed`: tick by tick, each print added to its tape; else a jump, tapes filled again. */
@@ -222,15 +160,15 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       if (next) printUpTo(l, TICKS - 1, detailed, tick);
       if (l.slot.k !== k) {
         const jumped = !next;
-        l.slot = newSlot(k, microOf(l, k), printsOf(l, k));
+        l.slot = newSlot(k, microOf(ctx, l, k), printsOf(ctx, l, k));
         if (jumped) {
           l.trades = null;
-          l.last = lastBefore(l, k) ?? price(l, l.slot.micro[0]!);
+          l.last = lastBefore(ctx, l, k) ?? price(l, l.slot.micro[0]!);
         }
       }
       const before = l.mid;
       l.mid = l.slot.micro[j]!;
-      const [bid, ask] = touchAt(l, l.slot.micro, j);
+      const [bid, ask] = touchAt(ctx, l, l.slot.micro, j);
       if (bid !== l.bid || ask !== l.ask || l.mid !== before) tick.moved = true;
       l.bid = bid;
       l.ask = ask;
@@ -275,9 +213,8 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
   function printUpTo(l: Live, j: number, detailed: boolean, tick: Tick) {
     while (l.slot.printed < l.slot.prints.length && l.slot.prints[l.slot.printed]!.tick <= j) {
       const print = l.slot.prints[l.slot.printed]!;
-      const [bid, ask] = touchAt(l, l.slot.micro, print.tick);
-      const at = print.side === "buy" ? ask : bid;
-      const trade = tradeOf(l, l.slot.k, l.slot.printed, print, at);
+      const trade = printed(ctx, l, l.slot.micro, l.slot.k, l.slot.printed, print);
+      const at = trade.price;
       l.slot.printed++;
       l.slot.volume += print.size;
       l.slot.turnover += print.size * at;
@@ -354,11 +291,10 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     const out: Trade[] = [];
     // The slot in progress, as far as it has printed, then the slots before it.
     l.slot.prints.slice(0, l.slot.printed).forEach((p, i) => {
-      const [bid, ask] = touchAt(l, l.slot.micro, p.tick);
-      out.unshift(tradeOf(l, l.slot.k, i, p, p.side === "buy" ? ask : bid));
+      out.unshift(printed(ctx, l, l.slot.micro, l.slot.k, i, p));
     });
     for (let s = l.slot.k - 1; s >= Math.max(0, l.slot.k - TAPE_SLOTS) && out.length < TAPE; s--)
-      out.push(...slotTrades(l, s).reverse());
+      out.push(...tradesOf(ctx, l, s).reverse());
     l.trades = out.slice(0, TAPE);
     return l.trades;
   }
