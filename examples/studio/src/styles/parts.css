@@ -222,7 +222,7 @@
     right: 8px;
   }
   /* (A pseudo-element can't sit inside :where(), so Jali's latched parts take their lamp in a list of their own.) */
-  :where(.key[aria-pressed="true"] .led, .key[data-on] .led, .led[data-on]),
+  :where(.key[aria-pressed="true"] .led, .key[data-on] .led),
   :where(
     .jali-tab[aria-selected="true"],
     .jali-switch-item[aria-selected="true"],
