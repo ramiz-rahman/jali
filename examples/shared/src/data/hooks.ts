@@ -69,17 +69,6 @@ export function useRun() {
   const layer = useDataLayer();
   return useMutation({ mutationFn: (sql: string) => layer.api.run(sql) }, layer.queryClient);
 }
-export function useResultRows(runId: string, offset: number, limit: number, options?: Pause) {
-  const layer = useDataLayer();
-  return useQuery(
-    {
-      queryKey: layer.keys.resultPage(runId, offset, limit),
-      queryFn: () => layer.api.resultRows(runId, offset, limit),
-      ...activity(options),
-    },
-    layer.queryClient,
-  );
-}
 /** How a column of that name reads (`DataLayer.format`), for a grid whose columns aren't a table's: a query's result. */
 export const useFormat = () => useDataLayer().format;
 /** What a row is called (`DataLayer.nameOf`). */
