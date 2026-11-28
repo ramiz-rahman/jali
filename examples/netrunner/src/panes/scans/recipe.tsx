@@ -3,14 +3,10 @@
  * exact lines to run. A line is a prompt, the command and a copy key in one frame; a tool to install first is its
  * own line above, numbered, so the order is never in doubt.
  */
-import { useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, X } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
-import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
-import { copyText } from "#src/vendor/cyberspec/lib/clipboard.ts";
-import { haptic } from "#src/vendor/cyberspec/lib/haptics.ts";
-import { sfx } from "#src/vendor/cyberspec/lib/sound.ts";
 import type { Os, ScanCommand, ScanWay } from "#src/scans/commands.ts";
+import { CommandLine } from "#src/ui/molecules/command-line.tsx";
 
 /** A sentence with `code` in backticks. */
 function Note({ text }: { text: string }) {
@@ -26,60 +22,6 @@ function Note({ text }: { text: string }) {
           ),
         )}
     </p>
-  );
-}
-
-/** One line to run: a prompt, the command, and a key that copies it. */
-export function CommandLine({ command, os }: { command: string; os: Os }) {
-  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
-  const timer = useRef<number | undefined>(undefined);
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  const copy = async () => {
-    window.clearTimeout(timer.current);
-    try {
-      await copyText(command);
-      setState("copied");
-      sfx("success");
-      haptic("success");
-    } catch {
-      setState("failed");
-      sfx("deny");
-      haptic("error");
-    }
-    timer.current = window.setTimeout(() => setState("idle"), 1800);
-  };
-
-  return (
-    <div className="cmd-line" data-state={state} data-frame="br">
-      <code className="cmd-line-text">
-        <span className="cmd-line-prompt" aria-hidden>
-          {os === "windows" ? ">" : "$"}
-        </span>
-        {command}
-      </code>
-      <Button
-        size="sm"
-        tone={state === "copied" ? "signal" : state === "failed" ? "flag" : "secondary"}
-        data-sfx="none"
-        onClick={copy}
-        className="cmd-line-copy"
-      >
-        {state === "copied" ? (
-          <Check aria-hidden />
-        ) : state === "failed" ? (
-          <X aria-hidden />
-        ) : (
-          <Copy aria-hidden />
-        )}
-        <span className="cmd-line-copy-word" aria-hidden>
-          {state === "copied" ? "Copied" : state === "failed" ? "Failed" : "Copy"}
-        </span>
-        <span data-sr-only>
-          {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}: {command}
-        </span>
-      </Button>
-    </div>
   );
 }
 

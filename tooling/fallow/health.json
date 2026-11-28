@@ -728,14 +728,6 @@
         "count": 1
       }
     },
-    "examples/netrunner/src/panes/lesson.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "examples/netrunner/src/panes/packet/dissection-tree.tsx": {
       "crap_moderate": {
         "count": 2
@@ -832,7 +824,7 @@
     },
     "examples/netrunner/src/panes/scans/recipe.tsx": {
       "complexity_moderate": {
-        "count": 2
+        "count": 1
       },
       "crap_moderate": {
         "count": 1

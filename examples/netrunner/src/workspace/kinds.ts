@@ -9,7 +9,7 @@ import { devices } from "#src/panes/devices/index.tsx";
 import { glossary } from "#src/panes/glossary.tsx";
 import { ladder } from "#src/panes/ladder/index.tsx";
 import { layers } from "#src/panes/layers/index.tsx";
-import { lesson } from "#src/panes/lesson.tsx";
+import { lesson } from "#src/panes/lesson/index.tsx";
 import { lessons } from "#src/panes/lessons.tsx";
 import { packet } from "#src/panes/packet/index.tsx";
 import { packets } from "#src/panes/packets/index.tsx";
