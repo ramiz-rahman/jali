@@ -2,9 +2,9 @@
 import { createJali, type Jali, type JaliOptions, type TabMenu } from "jali-layout";
 import { makerCommand } from "@jali-examples/shared/maker/maker";
 import { reportPaneError } from "@jali-examples/shared/shell/report";
-import { DEFAULT_PRESET, dataStudioKinds, dataStudioLauncher, dataStudioPresets } from "./panes";
-import { queryKind } from "./panes/kinds/query";
-import { structureKind } from "./panes/kinds/structure";
+import { DEFAULT_PRESET, dataStudioKinds, dataStudioLauncher, dataStudioPresets } from "./kinds";
+import { queryKind } from "../panes/kinds/query";
+import { structureKind } from "../panes/kinds/structure";
 import { defaultFeatures } from "jali-layout/features";
 import { popOut } from "jali-layout/pop-out";
 import { urlSync } from "jali-layout/url";

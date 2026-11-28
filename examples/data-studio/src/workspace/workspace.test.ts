@@ -4,7 +4,7 @@ import { en, memoryLocation, memoryStorage } from "jali-layout";
 import { paneStateOf, reportPaneState } from "jali-layout/testing";
 import { urlSync } from "jali-layout/url";
 import { tableRef } from "@jali-examples/shared/data/refs";
-import { createDataStudio, tableMenu } from "./workspace";
+import { createDataStudio, tableMenu } from ".";
 
 /** Data Studio as a browser tab would have it: the address and what the person keeps, here in memory. */
 const open = (location = memoryLocation(), storage = memoryStorage()) => ({

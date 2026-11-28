@@ -1,13 +1,13 @@
 import type { Pane } from "jali-layout/react";
-import { catalogKind } from "./kinds/catalog";
+import { catalogKind } from "../panes/kinds/catalog";
 import { tableKind } from "@jali-examples/shared/panes/kinds/table";
 import { recordKind } from "@jali-examples/shared/panes/kinds/record";
 import { relatedKind } from "@jali-examples/shared/panes/kinds/related";
-import { queryKind } from "./kinds/query";
-import { chartKind } from "./kinds/chart";
-import { structureKind } from "./kinds/structure";
-import { erKind } from "./kinds/er";
-import { launcherKind } from "./kinds/launcher";
+import { queryKind } from "../panes/kinds/query";
+import { chartKind } from "../panes/kinds/chart";
+import { structureKind } from "../panes/kinds/structure";
+import { erKind } from "../panes/kinds/er";
+import { launcherKind } from "../panes/kinds/launcher";
 
 /** Data Studio's pane kinds. */
 export const dataStudioKinds: readonly Pane[] = [
