@@ -141,6 +141,12 @@
   cursor: default;
   color: var(--z900);
 }
+/* A finger needs a taller row than a pointer does. */
+@media (pointer: coarse) {
+  .pk-item {
+    height: 44px;
+  }
+}
 .pk-item:hover {
   background: var(--z50);
 }
