@@ -2,32 +2,17 @@
  * The apps' own setting: show fetch and cache stats in the status line. Off unless chosen: they are for someone
  * looking at how the data layer behaves, not for using the app. Kept on this device, apart from Jali's.
  */
-import { useSyncExternalStore } from "react";
+import { createKeptStore, useStore } from "../store";
 
-const KEY = "jali-examples:show-stats";
-const subs = new Set<() => void>();
-const read = () => {
-  try {
-    return localStorage.getItem(KEY) === "true";
-  } catch {
-    return false;
-  }
-};
-const write = (on: boolean) => {
-  try {
-    localStorage.setItem(KEY, String(on));
-  } catch {
-    /* private mode: the choice lasts for this page only */
-  }
-  subs.forEach((fn) => fn());
-};
+/** Kept as `true` or `false`; a value from before versions were kept (the text "true") reads as what it says. */
+export const showStats = createKeptStore<boolean>({
+  key: "jali-examples:show-stats",
+  version: 1,
+  fallback: false,
+  parse: (v) => (typeof v === "boolean" ? v : undefined),
+});
 
-export const useShowStats = () =>
-  useSyncExternalStore(
-    (fn) => (subs.add(fn), () => subs.delete(fn)),
-    read,
-    () => false,
-  );
+export const useShowStats = () => useStore(showStats, (on) => on);
 
 /** The fieldset the apps add to Jali's settings panel. */
 export function StatsSetting() {
@@ -36,7 +21,7 @@ export function StatsSetting() {
     <fieldset>
       <legend>Status line</legend>
       <label className="jali-setting">
-        <input type="checkbox" checked={on} onChange={(e) => write(e.target.checked)} />
+        <input type="checkbox" checked={on} onChange={(e) => showStats.set(e.target.checked)} />
         <span>Show fetch stats</span>
       </label>
     </fieldset>
