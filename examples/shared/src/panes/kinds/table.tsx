@@ -101,7 +101,14 @@ export function TableGrid({
       <div className="pk-bar">
         <span className="grow pk-meta">
           <span className="pk-fig">{formatCount(w.total)}</span>{" "}
-          {audit ? "events, newest first" : <>rows{filtered ? " (filtered)" : ""}</>}
+          {audit ? (
+            `event${w.total === 1 ? "" : "s"}, newest first`
+          ) : (
+            <>
+              {w.total === 1 ? "row" : "rows"}
+              {filtered ? " (filtered)" : ""}
+            </>
+          )}
         </span>
         {!audit && (sort || filtered) && (
           <button
