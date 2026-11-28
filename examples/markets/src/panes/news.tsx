@@ -56,7 +56,8 @@ function News({ params, paused, node, openBeside }: PaneProps<typeof newsParams>
   const [open, setOpen] = useState<number | null>(null);
   const [at, setAt] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
-  const now = market.snapshot({ channel: "clock" });
+  // The clock, for which headlines are fresh: often enough for a mark that lasts a minute and a half.
+  const now = useTopic({ channel: "clock" }, paused, { throttleMs: 10_000 });
 
   const onKeyDown = (e: KeyboardEvent) => {
     const to = listMove(e, at, headlines.length);
