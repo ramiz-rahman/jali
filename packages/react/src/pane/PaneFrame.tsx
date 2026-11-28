@@ -202,6 +202,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
         data-dragged={flag(isDragged)}
         data-drop-target={flag(dropTarget)}
         data-unsaved={flag(!!face.unsaved)}
+        data-activity={face.activity}
         data-origin={origin}
         data-boundary={boundary}
         data-covered={flag(covered)}

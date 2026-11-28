@@ -62,3 +62,4 @@ export { Menu, type MenuProps, type MenuAt } from "./a11y/Menu";
 
 // ---------- icons ----------
 export type { JaliIcon, JaliIconName, JaliIconProps, JaliIcons } from "./icons/types";
+export type { ActivityMarkProps, JaliParts } from "./ui/parts";

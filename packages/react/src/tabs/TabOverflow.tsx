@@ -120,6 +120,7 @@ function OverflowItem(props: {
       data-item={t.id}
       data-folded={flag(folded && !chip)}
       data-tucked={flag(tucked)}
+      data-activity={face.activity}
       aria-current={flag(current)}
       aria-description={itemDescription(tw, folded, tucked)}
       tabIndex={-1}

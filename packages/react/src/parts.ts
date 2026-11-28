@@ -133,6 +133,11 @@ export const parts = {
           "Flag: drawn as an island, with its border, corners and focus edge. Absent on a lone pane, on a phone (one pane at a time) and on the whole screen, which Jali draws full-bleed: a theme that draws its own frame draws it on `[data-framed]`.",
       },
       { name: "data-zoomed", means: "Flag: maximised." },
+      {
+        name: "data-activity",
+        means:
+          "What its pane reports (`useActivity`): `loading`, `working`, `live`, `needs-you` or `error`; absent while idle. On `error` Jali colours the title and icon (`--jali-activity-error`) and draws no dot.",
+      },
       { name: "data-dragged", means: "Flag: being dragged." },
       { name: "data-drop-target", means: "Flag: the pane a drag would drop on." },
       unsaved,
@@ -211,7 +216,7 @@ export const parts = {
     selector: ".jali-activity",
     element: "span",
     area: "Pane",
-    what: "A pane's activity dot (`useActivity`), after its name in a header, a tab, the pane switcher and tab menus. Absent while idle. Jali draws it with the element's size, corners and background, so restyle it to draw your own mark.",
+    what: "A pane's activity dot (`useActivity`), after its name in a header, a tab, the pane switcher and tab menus. Absent while idle. Jali draws it with the element's size, corners and background in its activity's colour (`--jali-activity-*`), so restyle it to draw your own mark, or give `<JaliRoot parts={{ activity }}>` a component of your own. On `error` it is there for screen readers only: the title and icon take the colour, and the title's tooltip says it.",
     attributes: [
       {
         name: "data-activity",
@@ -270,6 +275,11 @@ export const parts = {
         means: "Flag: the layout folded this pane into tabs; it returns when there's room.",
       },
       { name: "data-tucked", means: "Flag: tucked; shown here until it is put back." },
+      {
+        name: "data-activity",
+        means:
+          "What its pane reports (`useActivity`): `loading`, `working`, `live`, `needs-you` or `error`; absent while idle. On `error` Jali colours the title and icon (`--jali-activity-error`) and draws no dot.",
+      },
       {
         name: "data-short",
         means:

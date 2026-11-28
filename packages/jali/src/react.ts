@@ -50,3 +50,4 @@ export { Menu, type MenuProps, type MenuAt } from "@jali/react/internal";
 
 // ---------- icons ----------
 export type { JaliIcon, JaliIconName, JaliIconProps, JaliIcons } from "@jali/react/internal";
+export type { ActivityMarkProps, JaliParts } from "@jali/react/internal";

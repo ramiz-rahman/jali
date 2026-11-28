@@ -32,6 +32,7 @@ export function SwitcherItem({
       data-tucked={tucked || undefined}
       data-in-view={inView || undefined}
       data-unsaved={dirty || undefined}
+      data-activity={face.activity}
       aria-description={dirty ? store.messages.pane.unsaved : undefined}
       onClick={() => store.actions.focusPane(node.id)}
       ref={selected ? revealInList : undefined}

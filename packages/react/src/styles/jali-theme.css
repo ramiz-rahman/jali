@@ -182,6 +182,11 @@
    *   --jali-pane-shadow: none;
    *   --jali-pane-shadow-focused: 0 0 0 0.5px var(--jali-accent);
    *   --jali-tracking: (none);
+ *   --jali-activity-loading: var(--jali-text-faint);
+ *   --jali-activity-working: var(--jali-working);
+ *   --jali-activity-live: var(--jali-live);
+ *   --jali-activity-needs-you: var(--jali-blocked);
+ *   --jali-activity-error: var(--jali-failed);
    *
    * --jali-tracking has no default: until it is set, the workspace and its dialogs inherit their letter spacing.
    */

@@ -32,6 +32,8 @@ export function PaneTitle({ role, badge }: { role: boolean; badge: string | unde
       <PaneIcon node={node} at="title" />
       <h2
         id={titleId(store.dom.id, node.id)}
+        // An error draws no dot: the title takes its colour, and its tooltip says what is wrong (pane.css).
+        title={face.activity === "error" ? store.messages.pane.error : undefined}
         onDoubleClick={(e) => {
           // A title that can be renamed opens the field; anywhere else in the header maximises.
           if (startRename(store, node.id, chrome)) e.stopPropagation();

@@ -249,7 +249,9 @@
     color: var(--jali-text-subtle);
   }
 
-  /* Activity dot (header, tab, switcher). The shelf's shapes are in shelf.css. */
+  /* Activity dot (header, tab, switcher, menus), in its activity's colour (--jali-activity-*). The shelf's shapes are in
+     shelf.css. An error draws no dot: the pane's title and icon take its colour (the frame, the tab, the switcher's
+     entry and a menu's item carry data-activity), and the mark stays for screen readers alone. */
   .jali-activity {
     width: 0.375rem;
     height: 0.375rem;
@@ -258,19 +260,28 @@
     display: inline-block;
   }
   .jali-activity-loading {
-    background: var(--jali-text-faint);
+    background: var(--jali-activity-loading, var(--jali-text-faint));
   }
   .jali-activity-working {
-    background: var(--jali-working);
+    background: var(--jali-activity-working, var(--jali-working));
   }
   .jali-activity-live {
-    background: var(--jali-live);
+    background: var(--jali-activity-live, var(--jali-live));
   }
   .jali-activity-needs-you {
-    background: var(--jali-blocked);
+    background: var(--jali-activity-needs-you, var(--jali-blocked));
   }
   .jali-activity-error {
-    background: var(--jali-failed);
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .jali-pane[data-activity="error"] > .jali-pane-header .jali-pane-title > :is(h2, svg),
+  :is(.jali-tab, .jali-switch-item, .jali-tab-menu-item)[data-activity="error"]
+    > :is(svg, .jali-tab-label, .jali-switch-title, .jali-tab-menu-title) {
+    color: var(--jali-activity-error, var(--jali-failed));
   }
 
   /* Forced colours (Windows High Contrast) drop backgrounds, shadows and tints: the activity dots and the focused

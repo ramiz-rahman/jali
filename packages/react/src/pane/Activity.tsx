@@ -1,12 +1,16 @@
 import type { Messages, PaneActivity } from "@jali/core";
 import { warnUnknown } from "@jali/core/adapter";
 import { useStore } from "../state/context";
+import { useContext } from "react";
 import { useJaliIcons } from "../icons/context";
+import { Guard } from "../ui/Guard";
+import { PartsContext } from "../ui/parts";
 
 declare const process: { env: { NODE_ENV?: string } };
 
 /**
- * One activity model. Headers, tabs and the switcher show a dot with a label; the shelf shows a shape as well as a
+ * One activity model. Headers, tabs and the switcher show a dot with a label (an error's only for screen readers: its
+ * title and icon take the colour, pane.css); an app's own mark replaces both (`<JaliRoot parts={{ activity }}>`); the shelf shows a shape as well as a
  * colour (ring, dot, "!", cross), never colour alone. Loading reads as working on the shelf; live is a dot that breathes slowly. Both are public parts
  * (`.jali-activity`, `.jali-activity-shape`), each with its `data-activity`, so an app can draw its own marks.
  */
@@ -43,7 +47,15 @@ export function Activity(props: { activity: PaneActivity | undefined; shape?: bo
   const words = useStore().messages.pane;
   const icon = useJaliIcons();
   const label = activityLabel(words, a);
-  if (!a || !label) return null;
+  const Own = useContext(PartsContext).activity;
+  if (!a || a === "idle" || !label) return null;
+  // The app's own mark (`<JaliRoot parts={{ activity }}>`), in Jali's place; one that throws draws nothing.
+  if (Own)
+    return (
+      <Guard>
+        <Own activity={a} label={label} shape={shape} />
+      </Guard>
+    );
   if (!shape)
     return (
       <span

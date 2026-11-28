@@ -58,6 +58,8 @@ Two things are yours to render. **The shelf** (tucked panes as chips): put `Shel
 
 - **`icons`** (`Partial<JaliIcons>`): Your own icons for any of the names Jali draws (`{ close: MyClose }`); the others stay Jali's. See [Icons](#icons).
 
+- **`parts`** (`JaliParts`): Parts of Jali's you draw yourself, in its place. `{ activity: MyMark }` draws each pane's activity mark (after its title, in its tab, the switcher and menus, and on the shelf), given `{ activity, label, shape }` (`ActivityMarkProps`). One that throws draws nothing. To restyle Jali's own mark instead, use `data-activity` and the `--jali-activity-*` tokens.
+
 - **`settingsExtra`** (`ReactNode`): Your own settings, as `<fieldset>`s with a `<legend>`, shown at the end of the Settings panel. Store their values yourself. A row that is a radio or checkbox and its words matches Jali's as `<label className="jali-setting">` (the `settingRow` part).
 
 - **`aria-label`** (`string`): The instance's name, over `createJali({ label })`, read at every render. It names Jali's landmark, and each landmark inside carries it.
@@ -854,13 +856,39 @@ A kind's icon at `size`, `aria-hidden`; the `defaultKind` icon (a pane with its 
 <Activity activity={activity} shape? />
 ```
 
-A pane's activity mark. Renders nothing for `idle` or `undefined`.
+A pane's activity mark. Renders nothing for `idle` or `undefined`, and the app's own mark where `<JaliRoot parts={{ activity }}>` gives one. An `error` dot is for screen readers only: Jali shows an error by colouring the pane's title and icon (`--jali-activity-error`), with the word in the title's tooltip.
 
 **Props**
 
 - **`activity`** (`PaneActivity | undefined`, required): What the pane reported (`useActivity`).
 
 - **`shape`** (`boolean`): `false`: a coloured dot labelled for screen readers ("Loading", "Working", "Live", "Needs you", "Error"). `true`: the shelf's mark, a shape as well as a colour (a ring for loading and working, a dot in a halo for live, breathing slowly, "!" for needs-you, a cross for error), hidden from screen readers.
+
+### JaliParts
+
+*type*, from `jali-layout/react`
+
+```ts
+interface JaliParts {
+  activity?: ComponentType<ActivityMarkProps>;
+}
+```
+
+Parts of Jali's an app draws in Jali's place (`<JaliRoot parts>`). `activity`: each pane's activity mark, wherever Jali would draw its own.
+
+### ActivityMarkProps
+
+*type*, from `jali-layout/react`
+
+```ts
+interface ActivityMarkProps {
+  activity: Exclude<PaneActivity, "idle">;
+  label: string;
+  shape: boolean;
+}
+```
+
+What an app's activity mark is given: the pane's activity, its words ("Working", in the instance's `messages`), and `shape`, `true` on the shelf and the "N folded" chip, where a mark is a shape as well as a colour, never colour alone.
 
 ### IconButton
 

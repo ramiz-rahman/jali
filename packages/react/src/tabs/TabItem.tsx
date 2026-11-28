@@ -108,9 +108,11 @@ function tabDescription(
     .join(". ");
 }
 
-/** The tab's tooltip: its title, and on a folded tab that it is folded. */
-const tabTip = (store: JaliStore, title: string, folded: boolean) =>
-  folded ? store.messages.tabs.foldedTitle(title) : title;
+/** The tab's tooltip: its title, on a folded tab that it is folded, and on an error what is wrong (no dot says it). */
+function tabTip(store: JaliStore, title: string, folded: boolean, activity: PaneFace["activity"]) {
+  const tip = folded ? store.messages.tabs.foldedTitle(title) : title;
+  return activity === "error" ? `${tip}. ${store.messages.pane.error}` : tip;
+}
 
 /** What the tab shows: a pin, its icon, its title, what it is doing, a fold mark, and room for its buttons. `titleId`:
  *  the shown tab's title labels the group's region (its frame's). */
@@ -273,6 +275,7 @@ export function TabItem({
         data-tucked={flag(tucked)}
         data-folded={flag(isFolded)}
         data-unsaved={flag(dirty)}
+        data-activity={activity}
         aria-label={title}
         data-pinned={flag(pinned)}
         aria-description={tabDescription(
@@ -282,7 +285,7 @@ export function TabItem({
         )}
         aria-keyshortcuts="Delete Backspace Shift+F10"
         aria-haspopup="menu"
-        title={tabTip(store, title, isFolded)}
+        title={tabTip(store, title, isFolded, activity)}
         role="tab"
         id={tabId(dom, t.id)}
         aria-selected={active}

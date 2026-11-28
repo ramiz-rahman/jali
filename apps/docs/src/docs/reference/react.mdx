@@ -37,6 +37,7 @@ Two things are yours to render. **The shelf** (tucked panes as chips): put <Ref 
 <Param name="children" type="ReactNode" default="<JaliView />">Rendered inside the root: `<JaliView>` and your chrome.</Param>
 <Param name="overlays" type="ReactNode">Rendered after the root: things that must sit outside the instance, such as a toaster. Focus is never pulled back from outside the root. While one of Jali's dialogs is open they are inert, as the instance behind it is, so a toast's Undo can't be reached until it closes; Jali's own announcements are still heard. They sit in an element of their own (`[data-jali-overlays]`, `display: contents`), so a toaster lays out as it would without it. That element takes the root's `data-theme` and `--jali-*` tokens, and while a pane is the browser's full screen it is inside that pane, so a toast is still on screen.</Param>
 <Param name="icons" type="Partial<JaliIcons>">Your own icons for any of the names Jali draws (`{ close: MyClose }`); the others stay Jali's. See [Icons](#icons).</Param>
+<Param name="parts" type="JaliParts">Parts of Jali's you draw yourself, in its place. `{ activity: MyMark }` draws each pane's activity mark (after its title, in its tab, the switcher and menus, and on the shelf), given `{ activity, label, shape }` (`ActivityMarkProps`). One that throws draws nothing. To restyle Jali's own mark instead, use `data-activity` and the `--jali-activity-*` tokens.</Param>
 <Param name="settingsExtra" type="ReactNode">Your own settings, as `<fieldset>`s with a `<legend>`, shown at the end of the Settings panel. Store their values yourself. A row that is a radio or checkbox and its words matches Jali's as `<label className="jali-setting">` (the `settingRow` part).</Param>
 <Param name="aria-label" type="string">The instance's name, over `createJali({ label })`, read at every render. It names Jali's landmark, and each landmark inside carries it.</Param>
 <Param name="aria-labelledby" type="string">The id of a visible heading that names the instance; the landmarks inside carry its text.</Param>
@@ -374,12 +375,24 @@ A kind's icon at `size`, `aria-hidden`; the `defaultKind` icon (a pane with its 
 
 <Entry name="Activity" kind="component" from="jali-layout/react" signature={`<Activity activity={activity} shape? />`} compact>
 
-A pane's activity mark. Renders nothing for `idle` or `undefined`.
+A pane's activity mark. Renders nothing for `idle` or `undefined`, and the app's own mark where `<JaliRoot parts={{ activity }}>` gives one. An `error` dot is for screen readers only: Jali shows an error by colouring the pane's title and icon (`--jali-activity-error`), with the word in the title's tooltip.
 
 <Params title="Props">
 <Param name="activity" type="PaneActivity | undefined" required>What the pane reported (`useActivity`).</Param>
 <Param name="shape" type="boolean" default="false">`false`: a coloured dot labelled for screen readers ("Loading", "Working", "Live", "Needs you", "Error"). `true`: the shelf's mark, a shape as well as a colour (a ring for loading and working, a dot in a halo for live, breathing slowly, "!" for needs-you, a cross for error), hidden from screen readers.</Param>
 </Params>
+
+</Entry>
+
+<Entry name="JaliParts" kind="type" from="jali-layout/react" signature={`interface JaliParts {\n  activity?: ComponentType<ActivityMarkProps>;\n}`} compact>
+
+Parts of Jali's an app draws in Jali's place (`<JaliRoot parts>`). `activity`: each pane's activity mark, wherever Jali would draw its own.
+
+</Entry>
+
+<Entry name="ActivityMarkProps" kind="type" from="jali-layout/react" signature={`interface ActivityMarkProps {\n  activity: Exclude<PaneActivity, "idle">;\n  label: string;\n  shape: boolean;\n}`} compact>
+
+What an app's activity mark is given: the pane's activity, its words ("Working", in the instance's `messages`), and `shape`, `true` on the shelf and the "N folded" chip, where a mark is a shape as well as a colour, never colour alone.
 
 </Entry>
 

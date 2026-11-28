@@ -36,7 +36,8 @@ import type { JaliIcons } from "./icons/types";
 import { Guard } from "./ui/Guard";
 import { InstanceScope, StoreProvider, useStore } from "./state/context";
 import { useJaliTheme } from "./state/hooks";
-import { useUi } from "./state/select";
+import { shallow, useKept, useUi } from "./state/select";
+import { PartsContext, type JaliParts } from "./ui/parts";
 import { Panes } from "./workspace/Panes";
 import { PAGE_PARTS } from "./page/contract";
 import { overlaysDomId } from "./a11y/ModalDialog";
@@ -60,6 +61,10 @@ export interface JaliRootProps extends HTMLAttributes<HTMLDivElement> {
   /** Your own icons for any of Jali's, by name (`{ close: MyClose }`); the rest stay Jali's own. One that throws
    *  draws Jali's own instead. */
   icons?: Partial<JaliIcons>;
+  /** Parts of Jali's you draw yourself, in its place: `{ activity: MyMark }` draws each pane's activity mark (after its
+   *  title, in its tab, the switcher and menus, and on the shelf). Jali's own `data-activity` attributes and
+   *  `--jali-activity-*` tokens restyle its own mark without one. */
+  parts?: JaliParts;
   /** A throw in your code inside the root (its children, `settingsExtra`) or in Jali's own parts: the instance shows
    *  "… could not be shown" with Retry in place of what failed, your app around it stays, and this hears the error.
    *  A pane's own failures go to `createJali({ onPaneError })`. */
@@ -71,9 +76,9 @@ export interface JaliRootProps extends HTMLAttributes<HTMLDivElement> {
   "aria-labelledby"?: string;
 }
 
-export function JaliRoot({ jali, icons, ...props }: JaliRootProps) {
+export function JaliRoot({ jali, icons, parts, ...props }: JaliRootProps) {
   return (
-    <JaliProvider jali={jali} icons={icons}>
+    <JaliProvider jali={jali} icons={icons} parts={parts}>
       <Root {...props} />
     </JaliProvider>
   );
@@ -92,7 +97,7 @@ function Root({
   "aria-labelledby": by,
   "data-theme": theme,
   ...rest
-}: Omit<JaliRootProps, "jali" | "icons"> & { "data-theme"?: string }) {
+}: Omit<JaliRootProps, "jali" | "icons" | "parts"> & { "data-theme"?: string }) {
   const store = useStore();
   useEffect(() => store.start(), [store]);
   const host = useFullScreenPane(store);
@@ -203,18 +208,26 @@ function ThemeOnRoot({ layer }: { layer: unknown }) {
 export function JaliProvider({
   jali,
   icons,
+  parts,
   children,
 }: {
   jali: Jali;
   icons?: Partial<JaliIcons> | undefined;
+  parts?: JaliParts | undefined;
   children?: ReactNode;
 }) {
   return (
     <StoreProvider store={storeOf(jali)}>
-      <IconsProvider icons={useIcons(icons)}>{children}</IconsProvider>
+      <IconsProvider icons={useIcons(icons)}>
+        <PartsContext.Provider value={useKept(parts ?? NO_PARTS, shallow)}>
+          {children}
+        </PartsContext.Provider>
+      </IconsProvider>
     </StoreProvider>
   );
 }
+
+const NO_PARTS: JaliParts = {};
 
 const onFullScreen = (l: () => void) => {
   document.addEventListener("fullscreenchange", l);
