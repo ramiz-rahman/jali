@@ -22,6 +22,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { keepFocus } from "../atoms/Key";
+import { cx } from "../lib/cx";
 import { clamp } from "../lib/numbers";
 
 export interface PickerOption {
@@ -55,7 +56,7 @@ export function Picker({
       <button
         ref={button}
         type="button"
-        className={className ? `picker ${className}` : "picker"}
+        className={cx("picker", className)}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? `${id}-list` : undefined}

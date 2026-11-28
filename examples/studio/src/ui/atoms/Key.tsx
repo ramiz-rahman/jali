@@ -4,6 +4,7 @@
  * it is pressed and carries a lamp that lights with it.
  */
 import type { ButtonHTMLAttributes, MouseEvent } from "react";
+import { cx } from "../lib/cx";
 import { Lamp } from "./Lamp";
 
 /** A click doesn't move focus onto the control: for a control that isn't a key (the status line's credits). */
@@ -20,7 +21,7 @@ export function Key({ latched, lamp, className, children, ...button }: KeyProps)
   return (
     <button
       type="button"
-      className={className ? `key ${className}` : "key"}
+      className={cx("key", className)}
       aria-pressed={latched}
       onMouseDown={keepFocus}
       {...button}

@@ -14,6 +14,7 @@ import type { KeyProps } from "../ui/atoms/Key";
 import { Glyph, type TransportGlyph } from "../ui/atoms/glyphs";
 import { JogDial } from "../ui/molecules/dial/JogDial";
 import { SelectorDial } from "../ui/molecules/dial/SelectorDial";
+import { cx } from "../ui/lib/cx";
 import { FaceKey } from "../ui/molecules/FaceKey";
 
 /** The speed as the selector can show it: one of its detents, else 1×. */
@@ -174,7 +175,7 @@ function TransportKey({
 }: KeyProps & { glyph: TransportGlyph; legend: string; "aria-label": string }) {
   return (
     <FaceKey
-      className={className ? `transport-key ${className}` : "transport-key"}
+      className={cx("transport-key", className)}
       glyph={<Glyph name={glyph} />}
       legend={legend}
       title={key["aria-label"]}

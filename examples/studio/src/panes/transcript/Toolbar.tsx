@@ -9,6 +9,7 @@
  */
 import type { ReactNode } from "react";
 import { pad } from "../../sessions/format";
+import { cx } from "../../ui/lib/cx";
 import { ActionKey, type PaneAction } from "../shared/actions";
 
 export interface TranscriptActions {
@@ -85,7 +86,7 @@ function Group({
 }) {
   return (
     <span
-      className={className ? `tr-group ${className}` : "tr-group"}
+      className={cx("tr-group", className)}
       role={label ? "group" : undefined}
       aria-label={label}
     >

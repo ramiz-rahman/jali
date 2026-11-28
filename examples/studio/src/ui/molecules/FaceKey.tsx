@@ -4,6 +4,7 @@
  */
 import type { ReactNode } from "react";
 import { Key, type KeyProps } from "../atoms/Key";
+import { cx } from "../lib/cx";
 
 export function FaceKey({
   glyph,
@@ -12,7 +13,7 @@ export function FaceKey({
   ...key
 }: KeyProps & { glyph: ReactNode; legend: ReactNode }) {
   return (
-    <Key className={className ? `face ${className}` : "face"} {...key}>
+    <Key className={cx("face", className)} {...key}>
       {glyph}
       <span className="face-legend" aria-hidden={key["aria-label"] ? true : undefined}>
         {legend}
