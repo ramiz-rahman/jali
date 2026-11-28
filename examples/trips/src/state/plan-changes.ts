@@ -29,20 +29,18 @@ export type Notify = (text: string, options?: { undo?: () => void }) => void;
 export type PlanChanges = ReturnType<typeof createPlanChanges>;
 
 export function createPlanChanges(plan: PlanStore, notify: Notify) {
-  /** A toast's Undo: quiet when there is nothing left to undo. */
-  const undoing = {
-    undo: () => {
-      const what = plan.undo();
-      if (what) notify(`Undone: ${what}`);
-    },
+  /** Undo the last change to the plan and say what it was; `quiet` says nothing when there was nothing to undo. */
+  const undo = (quiet: boolean) => {
+    const what = plan.undo();
+    if (what) notify(`Undone: ${what}`);
+    else if (!quiet) notify("Nothing to undo in the plan");
   };
+  /** A toast's Undo: quiet when there is nothing left to undo. */
+  const undoing = { undo: () => undo(true) };
 
   return {
     /** Undo the last change to the plan, and say what it was. */
-    undo() {
-      const what = plan.undo();
-      notify(what ? `Undone: ${what}` : "Nothing to undo in the plan");
-    },
+    undo: () => undo(false),
 
     /** Put a place on day `n` (at `index`, or the end). A place already planned moves. */
     addToDay(id: string, n: number, index?: number) {

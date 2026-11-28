@@ -16,18 +16,16 @@ import type { Jali, JaliModel, JaliState, NodeId, ObjectRef, PaneOf } from "jali
 import type { Services } from "../state/services";
 import { dayNumberOf, dayRef, KIND, placeOf, placeRef } from "./refs";
 
-type Model = JaliModel;
-
 const isMap = (p: PaneOf) => p.ref.kind === KIND.map;
 
 /** The map panes in the layout. */
-const mapsOf = (m: Model) => m.panes.filter(isMap);
+const mapsOf = (m: JaliModel) => m.panes.filter(isMap);
 
 /** The hub: the first map pane in the layout, if any. */
-export const hubOf = (m: Model): PaneOf | undefined => m.panes.find(isMap);
+export const hubOf = (m: JaliModel): PaneOf | undefined => m.panes.find(isMap);
 
 /** The place selected on the hub, if any. */
-export function selectedPlace(state: Pick<JaliState, "selection">, m: Model): string | null {
+export function selectedPlace(state: Pick<JaliState, "selection">, m: JaliModel): string | null {
   const hub = hubOf(m);
   return hub ? placeOf(state.selection[hub.id]?.ref) : null;
 }
@@ -36,27 +34,27 @@ export function selectedPlace(state: Pick<JaliState, "selection">, m: Model): st
 export const currentPlace = (jali: Jali) => selectedPlace(jali.get(), jali.model());
 
 /** The pane of `kind` that follows `source` (shows whatever it selects), if there is one. */
-const followerOf = (m: Model, source: NodeId, kind: string): PaneOf | undefined =>
+const followerOf = (m: JaliModel, source: NodeId, kind: string): PaneOf | undefined =>
   m.panes.find((p) => p.linkedTo === source && p.follows && p.ref.kind === kind);
 
 /** The place panes linked to the map `map`: those following it, and those kept (Keep, to compare). */
-function placePanesOf(m: Model, map: NodeId) {
+function placePanesOf(m: JaliModel, map: NodeId) {
   const linked = m.panes.filter((p) => p.linkedTo === map && p.ref.kind === KIND.place);
   return { following: linked.filter((p) => p.follows), kept: linked.filter((p) => p.kept) };
 }
 
 /** The places kept in view (Keep, to compare), other than in pane `except`. */
-export const keptPlaces = (m: Model, except?: NodeId): string[] =>
+export const keptPlaces = (m: JaliModel, except?: NodeId): string[] =>
   m.panes
     .filter((p) => p.id !== except && p.kept && p.where === "shown")
     .flatMap((p) => placeOf(p.ref) ?? []);
 
 /** Whether a place pane that follows the map is on screen, saying everything a card on the map would. */
-export const placeShownBeside = (m: Model, map: NodeId) =>
+export const placeShownBeside = (m: JaliModel, map: NodeId) =>
   placePanesOf(m, map).following.some((p) => p.where === "shown");
 
 /** Whether the layout has one day pane only (several are open in Days). */
-export const onlyDayPane = (m: Model) =>
+export const onlyDayPane = (m: JaliModel) =>
   m.panes.filter((p) => p.ref.kind === KIND.day).length === 1;
 
 /**
@@ -115,10 +113,6 @@ function show(jali: Jali, ref: ObjectRef): NodeId | undefined {
 const DAY_LISTS: readonly string[] = [KIND.trip, KIND.budget];
 
 /**
- * Bring day `n` into view: the day pane showing it, else the following day of a list of days (the focused one
- * first), else a new pane.
- */
-/**
  * Bring the pane that shows day `n` into view where it sits in a row that scrolls (the week, in Days), without moving
  * focus: choosing a day in the overview, by a click or J and K, shows it, and the keys stay in the list. The row is
  * the nearest ancestor that scrolls sideways; the browser scrolls it and Jali records where it rests.
@@ -136,6 +130,10 @@ export function bringDayIntoView(jali: Jali, n: number) {
   if (by) row.scrollBy({ left: by, behavior: smooth ? "smooth" : "auto" });
 }
 
+/**
+ * Bring day `n` into view: the day pane showing it, else the following day of a list of days (the focused one
+ * first), else a new pane.
+ */
 export function showDay(jali: Jali, n: number): NodeId | undefined {
   const m = jali.model();
   const ref = dayRef(n);

@@ -79,7 +79,7 @@ export function startStopDrag(
   e: ReactPointerEvent,
   stop: { id: string; day: number; index: number; label: string },
   onDrop: (id: string, drop: Drop) => void,
-  jali?: Jali,
+  jali: Jali,
 ) {
   if (e.button !== 0) return;
   const target = e.currentTarget as HTMLElement;
@@ -93,7 +93,7 @@ export function startStopDrag(
     dragStore.set({ id: stop.id, ...from, label: stop.label, x, y, over: dropAt(x, y, from) });
   // Held near the edge of the week's strip (Days), it scrolls on to the days out of view; the day under the
   // pointer is found again as they slide past.
-  const edge = jali ? edgeScroll(jali, () => place(last.x, last.y)) : null;
+  const edge = edgeScroll(jali, () => place(last.x, last.y));
   const move = (ev: PointerEvent) => {
     if (!active && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) < THRESHOLD) return;
     if (!active) {
@@ -103,10 +103,10 @@ export function startStopDrag(
     ev.preventDefault();
     last = { x: ev.clientX, y: ev.clientY };
     place(ev.clientX, ev.clientY);
-    edge?.move(ev.clientX, ev.clientY);
+    edge.move(ev.clientX, ev.clientY);
   };
   const end = (drop: boolean) => {
-    edge?.stop();
+    edge.stop();
     const d = dragStore.get();
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);

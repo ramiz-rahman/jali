@@ -74,7 +74,7 @@ function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) 
     failed: setFailed,
   });
 
-  const showDay = (n: number) => jali.actions.openHere(node.id, mapRef(n));
+  const showOnMap = (n: number) => jali.actions.openHere(node.id, mapRef(n));
   useCommands(
     inPeek
       ? []
@@ -84,7 +84,7 @@ function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) 
             id: "all",
             title: params.day ? "Show every day on the map" : "Showing every day",
             disabled: params.day ? false : "Showing every day already",
-            run: () => showDay(WHOLE_TRIP),
+            run: () => showOnMap(WHOLE_TRIP),
           },
         ],
   );
@@ -101,7 +101,7 @@ function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) 
           className="map-days"
           label="Days on the map"
           value={params.day}
-          onChange={showDay}
+          onChange={showOnMap}
           options={[
             { value: WHOLE_TRIP, label: "All", title: "Every day" },
             ...plan.days.map((d) => ({
