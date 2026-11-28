@@ -12,7 +12,7 @@ import * as core from "../layout/engine";
 import type { Layout, NodeId, PaneBox, Rect } from "../layout/types";
 import type { JaliStore } from "../state/store";
 import type { JaliDom } from "../dom/scope";
-import { clampSize, dividerKey, geometryFor, snap } from "./resize";
+import { clampSize, dividerKey, geometryFor, snap } from "../present/divider-sizes";
 
 /** True while a divider is dragged by pointer in this instance (keyboard resizes wait). */
 export const isDividerDragging = (dom: Pick<JaliDom, "dragging">) => {

@@ -268,7 +268,7 @@ describe("no hard-coded words", () => {
       ...files(join(core, "state/commit")),
       join(core, "state/model.ts"),
       join(core, "state/store.ts"),
-      join(core, "dividers/resize.ts"),
+      join(core, "present/divider-sizes.ts"),
     ];
     const SENTENCE = /[A-Za-z]{2,} [A-Za-z]{2,}/;
     const found: string[] = [];

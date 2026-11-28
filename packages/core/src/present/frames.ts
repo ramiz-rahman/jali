@@ -1,7 +1,7 @@
 /** What each pane frame shows, in both presentations: one list feeds one render loop. Pure. */
 import type { NodeId, PaneNode, Rect, ViewState } from "../layout/types";
 import type { ModelGeometry } from "../state/model";
-import type { Presentation } from "../pane/chrome";
+import type { Presentation } from "./chrome";
 import { stackShare, type Hinge } from "./stack";
 import { sameRef } from "../layout/ops/ref";
 

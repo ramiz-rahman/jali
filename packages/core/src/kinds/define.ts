@@ -118,7 +118,7 @@ export interface PaneOptions<P = Params> {
   allow?: import("../actions/allow").PaneAllow;
   /** The buttons in this kind's header, replacing the instance's: a list, or a function that adjusts it
    *  (`(defaults) => defaults.filter((b) => b !== "tuck")`). Leave it out for Jali's. Everything allowed is in the pane's menu. */
-  buttons?: import("../pane/buttons").PaneButtons;
+  buttons?: import("../present/buttons").PaneButtons;
   /** Phones only. `stack: false` keeps this kind out of stacked view; `place` asks for its half of it. */
   phone?: { stack?: boolean; place?: "top" | "bottom" };
 }

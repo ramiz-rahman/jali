@@ -166,8 +166,8 @@ export {
   type PageOpening,
 } from "./profile";
 export { PHONE_BELOW, presetById, shownTitle, titleOf, type Env, type Preset } from "./env";
-export { ALONE_CHROME, CHROME, type Chrome, type Presentation } from "./pane/chrome";
-export { DEFAULT_BUTTONS, buttonsOf, type ButtonsState } from "./pane/buttons";
+export { ALONE_CHROME, CHROME, type Chrome, type Presentation } from "./present/chrome";
+export { DEFAULT_BUTTONS, buttonsOf, type ButtonsState } from "./present/buttons";
 
 // ---------- layouts as data ----------
 export type { Draft, PaneDraft, SplitDraft, TabsDraft } from "./layout/build";
@@ -257,7 +257,7 @@ export {
 export { observeResize } from "./dom/resize";
 
 // ---------- drags, dividers and the instance's geometry ----------
-export { isDividerDragging, startDividerDrag } from "./dividers/drag";
+export { isDividerDragging, startDividerDrag } from "./gestures/divider-drag";
 export {
   SNAP_IN,
   SNAP_OUT,
@@ -269,7 +269,7 @@ export {
   nearestDivider,
   snap,
   type PairGeometry,
-} from "./dividers/resize";
+} from "./present/divider-sizes";
 export {
   DRAG_THRESHOLD,
   EDGE_ZONE,
@@ -280,13 +280,13 @@ export {
   zoneRect,
   type PointerStart,
   type TabDrop,
-} from "./workspace/dnd";
+} from "./gestures/dnd";
 export {
   placement,
   type LayoutBox,
   type Placement,
   type PlacementInput,
-} from "./workspace/placement";
+} from "./present/placement";
 export {
   STACK_GAP,
   stackGap,
@@ -298,7 +298,7 @@ export {
   sameNode,
   type Frame,
   type Tab,
-} from "./workspace/frames";
+} from "./present/frames";
 export {
   STACK_FLOOR,
   STACK_MIN_HEIGHT,
@@ -309,7 +309,7 @@ export {
   stackShare,
   type Hinge,
   type StackPair,
-} from "./workspace/stack";
+} from "./present/stack";
 export {
   SWITCHER_H,
   applyTokens,

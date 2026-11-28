@@ -6,7 +6,7 @@
  */
 import type { ViewState } from "../layout/types";
 import type { ModelGeometry } from "../state/model";
-import type { Presentation } from "../pane/chrome";
+import type { Presentation } from "./chrome";
 import { SWITCHER_H } from "../tokens";
 import { defaultStackShare, frames, stackSplit, type Frame } from "./frames";
 

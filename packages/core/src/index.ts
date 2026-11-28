@@ -91,7 +91,7 @@ export type {
 } from "./state/instance";
 export type { JaliInput } from "./dom/input";
 export type { Allow, AllowContext, AllowRule, PaneAllow, PaneControl } from "./actions/allow";
-export type { PaneButton, PaneButtons, ButtonsContext } from "./pane/buttons";
+export type { PaneButton, PaneButtons, ButtonsContext } from "./present/buttons";
 export type {
   JaliActions,
   JaliDialogs,
@@ -165,4 +165,4 @@ export {
 
 // ---------- geometry ----------
 /** Scroll a row that scrolls sideways while a drag is held near its edge, for an app's own drag (Jali's does it). */
-export { edgeScroll, type EdgeScroll } from "./workspace/edge-scroll";
+export { edgeScroll, type EdgeScroll } from "./gestures/edge-scroll";

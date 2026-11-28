@@ -3,8 +3,8 @@
  * (a key, a command, a drop zone, a message) is the screen's; the tree and the link are the same in both directions.
  */
 import { beforeEach, describe, expect, it } from "vite-plus/test";
-import { nearestDivider } from "../src/dividers/resize";
-import { zoneFor, zoneRect } from "../src/workspace/dnd";
+import { nearestDivider } from "../src/present/divider-sizes";
+import { zoneFor, zoneRect } from "../src/gestures/dnd";
 import { inlineStep } from "../src/dom/direction";
 import { encode } from "../src/layout";
 import type { Direction } from "../src/layout/types";

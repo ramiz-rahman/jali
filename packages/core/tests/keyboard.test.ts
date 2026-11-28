@@ -142,7 +142,7 @@ describe("the Esc ladder", () => {
       e.preventDefault();
       e.stopPropagation();
     });
-    window.addEventListener("keydown", cancel, true); // what workspace/dnd.ts installs for a drag's lifetime
+    window.addEventListener("keydown", cancel, true); // what gestures/dnd.ts installs for a drag's lifetime
     const contentEsc = vi.fn();
     content.addEventListener("keydown", contentEsc);
     keydown(content, { key: "Escape" });

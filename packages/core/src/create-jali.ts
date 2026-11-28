@@ -183,7 +183,7 @@ export interface JaliOptions<
    * (`(defaults) => defaults.filter((b) => b !== "tuck")`). A kind's own `buttons` win over these. `allow` still filters them, and
    * Restore and Exit full screen always show while a pane is maximised or full screen.
    */
-  buttons?: import("./pane/buttons").PaneButtons;
+  buttons?: import("./present/buttons").PaneButtons;
   /** Settings for a person who has none saved on this device yet: `{ theme: "dark" }` for a dark-first app. Settings
    *  the person changes are saved and win from then on. Default: Jali's (`theme: "system"`, `paneCap: 8`, ...). */
   settings?: Partial<Settings>;

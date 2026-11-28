@@ -10,7 +10,7 @@ import { linkLayout } from "../url/link-params";
 import { type PaneKinds } from "../kinds/registry";
 import { spacingOf } from "../tokens";
 import { hasFeature } from "../features/feature";
-import { sameHinge } from "../workspace/stack";
+import { sameHinge } from "../present/stack";
 import { bindSteps, stepOf, type Actions, type StepArgs, type StepName } from "../actions";
 import { refusalOf } from "../actions/step";
 import type { ActionName } from "../actions/public";

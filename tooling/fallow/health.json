@@ -1192,11 +1192,6 @@
         "count": 2
       }
     },
-    "packages/core/src/workspace/stack.ts": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
     "packages/core/tests/final-review.test.ts": {
       "complexity_moderate": {
         "count": 1

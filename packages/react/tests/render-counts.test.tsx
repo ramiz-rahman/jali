@@ -119,8 +119,8 @@ vi.mock("../src/dialogs/ConfirmDiscard", async (original) => {
   };
 });
 // The workspace (`Panes`) places every frame on each render it does: one call of `frames` is one render of it.
-vi.mock("../../core/src/workspace/frames", async (original) => {
-  const mod = await original<typeof import("../../core/src/workspace/frames")>();
+vi.mock("../../core/src/present/frames", async (original) => {
+  const mod = await original<typeof import("../../core/src/present/frames")>();
   return {
     ...mod,
     frames: (...args: Parameters<typeof mod.frames>) => {

@@ -18,9 +18,9 @@ import type {
   ViewState,
 } from "../layout/types";
 import { PHONE_BELOW, titleOf, type Env } from "../env";
-import { foldPair, stackPair, type Hinge, type StackPair } from "../workspace/stack";
-import { placement } from "../workspace/placement";
-import { currentPane } from "../workspace/frames";
+import { foldPair, stackPair, type Hinge, type StackPair } from "../present/stack";
+import { placement } from "../present/placement";
+import { currentPane } from "../present/frames";
 import { sameRef } from "../layout/ops/ref";
 import { own } from "../own";
 import { messagesOf } from "./messages";

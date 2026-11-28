@@ -1,5 +1,5 @@
 /**
- * Edge scrolling (workspace/edge-scroll.ts) finds where the panes sit on the page, then scrolls the strip the pointer
+ * Edge scrolling (gestures/edge-scroll.ts) finds where the panes sit on the page, then scrolls the strip the pointer
  * is held at the edge of (issue #6). Before, it found that place only from a pane outside every strip, so a layout
  * that is all one strip never scrolled; and a hold that moved from one strip to another lost the first one's place.
  */

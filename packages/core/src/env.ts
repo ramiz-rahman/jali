@@ -87,7 +87,7 @@ export interface Env {
   /** What may happen to panes (`createJali({ allow })`). */
   allow?: import("./actions/allow").Allow | undefined;
   /** The buttons in a pane's header (`createJali({ buttons })`). */
-  buttons?: import("./pane/buttons").PaneButtons | undefined;
+  buttons?: import("./present/buttons").PaneButtons | undefined;
   /** The gap between panes and the inset from the root's edges, in px (`createJali({ gap })`; the inset is the gap). */
   spacing: import("./tokens").Spacing;
 }

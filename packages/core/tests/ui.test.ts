@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { clampSize, snap, SNAP_IN, SNAP_OUT } from "../src/dividers/resize";
-import { zoneFor, EDGE_ZONE } from "../src/workspace/dnd";
+import { clampSize, snap, SNAP_IN, SNAP_OUT } from "../src/present/divider-sizes";
+import { zoneFor, EDGE_ZONE } from "../src/gestures/dnd";
 import { decodeRef, encodeRef } from "../src/url/search";
 import { createKeyHandler } from "../src/commands/keyboard";
 import { commandDefsOf, runCommand } from "../src/commands/registry";

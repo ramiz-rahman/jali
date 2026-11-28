@@ -15,8 +15,8 @@ import type { PaneActivity, PaneAttributes, PaneCommand } from "../kinds/define"
 import type { PaneReport } from "../actions/content";
 import type { ChooseOptions } from "../actions/choose";
 import type { ItemId, ViewMode } from "../profile";
-import type { Hinge } from "../workspace/stack";
-import type { TabDrop } from "../workspace/dnd";
+import type { Hinge } from "../present/stack";
+import type { TabDrop } from "../gestures/dnd";
 import type { HistoryMode } from "./commit/outcome";
 import type { ConfirmState } from "./commit/guard";
 import type { Settings } from "./settings";
@@ -32,7 +32,7 @@ export interface DndState {
   target?: NodeId | undefined;
   zone?: Edge | "centre" | undefined;
   label?: string | undefined;
-  /** Over its own tab strip: where the tab would go (workspace/dnd.ts). */
+  /** Over its own tab strip: where the tab would go (gestures/dnd.ts). */
   tabAt?: TabDrop | undefined;
 }
 /** A chooser dialog: ⌘K "Add to tabs of…" (`merge`), or an item asked for by the app (`choose`, actions/choose.ts). */

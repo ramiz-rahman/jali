@@ -3,7 +3,7 @@
  *
  * 1. Modal states claim keys before anyone (capture phase, only while active): the second step of a chord the
  *    person started (⌘K, then ⌘M); resize mode takes the arrows, Enter and Esc; a pointer drag in progress
- *    (workspace/dnd.ts, dividers/drag.ts) takes Esc to cancel itself.
+ *    (gestures/dnd.ts, gestures/divider-drag.ts) takes Esc to cancel itself.
  * 2. The focused content sees the key next. It claims a key with `event.preventDefault()` (or stops propagation),
  *    and the pane layer then leaves it alone. Single character keys, ⌘Z/Ctrl+Z, Enter, Space and the first Esc
  *    are the content's. Content that wants every key (an editor, a terminal) marks itself `data-pane-keys="content"`;
@@ -21,7 +21,7 @@ import { topDialog } from "../state/dialogs";
 import { isModifierKey, matchChord, type Chord } from "./format";
 import { PALETTE_ID } from "./keymap";
 import { commandAvailable, commandById, runDef } from "./registry";
-import { STEP, STEP_BIG } from "../dividers/resize";
+import { STEP, STEP_BIG } from "../present/divider-sizes";
 
 const ARROWS: Record<string, "left" | "right" | "top" | "bottom"> = {
   ArrowLeft: "left",

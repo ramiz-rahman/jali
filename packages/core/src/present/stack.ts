@@ -39,6 +39,23 @@ export interface Hinge {
   size: number;
 }
 
+/** The pane `current` among `onScreen`, the pane it was opened from there, and the panes opened from it. */
+function relatives(onScreen: PaneNode[], current: NodeId | undefined) {
+  const byId = new Map(onScreen.map((p) => [p.id, p]));
+  const pane = current ? byId.get(current) : undefined;
+  if (!pane) return undefined;
+  const source = pane.linkedTo ? byId.get(pane.linkedTo) : undefined;
+  return { pane, source, opened: onScreen.filter((p) => p.linkedTo === pane.id) };
+}
+
+/** `top` above `bottom`, unless a kind asks otherwise (`phone.place`). */
+function placed(env: Env, top: PaneNode, bottom: PaneNode): [PaneNode, PaneNode] {
+  const hint = (p: PaneNode) => env.kinds.get(p.ref.kind)?.phone;
+  return hint(top)?.place === "bottom" || hint(bottom)?.place === "top"
+    ? [bottom, top]
+    : [top, bottom];
+}
+
 /**
  * Across a fold: two panes, one each side, so nothing straddles the hinge. The pair is the focused pane and its
  * partner, else the next pane on screen; one pane alone spans both halves. Not for kinds that stay out of stacking.
@@ -50,20 +67,15 @@ export function foldPair(input: {
   current: NodeId | undefined;
 }): StackPair | undefined {
   const { env, hinge, onScreen, current } = input;
-  if (env.phone?.fold === false || !current) return undefined;
-  const byId = new Map(onScreen.map((p) => [p.id, p]));
-  const pane = byId.get(current);
-  if (!pane) return undefined;
-  const source = pane.linkedTo ? byId.get(pane.linkedTo) : undefined;
-  const opened = onScreen.filter((p) => p.linkedTo === pane.id);
+  const r = env.phone?.fold === false ? undefined : relatives(onScreen, current);
+  if (!r) return undefined;
+  const { pane, source, opened } = r;
   const i = onScreen.indexOf(pane);
   const partner =
     source ?? opened.find((p) => p.follows) ?? opened[0] ?? onScreen[i + 1] ?? onScreen[i - 1];
   if (!partner) return undefined;
   const ahead = source || onScreen.indexOf(partner) < i;
-  let [top, bottom] = ahead ? [partner, pane] : [pane, partner];
-  const hint = (p: PaneNode) => env.kinds.get(p.ref.kind)?.phone;
-  if (hint(top)?.place === "bottom" || hint(bottom)?.place === "top") [top, bottom] = [bottom, top];
+  const [top, bottom] = ahead ? placed(env, partner, pane) : placed(env, pane, partner);
   return { top: top.id, bottom: bottom.id, axis: hinge.axis, hinge };
 }
 
@@ -78,12 +90,10 @@ export function stackPair(input: {
 }): StackPair | undefined {
   const { env, area, onScreen, current } = input;
   const phone = env.phone;
-  if (!phone?.stack || !current || area.height < STACK_MIN_HEIGHT) return undefined;
-  const byId = new Map(onScreen.map((p) => [p.id, p]));
-  const pane = byId.get(current);
-  if (!pane) return undefined;
-  const source = pane.linkedTo ? byId.get(pane.linkedTo) : undefined;
-  const opened = onScreen.filter((p) => p.linkedTo === pane.id);
+  const r =
+    phone?.stack && area.height >= STACK_MIN_HEIGHT ? relatives(onScreen, current) : undefined;
+  if (!r) return undefined;
+  const { pane, source, opened } = r;
   const partner = source ?? opened.find((p) => p.follows) ?? opened[0];
   if (!partner) return undefined;
   const hint = (p: PaneNode) => env.kinds.get(p.ref.kind)?.phone;
@@ -92,13 +102,12 @@ export function stackPair(input: {
   const half = (area.height - SWITCHER_H) / 2;
   const floor = (p: PaneNode) =>
     Math.max(
-      phone.stackFloor ?? STACK_FLOOR,
+      phone!.stackFloor ?? STACK_FLOOR,
       env.kinds.get(p.ref.kind)?.height?.min ?? DEFAULT_MIN_HEIGHT,
     );
   if (half < floor(pane) || half < floor(partner)) return undefined;
   // The pane others were opened from goes above, unless a kind asks otherwise.
-  let [top, bottom] = source ? [partner, pane] : [pane, partner];
-  if (hint(top)?.place === "bottom" || hint(bottom)?.place === "top") [top, bottom] = [bottom, top];
+  const [top, bottom] = source ? placed(env, partner, pane) : placed(env, pane, partner);
   return { top: top.id, bottom: bottom.id };
 }
 

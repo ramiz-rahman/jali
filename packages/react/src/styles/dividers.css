@@ -136,7 +136,7 @@
     transform: translateY(-50%);
   }
 
-  /* The drag line: positioned by dividers/drag.ts each frame, accent while dragging, a tick at the centre snap. */
+  /* The drag line: positioned by gestures/divider-drag.ts each frame, accent while dragging, a tick at the centre snap. */
   .jali-divider-visual {
     position: absolute;
     pointer-events: none;

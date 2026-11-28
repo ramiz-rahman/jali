@@ -2,7 +2,7 @@ import * as core from "../layout/engine";
 import type { Layout, NodeId } from "../layout/types";
 import { refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { say } from "../state/messages";
-import { clampSize, geometryFor, nearestDivider } from "../dividers/resize";
+import { clampSize, geometryFor, nearestDivider } from "../present/divider-sizes";
 import { through, type ControlUse, type Step } from "./step";
 
 /** A divider moves the panes on both sides of it, so each must allow `resize`. The sides are the divider's on screen
