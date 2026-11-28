@@ -101,3 +101,20 @@ test("a desk comes back as it was left, and Reset puts every desk back", async (
   await page.getByRole("button", { name: "Reset every desk to the demo layout" }).click();
   await expect(news).toBeVisible();
 });
+
+test("Split's launcher opens only the views an instrument has: an index has no book or trades", async ({
+  page,
+}) => {
+  await page.getByRole("listbox", { name: "Equities" }).getByRole("option").first().click();
+  await page.keyboard.press("ControlOrMeta+Backslash");
+  const launcher = page.getByRole("navigation", { name: "Choose what this pane shows" });
+  const symbol = launcher.getByRole("combobox", { name: "Symbol" });
+  await expect(symbol).toBeFocused();
+  const view = (name: string) => launcher.getByRole("button", { name, exact: true });
+  for (const name of ["Chart", "Quote", "Order book", "Trades", "News"])
+    await expect(view(name)).toBeEnabled();
+  await symbol.fill("MX40");
+  await expect(launcher).toContainText("Meridian 40");
+  for (const name of ["Chart", "Quote", "News"]) await expect(view(name)).toBeEnabled();
+  for (const name of ["Order book", "Trades"]) await expect(view(name)).toBeDisabled();
+});

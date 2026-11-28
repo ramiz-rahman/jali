@@ -8,21 +8,10 @@ import { definePane, useLauncher, type PaneProps } from "jali-layout/react";
 import { LISTS } from "../model/lists";
 import { useMarket } from "../market/react";
 import { blotter } from "./blotter";
-import { book } from "./book";
-import { chart } from "./chart";
 import { curve } from "./curve";
 import { news } from "./news";
-import { quote } from "./quote";
-import { tape } from "./tape";
+import { INSTRUMENT_VIEWS, shows } from "./views";
 import { watchlist } from "./watchlist";
-
-const VIEWS = [
-  { label: "Chart", make: chart },
-  { label: "Quote", make: quote },
-  { label: "Order book", make: book },
-  { label: "Trades", make: tape },
-  { label: "News", make: news },
-] as const;
 
 function Launcher({ openHere, dismiss }: PaneProps) {
   const market = useMarket();
@@ -65,12 +54,12 @@ function Launcher({ openHere, dismiss }: PaneProps) {
         </label>
         <p className="launcher-name">{known ? known.name : "No instrument by that symbol"}</p>
         <div className="launcher-grid">
-          {VIEWS.map((v) => (
+          {INSTRUMENT_VIEWS.map((v) => (
             <button
-              key={v.label}
+              key={v.id}
               type="button"
               className="btn"
-              disabled={!known}
+              disabled={!known || !shows(v, known)}
               onClick={() => openHere(v.make({ symbol }))}
             >
               {v.label}

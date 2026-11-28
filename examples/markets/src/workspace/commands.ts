@@ -2,35 +2,18 @@
  * The app's own commands in ⌘K, after Jali's own and under the app's groups. The "…" ones ask for an instrument
  * first, in Jali's chooser (type a symbol or a name).
  */
-import type { Command, Jali, ObjectRef } from "jali-layout";
+import type { Command, Jali } from "jali-layout";
 import { makerCommand } from "@jali-examples/shared/maker/maker";
 import { themeCommand } from "@jali-examples/shared/theme";
 import { facts, tradable } from "../market/classes";
 import type { Instrument, Side } from "../market/types";
 import { listName } from "../model/lists";
 import type { Services } from "../services";
-import { book } from "../panes/book";
-import { chart } from "../panes/chart";
 import { curve } from "../panes/curve";
 import { news } from "../panes/news";
-import { quote } from "../panes/quote";
-import { tape } from "../panes/tape";
+import { INSTRUMENT_VIEWS, shows } from "../panes/views";
 import { SIDE } from "../ui/format";
 import { prepareTicket, show, showBlotter, watchlistFor } from "./actions";
-
-/** "Open … for…": a view of one instrument. A book and a tape are only for what trades. */
-const OPENERS: {
-  id: string;
-  view: string;
-  make: (p: { symbol: string }) => ObjectRef;
-  tradableOnly?: true;
-}[] = [
-  { id: "markets.chart", view: "chart", make: chart },
-  { id: "markets.quote", view: "quote", make: quote },
-  { id: "markets.book", view: "order book", make: book, tradableOnly: true },
-  { id: "markets.tape", view: "time and sales", make: tape, tradableOnly: true },
-  { id: "markets.news", view: "news", make: news },
-];
 
 const SIDES: Side[] = ["buy", "sell"];
 
@@ -66,16 +49,17 @@ export function marketsCommands(
   };
 
   return [
-    ...OPENERS.map(({ id, view, make, tradableOnly }) => ({
-      id,
-      title: `Open ${view} for…`,
+    // "Open … for…": a view of one instrument, asking only among those it has something for.
+    ...INSTRUMENT_VIEWS.map((view) => ({
+      id: view.id,
+      title: `Open ${view.phrase} for…`,
       group: "Markets",
       run: (jali: Jali) =>
         pick(
           jali,
-          `Open ${view} for…`,
-          (symbol) => show(jali, make({ symbol })),
-          tradableOnly ? tradable(market.instruments) : undefined,
+          `Open ${view.phrase} for…`,
+          (symbol) => show(jali, view.make({ symbol })),
+          market.instruments.filter((i) => shows(view, i)),
         ),
     })),
     { id: "markets.watch", title: "Add to watchlist…", group: "Markets", run: addToWatchlist },
