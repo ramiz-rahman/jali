@@ -1179,11 +1179,6 @@
         "count": 2
       }
     },
-    "packages/core/src/pane/buttons.ts": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
     "packages/core/src/state/instance.ts": {
       "crap_moderate": {
         "count": 1
