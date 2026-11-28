@@ -26,6 +26,7 @@ import {
   type PaneKinds,
 } from "../pane-kinds";
 import { spacingOf } from "../tokens";
+import { hasFeature } from "../features/feature";
 import { bindSteps, stepOf, type Actions, type StepArgs, type StepName } from "../actions";
 import { refusalOf } from "../actions/step";
 import type { ActionName } from "../actions/public";
@@ -414,7 +415,7 @@ function envOf(
     commands: [],
     ...shared,
     profile: deps.profile ?? null,
-    palette: !!deps.features?.some((f) => f.id === "palette"),
+    palette: hasFeature(deps, "palette"),
     messages,
     spacing: spacingOf({ gap: deps.gap }),
   };

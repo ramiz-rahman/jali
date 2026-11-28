@@ -5,6 +5,7 @@
  * `hint`) and Jali's messages (`chooser.choose*`).
  */
 import { refuse, type Outcome, type Snapshot } from "../state/apply";
+import { hasFeature } from "../features/feature";
 
 /** What `jali.actions.choose` asks the person for. `T` is whatever the app's items are. */
 export interface ChooseOptions<T> {
@@ -35,7 +36,7 @@ export const closeChooser = ({ s }: Snapshot): Outcome =>
  *  without the `chooser()` feature: `"unavailable"`. */
 export function choose(x: Snapshot, options: ChooseOptions<unknown>): Outcome {
   // The dialog is the chooser feature's (`chooser()`).
-  if (!x.env.features?.some((f) => f.id === "chooser")) return refuse("unavailable");
+  if (!hasFeature(x.env, "chooser")) return refuse("unavailable");
   if (!options?.title || typeof options.label !== "function" || !Array.isArray(options.items))
     return refuse("invalid");
   return {

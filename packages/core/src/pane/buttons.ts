@@ -12,6 +12,7 @@ import type { NodeId, PaneNode } from "../layout/types";
 import type { ViewMode } from "../profile";
 import type { Snapshot } from "../state/apply";
 import { refusalIn } from "../actions";
+import { ruleContext } from "../actions/allow";
 import type { Chrome } from "./chrome";
 
 /** A button a pane's header can show. */
@@ -55,13 +56,7 @@ export function buttonsOf(x: Snapshot, id: NodeId, st: ButtonsState): PaneButton
     !chrome.zoomable && chrome.fullScreenable
       ? DEFAULT_BUTTONS.map((b) => (b === "maximise" ? "fullScreen" : b))
       : DEFAULT_BUTTONS;
-  const ctx: ButtonsContext = {
-    pane,
-    ...(x.s.presetId ? { presetId: x.s.presetId } : {}),
-    page: x.s.page
-      ? { mode: x.s.page.mode, ...(x.s.page.item ? { item: String(x.s.page.item) } : {}) }
-      : null,
-  };
+  const ctx: ButtonsContext = { pane, ...ruleContext(x.s) };
   for (const spec of [x.env.buttons, x.env.kinds.get(pane.ref.kind)?.buttons])
     if (spec) list = typeof spec === "function" ? spec(list, ctx) : spec;
   const out = [...new Set(list)];

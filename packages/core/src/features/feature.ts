@@ -61,6 +61,10 @@ export type AdapterParts = Readonly<Record<string, unknown>>;
 export const featureOf = (env: Pick<Env, "features">, id: FeatureId): Feature | undefined =>
   env.features?.find((f) => f.id === id);
 
+/** Whether the instance has the feature `id`: a step or a command of a feature is there only with it. */
+export const hasFeature = (env: Pick<Env, "features">, id: FeatureId): boolean =>
+  !!featureOf(env, id);
+
 /** A service a feature gives the core (`serviceOf(env, "popOutWindow")`), if the instance has it. */
 export const serviceOf = <K extends keyof FeatureServices>(
   env: Pick<Env, "features">,

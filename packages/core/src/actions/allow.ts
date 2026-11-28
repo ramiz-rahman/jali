@@ -11,6 +11,7 @@ import type { NodeId, PaneNode } from "../layout/types";
 import type { ViewMode } from "../profile";
 import { refuse, type RefusalStep, type Snapshot } from "../state/apply";
 import { say } from "../state/messages";
+import { hasFeature } from "../features/feature";
 
 /** Things that can happen to a pane. `move` covers dragging it, the move keys, merging into tabs, pulling a tab out
  *  and reordering tabs; `resize` the dividers beside it; `open` opening new panes from it (a link opens in the peek
@@ -69,15 +70,21 @@ export function allows(
   const rule = env.allow;
   if (rule?.[action] === false) return false;
   // Pop out only where the instance has it (the `popOut()` feature, which brings the window).
-  if (action === "popOut" && !env.features?.some((f) => f.id === "popOut")) return false;
+  if (action === "popOut" && !hasFeature(env, "popOut")) return false;
   if (!rule?.when) return true;
-  const page = s.page
-    ? { mode: s.page.mode, ...(s.page.item ? { item: String(s.page.item) } : {}) }
-    : null;
-  return (
-    rule.when({ action, pane, ...(s.presetId ? { presetId: s.presetId } : {}), page }) !== false
-  );
+  return rule.when({ action, pane, ...ruleContext(s) }) !== false;
 }
+
+/** What an app's rule about a pane is told of the workspace (`allow.when`, a `buttons` function): the preset the
+ *  layout came from, and the curated page while one is open. */
+export const ruleContext = (
+  s: Snapshot["s"],
+): { presetId?: string; page: { mode: ViewMode; item?: string } | null } => ({
+  ...(s.presetId ? { presetId: s.presetId } : {}),
+  page: s.page
+    ? { mode: s.page.mode, ...(s.page.item ? { item: String(s.page.item) } : {}) }
+    : null,
+});
 
 /** The refusal when `action` isn't allowed for `id`, said as the person hears it; undefined when it is. */
 export function notAllowed(

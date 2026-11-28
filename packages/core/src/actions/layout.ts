@@ -8,6 +8,7 @@ import { toLayout, type LayoutInput } from "../layout/build";
 import { messagesOf, say } from "../state/messages";
 import { settingsWith, type Settings } from "../state/settings";
 import { withRecent } from "./open";
+import { hasFeature } from "../features/feature";
 import { agreeWithSelection, agreeOnArrival } from "./follow";
 
 /**
@@ -174,7 +175,7 @@ export function restoreLayout(x: Snapshot, input: LayoutInput): Outcome {
 /** The command palette (⌘K) and the settings panel. */
 /** Refused as `"unavailable"` where the instance has no such dialog (its feature: `palette()`, `settings()`). */
 const without = (x: Snapshot, id: "palette" | "settings") =>
-  x.env.features?.some((f) => f.id === id) ? undefined : refuse("unavailable");
+  hasFeature(x.env, id) ? undefined : refuse("unavailable");
 export const openPalette = (x: Snapshot): Outcome =>
   without(x, "palette") ?? { op: "patch", patch: { paletteOpen: true, chooser: null } };
 export const closePalette = (): Outcome => ({ op: "patch", patch: { paletteOpen: false } });

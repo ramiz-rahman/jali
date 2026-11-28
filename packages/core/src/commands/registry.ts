@@ -6,7 +6,7 @@
  * reason); tooltips print `store.keymap.label(id)`.
  */
 import type { Edge } from "../layout/types";
-import { serviceOf, type FeatureId } from "../features/feature";
+import { hasFeature, serviceOf, type FeatureId } from "../features/feature";
 import { activeTabId, focusShelfChip } from "../dom/focus";
 import type { Env } from "../env";
 import { can, type StepArgs, type StepName } from "../actions";
@@ -63,7 +63,7 @@ const DIRS: [Edge, ScreenDirection][] = [
  *  words) and the host's, with titles in its own words (its name). */
 function buildCommands(env: Env): CommandDef[] {
   const { commands: t, commandGroups: g } = messagesOf(env);
-  const has = (id: FeatureId) => !!env.features?.some((f) => f.id === id);
+  const has = (id: FeatureId) => hasFeature(env, id);
   const popOut = serviceOf(env, "popOutWindow");
   const host = env.commands ?? [];
   const replaced = new Set(host.map((c) => c.id));
