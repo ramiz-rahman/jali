@@ -37,7 +37,7 @@ function Markers({ paused, node, focused, view, transport }: SessionPaneProps) {
   };
   const add = () => {
     const t = inTransport ? engine.position() : 0;
-    const m = view.editor.addMarker(t, `Marker at ${clock(t)}`);
+    const m = view.editor.addMarker(t);
     setCursor(m.id);
     setRenaming(m.id);
   };

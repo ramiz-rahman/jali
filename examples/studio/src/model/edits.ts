@@ -8,6 +8,7 @@
  * the tracks a mute clears), so an editor never depends on what happens to have loaded.
  */
 import { createStore, type Store } from "@jali-examples/shared/store";
+import { clock } from "../sessions/format";
 import type { SessionId } from "../sessions/ids";
 import type { MarkerData, SessionData } from "../sessions/types";
 import { saved } from "../storage";
@@ -53,6 +54,7 @@ export interface SessionEditor {
   setSegmentSpeaker(segment: string, speaker: string): void;
   /** An empty note removes the segment's note. */
   saveNote(segment: string, note: string): void;
+  /** A marker at `time`, named "Marker at 00:42" unless given a name. */
   addMarker(time: number, label?: string): MarkerData;
   renameMarker(id: string, label: string): void;
   removeMarker(id: string): void;
@@ -111,7 +113,7 @@ export function createEdits(persist = true): Edits {
           else delete notes[segment];
           return { notes };
         }),
-      addMarker(time, label = "Marker") {
+      addMarker(time, label = `Marker at ${clock(time)}`) {
         const marker = {
           id: `u${Date.now().toString(36)}${(made++).toString(36)}`,
           time: Math.round(time * 10) / 10,

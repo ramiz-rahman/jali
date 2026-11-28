@@ -288,6 +288,15 @@ describe("the studio workspace", () => {
     expect(services.engine.position()).toBeCloseTo(42.5);
   });
 
+  it("adds a marker at the playhead, named by its time", async () => {
+    const { jali, services } = await testJali();
+    services.engine.seek(61.3);
+    run(jali, "studio.add-marker");
+    expect(services.edits.of(APOLLO).markers?.some((m) => m.label === "Marker at 01:01")).toBe(
+      true,
+    );
+  });
+
   it("leaves Space to the app: Jali binds no single key, and Space is reserved", async () => {
     const { jali } = await testJali();
     const single = jali.keymap.entries.flatMap(([, seqs]) =>

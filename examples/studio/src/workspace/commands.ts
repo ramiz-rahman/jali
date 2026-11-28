@@ -70,7 +70,7 @@ export function studioCommands({ engine, edits, layouts, settings, notify }: Ser
       group: "Transport",
       run: () => {
         const t = engine.position();
-        edits.editorFor(engine.sessionData()).addMarker(t, `Marker at ${clock(t)}`);
+        edits.editorFor(engine.sessionData()).addMarker(t);
         notify(`Marker added at ${clock(t)}`);
       },
     },
