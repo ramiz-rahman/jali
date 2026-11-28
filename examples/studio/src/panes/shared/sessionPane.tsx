@@ -114,17 +114,20 @@ export function defineSessionPane<
       const c = findCatalogue(session);
       return `${typeof name === "function" ? name(c) : (name ?? kind)} · ${c?.title ?? session}`;
     });
-  // Jali types a kind by its declaration, which a generic template can't spell out to it: the options are checked
-  // above (SessionPaneOptions), and the kind is typed by its declared params.
-  const declared = { ...sessionParams, ...params } as Declared<E>;
-  return definePane<K, Declared<E>>(kind, {
+  const kindOptions: PaneOptionsReact<ParamsOf<E>> = {
     ...options,
-    params: declared,
-    title: (p: unknown) => titleOf(p as ParamsOf<E>),
+    title: titleOf,
     // A kind with params of its own follows the list it was opened from as Jali does; a session pane follows the
     // library's session.
     ...(params ? {} : { follow: followSession }),
     Component: SessionPane,
     Missing: Gone,
+  };
+  // Jali types a kind by its declared params, which a generic template can't spell out to it: the options are
+  // checked above, and the kind is typed by its declaration.
+  const declared = { ...sessionParams, ...params } as Declared<E>;
+  return definePane<K, Declared<E>>(kind, {
+    ...kindOptions,
+    params: declared,
   } as unknown as Parameters<typeof definePane<K, Declared<E>>>[1]);
 }
