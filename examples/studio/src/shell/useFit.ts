@@ -1,20 +1,37 @@
 /**
- * How the top bar's slab gives way: by the room it has, measured, never by guessed window widths. Each step
- * (`data-f1` to `data-f11` on the slab, cumulative, which shell.css reads) takes something out or tightens something,
- * in a fixed order; on every resize, and once the fonts have loaded, the slab starts from nothing taken away and takes
- * steps until its content fits. So two parts can never overlap or overflow, at any width, zoom or font. Steps, in
- * order:
- *
- *   1 the scrub dial's "10 s/turn" note, and narrower dial caps   7 the scrub dial
- *   2 tighter gaps and padding, slightly narrower keys            8 the loop and link keys
- *   3 a narrower display                                          9 the stop key; slightly shorter keys
- *   4 the speed dial                                              10 two tiers (a phone)
- *   5 the studio name                                             11 the stop key again, in two tiers
- *   6 the four layout keys fold into one menu key
+ * How the top bar's slab gives way: by the room it has, measured, never by guessed window widths. Each step takes
+ * something out or tightens something, in a fixed order (`STEPS`); on every resize, and once the fonts have loaded,
+ * the slab starts from nothing taken away and takes steps until its content fits. So two parts can never overlap or
+ * overflow, at any width, zoom or font. A step taken is `data-fit-<name>` on the slab, kept while later ones are
+ * taken too, and shell.css says what each does.
  */
 import { useLayoutEffect, useRef } from "react";
 
-const STEPS = 11;
+/** The steps, in the order they are taken. */
+const STEPS = [
+  // The scrub dial's "10 s/turn" note, and narrower dial caps.
+  "scrub-note",
+  // Tighter gaps and padding, slightly narrower keys.
+  "tight",
+  // A narrower display, and no Reset key (it is in ⌘K too).
+  "display",
+  // No speed dial.
+  "speed",
+  // No studio name.
+  "name",
+  // The four layout keys fold into one menu key.
+  "layout-menu",
+  // No scrub dial.
+  "scrub",
+  // No loop and link keys.
+  "loop",
+  // No stop key; slightly shorter keys.
+  "stop",
+  // Two tiers (a phone).
+  "two-tiers",
+  // No stop key again, in two tiers.
+  "stop-in-tiers",
+] as const;
 
 /** The ref for the slab. */
 export function useFit() {
@@ -23,7 +40,7 @@ export function useFit() {
     const el = ref.current;
     if (!el) return;
     const set = (level: number) => {
-      for (let i = 1; i <= STEPS; i++) el.toggleAttribute(`data-f${i}`, i <= level);
+      STEPS.forEach((step, i) => el.toggleAttribute(`data-fit-${step}`, i < level));
     };
     const fits = () => el.scrollWidth <= el.clientWidth + 0.5;
     let frame = 0;
@@ -31,7 +48,7 @@ export function useFit() {
       cancelAnimationFrame(frame);
       let level = 0;
       set(0);
-      while (level < STEPS && !fits()) set(++level);
+      while (level < STEPS.length && !fits()) set(++level);
       el.dataset.fit = String(level);
     };
     measure();

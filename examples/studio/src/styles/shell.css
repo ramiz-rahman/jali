@@ -329,64 +329,65 @@
     color: var(--cap-ink);
   }
   /*
-   * How it gives way: the steps `useFit` takes (TopBar.tsx), cumulative, in order, until the content fits.
+   * How it gives way: the steps `useFit` takes (useFit.ts, which names them in order), cumulative, until the content
+   * fits.
    */
-  .slab[data-f1] {
+  .slab[data-fit-scrub-note] {
     --rotary: 120px;
   }
-  .slab[data-f1] .rotary .dial {
+  .slab[data-fit-scrub-note] .rotary .dial {
     --dial: 42px;
   }
-  .slab[data-f1] .tp-scrub .rotary-note {
+  .slab[data-fit-scrub-note] .tp-scrub .rotary-note {
     display: none;
   }
-  .slab[data-f2] {
+  .slab[data-fit-tight] {
     --cell: 58px;
     --layout-cell: 74px;
     --zone-gap: 20px;
     padding-inline: 16px;
   }
-  .slab[data-f3] {
+  .slab[data-fit-display] {
     --display-min: 184px;
   }
   /* Reset is in ⌘K too, so it goes before the speed dial. */
-  .slab[data-f3] .tool-reset {
+  .slab[data-fit-display] .tool-reset {
     display: none;
   }
-  .slab[data-f4] .tp-speed {
+  .slab[data-fit-speed] .tp-speed {
     display: none;
   }
-  .slab[data-f5] .badge-name {
+  .slab[data-fit-name] .badge-name {
     display: none;
   }
-  .slab[data-f6] .pocket > .layout-key {
+  .slab[data-fit-layout-menu] .pocket > .layout-key {
     display: none;
   }
-  .slab[data-f6] .pocket > .layout-menu {
+  .slab[data-fit-layout-menu] .pocket > .layout-menu {
     display: block;
   }
-  .slab[data-f7] .group-rotary {
+  .slab[data-fit-scrub] .group-rotary {
     display: none;
   }
-  .slab[data-f8] :is(.tp-loop, .tool-link) {
+  .slab[data-fit-loop] :is(.tp-loop, .tool-link) {
     display: none;
   }
-  .slab[data-f8] {
+  .slab[data-fit-loop] {
     --zone-gap: 14px;
     --display-min: 150px;
   }
-  .slab[data-f9] {
+  .slab[data-fit-stop] {
     --key-h: 60px;
     --cell: 54px;
     --zone-gap: 12px;
     height: 92px;
     padding-inline: 12px;
   }
-  .slab[data-f9] .tp-stop {
+  .slab[data-fit-stop] .tp-stop {
     display: none;
   }
   /* Two tiers: identity, layout and tools; then the player across the full width. Still one slab. */
-  .slab[data-f10] {
+  .slab[data-fit-two-tiers] {
     --key-h: 58px;
     --cell: 54px;
     --display-min: 0px;
@@ -395,20 +396,20 @@
     row-gap: 12px;
     padding: 12px 10px 12px;
   }
-  .slab[data-f10] .tp-stop {
+  .slab[data-fit-two-tiers] .tp-stop {
     display: block;
   }
-  .slab[data-f10] :is(.zone-layouts, .zone-layouts .pocket, .pocket > .layout-menu) {
+  .slab[data-fit-two-tiers] :is(.zone-layouts, .zone-layouts .pocket, .pocket > .layout-menu) {
     flex: 1 1 auto;
   }
-  .slab[data-f10] .pocket > .layout-menu {
+  .slab[data-fit-two-tiers] .pocket > .layout-menu {
     width: auto;
   }
-  .slab[data-f10] .zone-player {
+  .slab[data-fit-two-tiers] .zone-player {
     order: 3;
     flex: 1 0 100%;
   }
-  .slab[data-f11] .tp-stop {
+  .slab[data-fit-stop-in-tiers] .tp-stop {
     display: none;
   }
   /*
