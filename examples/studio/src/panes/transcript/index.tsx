@@ -17,14 +17,13 @@ import {
   TextAlignLeftIcon,
   UserIcon,
 } from "@phosphor-icons/react";
-import { keyHint, type Jali, type ObjectRef } from "jali-layout";
+import { keyHint, type ObjectRef } from "jali-layout";
 import { useJali, usePaneState } from "jali-layout/react";
 import { usePosition } from "../../audio/react";
 import { useServices } from "../../services";
 import { catalogueOf } from "../../sessions/catalog";
 import { segmentIndexAt, segmentIndexNear } from "../../sessions/derive";
 import { capitalise, clock, missionTime } from "../../sessions/format";
-import type { SessionId } from "../../sessions/ids";
 import type { SegmentData } from "../../sessions/types";
 import { asBoolean } from "../../storage";
 import { useHandlers } from "../../ui/lib/useHandlers";
@@ -32,7 +31,7 @@ import { useListbox } from "../../ui/lib/listbox";
 import { usePaneActions, type PaneAction } from "../shared/actions";
 import { clip } from "../clip";
 import { openFollowing } from "../shared/links";
-import { KIND, segmentOf, sessionOf } from "../shared/refs";
+import { KIND, segmentOf } from "../shared/refs";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { NotInTransport } from "../shared/states";
 import { useSelectionCursor } from "../shared/useSelectionCursor";
@@ -42,14 +41,6 @@ import { Toolbar, type TranscriptActions } from "./Toolbar";
 import { useCorrections } from "./useCorrections";
 import { useFollowPlayback } from "./useFollowPlayback";
 import { useScrolling } from "./useScrolling";
-
-/** Select `segment` in the transcript that shows its session, if one is open: its detail follows. */
-export function selectSegment(jali: Jali, session: SessionId, segment: string) {
-  const pane = jali
-    .model()
-    .panes.find((p) => p.ref.kind === KIND.transcript && sessionOf(p.ref) === session);
-  if (pane) jali.actions.select(pane.id, clip({ session, segment }));
-}
 
 function Transcript({ node, paused, focused, select, peek, view, transport }: SessionPaneProps) {
   const { engine } = useServices();

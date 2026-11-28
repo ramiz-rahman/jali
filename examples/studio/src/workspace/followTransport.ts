@@ -10,7 +10,7 @@
 import type { Jali } from "jali-layout";
 import type { Engine } from "../audio/engine";
 import { clip } from "../panes/clip";
-import { workOn } from "../panes/library";
+import { workOn } from "../panes/shared/links";
 import { KIND, sessionOf } from "../panes/shared/refs";
 
 /** Brings every layout opened from now on to the transport's session. Returns the stop. */

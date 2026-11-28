@@ -1,7 +1,7 @@
 /**
  * The workspace: the pane kinds, the layouts (presets), the launcher, and the app's own commands in ⌘K.
- * `createStudioJali` takes the app's services and Jali's usual options, so a test can give it a memory address,
- * memory storage and a fixed size (workspace.test.ts).
+ * `startStudio` takes the app's services and Jali's usual options, so a test starts the workspace as the app does, with
+ * a memory address, memory storage and a fixed size (workspace.test.ts).
  *
  * Space: every audio tool plays and pauses with it. Jali binds no single keys (they belong to the focused content),
  * so nothing of Jali's needs moving; the app takes Space itself (shell/keys.ts) and names it in `keyboard.reserved`, so a
@@ -15,9 +15,11 @@ import { launcher } from "../panes/launcher";
 import { library } from "../panes/library";
 import { markers } from "../panes/markers";
 import { mixer } from "../panes/mixer";
+import { sessionInLayout, workOn } from "../panes/shared/links";
 import { timeline } from "../panes/timeline";
 import { transcript } from "../panes/transcript";
 import type { Services } from "../services";
+import { loadSession } from "../sessions/load";
 import { studioCommands } from "./commands";
 import { layoutsFollowTransport } from "./followTransport";
 import { presets } from "./presets";
@@ -29,7 +31,7 @@ type Options = Pick<
   "features" | "storage" | "size" | "moveFocus" | "preset" | "keyboard"
 >;
 
-export function createStudioJali(services: Services, options: Options = {}): Jali {
+function createStudioJali(services: Services, options: Options = {}): Jali {
   const jali = createJali({
     panes: kinds,
     launcher,
@@ -55,5 +57,20 @@ export function createStudioJali(services: Services, options: Options = {}): Jal
   });
   services.layouts.track(jali);
   layoutsFollowTransport(jali, services.engine);
+  return jali;
+}
+
+/**
+ * The workspace as the app starts it: made, then working on the session the layout shows (a link, a reload). Its
+ * data loads first if the transport isn't on it already, and then the transport loads its audio; the library works on
+ * it too, whatever row its cursor kept from the last visit: the session being worked on is the transport's
+ * (followTransport.ts).
+ */
+export async function startStudio(services: Services, options: Options = {}): Promise<Jali> {
+  const jali = createStudioJali(services, options);
+  const { engine } = services;
+  const shown = sessionInLayout(jali);
+  if (shown && shown !== engine.get().session) await loadSession(shown).catch(() => undefined);
+  workOn(jali, engine, shown ?? engine.get().session);
   return jali;
 }

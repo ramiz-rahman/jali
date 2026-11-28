@@ -6,35 +6,19 @@
  * After a layout opens, the library comes back to the transport's session (workspace/followTransport.ts).
  */
 import { BooksIcon } from "@phosphor-icons/react";
-import type { Jali, NodeId } from "jali-layout";
 import { definePane, useJali, type PaneProps } from "jali-layout/react";
-import type { Engine } from "../../audio/engine";
 import { useTransport } from "../../audio/react";
 import { useServices } from "../../services";
 import { catalogueOf } from "../../sessions/catalog";
 import { FIRST_SESSION, SESSION_IDS, type SessionId } from "../../sessions/ids";
 import { useListbox } from "../../ui/lib/listbox";
 import { usePaneActions } from "../shared/actions";
-import { libraryOf, openFollowing } from "../shared/links";
+import { openFollowing, workOn } from "../shared/links";
 import { mixer } from "../mixer";
 import { KIND, sessionOf } from "../shared/refs";
 import { transcript } from "../transcript";
 import { useSelectionCursor } from "../shared/useSelectionCursor";
 import { Cartridge } from "./Cartridge";
-
-/**
- * Work on `session`: the library selects it, so the panes that follow it show it, and the transport loads it. The one
- * way the session being worked on changes: from the library's keys, ⌘K "Open session…" and a layout opening.
- */
-export function workOn(
-  jali: Jali,
-  engine: Engine,
-  session: SessionId,
-  list: NodeId | undefined = libraryOf(jali)?.id,
-) {
-  if (list) jali.actions.select(list, transcript({ session }));
-  engine.load(session);
-}
 
 function Library({ node, focused, paused, peek }: PaneProps) {
   const { engine } = useServices();

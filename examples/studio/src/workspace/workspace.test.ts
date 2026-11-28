@@ -19,14 +19,15 @@ import type { SessionId } from "../sessions/ids";
 import { loadSessions, sessionById } from "../sessions/load";
 import type { SegmentData } from "../sessions/types";
 import { slashForSearch, spaceForTransport } from "../shell/keys";
-import { createStudioJali, kinds } from "./createStudioJali";
+import { kinds, startStudio } from "./createStudioJali";
 import { openFollowing, sessionInLayout } from "../panes/shared/links";
 
-/** The app's workspace with nothing shared: a memory address and storage, a fixed size, no DOM focus, no sound. */
-function testJali({ search = "", width = 1440, height = 808 } = {}) {
+/** The app's workspace as it starts, with nothing shared: a memory address and storage, a fixed size, no DOM focus, no
+ *  sound. */
+async function testJali({ search = "", width = 1440, height = 808 } = {}) {
   const services = createServices({ persist: false, audio: false });
   const { options, location } = testJaliOptions({ search, size: { width, height } });
-  const jali = createStudioJali(services, options);
+  const jali = await startStudio(services, options);
   return { jali, location, services };
 }
 
@@ -58,8 +59,8 @@ const DINNER: SessionId = "dinner-party";
 describe("the studio workspace", () => {
   afterEach(() => vi.useRealTimers());
 
-  it("opens on Edit: a library, the panes that follow it, and a segment detail that follows the transcript", () => {
-    const { jali } = testJali();
+  it("opens on Edit: a library, the panes that follow it, and a segment detail that follows the transcript", async () => {
+    const { jali } = await testJali();
     expect(jali.get().presetId).toBe("edit");
     expect(ids(jali)).toEqual(["library", "transcript", "timeline", "clip"]);
     for (const id of ["transcript", "timeline"])
@@ -69,7 +70,7 @@ describe("the studio workspace", () => {
   });
 
   it("brings each layout back as it was left, and Reset puts the one in use back to its design", async () => {
-    const { jali } = testJali();
+    const { jali } = await testJali();
     jali.actions.preset("mix");
     expect(ids(jali)).toContain("markers");
     jali.actions.close("markers");
@@ -85,9 +86,9 @@ describe("the studio workspace", () => {
     expect(ids(jali), "the reset arrangement is the one kept").toContain("markers");
   });
 
-  it("has four layouts, each with rows and columns, and nothing folds at 1440 by 900", () => {
+  it("has four layouts, each with rows and columns, and nothing folds at 1440 by 900", async () => {
     for (const preset of ["edit", "mix", "review", "compare"]) {
-      const { jali } = testJali();
+      const { jali } = await testJali();
       jali.actions.preset(preset);
       const kindsOf = jali.model().panes.map((p) => p.ref.kind);
       expect(kindsOf, preset).toContain("library");
@@ -95,17 +96,17 @@ describe("the studio workspace", () => {
     }
   });
 
-  it("gives every kind an honest minimum width, so a narrow window folds instead of squeezing", () => {
+  it("gives every kind an honest minimum width, so a narrow window folds instead of squeezing", async () => {
     for (const k of kinds) expect(k.width?.min, k.kind).toBeGreaterThanOrEqual(240);
-    const narrow = testJali({ width: 900 }).jali;
+    const narrow = (await testJali({ width: 900 })).jali;
     expect(folded(narrow).length).toBeGreaterThan(0);
     // Folded panes stay mounted and in the layout: the shelf lists them.
     expect(ids(narrow)).toEqual(["library", "transcript", "timeline", "clip"]);
   });
 
-  it("moves every follower of the library together once its selection rests, each kind its own way", () => {
+  it("moves every follower of the library together once its selection rests, each kind its own way", async () => {
     vi.useFakeTimers();
-    const { jali } = testJali();
+    const { jali } = await testJali();
     jali.actions.preset("mix");
     jali.actions.select("library", transcript({ session: DINNER }));
     expect(shown(jali, "mixer")?.session).toBe(APOLLO);
@@ -115,17 +116,17 @@ describe("the studio workspace", () => {
       expect(shown(jali, id)?.session).toBe(DINNER);
   });
 
-  it("follows a segment: the transcript selects it, and the detail shows it", () => {
+  it("follows a segment: the transcript selects it, and the detail shows it", async () => {
     vi.useFakeTimers();
-    const { jali } = testJali();
+    const { jali } = await testJali();
     jali.actions.select("transcript", clip({ session: APOLLO, segment: "s05" }));
     vi.advanceTimersByTime(200);
     expect(shown(jali, "clip")).toEqual({ session: APOLLO, segment: "s05" });
   });
 
-  it("compares: keep the segment detail, open another, and the two sit side by side", () => {
+  it("compares: keep the segment detail, open another, and the two sit side by side", async () => {
     vi.useFakeTimers();
-    const { jali } = testJali();
+    const { jali } = await testJali();
     jali.actions.setKept("clip", true);
     jali.actions.select("transcript", clip({ session: APOLLO, segment: "s08" }));
     const opened = openFollowing(jali, "transcript", clip({ session: APOLLO, segment: "s08" }))!;
@@ -142,9 +143,9 @@ describe("the studio workspace", () => {
     expect(shown(jali, "clip")?.segment).toBe("s01");
   });
 
-  it("starts Compare with one segment kept and one following", () => {
+  it("starts Compare with one segment kept and one following", async () => {
     vi.useFakeTimers();
-    const { jali } = testJali();
+    const { jali } = await testJali();
     jali.actions.preset("compare");
     expect(jali.model().pane("clip-a")).toMatchObject({ kept: true, linkedTo: "transcript" });
     jali.actions.select("transcript", clip({ session: APOLLO, segment: "s12" }));
@@ -153,9 +154,9 @@ describe("the studio workspace", () => {
     expect(shown(jali, "clip-a")?.segment).toBe("s39");
   });
 
-  it("switching from Edit to Compare, the transcript's cursor takes Compare's segment (the layout's word wins)", () => {
+  it("switching from Edit to Compare, the transcript's cursor takes Compare's segment (the layout's word wins)", async () => {
     vi.useFakeTimers();
-    const { jali } = testJali();
+    const { jali } = await testJali();
     jali.actions.select("transcript", clip({ session: APOLLO, segment: "s05" }));
     vi.advanceTimersByTime(200);
     jali.actions.preset("compare");
@@ -164,9 +165,9 @@ describe("the studio workspace", () => {
     expect(jali.get().selection.transcript?.ref).toEqual(clip({ session: APOLLO, segment: "s47" }));
   });
 
-  it("keeps the layout in the address: a link opens the same arrangement and session", () => {
+  it("keeps the layout in the address: a link opens the same arrangement and session", async () => {
     vi.useFakeTimers();
-    const { jali, location } = testJali();
+    const { jali, location } = await testJali();
     jali.actions.preset("review");
     jali.actions.select("library", transcript({ session: DINNER }));
     // The follow, then the address: a replace is written at most every 250 ms.
@@ -175,15 +176,29 @@ describe("the studio workspace", () => {
     expect(new URLSearchParams(link).get("l")).toBeTruthy();
     expect(new URLSearchParams(link).get("preset")).toBe("review");
 
-    const { jali: reader } = testJali({ search: link });
+    const { jali: reader } = await testJali({ search: link });
     expect(ids(reader)).toEqual(ids(jali));
     expect(reader.get().presetId).toBe("review");
     expect(sessionInLayout(reader)).toBe(DINNER);
     expect(shown(reader, "timeline")?.session).toBe(DINNER);
   });
 
-  it("asks before a layout without the transcript loses its unsaved corrections", () => {
-    const { jali } = testJali();
+  it("starts on the session the layout shows: the transport loads it, and the library works on it", async () => {
+    vi.useFakeTimers();
+    const { jali, location } = await testJali();
+    jali.actions.select("library", transcript({ session: DINNER }));
+    vi.advanceTimersByTime(250);
+    const { jali: reader, services } = await testJali({ search: location.search() });
+    expect(services.engine.get().session).toBe(DINNER);
+    expect(reader.get().selection.library?.ref).toEqual(transcript({ session: DINNER }));
+    // A plain start: the first session, in the transport and the library both.
+    const { jali: plain, services: first } = await testJali();
+    expect(first.engine.get().session).toBe(APOLLO);
+    expect(plain.get().selection.library?.ref).toEqual(transcript({ session: APOLLO }));
+  });
+
+  it("asks before a layout without the transcript loses its unsaved corrections", async () => {
+    const { jali } = await testJali();
     // What the transcript's `useUnsaved` reports, and the Discard button: the engine's steps, as React calls them.
     reportUnsaved(jali, "transcript", "2 unsaved corrections");
     expect(jali.actions.preset("mix")).toMatchObject({ ok: false, reason: "unsaved" });
@@ -193,16 +208,16 @@ describe("the studio workspace", () => {
     expect(jali.get().presetId).toBe("mix");
   });
 
-  it("moves to a layout that has the transcript without asking: the pane and its draft come along", () => {
-    const { jali } = testJali();
+  it("moves to a layout that has the transcript without asking: the pane and its draft come along", async () => {
+    const { jali } = await testJali();
     reportUnsaved(jali, "transcript", "1 unsaved correction");
     expect(jali.actions.preset("review")).toMatchObject({ ok: true });
     expect(jali.get().unsaved.transcript).toBeTruthy();
   });
 
-  it("holds only the transcript while it has unsaved corrections: the other followers move on", () => {
+  it("holds only the transcript while it has unsaved corrections: the other followers move on", async () => {
     vi.useFakeTimers();
-    const { jali } = testJali();
+    const { jali } = await testJali();
     // What the transcript's `useUnsaved` reports while its draft has corrections (panes/transcript/useCorrections.ts).
     reportUnsaved(jali, "transcript", "1 unsaved correction");
     jali.actions.select("library", transcript({ session: DINNER }));
@@ -218,9 +233,9 @@ describe("the studio workspace", () => {
     expect(shown(jali, "transcript")?.session).toBe(DINNER);
   });
 
-  it("leaves a session's draft behind when the transcript moves on to another session", () => {
+  it("leaves a session's draft behind when the transcript moves on to another session", async () => {
     vi.useFakeTimers();
-    const { jali } = testJali();
+    const { jali } = await testJali();
     const draft = () => paneStateOf(jali, "transcript")?.draft;
     // A correction in the landing's first line, the way the transcript keeps it (panes/transcript/useCorrections.ts).
     reportPaneState(jali, "transcript", "draft", { s01: "Houston, Tranquility Base." });
@@ -234,8 +249,8 @@ describe("the studio workspace", () => {
     expect(draft()).toBeUndefined();
   });
 
-  it("lists the app's commands in ⌘K, with their keys", () => {
-    const { jali } = testJali();
+  it("lists the app's commands in ⌘K, with their keys", async () => {
+    const { jali } = await testJali();
     const listed = listCommands(jali);
     expect(listed.find((c) => c.id === "studio.play")?.keys).toBe("⌘K ⌘P");
     expect(listed.find((c) => c.id === "studio.segment")?.keys).toBe("⌘K ⌘J");
@@ -243,8 +258,8 @@ describe("the studio workspace", () => {
     expect(listed.some((c) => c.title === "Layout: Mix")).toBe(true);
   });
 
-  it("asks for a segment in Jali's chooser, then goes there and selects it in the transcript", () => {
-    const { jali, services } = testJali();
+  it("asks for a segment in Jali's chooser, then goes there and selects it in the transcript", async () => {
+    const { jali, services } = await testJali();
     run(jali, "studio.segment");
     const request = chooser(jali);
     expect(request.title).toBe("Go to segment…");
@@ -262,8 +277,8 @@ describe("the studio workspace", () => {
     );
   });
 
-  it("jumps to a marker, the person's own included", () => {
-    const { jali, services } = testJali();
+  it("jumps to a marker, the person's own included", async () => {
+    const { jali, services } = await testJali();
     services.edits.editorFor(sessionById(APOLLO)!).addMarker(42.5, "Good quote");
     run(jali, "studio.marker");
     const request = chooser(jali);
@@ -273,8 +288,8 @@ describe("the studio workspace", () => {
     expect(services.engine.position()).toBeCloseTo(42.5);
   });
 
-  it("leaves Space to the app: Jali binds no single key, and Space is reserved", () => {
-    const { jali } = testJali();
+  it("leaves Space to the app: Jali binds no single key, and Space is reserved", async () => {
+    const { jali } = await testJali();
     const single = jali.keymap.entries.flatMap(([, seqs]) =>
       seqs.filter((s) => s.length === 1 && s[0]!.key === " "),
     );
@@ -355,8 +370,8 @@ describe("sessions of three, eight and four tracks", () => {
   afterEach(() => vi.useRealTimers());
   const SONG: SessionId = "light-caught-by-the-stone";
 
-  it("starts each session's mix from the catalogue, and solo counts only that session's tracks", () => {
-    const { services } = testJali();
+  it("starts each session's mix from the catalogue, and solo counts only that session's tracks", async () => {
+    const { services } = await testJali();
     const { edits } = services;
     expect(channelOf(APOLLO, edits.of(APOLLO).mix, "pao").gain).toBe(-12);
     expect(channelOf(DINNER, edits.of(DINNER).mix, "p05").pan).toBeLessThan(0);
@@ -371,9 +386,9 @@ describe("sessions of three, eight and four tracks", () => {
     );
   });
 
-  it("moves every layout between the sessions: every follower of the library goes along", () => {
+  it("moves every layout between the sessions: every follower of the library goes along", async () => {
     vi.useFakeTimers();
-    const { jali } = testJali();
+    const { jali } = await testJali();
     for (const preset of ["edit", "mix", "review", "compare"]) {
       jali.actions.preset(preset);
       for (const id of [SONG, DINNER, APOLLO]) {
@@ -387,9 +402,9 @@ describe("sessions of three, eight and four tracks", () => {
     }
   });
 
-  it("names the song's detail a line and its transcript Lyrics", () => {
+  it("names the song's detail a line and its transcript Lyrics", async () => {
     vi.useFakeTimers();
-    const { jali } = testJali();
+    const { jali } = await testJali();
     expect(jali.model().pane("transcript")?.title).toMatch(/^Transcript · /);
     jali.actions.select("library", transcript({ session: SONG }));
     vi.advanceTimersByTime(200);
