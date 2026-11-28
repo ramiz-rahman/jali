@@ -7,6 +7,7 @@
  * Each kind of release is one row of RELEASES: when it falls, what it moves, and how the news names it.
  */
 import { DAY_MS, SLOTS_PER_MINUTE } from "./clock";
+import { BENCHMARKS } from "./instruments";
 import { gaussAt, STREAM } from "./random";
 
 export type EventKind = "jobs" | "inflation" | "retail" | "decision" | "auction";
@@ -54,8 +55,9 @@ interface Release {
 const weekday = (d: Date) => d.getUTCDay();
 const dateOf = (d: Date) => d.getUTCDate();
 
-const RATES_AND_DOLLAR = ["GOV2Y", "GOV10Y", "EURUSD"];
-const TWO_YEAR = { symbol: "GOV2Y", name: "two-year" };
+const { twoYear, tenYear, dollar } = BENCHMARKS;
+const RATES_AND_DOLLAR = [twoYear, tenYear, dollar];
+const TWO_YEAR = { symbol: twoYear, name: "two-year" };
 
 export const RELEASES: Record<EventKind, Release> = {
   jobs: {
@@ -134,8 +136,8 @@ export const RELEASES: Record<EventKind, Release> = {
     impact: { bp: 2.5, usd: 0, shares: 0 },
     name: "ten-year auction",
     watch: "Dealers expect solid demand for the sale.",
-    symbols: ["GOV10Y"],
-    reports: { symbol: "GOV10Y", name: "ten-year" },
+    symbols: [tenYear],
+    reports: { symbol: tenYear, name: "ten-year" },
     result: {
       hot: "Weak demand at the ten-year auction lifts yields",
       cool: "Strong demand at the ten-year auction",

@@ -186,6 +186,14 @@ const indices: Index[] = INDICES.map(([symbol, name, prevClose, members, tracks]
 
 export const INSTRUMENTS: readonly SimInstrument[] = [...equities, ...bonds, ...fx, ...indices];
 
+/** What the news reports the market by: the main index, the ten-year and two-year yields, and the main pair. */
+export const BENCHMARKS = {
+  index: "MX40",
+  tenYear: "GOV10Y",
+  twoYear: "GOV2Y",
+  dollar: "EURUSD",
+} as const;
+
 /** A bond's clean price per 100 from its yield (annual coupons; a bill is a zero). */
 export function bondPrice(yieldPct: number, coupon: number, maturity: number): number {
   const y = yieldPct / 100;

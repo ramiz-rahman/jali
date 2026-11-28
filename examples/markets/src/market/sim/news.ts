@@ -10,14 +10,15 @@
  *
  * No headline is used twice in a day, and no company has two announcements in one.
  */
+import { MINUTE } from "../bars";
 import { isBond } from "../classes";
 import type { Equity, Headline } from "../types";
 import { DAY_MS, dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
 import { eventsOn, KINDS, nextEvent, RELEASES, type EventKind, type MarketEvent } from "./calendar";
-import type { SimInstrument } from "./instruments";
-import { dollarSide } from "./dynamics";
+import { BENCHMARKS, type SimInstrument } from "./instruments";
+import { dollarSide, type NewsDay } from "./dynamics";
 import type { Model } from "./model";
-import { createRandom, seedOf, STREAM } from "./random";
+import { createRandom, seedOf, STREAM, type Random } from "./random";
 
 /** A headline before the market numbers it. */
 export type HeadlineDraft = Omit<Headline, "id" | "time">;
@@ -54,11 +55,7 @@ const DOWN = [
 ];
 
 /** Announcements that don't move the price, each with its one more sentence. */
-const ANNOUNCEMENTS: ((
-  n: Equity,
-  other: Equity,
-  r: ReturnType<typeof createRandom>,
-) => [string, string])[] = [
+const ANNOUNCEMENTS: ((n: Equity, other: Equity, r: Random) => [string, string])[] = [
   (c) => [
     `${c.name} names a new chief financial officer`,
     `The appointment takes effect next quarter. ${c.symbol} kept its guidance.`,
@@ -100,7 +97,7 @@ const isFriday = (day: number) => new Date(day * DAY_MS).getUTCDay() === 5;
 /** "0.6%", "1.2%": a change in %, unsigned. */
 const pct = (x: number) => `${Math.abs(x).toFixed(1)}%`;
 const bp = (x: number) => `${Math.abs(Math.round(x))}bp`;
-const at = (day: number, h: number, m = 0) => dayStart(day) + (h * 60 + m) * 60_000;
+const at = (day: number, h: number, m = 0) => dayStart(day) + (h * 60 + m) * MINUTE;
 
 /** What a day's news needs of the market: its instruments and prices. */
 export interface NewsSource {
@@ -108,181 +105,241 @@ export interface NewsSource {
   instruments: readonly SimInstrument[];
 }
 
+/** One day's news as it is written: the market, the day's draws, and its prices then. */
+interface Desk {
+  model: Model;
+  day: number;
+  r: Random;
+  instruments: readonly SimInstrument[];
+  equities: Equity[];
+  bySymbol: Map<string, SimInstrument>;
+  /** A headline at `time`; its source is the day's next draw. */
+  dated(time: number, title: string, body: string, symbols: string[]): Dated;
+  /** `inst`'s price at `slot` of the day, and its change since yesterday's close, in %. */
+  price(inst: SimInstrument, slot: number): number;
+  change(inst: SimInstrument, slot: number): number;
+}
+
+/** A share's news day, and the share. */
+type Move = NewsDay & { inst: Equity };
+
 /** `day`'s headlines, oldest first. `wraps`: the day's market reports too, which need its slots (model.pathOf). */
 export function newsOf({ model, instruments }: NewsSource, day: number, wraps: boolean): Dated[] {
-  const seed = model.seed;
-  const r = createRandom(seedOf(seed, STREAM.headlines, day));
-  const source = () => r.pick(SOURCES);
-  const out: Dated[] = [];
-  const add = (time: number, title: string, body: string, symbols: string[]) =>
-    out.push({ time, draft: { title, body, source: source(), symbols } });
-  const equities = instruments.filter((i): i is Equity => i.assetClass === "equity");
-  const bySymbol = new Map<string, SimInstrument>(instruments.map((i) => [i.symbol, i]));
+  const r = createRandom(seedOf(model.seed, STREAM.headlines, day));
   const price = (inst: SimInstrument, slot: number) =>
     model.priceOf(inst, model.pathOf(inst, day).at[slot]!);
   const prev = (inst: SimInstrument) => model.priceOf(inst, model.closeOf(inst, day - 1));
-  const change = (inst: SimInstrument, slot: number) => (price(inst, slot) / prev(inst) - 1) * 100;
-
-  // News days: each one's headline as its price jumps, never the same line twice in a day.
-  const moves = equities
+  const desk: Desk = {
+    model,
+    day,
+    r,
+    instruments,
+    equities: instruments.filter((i): i is Equity => i.assetClass === "equity"),
+    bySymbol: new Map(instruments.map((i) => [i.symbol, i])),
+    dated: (time, title, body, symbols) => ({
+      time,
+      draft: { title, body, source: r.pick(SOURCES), symbols },
+    }),
+    price,
+    change: (inst, slot) => (price(inst, slot) / prev(inst) - 1) * 100,
+  };
+  const moves = desk.equities
     .flatMap((inst) => {
       const n = model.newsDayOf(inst, day);
       return n ? [{ inst, ...n }] : [];
     })
     .sort((a, b) => a.slot - b.slot);
+  // In this order: each section takes the day's next draws.
+  return [
+    ...newsDayHeadlines(desk, moves),
+    ...announcements(desk, moves),
+    ...releaseHeadlines(desk),
+    ...(wraps ? marketWraps(desk) : []),
+    ...closingReport(desk),
+  ]
+    .filter((d) => d.time < dayStart(day) + SLOTS * SLOT_MS)
+    .sort((a, b) => a.time - b.time);
+}
+
+/** Each share's news day, as its price jumps, never the same line twice in a day. */
+function newsDayHeadlines({ day, r, dated }: Desk, moves: readonly Move[]): Dated[] {
   let ups = r.int(0, UP.length - 1);
   let downs = r.int(0, DOWN.length - 1);
-  for (const m of moves) {
-    const up = m.size > 0;
-    const title = up
-      ? UP[ups++ % UP.length]!(m.inst.name)
-      : DOWN[downs++ % DOWN.length]!(m.inst.name);
+  return moves.map((m) => {
+    const title =
+      m.size > 0 ? UP[ups++ % UP.length]!(m.inst.name) : DOWN[downs++ % DOWN.length]!(m.inst.name);
     const size = (Math.exp(Math.abs(m.size)) - 1) * 100;
-    add(
+    return dated(
       dayStart(day) + (m.slot + 2) * SLOT_MS,
       title,
       `${m.inst.symbol} moved about ${pct(size)} within minutes; volume is running at several times its usual pace.`,
       [m.inst.symbol],
     );
-  }
+  });
+}
 
-  // Announcements: a handful of companies, none with a news day, each line once.
+/** A handful of companies' announcements: none with a news day, each line once. */
+function announcements({ day, r, equities, dated }: Desk, moves: readonly Move[]): Dated[] {
   const quiet = equities.filter((e) => !moves.some((m) => m.inst === e));
   const order = shuffle([...ANNOUNCEMENTS.keys()], r);
   const count = 4 + r.int(0, 3);
   const picked = shuffle(quiet, r).slice(0, count);
-  picked.forEach((company, i) => {
+  return picked.map((company, i) => {
     const other = r.pick(equities.filter((e) => e.sector !== company.sector));
     const [title, body] = ANNOUNCEMENTS[order[i % order.length]!]!(company, other, r);
-    const time = at(day, 6) + Math.floor(r.next() * 16 * 60) * 60_000;
-    add(
-      time,
-      title,
-      body,
-      title.includes(other.name) ? [company.symbol, other.symbol] : [company.symbol],
-    );
+    const time = at(day, 6) + Math.floor(r.next() * 16 * 60) * MINUTE;
+    const symbols = title.includes(other.name) ? [company.symbol, other.symbol] : [company.symbol];
+    return dated(time, title, body, symbols);
   });
+}
 
-  // Releases: previews the day before and that morning, then the result.
+/** The releases: previews the afternoon before and that morning, then the result as it lands. */
+function releaseHeadlines({ model, day, bySymbol, dated }: Desk): Dated[] {
+  const out: Dated[] = [];
   for (const kind of KINDS.filter((k) => RELEASES[k].previewDayBefore)) {
-    const e = nextEvent(seed, day + 1, kind);
+    const e = nextEvent(model.seed, day + 1, kind);
     if (e?.day === day + 1)
-      add(at(day, 16), ...preview(kind, `${weekdayOf(e.day)}'s`), RELEASES[kind].symbols);
+      out.push(
+        dated(at(day, 16), ...preview(kind, `${weekdayOf(e.day)}'s`), RELEASES[kind].symbols),
+      );
   }
-  for (const e of eventsOn(seed, day)) {
+  for (const e of eventsOn(model.seed, day)) {
     const { symbols } = RELEASES[e.kind];
-    add(at(day, 7), ...preview(e.kind, "today's"), symbols);
-    add(dayStart(day) + (e.slot + 2) * SLOT_MS, ...result(e, model, bySymbol), symbols);
+    out.push(dated(at(day, 7), ...preview(e.kind, "today's"), symbols));
+    out.push(dated(dayStart(day) + (e.slot + 2) * SLOT_MS, ...result(e, model, bySymbol), symbols));
   }
+  return out;
+}
 
-  // The market as it stands, from its prices then (today), or the day's close (an earlier day).
-  const index = bySymbol.get("MX40");
-  const tenYear = bySymbol.get("GOV10Y");
-  const twoYear = bySymbol.get("GOV2Y");
-  if (index && wraps) {
-    const shares = (slot: number, when: string) => {
-      const move = change(index, slot);
-      const sectors = [...new Set(equities.map((e) => e.sector))].map((s) => {
-        const ms = equities.filter((e) => e.sector === s);
-        return { s, move: ms.reduce((t, e) => t + change(e, slot), 0) / ms.length };
-      });
-      sectors.sort((a, b) => b.move - a.move);
-      const best = sectors[0]!;
-      const worst = sectors[sectors.length - 1]!;
-      const higher = equities.filter((e) => change(e, slot) > 0).length;
-      const title =
-        Math.abs(move) < 0.15
-          ? `${when}: Meridian 40 little changed as ${SECTOR_WORDS[best.s]} offset ${SECTOR_WORDS[worst.s]}`
-          : move > 0
-            ? `${when}: Meridian 40 up ${pct(move)} as ${SECTOR_WORDS[best.s]} lead`
-            : `${when}: Meridian 40 down ${pct(move)} as ${SECTOR_WORDS[worst.s]} weigh`;
-      add(
-        dayStart(day) + slot * SLOT_MS,
-        title,
-        `${higher} of the 40 shares are higher. ${cap(SECTOR_WORDS[best.s]!)} are ${best.move >= 0 ? "up" : "down"} ${pct(best.move)}, ${SECTOR_WORDS[worst.s]} ${worst.move >= 0 ? "up" : "down"} ${pct(worst.move)}.`,
-        ["MX40"],
-      );
-    };
-    const rates = (slot: number, when: string) => {
-      if (!tenYear || !twoYear) return;
-      const y10 = model.pathOf(tenYear, day).at[slot]!;
-      const y2 = model.pathOf(twoYear, day).at[slot]!;
-      const moved = (y10 - model.closeOf(tenYear, day - 1)) * 100;
-      const title =
-        Math.abs(moved) < 1.5
-          ? `${when}: bonds steady, ten-year yield at ${y10.toFixed(2)}%`
-          : moved > 0
-            ? `${when}: ten-year yield ${bp(moved)} higher at ${y10.toFixed(2)}%`
-            : `${when}: bonds rally, ten-year yield ${bp(moved)} lower at ${y10.toFixed(2)}%`;
-      const curve = (y10 - y2) * 100;
-      add(
-        dayStart(day) + slot * SLOT_MS,
-        title,
-        `The two-year is at ${y2.toFixed(2)}%, ${bp(curve)} ${curve >= 0 ? "below" : "above"} the ten-year.`,
-        ["GOV10Y", "GOV2Y"],
-      );
-    };
-    const dollar = (slot: number) => {
-      const pairs = instruments.filter((i) => i.assetClass === "fx");
-      if (!pairs.length) return;
-      // The dollar's move against each: up when a pair priced in dollars falls.
-      const moves = pairs.map((p) => ({
-        p,
-        move: change(p, slot),
-        usd: dollarSide(p) * change(p, slot),
-      }));
-      const usd = moves.reduce((t, m) => t + m.usd, 0) / moves.length;
-      const most = [...moves].sort((a, b) => Math.abs(b.move) - Math.abs(a.move))[0]!;
-      const title =
-        Math.abs(usd) < 0.08
-          ? "Dollar little changed against major currencies"
-          : usd > 0
-            ? "Dollar firmer against major currencies"
-            : "Dollar eases against major currencies";
-      add(
-        dayStart(day) + slot * SLOT_MS,
-        title,
-        `${most.p.name} moved most, ${most.move >= 0 ? "up" : "down"} ${pct(most.move)}.`,
-        [most.p.symbol],
-      );
-    };
-    const slotAt = (h: number, m = 0) => (h * 60 + m) * SLOTS_PER_MINUTE;
-    rates(slotAt(8), "Europe opens");
-    dollar(slotAt(8, 5));
-    shares(slotAt(12, 30), "European trade");
-    shares(slotAt(16, 30), "New York trade");
-    rates(slotAt(16, 35), "New York trade");
-    shares(slotAt(21), "After New York's close");
-    if (isFriday(day)) {
-      const week =
-        (price(index, slotAt(20)) / model.priceOf(index, model.closeOf(index, day - 7)) - 1) * 100;
-      add(
+const slotAt = (h: number, m = 0) => (h * 60 + m) * SLOTS_PER_MINUTE;
+
+/** The market as it stands, a few times a day, from its prices then; on a Friday, the week so far. */
+function marketWraps(desk: Desk): Dated[] {
+  const { model, day, bySymbol, dated } = desk;
+  const index = bySymbol.get(BENCHMARKS.index);
+  if (!index) return [];
+  const out = [
+    rates(desk, slotAt(8), "Europe opens"),
+    dollar(desk, slotAt(8, 5)),
+    shares(desk, index, slotAt(12, 30), "European trade"),
+    shares(desk, index, slotAt(16, 30), "New York trade"),
+    rates(desk, slotAt(16, 35), "New York trade"),
+    shares(desk, index, slotAt(21), "After New York's close"),
+  ];
+  if (isFriday(day)) {
+    const week =
+      (desk.price(index, slotAt(20)) / model.priceOf(index, model.closeOf(index, day - 7)) - 1) *
+      100;
+    out.push(
+      dated(
         at(day, 20),
-        `Meridian 40 set for a weekly ${week >= 0 ? "gain" : "loss"} of ${pct(week)}`,
+        `${index.name} set for a weekly ${week >= 0 ? "gain" : "loss"} of ${pct(week)}`,
         "The index is on course for its close against last Friday's.",
-        ["MX40"],
-      );
-    }
-  }
-  if (index) {
-    const move = (model.closeOf(index, day) / model.closeOf(index, day - 1) - 1) * 100;
-    add(
-      at(day, 23, 55),
-      `Meridian 40 ends the day ${move >= 0 ? "up" : "down"} ${pct(move)}`,
-      `It closed at ${model.closeOf(index, day).toFixed(2)}.`,
-      ["MX40"],
+        [index.symbol],
+      ),
     );
   }
+  return out.filter((d): d is Dated => d !== undefined);
+}
 
-  return out
-    .filter((d) => d.time < dayStart(day) + SLOTS * SLOT_MS)
-    .sort((a, b) => a.time - b.time);
+/** The shares at `slot`: the index's move, and its best and worst sectors. */
+function shares(
+  { day, equities, dated, change }: Desk,
+  index: SimInstrument,
+  slot: number,
+  when: string,
+) {
+  const move = change(index, slot);
+  const sectors = [...new Set(equities.map((e) => e.sector))].map((s) => {
+    const ms = equities.filter((e) => e.sector === s);
+    return { s, move: ms.reduce((t, e) => t + change(e, slot), 0) / ms.length };
+  });
+  sectors.sort((a, b) => b.move - a.move);
+  const best = sectors[0]!;
+  const worst = sectors[sectors.length - 1]!;
+  const higher = equities.filter((e) => change(e, slot) > 0).length;
+  const title =
+    Math.abs(move) < 0.15
+      ? `${when}: ${index.name} little changed as ${SECTOR_WORDS[best.s]} offset ${SECTOR_WORDS[worst.s]}`
+      : move > 0
+        ? `${when}: ${index.name} up ${pct(move)} as ${SECTOR_WORDS[best.s]} lead`
+        : `${when}: ${index.name} down ${pct(move)} as ${SECTOR_WORDS[worst.s]} weigh`;
+  return dated(
+    dayStart(day) + slot * SLOT_MS,
+    title,
+    `${higher} of the 40 shares are higher. ${cap(SECTOR_WORDS[best.s]!)} are ${best.move >= 0 ? "up" : "down"} ${pct(best.move)}, ${SECTOR_WORDS[worst.s]} ${worst.move >= 0 ? "up" : "down"} ${pct(worst.move)}.`,
+    [index.symbol],
+  );
+}
+
+/** Bonds at `slot`: the ten-year's yield and move, and the two-year beside it. */
+function rates({ model, day, bySymbol, dated }: Desk, slot: number, when: string) {
+  const tenYear = bySymbol.get(BENCHMARKS.tenYear);
+  const twoYear = bySymbol.get(BENCHMARKS.twoYear);
+  if (!tenYear || !twoYear) return undefined;
+  const y10 = model.pathOf(tenYear, day).at[slot]!;
+  const y2 = model.pathOf(twoYear, day).at[slot]!;
+  const moved = (y10 - model.closeOf(tenYear, day - 1)) * 100;
+  const title =
+    Math.abs(moved) < 1.5
+      ? `${when}: bonds steady, ten-year yield at ${y10.toFixed(2)}%`
+      : moved > 0
+        ? `${when}: ten-year yield ${bp(moved)} higher at ${y10.toFixed(2)}%`
+        : `${when}: bonds rally, ten-year yield ${bp(moved)} lower at ${y10.toFixed(2)}%`;
+  const curve = (y10 - y2) * 100;
+  return dated(
+    dayStart(day) + slot * SLOT_MS,
+    title,
+    `The two-year is at ${y2.toFixed(2)}%, ${bp(curve)} ${curve >= 0 ? "below" : "above"} the ten-year.`,
+    [tenYear.symbol, twoYear.symbol],
+  );
+}
+
+/** The dollar at `slot`: its move against each pair, on average, and the pair that moved most. */
+function dollar({ day, instruments, dated, change }: Desk, slot: number) {
+  const pairs = instruments.filter((i) => i.assetClass === "fx");
+  if (!pairs.length) return undefined;
+  // The dollar's move against each: up when a pair priced in dollars falls.
+  const moves = pairs.map((p) => ({
+    p,
+    move: change(p, slot),
+    usd: dollarSide(p) * change(p, slot),
+  }));
+  const usd = moves.reduce((t, m) => t + m.usd, 0) / moves.length;
+  const most = [...moves].sort((a, b) => Math.abs(b.move) - Math.abs(a.move))[0]!;
+  const title =
+    Math.abs(usd) < 0.08
+      ? "Dollar little changed against major currencies"
+      : usd > 0
+        ? "Dollar firmer against major currencies"
+        : "Dollar eases against major currencies";
+  return dated(
+    dayStart(day) + slot * SLOT_MS,
+    title,
+    `${most.p.name} moved most, ${most.move >= 0 ? "up" : "down"} ${pct(most.move)}.`,
+    [most.p.symbol],
+  );
+}
+
+/** The index's close, just before midnight: for today, and for yesterday's news a reload still shows. */
+function closingReport({ model, day, bySymbol, dated }: Desk): Dated[] {
+  const index = bySymbol.get(BENCHMARKS.index);
+  if (!index) return [];
+  const move = (model.closeOf(index, day) / model.closeOf(index, day - 1) - 1) * 100;
+  return [
+    dated(
+      at(day, 23, 55),
+      `${index.name} ends the day ${move >= 0 ? "up" : "down"} ${pct(move)}`,
+      `It closed at ${model.closeOf(index, day).toFixed(2)}.`,
+      [index.symbol],
+    ),
+  ];
 }
 
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
 
 /** A copy of `items` in an order fixed by `r`. */
-function shuffle<T>(items: readonly T[], r: ReturnType<typeof createRandom>): T[] {
+function shuffle<T>(items: readonly T[], r: Random): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = r.int(0, i);
@@ -301,13 +358,18 @@ function result(
   bySymbol: Map<string, SimInstrument>,
 ): [string, string] {
   const s = e.surprise;
-  const { impact, reports, result: words } = RELEASES[e.kind];
-  const threshold = words.threshold ?? 0.3;
-  const title = s > threshold ? words.hot : s < -threshold ? words.cool : words.flat;
+  const { impact, reports } = RELEASES[e.kind];
   const reported = bySymbol.get(reports.symbol);
   const moved = reported && isBond(reported) ? model.eventMove(reported, e) * 100 : s * impact.bp;
   const yields = `The ${reports.name} yield ${moved >= 0 ? "rose" : "fell"} ${bp(moved)} in minutes`;
   const dollar =
     impact.usd && Math.abs(s) > 0.3 ? `, and the dollar ${s > 0 ? "firmed" : "eased"}.` : ".";
-  return [title, `${yields}${dollar}`];
+  return [titleOf(e), `${yields}${dollar}`];
+}
+
+/** A result's headline: hotter than forecast, cooler, or in line, by how far its surprise is from none. */
+function titleOf({ kind, surprise: s }: MarketEvent): string {
+  const { result: words } = RELEASES[kind];
+  const threshold = words.threshold ?? 0.3;
+  return s > threshold ? words.hot : s < -threshold ? words.cool : words.flat;
 }

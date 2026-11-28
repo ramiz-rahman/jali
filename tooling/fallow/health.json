@@ -290,14 +290,6 @@
         "count": 1
       }
     },
-    "examples/markets/src/market/sim/news.ts": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
     "examples/markets/src/model/trading.ts": {
       "crap_moderate": {
         "count": 1
