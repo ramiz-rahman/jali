@@ -17,6 +17,7 @@ import type { Case } from "../model/case";
 import {
   BOOK,
   parse,
+  readEach,
   type BookRows,
   type BookTable,
   type Mortgage,
@@ -90,6 +91,15 @@ export function useBookQuery<T extends BookTable>(
 /** Rows of a loan-book table, read as their type; undefined until they load. No `query`: nothing is read. */
 export const useBookRows = <T extends BookTable>(table: T, query: RowsQuery | undefined) =>
   useBookQuery(table, query).data;
+
+/** Rows of a loan-book table read one by one (`readEach`): the ones the review can read, and why the others can't be. */
+export function useEachBookRow<T extends BookTable>(table: T, query: RowsQuery) {
+  const q = useRows(table, query, { paused: usePaused() });
+  return useMemo(
+    () => (q.data ? readEach(table, q.data.rows) : { read: undefined, unread: [] }),
+    [q.data, table],
+  );
+}
 
 /** One record, read as its type, with the read's state: null when the database doesn't have it. No `id`: nothing is read. */
 export function useBookRecordQuery<T extends BookTable>(

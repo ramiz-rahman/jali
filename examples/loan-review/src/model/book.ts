@@ -200,6 +200,25 @@ export const parse = Object.fromEntries(
   Object.entries(BOOK).map(([name, t]) => [name, reader(t.columns)]),
 ) as { [T in BookTable]: (r: Row) => BookRows[T] };
 
+/**
+ * Rows of a table read one by one: those the review can read, and why each other one couldn't be. For a list a person
+ * picks from (the queue), where one row the review doesn't know must not hide the others. A read the review decides on
+ * (a borrower's mortgages, which qualifying counts) reads whole and fails instead: leaving a row out would change the
+ * answer.
+ */
+export function readEach<T extends BookTable>(table: T, rows: readonly Row[]) {
+  const read: BookRows[T][] = [];
+  const unread: string[] = [];
+  for (const r of rows) {
+    try {
+      read.push(parse[table](r));
+    } catch (e) {
+      unread.push(e instanceof Error ? e.message : String(e));
+    }
+  }
+  return { read, unread };
+}
+
 /** A table's columns that link to another table's rows: what a list of its rows can be "of". */
 type RefColumns<T extends BookTable> = {
   [K in keyof (typeof BOOK)[T]["columns"]]: (typeof BOOK)[T]["columns"][K] extends Ref<string>

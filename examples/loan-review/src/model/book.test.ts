@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { sampleDatabaseSql } from "@jali-examples/shared/data/sample-sql";
-import { BOOK, parse, rateType } from "./book";
+import { BOOK, parse, rateType, readEach } from "./book";
 import { first, purchase } from "./fixtures";
 import { isDecidable, isOpen, isWaiting, queueOrder, statusWords } from "./statuses";
 
@@ -16,6 +16,16 @@ describe("the loan book", () => {
       const columns = ddl.split(/,\s*/).map((c) => c.trim().split(/\s+/)[0]);
       expect(Object.keys(t.columns), name).toEqual(columns);
     }
+  });
+
+  it("reads a list row by row: a row it doesn't know is left out with why, and the others are read", () => {
+    const { read, unread } = readEach("loan_applications", [
+      application,
+      { ...application, id: 99, program: "Portfolio" },
+      { ...application, id: 100 },
+    ]);
+    expect(read.map((a) => a.id)).toEqual([application.id, 100]);
+    expect(unread).toEqual([expect.stringMatching(/^Row 99: program "Portfolio"/)]);
   });
 
   it("reads how the rate moves", () => {

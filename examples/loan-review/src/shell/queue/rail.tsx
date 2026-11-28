@@ -13,7 +13,7 @@ import { useBorrowerName } from "../../data/hooks";
 import type { Application } from "../../model/book";
 import { APPLICATION_STATUS, isWaiting } from "../../model/statuses";
 import { purposeShort } from "../../model/words";
-import { monthDay, usdShort } from "../../ui/format";
+import { monthDay, plural, usdShort } from "../../ui/format";
 import { useChrome } from "../chrome";
 import { CollapseToggle } from "../collapse-toggle";
 import { Portrait } from "../../ui/atoms/portrait";
@@ -29,7 +29,7 @@ export function QueueRail({
   /** In the phone's sheet: always the full list, with nothing to collapse. */
   sheet?: boolean;
 }) {
-  const { rows, waiting } = useQueue();
+  const { rows, waiting, unread } = useQueue();
   const name = useBorrowerName();
   const collapsed = useChrome().queue && !sheet;
   const list = useRef<HTMLDivElement>(null);
@@ -52,6 +52,12 @@ export function QueueRail({
           <b>Underwriting queue</b>
           <span className="pk-meta">
             <span className="rail-count">{waiting}</span> waiting
+            {unread.length ? (
+              <span className="rail-unread" title={unread.join("\n")}>
+                {" · "}
+                {plural(unread.length, "application")} can't be read
+              </span>
+            ) : null}
           </span>
         </div>
         {sheet ? null : (
