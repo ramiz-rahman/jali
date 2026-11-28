@@ -7,6 +7,8 @@ import type { Bond, Equity, Fx, Index, Instrument } from "../types";
 
 /** What the simulator makes up: everything but crypto, whose prices are real (kraken/). */
 export type SimInstrument = Exclude<Instrument, { assetClass: "crypto" }>;
+/** What the simulator walks, and an index is made of: every simulated instrument but an index, which is its members. */
+export type Member = Exclude<SimInstrument, Index>;
 
 /** `vol`: annual volatility, as a real share of its size and kind has: a large, steady business about 0.2, a young
  *  one 0.45 and more. */

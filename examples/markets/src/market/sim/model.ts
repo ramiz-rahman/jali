@@ -15,10 +15,10 @@ import { isBond } from "../classes";
 import type { Bond, Index } from "../types";
 import { ANCHOR_DAY, SLOTS, YEAR_DAYS } from "./clock";
 import { eventsOn, IMPACT, type MarketEvent } from "./calendar";
-import { bondPrice, type SimInstrument } from "./instruments";
+import { scaleOf } from "./dynamics";
+import { bondPrice, type Member, type SimInstrument } from "./instruments";
 import { createRandom, gaussAt, hash, noise, seedOf, STREAM } from "./random";
 
-export type Member = Exclude<SimInstrument, Index>;
 /** One of an index's members, with its weight at the anchor. */
 export interface Weighted {
   inst: Member;
@@ -223,11 +223,6 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
 
   // Each member's closes, from day `from` on: they grow either way as days further from the anchor are asked for.
   const closes = new Map<string, { from: number; levels: number[] }>();
-  const apply = (inst: Member, level: number, move: number) =>
-    isBond(inst) ? level + move : level * Math.exp(move);
-  const undo = (inst: Member, level: number, move: number) =>
-    isBond(inst) ? level - move : level / Math.exp(move);
-
   function memberClose(inst: Member, day: number): number {
     let c = closes.get(inst.symbol);
     if (!c) {
@@ -236,10 +231,10 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     }
     while (day >= c.from + c.levels.length) {
       const d = c.from + c.levels.length;
-      c.levels.push(apply(inst, c.levels[c.levels.length - 1]!, dayMove(inst, d)));
+      c.levels.push(scaleOf(inst).apply(c.levels[c.levels.length - 1]!, dayMove(inst, d)));
     }
     while (day < c.from) {
-      c.levels.unshift(undo(inst, c.levels[0]!, dayMove(inst, c.from)));
+      c.levels.unshift(scaleOf(inst).undo(c.levels[0]!, dayMove(inst, c.from)));
       c.from--;
     }
     return c.levels[day - c.from]!;
@@ -293,6 +288,7 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     const news = newsDayOf(inst, day);
     const events = eventsOn(seed, day);
     const bond = isBond(inst);
+    const scale = scaleOf(inst);
     const sd =
       inst.assetClass === "equity" || inst.assetClass === "fx" ? dayVol(inst.vol) : yieldDay(inst);
     const [f1, f2, b1, b2, b3] =
@@ -320,12 +316,12 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
       walk[k + 1] = walk[k]! + step;
     }
     // Bent to end at the day's close: the factors keep their shape, the day lands where the days say.
-    const target = bond ? close - prev : Math.log(close / prev);
+    const target = scale.diff(close, prev);
     const miss = walk[SLOTS]! - target;
     const at = new Float64Array(SLOTS + 1);
     for (let k = 0; k <= SLOTS; k++) {
       const x = walk[k]! - (k / SLOTS) * miss;
-      at[k] = bond ? prev + x : prev * Math.exp(x);
+      at[k] = scale.apply(prev, x);
     }
     at[SLOTS] = close;
 
@@ -337,8 +333,8 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
       const a = at[k]!;
       const b = at[k + 1]!;
       const band = (sd * Math.sqrt(SHAPE[k]!) * 0.7 * Math.abs(r.gauss())) / Math.sqrt(SLOTS);
-      hi[k] = bond ? Math.max(a, b) + band : Math.max(a, b) * Math.exp(band);
-      lo[k] = bond ? Math.min(a, b) - band : Math.min(a, b) * Math.exp(-band);
+      hi[k] = scale.apply(Math.max(a, b), band);
+      lo[k] = scale.apply(Math.min(a, b), -band);
       // Busier when the price moves, and for a while after news or a release.
       let burst = 1;
       if (news && k >= news.slot) burst += 10 * Math.exp(-(k - news.slot) / 80);
