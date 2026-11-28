@@ -3,37 +3,21 @@
  * and the one that says the audio didn't load.
  */
 import { useEffect } from "react";
-import { Toaster, toast } from "sonner";
-import { useJali, useJaliEvent, useJaliTheme } from "jali-layout/react";
+import { JaliToaster, toast, useJaliToasts } from "@jali-examples/shared/kit/toasts";
 import type { Engine } from "../audio/engine";
-import { useServices, type Notify } from "../services";
-
-/** The app's `notify`, as a toast. */
-export const toastNotify: Notify = (text, { undo } = {}) =>
-  toast(text, { action: undo ? { label: "Undo", onClick: undo } : undefined });
+import { useServices } from "../services";
 
 /** The toasts' gap from what stands along the bottom edge (`--bottom-edge`, shell.css), and from the right edge. */
 const GAP = 12;
 
 export function Toasts() {
-  const jali = useJali();
-  const theme = useJaliTheme();
   const { engine } = useServices();
-  useJaliEvent("toast", (t) =>
-    t.error
-      ? toast.error(t.title, { description: t.description })
-      : toast(t.title, {
-          description: t.description,
-          action: t.undo ? { label: "Undo", onClick: () => jali.actions.undo() } : undefined,
-        }),
-  );
+  useJaliToasts();
   useAudioErrorToast(engine);
   return (
-    <Toaster
-      theme={theme}
+    <JaliToaster
       position="bottom-right"
       offset={{ bottom: `calc(var(--bottom-edge) + ${GAP}px)`, right: GAP }}
-      toastOptions={{ className: "toast" }}
     />
   );
 }

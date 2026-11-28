@@ -10,7 +10,7 @@ import { FIRST_SESSION } from "./sessions/ids";
 import { loadSession } from "./sessions/load";
 import { applySettings } from "./settings";
 import { App } from "./shell/App";
-import { toastNotify } from "./shell/Toasts";
+import { notify } from "@jali-examples/shared/kit/toasts";
 import { installFeel } from "./ui/lib/feel";
 import { startStudio } from "./workspace/createStudioJali";
 // Styles: the layer order is declared in index.html. Then the faces: Chakra Petch for everything, and IBM Plex Mono
@@ -25,7 +25,7 @@ import "./styles/app.css";
 // The sessions' data loads on demand (sessions/load.ts). The transport needs a session to stand on before the first
 // paint: the first one, then the one the layout shows (a link, a reload) if that is another (startStudio).
 await loadSession(FIRST_SESSION);
-const services = createServices({ session: FIRST_SESSION, notify: toastNotify });
+const services = createServices({ session: FIRST_SESSION, notify });
 installFeel();
 applySettings(services.settings);
 connectMediaKeys(services.engine);
