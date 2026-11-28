@@ -14,7 +14,7 @@ import {
   usePaneState,
   type PaneProps,
 } from "jali-layout/react";
-import { stringIn } from "../../state/saved";
+import { oneOf } from "@jali-examples/shared/store";
 import { useSummary } from "../../state/services";
 import { dayNumber } from "../../trip/plan";
 import { useCursorList } from "../../ui/lib/cursor-list";
@@ -34,7 +34,7 @@ function BudgetPane({ node, focused, select, inPeek }: PaneProps) {
   const jali = useJali();
   const summary = useSummary();
   const { plan, budget: b } = summary;
-  const [view, setView] = usePaneState<View>("view", "day", { parse: stringIn("day", "category") });
+  const [view, setView] = usePaneState<View>("view", "day", { parse: oneOf(["day", "category"]) });
   // The cursor is on the day Jali has selected, as in the overview: it starts on the day its followers show.
   const [kept, setCursor] = usePaneState<number>("cursor", 1, { parse: dayNumber });
   const selected = useJaliState((s) => dayNumberOf(s.selection[node.id]?.ref));

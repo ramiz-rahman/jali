@@ -25,7 +25,7 @@ import {
   type PaneProps,
 } from "jali-layout/react";
 import { useServices, useSummary } from "../../state/services";
-import { useStore } from "../../state/store";
+import { useStore } from "@jali-examples/shared/store";
 import { CITY } from "../../trip/cities";
 import { wordsFor } from "../../trip/modes";
 import { candidatesNear } from "../../trip/nearby";

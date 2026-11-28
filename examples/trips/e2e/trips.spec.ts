@@ -422,9 +422,10 @@ test("a city's badge frames the hotel the person stays at now, not the one the b
     .getByRole("button", { name: /Optimise the order to save/ })
     .click();
   await page.evaluate(() => {
-    const plan = JSON.parse(localStorage.getItem("trips:plan:v2") ?? "{}");
-    for (const d of plan.days) if (d.city === "bkk") d.stops = [];
-    localStorage.setItem("trips:plan:v2", JSON.stringify(plan));
+    // Kept with its version beside it: `{ v, data }`.
+    const kept = JSON.parse(localStorage.getItem("trips:plan") ?? "{}");
+    for (const d of kept.data.days) if (d.city === "bkk") d.stops = [];
+    localStorage.setItem("trips:plan", JSON.stringify(kept));
   });
   await page.reload();
   // The whole trip: a badge for each city.

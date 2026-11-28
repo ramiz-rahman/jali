@@ -6,7 +6,7 @@ import { CITIES, CITY, isCity, type CityId } from "../../trip/cities";
 import type { Point } from "../../trip/nearby";
 import { PLACES, type Category, type Place } from "../../trip/places";
 import { haversineKm, travel } from "../../trip/travel";
-import { isNumber, isRecord, stringIn } from "../../state/saved";
+import { finite, isRecord, oneOf } from "@jali-examples/shared/store";
 
 export type Near = "place" | "day" | "anywhere";
 export type ExploreCategory = Exclude<Category, "airport">;
@@ -104,12 +104,14 @@ export const otherCity = (city: CityId) => CITIES.find((c) => c !== city)!;
 export function readFilters(v: unknown): Filters | undefined {
   if (!isRecord(v)) return undefined;
   const city = isCity(v.city) ? v.city : undefined;
-  const category = stringIn<Filters["category"]>("all", "sight", "food", "stay")(v.category);
-  const near = stringIn<Near>("place", "day", "anywhere")(v.near);
-  const { text, within, maxPrice } = v;
+  const category = oneOf<Filters["category"]>(["all", "sight", "food", "stay"])(v.category);
+  const near = oneOf<Near>(["place", "day", "anywhere"])(v.near);
+  const { text } = v;
+  const within = finite(v.within);
+  const maxPrice = finite(v.maxPrice);
   if (!city || !category || !near || typeof text !== "string") return undefined;
-  if (!isNumber(within) || !WITHIN[city].some((w) => w.value === within)) return undefined;
-  if (!isNumber(maxPrice) || !PRICES.some((p) => p.value === maxPrice)) return undefined;
+  if (within === undefined || !WITHIN[city].some((w) => w.value === within)) return undefined;
+  if (maxPrice === undefined || !PRICES.some((p) => p.value === maxPrice)) return undefined;
   return { city, category, near, text, within, maxPrice };
 }
 

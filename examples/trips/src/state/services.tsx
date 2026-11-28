@@ -4,11 +4,11 @@
  * get them when it is made (create-trips-jali.ts).
  */
 import { createContext, useContext, type ReactNode } from "react";
+import { createStore, useStore, type Store } from "@jali-examples/shared/store";
 import type { Plan } from "../trip/plan";
 import { summarise, type TripSummary } from "../trip/summary";
 import { createPlanChanges, type Notify, type PlanChanges } from "./plan-changes";
 import { createPlanStore, type PlanStore } from "./plan-store";
-import { createStore, useStore, type Store } from "./store";
 
 /** What an Explore pane shows, for the map to draw: the pane's id and its result ids. */
 export interface Results {
@@ -40,9 +40,8 @@ export interface Services {
 export function createServices({
   persist = true,
   notify = () => {},
-  plan: initial,
-}: { persist?: boolean; notify?: Notify; plan?: Plan } = {}): Services {
-  const plan = createPlanStore(persist, initial);
+}: { persist?: boolean; notify?: Notify } = {}): Services {
+  const plan = createPlanStore(persist);
   return {
     plan,
     changes: createPlanChanges(plan, notify),

@@ -3,12 +3,12 @@
  * (`services.changes`) or move the workspace (hub.ts).
  */
 import type { Command } from "jali-layout";
+import { themeCommand } from "@jali-examples/shared/theme";
 import type { Services } from "../state/services";
 import { summarise } from "../trip/summary";
 import * as f from "../trip/format";
 import { chooseDay, choosePlace, offerPlace } from "./choosers";
 import { selectPlace, showDay } from "./hub";
-import { toggleTheme } from "./theme";
 
 /** Keys for the commands that have them. */
 export const KEYMAP = { "trips.go": "Mod+K Mod+P", "trips.optimise": "Mod+K Mod+O" };
@@ -92,11 +92,6 @@ export function tripCommands(services: Services): Command[] {
       group: "Trip",
       run: () => services.changes.resetPlan(),
     },
-    {
-      id: "trips.theme",
-      title: "Switch between light and dark",
-      group: "Settings",
-      run: toggleTheme,
-    },
+    themeCommand("trips.theme"),
   ];
 }

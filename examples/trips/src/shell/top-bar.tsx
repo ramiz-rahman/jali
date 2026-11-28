@@ -12,7 +12,7 @@ import {
 import { copyLink, keyHint, runCommand } from "jali-layout";
 import { useJali, useJaliState, useJaliShortcut, useJaliTheme } from "jali-layout/react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/atoms/select";
-import { toggleTheme } from "../workspace/theme";
+import { switchTheme } from "@jali-examples/shared/theme";
 import "./top-bar.css";
 
 export function TopBar() {
@@ -79,7 +79,7 @@ export function TopBar() {
           className="icon-btn"
           aria-label={theme === "dark" ? "Use the light theme" : "Use the dark theme"}
           title={theme === "dark" ? "Light theme" : "Dark theme"}
-          onClick={() => toggleTheme(jali)}
+          onClick={() => switchTheme(jali)}
         >
           {theme === "dark" ? (
             <SunIcon size={18} aria-hidden />

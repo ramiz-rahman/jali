@@ -1,6 +1,30 @@
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it } from "vite-plus/test";
 import { DEFAULT_PLAN, dayTotals, moveStop, setHotel } from "../trip/plan";
 import { createPlanStore, readPlan } from "./plan-store";
+
+describe("keeping the plan on this device", () => {
+  afterEach(() => localStorage.clear());
+  const moved = moveStop(DEFAULT_PLAN, "wat-pho", 2);
+
+  it("keeps each change under trips:plan with its version, and reads it back", () => {
+    createPlanStore().change("Moved Wat Pho", () => moved);
+    expect(JSON.parse(localStorage.getItem("trips:plan")!)).toEqual({ v: 2, data: moved });
+    expect(createPlanStore().get()).toEqual(moved);
+  });
+
+  it("reads a plan kept under the old key, trips:plan:v2, while nothing is kept under the new one", () => {
+    localStorage.setItem("trips:plan:v2", JSON.stringify(moved));
+    expect(createPlanStore().get()).toEqual(moved);
+    // Once the plan is kept under the new key, that is the one read.
+    localStorage.setItem("trips:plan", JSON.stringify({ v: 2, data: DEFAULT_PLAN }));
+    expect(createPlanStore().get()).toEqual(DEFAULT_PLAN);
+  });
+
+  it("gives the bundled plan for the Lisbon trip, kept under trips:plan before versions were kept", () => {
+    localStorage.setItem("trips:plan", JSON.stringify({ version: 1, city: "Lisbon", days: [] }));
+    expect(createPlanStore().get()).toBe(DEFAULT_PLAN);
+  });
+});
 
 describe("the plan's store", () => {
   it("undoes changes, newest first", () => {

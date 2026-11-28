@@ -1,12 +1,14 @@
 /**
  * What is kept on this device is never trusted: the plan and each pane's own state are checked as they are read,
- * and a damaged value gives the default instead of breaking the app (src/stored.ts, `readPlan`). Each test seeds
+ * and a damaged value gives the default instead of breaking the app (src/state/plan-store.ts, `readPlan`). Each test seeds
  * hostile storage, loads the app and uses it, and fails on any uncaught error.
  */
 import { expect, test, type Page } from "@playwright/test";
 import { cancelledByLeaving } from "../../shared/e2e/quality";
 
-const PLAN = "trips:plan:v2";
+const PLAN = "trips:plan";
+/** Where the plan was kept before its version moved into the value. */
+const OLD_PLAN = "trips:plan:v2";
 const PANE_STATE = "trips-thailand:pane-state@2";
 
 const pane = (page: Page, id: string) => page.locator(`.jali-pane[data-pane="${id}"]`);
@@ -47,45 +49,75 @@ async function expectWorking(page: Page) {
   }
 }
 
+/** A plan as the app keeps it: the value with its version beside it. */
+const kept = (plan: unknown) => JSON.stringify({ v: 2, data: plan });
+
 const bundled = async (page: Page) =>
   JSON.parse((await page.evaluate((k) => localStorage.getItem(k), PLAN)) ?? "null");
 
-const hostilePlans: Record<string, string> = {
-  "no hotels or days and modes: null": JSON.stringify({
+/** Damaged plans: text as it is stored, or a value, stored as JSON (kept as the app keeps it, or raw under the old key). */
+const hostilePlans: Record<string, unknown> = {
+  "no hotels or days and modes: null": {
     version: 2,
     budget: 1150,
     hotels: {},
     days: [],
     modes: null,
-  }),
+  },
   "not JSON": "{plan",
   "a number": "42",
-  "days of nulls": JSON.stringify({
+  "days of nulls": {
     version: 2,
     name: "Thailand",
     budget: 1150,
     hotels: { bkk: "h-riverside", hkt: "h-kata" },
     days: [null, null, null, null, null, null, null],
     modes: {},
-  }),
-  "a stop that isn't a place": JSON.stringify({
+  },
+  "a stop that isn't a place": {
     version: 2,
     name: "Thailand",
     budget: "lots",
     hotels: { bkk: "h-riverside", hkt: "h-kata" },
     days: Array.from({ length: 7 }, () => ({ stops: [{ id: "wat-pho" }] })),
     modes: { "wat-arun|wat-pho": { mode: "taxi" } },
-  }),
+  },
 };
+const stored = (v: unknown, as: (v: unknown) => string) => (typeof v === "string" ? v : as(v));
 
 for (const [name, raw] of Object.entries(hostilePlans)) {
   test(`a stored plan with ${name} gives the bundled trip`, async ({ page }) => {
     const seen = errors(page);
-    await loadWith(page, { [PLAN]: raw });
+    await loadWith(page, { [PLAN]: stored(raw, kept) });
+    await expectWorking(page);
+    expect(seen).toEqual([]);
+  });
+
+  test(`a plan kept under the old key with ${name} gives the bundled trip`, async ({ page }) => {
+    const seen = errors(page);
+    await loadWith(page, { [OLD_PLAN]: stored(raw, JSON.stringify) });
     await expectWorking(page);
     expect(seen).toEqual([]);
   });
 }
+
+test("a plan saved under the old key, before its version moved into the value, comes back", async ({
+  page,
+}) => {
+  const seen = errors(page);
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await pane(page, "day")
+    .getByRole("button", { name: /Optimise/ })
+    .click();
+  const optimised = await pane(page, "day").locator(".stop-name").allTextContents();
+  const saved = await bundled(page);
+  // The plan as the earlier build kept it: the plan itself, under the key with its version in the name.
+  await loadWith(page, { [OLD_PLAN]: JSON.stringify(saved.data) });
+  await expect(pane(page, "day").locator(".stop-name")).toHaveText(optimised);
+  expect(seen).toEqual([]);
+});
 
 test("a stored plan with modes: null but otherwise whole gives the bundled trip", async ({
   page,
@@ -99,7 +131,7 @@ test("a stored plan with modes: null but otherwise whole gives the bundled trip"
     .getByRole("button", { name: /Optimise/ })
     .click();
   const saved = await bundled(page);
-  await loadWith(page, { [PLAN]: JSON.stringify({ ...saved, modes: null }) });
+  await loadWith(page, { [PLAN]: kept({ ...saved.data, modes: null }) });
   await expectWorking(page);
   expect(seen).toEqual([]);
 });

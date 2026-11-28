@@ -6,8 +6,14 @@ import { CITIES, type CityId } from "../trip/cities";
 import { isMode, type Mode } from "../trip/modes";
 import { isPlannableIn, placeById } from "../trip/places";
 import { DEFAULT_PLAN, type Day, type Plan } from "../trip/plan";
-import { createStore, type Store } from "./store";
-import { isRecord, saved } from "./saved";
+import {
+  createKeptStore,
+  createStore,
+  isRecord,
+  readKept,
+  type Kept,
+  type Store,
+} from "@jali-examples/shared/store";
 
 export interface PlanStore extends Store<Plan> {
   /** Make a change the person can undo. `label` says what it was ("Optimised Day 1"). */
@@ -20,13 +26,24 @@ export interface PlanStore extends Store<Plan> {
   reset(): void;
 }
 
-// Versioned: a plan saved by an older version of the example (the Lisbon trip) is never read back as this one.
-const KEY = "trips:plan:v2";
+/**
+ * Where the plan is kept, with its shape's version beside it. A value from before versions were kept (0) is read
+ * as a plan too: `readPlan` checks it, so the old Lisbon trip, kept under this key, gives the bundled plan.
+ */
+const KEPT: Kept<Plan> = {
+  key: "trips:plan",
+  version: 2,
+  fallback: DEFAULT_PLAN,
+  parse: (value, version) => (version === 2 || version === 0 ? readPlan(value) : undefined),
+};
+/** Where this trip's plan was kept before, with the version in the key's name: read while nothing is kept under the new one. */
+const BEFORE: Kept<Plan> = { ...KEPT, key: "trips:plan:v2" };
 const HISTORY = 40;
 
-export function createPlanStore(persist = true, initial?: Plan): PlanStore {
-  const store = createStore<Plan>(initial ?? (persist ? saved.read(KEY, readPlan) : DEFAULT_PLAN));
-  if (persist) store.subscribe(() => saved.write(KEY, store.get()));
+export function createPlanStore(persist = true): PlanStore {
+  const store = persist
+    ? createKeptStore({ ...KEPT, fallback: readKept(BEFORE) })
+    : createStore(DEFAULT_PLAN);
   const history: { label: string; plan: Plan }[] = [];
 
   const change = (label: string, fn: (plan: Plan) => Plan) => {

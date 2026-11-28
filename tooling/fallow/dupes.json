@@ -1,7 +1,6 @@
 {
   "kind": "dupes",
   "clone_groups": [
-    "examples/shared/src/store.ts:11-37|examples/trips/src/state/store.ts:7-33",
     "apps/docs/src/samples/reference/profile.tsx:18-48|tooling/size/full.tsx:57-85",
     "examples/markets/src/ui/atoms/select.tsx:10-31|examples/trips/src/ui/atoms/select.tsx:11-32",
     "examples/markets/src/panes/launcher.tsx:100-126|examples/trips/src/panes/launcher/launcher.tsx:69-95",
@@ -21,7 +20,6 @@
     "examples/netrunner/src/panes/wifi/tuner-model.ts:154-159|examples/netrunner/src/scans/channels.ts:180-185",
     "examples/netrunner/testbed/run.mjs:160-169|examples/netrunner/testbed/run.mjs:197-206",
     "examples/shared/src/shell/styles/shell.css:132-145|packages/react/src/styles/workspace.css:35-48",
-    "examples/shared/src/theme.ts:5-9|examples/trips/src/workspace/theme.ts:4-8",
     "examples/netrunner/src/packets/dissect/icmp.ts:163-172|examples/netrunner/src/packets/dissect/icmp.ts:21-30",
     "examples/netrunner/src/styles/panes/wifi.css:42-48|examples/netrunner/src/styles/panes/wifi.css:495-501",
     "examples/loan-review/src/page/definition.ts:33-38|packages/core/tests/fixtures/workspace.ts:278-285",
@@ -35,7 +33,6 @@
     "apps/docs/src/reference/Parts.tsx:7-17|apps/docs/src/reference/Tokens.tsx:138-148"
   ],
   "clone_fingerprints": [
-    "dup:0881aeec:2",
     "dup:1bcf67f0:2",
     "dup:80fa9e21:2",
     "dup:0161c51b:2",
@@ -55,7 +52,6 @@
     "dup:d8d810df:2",
     "dup:db0bbcbb:2",
     "dup:328196a6:2",
-    "dup:c58c49b2:2",
     "dup:633be799:2",
     "dup:bdef20c7:2",
     "dup:75157cec:2",
@@ -69,7 +65,6 @@
     "dup:02e3f026:2"
   ],
   "normalized_clone_fingerprints": [
-    "dup:0847c33a:2",
     "dup:e041235f:2",
     "dup:b17f2e6f:2",
     "dup:611c758f:2",
@@ -89,7 +84,6 @@
     "dup:ffe7d1be:2",
     "dup:6172b506:2",
     "dup:59fdf5c5:2",
-    "dup:57c93dbb:2",
     "dup:db035a6d:2",
     "dup:c507034a:2",
     "dup:c61005ec:2",
