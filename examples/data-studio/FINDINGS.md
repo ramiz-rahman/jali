@@ -45,3 +45,13 @@ Data Studio is built on the public API alone (`@jali/core`, `@jali/react`). Each
 **What happened.** The shared grid's `role="grid"` didn't announce row changes to screen readers (QUALITY-REVIEW P9).
 
 **Now.** Rows are announced through `aria-activedescendant`. The header row is row 1, and the action cell is a gridcell (`examples/shared/src/panes/grid/Grid.tsx`). A list or grid pane in any Jali app needs the same pattern, so the guide to building list panes should show it.
+
+## 5. A pane's `paused` can't be read outside the pane's own component
+
+**Wanted.** The shared data hooks to pause a read while its pane is out of sight, without each pane passing `paused` to each hook.
+
+**What happened.** `usePane()` throws outside a pane, and nothing else says whether the pane a component sits in is paused. Data Studio passes `paused` by prop through every pane and every shared hook (`{ paused }` on six hooks in `examples/shared/src/data/hooks.ts`); Loan review answers the same question with a context of its own and a wrapper around every kind.
+
+**Workaround.** The prop threading, as before (28 Nov 2026, restructure round).
+
+**Suggested change.** A non-throwing `usePaused()` in `@jali/react` (or `usePane({ optional: true })`): `false` outside a pane, the pane's `paused` inside one. The shared hooks would read it themselves, with no provider and no wrapper, and Markets' and Studio's hooks that take `paused` could too.

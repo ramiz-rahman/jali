@@ -21,10 +21,11 @@ vp dev examples/data-studio  # http://localhost:5300, or the next free port
 
 ## The code
 
-- `src/workspace.ts`: the workspace (`createJali`), with Pop out as an experimental command, a table's tab menu, Jali's question in Data Studio's words (`messages`), and a toast naming a pane that fails (`onPaneError`, `examples/shared/src/shell/report.ts`).
-- `src/panes/`: Data Studio's own pane kinds (catalog, query, chart, structure, entity diagram, launcher) and its presets.
-- `src/data/gcat.ts`: the database, as a dataset the shared data layer loads: GCAT's tables, filled with Postgres's `COPY` and keyed after. `scripts/build-gcat.mjs` makes its files from GCAT's own; `src/data/gcat/README.md` says what it changes.
-- The table, record and related panes, the data layer and the top bar come from [`examples/shared`](../shared), which Loan review uses too.
+- `src/workspace/`: the workspace (`index.ts`: `createJali`, with Pop out as an experimental command, a table's tab menu, Jali's question in Data Studio's words (`messages`), and a toast naming a pane that fails (`onPaneError`, `examples/shared/src/shell/report.ts`)), its pane kinds (`kinds.ts`) and its presets (`presets.ts`).
+- `src/panes/kinds/`: Data Studio's own pane kinds (catalog, query, chart, structure, entity diagram, launcher), each with its stylesheet beside it. A kind is called for its ref (`chartKind({ runId })`).
+- `src/ui/lib/`: `useWidth`, which the chart and the diagram draw at.
+- `src/data/gcat.ts`: the database, as a dataset the shared data layer loads: GCAT's tables, filled with Postgres's `COPY` and keyed after, what a record calls the rows that point at it, and what a launch is called (its mission). `scripts/build-gcat.mjs` makes its files from GCAT's own; `src/data/gcat/README.md` says what it changes.
+- The table, record and related panes, the data layer, the top bar and the kit (`openFollowing`, `useSelectionCursor`) come from [`examples/shared`](../shared), which Loan review uses too.
 
 ## The data
 
@@ -33,6 +34,6 @@ From GCAT, the General Catalog of Artificial Space Objects, by Jonathan C. McDow
 ## Tests
 
 - `src/data/gcat.test.ts`: the database as the app loads it: every table and key, and Sputnik as GCAT has it.
-- `src/workspace.test.ts`: the workspace in memory (`memoryLocation`, `memoryStorage`): a reload brings back the layout and a query's draft, a table's tab menu, and the words it overrides.
+- `src/workspace/workspace.test.ts`: the workspace in memory (`memoryLocation`, `memoryStorage`): a reload brings back the layout and a query's draft, a table's tab menu, and the words it overrides.
 - `e2e/`: Data Studio's own browser tests, on their own server: the shared quality checks on every preset in both themes (axe, a 360–2200px width sweep, nothing in the console; `examples/shared/e2e/quality.ts`), and what a link can and can't do to a query and a chart. Run them from the repository's root with `pnpm exec playwright test -c examples/data-studio`.
 - Jali's own browser tests (`e2e/` at the repository's root) also run against this app and Loan review.

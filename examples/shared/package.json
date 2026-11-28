@@ -2,7 +2,7 @@
   "name": "@jali-examples/shared",
   "version": "0.0.0",
   "private": true,
-  "description": "Not an app: the sample database, panes and chrome Data Studio and Loan review share.",
+  "description": "Not an app: the examples' kit, and the database, panes and chrome Data Studio and Loan review run on.",
   "type": "module",
   "exports": {
     "./data": "./src/data/index.ts",
