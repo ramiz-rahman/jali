@@ -1,6 +1,6 @@
 import { DatabaseIcon } from "@phosphor-icons/react/dist/csr/Database";
-import { definePane, useJaliState, type PaneProps } from "jali-layout/react";
-import { useEffect } from "react";
+import { definePane, type PaneProps } from "jali-layout/react";
+import { useSelectionCursor } from "@jali-examples/shared/kit/useSelectionCursor";
 import { PaneGate } from "@jali-examples/shared/panes/shared/PaneGate";
 import { useFocusWhen } from "@jali-examples/shared/panes/shared/useFocusWhen";
 import { useListKeys } from "@jali-examples/shared/panes/shared/useListKeys";
@@ -17,20 +17,19 @@ import { Shell, Empty } from "@jali-examples/shared/panes/shared/states";
 function CatalogPane({ node, paused, focused, openBeside, peek, select }: PaneProps) {
   const q = useCatalog({ paused });
   const tables = q.data ?? [];
-  const selected = useJaliState((s) => s.selection[node.id]?.ref);
-  const at = tables.findIndex(
-    (t) => selected?.kind === "table" && selected.params.table === t.name,
-  );
+  // Nothing selected and no table beside it to start from: the list is on its first table.
+  const { at, moveTo } = useSelectionCursor({
+    node,
+    select,
+    items: tables,
+    refOf: (t) => tableRef(t.name),
+    start: () => tables[0],
+  });
   const sel = Math.max(0, at);
   const setSel = (i: number) => {
     const t = tables[i];
-    if (t) select(tableRef(t.name));
+    if (t) moveTo(t);
   };
-  // Nothing selected and no table beside it to start from: the list is on its first table.
-  const first = tables[0]?.name;
-  useEffect(() => {
-    if (first && !selected) select(tableRef(first));
-  }, [first, selected, select]);
   const ref = useFocusWhen<HTMLDivElement>(focused);
   const listKeys = useListKeys(tables.length, sel, setSel);
 
