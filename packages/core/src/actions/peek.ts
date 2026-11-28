@@ -1,12 +1,11 @@
 import * as core from "../layout/engine";
 import type { NodeId, ObjectRef } from "../layout/types";
 import { refuse, type Outcome, type Snapshot } from "../state/apply";
-import { say } from "../state/messages";
 import { openBeside } from "./open";
 import { peekSheet } from "./peek-sheet";
 import { FOLLOW_MS, follow, followerOnScreen, followLater, sameRef } from "./follow";
 import { own } from "../own";
-import type { Step } from "./step";
+import { layoutNeeded, type Step } from "./step";
 
 /** Close the peek sheet. */
 export const closePeek: Step<[]> = {
@@ -34,12 +33,7 @@ const peekSource = ({ s }: Snapshot) => s.peekSource ?? s.view.focused;
 /** Keep: close the peek, then open its object beside the pane it came from, which must allow `open`. A curated page
  *  in Single view has no layout to open it in: there, a link peeks. */
 export const openPeekBeside: Step<[]> = {
-  check: (x) =>
-    !x.s.view.peek || !peekSource(x)
-      ? refuse("nothing-to-do")
-      : x.s.page?.mode === "single"
-        ? refuse("single-view", say(x).singleNoLayout)
-        : undefined,
+  check: (x) => (!x.s.view.peek || !peekSource(x) ? refuse("nothing-to-do") : layoutNeeded(x)),
   control: (x) => [["open", peekSource(x)]],
   run(x) {
     const ref = x.s.view.peek!,

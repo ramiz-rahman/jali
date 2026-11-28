@@ -17,7 +17,7 @@ import { say } from "../state/messages";
 import { follow, followLater, sameRef, setKept } from "./follow";
 import { own } from "../own";
 import { allows } from "./allow";
-import { uses, type Step } from "./step";
+import { layoutNeeded, uses, type Step } from "./step";
 import { peekSheet } from "./peek-sheet";
 
 /** What a new split or a stack's "+" shows until the person chooses an object: the instance's launcher. */
@@ -365,12 +365,8 @@ export function dismiss({ s, m, ctx }: Snapshot, id: NodeId): Outcome {
 }
 
 /** A new tab of pane `id`: a pane that is there, outside Single view (which has no layout to add a tab to). */
-const tabCheck = ({ s, m }: Snapshot, id: NodeId | undefined) =>
-  s.page?.mode === "single"
-    ? refuse("single-view", say(m).singleNoLayout)
-    : m.pane(id)
-      ? undefined
-      : refuse("not-found");
+const tabCheck = (x: Snapshot, id: NodeId | undefined) =>
+  layoutNeeded(x) ?? (x.m.pane(id) ? undefined : refuse("not-found"));
 
 /** "+" on a tab strip and ⌘K "New tab here": a launcher as a new tab of the pane's stack (or a new stack). */
 export const newTab: Step<[NodeId?]> = {

@@ -49,7 +49,7 @@ import { closeMany } from "../layout/ops/close";
 import { closed } from "./close";
 import { keepOwnRef } from "../pane-kinds";
 import { preset } from "./layout";
-import { refusalOf, type ControlUse, type Step } from "./step";
+import { layoutNeeded, refusalOf, type ControlUse, type Step } from "./step";
 
 const unzoomed = core.tree.unzoom;
 
@@ -695,8 +695,8 @@ function closing(
   const views = ids.filter((id) => m.pane(id)?.role);
   const names = views.map((id) => label(x.env.profile!, m.pane(id)!.role));
   const last = () => refuse("last-pane", names[0] && say(x).lastView(names[0]));
-  if (views.length && x.s.page?.mode === "single")
-    return refuse("single-view", say(x).singleNoLayout);
+  const noLayout = views.length ? layoutNeeded(x) : undefined;
+  if (noLayout) return noLayout;
   // Views first: what closes is recorded where it is once they are out, so Undo never puts it beside a hidden view.
   let layout = x.s.layout,
     view = unzoomed(x.s.view);

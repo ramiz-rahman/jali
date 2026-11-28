@@ -1,7 +1,7 @@
 import * as core from "../layout/engine";
 import type { Edge, NodeId, ViewState } from "../layout/types";
 import { refuse, type Outcome, type Snapshot } from "../state/apply";
-import type { Step } from "./step";
+import { layoutNeeded, type Step } from "./step";
 import { say } from "../state/messages";
 import { reveal } from "./tuck";
 
@@ -67,8 +67,10 @@ export const focusEnd = (x: Snapshot, last: boolean) => {
  * (not a page's Single view) and the app's `allow`.
  */
 export const toggleZoom: Step<[NodeId?]> = {
-  check({ s, m }, id = s.view.focused) {
-    if (s.page?.mode === "single") return refuse("single-view", say(m).singleNoLayout);
+  check(x, id = x.s.view.focused) {
+    const { s, m } = x;
+    const noLayout = layoutNeeded(x);
+    if (noLayout) return noLayout;
     if (!id || !m.pane(id)) return refuse("nothing-to-do");
     if (s.view.zoomed === id) return undefined;
     if (m.panes.length <= 1 && !s.view.zoomed) return refuse("nothing-to-do");
@@ -93,8 +95,10 @@ export const toggleZoom: Step<[NodeId?]> = {
 };
 
 /** What putting pane `id` on the whole screen needs: a layout (not a page's Single view) and the pane on screen. */
-function canEnter({ s, m }: Snapshot, id: NodeId | undefined) {
-  if (s.page?.mode === "single") return refuse("single-view", say(m).singleNoLayout);
+function canEnter(x: Snapshot, id: NodeId | undefined) {
+  const { m } = x;
+  const noLayout = layoutNeeded(x);
+  if (noLayout) return noLayout;
   if (!id || !m.pane(id)) return refuse("not-found");
   return offScreen(m, id) ? refuse("blocked", say(m).notOnScreen(m.title(id))) : undefined;
 }

@@ -1,7 +1,7 @@
 import * as core from "../layout/engine";
 import type { NodeId, TuckRefusal } from "../layout/types";
 import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/apply";
-import type { Step } from "./step";
+import { layoutNeeded, type Step } from "./step";
 import { messagesOf, say } from "../state/messages";
 import { forgetTuck, pushUndo, tuckOrder } from "../state/undo";
 
@@ -37,7 +37,8 @@ export function tuckHome({ s, ctx }: Snapshot, id: NodeId | undefined): NodeId |
  */
 export const tuck: Step<[NodeId?]> = {
   check(x, id) {
-    if (x.s.page?.mode === "single") return refuse("single-view", say(x).singleNoLayout);
+    const noLayout = layoutNeeded(x);
+    if (noLayout) return noLayout;
     const target = tuckTarget(x, id);
     if (!target) return refuse("not-found", say(x).noFocus);
     const r = core.canTuck(x.s.layout, target, x.ctx);

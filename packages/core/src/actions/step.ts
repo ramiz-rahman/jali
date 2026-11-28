@@ -7,7 +7,8 @@
  * length of a link) is the run's to give, and comes back typed when it runs.
  */
 import type { NodeId } from "../layout/types";
-import type { Outcome, RefusalStep, Snapshot } from "../state/apply";
+import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/apply";
+import { say } from "../state/messages";
 import { notAllowed, type PaneControl } from "./allow";
 import type { Arg } from "./args";
 
@@ -54,6 +55,11 @@ export const mapped = <A extends unknown[], B extends unknown[]>(
   control: (x, ...b) => step.control?.(x, ...f(...b)) ?? [],
   run: (x, ...b) => step.run(x, ...f(...b)),
 });
+
+/** The refusal of a step that changes the layout while a curated page shows one view (Single view has no layout to
+ *  change); undefined otherwise. Each step asks it where its own order of refusals puts it. */
+export const layoutNeeded = (x: Snapshot): RefusalStep | undefined =>
+  x.s.page?.mode === "single" ? refuse("single-view", say(x).singleNoLayout) : undefined;
 
 /** The one control a step uses on its pane (default: the focused one). */
 export const uses =
