@@ -3,9 +3,6 @@
    (≥ 1040px): the payment, borrower and property side by side, then the mortgages with us beside the officer (the
    officer across, for a new customer). Medium: two columns. Narrow: one. White cards on the grey ground, apart, so the
    eye takes them one at a time rather than as one ruled form. */
-.rv:has(> .ov) {
-  --rv-max: 1360px;
-}
 .ov {
   display: grid;
   gap: 16px;

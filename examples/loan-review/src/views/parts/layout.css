@@ -12,7 +12,8 @@
   overflow: auto;
   padding: 20px 24px 28px;
   color: var(--text);
-  --rv-max: 1120px;
+  /* Every view stops at the same width, so its cards end where the other tabs' do. */
+  --rv-max: 1360px;
   --ok: var(--act-done);
   --warn: var(--amber);
   --risk: var(--red);
@@ -205,11 +206,14 @@
   color: var(--text-3);
   font-weight: 400;
 }
-/* In a record view's card: each fact a label over its value, the values in a grid that fills the card's width (three
-   across in a wide card), with no rules between: the card holds them together. A single column of facts (Overview's
-   cards) keeps its label beside its value. */
+/* In a record view's card: each fact a label over its value, the values in a grid that fills the card's width (at
+   most three across, however wide the card), with no rules between: the card holds them together. A single column of
+   facts (Overview's cards) keeps its label beside its value. */
 .rv-facts:not([data-cols="1"]) {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(180px, calc((100% - 48px) / 3))), 1fr)
+  );
   gap: 18px 24px;
 }
 /* A phone's card: two across, so a list of facts doesn't run down the screen one by one. */
