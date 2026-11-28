@@ -1,7 +1,8 @@
 import type { NodeId } from "@jali/core";
 import { useRef, useState, type CSSProperties } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { cssString, observeResize } from "@jali/core/adapter";
+import { observeResize } from "@jali/core/adapter";
+import { useStore } from "../state/context";
 
 /**
  * The strip's one underline, under the shown tab: a single element, so it runs unbroken under the tab and its close
@@ -10,6 +11,7 @@ import { cssString, observeResize } from "@jali/core/adapter";
  * change. The observers are set up once per shown tab, not on every render.
  */
 export function TabIndicator({ active, hidden }: { active: NodeId; hidden: boolean }) {
+  const { port } = useStore().dom;
   const [box, setBox] = useState<CSSProperties | null>(null);
   const line = useRef<HTMLSpanElement>(null);
   useIsomorphicLayoutEffect(() => {
@@ -17,7 +19,7 @@ export function TabIndicator({ active, hidden }: { active: NodeId; hidden: boole
     const el = line.current?.parentElement;
     if (!el || hidden) return setBox(null);
     const measure = () => {
-      const tab = el.querySelector<HTMLElement>(`[role="tab"][data-tab=${cssString(active)}]`);
+      const tab = port.tab(el, active);
       if (!tab) return setBox(null);
       const rects = [tab.getBoundingClientRect()];
       const close = tab.parentElement?.querySelector<HTMLElement>(".jali-tab-close");
@@ -73,7 +75,7 @@ export function TabIndicator({ active, hidden }: { active: NodeId; hidden: boole
       sizes?.disconnect();
       offWindow?.();
     };
-  }, [active, hidden]);
+  }, [port, active, hidden]);
   return (
     <span
       ref={line}

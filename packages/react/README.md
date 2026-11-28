@@ -12,6 +12,7 @@ The React half of [`jali-layout`](../jali): an internal workspace package, never
 - `src/page/`: the curated page (`definePage`, its contract and its parts).
 - `src/chrome/`, `src/dialogs/`, `src/dividers/`, `src/a11y/`, `src/icons/`: the shelf, switcher and peek; the dialogs; dividers; shared keyboard and focus primitives; icons.
 - `src/features/`: the opt-in features (`palette()`, `rename()`, `popOut()`, `pressed()` ...) and the typed map of the parts they render (`feature-parts.ts`).
+- `src/dom/`: React's markup as core finds it (`port.ts`, core's `DomPort`), the DOM ids of a pane's parts, the data-* flag, and what the sideways lists share (`scroll.ts`: edge fades, items scrolled out, revealing an item).
 - `src/styles/`: one stylesheet per part, all in the `jali` cascade layer (`index.css` is `jali/styles.css`).
 - `src/parts.ts`: the catalogue of public parts (classes and data attributes) the docs and tests read.
 

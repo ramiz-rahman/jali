@@ -1,4 +1,5 @@
-import { cssString, can, scrolledFromStart, observeResize } from "@jali/core/adapter";
+import { can, observeResize } from "@jali/core/adapter";
+import { fadeEdges, revealTab, scrolledOut } from "../dom/scroll";
 import type { NodeId } from "@jali/core";
 import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
@@ -14,9 +15,6 @@ import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
 import { TabOverflow } from "./TabOverflow";
 import { ICON } from "../icons/sized";
 import { useRovingKeys } from "../a11y/roving";
-
-/** The edge fade's width (pane.css): a revealed tab clears it, unless it is at the strip's end. */
-const FADE = 24;
 
 type Ref<T> = RefObject<T | null>;
 
@@ -53,27 +51,6 @@ function roomOf(bar: HTMLElement, shown: HTMLElement | null): string {
 }
 
 /**
- * Keep the active tab visible by scrolling only the tab strip (scrollIntoView would also move the layout). Measured
- * against the strip itself (a tab's offsetLeft is from the header). A tab wider than the strip shows its start.
- */
-function revealTab(el: HTMLDivElement | null) {
-  const strip = el?.closest<HTMLElement>(".jali-tabs");
-  if (!el || !strip) return;
-  // Measured from the strip's start: its left, or its right when the strip reads right to left.
-  const { pos, rtl } = scrolledFromStart(strip);
-  const r = el.getBoundingClientRect(),
-    box = strip.getBoundingClientRect();
-  const start = (rtl ? box.right - r.right : r.left - box.left) + pos;
-  const end = start + el.offsetWidth;
-  const view = strip.clientWidth;
-  const scrollTo = (p: number) => (strip.scrollLeft = rtl ? -p : p);
-  // A tab that fills the strip (shortened to fit, pane.css) shows from its start, with no fade before it.
-  if (end - start >= view - 1) scrollTo(start);
-  else if (start < pos + (pos > 0 ? FADE : 0)) scrollTo(Math.max(0, start - FADE));
-  else if (end > pos + view) scrollTo(end - view + FADE);
-}
-
-/**
  * The scrolling part keeps room for the whole shown tab (pane.css): pinned tabs give way for it first. Whole: its
  * width with its title uncut, since tabs share a short strip by giving up some of their titles.
  */
@@ -86,17 +63,6 @@ function keepShownRoom(el: HTMLElement, shown: HTMLElement | null): number {
   if (el.style.getPropertyValue("--jali-shown-tab") !== `${want}px`)
     el.style.setProperty("--jali-shown-tab", `${want}px`);
   return want;
-}
-
-/** Out of view: tabs past either edge, the shown tab too once you scroll it away. */
-function outOfView(el: HTMLElement): number {
-  const box = el.getBoundingClientRect();
-  let n = 0;
-  el.querySelectorAll<HTMLElement>("[data-tab]").forEach((t) => {
-    const r = t.getBoundingClientRect();
-    if (r.left < box.left - 1 || r.right > box.right + 1) n++;
-  });
-  return n;
 }
 
 /**
@@ -126,16 +92,6 @@ function overflows(
   return cameIn.current === room || need > el.clientWidth + freed + 1;
 }
 
-/**
- * Fade an edge that has tabs past it, so a cut-off tab reads as "more this way" (like the shelf). No fade while the
- * shown tab fills the strip: it is shortened to fit, and a fade would hide its ×.
- */
-function fadeEdges(el: HTMLElement, fills: boolean) {
-  const { pos, max, rtl } = scrolledFromStart(el);
-  el.toggleAttribute(rtl ? "data-fade-r" : "data-fade-l", !fills && pos > 1);
-  el.toggleAttribute(rtl ? "data-fade-l" : "data-fade-r", !fills && pos < max - 1);
-}
-
 /** What the strip reads of the instance: a curated page, a tab dragged over it, the direction, the tab renamed. */
 function useStripUi() {
   // A curated page, or an instance without a launcher: no "+" (its views come from the page's tabs).
@@ -149,15 +105,14 @@ function useStripUi() {
 }
 
 /** A tab's menu: where it is open, and focus back to its tab when it closes. */
-function useTabMenu(bar: Ref<HTMLDivElement>) {
+function useTabMenu(store: JaliStore, bar: Ref<HTMLDivElement>) {
   const [menu, setMenu] = useState<PaneMenuAt | null>(null);
   const closeMenu = useCallback(
     (refocus: boolean) => {
       setMenu(null);
-      if (menu && refocus)
-        bar.current?.querySelector<HTMLElement>(`[data-tab=${cssString(menu.pane)}]`)?.focus();
+      if (menu && refocus && bar.current) store.dom.port.tab(bar.current, menu.pane)?.focus();
     },
-    // Made again when the menu changes; the bar is a ref.
+    // Made again when the menu changes; the store is the instance's and the bar a ref.
     // oxlint-disable-next-line react/exhaustive-deps
     [menu],
   );
@@ -183,13 +138,14 @@ function useOverflow(strip: Ref<HTMLDivElement>, bar: Ref<HTMLDivElement>, laidO
     if (!el) return;
     const shown = el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
     const want = keepShownRoom(el, shown);
-    let n = outOfView(el);
+    let n = scrolledOut(el, "[data-tab]").length;
     const over = overflows(el, bar.current, shown, cameIn);
     setOverflowing(over);
     // Never "+0" on a strip that overflows by less than a tab's rounding.
     if (over) n = Math.max(n, 1);
     if (counted.current !== n) setHiddenCount((counted.current = n));
-    fadeEdges(el, !!shown && want >= el.clientWidth - 1);
+    // No fade while the shown tab fills the strip: it is shortened to fit, and a fade would hide its ×.
+    fadeEdges(el, el, !!shown && want >= el.clientWidth - 1);
   };
   // Measures again when the tabs' sizes or what is hidden change; the strip and the bar are refs.
   // oxlint-disable-next-line react/exhaustive-deps
@@ -324,7 +280,7 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
 
   const strip = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const { menu, setMenu, closeMenu } = useTabMenu(bar);
+  const { menu, setMenu, closeMenu } = useTabMenu(store, bar);
   const laidOut = `${group.active} ${tabs.map((t) => `${t.node.id}:${+!!t.node.pinned}${+t.tucked}${+t.folded}`)}`;
   const { overflowing, hiddenCount, measure } = useOverflow(strip, bar, [
     laidOut,

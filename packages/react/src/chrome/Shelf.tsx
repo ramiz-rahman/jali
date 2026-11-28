@@ -1,4 +1,5 @@
-import { own, cssString, flashTab, observeResize, scrolledFromStart } from "@jali/core/adapter";
+import { own, cssString, flashTab, observeResize } from "@jali/core/adapter";
+import { fadeEdges, scrolledOut } from "../dom/scroll";
 import type { Messages, PaneActivity } from "@jali/core";
 import type { Model, TuckedEntry } from "@jali/core/adapter";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
@@ -68,24 +69,6 @@ function useGroups(tuckedItems: TuckedEntry[]) {
   }, [tuckedItems]);
 }
 
-/** Chips past the start (left, or right when the shelf reads right to left) and past the end fade their edges. */
-function fadeEdges(sc: HTMLElement, b: HTMLElement) {
-  const { pos, max, rtl } = scrolledFromStart(sc);
-  b.toggleAttribute(rtl ? "data-fade-r" : "data-fade-l", pos > 1);
-  b.toggleAttribute(rtl ? "data-fade-l" : "data-fade-r", pos < max - 1);
-}
-
-/** The chips scrolled out of view. */
-function chipsOut(sc: HTMLElement): string[] {
-  const box = sc.getBoundingClientRect();
-  const out: string[] = [];
-  sc.querySelectorAll<HTMLElement>("[data-chip]").forEach((c) => {
-    const cr = c.getBoundingClientRect();
-    if (cr.left < box.left - 1 || cr.right > box.right + 1) out.push(c.dataset.chip!);
-  });
-  return out;
-}
-
 /**
  * Fade edges and the +N list: chips scrolled out of view. Measured again when what its chips show changes (and so
  * their widths), or the +N list comes or goes beside them, not on every render (`shown`); the scroller's own size is
@@ -101,8 +84,9 @@ function useShelfMeasure(
     const sc = scroller.current,
       b = bar.current;
     if (!sc || !b) return;
+    // Chips past the start (left, or right when the shelf reads right to left) and past the end fade their edges.
     fadeEdges(sc, b);
-    const out = chipsOut(sc);
+    const out = scrolledOut(sc, "[data-chip]").map((c) => c.dataset.chip!);
     // Set only when it changed: a functional update right after a commit renders the shelf again to find it the same.
     if (!shallow(shownOut.current, out)) {
       shownOut.current = out;

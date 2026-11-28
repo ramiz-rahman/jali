@@ -240,6 +240,7 @@ export {
   focusPane,
   focusShelf,
   focusShelfChip,
+  focusTab,
   keepPaneFocus,
   shownShelf,
 } from "./dom/focus";

@@ -28,16 +28,14 @@ import { useInert } from "./inert";
 import { useHasHeaderControls } from "./header-slot";
 import { useNarrowHeader } from "./header-width";
 import { useWorkspaceLabel } from "../a11y/landmark";
-import { panelId, tabId, titleId } from "../ids";
+import { panelId, tabId, titleId } from "../dom/ids";
+import { flag } from "../dom/attrs";
 
 interface Props {
   frame: Frame;
   chrome: Chrome;
   dropTarget: boolean;
 }
-
-/** A data-* flag: present when on, absent (not "false") when off. */
-const flag = (on: boolean | undefined) => on || undefined;
 
 /** Shift+F10 or the menu key. */
 const isMenuKey = (e: KeyboardEvent) => e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey);

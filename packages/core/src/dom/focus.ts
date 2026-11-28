@@ -117,3 +117,10 @@ export function flashTab(dom: JaliDom, paneId: NodeId) {
     if (el) dom.port.flash(el);
   });
 }
+
+/** Focus pane `paneId`'s tab, if a strip shows one, without scrolling (its strip reveals it); says whether it did. */
+export function focusTab(dom: JaliDom, paneId: NodeId): boolean {
+  const el = dom.port.tab(dom.root(), paneId);
+  el?.focus({ preventScroll: true });
+  return !!el;
+}

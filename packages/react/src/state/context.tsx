@@ -13,7 +13,7 @@ import {
 } from "react";
 import type { JaliStore } from "@jali/core/adapter";
 import type { ReactEnv } from "../define";
-import { reactDom } from "../dom";
+import { reactDom } from "../dom/port";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
 declare const process: { env: { NODE_ENV?: string } };
@@ -65,7 +65,7 @@ function useDomScope(store: JaliStore) {
 }
 
 export function StoreProvider({ store, children }: { store: JaliStore; children?: ReactNode }) {
-  // The core finds React's elements through this port (dom.ts). Giving it is idempotent, so it is safe in render, and
+  // The core finds React's elements through this port (dom/port.ts). Giving it is idempotent, so it is safe in render, and
   // it is in place before any effect or event of the instance runs. So is the DOM scope.
   store.dom.use(reactDom);
   useDomScope(store);

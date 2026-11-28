@@ -5,7 +5,7 @@
  * The field only draws it (RenameField.tsx). Only the field imports this, so an instance without `rename()` ships none.
  */
 import type { NodeId } from "@jali/core";
-import { cssString, paneDomId } from "@jali/core/adapter";
+import { focusTab } from "@jali/core/adapter";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../state/context";
 
@@ -35,10 +35,7 @@ export function useRenameSession(pane: NodeId, title: string) {
       // Only into the gap the field left: focus the person (or a field opened since) put elsewhere stays there.
       const at = document.activeElement;
       if (store.ended() || (at && at !== document.body)) return;
-      (
-        store.dom.root().querySelector<HTMLElement>(`[role="tab"][data-tab=${cssString(pane)}]`) ??
-        document.getElementById(paneDomId(store.dom.id, pane))
-      )?.focus({ preventScroll: true });
+      if (!focusTab(store.dom, pane)) store.dom.pane(pane)?.focus({ preventScroll: true });
     });
 
   /** Ends the session, focusing the tab (or the pane) again when it ended from the keyboard. */

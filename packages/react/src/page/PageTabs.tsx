@@ -5,7 +5,7 @@ import { useLandmarkName } from "../a11y/landmark";
 import { useGeometry, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { useKeymap } from "../state/ssr";
-import { revealInList } from "../chrome/SwitcherItem";
+import { revealInList } from "../dom/scroll";
 
 /**
  * The page's tabs. Single: one is selected, the view on screen. Split view: the tabs are a palette of views; each is

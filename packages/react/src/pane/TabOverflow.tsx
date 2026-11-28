@@ -1,4 +1,4 @@
-import { own, cssString, mostPressing, roleOf, titleOf } from "@jali/core/adapter";
+import { own, focusTab, mostPressing, roleOf, titleOf } from "@jali/core/adapter";
 import type { Messages, NodeId, PaneActivity } from "@jali/core";
 import { useCallback, useRef, useState } from "react";
 import { useJaliIcons } from "../icons/context";
@@ -9,6 +9,7 @@ import { useStore, type ReactJaliStore } from "../state/context";
 import { KindIcon } from "./icons";
 import { Activity, shelfActivity } from "./Activity";
 import { ICON } from "../icons/sized";
+import { flag } from "../dom/attrs";
 import type { JaliIcons } from "../icons/types";
 
 type TabWords = Messages["tabs"];
@@ -109,9 +110,6 @@ function ItemMark(props: { on: boolean; icon: JaliIcons["fold"]; text: string })
     </small>
   );
 }
-
-/** A data-* or ARIA flag: present when on, absent (not "false") when off. */
-const flag = (on: boolean) => on || undefined;
 
 /** What an item says it is beyond its name: folded, or tucked. */
 const itemDescription = (tw: TabWords, folded: boolean, tucked: boolean) =>
@@ -245,12 +243,7 @@ export function TabOverflow({
   const choose = (id: NodeId) => {
     setOpen(false);
     onChoose(id);
-    requestAnimationFrame(() =>
-      store.dom
-        .root()
-        .querySelector<HTMLElement>(`[role="tab"][data-tab=${cssString(id)}]`)
-        ?.focus({ preventScroll: true }),
-    );
+    requestAnimationFrame(() => focusTab(store.dom, id));
   };
   const said = buttonWords(tw, folded, tabs.length, hiddenCount, behind);
   const menu = menuWords(words, folded);

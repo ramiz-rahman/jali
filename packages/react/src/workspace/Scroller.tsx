@@ -21,7 +21,7 @@ import {
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useGeometry, useUi } from "../state/select";
 import { useStore } from "../state/context";
-import { STRIP_VIEWPORT } from "../dom";
+import { STRIP_VIEWPORT } from "../dom/port";
 
 type Store = ReturnType<typeof useStore>;
 

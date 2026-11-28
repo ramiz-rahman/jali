@@ -1,5 +1,5 @@
 import { own, can, roleOf, titleOf, startPaneDrag } from "@jali/core/adapter";
-import { panelId, tabId, titleId } from "../ids";
+import { panelId, tabId, titleId } from "../dom/ids";
 import type { Direction, NodeId, PaneNode } from "@jali/core";
 import { useRef, type KeyboardEvent } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
@@ -13,6 +13,7 @@ import { renameFieldOf } from "./rename";
 import type { PaneMenuAt } from "./PaneMenu";
 import { UnsavedMark } from "./Unsaved";
 import { ICON } from "../icons/sized";
+import { flag } from "../dom/attrs";
 import type { JaliIcons } from "../icons/types";
 
 /** What a tab needs from its strip: where it is, and what the strip decides for all its tabs. */
@@ -37,9 +38,6 @@ export interface TabItemProps {
   /** Its size may have changed (its title, marks or unsaved mark did): the strip measures again. */
   onLaidOut: () => void;
 }
-
-/** A data-* flag: present when on, absent (not "false") when off. */
-const flag = (on: boolean) => on || undefined;
 
 /**
  * What the tab's own pane reports: its live title, data-* attributes, unsaved mark and what it is doing. Measured

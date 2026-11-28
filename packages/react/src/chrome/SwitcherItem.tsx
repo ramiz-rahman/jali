@@ -6,20 +6,7 @@ import { UnsavedMark, useUnsavedOf } from "../pane/Unsaved";
 import { useStore } from "../state/context";
 import { useModelValue, usePaneAttributesOf, useUi } from "../state/select";
 import { ICON } from "../icons/sized";
-
-/**
- * Scrolls the switcher's own list so the selected entry is in it, and nothing else: `scrollIntoView` would also scroll
- * the page to this instance, pulling the reader away from wherever they are (a docs page with several instances).
- */
-export function revealInList(el: HTMLElement | null) {
-  const list = el?.parentElement;
-  if (!el || !list) return;
-  // By the boxes on screen, so it reads the same right to left, where scrollLeft counts down from 0.
-  const r = el.getBoundingClientRect();
-  const l = list.getBoundingClientRect();
-  if (r.left < l.left) list.scrollLeft -= l.left - r.left;
-  else if (r.right > l.right) list.scrollLeft += r.right - l.right;
-}
+import { revealInList } from "../dom/scroll";
 
 /** One pane in Single view's switcher. */
 export function SwitcherItem({

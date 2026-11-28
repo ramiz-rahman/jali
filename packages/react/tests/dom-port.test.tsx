@@ -20,7 +20,7 @@ import {
   type DomPort,
 } from "@jali/core/adapter";
 import { JaliRoot, definePane } from "@jali/react";
-import { reactDom } from "../src/dom";
+import { reactDom } from "../src/dom/port";
 import { defaultFeatures, urlSync } from "./features";
 
 const note = definePane("note", {
