@@ -41,7 +41,8 @@ import {
 } from "#src/live/connection-model.ts";
 import { linkStore } from "#src/live/link.ts";
 import { RemoteState } from "#src/ui/molecules/remote-state.tsx";
-import { Causes, Empty, Failed, Loading } from "#src/ui/molecules/states.tsx";
+import { Empty, Failed, Loading } from "#src/ui/molecules/states.tsx";
+import { Causes } from "./causes";
 import { useStore } from "#src/ui/lib/use-store.ts";
 import { Live } from "#src/ui/atoms/badges.tsx";
 import { PaneBody } from "#src/ui/molecules/pane-body.tsx";

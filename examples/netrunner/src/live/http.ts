@@ -196,6 +196,18 @@ export interface Failure {
   why: string;
 }
 
+const AND = new Intl.ListFormat("en", { type: "conjunction" });
+
+/**
+ * Failures grouped by why, in the order first seen: what failed for the same reason is named together, so a cut
+ * connection is said once, not once for every stage that needed it.
+ */
+export function byCause(failures: readonly Failure[]): { why: string; what: string }[] {
+  const whats = new Map<string, string[]>();
+  for (const f of failures) whats.set(f.why, [...(whats.get(f.why) ?? []), f.what]);
+  return [...whats].map(([why, what]) => ({ why, what: AND.format([...new Set(what)]) }));
+}
+
 export function failure(error: unknown): string {
   if (error instanceof DOMException && error.name === "TimeoutError")
     return "The request timed out. Check connectivity and retry.";

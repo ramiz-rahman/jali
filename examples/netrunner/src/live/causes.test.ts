@@ -1,6 +1,6 @@
-/** Failures said once per cause (states.tsx), so a cut connection isn't repeated for everything that needed it. */
+/** Failures said once per cause (http.ts `byCause`), so a cut connection isn't repeated for everything that needed it. */
 import { describe, expect, it } from "vitest";
-import { byCause } from "./states";
+import { byCause } from "./http";
 
 const OFFLINE = "The browser could not reach the source. Check connectivity and retry.";
 

@@ -25,7 +25,14 @@ const probeParams = { domain: String };
 /** Up to this many names in the certificates, the list starts open; more, and it waits to be asked for. */
 const NAMES_OPEN = 12;
 
-/** A section's state, with the probe's own word for one that has not run. */
+/** Under a source that asked to be left alone for a while: until when, and that a new Probe waits too. */
+const cooldownNote = (at: number) => (
+  <p className="hs-note">
+    Retry after {new Date(at).toLocaleTimeString()}. A new Probe respects this cooldown too.
+  </p>
+);
+
+/** A section's state, in the probe's own words for one that has not run and one held back. */
 function Section<T>(props: {
   value: Remote<T>;
   label: string;
@@ -36,6 +43,7 @@ function Section<T>(props: {
     <RemoteState
       {...props}
       idle={<Empty title={`${props.label} has not run`}>Press Probe to query this source.</Empty>}
+      cooldownNote={cooldownNote}
     />
   );
 }

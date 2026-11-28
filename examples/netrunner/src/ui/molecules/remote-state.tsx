@@ -26,6 +26,7 @@ export function RemoteState<T>({
   label,
   retry,
   idle = null,
+  cooldownNote,
   children,
 }: {
   value: Remote<T>;
@@ -34,6 +35,8 @@ export function RemoteState<T>({
   retry: () => void;
   /** What to show before anything has been asked for. */
   idle?: ReactNode;
+  /** Under a failure whose retry is held back, until when (`at`, ms): the caller's own words. */
+  cooldownNote?: (at: number) => ReactNode;
   children: (data: T) => ReactNode;
 }) {
   const retryAt = value.status === "failed" ? value.retryAt : undefined;
@@ -49,12 +52,7 @@ export function RemoteState<T>({
           <Failed title={`${label} unavailable`} retry={canRetry ? retry : undefined}>
             {value.error}
           </Failed>
-          {!canRetry && retryAt ? (
-            <p className="hs-note">
-              Retry after {new Date(retryAt).toLocaleTimeString()}. A new Probe respects this
-              cooldown too.
-            </p>
-          ) : null}
+          {!canRetry && retryAt && cooldownNote ? cooldownNote(retryAt) : null}
         </>
       );
     case "ready":

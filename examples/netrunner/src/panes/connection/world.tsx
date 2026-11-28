@@ -19,7 +19,7 @@ import {
 import { DEFAULT_PLACES, MLAB, mostBytes, PLACES } from "#src/live/mlab-model.ts";
 import type { Direction } from "#src/live/http.ts";
 import { linkStore } from "#src/live/link.ts";
-import { Causes } from "#src/ui/molecules/states.tsx";
+import { Causes } from "./causes";
 import { useStore } from "#src/ui/lib/use-store.ts";
 
 /** Decimal megabytes, or gigabytes from a thousand of them. */
