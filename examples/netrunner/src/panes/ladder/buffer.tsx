@@ -7,8 +7,10 @@
 import { useRef, type PointerEvent } from "react";
 import type { Arrow, Chapter } from "#src/packets/ladder.ts";
 import type { Layer } from "#src/packets/types.ts";
+import { pad2 } from "#src/format.ts";
 
-export const chapterNumber = (k: number) => String(k + 1).padStart(2, "0");
+/** A chapter's number, from its index: "01" for the first. */
+export const chapterNumber = (k: number) => pad2(k + 1);
 
 export function LadderBuffer({
   arrows,

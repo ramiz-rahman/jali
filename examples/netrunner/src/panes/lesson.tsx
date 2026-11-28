@@ -22,6 +22,7 @@ import { progressStore, recordVisit } from "#src/course/progress.ts";
 import { resolveTarget, type Resolved } from "#src/course/refs.ts";
 import type { Lesson as LessonData, Step as StepData } from "#src/course/types.ts";
 import { captureMark, captureTitle } from "#src/packets/captures.ts";
+import { pad2 } from "#src/format.ts";
 import { guessOs, OS_LABEL, type Os } from "#src/scans/commands.ts";
 import { CommandLine } from "./scans/recipe";
 import { kindsOf, useLab, type Lab } from "./lab";
@@ -174,7 +175,7 @@ function Step({ data, page, paused, select, openHere, peek, lab }: StepProps) {
       {/* The lesson in one line, its promise on the first page only, and where you are in it. */}
       <header className="lesson-head">
         <p className="lesson-kicker">
-          <span>Lesson {pad(index + 1)}</span>
+          <span>Lesson {pad2(index + 1)}</span>
           <span className="lesson-minutes">{data.minutes} min</span>
         </p>
         <h2>{data.title}</h2>
@@ -188,9 +189,9 @@ function Step({ data, page, paused, select, openHere, peek, lab }: StepProps) {
           {/* The check's heading says what it is; a step says where it is. */}
           {check ? null : (
             <p className="lesson-count">
-              Step <span className="lesson-num">{pad(page + 1)}</span> of{" "}
+              Step <span className="lesson-num">{pad2(page + 1)}</span> of{" "}
               <span className="lesson-num" data-total="">
-                {pad(data.steps.length)}
+                {pad2(data.steps.length)}
               </span>
             </p>
           )}
@@ -242,7 +243,8 @@ function Step({ data, page, paused, select, openHere, peek, lab }: StepProps) {
           ) : following ? (
             <div className="lesson-next">
               <p className="lesson-next-title">
-                <span className="lesson-next-label">Lesson {pad(index + 2)}</span> {following.title}
+                <span className="lesson-next-label">Lesson {pad2(index + 2)}</span>{" "}
+                {following.title}
               </p>
               <Button
                 size="sm"
@@ -260,8 +262,6 @@ function Step({ data, page, paused, select, openHere, peek, lab }: StepProps) {
     </div>
   );
 }
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 const NONE: number[] = [];
 
@@ -283,7 +283,7 @@ function StepTrack({ titles, stateOf, go }: PagesNav) {
     <ol className="lesson-track" aria-label="Pages">
       {titles.map((title, i) => (
         <li key={i} data-check={i === last ? "" : undefined}>
-          <Tooltip content={i === last ? title : `${pad(i + 1)} · ${title}`}>
+          <Tooltip content={i === last ? title : `${pad2(i + 1)} · ${title}`}>
             <button
               type="button"
               className="lesson-seg"
@@ -317,7 +317,7 @@ function StepOutline({ titles, stateOf, go }: PagesNav) {
               onClick={() => go(i)}
             >
               <span className="lesson-outline-num" aria-hidden>
-                {i === last ? <ListChecks size={13} strokeWidth={2} /> : pad(i + 1)}
+                {i === last ? <ListChecks size={13} strokeWidth={2} /> : pad2(i + 1)}
               </span>
               <span>{title}</span>
             </button>

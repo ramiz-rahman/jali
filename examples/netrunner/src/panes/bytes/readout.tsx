@@ -8,13 +8,12 @@
  */
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { hex, hex16, hex8 } from "#src/packets/bytes.ts";
 import { valueParts } from "#src/packets/fields.ts";
 import type { Field } from "#src/packets/types.ts";
 import { useDecoded, useFxLevel } from "#src/ui/lib/motion.ts";
 import { bigOf, charOf, decode, type Decoding } from "./decode";
 import { pathNames, unitsIn, type Unit, type Units } from "./units";
-
-const hex2 = (n: number) => n.toString(16).padStart(2, "0");
 
 /** How many bytes the readout spells out before it says how many more there are. */
 const SHOWN = 8;
@@ -261,7 +260,7 @@ function Body({
 
       <p className="pk-ro-where">
         {span.length
-          ? `${span.length === 1 ? "1 byte" : `${span.length} bytes`} from offset ${span.offset} (0x${hex2(span.offset).padStart(4, "0")})`
+          ? `${span.length === 1 ? "1 byte" : `${span.length} bytes`} from offset ${span.offset} (${hex16(span.offset)})`
           : "No bytes on this packet: worked out from earlier ones"}
       </p>
     </>
@@ -295,7 +294,7 @@ function Tiles({
     >
       {shown.map((b, k) => (
         <li key={k} className="pk-tile" data-dim={inFocus(k) ? undefined : ""}>
-          <b>{hex2(b)}</b>
+          <b>{hex8(b)}</b>
           {d.reading !== "none" ? <i>{d.reading === "decimal" ? b : charOf(b)}</i> : null}
         </li>
       ))}
@@ -322,6 +321,8 @@ function rawHex(main: string, bytes: Uint8Array): boolean {
     .replace(/[:\s-]/g, "")
     .toLowerCase();
   if (!/^[0-9a-f]+$/.test(digits) || digits.length < 4) return false;
-  const hex = Array.from(bytes, hex2).join("");
-  return hex.startsWith(digits) || digits.startsWith(hex) || bigOf(bytes).toString(16) === digits;
+  const spelt = hex(bytes);
+  return (
+    spelt.startsWith(digits) || digits.startsWith(spelt) || bigOf(bytes).toString(16) === digits
+  );
 }

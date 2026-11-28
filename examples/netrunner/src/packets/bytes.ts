@@ -88,6 +88,9 @@ const HEX = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"
 
 export const hex = (b: Uint8Array, sep = ""): string => Array.from(b, (x) => HEX[x]).join(sep);
 
+/** One byte as two hex digits: "0a". */
+export const hex8 = (n: number) => n.toString(16).padStart(2, "0");
+
 export const hex16 = (n: number) => `0x${n.toString(16).padStart(4, "0")}`;
 
 export const mac = (b: Uint8Array): string => hex(b, ":");

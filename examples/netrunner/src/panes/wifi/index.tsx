@@ -30,6 +30,7 @@ import {
   type BandReport,
 } from "#src/scans/channels.ts";
 import type { Band, WifiNetwork } from "#src/scans/types.ts";
+import { plural } from "#src/format.ts";
 import { Empty } from "#src/ui/molecules/states.tsx";
 import { defineScanPane, type ScanPaneProps } from "../scan-pane";
 import { ChannelTuner } from "./tuner";
@@ -408,7 +409,7 @@ function WifiView({ loaded }: ScanPaneProps<"wifi">) {
       ) : null}
       {unplaced ? (
         <p className="scan-note">
-          {unplaced} network{unplaced === 1 ? "" : "s"} in this scan did not report a channel and{" "}
+          {plural(unplaced, "network")} in this scan did not report a channel and{" "}
           {unplaced === 1 ? "is" : "are"} not drawn.
         </p>
       ) : null}

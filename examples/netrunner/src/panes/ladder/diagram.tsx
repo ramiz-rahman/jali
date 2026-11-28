@@ -34,6 +34,7 @@ import { Readout } from "#src/vendor/cyberspec/components/ui/readout.tsx";
 import { topLayer } from "#src/packets/fields.ts";
 import type { Arrow, Chapter, LadderModel, Phase } from "#src/packets/ladder.ts";
 import type { Capture, Layer } from "#src/packets/types.ts";
+import { pad2 } from "#src/format.ts";
 import { useFxMoves } from "#src/ui/lib/motion.ts";
 import { runKey } from "#src/ui/lib/keys.ts";
 import { usePaneBody } from "#src/ui/molecules/pane-body.tsx";
@@ -381,7 +382,7 @@ export function LadderDiagram({
               </>
             ) : at >= 0 ? (
               <>
-                {String(position).padStart(2, "0")}
+                {pad2(position)}
                 <small>/{full.length}</small>
               </>
             ) : (

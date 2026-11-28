@@ -16,10 +16,8 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { printable } from "#src/packets/bytes.ts";
+import { hex8, printable } from "#src/packets/bytes.ts";
 import type { Layer } from "#src/packets/types.ts";
-
-const hex2 = (n: number) => n.toString(16).padStart(2, "0");
 
 interface Piece {
   l: number;
@@ -264,7 +262,7 @@ const Row = memo(function Row({
               data-on={isOn(i) ? "" : undefined}
               style={{ "--i": i } as CSSProperties}
             >
-              {hex2(b)}
+              {hex8(b)}
             </span>
           );
         })}
