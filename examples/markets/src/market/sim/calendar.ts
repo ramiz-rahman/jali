@@ -6,7 +6,8 @@
  *
  * Each kind of release is one row of RELEASES: when it falls, what it moves, and how the news names it.
  */
-import { DAY_MS, SLOTS_PER_MINUTE } from "./clock";
+import { DAY_MS } from "../bars";
+import { SLOTS_PER_MINUTE } from "./clock";
 import { BENCHMARKS } from "./instruments";
 import { gaussAt, STREAM } from "./random";
 

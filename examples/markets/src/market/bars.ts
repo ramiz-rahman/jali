@@ -1,8 +1,19 @@
 /** Price bars, whoever makes them: the simulator, Kraken's history, and a chart that merges them to fit. */
 import { facts } from "./classes";
-import type { Bar, Instrument } from "./types";
+import type { Bar, Instrument, Range } from "./types";
 
 export const MINUTE = 60_000;
+export const DAY_MS = 24 * 60 * MINUTE;
+
+/** What each range covers, whoever's bars it shows: how many days, today among them, and whether its bars are parts
+ *  of a day (minutes, half hours) rather than whole days. */
+export const RANGE_FACTS: Record<Range, { days: number; intraday: boolean }> = {
+  "1D": { days: 1, intraday: true },
+  "5D": { days: 5, intraday: true },
+  "1M": { days: 31, intraday: false },
+  "6M": { days: 183, intraday: false },
+  "1Y": { days: 366, intraday: false },
+};
 
 /** Bars of one size merged into bars of a larger one (1-minute bars into half hours, for 5D). */
 export function aggregate(bars: readonly Bar[], size: number, origin: number): Bar[] {

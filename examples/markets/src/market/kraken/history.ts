@@ -3,7 +3,7 @@
  * go one at a time (its public limit is about one a second), and a failed call waits longer before each next try:
  * a chart asks on every tick, so without the wait a failing call would be made on every tick.
  */
-import { MINUTE } from "../bars";
+import { DAY_MS, MINUTE, RANGE_FACTS } from "../bars";
 import type { Bar, Range } from "../types";
 import { ohlcUrl, parseBars, restError } from "./frames";
 import type { Pair } from "./pairs";
@@ -13,16 +13,9 @@ export type Fetch = (url: string) => Promise<{ ok: boolean; json(): Promise<unkn
 /** After a failed call, the first wait before trying again; it doubles each time, up to the most. */
 export const HISTORY_RETRY_MS = 5_000;
 const HISTORY_RETRY_MAX_MS = 5 * 60_000;
-const DAY = 24 * 60 * MINUTE;
 
-/** Each range: Kraken's bar size in minutes, and how far back it reaches. */
-const RANGE: Record<Range, { interval: number; span: number }> = {
-  "1D": { interval: 5, span: DAY },
-  "5D": { interval: 30, span: 5 * DAY },
-  "1M": { interval: 1440, span: 31 * DAY },
-  "6M": { interval: 1440, span: 183 * DAY },
-  "1Y": { interval: 1440, span: 366 * DAY },
-};
+/** Each range's bars from Kraken: its bar size, in minutes. */
+const INTERVAL: Record<Range, number> = { "1D": 5, "5D": 30, "1M": 1440, "6M": 1440, "1Y": 1440 };
 
 export interface KrakenHistory {
   /** `p`'s bars for `range`, or none while they load (`onLoaded` says when they have). */
@@ -93,7 +86,8 @@ export function createKrakenHistory({
 
   return {
     barsOf(p, range) {
-      const { interval, span } = RANGE[range];
+      const interval = INTERVAL[range];
+      const span = RANGE_FACTS[range].days * DAY_MS;
       const bars = p.bars.get(interval);
       if (!bars) {
         load(p, interval);

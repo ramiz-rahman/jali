@@ -29,14 +29,6 @@ export function fit(raw: readonly Bar[], inst: Instrument, range: Range, width: 
   return { bars, slots: day.minutes / bucket };
 }
 
-/** A bar's time in the readout: the minute today, the day and minute over five days, the date beyond. */
-export const barTime = (range: Range, time: number) =>
-  range === "1D"
-    ? f.hhmm(time)
-    : range === "5D"
-      ? `${f.weekday(time)} ${f.hhmm(time)}`
-      : f.day(time);
-
 /** A price on the axis: a round number too long for it (100,000.0) loses its decimals. */
 export function axisPrice(inst: Instrument, t: number) {
   const text = f.price(inst, t);
@@ -61,41 +53,67 @@ export function fittingLabels<T extends { at: number }>(labels: readonly T[], wi
   return out;
 }
 
-/** Where the time axis gets a label: every third hour today, each day over 5D, each week or month beyond. */
-export function timeLabels(
-  bars: readonly Bar[],
-  range: Range,
-  slots: number,
-  dayMinutes: number,
-): { i: number; label: string }[] {
-  const out: { i: number; label: string }[] = [];
-  const first = bars[0];
-  // Today: every third hour of the day, including the ones still to come.
-  if (range === "1D") {
-    if (!first) return out;
-    const open = first.time;
-    const perSlot = (dayMinutes / slots) * MINUTE;
-    const hours = 3;
-    const start = new Date(open);
-    start.setMinutes(0, 0, 0);
-    start.setHours(
-      Math.ceil((start.getHours() + (open > start.getTime() ? 1 : 0)) / hours) * hours,
-    );
-    for (let t = start.getTime(); t < open + dayMinutes * MINUTE; t += hours * 60 * MINUTE)
-      out.push({ i: Math.round((t - open) / perSlot), label: f.hhmm(t) });
-    return out;
-  }
-  bars.forEach((b, i) => {
-    const d = new Date(b.time);
-    const before = bars[i - 1];
-    const prev = before ? new Date(before.time) : null;
-    if (range === "5D") {
-      if (!prev || prev.getDate() !== d.getDate()) out.push({ i, label: f.weekday(b.time) });
-    } else if (range === "1M") {
-      if (prev && d.getDay() < prev.getDay()) out.push({ i, label: f.day(b.time) });
-    } else if (prev && prev.getMonth() !== d.getMonth()) {
-      out.push({ i, label: d.toLocaleDateString("en-GB", { month: "short" }) });
-    }
-  });
-  return out;
+type TimeLabels = (bars: readonly Bar[], slots: number, dayMinutes: number) => TimeLabel[];
+interface TimeLabel {
+  i: number;
+  label: string;
 }
+
+/** Today: every third hour of the day, including the ones still to come. */
+const hourLabels: TimeLabels = (bars, slots, dayMinutes) => {
+  const out: TimeLabel[] = [];
+  const first = bars[0];
+  if (!first) return out;
+  const open = first.time;
+  const perSlot = (dayMinutes / slots) * MINUTE;
+  const hours = 3;
+  const start = new Date(open);
+  start.setMinutes(0, 0, 0);
+  start.setHours(Math.ceil((start.getHours() + (open > start.getTime() ? 1 : 0)) / hours) * hours);
+  for (let t = start.getTime(); t < open + dayMinutes * MINUTE; t += hours * 60 * MINUTE)
+    out.push({ i: Math.round((t - open) / perSlot), label: f.hhmm(t) });
+  return out;
+};
+
+/** A label on each bar that `label` names, from its time and the bar before's (null for the first). */
+const barLabels =
+  (label: (time: number, d: Date, prev: Date | null) => string | undefined): TimeLabels =>
+  (bars) =>
+    bars.flatMap((b, i) => {
+      const before = bars[i - 1];
+      const text = label(b.time, new Date(b.time), before ? new Date(before.time) : null);
+      return text === undefined ? [] : [{ i, label: text }];
+    });
+
+const monthly = barLabels((_, d, prev) =>
+  prev && prev.getMonth() !== d.getMonth()
+    ? d.toLocaleDateString("en-GB", { month: "short" })
+    : undefined,
+);
+
+/** How each range reads its time: a bar's in the readout, and where the axis gets a label. */
+const TIME: Record<Range, { barTime: (time: number) => string; labels: TimeLabels }> = {
+  // The minute; every third hour.
+  "1D": { barTime: f.hhmm, labels: hourLabels },
+  // The day and minute; each day.
+  "5D": {
+    barTime: (t) => `${f.weekday(t)} ${f.hhmm(t)}`,
+    labels: barLabels((t, d, prev) =>
+      !prev || prev.getDate() !== d.getDate() ? f.weekday(t) : undefined,
+    ),
+  },
+  // The date; each week, or each month.
+  "1M": {
+    barTime: f.day,
+    labels: barLabels((t, d, prev) => (prev && d.getDay() < prev.getDay() ? f.day(t) : undefined)),
+  },
+  "6M": { barTime: f.day, labels: monthly },
+  "1Y": { barTime: f.day, labels: monthly },
+};
+
+/** A bar's time in the readout: the minute today, the day and minute over five days, the date beyond. */
+export const barTime = (range: Range, time: number) => TIME[range].barTime(time);
+
+/** Where the time axis gets a label: every third hour today, each day over 5D, each week or month beyond. */
+export const timeLabels = (bars: readonly Bar[], range: Range, slots: number, dayMinutes: number) =>
+  TIME[range].labels(bars, slots, dayMinutes);

@@ -5,7 +5,7 @@
 import { aggregate, MINUTE } from "../bars";
 import type { Bar, Quote, Range } from "../types";
 import { dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
-import { createDailyBars, DAYS_SHOWN, pathBars, SLOTTED_DAYS } from "./history";
+import { createDailyBars, daysShown, pathBars, SLOTTED_DAYS } from "./history";
 import type { Live } from "./live";
 import type { Model } from "./model";
 
@@ -91,7 +91,7 @@ export function createTodayBars(model: Model): TodayBars {
     }
     const q = quote();
     const bars: Bar[] = [];
-    for (let d = day - DAYS_SHOWN[range]; d < day; d++) bars.push(dailyBar(l.inst, d, day));
+    for (let d = day - daysShown(range); d < day; d++) bars.push(dailyBar(l.inst, d, day));
     bars.push({
       time: dayStart(day),
       open: q.prevClose,

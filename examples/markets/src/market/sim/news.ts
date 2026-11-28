@@ -10,10 +10,10 @@
  *
  * No headline is used twice in a day, and no company has two announcements in one.
  */
-import { MINUTE } from "../bars";
+import { DAY_MS, MINUTE } from "../bars";
 import { isBond } from "../classes";
 import type { Equity, Headline } from "../types";
-import { DAY_MS, dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
+import { dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
 import { eventsOn, KINDS, nextEvent, RELEASES, type EventKind, type MarketEvent } from "./calendar";
 import { BENCHMARKS, type SimInstrument } from "./instruments";
 import { dollarSide, type NewsDay } from "./dynamics";

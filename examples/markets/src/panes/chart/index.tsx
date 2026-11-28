@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { ChartLineIcon } from "@phosphor-icons/react";
 import { definePane, useCommands, usePaneState, type PaneProps } from "jali-layout/react";
 import { isRecord, oneOf } from "@jali-examples/shared/store";
+import { RANGE_FACTS } from "../../market/bars";
 import { useTopic } from "../../market/react";
 import { RANGES, type Bar, type Instrument, type Quote, type Range } from "../../market/types";
 import * as f from "../../ui/format";
@@ -61,7 +62,7 @@ function ChartBody({ inst, paused }: { inst: Instrument; paused: boolean }) {
     () => fit(raw, inst, view.range, size.width),
     [raw, inst, view.range, size.width],
   );
-  const intraday = view.range === "1D" || view.range === "5D";
+  const { intraday } = RANGE_FACTS[view.range];
 
   // A new instrument or range starts with no bar under the cursor.
   useEffect(() => setCursor(null), [inst.symbol, view.range]);

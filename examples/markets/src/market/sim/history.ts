@@ -4,20 +4,17 @@
  * line. The last few days take their highs and lows from their slots, so a 5-day chart and a month's bars agree;
  * older days have a wick each side, fixed by the day.
  */
+import { RANGE_FACTS } from "../bars";
 import type { Bar, Range } from "../types";
 import { dayStart, SLOT_MS, SLOTS } from "./clock";
 import type { SimInstrument } from "./instruments";
 import { daySpread, dayVolumeOf, wickOf, type DayPath, type Model } from "./model";
 
 /** The days back whose slots are worked out for their bars: the four a 5-day chart shows before today. */
-export const SLOTTED_DAYS = 4;
+export const SLOTTED_DAYS = RANGE_FACTS["5D"].days - 1;
 
 /** How many past days a range shows, before today. */
-export const DAYS_SHOWN: Record<Exclude<Range, "1D" | "5D">, number> = {
-  "1M": 30,
-  "6M": 182,
-  "1Y": 365,
-};
+export const daysShown = (range: Range) => RANGE_FACTS[range].days - 1;
 
 /** `path`'s slots from `from` up to `upTo`, gathered `per` slots to a bar. */
 export function pathBars(

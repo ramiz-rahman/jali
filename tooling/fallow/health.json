@@ -305,11 +305,6 @@
         "count": 1
       }
     },
-    "examples/markets/src/panes/chart/axes.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "examples/markets/src/panes/chart/index.tsx": {
       "complexity_high": {
         "count": 1
