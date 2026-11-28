@@ -73,8 +73,8 @@ function ScansPane({ node, openBeside, select }: PaneProps) {
   // Pasted text that has not been loaded yet is work that a close would lose.
   useUnsaved(text.trim() !== "" && "pasted output that is not loaded yet");
 
-  const open = (s: LoadedScan) => openBeside(scanRef(s.kind, s.id));
-  const pick = (s: LoadedScan) => select(scanRef(s.kind, s.id));
+  const open = (s: LoadedScan) => openBeside(scanRef(s.scan.kind, s.id));
+  const pick = (s: LoadedScan) => select(scanRef(s.scan.kind, s.id));
 
   const load = (raw: string, name?: string) => {
     const r = scanStore.add(raw);
@@ -208,7 +208,7 @@ function ScansPane({ node, openBeside, select }: PaneProps) {
                 <p className="scan-note">{formatInfo(picked.format).label}</p>
                 <div className="scan-actions">
                   <Button tone="primary" onClick={() => open(picked)}>
-                    Open in {kindName(picked.kind)}
+                    Open in {kindName(picked.scan.kind)}
                   </Button>
                   {picked.sample ? null : (
                     <Button onClick={() => scanStore.forget(picked.id)}>Forget this scan</Button>
@@ -329,7 +329,7 @@ function ScansPane({ node, openBeside, select }: PaneProps) {
                           tone="primary"
                           onClick={() => feedback.open && open(feedback.open)}
                         >
-                          Open in {kindName(feedback.open.kind)}
+                          Open in {kindName(feedback.open.scan.kind)}
                         </Button>
                       ) : undefined
                     }

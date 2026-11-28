@@ -26,9 +26,9 @@ interface ScanEntry {
   addedAt?: number;
 }
 
-/** A scan as the panes see it, its kind and parsed data paired (one of three shapes, never mixed). */
+/** A scan as the panes see it, its parsed data typed by its kind (`scan.kind`: one of three shapes, never mixed). */
 export type LoadedScan<K extends ScanKind = ScanKind> = K extends ScanKind
-  ? ScanEntry & { kind: K; scan: ScanOf<K> }
+  ? ScanEntry & { scan: ScanOf<K> }
   : never;
 
 /** Whether a loaded scan is of `kind`, with its scan typed as that kind's. */
@@ -64,7 +64,7 @@ function loadedOf(
   const r = parseScan(text);
   if (!r.ok) return [];
   const title = describeScan(r.scan).title(r.scan);
-  return [{ ...own, kind: r.scan.kind, format: r.format, title, scan: r.scan } as LoadedScan];
+  return [{ ...own, format: r.format, title, scan: r.scan } as LoadedScan];
 }
 
 type Backing = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -79,12 +79,10 @@ export interface ScanState {
 export interface ScanStore {
   /** What the panes read (`useStore(scanStore.state)`). */
   state: Store<ScanState>;
-  list(): readonly LoadedScan[];
   get(id: string): LoadedScan | undefined;
   add(text: string): Detected & { id?: string };
   forget(id: string): void;
   forgetAll(): void;
-  persisted(): boolean;
 }
 
 /** A store over a `Storage` (or none). Tests pass a map-backed one; the app passes localStorage. */
@@ -145,7 +143,6 @@ export function createScanStore(backing: Backing | undefined): ScanStore {
 
   return {
     state,
-    list: () => state.get().scans,
     get: (id) => state.get().scans.find((s) => s.id === id),
     add(text) {
       const r = parseScan(text);
@@ -168,7 +165,6 @@ export function createScanStore(backing: Backing | undefined): ScanStore {
       save();
       emit();
     },
-    persisted: () => state.get().persisted,
   };
 }
 

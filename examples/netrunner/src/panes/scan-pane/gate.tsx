@@ -49,14 +49,14 @@ export function ScanGate<K extends ScanKind>({
   if (!isKind(loaded, kind)) {
     return (
       <Empty
-        title={`This is a ${kindName(loaded.kind)} scan`}
+        title={`This is a ${kindName(loaded.scan.kind)} scan`}
         action={
-          <Button tone="primary" onClick={() => openHere(scanRef(loaded.kind, loaded.id))}>
-            Show it as {kindName(loaded.kind)}
+          <Button tone="primary" onClick={() => openHere(scanRef(loaded.scan.kind, loaded.id))}>
+            Show it as {kindName(loaded.scan.kind)}
           </Button>
         }
       >
-        {loaded.title} is not {kindName(kind)} data. The {kindName(loaded.kind)} pane reads it.
+        {loaded.title} is not {kindName(kind)} data. The {kindName(loaded.scan.kind)} pane reads it.
       </Empty>
     );
   }
