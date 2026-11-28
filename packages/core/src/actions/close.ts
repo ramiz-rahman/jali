@@ -18,30 +18,18 @@ import { objectKey } from "../state/pane-state";
 import { sameRef } from "../layout/ops/ref";
 import { own } from "../own";
 import { putBack } from "./tuck";
+import { policyOf } from "./layout-policy";
 
 const unzoomed = core.tree.unzoom;
 
-/** A curated page's engine, while its page is open. */
+/** A curated page's engine, while its page is open: its checks plan a close (the free layout's need not), and its
+ *  Close others is Back to the page. */
 const pageOf = (x: Snapshot) => (x.s.page ? x.env.page : undefined);
 
-/** Closing `ids` (or the one pane of a `"close"`), planned: on a curated page by the page (`closing`), which sends its
- *  views back to the page tabs instead of closing them. */
-function plan(
-  x: Snapshot,
-  ids: NodeId[],
-  kind: "close" | "closeOthers",
-  focus?: NodeId,
-): PageClosing {
-  const { s, ctx } = x;
-  const page = pageOf(x);
-  if (page) return page.closing(x, ids, kind, { focus });
-  const view = unzoomed(s.view);
-  const r =
-    kind === "close"
-      ? core.close(s.layout, view, ids[0]!, ctx)
-      : closeMany(s.layout, view, ids, ctx, kind);
-  return focus ? { ...r, view: core.focus(r.view, focus, ctx) } : r;
-}
+/** Closing `ids` (or the one pane of a `"close"`), as the layout's policy plans it: on a curated page its views go
+ *  back to the page tabs instead of closing (actions/layout-policy.ts). */
+const plan = (x: Snapshot, ids: NodeId[], kind: "close" | "closeOthers", focus?: NodeId) =>
+  policyOf(x).closing(x, ids, kind, { focus });
 
 /** A close as a change: what closed has its toast and undo entry; views a page sent back to its tabs are said too (no
  *  undo brings them back: they are in the tabs). */
@@ -226,8 +214,7 @@ function undoLast(x: Snapshot): Outcome {
   if (e.kind === "tuck") return through(x, putBack, e.tucked);
   const r = restoreClosed(s.layout, unzoomed(s.view), e, ctx, e.kind === "close");
   // On a curated page, views never fold for the panes put back: they go back to the page tabs, as for a link.
-  const { layout, view } =
-    s.page && x.env.page ? x.env.page.restored(x, r, Object.values(r.ids)) : r;
+  const { layout, view } = policyOf(x).restored(x, r, Object.values(r.ids));
   // State kept for a pane under its old id is held for it under its new one: it is its state again as it lands
   // (state/pane-state.ts), and what stays under the old id goes with no pane to show it.
   let held = s.paneStateHeld;

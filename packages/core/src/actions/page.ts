@@ -50,6 +50,7 @@ import { closed } from "./close";
 import { keepOwnRef } from "../pane-kinds";
 import { preset } from "./layout";
 import { layoutNeeded, refusalOf, type ControlUse, type Step } from "./step";
+import type { ClosingOptions, Placed } from "./layout-policy";
 
 const unzoomed = core.tree.unzoom;
 
@@ -60,11 +61,6 @@ export const investigation = (panes: PaneNode[]) => panes.filter((p) => !p.role)
 function placeAfterArrangement(layout: Layout): core.Placement {
   const root = layout.root;
   return { target: root.type === "row" ? root.children.at(-1)!.id : root.id, edge: "right" };
-}
-
-interface Placed {
-  layout: Layout;
-  view: ViewState;
 }
 
 /** What the page binds `item` to, copied: the app may cache its refs, and what Jali keeps is its own. */
@@ -689,7 +685,7 @@ function closing(
   x: Snapshot,
   ids: readonly NodeId[],
   kind: "close" | "closeOthers",
-  o: { keepSizes?: boolean | undefined; focus?: NodeId | undefined } = {},
+  o: ClosingOptions = {},
 ): PageClosing {
   const { m, ctx } = x;
   const views = ids.filter((id) => m.pane(id)?.role);

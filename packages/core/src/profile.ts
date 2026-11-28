@@ -24,6 +24,7 @@ import type { CommandDef } from "./commands/registry";
 import type { MessageOverrides } from "./state/messages";
 import type { Outcome, RefusalStep, Snapshot } from "./state/commit/outcome";
 import type { Step } from "./actions/step";
+import type { ClosingOptions, Placed } from "./actions/layout-policy";
 import type { Placement } from "./layout/ops/open";
 import type { UiState } from "./state/types";
 import type { PagePrefs } from "./state/page-prefs";
@@ -132,16 +133,12 @@ export interface PageEngine {
     x: Snapshot,
     ids: readonly NodeId[],
     kind: "close" | "closeOthers",
-    o?: { keepSizes?: boolean | undefined; focus?: NodeId | undefined },
+    o?: ClosingOptions,
   ): PageClosing;
   /** How a link from `source` opens while the page is open: `openBeside` asks, and does what it says. */
   opening(x: Snapshot, source: NodeId, ref: ObjectRef, edge?: Edge): PageOpening;
   /** Panes an undo put back (`keep`): views they would fold go back to the page tabs instead (`settleRoles`). */
-  restored(
-    x: Snapshot,
-    placed: { layout: Layout; view: ViewState },
-    keep: NodeId[],
-  ): { layout: Layout; view: ViewState };
+  restored(x: Snapshot, placed: Placed, keep: NodeId[]): Placed;
   /** What leaving the page for a layout keeps (a preset, `setLayout`, a link to a free layout). */
   leaving(x: Snapshot): Partial<UiState>;
   /** What the page saves for the person when the state went from `prev` to `s`; undefined when nothing it saves
