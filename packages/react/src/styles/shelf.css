@@ -232,26 +232,24 @@
     line-height: 1;
   }
   .jali-ra-ring {
-    border: 2px solid
-      color-mix(in srgb, var(--jali-activity-working, var(--jali-working)) 25%, transparent);
-    border-top-color: var(--jali-activity-working, var(--jali-working));
+    border: 2px solid color-mix(in srgb, var(--jali-working) 25%, transparent);
+    border-top-color: var(--jali-working);
     animation: ra-spin 0.9s linear infinite;
   }
   /* Live: a dot in a soft halo, breathing slowly; still under reduced motion. */
   .jali-ra-dot {
-    border: 2px solid
-      color-mix(in srgb, var(--jali-activity-live, var(--jali-live)) 30%, transparent);
-    background: var(--jali-activity-live, var(--jali-live));
+    border: 2px solid color-mix(in srgb, var(--jali-live) 30%, transparent);
+    background: var(--jali-live);
     background-clip: content-box;
     padding: 1px;
     animation: ra-breathe 2.4s ease-in-out infinite;
   }
   .jali-ra-need {
-    background: var(--jali-activity-needs-you, var(--jali-blocked));
+    background: var(--jali-blocked);
     color: var(--jali-on-status);
   }
   .jali-ra-fail {
-    background: var(--jali-activity-error, var(--jali-failed));
+    background: var(--jali-failed);
     color: var(--jali-on-status);
   }
   @keyframes ra-spin {
@@ -267,7 +265,7 @@
   @media (prefers-reduced-motion: reduce) {
     .jali-ra-ring {
       animation: none;
-      border-color: var(--jali-activity-working, var(--jali-working));
+      border-color: var(--jali-working);
       border-top-color: transparent;
     }
     .jali-ra-dot {

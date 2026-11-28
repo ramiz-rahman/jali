@@ -28,7 +28,7 @@ export function PaneTitle({ role, badge }: { role: boolean; badge: string | unde
   // The rename field, if the instance has renaming (rename()), in the title's place while it is renamed.
   const Field = partOf(store.env, "renameField");
   return (
-    <div className="jali-pane-title">
+    <div className="jali-pane-title" data-activity={face.activity}>
       <PaneIcon node={node} at="title" />
       <h2
         id={titleId(store.dom.id, node.id)}

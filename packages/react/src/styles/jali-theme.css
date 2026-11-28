@@ -145,8 +145,6 @@
     --jali-icon-tab: 14px;
     --jali-icon-menu: 14px;
     --jali-icon-shelf: 13px;
-    /* The narrowest a tab gets in a short strip before it scrolls: a few letters, or its short title, and its ×. */
-    --jali-tab-min: 6rem;
     /* The space between a dialog's edge and its content: Settings and the discard question all round, the palette's
        and the chooser's field and heading at the sides (their lists sit closer, with their rows' own inset). */
     --jali-dialog-padding: 1rem;
@@ -182,11 +180,7 @@
    *   --jali-pane-shadow: none;
    *   --jali-pane-shadow-focused: 0 0 0 0.5px var(--jali-accent);
    *   --jali-tracking: (none);
- *   --jali-activity-loading: var(--jali-text-faint);
- *   --jali-activity-working: var(--jali-working);
- *   --jali-activity-live: var(--jali-live);
- *   --jali-activity-needs-you: var(--jali-blocked);
- *   --jali-activity-error: var(--jali-failed);
+ *   --jali-tab-min: 6rem;
    *
    * --jali-tracking has no default: until it is set, the workspace and its dialogs inherit their letter spacing.
    */

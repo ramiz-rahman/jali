@@ -64,7 +64,7 @@
   .jali-tabs::-webkit-scrollbar {
     display: none;
   }
-  /* Edge fades: a mask, so it works on any header background. */
+  /* Edge fades: a mask, so it works on any header background (unprefixed in every browser Jali supports). */
   .jali-tabs[data-fade-r] {
     --fade-r: 2rem;
   }
@@ -73,13 +73,6 @@
   }
   .jali-tabs[data-fade-l],
   .jali-tabs[data-fade-r] {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      #000 var(--fade-l, 0px),
-      #000 calc(100% - var(--fade-r, 0px)),
-      transparent 100%
-    );
     mask-image: linear-gradient(
       to right,
       transparent 0,
@@ -100,10 +93,6 @@
     color: var(--jali-text-subtle);
     padding: 0;
     cursor: pointer;
-  }
-  .jali-tab-add:hover {
-    background: var(--jali-hover);
-    color: var(--jali-text);
   }
   /* A tab and its buttons: the buttons are the tab's siblings (a tab holds no controls) and sit over the spacers at
      its end, so the tab's box, underline and hover cover them as before. */
@@ -179,30 +168,21 @@
     min-width: min(var(--jali-tab-min, 6rem), 100%);
   }
   /* A tab's whole title and its short one (useTitle's `short`) share one place: the short one shows once the tab is
-     squeezed below the whole title (`data-short`, which the strip marks as it measures), and is cut short only if it
-     doesn't fit either. The whole title stays laid out, so it is measured, and stays the tab's name and tooltip. */
+     squeezed below the whole title (`data-short`, which the strip marks as it measures, showing one and hiding the
+     other), and is cut short only if it doesn't fit either. The whole title stays laid out, so it is measured, and
+     stays the tab's name and tooltip. */
   .jali-tab-label {
     display: grid;
-    grid-template-columns: minmax(0, max-content);
     min-width: 0;
-    & > * {
-      grid-area: 1 / 1;
-    }
+    font-weight: 500;
   }
   .jali-tab-title,
   .jali-tab-short {
-    min-width: 0;
+    /* A grid item that clips: it shrinks with its tab, as min-width: 0 would let it. */
+    grid-area: 1 / 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-weight: 500;
-  }
-  .jali-tab-short,
-  .jali-tab[data-short] .jali-tab-title {
-    visibility: hidden;
-  }
-  .jali-tab[data-short] .jali-tab-short {
-    visibility: visible;
   }
   /* Close: a 24px hit area 4px from the label. It shows on hover, keyboard focus, or the active tab; touch has no hover. */
   .jali-tab-close {
@@ -217,10 +197,6 @@
     background: none;
     color: var(--jali-text-faint);
     cursor: pointer;
-  }
-  .jali-tab-close:hover {
-    background: var(--jali-hover);
-    color: var(--jali-text);
   }
   .jali-tab:not(.is-active) ~ .jali-tab-actions .jali-tab-close {
     opacity: 0;
@@ -362,10 +338,6 @@
   .jali-tab-item:is(:hover, :focus-within) > .jali-tab-actions .jali-tab-putback {
     opacity: 1;
   }
-  .jali-tab-putback:hover {
-    background: var(--jali-hover);
-    color: var(--jali-text);
-  }
   .jali-tab-sep {
     flex: none;
     align-self: center;
@@ -374,7 +346,7 @@
     margin: 0 0.25rem;
     background: var(--jali-text-subtle);
   }
-  .jali-tab.is-folded :is(.jali-tab-title, .jali-tab-short) {
+  .jali-tab.is-folded .jali-tab-label {
     font-style: italic;
     font-weight: 400;
     padding-right: 2px; /* italics lean right in either direction */
@@ -524,6 +496,10 @@
     flex: none;
     margin-top: 0.125rem;
   }
+  /* The strip's small buttons on hover, and "+N" while its menu is open. */
+  .jali-tab-add:hover,
+  .jali-tab-close:hover,
+  .jali-tab-putback:hover,
   .jali-tab-more:hover,
   .jali-tab-more[aria-expanded="true"] {
     background: var(--jali-hover);

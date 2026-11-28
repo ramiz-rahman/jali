@@ -1,6 +1,6 @@
 /**
  * A pane's activity mark, as an app can restyle or replace it: `data-activity` on the pane, its tab, the switcher's
- * entry and a menu's item; `--jali-activity-*` tokens (styles/pane.css); and `<JaliRoot parts={{ activity }}>` in
+ * entry and a menu's item; the status tokens (styles/pane.css); and `<JaliRoot parts={{ activity }}>` in
  * Jali's place. An error draws no dot: the title says it (its colour, its tooltip), and the mark stays for screen
  * readers.
  */

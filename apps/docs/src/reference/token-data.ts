@@ -157,35 +157,6 @@ export const TOKEN_PURPOSE: Record<string, TokenInfo> = {
     purpose: 'The "!" and cross drawn on the shelf\'s status marks.',
   },
 
-  "--jali-activity-loading": {
-    group: "Panes",
-    swatch: "color",
-    purpose: "A pane's loading mark: its dot. Read in place, defaulting to `--jali-text-faint`.",
-  },
-  "--jali-activity-working": {
-    group: "Panes",
-    swatch: "color",
-    purpose:
-      "A pane's working mark: its dot, and the shelf's ring. Read in place, defaulting to `--jali-working`.",
-  },
-  "--jali-activity-live": {
-    group: "Panes",
-    swatch: "color",
-    purpose:
-      "A pane's live mark: its dot, and the shelf's breathing dot. Read in place, defaulting to `--jali-live`.",
-  },
-  "--jali-activity-needs-you": {
-    group: "Panes",
-    swatch: "color",
-    purpose:
-      'A pane that needs the person: its dot, and the shelf\'s "!". Read in place, defaulting to `--jali-blocked`.',
-  },
-  "--jali-activity-error": {
-    group: "Panes",
-    swatch: "color",
-    purpose:
-      "A pane's error: its title and icon (there is no dot), and the shelf's cross. Read in place, defaulting to `--jali-failed`.",
-  },
   "--jali-pane-border": {
     group: "Panes",
     swatch: "color",

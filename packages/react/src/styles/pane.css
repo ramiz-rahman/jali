@@ -149,14 +149,6 @@
     background: none;
     color: var(--jali-text-subtle);
   }
-  /* Without hover (touch), a pane's buttons show on the focused pane only: a tap on another pane's header focuses it,
-     and its buttons come, so a stray tap never lands on a button it couldn't see. Hidden, not gone: the header keeps
-     its room, and nothing moves as focus does. */
-  @media (hover: none) {
-    .jali-pane:not(.is-focused):not(:focus-within) .jali-pane-actions {
-      visibility: hidden;
-    }
-  }
   /* On the whole screen, the way out always shows. */
   .jali-pane[data-full-screen] .jali-pane-actions .jali-icon-btn.jali-act-fullscreen {
     opacity: 1;
@@ -249,7 +241,7 @@
     color: var(--jali-text-subtle);
   }
 
-  /* Activity dot (header, tab, switcher, menus), in its activity's colour (--jali-activity-*). The shelf's shapes are in
+  /* Activity dot (header, tab, switcher, menus), in its activity's colour (--jali-working, -live, -blocked, -failed). The shelf's shapes are in
      shelf.css. An error draws no dot: the pane's title and icon take its colour (the frame, the tab, the switcher's
      entry and a menu's item carry data-activity), and the mark stays for screen readers alone. */
   .jali-activity {
@@ -260,28 +252,19 @@
     display: inline-block;
   }
   .jali-activity-loading {
-    background: var(--jali-activity-loading, var(--jali-text-faint));
+    background: var(--jali-text-faint);
   }
   .jali-activity-working {
-    background: var(--jali-activity-working, var(--jali-working));
+    background: var(--jali-working);
   }
   .jali-activity-live {
-    background: var(--jali-activity-live, var(--jali-live));
+    background: var(--jali-live);
   }
   .jali-activity-needs-you {
-    background: var(--jali-activity-needs-you, var(--jali-blocked));
+    background: var(--jali-blocked);
   }
-  .jali-activity-error {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .jali-pane[data-activity="error"] > .jali-pane-header .jali-pane-title > :is(h2, svg),
-  :is(.jali-tab, .jali-switch-item, .jali-tab-menu-item)[data-activity="error"]
-    > :is(svg, .jali-tab-label, .jali-switch-title, .jali-tab-menu-title) {
-    color: var(--jali-activity-error, var(--jali-failed));
+  [data-activity="error"]:is(.jali-pane-title, .jali-tab, .jali-switch-item, .jali-tab-menu-item) {
+    color: var(--jali-failed);
   }
 
   /* Forced colours (Windows High Contrast) drop backgrounds, shadows and tints: the activity dots and the focused

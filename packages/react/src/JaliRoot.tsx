@@ -63,7 +63,7 @@ export interface JaliRootProps extends HTMLAttributes<HTMLDivElement> {
   icons?: Partial<JaliIcons>;
   /** Parts of Jali's you draw yourself, in its place: `{ activity: MyMark }` draws each pane's activity mark (after its
    *  title, in its tab, the switcher and menus, and on the shelf). Jali's own `data-activity` attributes and
-   *  `--jali-activity-*` tokens restyle its own mark without one. */
+   *  status tokens (`--jali-working`, `--jali-failed`, ...) restyle its own mark without one. */
   parts?: JaliParts;
   /** A throw in your code inside the root (its children, `settingsExtra`) or in Jali's own parts: the instance shows
    *  "… could not be shown" with Retry in place of what failed, your app around it stays, and this hears the error.

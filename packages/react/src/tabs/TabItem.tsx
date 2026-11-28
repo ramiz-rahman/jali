@@ -114,6 +114,9 @@ function tabTip(store: JaliStore, title: string, folded: boolean, activity: Pane
   return activity === "error" ? `${tip}. ${store.messages.pane.error}` : tip;
 }
 
+/** The short title until the strip finds the tab too narrow for the whole one (TabStrip.tsx, markShort). */
+const HIDDEN = { visibility: "hidden" } as const;
+
 /** What the tab shows: a pin, its icon, its title, what it is doing, a fold mark, and room for its buttons. `titleId`:
  *  the shown tab's title labels the group's region (its frame's). */
 function TabFace(props: { tab: Tab; face: PaneFace; titleId: string | undefined }) {
@@ -134,7 +137,7 @@ function TabFace(props: { tab: Tab; face: PaneFace; titleId: string | undefined 
           {props.face.title}
         </span>
         {props.face.short ? (
-          <span className="jali-tab-short" aria-hidden>
+          <span className="jali-tab-short" aria-hidden style={HIDDEN}>
             {props.face.short}
           </span>
         ) : null}

@@ -59,7 +59,8 @@ export function Activity(props: { activity: PaneActivity | undefined; shape?: bo
   if (!shape)
     return (
       <span
-        className={`jali-activity jali-activity-${a}`}
+        // An error's is for screen readers alone: its title and icon take the colour (pane.css).
+        className={`jali-activity jali-activity-${a}${a === "error" ? " jali-sr-only" : ""}`}
         data-activity={a}
         title={label}
         aria-label={label}

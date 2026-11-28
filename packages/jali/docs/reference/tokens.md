@@ -86,11 +86,6 @@ A pane's edge and shadow, at rest and focused. These are read in place: Jali doe
 
 | Token | Used for | Light | Dark |
 | --- | --- | --- | --- |
-| `--jali-activity-loading` | A pane's loading mark: its dot. Read in place, defaulting to `--jali-text-faint`. | `var(--jali-text-faint)` | `var(--jali-text-faint)` |
-| `--jali-activity-working` | A pane's working mark: its dot, and the shelf's ring. Read in place, defaulting to `--jali-working`. | `var(--jali-working)` | `var(--jali-working)` |
-| `--jali-activity-live` | A pane's live mark: its dot, and the shelf's breathing dot. Read in place, defaulting to `--jali-live`. | `var(--jali-live)` | `var(--jali-live)` |
-| `--jali-activity-needs-you` | A pane that needs the person: its dot, and the shelf's "!". Read in place, defaulting to `--jali-blocked`. | `var(--jali-blocked)` | `var(--jali-blocked)` |
-| `--jali-activity-error` | A pane's error: its title and icon (there is no dot), and the shelf's cross. Read in place, defaulting to `--jali-failed`. | `var(--jali-failed)` | `var(--jali-failed)` |
 | `--jali-pane-border` | The colour of a pane's 1px edge. Read in place, defaulting to `--jali-border`. An opened pane with the tint boundary uses `--jali-opened-line` instead. | `var(--jali-border)` | `var(--jali-border)` |
 | `--jali-pane-border-focused` | The focused pane's edge. Read in place, defaulting to `--jali-accent`. | `var(--jali-accent)` | `var(--jali-accent)` |
 | `--jali-pane-shadow` | A pane's shadow at rest, and the focused pane's while a pane is dragged. Read in place, defaulting to `none`. A lone pane and Single view draw no shadow or edge. | `none` | `none` |

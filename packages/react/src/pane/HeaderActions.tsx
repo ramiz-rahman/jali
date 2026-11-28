@@ -10,12 +10,14 @@ import {
 import { useJaliIcons } from "../icons/context";
 import { useDerived, useUi } from "../state/select";
 import { useStore } from "../state/context";
-import { ESCAPE, useKeymap } from "../state/ssr";
+import { ESCAPE, useKeymap, useNoHover } from "../state/ssr";
 import { useCanPopOut, usePoppedOut } from "./popped";
 import { paneActionsOf, popOutItem, type PaneActionId } from "./actions";
 import { ICON } from "../icons/sized";
 import { menuAt } from "../a11y/Menu";
 import { useFrame } from "./frame-context";
+
+const HIDDEN = { visibility: "hidden" } as const;
 
 /** The menu item each button stands for: the ⋯ shows when the menu offers something no button does. */
 const COVERS: Record<PaneButton, PaneActionId> = {
@@ -64,6 +66,7 @@ export function HeaderActions() {
   const { title } = face;
   const { zoomed } = frame;
   const tabs = !!frame.group;
+  const touch = useNoHover();
   const icon = useJaliIcons();
   const store = useStore();
   const { pane: t, keys } = store.messages;
@@ -190,7 +193,13 @@ export function HeaderActions() {
     );
   }
   return (
-    <div className="jali-pane-actions" data-count={all.length}>
+    <div
+      className="jali-pane-actions"
+      data-count={all.length}
+      // Without hover (touch), on the focused pane only: a tap on another pane's header focuses it and its buttons
+      // come, so a stray tap never lands on one it couldn't see. Hidden, not gone: nothing moves as focus does.
+      style={touch && !frame.focused ? HIDDEN : undefined}
+    >
       {all}
     </div>
   );

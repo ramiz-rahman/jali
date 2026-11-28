@@ -36,6 +36,20 @@ export const useHydrated = (): boolean =>
  *  or full-screen pane. */
 export const ESCAPE: KeySequence = [{ key: "Escape" }];
 
+const noHover = (on: () => void) => {
+  const q = typeof matchMedia === "function" ? matchMedia("(hover: none)") : undefined;
+  q?.addEventListener?.("change", on);
+  return () => q?.removeEventListener?.("change", on);
+};
+
+/** A screen without hover (touch): false on a server and while hydrating, as the server can't know. */
+export const useNoHover = (): boolean =>
+  useSyncExternalStore(
+    noHover,
+    () => typeof matchMedia === "function" && matchMedia("(hover: none)").matches,
+    () => false,
+  );
+
 /** The instance's keymap for printing labels: the server's platform until the page has hydrated. */
 export function useKeymap(): Keymap {
   const keymap = useStore().keymap;

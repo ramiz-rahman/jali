@@ -2664,3 +2664,22 @@ who has read one example finds their way in another, and can tell what a part ma
   Conditions are plain conditional rendering. No function is over fallow's limits, and no limit was raised.
 - **Size:** React gzipped, what ships (before this round's React work → now): bare 27.3 → 26.9, full 33.8 → 33.5.
 - **Kept:** the single-purpose hooks (`useKeepFocus`, `useMeasure`, `useReshapeMotion`, `useFocusIntoStrip`).
+
+## 29 Nov 2026 · The owner's decisions for 0.2.0's React and core (React restructure)
+
+- **A preset shows all its panes.** While a preset's layout is shown the pane cap is at least the number of its panes
+  still there (`paneCapOf`); what the person adds meets the setting's cap again. No option.
+- **Server rendering:** `useHydrated()` and `<ClientOnly>` are public (#17). Jali measures its box, so on a page a
+  server renders it mounts in the browser; rendering on the server too stays possible.
+- **An app command with one of Jali's ids replaces Jali's.** Built 27 Nov; the docs and MIGRATION say so now.
+- **Short titles:** `useTitle(title, { short })`, shown in a tab squeezed below its whole title; `--jali-tab-min`.
+  The strip marks `data-short` in the measuring it already does: a container query can't compare a tab's width with
+  its own title's.
+- **Touch:** without hover, a pane's header buttons show on the focused pane only. Drawn from React (`useNoHover`), not
+  a media rule: the stylesheet's 8.9 KB budget had no room for it beside the short titles and the error look.
+- **Activity marks:** `data-activity` on the pane, its tab, the switcher's entry and a menu's item; the status
+  tokens (`--jali-working`, `--jali-live`, `--jali-blocked`, `--jali-failed`) are its colours; `<JaliRoot parts={{
+  activity }}>` draws an app's own. An error colours the title and icon and draws no dot. **Not added:**
+  `--jali-activity-*` tokens of their own: each a fallback over the status token they'd default to, which cost the
+  stylesheet more than its budget allowed for a second name for the same colour.
+- **`usePaused()`** returns false outside a pane, so a shared hook can call it anywhere.

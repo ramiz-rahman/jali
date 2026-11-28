@@ -58,7 +58,7 @@ Two things are yours to render. **The shelf** (tucked panes as chips): put `Shel
 
 - **`icons`** (`Partial<JaliIcons>`): Your own icons for any of the names Jali draws (`{ close: MyClose }`); the others stay Jali's. See [Icons](#icons).
 
-- **`parts`** (`JaliParts`): Parts of Jali's you draw yourself, in its place. `{ activity: MyMark }` draws each pane's activity mark (after its title, in its tab, the switcher and menus, and on the shelf), given `{ activity, label, shape }` (`ActivityMarkProps`). One that throws draws nothing. To restyle Jali's own mark instead, use `data-activity` and the `--jali-activity-*` tokens.
+- **`parts`** (`JaliParts`): Parts of Jali's you draw yourself, in its place. `{ activity: MyMark }` draws each pane's activity mark (after its title, in its tab, the switcher and menus, and on the shelf), given `{ activity, label, shape }` (`ActivityMarkProps`). One that throws draws nothing. To restyle Jali's own mark instead, use `data-activity` and the status tokens (`--jali-working`, `--jali-live`, `--jali-blocked`, `--jali-failed`).
 
 - **`settingsExtra`** (`ReactNode`): Your own settings, as `<fieldset>`s with a `<legend>`, shown at the end of the Settings panel. Store their values yourself. A row that is a radio or checkbox and its words matches Jali's as `<label className="jali-setting">` (the `settingRow` part).
 
@@ -856,7 +856,7 @@ A kind's icon at `size`, `aria-hidden`; the `defaultKind` icon (a pane with its 
 <Activity activity={activity} shape? />
 ```
 
-A pane's activity mark. Renders nothing for `idle` or `undefined`, and the app's own mark where `<JaliRoot parts={{ activity }}>` gives one. An `error` dot is for screen readers only: Jali shows an error by colouring the pane's title and icon (`--jali-activity-error`), with the word in the title's tooltip.
+A pane's activity mark. Renders nothing for `idle` or `undefined`, and the app's own mark where `<JaliRoot parts={{ activity }}>` gives one. An `error` dot is for screen readers only: Jali shows an error by colouring the pane's title and icon (`--jali-failed`), with the word in the title's tooltip.
 
 **Props**
 
