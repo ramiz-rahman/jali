@@ -33,6 +33,12 @@ export const ContentHosts = /* @__PURE__ */ createContext<((id: string) => Conte
   null,
 );
 
+/** A press or focus inside pane `id` (in its frame, or in its content wherever that renders) focuses the pane. */
+export const focusOnEnter = (store: JaliStore, id: NodeId) => ({
+  press: () => void store.actions.focusPane(id),
+  focus: () => void (store.get().view.focused !== id && store.actions.focusPane(id)),
+});
+
 /** Each instance's content hosts, by pane id: they go with the instance. */
 const hostsOf = new WeakMap<JaliStore, Map<string, ContentHost>>();
 
@@ -55,12 +61,9 @@ export function useContentHosts(store: JaliStore, on: boolean) {
         el.setAttribute("data-jali-host", "");
         // The frame's own handlers don't hear what happens in content rendered elsewhere: a press or focus in it
         // focuses the pane, as a press anywhere in the frame does.
-        el.addEventListener("pointerdown", () => store.actions.focusPane(id), true);
-        el.addEventListener(
-          "focusin",
-          () => store.get().view.focused !== id && store.actions.focusPane(id),
-          true,
-        );
+        const enter = focusOnEnter(store, id);
+        el.addEventListener("pointerdown", enter.press, true);
+        el.addEventListener("focusin", enter.focus, true);
         all.set(id, (h = { el, header: createHeaderSlot(), host: paneHost(store, id) }));
       }
       return h;
@@ -83,7 +86,7 @@ export const PaneContent = /* @__PURE__ */ memo(function PaneContent({
   at: ContentHost;
 }) {
   const store = useStore();
-  const { node, hidden, covered, focused } = frame;
+  const { node, focused } = frame;
   // Popped out, the element itself is in the floating window: the same portal, so nothing remounts.
   const { out } = usePoppedOut(store, node.id);
   return createPortal(
@@ -91,7 +94,7 @@ export const PaneContent = /* @__PURE__ */ memo(function PaneContent({
       node={node}
       host={at.host}
       header={at.header}
-      paused={!out && (hidden || covered || !!frame.outOfView)}
+      paused={!out && frame.paused}
       focused={focused}
     />,
     at.el,
@@ -131,7 +134,7 @@ export function PaneOutlet({
   panel: HTMLAttributes<HTMLDivElement>;
 }) {
   const store = useStore();
-  const { node, hidden, covered, focused } = frame;
+  const { node, focused } = frame;
   const { at, host, header } = parts;
   const { out, target } = usePoppedOut(store, node.id);
   const body = (paused: boolean) => (
@@ -159,11 +162,7 @@ export function PaneOutlet({
           </button>
         </div>
       ) : null}
-      {at
-        ? null
-        : target
-          ? createPortal(body(false), target)
-          : body(hidden || covered || !!frame.outOfView)}
+      {at ? null : target ? createPortal(body(false), target) : body(frame.paused)}
     </div>
   );
 }

@@ -34,6 +34,15 @@ const store = createJaliStore(
 );
 ```
 
+## React restructure
+
+What an app writes with `jali-layout/react` changes only where a row below says so. The rest is for an adapter or a
+test that reads `jali-layout/adapter`.
+
+| Before                                                                  | After                                                                                                         |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `Frame` (`frames()`, `placement()`) left an adapter to work out pausing | `Frame.paused`: hidden, covered by a zoomed pane, or scrolled out of view. A `Frame` made by hand must say it |
+
 # Migrating to 0.1.1
 
 ## Core state and keyboard fixes

@@ -33,6 +33,23 @@ export interface Frame {
   strip?: NodeId;
   /** In a row that scrolls, and scrolled out of its window: mounted and in the focus order, but paused. */
   outOfView?: boolean;
+  /** Its content is paused (`PaneProps.paused`): hidden, covered by a zoomed pane, or scrolled out of view. */
+  paused: boolean;
+}
+
+/** A frame's content is paused while it is hidden, covered by a zoomed pane, or scrolled out of view. */
+const isPaused = (hidden: boolean, covered: boolean, outOfView: boolean) =>
+  hidden || covered || outOfView;
+
+/** The tab strip of group `id`, each tab saying why it is one (tucked, or folded by the layout). */
+function groupOf(m: ModelGeometry, id: NodeId | undefined): Frame["group"] {
+  const g = id ? m.groups.get(id) : undefined;
+  if (!g) return undefined;
+  const tabs = g.tabs.map((t) => {
+    const tucked = !!m.tuckOf(t.id);
+    return { node: t, tucked, folded: !tucked && m.folded.includes(t.id) };
+  });
+  return { id: g.id, active: g.active, tabs };
 }
 
 /** The pane single view shows: the focused one, else the first. */
@@ -132,56 +149,53 @@ export function frames(
       focused: node.id === view.focused,
       zoomed: false,
       covered: false,
+      paused: !rectOf(node.id),
     }));
   }
   if (mode === "onePane") {
     const current = currentPane(m, view);
     const rect = { x: 0, y: 0, ...size };
-    return m.panes.map((node) => ({
-      node,
-      rect,
-      hidden: node.id !== current || m.off.includes(node.id),
-      focused: node.id === current,
-      zoomed: false,
-      covered: false,
-    }));
+    return m.panes.map((node) => {
+      const hidden = node.id !== current || m.off.includes(node.id);
+      return {
+        node,
+        rect,
+        hidden,
+        focused: node.id === current,
+        zoomed: false,
+        covered: false,
+        paused: hidden,
+      };
+    });
   }
   const stripOf = new Map(
     m.content.scrollers.flatMap((s) => s.paneIds.map((id) => [id, s.id] as const)),
   );
-  const along = new Map(m.content.panes.map((b) => [b.id, b.rect]));
+  const along = new Map(
+    m.content.panes.filter((b) => stripOf.has(b.id)).map((b) => [b.id, b.rect] as const),
+  );
   return m.resolved.panes.flatMap((box): Frame[] => {
     const node = m.pane(box.id);
     if (!node) return [];
     const zoomed = view.zoomed === box.id;
-    const g = box.hidden || !box.stackId ? undefined : m.groups.get(box.stackId);
+    const group = box.hidden ? undefined : groupOf(m, box.stackId);
+    const covered = !!view.zoomed && !zoomed;
+    const strip = stripOf.get(box.id);
+    const outOfView = strip !== undefined && m.outOfView.has(box.id);
+    const hidden = !!box.hidden;
+    // Zoomed, the whole box; in a row that scrolls, its place along the row's content.
+    const rect = zoomed ? { x: 0, y: 0, ...size } : (along.get(box.id) ?? box.rect);
     return [
       {
         node,
-        rect: zoomed
-          ? { x: 0, y: 0, ...size }
-          : stripOf.has(box.id)
-            ? along.get(box.id)!
-            : box.rect,
-        ...(stripOf.has(box.id)
-          ? { strip: stripOf.get(box.id)!, outOfView: m.outOfView.has(box.id) }
-          : {}),
-        hidden: !!box.hidden,
+        rect,
+        ...(strip !== undefined ? { strip, outOfView } : {}),
+        hidden,
         focused: view.focused === box.id,
         zoomed,
-        covered: !!view.zoomed && !zoomed,
-        ...(g
-          ? {
-              group: {
-                id: g.id,
-                active: g.active,
-                tabs: g.tabs.map((t) => {
-                  const tucked = !!m.tuckOf(t.id);
-                  return { node: t, tucked, folded: !tucked && m.folded.includes(t.id) };
-                }),
-              },
-            }
-          : {}),
+        covered,
+        paused: isPaused(hidden, covered, outOfView),
+        ...(group ? { group } : {}),
       },
     ];
   });

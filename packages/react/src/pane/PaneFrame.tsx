@@ -10,7 +10,7 @@ import {
 } from "@jali/core/adapter";
 import type { NodeId, PaneNode } from "@jali/core";
 import { memo, useRef, type CSSProperties, type KeyboardEvent } from "react";
-import { PaneOutlet, usePaneParts } from "./content";
+import { focusOnEnter, PaneOutlet, usePaneParts } from "./content";
 import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
 import { useCan, useUi } from "../state/select";
 import { useStore, type ReactJaliStore } from "../state/context";
@@ -173,7 +173,6 @@ export const PaneFrame = /* @__PURE__ */ memo(
     const menu = useMenu<PaneMenuAt>(() => store.dom.pane(node.id));
     // The rename field, if the instance has renaming (rename()).
     const RenameField = partOf(store.env, "renameField");
-    const { actions } = store;
     // Its own face only: another pane's title or marks don't re-render this frame.
     const face = usePaneFace(node);
     const { title } = face;
@@ -186,6 +185,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
     const named = useWorkspaceLabel();
     const full = useFullScreen(node.id, hidden);
     const dom = store.dom.id;
+    const enter = focusOnEnter(store, node.id);
 
     return (
       <section
@@ -209,8 +209,8 @@ export const PaneFrame = /* @__PURE__ */ memo(
         data-covered={flag(covered)}
         aria-hidden={flag(covered)}
         ref={coveredRef}
-        onPointerDownCapture={() => actions.focusPane(node.id)}
-        onFocusCapture={() => store.get().view.focused !== node.id && actions.focusPane(node.id)}
+        onPointerDownCapture={enter.press}
+        onFocusCapture={enter.focus}
         // The pane's menu from the keyboard (Shift+F10 or the menu key), on the pane or its header: a tab opens its
         // own, and the content's keys are the app's.
         onKeyDown={(e) => {
