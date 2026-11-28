@@ -111,7 +111,7 @@ export {
   type PaneStates,
   type PaneStateSync,
 } from "./state/pane-state";
-export { loadPrefs, savePrefs, type PagePrefs } from "./state/page-prefs";
+export { loadPrefs, savePrefs, type PagePrefs } from "./page/prefs";
 
 // ---------- actions: the engine's steps, and what the chrome asks of them ----------
 export {
@@ -134,7 +134,7 @@ export { paneFor } from "./actions/public";
 export { restoreLayout, arrive } from "./actions/layout";
 export { mergeTargets, type MergeTarget } from "./actions/tabs";
 export { tuckHome } from "./actions/tuck";
-export { besidePreview, definePageEngine, investigation, pageEngine } from "./actions/page";
+export { besidePreview, definePageEngine, investigation, pageEngine } from "./page/engine";
 
 // ---------- pane kinds, profiles and pane chrome ----------
 export { linkLayout, linkRef, readLayout, readRef, keepOwnParams } from "./url/link-params";
@@ -164,7 +164,7 @@ export {
   type OpenPage,
   type PageEngine,
   type PageOpening,
-} from "./profile";
+} from "./page/profile";
 export { PHONE_BELOW, presetById, shownTitle, titleOf, type Env, type Preset } from "./env";
 export { ALONE_CHROME, CHROME, type Chrome, type Presentation } from "./present/chrome";
 export { DEFAULT_BUTTONS, buttonsOf, type ButtonsState } from "./present/buttons";

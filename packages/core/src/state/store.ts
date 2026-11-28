@@ -36,7 +36,7 @@ import { createInstance, type Jali, type JaliEvent, type JaliEvents } from "./in
 import { trackInput } from "../dom/input";
 import { modelCache, type Model } from "./model";
 import type { Settings } from "./settings";
-import { pageEngineOf, type PageEngine, type ProfileBase } from "../profile";
+import { pageEngineOf, type PageEngine, type ProfileBase } from "../page/profile";
 import { presetById, startPane, type Env, type Preset } from "../env";
 import { browserStorage, type StoragePort } from "../ports";
 import { focusPane } from "../dom/focus";

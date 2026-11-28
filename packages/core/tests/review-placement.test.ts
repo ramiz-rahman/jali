@@ -3,7 +3,7 @@
  * pane never pushes the person's views aside; a view never folds into a tab group; the ⌥ preview is the commit.
  */
 import { beforeEach, describe, expect, it } from "vite-plus/test";
-import { besidePreview } from "../src/actions/page";
+import { besidePreview } from "../src/page/engine";
 import { createTestStore } from "./fixtures/workspace";
 import type { JaliStore } from "../src/state/store";
 

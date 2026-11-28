@@ -1,9 +1,9 @@
 /**
  * A curated page's English (`definePage`): the words only a page shows or says. They live apart from the rest of
- * `en` so that an app without a page doesn't ship them; a page's engine (actions/page.ts) adds them to the
+ * `en` so that an app without a page doesn't ship them; a page's engine (page/engine.ts) adds them to the
  * instance's messages, under any translation's. `en` (state/messages.ts) has them too, for translators.
  */
-import type { Toast } from "./commit/outcome";
+import type { Toast } from "../state/commit/outcome";
 
 const panes = (n: number) => (n === 1 ? "pane" : "panes");
 

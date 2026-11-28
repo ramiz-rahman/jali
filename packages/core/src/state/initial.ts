@@ -11,7 +11,7 @@ import type { Env, Preset } from "../env";
 import type { StoragePort } from "../ports";
 import { initialArea } from "../tokens";
 import { pageDirection } from "../dom/direction";
-import { loadPrefs } from "./page-prefs";
+import { loadPrefs } from "../page/prefs";
 import type { PaneStateSync } from "./pane-state";
 import { loadSettings, systemPrefersDark, type Settings } from "./settings";
 import type { EnvOptions, StoreOptions } from "./store";

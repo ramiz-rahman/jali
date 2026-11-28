@@ -1,5 +1,5 @@
 /**
- * Curated pages (profile.ts). Single mode shows one view, chosen from the tabs. Split view lays the views out
+ * Curated pages (page/profile.ts). Single mode shows one view, chosen from the tabs. Split view lays the views out
  * freely, starting from the profile's design; each view exists once, and closing one sends it back to the tabs.
  * Panes opened by following links form an investigation after the layout that "Back to <page>" clears.
  *
@@ -35,22 +35,22 @@ import {
   type PageOpening,
   type ViewMode,
   type ProfileBase,
-} from "../profile";
+} from "./profile";
 import { type Env } from "../env";
 import type { CommandDef } from "../commands/registry";
 import { isChange, refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { messagesOf, say } from "../state/messages";
-import { pageEn } from "../state/page-messages";
-import type { PagePrefs } from "../state/page-prefs";
+import { pageEn } from "./messages";
+import type { PagePrefs } from "./prefs";
 import type { PageState, UiState } from "../state/types";
-import { openPaneFor, showExisting } from "./open";
-import { peekSheet } from "./peek-sheet";
+import { openPaneFor, showExisting } from "../actions/open";
+import { peekSheet } from "../actions/peek-sheet";
 import { closeMany } from "../layout/ops/close";
-import { closed } from "./close";
+import { closed } from "../actions/close";
 import { keepOwnRef } from "../url/link-params";
-import { preset } from "./layout";
-import { layoutNeeded, refusalOf, type ControlUse, type Step } from "./step";
-import type { ClosingOptions, Placed } from "./layout-policy";
+import { preset } from "../actions/layout";
+import { layoutNeeded, refusalOf, type ControlUse, type Step } from "../actions/step";
+import type { ClosingOptions, Placed } from "../actions/layout-policy";
 
 const unzoomed = core.tree.unzoom;
 
@@ -178,6 +178,10 @@ const label = (p: ProfileBase, id: string | undefined) => roleOf(p, id)?.label ?
 
 export type { BesidePreview };
 
+/** Whether opening the page asks for anything but the page: a link, an item, a view or opened panes. */
+const asksFor = (o: OpenPage) =>
+  !!(o.fromUrl || o.item !== undefined || o.tab !== undefined || o.investigation?.length);
+
 /** Open the curated page (or arrive at it from a link). A link with opened panes needs Split view to show them. Asked
  *  for the page already open, with nothing else, there is nothing to do. */
 const openPageStep: Step<[OpenPage?]> = {
@@ -185,11 +189,9 @@ const openPageStep: Step<[OpenPage?]> = {
     const p = x.env.profile;
     if (!p) return refuse("unavailable");
     // An item the page can't take: a link's falls back to the item before (or the first); an app's call is refused.
-    if (o.item !== undefined && readItem(o.item, p.firstItem) === undefined && !o.fromUrl)
+    if (!o.fromUrl && o.item !== undefined && readItem(o.item, p.firstItem) === undefined)
       return refuse("invalid");
-    const asked =
-      o.fromUrl || o.item !== undefined || o.tab !== undefined || o.investigation?.length;
-    return x.s.page && !asked ? refuse("nothing-to-do") : undefined;
+    return x.s.page && !asksFor(o) ? refuse("nothing-to-do") : undefined;
   },
   run: (x, o) => openPage(x, o),
 };
@@ -673,6 +675,26 @@ const back: Step<[]> = {
   },
 };
 
+/** `placed` with a view in front: as it is, or with a view behind another pane's tab brought forward and focused.
+ *  Undefined when no view can be. */
+function viewInFront(ctx: LayoutContext, placed: Placed): Placed | undefined {
+  const inFront = ({ layout, view }: Placed) => {
+    const isView = (id: NodeId) => (core.tree.find(layout.root, id) as PaneNode | undefined)?.role;
+    return core.resolve(layout, view, ctx).panes.some((b) => !b.hidden && isView(b.id));
+  };
+  if (inFront(placed)) return placed;
+  const { layout } = placed;
+  const behind = core.tree
+    .panes(layout.root)
+    .find((p) => p.role && !hiddenOf(layout).includes(p.id));
+  if (!behind) return undefined;
+  const brought = {
+    layout: core.reveal(layout, behind.id, ctx),
+    view: core.focus(placed.view, behind.id, ctx),
+  };
+  return inFront(brought) ? brought : undefined;
+}
+
 /**
  * Closing panes on the page, for every close (`close`, Close other tabs, Back): its views go back to the page tabs,
  * never closed for good, and the other panes close, as one change with one undo entry. Single view has no layout to
@@ -705,21 +727,10 @@ function closing(
   const { undo, ...r } = closeMany(layout, view, others, ctx, kind, o);
   ({ layout, view } = r);
   if (o.focus) view = core.focus(view, o.focus, ctx);
-  const isView = (id: NodeId) => (core.tree.find(layout.root, id) as PaneNode | undefined)?.role;
-  const inFront = () =>
-    core.resolve(layout, view, ctx).panes.some((b) => !b.hidden && isView(b.id));
-  if (!inFront()) {
-    const behind = core.tree
-      .panes(layout.root)
-      .find((p) => p.role && !hiddenOf(layout).includes(p.id));
-    if (!behind) return last();
-    layout = core.reveal(layout, behind.id, ctx);
-    view = core.focus(view, behind.id, ctx);
-    if (!inFront()) return last();
-  }
+  const front = viewInFront(ctx, { layout, view });
+  if (!front) return last();
   return {
-    layout,
-    view,
+    ...front,
     undo,
     sent: names.length ? say(x).roleHidden(names.join(", ")) : undefined,
   };

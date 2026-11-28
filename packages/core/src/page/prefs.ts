@@ -5,7 +5,7 @@ import type { StoragePort } from "../ports";
  */
 import * as core from "../layout/engine";
 import type { KindRegistry, Layout } from "../layout/types";
-import type { ViewMode } from "../profile";
+import type { ViewMode } from "./profile";
 
 export interface PagePrefs {
   mode: ViewMode;

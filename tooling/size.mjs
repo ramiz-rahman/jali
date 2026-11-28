@@ -65,8 +65,8 @@ const FEATURE_FILES = {
   popOut: ["react/src/features/pop-out.tsx", "core/src/features/pop-out.ts"],
   pressed: ["react/src/features/pressed.ts"],
   page: [
-    "core/src/actions/page.ts",
-    "core/src/state/page-messages.ts",
+    "core/src/page/engine.ts",
+    "core/src/page/messages.ts",
     "react/src/page/PageBar.tsx",
     "react/src/page/PageTabs.tsx",
     "react/src/page/CuratedPage.tsx",

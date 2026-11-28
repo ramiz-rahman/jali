@@ -52,7 +52,7 @@ export type {
 } from "./kinds/params";
 export { optional, oneOf, appOnly } from "./kinds/params";
 export type { StandardSchemaV1 } from "./standard-schema";
-export type { RoleBase, ProfileBase, ViewMode, ItemId } from "./profile";
+export type { RoleBase, ProfileBase, ViewMode, ItemId } from "./page/profile";
 export type { PhoneOptions } from "./env";
 
 // ---------- the layout tree ----------

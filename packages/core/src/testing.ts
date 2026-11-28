@@ -14,7 +14,7 @@
  */
 import { createJali, type JaliOptions } from "./create-jali";
 import type { PaneKindBase, RefOf } from "./kinds/define";
-import type { ProfileBase } from "./profile";
+import type { ProfileBase } from "./page/profile";
 import { memoryLocation, memoryStorage } from "./ports";
 import { urlSync } from "./url/feature";
 import { storeOf, type AnyJali, type Jali, type PageOf } from "./state/instance";

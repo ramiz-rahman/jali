@@ -13,7 +13,7 @@ import type { ParamProblem } from "../kinds/params";
 import type { Platform } from "../commands/format";
 import type { Env } from "../env";
 import type { Toast } from "./commit/outcome";
-import { pageEn } from "./page-messages";
+import { pageEn } from "../page/messages";
 import {
   chooserEn,
   paletteEn,

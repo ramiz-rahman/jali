@@ -11,7 +11,7 @@ import {
   type Snapshot,
   type Toast,
 } from "../state/commit/outcome";
-import type { PageClosing } from "../profile";
+import type { PageClosing } from "../page/profile";
 import { messagesOf, say } from "../state/messages";
 import { closedPanes, forgetObject, pushUndo } from "../state/undo";
 import { objectKey } from "../state/pane-state";

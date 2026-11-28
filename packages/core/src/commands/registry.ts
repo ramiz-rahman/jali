@@ -190,7 +190,7 @@ function buildCommands(env: Env): CommandDef[] {
       group: g.layout,
       run: (u) => void copyLink(u.jali),
     },
-    // A curated page's own commands, from its engine (actions/page.ts): only an instance with a page has them.
+    // A curated page's own commands, from its engine (page/engine.ts): only an instance with a page has them.
     ...(env.page?.commands(env) ?? []),
 
     { id: "peek.close", title: t.peekClose, group: g.peek, step: "closePeek" },

@@ -10,7 +10,7 @@
  */
 import type { Edge, NodeId } from "../layout/types";
 import type { LayoutInput } from "../layout/build";
-import type { OpenPage, PageEngine } from "../profile";
+import type { OpenPage, PageEngine } from "../page/profile";
 import type { Jali } from "../state/instance";
 import {
   DONE,
@@ -104,7 +104,7 @@ import {
 export type { PaneReport, PaneReportPatch } from "./content";
 export { mergeReports } from "./content";
 
-/** The curated page's steps (actions/page.ts), which the instance reaches through its page's engine. */
+/** The curated page's steps (page/engine.ts), which the instance reaches through its page's engine. */
 export type PageSteps = Pick<
   PageEngine,
   | "open"

@@ -1,7 +1,7 @@
 /**
  * What an instance is made of, beyond its state: its pane kinds, presets, features and options, resolved once by
  * `createJali` (create-jali.ts) and read by every step through its snapshot (`x.env`). A curated page's own types are
- * in profile.ts.
+ * in page/profile.ts.
  */
 import type { Direction, Layout, NodeId, PaneNode } from "./layout/types";
 import type { LayoutInput } from "./layout/build";
@@ -9,7 +9,7 @@ import type { PaneKinds } from "./kinds/registry";
 import type { PaneErrorInfo } from "./kinds/define";
 import type { Command } from "./commands/registry";
 import type { Messages } from "./state/messages";
-import { roleOf, type PageEngine, type ProfileBase } from "./profile";
+import { roleOf, type PageEngine, type ProfileBase } from "./page/profile";
 import { own } from "./own";
 import { panes } from "./layout/tree/tree";
 

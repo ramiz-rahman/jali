@@ -17,7 +17,7 @@
  * (`createJali` infers it), so a ref of a kind it doesn't have is a type error.
  */
 import type { Edge, NodeId, ObjectRef } from "../layout/types";
-import type { ItemId, ViewMode } from "../profile";
+import type { ItemId, ViewMode } from "../page/profile";
 import type { ActionResult, Snapshot } from "../state/commit/outcome";
 import type { Settings } from "../state/settings";
 import { sameRef } from "./follow";

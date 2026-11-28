@@ -1076,11 +1076,6 @@
         "count": 1
       }
     },
-    "packages/core/src/actions/page.ts": {
-      "crap_moderate": {
-        "count": 2
-      }
-    },
     "packages/core/src/boot.ts": {
       "crap_moderate": {
         "count": 1

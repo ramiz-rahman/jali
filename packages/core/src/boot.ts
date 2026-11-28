@@ -8,7 +8,7 @@ import { installKeyboard, type KeyboardScope } from "./commands/keyboard";
 import { applyTheme, resolveTheme, saveSettings, watchSystemTheme } from "./state/settings";
 import type { JaliStore } from "./state/store";
 import { applyTokens } from "./tokens";
-import { savePrefs } from "./state/page-prefs";
+import { savePrefs } from "./page/prefs";
 import { ownedPaneState, ownedSelection } from "./state/pane-state";
 import { agreeOnArrival } from "./actions/follow";
 

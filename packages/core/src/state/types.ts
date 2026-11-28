@@ -14,13 +14,13 @@ import type {
 import type { PaneActivity, PaneAttributes, PaneCommand } from "../kinds/define";
 import type { PaneReport } from "../actions/content";
 import type { ChooseOptions } from "../actions/choose";
-import type { ItemId, ViewMode } from "../profile";
+import type { ItemId, ViewMode } from "../page/profile";
 import type { Hinge } from "../present/stack";
 import type { TabDrop } from "../gestures/dnd";
 import type { HistoryMode } from "./commit/outcome";
 import type { ConfirmState } from "./commit/guard";
 import type { Settings } from "./settings";
-import type { PagePrefs } from "./page-prefs";
+import type { PagePrefs } from "../page/prefs";
 import type { HeldStates } from "./pane-state";
 import type { WideSnapshot } from "./one-pane";
 
@@ -40,7 +40,7 @@ export type ChooserState =
   | { kind: "merge"; source: NodeId }
   | { kind: "choose"; request: ChooseOptions<unknown> };
 
-/** A curated page in use (profile.ts): the item, the mode, the view Single shows, and what this person may do. */
+/** A curated page in use (page/profile.ts): the item, the mode, the view Single shows, and what this person may do. */
 export interface PageState {
   /** The profile's id: what a link names (`?page=loan-review`). */
   profile: string;

@@ -18,17 +18,17 @@ import type {
   Rect,
   CloseUndo,
   ViewState,
-} from "./layout/types";
-import type { LayoutInput } from "./layout/build";
-import type { CommandDef } from "./commands/registry";
-import type { MessageOverrides } from "./state/messages";
-import type { Outcome, RefusalStep, Snapshot } from "./state/commit/outcome";
-import type { Step } from "./actions/step";
-import type { ClosingOptions, Placed } from "./actions/layout-policy";
-import type { Placement } from "./layout/ops/open";
-import type { UiState } from "./state/types";
-import type { PagePrefs } from "./state/page-prefs";
-import type { Env } from "./env";
+} from "../layout/types";
+import type { LayoutInput } from "../layout/build";
+import type { CommandDef } from "../commands/registry";
+import type { MessageOverrides } from "../state/messages";
+import type { Outcome, RefusalStep, Snapshot } from "../state/commit/outcome";
+import type { Step } from "../actions/step";
+import type { ClosingOptions, Placed } from "../actions/layout-policy";
+import type { Placement } from "../layout/ops/open";
+import type { UiState } from "../state/types";
+import type { PagePrefs } from "./prefs";
+import type { Env } from "../env";
 
 /** One of a curated page's views. Adapters add its icon (@jali/react: RoleDef). */
 export interface RoleBase {
@@ -110,7 +110,7 @@ export interface BesidePreview {
 }
 
 /**
- * The curated page's code (actions/page.ts), reached only through a page made with `definePage`: its steps, what the
+ * The curated page's code (page/engine.ts), reached only through a page made with `definePage`: its steps, what the
  * free layout's own steps ask of it, its commands and its English words. Adapters reach it as
  * `store.env.page`; apps never do.
  */

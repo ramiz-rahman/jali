@@ -9,7 +9,7 @@
  * says.
  */
 import type { NodeId, PaneNode } from "../layout/types";
-import type { ViewMode } from "../profile";
+import type { ViewMode } from "../page/profile";
 import type { Snapshot } from "../state/commit/outcome";
 import { refusalIn } from "../actions";
 import { ruleContext } from "../actions/allow";

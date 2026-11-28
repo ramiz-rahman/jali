@@ -16,7 +16,7 @@ import { publicModel, type JaliModel } from "./model";
 import type { PaneActivity } from "../kinds/define";
 import type { Settings } from "./settings";
 import type { JaliInput } from "../dom/input";
-import type { ProfileBase } from "../profile";
+import type { ProfileBase } from "../page/profile";
 import type { JaliStore } from "./store";
 import type { PageState, Selection, UiState } from "./types";
 

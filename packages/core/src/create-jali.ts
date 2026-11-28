@@ -22,7 +22,7 @@ import type { Direction } from "./layout/types";
 import { createPaneKinds, type PaneKinds } from "./kinds/registry";
 import { type PaneErrorInfo, type PaneKindBase, type RefOf } from "./kinds/define";
 import { browserStorage, memoryStorage, type StoragePort } from "./ports";
-import type { ProfileBase } from "./profile";
+import type { ProfileBase } from "./page/profile";
 import type { BeforeClose } from "./state/commit/outcome";
 import type { Jali, PageOf } from "./state/instance";
 import { createJaliStore, type EnvOptions, type StoreOptions } from "./state/store";

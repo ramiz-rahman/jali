@@ -9,7 +9,7 @@ import type {
   PaneNode,
   ViewState,
 } from "../layout/types";
-import type { PageOpening } from "../profile";
+import type { PageOpening } from "../page/profile";
 import type { PaneKinds } from "../kinds/registry";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import type { Model } from "../state/model";
@@ -114,7 +114,7 @@ export function openBeside(
   if (!allows(x, source, "open")) return peekSheet(x, ref, source);
   // `edge` is a screen side, as for move and split; the tree's own sides swap right to left. Default: after the source.
   const edge = opts.edge ? treeSide(opts.edge, ctx.dir) : "right";
-  // A curated page decides how its links open (actions/page.ts `opening`): a peek, the pane already showing the
+  // A curated page decides how its links open (page/engine.ts `opening`): a peek, the pane already showing the
   // object, or where an opened pane goes and what opening one starts.
   const page = policyOf(x).opening?.(x, source, ref, opts.edge && edge);
   if (page && "instead" in page) return page.instead;

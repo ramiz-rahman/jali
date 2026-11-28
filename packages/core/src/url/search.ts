@@ -5,7 +5,7 @@
  */
 import * as core from "../layout/engine";
 import type { KindRegistry, Layout, NodeId, ObjectRef, ViewState } from "../layout/types";
-import type { ItemId } from "../profile";
+import type { ItemId } from "../page/profile";
 import type { UrlState } from "../state/types";
 import { readLayout, readRef } from "../url/link-params";
 import { sameRef } from "../layout/ops/ref";

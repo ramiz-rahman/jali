@@ -72,7 +72,7 @@ describe("the core's source", () => {
     const found: string[] = [];
     for (const file of files(root)) {
       const name = relative(root, file);
-      if (name === "state/messages.ts" || name === "state/page-messages.ts") continue;
+      if (name === "state/messages.ts" || name === "page/messages.ts") continue;
       const code = readFileSync(file, "utf8")
         // comments say what the adapter renders; only code counts
         .replace(/\/\*[\s\S]*?\*\//g, "")

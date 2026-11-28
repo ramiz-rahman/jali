@@ -7,14 +7,22 @@ How Jali is built: the core and the adapter, the ports, the path every action ta
 ```
 packages/core     @jali/core (private)   no framework, no dependencies
   layout/           the layout tree: types, builders, pure operations, fitting, geometry, the link codec, validation
-  state/            the store (a composition root) and its collaborators: lifetime (drags, deferred steps, the
-                    instance's end), events, reports, the first state; apply(), the model, settings, pane state, undo,
-                    the English messages
-  actions/          every action as a pure step, the public action table, and the checks of what each takes (args.ts)
+  state/            the store (a composition root) and its collaborators: the state's shapes, how a write lands,
+                    the address's history, one pane at a time, lifetime (drags, deferred steps, the instance's end),
+                    events, reports, the first state; the model, settings, pane state, undo, the English messages
+  state/commit/     apply(): what an outcome is, the op policy table, the proposal, the questions, the landing
+  actions/          every action as a pure step, the public action table, the checks of what each takes (args.ts),
+                    and the layout policy a close, an undo, a link or a preset goes through (layout-policy.ts)
+  page/             the curated page: its types and engine contract, its engine, the person's saved mode, its words
+  kinds/            pane kinds: the params a kind declares, what an app says of a kind, the registry
+  url/              the address: what it holds, sizes kept on the device, the URL sync, the urlSync() feature, and
+                    which params a link carries
+  present/          what turns the model into what is drawn: placement, frames, the stacked view, chrome, buttons
+  gestures/         what holds pointer listeners: dragging panes and dividers, edge scrolling
   commands/         the command registry, the keymap, the keyboard
   features/         the feature contract, and the framework-free half of each feature
-  dom/, workspace/  the DOM port and the instance's scope in the DOM, focus and drag, edge scrolling, the phone layouts
-  env.ts, profile.ts what an instance is made of; a curated page's types and its engine's contract
+  dom/              the DOM port and the instance's scope in the DOM, focus
+  env.ts            what an instance is made of
   ports.ts          the location and storage ports
   testing.ts        what an app's tests need (jali-layout/testing)
 
