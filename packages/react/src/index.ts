@@ -45,6 +45,9 @@ export {
   useFollowers,
   useJaliShortcut,
 } from "./state/hooks";
+// Server rendering: Jali measures its box, so a page a server renders mounts it in the browser.
+export { useHydrated } from "./state/ssr";
+export { ClientOnly } from "./ui/ClientOnly";
 // Framework-free, from @jali/core, here too for an app's own keys.
 export { keyBelongsToContent } from "@jali/core/adapter";
 

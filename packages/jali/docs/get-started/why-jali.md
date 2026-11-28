@@ -65,7 +65,7 @@ Each feature's own cost is on [Features](../guides/your-app.md#choose-features).
 
 ### Does it work with server rendering and Next.js?
 
-Yes. `jali-layout/react` is marked `"use client"`, and Jali renders on the server and hydrates without a mismatch when both sides get the same inputs. See [Installation](installation.md#next-js-app-router).
+Yes. `jali-layout/react` is marked `"use client"`. Jali measures its box to fit its panes, so on a page a server renders it mounts in the browser, in `<ClientOnly>`; it can also render on the server and hydrate without a mismatch when both sides get the same inputs. See [Server rendering](installation.md#server-rendering-next-astro-remix).
 
 ### Does it work with Vue, Svelte or Solid?
 

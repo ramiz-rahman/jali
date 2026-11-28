@@ -23,7 +23,8 @@ import { useStore } from "./context";
 
 const noSubscribe = () => () => {};
 
-/** False on a server and while hydrating; true after, and on every render of a page rendered in the browser. */
+/** False on a server and while hydrating; true after, and on every render of a page rendered in the browser. Public:
+ *  a part of the app that must not render on a server (or must render the same there) asks it. */
 export const useHydrated = (): boolean =>
   useSyncExternalStore(
     noSubscribe,

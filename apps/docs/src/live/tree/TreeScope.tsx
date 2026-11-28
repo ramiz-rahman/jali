@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import type { JaliStore } from "jali-layout/adapter";
 import type { Rect } from "jali-layout";
-import { ClientOnly } from "../workspace/ClientOnly";
+import { ClientOnly } from "jali-layout/react";
 import { JaliProvider } from "../workspace/jali-gaps";
 import { PreviewRects } from "./nodes";
 

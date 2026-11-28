@@ -324,6 +324,24 @@ A command's keys in this instance's keymap, for a tooltip ("⌘K ⌘[" or "Ctrl+
 
 </Entry>
 
+<Entry name="ClientOnly" kind="component" from="jali-layout/react" signature={`<ClientOnly>{children}</ClientOnly>`} compact>
+
+Its children in the browser only: nothing on a server or while the page hydrates, then the children. Wrap `<JaliRoot>` in it on a page a server renders (Next, Astro, Remix): Jali measures its box to fit its panes, which a server can't do, so it mounts once the page is in the browser. Works outside `<JaliRoot>`. See [Server rendering](/get-started/installation#server-rendering-next-astro-remix).
+
+<Params>
+<Param name="children" type="ReactNode">What to render once the page is in the browser.</Param>
+</Params>
+
+</Entry>
+
+<Entry name="useHydrated" kind="hook" from="jali-layout/react" signature={`useHydrated(): boolean`} compact>
+
+`false` on a server and while the page hydrates; `true` after, and on every render of a page rendered only in the browser. For what your page shows until Jali mounts (a placeholder the workspace's size), or anything else that must render the same on the server. Works outside `<JaliRoot>`.
+
+<Returns type="boolean" />
+
+</Entry>
+
 ## Parts
 
 Chrome of your own goes inside `<JaliRoot>`, around `<JaliView />`: the root renders the dialogs, the live region and the full-screen layer for every way of using Jali. These parts are for that chrome; each must be inside `<JaliRoot>`, and none takes props unless shown.

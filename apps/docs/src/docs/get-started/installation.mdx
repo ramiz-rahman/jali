@@ -73,9 +73,31 @@ import "jali-layout/styles.css";
 - **One instance per render tree.** `useState(() => createJali(...))` makes one per request on the server and one per page in the browser. A module-level instance in a client file would be shared by every request the server handles.
 - **Leaving the route.** `<JaliRoot>` stops the instance's listeners when it unmounts. Don't call `jali.destroy()` in an effect's cleanup: in development, Strict Mode runs each cleanup once at mount, and a destroyed instance refuses every call after.
 
-## Server rendering and hydration
+## Server rendering (Next, Astro, Remix)
 
-Jali renders on the server with `renderToString` or a streaming renderer, and hydrates without a mismatch. The repo's `pnpm pack-check` does exactly that with the packed package. Three things make the server's HTML and the browser's first render agree:
+On a page a server renders, Jali mounts in the browser: wrap `<JaliRoot>` in `<ClientOnly>` from `jali-layout/react`. Jali measures its box to fit its panes (how many fit side by side, which fold into tabs), and a server has no box to measure. The rest of your page is in the server's HTML as usual, and the workspace appears once the page has hydrated.
+
+```tsx nocheck
+import { ClientOnly, JaliRoot, useHydrated } from "jali-layout/react";
+
+export function Notes({ jali }: { jali: Jali }) {
+  return (
+    <>
+      {/* The workspace's room until it mounts, so nothing below it jumps. */}
+      {useHydrated() ? null : <div style={{ height: 600 }} />}
+      <ClientOnly>
+        <JaliRoot jali={jali} />
+      </ClientOnly>
+    </>
+  );
+}
+```
+
+`useHydrated()` is `false` on the server and while the page hydrates, then `true`: use it for anything else that must render the same on both sides. In Next.js, the component that makes the instance is a client component (above); in Astro it is a React island (`client:load`); in Remix and React Router's framework mode, any route component.
+
+### Rendering the workspace on the server too
+
+Jali can also render on the server with `renderToString` or a streaming renderer, and hydrate without a mismatch: the repo's `pnpm pack-check` does exactly that with the packed package. It fits its panes to the size you give it, then again to its real box after hydration. Three things make the server's HTML and the browser's first render agree:
 
 1. **The same inputs on both sides:** the same kinds, layout or presets, and features.
 2. **The same address.** On the server, give `urlSync()` the request's search with `memoryLocation(search)`. In the browser, `urlSync()` reads the real address, which holds the same search.

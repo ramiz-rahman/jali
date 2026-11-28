@@ -6,4 +6,4 @@ export { shopKinds } from "./shop/kinds";
 export { buildDemoLayout, demoLayouts, type DemoLayoutId } from "./shop/layouts";
 export { embedded, useEmbeddedId } from "./workspace/embedded";
 export { NamedWorkspace } from "./workspace/LiveWorkspace";
-export { useHydrated } from "./workspace/ClientOnly";
+export { useHydrated } from "jali-layout/react";

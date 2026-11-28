@@ -38,6 +38,7 @@ export {
   useFollowers,
 } from "@jali/react/internal";
 export { useJaliShortcut } from "@jali/react/internal";
+export { useHydrated, ClientOnly } from "@jali/react/internal";
 
 // ---------- chrome of your own, inside <JaliRoot> around <JaliView /> ----------
 export { PageBar } from "@jali/react/internal";

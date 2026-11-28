@@ -38,6 +38,7 @@ describe("public API", () => {
   it("@jali/react exports exactly these values", () => {
     expect(Object.keys(react).sort()).toEqual([
       "Activity",
+      "ClientOnly",
       "IconButton",
       "JaliRoot",
       "JaliView",
@@ -55,6 +56,7 @@ describe("public API", () => {
       "useCommands",
       "useFollowers",
       "useHeaderActions",
+      "useHydrated",
       "useIsShown",
       "useJali",
       "useJaliEvent",

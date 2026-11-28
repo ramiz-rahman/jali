@@ -73,7 +73,7 @@ Each problem below starts with what you see, then says why and how to fix it. Qu
 
 **Why:** the server's first render and the browser's differ: another address, another size, or other inputs.
 
-**Fix:** give the server `urlSync({ location: memoryLocation(search) })` with the request's search, pass the same `size` on both sides, and make the instance from the same kinds and layout. See [Server rendering and hydration](../get-started/installation.md#server-rendering-and-hydration).
+**Fix:** mount Jali in the browser only, in `<ClientOnly>` ([Server rendering](../get-started/installation.md#server-rendering-next-astro-remix)). To render it on the server too, give the server `urlSync({ location: memoryLocation(search) })` with the request's search, pass the same `size` on both sides, and make the instance from the same kinds and layout. See [Rendering the workspace on the server too](../get-started/installation.md#rendering-the-workspace-on-the-server-too).
 
 ## `createJali` throws "no layout to start from can be shown"
 

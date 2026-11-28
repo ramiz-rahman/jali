@@ -5,9 +5,8 @@
  */
 import type { Ref } from "react";
 import type { Jali } from "jali-layout";
-import { JaliRoot, JaliView, Shelf } from "jali-layout/react";
+import { ClientOnly, JaliRoot, JaliView, Shelf } from "jali-layout/react";
 import { useEngineModel } from "./engine";
-import { ClientOnly } from "./ClientOnly";
 
 /** The status line under the panes: the shelf (tucked panes) and a count. */
 function LiveStatus() {
