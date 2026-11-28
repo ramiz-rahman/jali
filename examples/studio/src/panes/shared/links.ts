@@ -8,12 +8,12 @@
  */
 import type { Jali, NodeId, ObjectRef } from "jali-layout";
 import type { SessionId } from "../../sessions/ids";
-import { sessionOf } from "./refs";
+import { KIND, sessionOf } from "./refs";
 
 const panes = (jali: Jali) => jali.model().panes;
 
 /** The library: one in every layout (presets.ts), though the person may close it or open another. */
-export const libraryOf = (jali: Jali) => panes(jali).find((p) => p.ref.kind === "library");
+export const libraryOf = (jali: Jali) => panes(jali).find((p) => p.ref.kind === KIND.library);
 
 /** The pane that follows `list`, of `kind` when one is named. */
 export const followerOf = (jali: Jali, list: NodeId, kind?: string) =>

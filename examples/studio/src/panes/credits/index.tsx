@@ -12,6 +12,7 @@ import { catalogueOf } from "../../sessions/catalog";
 import { clock } from "../../sessions/format";
 import { SESSION_IDS } from "../../sessions/ids";
 import { useSessions } from "../../sessions/load";
+import { KIND } from "../shared/refs";
 
 function Credits() {
   // Every session's credits: the pane waits (Jali's loading state) until all three have loaded.
@@ -71,7 +72,7 @@ function Credits() {
   );
 }
 
-export const credits = definePane("credits", {
+export const credits = definePane(KIND.credits, {
   title: () => "Credits",
   icon: ScrollIcon,
   width: { min: 320, comfortable: 480, max: 720 },

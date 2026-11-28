@@ -17,7 +17,7 @@ import { useListbox } from "../../ui/lib/listbox";
 import { usePaneActions } from "../shared/actions";
 import { libraryOf, openFollowing } from "../shared/links";
 import { mixer } from "../mixer";
-import { LIBRARY_KIND, sessionOf } from "../shared/refs";
+import { KIND, sessionOf } from "../shared/refs";
 import { transcript } from "../transcript";
 import { useSelectionCursor } from "../shared/useSelectionCursor";
 import { Cartridge } from "./Cartridge";
@@ -110,7 +110,7 @@ function Library({ node, focused, paused, peek }: PaneProps) {
   );
 }
 
-export const library = definePane(LIBRARY_KIND, {
+export const library = definePane(KIND.library, {
   title: "Library",
   icon: BooksIcon,
   width: { min: 240, comfortable: 280, max: 340 },

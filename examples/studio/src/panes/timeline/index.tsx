@@ -16,7 +16,7 @@ import { colourOf, envelopeOf, hasTranscript } from "../../sessions/derive";
 import { clock } from "../../sessions/format";
 import { prepare, screenPalette, useSize } from "../../ui/lib/canvas";
 import { keyTarget, useWheel, wheelDelta } from "../../ui/lib/input";
-import { clipOf } from "../clip";
+import { KIND, segmentOf } from "../shared/refs";
 import { NotInTransport } from "../shared/states";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { drawTimeline, RULER, type Lane } from "./draw";
@@ -38,13 +38,7 @@ function Timeline({ paused, view, transport }: SessionPaneProps) {
   // The segments some list has selected (a transcript's cursor): bracketed on their lanes.
   const selection = useJaliState((s) => s.selection);
   const selected = useMemo(
-    () =>
-      new Set(
-        Object.values(selection).flatMap((sel) => {
-          const c = clipOf(sel.ref);
-          return c?.session === session.id ? [c.segment] : [];
-        }),
-      ),
+    () => new Set(Object.values(selection).flatMap((sel) => segmentOf(sel.ref, session.id) ?? [])),
     [selection, session.id],
   );
 
@@ -197,7 +191,7 @@ function Timeline({ paused, view, transport }: SessionPaneProps) {
   );
 }
 
-export const timeline = defineSessionPane("timeline", {
+export const timeline = defineSessionPane(KIND.timeline, {
   name: "Timeline",
   icon: WaveSineIcon,
   width: { min: 440, comfortable: 760 },

@@ -30,9 +30,9 @@ import { asBoolean } from "../../storage";
 import { useHandlers } from "../../ui/lib/useHandlers";
 import { useListbox } from "../../ui/lib/listbox";
 import { usePaneActions, type PaneAction } from "../shared/actions";
-import { clip, clipOf } from "../clip";
+import { clip } from "../clip";
 import { openFollowing } from "../shared/links";
-import { sessionOf } from "../shared/refs";
+import { KIND, segmentOf, sessionOf } from "../shared/refs";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { NotInTransport } from "../shared/states";
 import { useSelectionCursor } from "../shared/useSelectionCursor";
@@ -47,7 +47,7 @@ import { useScrolling } from "./useScrolling";
 export function selectSegment(jali: Jali, session: SessionId, segment: string) {
   const pane = jali
     .model()
-    .panes.find((p) => p.ref.kind === transcript.kind && sessionOf(p.ref) === session);
+    .panes.find((p) => p.ref.kind === KIND.transcript && sessionOf(p.ref) === session);
   if (pane) jali.actions.select(pane.id, clip({ session, segment }));
 }
 
@@ -67,10 +67,7 @@ function Transcript({ node, paused, focused, select, peek, view, transport }: Se
   const cursor = useSelectionCursor({
     node,
     ids,
-    idOf: (ref: ObjectRef | undefined) => {
-      const c = clipOf(ref);
-      return c?.session === session.id ? c.segment : undefined;
-    },
+    idOf: (ref: ObjectRef | undefined) => segmentOf(ref, session.id),
     choose: (id) => select(clip({ session: session.id, segment: id })),
     // A new session (the library moved on): the line under the playhead, or the first.
     fallback: () =>
@@ -287,7 +284,7 @@ function Face({ Icon, word, fill }: { Icon: typeof PlayIcon; word: string; fill?
   );
 }
 
-export const transcript = defineSessionPane("transcript", {
+export const transcript = defineSessionPane(KIND.transcript, {
   name: (c) => c?.words.transcript ?? "Transcript",
   icon: TextAlignLeftIcon,
   width: { min: 380, comfortable: 560 },

@@ -8,7 +8,7 @@
  */
 import { useId } from "react";
 import { CaretDownIcon, PauseIcon, PlayIcon, WaveformIcon } from "@phosphor-icons/react";
-import { keyHint, type ObjectRef } from "jali-layout";
+import { keyHint } from "jali-layout";
 import {
   definePane,
   useJaliState,
@@ -24,29 +24,17 @@ import { useServices } from "../../services";
 import { findCatalogue, catalogueOf } from "../../sessions/catalog";
 import { segmentById, trackById } from "../../sessions/derive";
 import { capitalise } from "../../sessions/format";
-import type { SessionId } from "../../sessions/ids";
 import { sessionById } from "../../sessions/load";
 import type { SegmentData } from "../../sessions/types";
 import { stringOrNull } from "../../storage";
 import { Key } from "../../ui/atoms/Key";
 import { Picker } from "../../ui/molecules/Picker";
 import { usePaneActions } from "../shared/actions";
-import { sessionOf } from "../shared/refs";
+import { KIND, segmentOf } from "../shared/refs";
 import { Missing, NotInTransport, SegmentMissing } from "../shared/states";
 import { MiniWave } from "./MiniWave";
 
 const clipParams = { session: String, segment: String };
-
-/** The segment a ref names, if it is a segment detail's ref in a session the library has. */
-export function clipOf(
-  ref: ObjectRef | undefined,
-): { session: SessionId; segment: string } | undefined {
-  const session = sessionOf(ref);
-  const segment = ref?.params.segment;
-  return ref?.kind === clip.kind && session && typeof segment === "string"
-    ? { session, segment }
-    : undefined;
-}
 
 function Clip(props: PaneProps<typeof clipParams>) {
   const view = useSessionView(props.params.session);
@@ -83,7 +71,7 @@ function ClipBody({
   // Jali keeps a follower where it is while it has unsaved work, and its header still reads Following
   // (FINDINGS.md, 1). So the pane says it is held, and what lets it go.
   const listed = useJaliState((s) =>
-    node.linkedTo ? clipOf(s.selection[node.linkedTo]?.ref)?.segment : undefined,
+    node.linkedTo ? segmentOf(s.selection[node.linkedTo]?.ref) : undefined,
   );
   const held = dirty && node.follows && listed !== undefined && listed !== seg.id;
 
@@ -217,7 +205,7 @@ function ClipBody({
   );
 }
 
-export const clip = definePane("clip", {
+export const clip = definePane(KIND.clip, {
   params: clipParams,
   title: ({ session, segment }) => {
     const n = (sessionById(session)?.segments.findIndex((x) => x.id === segment) ?? -1) + 1;

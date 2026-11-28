@@ -14,6 +14,7 @@ import { useListbox } from "../../ui/lib/listbox";
 import { InlineField } from "../../ui/molecules/InlineField";
 import { StatusDisplay } from "../../ui/molecules/StatusDisplay";
 import { ActionKey, usePaneActions, type PaneAction } from "../shared/actions";
+import { KIND } from "../shared/refs";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 
 function Markers({ paused, node, focused, view, transport }: SessionPaneProps) {
@@ -163,7 +164,7 @@ function Markers({ paused, node, focused, view, transport }: SessionPaneProps) {
   );
 }
 
-export const markers = defineSessionPane("markers", {
+export const markers = defineSessionPane(KIND.markers, {
   name: "Markers",
   icon: BookmarkSimpleIcon,
   width: { min: 240, comfortable: 290, max: 400 },

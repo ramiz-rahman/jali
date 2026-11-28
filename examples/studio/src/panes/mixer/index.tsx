@@ -13,6 +13,7 @@ import { useActivity } from "jali-layout/react";
 import { useServices } from "../../services";
 import { useSize } from "../../ui/lib/canvas";
 import { usePaneActions } from "../shared/actions";
+import { KIND } from "../shared/refs";
 import { NotInTransport } from "../shared/states";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { MeterLoopProvider, useMeterLoop } from "./meters";
@@ -56,7 +57,7 @@ function Mixer({ paused, view, transport }: SessionPaneProps) {
   );
 }
 
-export const mixer = defineSessionPane("mixer", {
+export const mixer = defineSessionPane(KIND.mixer, {
   name: "Mixer",
   icon: SlidersHorizontalIcon,
   width: { min: 420, comfortable: 640 },
