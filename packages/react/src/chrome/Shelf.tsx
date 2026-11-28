@@ -1,121 +1,161 @@
-import { own, cssString, flashTab, observeResize } from "@jali/core/adapter";
-import { fadeEdges, scrolledOut } from "../dom/scroll";
-import type { Messages, PaneActivity } from "@jali/core";
-import type { Model, TuckedEntry } from "@jali/core/adapter";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+/**
+ * The shelf: the panes you tucked, as chips grouped by the pane each is behind, with a +N list of the chips scrolled
+ * out of view. Folded panes (the layout's, for want of room) are not here: they wait behind their strip's "N folded"
+ * chip, so what you put away and what the layout put away never look the same.
+ */
+import { cssString, flashTab, observeResize } from "@jali/core/adapter";
+import type { NodeId, PaneNode } from "@jali/core";
+import type { TuckedEntry } from "@jali/core/adapter";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import { useJaliShortcut } from "../state/hooks";
 import { scoped, useStore } from "../state/context";
-import { shallow, useEntriesOf, useModelValue } from "../state/select";
+import { shallow, useModelValue } from "../state/select";
 import { useRovingKeys } from "../a11y/roving";
 import { Menu, menuAt, useMenu } from "../a11y/Menu";
-import { Activity, shelfActivity } from "../pane/Activity";
-import { KindIcon } from "../pane/icons";
-import { UnsavedMark } from "../pane/Unsaved";
-import { ICON } from "../icons/sized";
 import { useLandmarkName } from "../a11y/landmark";
+import { shelfActivity } from "../pane/Activity";
+import { PaneIcon, PaneMarks, usePaneFaces, type PaneFace } from "../pane/face";
+import { fadeEdges, scrolledOut } from "../dom/scroll";
+import { ICON } from "../icons/sized";
 
-function label(m: Model, it: TuckedEntry, a: PaneActivity | undefined) {
-  const node = m.pane(it.paneId);
-  const title = m.title(it.paneId);
-  const home = m.title(it.homeId);
-  return { node, title, home, state: shelfActivity(a)?.state ?? "idle" };
+/** A chip: the tucked pane, its face, and the title of the pane it is behind. */
+interface Chip {
+  it: TuckedEntry;
+  node: PaneNode;
+  face: PaneFace;
+  home: string;
 }
 
 /**
- * What it lists: the tucked panes (the model keeps the list until the layout changes), and their names and their
- * homes'. It renders again when one of those changes, never for another pane's title; the model is read as it renders.
- * And what its chips' panes report: unsaved marks, what they are doing, data-* attributes.
+ * The chips by home, in the order they were tucked (the model keeps the list until the layout changes), each with its
+ * pane's face and its home's title. It renders again when one of those changes, never for another pane's.
  */
-function useShelfItems() {
-  const tuckedItems = useModelValue((m) => m.shelf);
-  const names = useModelValue(
-    (m) => m.shelf.flatMap((it) => [m.title(it.paneId), m.title(it.homeId)]),
-    shallow,
-  );
-  const chips = tuckedItems.map((it) => it.paneId);
-  const unsaved = useEntriesOf((s) => s.unsaved, chips);
-  const activity = useEntriesOf((s) => s.activity, chips);
-  const marks = useEntriesOf((s) => s.paneAttributes, chips);
-  return { tuckedItems, names, unsaved, activity, marks };
-}
-
-/** The shelf's actions, words and the put back command's keys. */
-function useShelfWords() {
-  const actions = useStore().actions;
-  const words = useStore().messages;
-  const putBackKeys = useJaliShortcut("pane.putBack");
-  return { actions, words, putBackKeys };
-}
-
-/** The chip with the tab stop, the +N list (chips scrolled out of view), and the elements they are measured in. */
-function useShelfState() {
-  const [focusId, setFocusId] = useState<string | null>(null);
-  const [hiddenIds, setHiddenIds] = useState<string[]>([]);
-  const shownOut = useRef<string[]>([]);
-  const scroller = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
-  return { focusId, setFocusId, hiddenIds, setHiddenIds, shownOut, scroller, bar };
-}
-
-/** The chips by home, in the order they were tucked. */
-function useGroups(tuckedItems: TuckedEntry[]) {
+function useChips(): Chip[][] {
+  const m = useStore().model();
+  const tucked = useModelValue((x) => x.shelf);
+  const homes = useModelValue((x) => x.shelf.map((it) => x.title(it.homeId)), shallow);
+  const faceOf = usePaneFaces(tucked.map((it) => it.paneId));
   return useMemo(() => {
-    const byHome = new Map<string, TuckedEntry[]>();
-    for (const it of tuckedItems) byHome.set(it.homeId, [...(byHome.get(it.homeId) ?? []), it]);
-    return [...byHome.entries()];
-  }, [tuckedItems]);
+    const byHome = new Map<NodeId, Chip[]>();
+    tucked.forEach((it, i) => {
+      const node = m.pane(it.paneId);
+      if (!node) return;
+      const chip = { it, node, face: faceOf(node), home: homes[i]! };
+      byHome.set(it.homeId, [...(byHome.get(it.homeId) ?? []), chip]);
+    });
+    return [...byHome.values()];
+    // The model is read as it is when what the shelf shows changes.
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [tucked, homes, faceOf]);
 }
 
 /**
- * Fade edges and the +N list: chips scrolled out of view. Measured again when what its chips show changes (and so
- * their widths), or the +N list comes or goes beside them, not on every render (`shown`); the scroller's own size is
- * the observer's, and its scroll position the scroll event's.
+ * The chips scrolled out of view, for the +N list, and the edge fades. Measured again when what the chips show changes
+ * (and so their widths), or the +N list comes or goes beside them, not on every render; the scroller's own size is the
+ * observer's, and its scroll position the scroll event's (`measure`).
  */
-function useShelfMeasure(
-  s: ReturnType<typeof useShelfState>,
-  shown: unknown[],
-  count: number,
-): () => void {
-  const { scroller, bar, shownOut, setHiddenIds } = s;
+function useScrolledOut(
+  scroller: RefObject<HTMLDivElement | null>,
+  bar: RefObject<HTMLDivElement | null>,
+  shown: readonly [groups: Chip[][], ...rest: unknown[]],
+) {
+  const [out, setOut] = useState<string[]>([]);
+  const last = useRef<string[]>([]);
   const measure = () => {
     const sc = scroller.current,
       b = bar.current;
     if (!sc || !b) return;
     // Chips past the start (left, or right when the shelf reads right to left) and past the end fade their edges.
     fadeEdges(sc, b);
-    const out = scrolledOut(sc, "[data-chip]").map((c) => c.dataset.chip!);
+    const now = scrolledOut(sc, "[data-chip]").map((c) => c.dataset.chip!);
     // Set only when it changed: a functional update right after a commit renders the shelf again to find it the same.
-    if (!shallow(shownOut.current, out)) {
-      shownOut.current = out;
-      setHiddenIds(out);
-    }
+    if (!shallow(last.current, now)) setOut((last.current = now));
   };
-  // Measures again when the shown items or the hidden ones change; the rest are refs and a setter.
+  // Measures again when the shown chips or the hidden ones change; the rest are refs and a setter.
   // oxlint-disable-next-line react/exhaustive-deps
-  useIsomorphicLayoutEffect(measure, [...shown, s.hiddenIds]);
+  useIsomorphicLayoutEffect(measure, [...shown, out]);
+  const some = shown[0].length > 0;
   useEffect(() => {
     const sc = scroller.current;
     return sc ? observeResize(sc, measure) : undefined;
-    // Observes again when the count changes; the scroller is a ref.
+    // Observes once there are chips to measure; the scroller is a ref.
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [count]);
-  return measure;
+  }, [some]);
+  return { out, measure };
 }
 
-/** The +N button and its list of the chips scrolled out of view. */
-function ShelfMore(props: {
-  m: Model;
-  hidden: TuckedEntry[];
-  /** The +N list: focus goes back to its button as it closes. */
-  menu: ReturnType<typeof useMenu>;
-  activity: ReturnType<typeof useShelfItems>["activity"];
-  marks: ReturnType<typeof useShelfItems>["marks"];
-  t: Messages["shelf"];
-  reveal: (it: TuckedEntry) => void;
-}) {
-  const { m, hidden, menu, activity, marks, t } = props;
+/** Reveals the chip's pane where it was tucked, and lights its tab up. */
+const useReveal = () => {
+  const store = useStore();
+  return (id: NodeId) => {
+    store.actions.reveal(id);
+    flashTab(store.dom, id);
+  };
+};
+
+/** One chip: its name (a click reveals the pane) and its put back. `tabStop`: the chip the toolbar's Tab lands on. */
+function ShelfChip({ chip, tabStop, onFocus }: { chip: Chip; tabStop: boolean; onFocus(): void }) {
+  const icon = useJaliIcons();
+  const store = useStore();
+  const reveal = useReveal();
+  const putBackKeys = useJaliShortcut("pane.putBack");
+  const { it, node, face, home } = chip;
+  const t = store.messages.shelf;
+  const id = it.paneId;
+  return (
+    <div
+      {...face.attributes}
+      className="jali-shelf-chip"
+      data-chip={id}
+      data-reason={it.reason}
+      data-activity={shelfActivity(face.activity)?.state ?? "idle"}
+      data-unsaved={!!face.unsaved || undefined}
+      // The middle button closes the pane, as on a tab.
+      onMouseDown={(e) => e.button === 1 && e.preventDefault()}
+      onAuxClick={(e) => {
+        if (e.button !== 1) return;
+        e.preventDefault();
+        store.actions.close(id);
+      }}
+    >
+      <button
+        type="button"
+        className="jali-shelf-chip-main"
+        tabIndex={tabStop ? 0 : -1}
+        aria-label={t.chip({ pane: face.title, home, reason: it.reason, activity: face.activity })}
+        aria-description={face.unsaved ? store.messages.pane.unsaved : undefined}
+        title={t.chipTip(face.title, home)}
+        onFocus={onFocus}
+        onClick={() => reveal(id)}
+      >
+        <PaneIcon node={node} at="shelf" />
+        <span className="jali-shelf-chip-title">{face.title}</span>
+        <PaneMarks face={face} shape />
+      </button>
+      <button
+        type="button"
+        className="jali-shelf-chip-put"
+        tabIndex={-1}
+        aria-label={t.putBack(face.title)}
+        title={store.messages.keys.withKeys(t.putBackTip, putBackKeys)}
+        onClick={() => store.actions.putBack(id)}
+      >
+        <icon.putBack {...ICON.shelf} aria-hidden />
+      </button>
+    </div>
+  );
+}
+
+/** The +N button and its list of the chips scrolled out of view, in the instance's layer, so a status bar that clips
+ *  its content can't clip the list. It opens from the button, above it where there is no room below. */
+function ShelfMore({ hidden }: { hidden: Chip[] }) {
+  const t = useStore().messages.shelf;
+  const reveal = useReveal();
+  // Focus goes back to the button as the list closes.
+  const menu = useMenu();
+  if (!hidden.length && !menu.at) return null;
   return (
     <>
       {hidden.length ? (
@@ -126,8 +166,6 @@ function ShelfMore(props: {
           aria-expanded={!!menu.at}
           aria-label={t.more(hidden.length)}
           onClick={(e) => {
-            // In the instance's layer, so a status bar that clips its content can't clip the list; it opens from the
-            // button, above it where there is no room below.
             const el = e.currentTarget;
             const dir = getComputedStyle(el).direction === "rtl" ? "rtl" : "ltr";
             if (menu.at) menu.close(false);
@@ -145,69 +183,65 @@ function ShelfMore(props: {
           onClose={menu.close}
           trigger={menu.trigger}
         >
-          {hidden.map((it) => {
-            const L = label(m, it, own(activity, it.paneId));
-            return (
-              <button
-                type="button"
-                {...own(marks, it.paneId)}
-                className="jali-shelf-menu-item"
-                role="menuitem"
-                tabIndex={-1}
-                key={it.paneId}
-                onClick={() => {
-                  menu.close(false);
-                  props.reveal(it);
-                }}
-              >
-                {L.node ? <KindIcon kind={L.node.ref.kind} {...ICON.menu} /> : null}
-                <span className="jali-shelf-chip-title">{L.title}</span>
-                <Activity activity={own(activity, it.paneId)} shape />
-                <small>{t.where(false, L.home)}</small>
-              </button>
-            );
-          })}
+          {hidden.map(({ it, node, face, home }) => (
+            <button
+              type="button"
+              {...face.attributes}
+              className="jali-shelf-menu-item"
+              role="menuitem"
+              tabIndex={-1}
+              key={it.paneId}
+              onClick={() => {
+                menu.close(false);
+                reveal(it.paneId);
+              }}
+            >
+              <PaneIcon node={node} at="menu" />
+              <span className="jali-shelf-chip-title">{face.title}</span>
+              <PaneMarks face={{ unsaved: undefined, activity: face.activity }} shape />
+              <small>{t.where(false, home)}</small>
+            </button>
+          ))}
         </Menu>
       ) : null}
     </>
   );
 }
 
-function ShelfBar() {
-  const icon = useJaliIcons();
+/** The chips' keys, besides the arrows: Shift+Enter puts the pane back, Enter or Space reveals it. */
+function useChipKeys(ids: NodeId[], setFocus: (id: NodeId) => void) {
   const store = useStore();
-  const landmarkName = useLandmarkName();
-  const { tuckedItems, names, unsaved, activity, marks } = useShelfItems();
-  const m = store.model();
-  const items = tuckedItems;
-  const { actions, words, putBackKeys } = useShelfWords();
-  const t = words.shelf;
-  const doReveal = (it: TuckedEntry) => {
-    actions.reveal(it.paneId);
-    flashTab(store.dom, it.paneId);
+  const reveal = useReveal();
+  return (e: KeyboardEvent) => {
+    const cur = (e.target as HTMLElement).closest<HTMLElement>("[data-chip]")?.dataset.chip;
+    if (!cur || e.defaultPrevented) return;
+    if (e.key === "Enter" && e.shiftKey) {
+      e.preventDefault();
+      const i = ids.indexOf(cur);
+      const next = ids[i + 1] ?? ids[i - 1];
+      store.actions.putBack(cur);
+      if (next) setFocus(next);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      reveal(cur);
+    }
   };
-  const state = useShelfState();
-  const { focusId, setFocusId, hiddenIds, scroller, bar } = state;
-  const menu = useMenu();
+}
 
-  const groups = useGroups(tuckedItems);
-  // ← → Home End along the chips, in the order on screen.
-  const roving = useRovingKeys(
-    () => [...(scroller.current?.querySelectorAll<HTMLElement>(".jali-shelf-chip-main") ?? [])],
-    (el) => focusChip(el.closest<HTMLElement>("[data-chip]")!.dataset.chip!),
-  );
+function ShelfBar() {
+  const store = useStore();
+  const icon = useJaliIcons();
+  const landmarkName = useLandmarkName();
+  const t = store.messages.shelf;
+  const groups = useChips();
+  const chips = groups.flat();
   // Keyboard order is the order on screen (grouped by home), not the store's order.
-  const ids = groups.flatMap(([, list]) => list.map((i) => i.paneId));
-  const tab = focusId && ids.includes(focusId) ? focusId : ids[0];
-
-  const measure = useShelfMeasure(
-    state,
-    [tuckedItems, names, unsaved, activity, marks, words, icon],
-    items.length,
-  );
-
-  if (!items.length) return null;
-
+  const ids = chips.map((c) => c.it.paneId);
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const tabStop = focusId && ids.includes(focusId) ? focusId : ids[0];
+  const scroller = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const { out, measure } = useScrolledOut(scroller, bar, [groups, store.messages, icon]);
   const focusChip = (id: string) => {
     setFocusId(id);
     requestAnimationFrame(() => {
@@ -218,78 +252,13 @@ function ShelfBar() {
       el?.scrollIntoView({ inline: "nearest", block: "nearest" });
     });
   };
-  const onKey = (e: KeyboardEvent) => {
-    roving(e);
-    const cur = (e.target as HTMLElement).closest<HTMLElement>("[data-chip]")?.dataset.chip;
-    if (!cur || e.defaultPrevented) return;
-    const i = ids.indexOf(cur);
-    if (e.key === "Enter" && e.shiftKey) {
-      e.preventDefault();
-      const next = ids[i + 1] ?? ids[i - 1];
-      actions.putBack(cur);
-      if (next) setFocusId(next);
-    } else if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      const it = items.find((x) => x.paneId === cur);
-      if (it) doReveal(it);
-    }
-  };
-
-  const chip = (it: TuckedEntry) => {
-    const L = label(m, it, own(activity, it.paneId));
-    const dirty = !!own(unsaved, it.paneId);
-    const description = dirty ? words.pane.unsaved : "";
-    return (
-      <div
-        {...own(marks, it.paneId)}
-        className="jali-shelf-chip"
-        data-chip={it.paneId}
-        data-reason={it.reason}
-        data-activity={L.state}
-        data-unsaved={dirty || undefined}
-        key={it.paneId}
-        // The middle button closes the pane, as on a tab.
-        onMouseDown={(e) => e.button === 1 && e.preventDefault()}
-        onAuxClick={(e) => {
-          if (e.button !== 1) return;
-          e.preventDefault();
-          actions.close(it.paneId);
-        }}
-      >
-        <button
-          type="button"
-          className="jali-shelf-chip-main"
-          tabIndex={it.paneId === tab ? 0 : -1}
-          aria-label={t.chip({
-            pane: L.title,
-            home: L.home,
-            reason: it.reason,
-            activity: own(activity, it.paneId),
-          })}
-          aria-description={description || undefined}
-          title={t.chipTip(L.title, L.home)}
-          onFocus={() => setFocusId(it.paneId)}
-          onClick={() => doReveal(it)}
-        >
-          {L.node ? <KindIcon kind={L.node.ref.kind} {...ICON.shelf} /> : null}
-          <span className="jali-shelf-chip-title">{L.title}</span>
-          {dirty ? <UnsavedMark /> : null}
-          <Activity activity={own(activity, it.paneId)} shape />
-        </button>
-        <button
-          type="button"
-          className="jali-shelf-chip-put"
-          tabIndex={-1}
-          aria-label={t.putBack(L.title)}
-          title={words.keys.withKeys(t.putBackTip, putBackKeys)}
-          onClick={() => actions.putBack(it.paneId)}
-        >
-          <icon.putBack {...ICON.shelf} aria-hidden />
-        </button>
-      </div>
-    );
-  };
-
+  // ← → Home End along the chips, in the order on screen.
+  const roving = useRovingKeys(
+    () => [...(scroller.current?.querySelectorAll<HTMLElement>(".jali-shelf-chip-main") ?? [])],
+    (el) => focusChip(el.closest<HTMLElement>("[data-chip]")!.dataset.chip!),
+  );
+  const chipKeys = useChipKeys(ids, setFocusId);
+  if (!chips.length) return null;
   return (
     <div
       className="jali-shelf"
@@ -306,39 +275,37 @@ function ShelfBar() {
           role="toolbar"
           aria-label={t.toolbar}
           aria-orientation="horizontal"
-          onKeyDown={onKey}
+          onKeyDown={(e) => {
+            roving(e);
+            chipKeys(e);
+          }}
           onScroll={measure}
         >
-          {groups.map(([home, list]) => (
+          {groups.map((list) => (
             <div
               className="jali-shelf-group"
               role="group"
-              aria-label={t.behind(m.title(home))}
-              key={home}
+              aria-label={t.behind(list[0]!.home)}
+              key={list[0]!.it.homeId}
             >
-              <span className="jali-shelf-home">{t.behindHeading(m.title(home))}</span>
-              {list.map(chip)}
+              <span className="jali-shelf-home">{t.behindHeading(list[0]!.home)}</span>
+              {list.map((c) => (
+                <ShelfChip
+                  key={c.it.paneId}
+                  chip={c}
+                  tabStop={c.it.paneId === tabStop}
+                  onFocus={() => setFocusId(c.it.paneId)}
+                />
+              ))}
             </div>
           ))}
         </div>
         <span className="jali-shelf-fade jali-shelf-fade-r" aria-hidden />
       </div>
-      <ShelfMore
-        m={m}
-        hidden={items.filter((i) => hiddenIds.includes(i.paneId))}
-        menu={menu}
-        activity={activity}
-        marks={marks}
-        t={t}
-        reveal={doReveal}
-      />
+      <ShelfMore hidden={chips.filter((c) => out.includes(c.it.paneId))} />
     </div>
   );
 }
 
-/**
- * The shelf: the panes you tucked, as chips by home. Renders nothing unless something is tucked. Folded panes (the
- * layout's, for want of room) are not here: they wait behind their strip's "N folded" chip, so what you put away and
- * what the layout put away never look the same.
- */
+/** The shelf, for the host to place (usually in a status line). Renders nothing unless something is tucked. */
 export const Shelf = /* @__PURE__ */ scoped(ShelfBar);

@@ -1,8 +1,9 @@
-import { own, type ConfirmState } from "@jali/core/adapter";
+import type { ConfirmState } from "@jali/core/adapter";
 import { useRef } from "react";
 import { ModalDialog } from "../a11y/ModalDialog";
 import { bold, Parts } from "../ui/message-parts";
-import { shallow, useEntriesOf, useModelValue, useUi } from "../state/select";
+import { shallow, useModelValue, useUi } from "../state/select";
+import { usePaneFaces } from "../pane/face";
 import { useStore } from "../state/context";
 
 /**
@@ -17,8 +18,9 @@ export function ConfirmDiscard() {
 /** The question while it is open: it hears the panes it lists (their names and unsaved work), and no other. */
 function DiscardDialog({ confirm }: { confirm: ConfirmState }) {
   const store = useStore();
-  const unsaved = useEntriesOf((s) => s.unsaved, confirm.panes);
-  const titles = useModelValue((m) => confirm.panes.map((id) => m.title(id)), shallow);
+  const nodes = useModelValue((m) => confirm.panes.map((id) => m.pane(id)), shallow);
+  const faceOf = usePaneFaces(confirm.panes);
+  const untitled = store.messages.pane.untitled;
   const id = store.dom.id;
   const keep = useRef<HTMLButtonElement>(null);
   const stay = () => store.actions.keepEditing();
@@ -38,11 +40,14 @@ function DiscardDialog({ confirm }: { confirm: ConfirmState }) {
       <div id={`${id}-confirm-body`}>
         <p>{t.body(confirm.panes.length)}</p>
         <ul>
-          {confirm.panes.map((id, i) => (
-            <li key={id}>
-              <Parts of={t.item(titles[i]!, own(unsaved, id) ?? "", bold)} />
-            </li>
-          ))}
+          {confirm.panes.map((id, i) => {
+            const face = nodes[i] && faceOf(nodes[i]);
+            return (
+              <li key={id}>
+                <Parts of={t.item(face?.title ?? untitled, face?.unsaved ?? "", bold)} />
+              </li>
+            );
+          })}
         </ul>
       </div>
       <footer>

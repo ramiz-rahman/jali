@@ -1,11 +1,19 @@
-import { own, can, sameRef, type PaneReportPatch, type Presentation } from "@jali/core/adapter";
+import {
+  can,
+  mergeReports,
+  sameRef,
+  type PaneReport,
+  type PaneReportPatch,
+  type Presentation,
+} from "@jali/core/adapter";
 import type { NodeId, ObjectRef, PaneNode } from "@jali/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useJaliIcons } from "../icons/context";
 import { KindIcon } from "../pane/icons";
 import { PaneBody, peekHost } from "../pane/PaneBody";
 import { UnsavedMark } from "../pane/Unsaved";
-import { useDerived, useEntriesOf, useUi } from "../state/select";
+import { usePaneFaces } from "../pane/face";
+import { useDerived, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { useKeymap } from "../state/ssr";
 import { ICON } from "../icons/sized";
@@ -48,17 +56,16 @@ function usePeekHost(store: Store, shows: number) {
   const [ownTitle, setOwnTitle] = useState<{ shows: number; title: string | null }>();
   const host = useMemo(() => {
     const base = peekHost(store);
-    const titles = new Map<string, { seq: number; title: string }>();
+    const reports = new Map<string, PaneReport>();
     return {
       ...base,
-      // Merged as a pane's are: the last caller in order that gives one.
+      // Merged as a pane's are (core's mergeReports): the last caller in order that gives one.
       report: (caller: string, seq: number, patch: PaneReportPatch | null) => {
         if (patch && !Object.hasOwn(patch, "title")) return;
         const title = patch?.title;
-        if (title) titles.set(caller, { seq: titles.get(caller)?.seq ?? seq, title });
-        else titles.delete(caller);
-        const last = [...titles.values()].sort((a, b) => a.seq - b.seq).at(-1);
-        setOwnTitle({ shows, title: last?.title ?? null });
+        if (title) reports.set(caller, { seq: reports.get(caller)?.seq ?? seq, title });
+        else reports.delete(caller);
+        setOwnTitle({ shows, title: mergeReports([...reports.values()]).title });
       },
     };
   }, [store, shows]);
@@ -69,7 +76,7 @@ function usePeekHost(store: Store, shows: number) {
  * The panes showing the sheet's object, in tree order: it stands for them, and hears what they report and no other
  * pane's. Compared item by item, so the list is the same value until a pane starts or stops showing it.
  */
-function usePeekReports(store: Store, ref: ObjectRef | undefined) {
+function usePeekPanes(store: Store, ref: ObjectRef | undefined) {
   const ids = useDerived(
     (): NodeId[] =>
       ref
@@ -81,21 +88,19 @@ function usePeekReports(store: Store, ref: ObjectRef | undefined) {
     sameIds,
     [store, ref],
   );
-  const attributes = useEntriesOf((s) => s.paneAttributes, ids);
-  const unsaved = useEntriesOf((s) => s.unsaved, ids);
-  const titles = useEntriesOf((s) => s.titles, ids);
-  const first = <T,>(record: Readonly<Record<NodeId, T>>) =>
-    own(
-      record,
-      ids.find((id) => Object.hasOwn(record, id)),
-    );
+  const faceOf = usePaneFaces(ids);
+  const m = store.model();
+  const faces = ids.flatMap((id) => {
+    const node = m.pane(id);
+    return node ? [faceOf(node)] : [];
+  });
   return {
     // It carries the data-* attributes of the first of them that set some;
-    marks: first(attributes),
+    marks: faces.find((f) => f.attributes)?.attributes,
     // has unsaved work while one of them does;
-    dirty: ids.some((id) => Object.hasOwn(unsaved, id)),
+    dirty: faces.some((f) => f.unsaved),
     // and is named by the first that named it from its data (useTitle), when the sheet's own content has not.
-    named: first(titles),
+    named: faces.find((f) => f.named !== undefined)?.named,
   };
 }
 
@@ -171,7 +176,7 @@ export function Peek({ presentation }: { presentation: Presentation }) {
   const canPin = can(store, "openPeekBeside").ok;
   const shows = useShown(ref);
   const { host, ownTitle } = usePeekHost(store, shows);
-  const { marks, dirty, named } = usePeekReports(store, ref);
+  const { marks, dirty, named } = usePeekPanes(store, ref);
   const openedBy = useOpenedBy();
   if (!ref) return null;
   // The sheet's content is not a pane in the layout: it has a node of its own, outside the tree.

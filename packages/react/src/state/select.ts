@@ -4,8 +4,7 @@
  */
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { NodeId } from "@jali/core";
-import { own } from "@jali/core/adapter";
-import type { Model, ModelGeometry, PaneAttributes, UiState } from "@jali/core/adapter";
+import type { Model, ModelGeometry, UiState } from "@jali/core/adapter";
 import { useStore } from "./context";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
@@ -131,10 +130,6 @@ export function useEntriesOf<T>(
   };
   return useSyncExternalStore(store.subscribe, read, read);
 }
-
-/** The `data-*` attributes a pane set from its data (usePaneAttributes), to spread on what stands for it. */
-export const usePaneAttributesOf = (id: NodeId | undefined): PaneAttributes | undefined =>
-  useUi((s) => own(s.paneAttributes, id));
 
 /**
  * A value picked from a snapshot (`get()`), kept while `isEqual` says the new pick is the same: a selector may return

@@ -1,11 +1,8 @@
-import { own, paneDomId } from "@jali/core/adapter";
+import { paneDomId } from "@jali/core/adapter";
 import type { PaneNode } from "@jali/core";
-import { Activity } from "../pane/Activity";
-import { KindIcon } from "../pane/icons";
-import { UnsavedMark, useUnsavedOf } from "../pane/Unsaved";
+import { PaneIcon, PaneMarks, usePaneFace } from "../pane/face";
 import { useStore } from "../state/context";
-import { useModelValue, usePaneAttributesOf, useUi } from "../state/select";
-import { ICON } from "../icons/sized";
+import { useModelValue } from "../state/select";
 import { revealInList } from "../dom/scroll";
 
 /** One pane in Single view's switcher. */
@@ -18,17 +15,14 @@ export function SwitcherItem({
   selected: boolean;
   inView?: boolean | undefined;
 }) {
-  const activity = useUi((s) => own(s.activity, node.id));
-  const dirty = useUnsavedOf(node.id);
-  const title = useModelValue((m) => m.title(node.id));
-  const marks = usePaneAttributesOf(node.id);
+  const face = usePaneFace(node);
   const tucked = useModelValue((m) => !!m.tuckOf(node.id));
-  const actions = useStore().actions;
   const store = useStore();
+  const dirty = !!face.unsaved;
   return (
     <button
       type="button"
-      {...marks}
+      {...face.attributes}
       role="tab"
       className={`jali-switch-item${selected ? " is-active" : ""}${tucked ? " is-tucked" : ""}`}
       // In stacked view both panes on screen are selected (the list says it is multi-selectable).
@@ -39,15 +33,14 @@ export function SwitcherItem({
       data-in-view={inView || undefined}
       data-unsaved={dirty || undefined}
       aria-description={dirty ? store.messages.pane.unsaved : undefined}
-      onClick={() => actions.focusPane(node.id)}
+      onClick={() => store.actions.focusPane(node.id)}
       ref={selected ? revealInList : undefined}
       // An arrow key's focus too: it moves with preventScroll, so it comes into the list here.
       onFocus={(e) => revealInList(e.currentTarget)}
     >
-      <KindIcon kind={node.ref.kind} {...ICON.tab} />
-      <span className="jali-switch-title">{title}</span>
-      {dirty ? <UnsavedMark /> : null}
-      <Activity activity={activity} />
+      <PaneIcon node={node} at="tab" />
+      <span className="jali-switch-title">{face.title}</span>
+      <PaneMarks face={face} />
     </button>
   );
 }

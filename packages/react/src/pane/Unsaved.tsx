@@ -1,7 +1,4 @@
-import { own } from "@jali/core/adapter";
-import type { NodeId } from "@jali/core";
 import { useStore } from "../state/context";
-import { useUi } from "../state/select";
 
 /**
  * The unsaved mark: a dot on a pane with unsaved work (`useUnsaved`). Where the element it sits on already says so
@@ -15,6 +12,3 @@ export function UnsavedMark({ labelled = false }: { labelled?: boolean }) {
     <span className="jali-unsaved" aria-hidden />
   );
 }
-
-/** Whether pane `id` has unsaved work. */
-export const useUnsavedOf = (id: NodeId) => useUi((s) => !!own(s.unsaved, id));

@@ -1,11 +1,8 @@
 import {
-  own,
   ALONE_CHROME,
   can,
   paneDomId,
   roleOf,
-  shownTitle,
-  titleOf,
   sameFrame,
   type Frame,
   type JaliStore,
@@ -15,14 +12,14 @@ import type { NodeId, PaneNode } from "@jali/core";
 import { memo, useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { PaneOutlet, usePaneParts } from "./content";
 import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
-import { usePaneAttributesOf, useUi } from "../state/select";
+import { useUi } from "../state/select";
 import { useStore, type ReactJaliStore } from "../state/context";
 import { DropZoneLabel } from "../workspace/DropIndicator";
 import { FollowControl, NotInResults } from "./FollowControl";
 import { PaneHeader } from "./PaneHeader";
 import { PaneTitle } from "./PaneTitle";
 import { TabStrip } from "./TabStrip";
-import { useUnsavedOf } from "./Unsaved";
+import { usePaneFace } from "./face";
 import { partOf } from "../features/feature-parts";
 import { useInert } from "./inert";
 import { useHasHeaderControls } from "./header-slot";
@@ -99,14 +96,6 @@ function paneClass(
     .join(" ");
 }
 
-/** What the pane says of itself: its activity, unsaved work and whether its title is being renamed. */
-function usePaneMarks(node: PaneNode, inGroup: boolean) {
-  const activity = useUi((s) => own(s.activity, node.id));
-  const dirty = useUnsavedOf(node.id);
-  const renaming = useUi((s) => s.renaming?.pane === node.id) && !inGroup;
-  return { activity, dirty, renaming };
-}
-
 /** The pane's parts, wherever its content renders (content.tsx); the content's own controls (useHeaderActions), and
  *  how far a narrow header has given way to keep its title. */
 function useHeaderFit(id: NodeId) {
@@ -141,12 +130,6 @@ function usePagePlace(store: ReactJaliStore, node: PaneNode) {
 /** A grip only where the pane may be dragged (Jali's chrome, and the app's `allow`). */
 const canDrag = (store: JaliStore, chrome: Chrome, bare: boolean, id: NodeId) =>
   chrome.draggable && !bare && can(store, "startDrag", id).ok;
-
-/** Its own live title only: another pane's new title doesn't re-render this frame. */
-function useLiveTitles(id: NodeId) {
-  const live = useUi((s) => own(s.titles, id));
-  return live === undefined ? undefined : { [id]: live };
-}
 
 /** Full screen: the pane covers the window (and the browser, asked by the instance, takes the whole screen). */
 const useFullScreen = (id: NodeId, hidden: boolean) => useUi((s) => s.fullScreen === id) && !hidden;
@@ -191,22 +174,24 @@ export const PaneFrame = /* @__PURE__ */ memo(
     // The rename field, if the instance has renaming (rename()).
     const RenameField = partOf(store.env, "renameField");
     const { actions } = store;
-    const { activity, dirty, renaming } = usePaneMarks(node, !!group);
+    // Its own face only: another pane's title or marks don't re-render this frame.
+    const face = usePaneFace(node);
+    const { title } = face;
+    const dirty = !!face.unsaved;
+    // Its title is being renamed (a tab's rename field is its tab's).
+    const renaming = useUi((s) => s.renaming?.pane === node.id) && !group;
     const coveredRef = useInert(covered);
     const isDragged = useUi((s) => s.dnd?.dragged === node.id);
     const { parts, tools, headerRef, narrow } = useHeaderFit(node.id);
     const { bare, bareRef, role, origin, boundary, badge } = usePagePlace(store, node);
     const draggable = canDrag(store, chrome, bare, node.id);
     const named = useWorkspaceLabel();
-    const titles = useLiveTitles(node.id);
-    const marks = usePaneAttributesOf(node.id);
-    const title = titleOf(store.env, node, titles);
     const full = useFullScreen(node.id, hidden);
     const dom = store.dom.id;
 
     return (
       <section
-        {...marks}
+        {...face.attributes}
         id={paneDomId(dom, node.id)}
         role="region"
         {...regionName(store, title, named.label, node.id)}
@@ -257,14 +242,11 @@ export const PaneFrame = /* @__PURE__ */ memo(
           ) : (
             <PaneTitle
               node={node}
-              role={role}
+              role={!!role}
               id={titleId(dom, node.id)}
-              title={title}
-              shows={shownTitle(store.env, node, titles)}
+              face={face}
               field={RenameField}
               renaming={renaming}
-              dirty={dirty}
-              activity={activity}
               bare={bare}
               badge={badge}
               rename={() => startRename(store, node.id, bare)}

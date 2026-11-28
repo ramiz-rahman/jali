@@ -1,31 +1,21 @@
-import { own, focusTab, mostPressing, roleOf, titleOf } from "@jali/core/adapter";
+import { focusTab, mostPressing } from "@jali/core/adapter";
 import type { Messages, NodeId, PaneActivity } from "@jali/core";
 import { useJaliIcons } from "../icons/context";
 import { Menu, menuAt, useMenu } from "../a11y/Menu";
 import type { Tab } from "@jali/core/adapter";
-import { useEntriesOf, useUi } from "../state/select";
-import { useStore, type ReactJaliStore } from "../state/context";
-import { KindIcon } from "./icons";
+import { useUi } from "../state/select";
+import { useStore } from "../state/context";
 import { Activity, shelfActivity } from "./Activity";
+import { PaneIcon, usePaneFaces, type PaneFace } from "./face";
 import { ICON } from "../icons/sized";
 import { flag } from "../dom/attrs";
 import type { JaliIcons } from "../icons/types";
 
 type TabWords = Messages["tabs"];
 
-/** Its own panes' live titles, data-* attributes and activity: it renders again when one of those changes, and for no
- *  other pane's. */
-function useReports(tabs: Tab[]) {
-  const ids = tabs.map((t) => t.node.id);
-  const titles = useEntriesOf((s) => s.titles, ids);
-  const marks = useEntriesOf((s) => s.paneAttributes, ids);
-  const activity = useEntriesOf((s) => s.activity, ids);
-  return { titles, marks, activity };
-}
-
 /** A folded pane goes on working behind the chip: the chip says so, with the most pressing of its panes' activities. */
-const behindChip = (folded: boolean, tabs: Tab[], reports: ReturnType<typeof useReports>) =>
-  folded ? mostPressing(tabs.map(({ node }) => own(reports.activity, node.id))) : undefined;
+const behindChip = (folded: boolean, tabs: Tab[], faceOf: (node: Tab["node"]) => PaneFace) =>
+  folded ? mostPressing(tabs.map(({ node }) => faceOf(node).activity)) : undefined;
 
 /** The button's class, name, description, tooltip and count: the folded chip's, or the "+N"'s. */
 function buttonWords(
@@ -118,35 +108,24 @@ function CheckColumn(props: { on: boolean; current: boolean; icon: JaliIcons }) 
   );
 }
 
-/** A role pane in a curated page shows its role's icon; anything else its kind's. */
-function ItemIcon(props: { store: ReactJaliStore; node: Tab["node"]; page: boolean }) {
-  const { node } = props;
-  const role = props.page && node.role ? roleOf(props.store.env.profile!, node.role) : undefined;
-  if (role) return <role.icon {...ICON.menu} aria-hidden />;
-  return <KindIcon kind={node.ref.kind} {...ICON.menu} />;
-}
-
 /** One of the menu's panes. */
 function OverflowItem(props: {
-  store: ReactJaliStore;
-  icon: JaliIcons;
   tab: Tab;
+  face: PaneFace;
   active: NodeId;
   /** The folded chip's menu lists only folded panes: no mark on each, and no column for the shown one's. */
   chip: boolean;
-  page: boolean;
-  reports: ReturnType<typeof useReports>;
   onChoose: (id: NodeId) => void;
 }) {
-  const { store, icon, chip, reports } = props;
+  const icon = useJaliIcons();
+  const tw = useStore().messages.tabs;
+  const { chip, face } = props;
   const { node: t, tucked, folded } = props.tab;
-  const tw = store.messages.tabs;
-  const env = store.env;
   const current = t.id === props.active;
   return (
     <button
       type="button"
-      {...own(reports.marks, t.id)}
+      {...face.attributes}
       role="menuitem"
       className={`jali-tab-menu-item${current ? " is-active" : ""}`}
       data-item={t.id}
@@ -159,9 +138,9 @@ function OverflowItem(props: {
     >
       {/* The folded menu lists only panes not shown: no mark, so no column for one. */}
       <CheckColumn on={!chip} current={current} icon={icon} />
-      <ItemIcon store={store} node={t} page={props.page} />
-      <span className="jali-tab-menu-title">{titleOf(env, t, reports.titles)}</span>
-      <Activity activity={own(reports.activity, t.id)} />
+      <PaneIcon node={t} at="menu" />
+      <span className="jali-tab-menu-title">{face.title}</span>
+      <Activity activity={face.activity} />
       <ItemMark on={folded && !chip} icon={icon.fold} text={tw.folded} />
       <ItemMark on={tucked} icon={icon.putBack} text={tw.tucked} />
       {chip ? (
@@ -218,9 +197,9 @@ export function TabOverflow({
   // Focus goes back to the button as the menu closes.
   const menu = useMenu();
   const open = !!menu.at;
-  const page = useUi((s) => !!s.page);
-  const reports = useReports(tabs);
-  const behind = behindChip(folded, tabs, reports);
+  // Its own panes' faces: it renders again when one of theirs changes, and for no other pane's.
+  const faceOf = usePaneFaces(tabs.map((t) => t.node.id));
+  const behind = behindChip(folded, tabs, faceOf);
   const dir = useUi((s) => s.dir);
   // Under the button, lined up with its end side.
   const toggle = (el: HTMLElement) =>
@@ -284,13 +263,10 @@ export function TabOverflow({
           {tabs.map((tab) => (
             <OverflowItem
               key={tab.node.id}
-              store={store}
-              icon={icon}
               tab={tab}
+              face={faceOf(tab.node)}
               active={active}
               chip={folded}
-              page={page}
-              reports={reports}
               onChoose={choose}
             />
           ))}

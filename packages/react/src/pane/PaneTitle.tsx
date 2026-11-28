@@ -1,25 +1,18 @@
-import type { NodeId, PaneActivity, PaneNode } from "@jali/core";
+import type { NodeId, PaneNode } from "@jali/core";
 import type { ComponentType } from "react";
-import { Activity } from "./Activity";
 import { FollowControl } from "./FollowControl";
-import { KindIcon } from "./icons";
-import { UnsavedMark } from "./Unsaved";
-import { ICON } from "../icons/sized";
-import type { JaliIcon } from "../icons/types";
+import { PaneIcon, PaneMarks, type PaneFace } from "./face";
 
 interface Props {
   node: PaneNode;
-  /** The role it fills in a curated page: its icon, and the shown title beside the role's name. */
-  role: { icon: JaliIcon } | undefined;
+  /** It fills a role in the curated page on screen: what it shows goes beside the role's name. */
+  role: boolean;
   /** The title's DOM id, which names the pane's region. */
   id: string;
-  title: string;
-  shows: string;
+  face: PaneFace;
   /** The rename field, shown in the title's place while it is renamed. */
   field: ComponentType<{ pane: NodeId; title: string }> | undefined;
   renaming: boolean;
-  dirty: boolean;
-  activity: PaneActivity | undefined;
   bare: boolean;
   /** The "Opened" badge's text, when the pane was opened by a link and the boundary is a tint. */
   badge: string | undefined;
@@ -29,10 +22,11 @@ interface Props {
 
 /** A pane's title, and what is said beside it, for a pane on its own (a tab strip names its panes itself). */
 export function PaneTitle(props: Props) {
-  const { node, role, title, shows, field: Field, badge, rename } = props;
+  const { node, role, face, field: Field, badge, rename } = props;
+  const { title, shows } = face;
   return (
     <div className="jali-pane-title">
-      {role ? <role.icon {...ICON.title} aria-hidden /> : <KindIcon kind={node.ref.kind} />}
+      <PaneIcon node={node} at="title" />
       <h2
         id={props.id}
         onDoubleClick={(e) => {
@@ -43,8 +37,7 @@ export function PaneTitle(props: Props) {
         {props.renaming && Field ? <Field pane={node.id} title={title} /> : title}
       </h2>
       {role && shows !== title ? <span className="jali-pane-sub">{shows}</span> : null}
-      {props.dirty ? <UnsavedMark labelled /> : null}
-      <Activity activity={props.activity} />
+      <PaneMarks face={face} labelled />
       {props.bare ? null : <FollowControl node={node} />}
       {badge === undefined ? null : <span className="jali-badge jali-badge-opened">{badge}</span>}
     </div>

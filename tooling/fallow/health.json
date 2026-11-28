@@ -1223,16 +1223,6 @@
         "count": 1
       }
     },
-    "packages/react/src/chrome/Shelf.tsx": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "packages/react/src/chrome/SwitcherItem.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
     "packages/react/src/dividers/Divider.tsx": {
       "crap_moderate": {
         "count": 2

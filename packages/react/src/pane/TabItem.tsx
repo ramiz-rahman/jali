@@ -1,4 +1,4 @@
-import { own, can, roleOf, titleOf, startPaneDrag } from "@jali/core/adapter";
+import { can, startPaneDrag } from "@jali/core/adapter";
 import { panelId, tabId, titleId } from "../dom/ids";
 import type { Direction, NodeId, PaneNode } from "@jali/core";
 import { useRef, type KeyboardEvent } from "react";
@@ -6,16 +6,14 @@ import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { JaliStore, Tab, TabDrop } from "@jali/core/adapter";
 import { useStore } from "../state/context";
-import { usePaneAttributesOf, useUi } from "../state/select";
 import { Activity, activityLabel } from "./Activity";
-import { KindIcon } from "./icons";
+import { PaneIcon, usePaneFace, type PaneFace } from "./face";
 import { partOf } from "../features/feature-parts";
 import type { PaneMenuAt } from "./PaneMenu";
 import { UnsavedMark } from "./Unsaved";
 import { ICON } from "../icons/sized";
 import { isMenuKey, menuAt } from "../a11y/Menu";
 import { flag } from "../dom/attrs";
-import type { JaliIcons } from "../icons/types";
 
 /** What a tab needs from its strip: where it is, and what the strip decides for all its tabs. */
 export interface TabItemProps {
@@ -40,23 +38,20 @@ export interface TabItemProps {
 }
 
 /**
- * What the tab's own pane reports: its live title, data-* attributes, unsaved mark and what it is doing. Measured
- * again when what changes the tab's size changes, not on every render; on mount the strip measures.
+ * The tab's pane's face (its title, data-* attributes, unsaved mark and what it is doing). The strip measures again
+ * when what changes the tab's size changes, not on every render; on mount the strip measures.
  */
-function useTabReport(store: JaliStore, t: PaneNode, onLaidOut: () => void) {
-  const live = useUi((s) => own(s.titles, t.id));
-  const marks = usePaneAttributesOf(t.id);
-  const dirty = useUi((s) => !!own(s.unsaved, t.id));
-  const activity = useUi((s) => own(s.activity, t.id));
-  const title = titleOf(store.env, t, live === undefined ? undefined : { [t.id]: live });
+function useTabFace(t: PaneNode, onLaidOut: () => void): PaneFace {
+  const face = usePaneFace(t);
+  const dirty = !!face.unsaved;
   const mounted = useRef(false);
   useIsomorphicLayoutEffect(() => {
     if (mounted.current) onLaidOut();
     mounted.current = true;
     // Reports when what the tab shows changes; the parent's callback is read as it is then.
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [title, marks, dirty]);
-  return { title, marks, dirty, activity };
+  }, [face.title, face.attributes, dirty]);
+  return face;
 }
 
 /** Delete or Backspace on its own, without a modifier. */
@@ -91,7 +86,7 @@ function tabDescription(
   store: JaliStore,
   s: {
     active: boolean;
-    activity: ReturnType<typeof useTabReport>["activity"];
+    activity: PaneFace["activity"];
     pinned: boolean;
     dirty: boolean;
     tucked: boolean;
@@ -116,42 +111,29 @@ function tabDescription(
 const tabTip = (store: JaliStore, title: string, folded: boolean) =>
   folded ? store.messages.tabs.foldedTitle(title) : title;
 
-/** What the tab shows: a pin, its icon, its title, what it is doing, a fold mark, and room for its buttons. */
-function TabFace(props: {
-  icon: JaliIcons;
-  node: PaneNode;
-  title: string;
-  /** The shown tab's title labels the group's region (the frame `owner`'s). */
-  active: boolean;
-  owner: NodeId;
-  dom: string;
-  activity: ReturnType<typeof useTabReport>["activity"];
-  pinned: boolean;
-  tucked: boolean;
-  folded: boolean;
-}) {
-  const { icon } = props;
+/** What the tab shows: a pin, its icon, its title, what it is doing, a fold mark, and room for its buttons. `titleId`:
+ *  the shown tab's title labels the group's region (its frame's). */
+function TabFace(props: { tab: Tab; face: PaneFace; titleId: string | undefined }) {
+  const icon = useJaliIcons();
+  const { node, tucked, folded } = props.tab;
   return (
     <>
-      {props.pinned ? (
+      {node.pinned ? (
         <span className="jali-tab-pin" aria-hidden>
           <icon.pin {...ICON.tabSmall} />
         </span>
       ) : null}
-      <TabIcon node={props.node} />
-      <span
-        className="jali-tab-title"
-        id={props.active ? titleId(props.dom, props.owner) : undefined}
-      >
-        {props.title}
+      <PaneIcon node={node} at="tab" />
+      <span className="jali-tab-title" id={props.titleId}>
+        {props.face.title}
       </span>
-      <Activity activity={props.activity} />
-      {props.folded ? (
+      <Activity activity={props.face.activity} />
+      {folded ? (
         <span className="jali-tab-fold-mark" aria-hidden>
           <icon.fold {...ICON.tabMark} />
         </span>
       ) : null}
-      {props.tucked ? <span className="jali-tab-space" aria-hidden /> : null}
+      {tucked ? <span className="jali-tab-space" aria-hidden /> : null}
       <span className="jali-tab-space" aria-hidden />
     </>
   );
@@ -159,15 +141,15 @@ function TabFace(props: {
 
 /** The tab's put back and close, beside it for the pointer. */
 function TabActions(props: {
-  icon: JaliIcons;
-  store: JaliStore;
   id: NodeId;
   title: string;
   tucked: boolean;
   dirty: boolean;
   putBackKeys: string;
 }) {
-  const { icon, store, id, title, dirty } = props;
+  const icon = useJaliIcons();
+  const store = useStore();
+  const { id, title, dirty } = props;
   const { actions } = store;
   const words = store.messages;
   const tw = words.tabs;
@@ -220,7 +202,7 @@ function TabActions(props: {
  * tab's box is as it was and the buttons sit on it.
  */
 export function TabItem({
-  tab: { node: t, tucked, folded: isFolded },
+  tab,
   group,
   active,
   owner,
@@ -231,10 +213,12 @@ export function TabItem({
   onMenu,
   onLaidOut,
 }: TabItemProps) {
-  const icon = useJaliIcons();
+  const { node: t, tucked, folded: isFolded } = tab;
   const store = useStore();
   const { actions } = store;
-  const { title, marks, dirty, activity } = useTabReport(store, t, onLaidOut);
+  const face = useTabFace(t, onLaidOut);
+  const { title, activity } = face;
+  const dirty = !!face.unsaved;
   const pinned = !!t.pinned;
   // Renaming: the field takes the tab's place until it closes.
   const RenameField = partOf(store.env, "renameField");
@@ -271,7 +255,7 @@ export function TabItem({
       }}
     >
       <div
-        {...marks}
+        {...face.attributes}
         ref={active ? reveal : undefined}
         className={tabClass(active, tucked, isFolded)}
         data-tab={t.id}
@@ -299,40 +283,9 @@ export function TabItem({
         onFocus={(e) => reveal(e.currentTarget)}
         onKeyDown={(e) => onTabKey(e, store, { group, id: t.id, dir, onMenu })}
       >
-        <TabFace
-          icon={icon}
-          node={t}
-          title={title}
-          active={active}
-          owner={owner}
-          dom={dom}
-          activity={activity}
-          pinned={pinned}
-          tucked={tucked}
-          folded={isFolded}
-        />
+        <TabFace tab={tab} face={face} titleId={active ? titleId(dom, owner) : undefined} />
       </div>
-      <TabActions
-        icon={icon}
-        store={store}
-        id={t.id}
-        title={title}
-        tucked={tucked}
-        dirty={dirty}
-        putBackKeys={putBackKeys}
-      />
+      <TabActions id={t.id} title={title} tucked={tucked} dirty={dirty} putBackKeys={putBackKeys} />
     </div>
-  );
-}
-
-/** A role tab shows its role's icon; anything else its kind's. */
-function TabIcon({ node }: { node: PaneNode }) {
-  const { profile } = useStore().env;
-  const role =
-    useUi((s) => !!s.page) && node.role && profile ? roleOf(profile, node.role) : undefined;
-  return role ? (
-    <role.icon {...ICON.tab} aria-hidden />
-  ) : (
-    <KindIcon kind={node.ref.kind} {...ICON.tab} />
   );
 }
