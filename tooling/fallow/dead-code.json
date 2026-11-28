@@ -52,8 +52,6 @@
     "duplicate-export:map:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
     "duplicate-export:newId:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
     "duplicate-export:nodes:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
-    "duplicate-export:oneOf:packages/core/src/actions/args.ts|packages/core/src/pane-kinds.ts",
-    "duplicate-export:optional:packages/core/src/actions/args.ts|packages/core/src/pane-kinds.ts",
     "duplicate-export:pane:packages/core/src/layout/build.ts|packages/core/src/layout/test/fixtures.ts",
     "duplicate-export:panes:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
     "duplicate-export:parent:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",

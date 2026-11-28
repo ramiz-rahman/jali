@@ -10,7 +10,7 @@ import type {
   ViewState,
 } from "../layout/types";
 import type { PageOpening } from "../profile";
-import type { PaneKinds } from "../pane-kinds";
+import type { PaneKinds } from "../kinds/registry";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import type { Model } from "../state/model";
 import { say } from "../state/messages";

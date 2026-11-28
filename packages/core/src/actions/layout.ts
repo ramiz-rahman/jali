@@ -1,6 +1,6 @@
 import * as core from "../layout/engine";
 import type { Layout, ViewState } from "../layout/types";
-import { keepOwnParams } from "../pane-kinds";
+import { keepOwnParams } from "../url/link-params";
 import { presetById, startPane } from "../env";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import type { Step } from "./step";

@@ -6,7 +6,8 @@
  * and one pane at a time in state/one-pane.ts.
  */
 import type { Layout, LayoutContext, NodeId, ViewState } from "../layout/types";
-import { linkLayout, type PaneKinds } from "../pane-kinds";
+import { linkLayout } from "../url/link-params";
+import { type PaneKinds } from "../kinds/registry";
 import { spacingOf } from "../tokens";
 import { hasFeature } from "../features/feature";
 import { sameHinge } from "../workspace/stack";

@@ -23,7 +23,7 @@ import type { Settings } from "../state/settings";
 import { sameRef } from "./follow";
 import { openPaneFor, type OpenBesideOptions } from "./open";
 import type { ChooseOptions } from "./choose";
-import { checkRef } from "../pane-kinds";
+import { checkRef } from "../kinds/check-ref";
 
 /** A pane, by its id or by the object it shows. */
 export type PaneTarget<R extends ObjectRef = ObjectRef> = NodeId | R;

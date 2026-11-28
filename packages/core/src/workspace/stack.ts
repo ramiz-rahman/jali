@@ -6,7 +6,7 @@
  * Single view: the layout, the address and history don't change. Pure.
  */
 import type { NodeId, PaneNode, ViewState } from "../layout/types";
-import { DEFAULT_MIN_HEIGHT } from "../pane-kinds";
+import { DEFAULT_MIN_HEIGHT } from "../kinds/define";
 import type { Env } from "../env";
 import { SWITCHER_H } from "../tokens";
 import { shares } from "../layout/geometry/shares";

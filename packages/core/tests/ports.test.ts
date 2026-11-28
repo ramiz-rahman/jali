@@ -4,7 +4,7 @@ import { createTestStore } from "./fixtures/workspace";
 import { memoryLocation, memoryStorage } from "../src/ports";
 import { createUrlSync } from "../src/url/sync";
 import { decode } from "../src/layout";
-import { linkLayout } from "../src/pane-kinds";
+import { linkLayout } from "../src/url/link-params";
 
 const area = { width: 1600, height: 900 };
 

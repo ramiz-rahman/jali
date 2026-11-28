@@ -13,7 +13,7 @@
  * what it saves, it has a size (nothing measures a window in a test), and it moves no DOM focus.
  */
 import { createJali, type JaliOptions } from "./create-jali";
-import type { PaneKindBase, RefOf } from "./pane-kinds";
+import type { PaneKindBase, RefOf } from "./kinds/define";
 import type { ProfileBase } from "./profile";
 import { memoryLocation, memoryStorage } from "./ports";
 import { urlSync } from "./url/feature";

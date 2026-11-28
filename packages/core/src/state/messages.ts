@@ -8,7 +8,8 @@
  * plurals. A message with emphasis (a bold title) takes `bold` and returns its parts in order.
  */
 import type { Edge } from "../layout/types";
-import type { PaneActivity, ParamProblem } from "../pane-kinds";
+import type { PaneActivity } from "../kinds/define";
+import type { ParamProblem } from "../kinds/params";
 import type { Platform } from "../commands/format";
 import type { Env } from "../env";
 import type { Toast } from "./commit/outcome";

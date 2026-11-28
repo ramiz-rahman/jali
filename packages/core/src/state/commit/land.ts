@@ -5,7 +5,7 @@
  */
 import type { Layout, NodeId, UndoEntry, ViewState } from "../../layout/types";
 import { linkUsage, MAX_LINK_TEXT, pastLimits } from "../../layout/codec/limits";
-import type { PaneKinds } from "../../pane-kinds";
+import type { PaneKinds } from "../../kinds/registry";
 import { own } from "../../own";
 import { say } from "../messages";
 import { closedPanes, pruneUndo } from "../undo";

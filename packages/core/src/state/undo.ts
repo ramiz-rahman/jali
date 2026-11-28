@@ -5,7 +5,7 @@
  */
 import type { Layout, NodeId, PaneNode, UndoEntry } from "../layout/types";
 import { panes } from "../layout/tree/tree";
-import type { PaneKinds } from "../pane-kinds";
+import type { PaneKinds } from "../kinds/registry";
 
 export const UNDO_MAX = 20;
 

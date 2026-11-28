@@ -34,6 +34,9 @@ export type {
   PaneCommand,
   PaneActivity,
   PaneErrorInfo,
+  FollowParams,
+} from "./kinds/define";
+export type {
   Params,
   ParamValue,
   ParamType,
@@ -46,9 +49,8 @@ export type {
   OneOf,
   ParamProblem,
   Identity,
-  FollowParams,
-} from "./pane-kinds";
-export { optional, oneOf, appOnly } from "./pane-kinds";
+} from "./kinds/params";
+export { optional, oneOf, appOnly } from "./kinds/params";
 export type { StandardSchemaV1 } from "./standard-schema";
 export type { RoleBase, ProfileBase, ViewMode, ItemId } from "./profile";
 export type { PhoneOptions } from "./env";

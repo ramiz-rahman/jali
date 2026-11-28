@@ -5,7 +5,8 @@
  */
 import type { Direction, Layout, NodeId, PaneNode } from "./layout/types";
 import type { LayoutInput } from "./layout/build";
-import type { PaneErrorInfo, PaneKinds } from "./pane-kinds";
+import type { PaneKinds } from "./kinds/registry";
+import type { PaneErrorInfo } from "./kinds/define";
 import type { Command } from "./commands/registry";
 import type { Messages } from "./state/messages";
 import { roleOf, type PageEngine, type ProfileBase } from "./profile";

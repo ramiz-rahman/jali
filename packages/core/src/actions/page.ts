@@ -47,7 +47,7 @@ import { openPaneFor, showExisting } from "./open";
 import { peekSheet } from "./peek-sheet";
 import { closeMany } from "../layout/ops/close";
 import { closed } from "./close";
-import { keepOwnRef } from "../pane-kinds";
+import { keepOwnRef } from "../url/link-params";
 import { preset } from "./layout";
 import { layoutNeeded, refusalOf, type ControlUse, type Step } from "./step";
 import type { ClosingOptions, Placed } from "./layout-policy";

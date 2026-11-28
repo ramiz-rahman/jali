@@ -11,7 +11,7 @@ import type {
   UndoEntry,
   ViewState,
 } from "../layout/types";
-import type { PaneActivity, PaneAttributes, PaneCommand } from "../pane-kinds";
+import type { PaneActivity, PaneAttributes, PaneCommand } from "../kinds/define";
 import type { PaneReport } from "../actions/content";
 import type { ChooseOptions } from "../actions/choose";
 import type { ItemId, ViewMode } from "../profile";

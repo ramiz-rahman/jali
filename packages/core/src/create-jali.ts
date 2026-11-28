@@ -19,13 +19,8 @@ import type { Command } from "./commands/registry";
 import { copyIn } from "./state/ingress";
 import { toLayout, type LayoutInput } from "./layout/build";
 import type { Direction } from "./layout/types";
-import {
-  createPaneKinds,
-  type PaneErrorInfo,
-  type PaneKindBase,
-  type PaneKinds,
-  type RefOf,
-} from "./pane-kinds";
+import { createPaneKinds, type PaneKinds } from "./kinds/registry";
+import { type PaneErrorInfo, type PaneKindBase, type RefOf } from "./kinds/define";
 import { browserStorage, memoryStorage, type StoragePort } from "./ports";
 import type { ProfileBase } from "./profile";
 import type { BeforeClose } from "./state/commit/outcome";

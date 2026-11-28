@@ -5,7 +5,7 @@
  */
 import type { Layout, NodeId, ObjectRef, PaneNode } from "../layout/types";
 import * as core from "../layout/engine";
-import type { PaneKinds } from "../pane-kinds";
+import type { PaneKinds } from "../kinds/registry";
 import type { StoragePort } from "../ports";
 import { own } from "../own";
 

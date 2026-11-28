@@ -137,27 +137,24 @@ export { tuckHome } from "./actions/tuck";
 export { besidePreview, definePageEngine, investigation, pageEngine } from "./actions/page";
 
 // ---------- pane kinds, profiles and pane chrome ----------
+export { linkLayout, linkRef, readLayout, readRef, keepOwnParams } from "./url/link-params";
+export { checkRef } from "./kinds/check-ref";
+export { createPaneKinds, type PaneKinds } from "./kinds/registry";
 export {
   ACTIVITY_URGENCY,
   DEFAULT_MIN_HEIGHT,
   DEFAULT_MIN_WIDTH,
-  appOnlyParams,
-  checkRef,
-  createPaneKinds,
   defineKind,
-  describeProblems,
-  linkLayout,
-  linkRef,
-  readLayout,
-  readRef,
-  keepOwnParams,
-  unlinkedParams,
   mostPressing,
+  type PaneAttributes,
+} from "./kinds/define";
+export {
+  appOnlyParams,
+  describeProblems,
+  unlinkedParams,
   parseParams,
   readParams,
-  type PaneAttributes,
-  type PaneKinds,
-} from "./pane-kinds";
+} from "./kinds/params";
 export {
   PAGE,
   asItem,

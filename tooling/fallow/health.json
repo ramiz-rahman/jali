@@ -1174,11 +1174,6 @@
         "count": 1
       }
     },
-    "packages/core/src/pane-kinds.ts": {
-      "crap_moderate": {
-        "count": 2
-      }
-    },
     "packages/core/src/state/instance.ts": {
       "crap_moderate": {
         "count": 1

@@ -7,7 +7,7 @@ import * as core from "../layout/engine";
 import type { KindRegistry, Layout, NodeId, ObjectRef, ViewState } from "../layout/types";
 import type { ItemId } from "../profile";
 import type { UrlState } from "../state/types";
-import { readLayout, readRef } from "../pane-kinds";
+import { readLayout, readRef } from "../url/link-params";
 import { sameRef } from "../layout/ops/ref";
 import { zoomable } from "../layout/fit/overlay";
 import { fitsLink, linkUsage, MAX_LINK_TEXT, OPEN_MAX } from "../layout/codec/limits";

@@ -16,7 +16,7 @@ import {
   type PaneActivity,
   type PaneAttributes,
   type PaneCommand,
-} from "../pane-kinds";
+} from "../kinds/define";
 import type { UiState } from "./types";
 import { own } from "../own";
 

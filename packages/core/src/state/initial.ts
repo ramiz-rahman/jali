@@ -5,7 +5,7 @@
 import * as core from "../layout/engine";
 import type { LayoutInput } from "../layout/build";
 import type { Direction, Layout } from "../layout/types";
-import type { PaneErrorInfo } from "../pane-kinds";
+import type { PaneErrorInfo } from "../kinds/define";
 import { showableLayout } from "../actions/layout";
 import type { Env, Preset } from "../env";
 import type { StoragePort } from "../ports";

@@ -13,7 +13,7 @@ import type { ActionName, JaliActions, JaliDialogs, JaliPage } from "../actions/
 import { bindSteps, isPublicStep } from "../actions";
 import type { ActionResult, Toast } from "./commit/outcome";
 import { publicModel, type JaliModel } from "./model";
-import type { PaneActivity } from "../pane-kinds";
+import type { PaneActivity } from "../kinds/define";
 import type { Settings } from "./settings";
 import type { JaliInput } from "../dom/input";
 import type { ProfileBase } from "../profile";
