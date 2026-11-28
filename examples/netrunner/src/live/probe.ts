@@ -95,12 +95,6 @@ function stop(domain: string, which: (section: string) => boolean = () => true) 
   }
 }
 
-/** How long each answer took to arrive, in milliseconds, keyed by the answer itself. */
-const took = new WeakMap<object, number>();
-
-/** How long a section's answer took, once it has one. */
-export const tookOf = (r: Remote<unknown>): number | undefined => took.get(r);
-
 const retryAtOf = (r: Remote<unknown> | undefined) =>
   r?.status === "failed" ? r.retryAt : undefined;
 
@@ -123,9 +117,7 @@ async function load<T>(
   try {
     const data = await work(own.signal);
     if (own.signal.aborted) return;
-    const ready: Remote<T> = { status: "ready", data };
-    took.set(ready, Math.round(performance.now() - t0));
-    set(ready);
+    set({ status: "ready", data, ms: Math.round(performance.now() - t0) });
   } catch (error) {
     if (own.signal.aborted) return;
     const limited = error instanceof HttpError && error.status === 429;

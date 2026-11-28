@@ -6,7 +6,7 @@
  */
 import type { Remote } from "#src/store.ts";
 import { DAY, plural } from "#src/format.ts";
-import { tookOf, type ProbeSession } from "./probe";
+import type { ProbeSession } from "./probe";
 import {
   caOf,
   factsOf,
@@ -70,7 +70,7 @@ function stateOf(sources: readonly Remote<unknown>[]): NodeState {
 
 const slowest = (sources: readonly Remote<unknown>[]) => {
   const times = sources.flatMap((r) => {
-    const ms = tookOf(r);
+    const ms = r.status === "ready" ? r.ms : undefined;
     return ms === undefined ? [] : [ms];
   });
   return times.length ? Math.max(...times) : undefined;

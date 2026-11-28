@@ -65,7 +65,11 @@ export function stored<T>(key: string, parse: (raw: string | null) => T): Stored
 export type Remote<T> =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "ready"; data: T }
+  | {
+      status: "ready";
+      data: T;
+      /** How long it took to arrive, in ms, where that is timed (the probe's sources). */ ms?: number;
+    }
   | { status: "failed"; error: string; retryAt?: number };
 
 export const IDLE = { status: "idle" } as const satisfies Remote<never>;
