@@ -1,5 +1,6 @@
 import * as core from "../layout/engine";
 import type { Layout, ViewState } from "../layout/types";
+import type { UiState } from "../state/types";
 import { keepOwnParams } from "../url/link-params";
 import { presetById, startPane } from "../env";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
@@ -21,6 +22,38 @@ import { agreeWithSelection, agreeOnArrival } from "./follow";
 function intoFreeLayout(x: Snapshot, change: Change): Change {
   const kept = policyOf(x).leaving?.(x);
   return kept ? { ...change, patch: { ...change.patch, page: null, ...kept }, undo: [] } : change;
+}
+
+/**
+ * A whole new layout from the app landing (a preset, Reset layout, `setLayout`): the lists' selections as agreed, the
+ * peek's source and resize mode ended, the panes it shows added to Recent, and a curated page that was open closed. A
+ * layout arriving from the address (`arrive`) keeps the peek and adds nothing to Recent: Back is not an opening.
+ */
+function landLayout(
+  x: Snapshot,
+  change: Omit<Change, "layout" | "patch"> & { patch?: Partial<UiState> },
+  agreed: { layout: Layout; selection: UiState["selection"] },
+): Change {
+  const { s, env } = x;
+  const shown = core.tree.panes(agreed.layout.root).map((p) => p.ref);
+  return intoFreeLayout(x, {
+    ...change,
+    layout: agreed.layout,
+    patch: {
+      ...change.patch,
+      peekSource: undefined,
+      resizeMode: null,
+      recent: withRecent(env.kinds, s.recent, shown.reverse()),
+      ...(agreed.selection !== s.selection ? { selection: agreed.selection } : {}),
+    },
+  });
+}
+
+/** Of `view`, the focus and its history that `layout` still has panes for. */
+function keptFocus(view: ViewState, layout: Layout) {
+  const ids = new Set(core.tree.panes(layout.root).map((p) => p.id));
+  const history = view.focusHistory.filter((id) => ids.has(id));
+  return { history, kept: view.focused && ids.has(view.focused) ? view.focused : history[0] };
 }
 
 /** Switch to a preset: the layout the app saved for it (`PresetOptions.saved`), if it has one this instance can
@@ -46,22 +79,12 @@ export function preset(x: Snapshot, id: string | undefined, own = false): Outcom
   // The pane people start in is on screen, not only focused: its tab is the one shown.
   const shown = start ? core.reveal(fitted, start, ctx) : fitted;
   // A list that stays (the same id) keeps its selection: it and its new followers agree, the layout's word first.
-  const { layout, selection } = agreeWithSelection({ s, ctx, env }, shown, view);
-  const panes = core.tree.panes(layout.root);
-  const recent = withRecent(env.kinds, s.recent, panes.map((p) => p.ref).reverse());
-  return intoFreeLayout(x, {
-    op: "preset",
-    layout,
-    view,
-    msg: say(env).preset(p.label),
-    patch: {
-      presetId: id,
-      peekSource: undefined,
-      resizeMode: null,
-      recent,
-      ...(selection !== s.selection ? { selection } : {}),
-    },
-  });
+  const agreed = agreeWithSelection({ s, ctx, env }, shown, view);
+  return landLayout(
+    x,
+    { op: "preset", view, msg: say(env).preset(p.label), patch: { presetId: id } },
+    agreed,
+  );
 }
 
 export const resetLayout = (x: Snapshot) => preset(x, x.s.presetId, true);
@@ -101,9 +124,7 @@ export function arrive(
     presetId ? presetById(env, presetId)?.build() : undefined,
   ]);
   const panes = core.tree.panes(layout.root);
-  const ids = new Set(panes.map((p) => p.id));
-  const history = s.view.focusHistory.filter((id) => ids.has(id));
-  const kept = s.view.focused && ids.has(s.view.focused) ? s.view.focused : history[0];
+  const { history, kept } = keptFocus(s.view, layout);
   const view: ViewState = { focusHistory: history, ...arrived };
   if (kept) view.focused = kept;
   const fitted = core.refit(layout, view, ctx);
@@ -138,35 +159,14 @@ export function restoreLayout(x: Snapshot, input: LayoutInput): Outcome {
   // Malformed is "invalid"; larger than a link holds is "blocked", by the budget every change meets (state/commit/land.ts).
   const layout = showableLayout(input, env);
   if (!layout) return refuse("invalid");
-  const panes = core.tree.panes(layout.root);
-  const ids = new Set(panes.map((p) => p.id));
-  const history = s.view.focusHistory.filter((id) => ids.has(id));
-  const focused =
-    s.view.focused && ids.has(s.view.focused) ? s.view.focused : (history[0] ?? panes[0]?.id);
+  const { history, kept } = keptFocus(s.view, layout);
+  const focused = kept ?? core.tree.panes(layout.root)[0]?.id;
   const view: ViewState = focused
     ? { focused, focusHistory: history.length ? history : [focused] }
     : { focusHistory: history };
   // A list that stays keeps its selection: it and its followers agree, the layout's word first (as for a preset).
   const agreed = agreeWithSelection({ s, ctx, env }, core.refit(layout, view, ctx), view);
-  const recent = withRecent(
-    env.kinds,
-    s.recent,
-    core.tree
-      .panes(agreed.layout.root)
-      .map((p) => p.ref)
-      .reverse(),
-  );
-  return intoFreeLayout(x, {
-    op: "setLayout",
-    layout: agreed.layout,
-    view,
-    patch: {
-      peekSource: undefined,
-      resizeMode: null,
-      recent,
-      ...(agreed.selection !== s.selection ? { selection: agreed.selection } : {}),
-    },
-  });
+  return landLayout(x, { op: "setLayout", view }, agreed);
 }
 
 /** The command palette (⌘K) and the settings panel. */
