@@ -109,6 +109,27 @@ describe("the simulator's market, pinned for seed 7", () => {
     }).toMatchSnapshot();
   });
 
+  it("tells each topic's subscribers on the ticks it did", () => {
+    const m = sim(Date.UTC(2026, 10, 19, 23, 58));
+    const told: Record<string, number[]> = {};
+    let step = 0;
+    const count = (name: string) => () => (told[name] ??= []).push(step);
+    for (const symbol of SAMPLE) {
+      m.subscribe({ channel: "quote", symbol }, count(`${symbol} quote`));
+      m.subscribe({ channel: "trades", symbol }, count(`${symbol} trades`));
+      m.subscribe({ channel: "bars", symbol, range: "1D" }, count(`${symbol} bars`));
+      m.subscribe({ channel: "book", symbol }, count(`${symbol} book`));
+    }
+    m.subscribe({ channel: "news" }, count("news"));
+    m.subscribe({ channel: "news", symbol: "MX40" }, count("MX40 news"));
+    m.subscribe({ channel: "clock" }, count("clock"));
+    // Two minutes of ticks, through midnight.
+    for (step = 0; step < 480; step++) m.step();
+    expect(
+      Object.entries(told).map(([name, steps]) => `${name}: ${steps.length} ${steps.join(",")}`),
+    ).toMatchSnapshot();
+  });
+
   it("crosses midnight as it did", () => {
     const m = sim(Date.UTC(2026, 10, 19, 23, 59, 50));
     m.snapshot({ channel: "trades", symbol: "LMNA" });
