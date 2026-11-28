@@ -9,10 +9,11 @@ import { useStore } from "../state/context";
 import { usePaneAttributesOf, useUi } from "../state/select";
 import { Activity, activityLabel } from "./Activity";
 import { KindIcon } from "./icons";
-import { renameFieldOf } from "./rename";
+import { partOf } from "../features/feature-parts";
 import type { PaneMenuAt } from "./PaneMenu";
 import { UnsavedMark } from "./Unsaved";
 import { ICON } from "../icons/sized";
+import { isMenuKey, menuAt } from "../a11y/Menu";
 import { flag } from "../dom/attrs";
 import type { JaliIcons } from "../icons/types";
 
@@ -29,7 +30,6 @@ export interface TabItemProps {
   renaming: boolean;
   /** A tab dragged over the strip would go before or after this one. */
   drop: TabDrop["side"] | undefined;
-  canRename: (id: NodeId) => boolean;
   dir: Direction;
   /** Scrolls the strip to show the tab (the shown one on mount, any one on focus). */
   reveal: (el: HTMLDivElement | null) => void;
@@ -59,8 +59,6 @@ function useTabReport(store: JaliStore, t: PaneNode, onLaidOut: () => void) {
   return { title, marks, dirty, activity };
 }
 
-const isMenuKey = (e: KeyboardEvent) => e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey);
-
 /** Delete or Backspace on its own, without a modifier. */
 const isCloseKey = (e: KeyboardEvent) =>
   (e.key === "Delete" || e.key === "Backspace") &&
@@ -78,8 +76,7 @@ function onTabKey(
   } else if (isMenuKey(e)) {
     // The tab's menu from the keyboard: under the tab, at its start.
     e.preventDefault();
-    const r = e.currentTarget.getBoundingClientRect();
-    at.onMenu({ pane: at.id, x: at.dir === "rtl" ? r.right : r.left, y: r.bottom + 2 });
+    at.onMenu({ pane: at.id, ...menuAt(e.currentTarget, at.dir) });
   } else if (isCloseKey(e)) {
     e.preventDefault();
     store.actions.close(at.id);
@@ -229,7 +226,6 @@ export function TabItem({
   owner,
   renaming,
   drop,
-  canRename,
   dir,
   reveal,
   onMenu,
@@ -241,7 +237,7 @@ export function TabItem({
   const { title, marks, dirty, activity } = useTabReport(store, t, onLaidOut);
   const pinned = !!t.pinned;
   // Renaming: the field takes the tab's place until it closes.
-  const RenameField = renameFieldOf(store);
+  const RenameField = partOf(store.env, "renameField");
   if (renaming && RenameField)
     return (
       <div className="jali-tab-item is-renaming" role="presentation" data-renaming>
@@ -298,7 +294,7 @@ export function TabItem({
         aria-controls={panelId(dom, t.id)}
         tabIndex={active ? 0 : -1}
         onClick={() => actions.setActiveTab(group, t.id)}
-        onDoubleClick={() => canRename(t.id) && actions.startRename(t.id)}
+        onDoubleClick={() => can(store, "startRename", t.id).ok && actions.startRename(t.id)}
         // Focus scrolls the strip by the browser's rule (a tab wider than the strip shows its end); put it right.
         onFocus={(e) => reveal(e.currentTarget)}
         onKeyDown={(e) => onTabKey(e, store, { group, id: t.id, dir, onMenu })}

@@ -1,13 +1,12 @@
 import { can, observeResize } from "@jali/core/adapter";
 import { fadeEdges, revealTab, scrolledOut } from "../dom/scroll";
 import type { NodeId } from "@jali/core";
-import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { Frame, JaliStore, Tab } from "@jali/core/adapter";
 import { useStore } from "../state/context";
 import { useUi } from "../state/select";
-import { useCanRename } from "./rename";
 import { TabIndicator } from "./TabIndicator";
 import { TabItem } from "./TabItem";
 import { tabGroups } from "./tabGroups";
@@ -15,6 +14,7 @@ import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
 import { TabOverflow } from "./TabOverflow";
 import { ICON } from "../icons/sized";
 import { useRovingKeys } from "../a11y/roving";
+import { useMenu } from "../a11y/Menu";
 
 type Ref<T> = RefObject<T | null>;
 
@@ -100,23 +100,7 @@ function useStripUi() {
   const dropAt = useUi((s) => s.dnd?.tabAt);
   const dir = useUi((s) => s.dir);
   const renaming = useUi((s) => s.renaming?.pane);
-  const canRename = useCanRename();
-  return { page, dropAt, dir, renaming, canRename };
-}
-
-/** A tab's menu: where it is open, and focus back to its tab when it closes. */
-function useTabMenu(store: JaliStore, bar: Ref<HTMLDivElement>) {
-  const [menu, setMenu] = useState<PaneMenuAt | null>(null);
-  const closeMenu = useCallback(
-    (refocus: boolean) => {
-      setMenu(null);
-      if (menu && refocus && bar.current) store.dom.port.tab(bar.current, menu.pane)?.focus();
-    },
-    // Made again when the menu changes; the store is the instance's and the bar a ref.
-    // oxlint-disable-next-line react/exhaustive-deps
-    [menu],
-  );
-  return { menu, setMenu, closeMenu };
+  return { page, dropAt, dir, renaming };
 }
 
 /**
@@ -265,7 +249,7 @@ function NewTab(props: { store: JaliStore; active: NodeId; page: boolean }) {
 /** A group's tabs. `owner` is the frame showing the group: the active tab's title labels its region. */
 export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>; owner: NodeId }) {
   const store = useStore();
-  const { page, dropAt, dir, renaming, canRename } = useStripUi();
+  const { page, dropAt, dir, renaming } = useStripUi();
   // Made by you first, made by the layout (folded) after a hairline: the second kind returns by itself. Each tab hears
   // what its own pane reports (TabItem); the strip renders again for none of it.
   const {
@@ -280,7 +264,10 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
 
   const strip = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const { menu, setMenu, closeMenu } = useTabMenu(store, bar);
+  // A tab's menu: focus goes back to its tab as it closes.
+  const menu = useMenu<PaneMenuAt>((at) =>
+    bar.current ? store.dom.port.tab(bar.current, at.pane) : null,
+  );
   const laidOut = `${group.active} ${tabs.map((t) => `${t.node.id}:${+!!t.node.pinned}${+t.tucked}${+t.folded}`)}`;
   const { overflowing, hiddenCount, measure } = useOverflow(strip, bar, [
     laidOut,
@@ -304,10 +291,9 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
       owner={owner}
       renaming={renaming === tab.node.id}
       drop={dropAt?.tab === tab.node.id ? dropAt.side : undefined}
-      canRename={canRename}
       dir={dir}
       reveal={revealTab}
-      onMenu={setMenu}
+      onMenu={menu.open}
       onLaidOut={measure}
     />
   );
@@ -335,7 +321,7 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
           {activeIn === "scrolling" ? indicator : null}
         </div>
       </div>
-      {menu ? <PaneMenu at={menu} onClose={closeMenu} /> : null}
+      {menu.at ? <PaneMenu at={menu.at} onClose={menu.close} /> : null}
       <Overflows
         store={store}
         group={group}

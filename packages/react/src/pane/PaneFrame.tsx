@@ -12,7 +12,7 @@ import {
   type Chrome,
 } from "@jali/core/adapter";
 import type { NodeId, PaneNode } from "@jali/core";
-import { memo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { memo, useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { PaneOutlet, usePaneParts } from "./content";
 import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
 import { usePaneAttributesOf, useUi } from "../state/select";
@@ -23,11 +23,12 @@ import { PaneHeader } from "./PaneHeader";
 import { PaneTitle } from "./PaneTitle";
 import { TabStrip } from "./TabStrip";
 import { useUnsavedOf } from "./Unsaved";
-import { renameFieldOf, useCanRename } from "./rename";
+import { partOf } from "../features/feature-parts";
 import { useInert } from "./inert";
 import { useHasHeaderControls } from "./header-slot";
 import { useNarrowHeader } from "./header-width";
 import { useWorkspaceLabel } from "../a11y/landmark";
+import { isMenuKey, menuAt, useMenu } from "../a11y/Menu";
 import { panelId, tabId, titleId } from "../dom/ids";
 import { flag } from "../dom/attrs";
 
@@ -37,9 +38,6 @@ interface Props {
   dropTarget: boolean;
 }
 
-/** Shift+F10 or the menu key. */
-const isMenuKey = (e: KeyboardEvent) => e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey);
-
 /** The keyboard opens the pane's menu on the pane or its header (a tab opens its own), never from a field. */
 function fromPaneOrHeader(e: KeyboardEvent<HTMLElement>, header: HTMLElement | null) {
   const target = e.target as HTMLElement;
@@ -48,45 +46,26 @@ function fromPaneOrHeader(e: KeyboardEvent<HTMLElement>, header: HTMLElement | n
 }
 
 /** Where the pane's menu opens from the keyboard: under its ⋯ button (or the header), or null when it doesn't. */
-function keyMenuAt(e: KeyboardEvent<HTMLElement>, store: JaliStore) {
-  if (e.defaultPrevented || !isMenuKey(e)) return null;
+function keyMenuAt(e: KeyboardEvent<HTMLElement>, store: JaliStore, menu: boolean) {
+  if (!menu || e.defaultPrevented || !isMenuKey(e)) return null;
   const header = e.currentTarget.querySelector<HTMLElement>(".jali-pane-header");
   if (!fromPaneOrHeader(e, header)) return null;
   e.preventDefault();
-  const r = (
-    e.currentTarget.querySelector<HTMLElement>(".jali-act-menu") ?? header
-  )?.getBoundingClientRect();
-  if (!r) return null;
-  const rtl = store.get().dir === "rtl";
-  return { x: rtl ? r.left : r.right, y: r.bottom + 2, end: true };
-}
-
-/** The pane's menu: where it is open, and focus back to what opened it when it closes. */
-function usePaneMenu(store: JaliStore, id: NodeId) {
-  const [menu, setMenu] = useState<PaneMenuAt | null>(null);
-  // What opened the menu (the ⋯ button, the pane for a right-click or Shift+F10): focus goes back there when it
-  // closes. Taken from the event, not from what has focus: Safari doesn't focus a button it is clicked.
-  const opener = useRef<HTMLElement | null>(null);
-  const open = (at: PaneMenuAt, from: HTMLElement | null) => {
-    opener.current = from;
-    setMenu(at);
-  };
-  const close = (refocus: boolean) => {
-    setMenu(null);
-    const back = opener.current;
-    opener.current = null;
-    if (refocus)
-      (back?.isConnected && back !== document.body ? back : store.dom.pane(id))?.focus({
-        preventScroll: true,
-      });
-  };
-  return { menu, open, close };
+  const under = e.currentTarget.querySelector<HTMLElement>(".jali-act-menu") ?? header;
+  return under ? menuAt(under, store.get().dir, { end: true }) : null;
 }
 
 /** The role the pane fills in a curated page, if it fills one. */
 function paneRole(store: ReactJaliStore, page: boolean, node: PaneNode) {
   const profile = store.env.profile;
   return page && node.role && profile ? roleOf(profile, node.role) : undefined;
+}
+
+/** Opens the rename field if the title can be renamed now (never in a page's Single view); says whether it did. */
+function startRename(store: JaliStore, id: NodeId, bare: boolean) {
+  if (bare || !can(store, "startRename", id).ok) return false;
+  store.actions.startRename(id);
+  return true;
 }
 
 /** Where the pane sits: its rect in the workspace, or the whole window in full screen. */
@@ -178,12 +157,6 @@ const panelOf = (dom: string, id: NodeId, tab: boolean) => ({
   ...(tab ? { role: "tabpanel", "aria-labelledby": tabId(dom, id) } : {}),
 });
 
-/** The pane's menu, while it is open. */
-function OpenMenu({ menu, commands }: { menu: ReturnType<typeof usePaneMenu>; commands: boolean }) {
-  if (!menu.menu) return null;
-  return <PaneMenu at={menu.menu} commands={commands} onClose={menu.close} />;
-}
-
 /** Named by its title; in an instance the host named, by its title and the instance's name. */
 const regionName = (store: JaliStore, title: string, label: string | undefined, id: NodeId) =>
   label
@@ -213,11 +186,12 @@ export const PaneFrame = /* @__PURE__ */ memo(
     const { node, hidden, focused, zoomed, covered, group } = frame;
     const alone = chrome === ALONE_CHROME;
     const store = useStore();
-    const menu = usePaneMenu(store, node.id);
-    const RenameField = renameFieldOf(store);
+    // What opened it (the ⋯ button, the pane for a right-click or Shift+F10) gets focus back; else the pane.
+    const menu = useMenu<PaneMenuAt>(() => store.dom.pane(node.id));
+    // The rename field, if the instance has renaming (rename()).
+    const RenameField = partOf(store.env, "renameField");
     const { actions } = store;
     const { activity, dirty, renaming } = usePaneMarks(node, !!group);
-    const canRename = useCanRename();
     const coveredRef = useInert(covered);
     const isDragged = useUi((s) => s.dnd?.dragged === node.id);
     const { parts, tools, headerRef, narrow } = useHeaderFit(node.id);
@@ -257,7 +231,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
         // The pane's menu from the keyboard (Shift+F10 or the menu key), on the pane or its header: a tab opens its
         // own, and the content's keys are the app's.
         onKeyDown={(e) => {
-          const at = bare ? null : keyMenuAt(e, store);
+          const at = keyMenuAt(e, store, !bare);
           if (at) menu.open({ pane: node.id, ...at }, e.currentTarget);
         }}
         className={paneClass(frame, chrome, { alone, full, isDragged, dropTarget })}
@@ -293,15 +267,11 @@ export const PaneFrame = /* @__PURE__ */ memo(
               activity={activity}
               bare={bare}
               badge={badge}
-              rename={() => {
-                if (bare || !canRename(node.id)) return false;
-                actions.startRename(node.id);
-                return true;
-              }}
+              rename={() => startRename(store, node.id, bare)}
             />
           )}
         </PaneHeader>
-        <OpenMenu menu={menu} commands={narrow === 2} />
+        {menu.at ? <PaneMenu at={menu.at} commands={narrow === 2} onClose={menu.close} /> : null}
         {dropTarget ? <DropZoneLabel paneId={node.id} /> : null}
         <NotInResults node={node} />
         <PaneOutlet frame={frame} parts={parts} panel={panelOf(dom, node.id, !!group)} />

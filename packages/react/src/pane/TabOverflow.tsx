@@ -1,8 +1,7 @@
 import { own, focusTab, mostPressing, roleOf, titleOf } from "@jali/core/adapter";
 import type { Messages, NodeId, PaneActivity } from "@jali/core";
-import { useCallback, useRef, useState } from "react";
 import { useJaliIcons } from "../icons/context";
-import { Menu } from "../a11y/Menu";
+import { Menu, menuAt, useMenu } from "../a11y/Menu";
 import type { Tab } from "@jali/core/adapter";
 import { useEntriesOf, useUi } from "../state/select";
 import { useStore, type ReactJaliStore } from "../state/context";
@@ -22,13 +21,6 @@ function useReports(tabs: Tab[]) {
   const marks = useEntriesOf((s) => s.paneAttributes, ids);
   const activity = useEntriesOf((s) => s.activity, ids);
   return { titles, marks, activity };
-}
-
-/** Whether the menu is open, and the button that opens it. */
-function useOpen() {
-  const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLButtonElement>(null);
-  return { open, setOpen, btn };
 }
 
 /** A folded pane goes on working behind the chip: the chip says so, with the most pressing of its panes' activities. */
@@ -223,36 +215,28 @@ export function TabOverflow({
     words = store.messages,
     tw = words.tabs;
   const icon = useJaliIcons();
-  const { open, setOpen, btn } = useOpen();
+  // Focus goes back to the button as the menu closes.
+  const menu = useMenu();
+  const open = !!menu.at;
   const page = useUi((s) => !!s.page);
   const reports = useReports(tabs);
   const behind = behindChip(folded, tabs, reports);
   const dir = useUi((s) => s.dir);
-
-  const close = useCallback((refocus: boolean) => {
-    setOpen(false);
-    if (refocus) btn.current?.focus();
-    // Made once: the button is a ref and setOpen a state setter.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, []);
-  // Under the button, lined up with its end side: its right edge, or its left edge right to left.
-  const at = () => {
-    const r = btn.current!.getBoundingClientRect();
-    return { x: dir === "rtl" ? r.left : r.right, y: r.bottom + 4, end: true };
-  };
+  // Under the button, lined up with its end side.
+  const toggle = (el: HTMLElement) =>
+    open ? menu.close(false) : menu.open(menuAt(el, dir, { end: true, gap: 4 }), el);
   const choose = (id: NodeId) => {
-    setOpen(false);
+    menu.close(false);
     onChoose(id);
     requestAnimationFrame(() => focusTab(store.dom, id));
   };
   const said = buttonWords(tw, folded, tabs.length, hiddenCount, behind);
-  const menu = menuWords(words, folded);
+  const named = menuWords(words, folded);
 
   return (
     <>
       <button
         type="button"
-        ref={btn}
         className={said.className}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -264,13 +248,13 @@ export function TabOverflow({
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation();
-          setOpen((o) => !o);
+          toggle(e.currentTarget);
         }}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" && !open) {
             e.preventDefault();
             e.nativeEvent.stopImmediatePropagation();
-            setOpen(true);
+            toggle(e.currentTarget);
           }
         }}
       >
@@ -283,15 +267,15 @@ export function TabOverflow({
           behind={behind}
         />
       </button>
-      {open ? (
+      {menu.at ? (
         <Menu
-          at={at()}
-          onClose={close}
-          trigger={btn}
+          at={menu.at}
+          onClose={menu.close}
+          trigger={menu.trigger}
           initial={(items) => items.find((el) => el.dataset.item === active)}
-          className={menu.className}
-          aria-label={menu.label}
-          aria-description={menu.description}
+          className={named.className}
+          aria-label={named.label}
+          aria-description={named.description}
         >
           {/* Folded: a quiet heading naming what these are, the panes, then a foot saying nothing needs doing. The
               description above says the same for assistive technology, so these are hidden from it. Divs, not

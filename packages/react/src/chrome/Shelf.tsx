@@ -2,14 +2,14 @@ import { own, cssString, flashTab, observeResize } from "@jali/core/adapter";
 import { fadeEdges, scrolledOut } from "../dom/scroll";
 import type { Messages, PaneActivity } from "@jali/core";
 import type { Model, TuckedEntry } from "@jali/core/adapter";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import { useJaliShortcut } from "../state/hooks";
 import { scoped, useStore } from "../state/context";
 import { shallow, useEntriesOf, useModelValue } from "../state/select";
 import { useRovingKeys } from "../a11y/roving";
-import { Menu, type MenuAt } from "../a11y/Menu";
+import { Menu, menuAt, useMenu } from "../a11y/Menu";
 import { Activity, shelfActivity } from "../pane/Activity";
 import { KindIcon } from "../pane/icons";
 import { UnsavedMark } from "../pane/Unsaved";
@@ -52,12 +52,11 @@ function useShelfWords() {
 /** The chip with the tab stop, the +N list (chips scrolled out of view), and the elements they are measured in. */
 function useShelfState() {
   const [focusId, setFocusId] = useState<string | null>(null);
-  const [menu, setMenu] = useState<MenuAt | null>(null);
   const [hiddenIds, setHiddenIds] = useState<string[]>([]);
   const shownOut = useRef<string[]>([]);
   const scroller = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  return { focusId, setFocusId, menu, setMenu, hiddenIds, setHiddenIds, shownOut, scroller, bar };
+  return { focusId, setFocusId, hiddenIds, setHiddenIds, shownOut, scroller, bar };
 }
 
 /** The chips by home, in the order they were tucked. */
@@ -105,63 +104,46 @@ function useShelfMeasure(
   return measure;
 }
 
-/** The +N button, and focus back to it when its list closes. */
-function useMoreButton(setMenu: (at: MenuAt | null) => void) {
-  const more = useRef<HTMLButtonElement>(null);
-  const closeMenu = useCallback((refocus: boolean) => {
-    setMenu(null);
-    if (refocus) more.current?.focus();
-    // Made once: setMenu is a state setter.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, []);
-  return { more, closeMenu };
-}
-
 /** The +N button and its list of the chips scrolled out of view. */
 function ShelfMore(props: {
   m: Model;
   hidden: TuckedEntry[];
-  menu: MenuAt | null;
-  setMenu: (at: MenuAt | null | ((v: MenuAt | null) => MenuAt | null)) => void;
-  // As useRef gives it: React 18's types and 19's differ on whether `current` may be null.
-  more: ReturnType<typeof useMoreButton>["more"];
-  closeMenu: (refocus: boolean) => void;
+  /** The +N list: focus goes back to its button as it closes. */
+  menu: ReturnType<typeof useMenu>;
   activity: ReturnType<typeof useShelfItems>["activity"];
   marks: ReturnType<typeof useShelfItems>["marks"];
   t: Messages["shelf"];
   reveal: (it: TuckedEntry) => void;
 }) {
-  const { m, hidden, menu, setMenu, more, activity, marks, t } = props;
+  const { m, hidden, menu, activity, marks, t } = props;
   return (
     <>
       {hidden.length ? (
         <button
           type="button"
-          ref={more}
           className="jali-shelf-more"
           aria-haspopup="menu"
-          aria-expanded={!!menu}
+          aria-expanded={!!menu.at}
           aria-label={t.more(hidden.length)}
           onClick={(e) => {
             // In the instance's layer, so a status bar that clips its content can't clip the list; it opens from the
             // button, above it where there is no room below.
-            const r = e.currentTarget.getBoundingClientRect();
-            const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
-            setMenu((v) =>
-              v ? null : { x: rtl ? r.right : r.left, y: r.bottom + 4, lift: r.height + 8 },
-            );
+            const el = e.currentTarget;
+            const dir = getComputedStyle(el).direction === "rtl" ? "rtl" : "ltr";
+            if (menu.at) menu.close(false);
+            else menu.open(menuAt(el, dir, { gap: 4, lift: true }), el);
           }}
         >
           {t.moreCount(hidden.length)}
         </button>
       ) : null}
-      {menu ? (
+      {menu.at ? (
         <Menu
-          at={menu}
+          at={menu.at}
           className="jali-shelf-menu"
           aria-label={t.menuMore}
-          onClose={props.closeMenu}
-          trigger={more}
+          onClose={menu.close}
+          trigger={menu.trigger}
         >
           {hidden.map((it) => {
             const L = label(m, it, own(activity, it.paneId));
@@ -174,7 +156,7 @@ function ShelfMore(props: {
                 tabIndex={-1}
                 key={it.paneId}
                 onClick={() => {
-                  setMenu(null);
+                  menu.close(false);
                   props.reveal(it);
                 }}
               >
@@ -205,7 +187,8 @@ function ShelfBar() {
     flashTab(store.dom, it.paneId);
   };
   const state = useShelfState();
-  const { focusId, setFocusId, menu, setMenu, hiddenIds, scroller, bar } = state;
+  const { focusId, setFocusId, hiddenIds, scroller, bar } = state;
+  const menu = useMenu();
 
   const groups = useGroups(tuckedItems);
   // ← → Home End along the chips, in the order on screen.
@@ -222,7 +205,6 @@ function ShelfBar() {
     [tuckedItems, names, unsaved, activity, marks, words, icon],
     items.length,
   );
-  const { more, closeMenu } = useMoreButton(setMenu);
 
   if (!items.length) return null;
 
@@ -345,9 +327,6 @@ function ShelfBar() {
         m={m}
         hidden={items.filter((i) => hiddenIds.includes(i.paneId))}
         menu={menu}
-        setMenu={setMenu}
-        more={more}
-        closeMenu={closeMenu}
         activity={activity}
         marks={marks}
         t={t}

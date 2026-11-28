@@ -1,4 +1,6 @@
+import type { Direction } from "@jali/core";
 import {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -30,6 +32,59 @@ export interface MenuProps extends HTMLAttributes<HTMLDivElement> {
   initial?(items: HTMLElement[]): HTMLElement | undefined;
   /** The control that opens it: a press there is that control's toggle, not a press outside. */
   trigger?: RefObject<HTMLElement | null>;
+}
+
+/**
+ * Where a menu opens from control `el`: under it (`gap` px below, 2 by default), at its start side, or with `end` at its
+ * end side, lined up with that edge. `lift`: where there is no room below, it opens above the control instead.
+ */
+export function menuAt(
+  el: Element,
+  dir: Direction,
+  o: { end?: boolean; gap?: number; lift?: boolean } = {},
+): MenuAt {
+  const r = el.getBoundingClientRect();
+  // The end side is the right, or the left right to left.
+  const right = !!o.end === (dir !== "rtl");
+  return {
+    x: right ? r.right : r.left,
+    y: r.bottom + (o.gap ?? 2),
+    ...(o.end ? { end: true } : {}),
+    ...(o.lift ? { lift: r.height + 8 } : {}),
+  };
+}
+
+/** Shift+F10 or the menu key: a menu from the keyboard. */
+export const isMenuKey = (e: { key: string; shiftKey: boolean }) =>
+  e.key === "ContextMenu" || (e.key === "F10" && e.shiftKey);
+
+/**
+ * A menu's opener half: where it is open, and focus back to what opened it as it closes with `refocus` (Esc). The
+ * opener is taken from the event that opened it, never from what has focus: Safari doesn't focus a button it is
+ * clicked. Where it is gone (or was the page), focus goes to `fallback(at)` instead. `trigger` is the opener while the
+ * menu is open, for a menu whose control toggles it (`<Menu trigger>`).
+ */
+export function useMenu<T extends MenuAt = MenuAt>(fallback?: (at: T) => HTMLElement | null) {
+  const [at, setAt] = useState<T | null>(null);
+  const trigger = useRef<HTMLElement | null>(null);
+  const shown = useRef<T | null>(null);
+  const open = useCallback((where: T, opener: HTMLElement | null = null) => {
+    trigger.current = opener;
+    shown.current = where;
+    setAt(where);
+  }, []);
+  const latest = useRef(fallback);
+  latest.current = fallback;
+  const close = useCallback((refocus: boolean) => {
+    const back = trigger.current,
+      was = shown.current;
+    trigger.current = shown.current = null;
+    setAt(null);
+    if (!refocus) return;
+    const to = back?.isConnected && back !== back.ownerDocument.body ? back : null;
+    (to ?? (was ? latest.current?.(was) : null))?.focus({ preventScroll: true });
+  }, []);
+  return { at, open, close, trigger };
 }
 
 const ITEMS = '[role^="menuitem"]';
