@@ -9,6 +9,7 @@ import { useStore } from "@jali-examples/shared/store";
 import { useServices } from "../services";
 import { sessionById } from "../sessions/load";
 import type { SessionData } from "../sessions/types";
+import { prepare, screenPalette, useSize, type ScreenPalette } from "../ui/lib/canvas";
 import type { Loop, TransportState } from "./engine";
 
 export function useTransport<T>(select: (s: TransportState) => T): T {
@@ -93,4 +94,33 @@ export function useFrame(paused: boolean, draw: (position: number) => void, deps
     // `deps` are the caller's: what its drawing reads besides the transport.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, paused, playing, at, theme, ...deps]);
+}
+
+/**
+ * A canvas behind glass that draws with the playhead: the library's cartridges, the segment's waveform, the
+ * timeline. Give `box` to the glass and `canvas` to the canvas inside it; `draw` runs as `useFrame`'s, on a canvas
+ * sized to the box and cleared, with the glass's colours and the box's size, and not at all while the box has no room.
+ */
+export function useGlass(
+  paused: boolean,
+  draw: (
+    g: CanvasRenderingContext2D,
+    position: number,
+    colours: ScreenPalette,
+    size: { width: number; height: number },
+  ) => void,
+  deps: unknown[],
+) {
+  const box = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const { width, height } = useSize(box);
+  useFrame(
+    paused,
+    (position) => {
+      const g = prepare(canvas.current, width, height);
+      if (g) draw(g, position, screenPalette(), { width, height });
+    },
+    [width, height, ...deps],
+  );
+  return { box, canvas, width, height };
 }

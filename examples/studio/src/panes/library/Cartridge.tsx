@@ -3,15 +3,14 @@
  * track's loudest at each moment); the running time, the track count and the licence printed on its foot. It is drawn
  * from the catalogue, so it shows before the session's data has loaded; only the tape's window waits for it.
  */
-import { Fragment, Suspense, useRef } from "react";
-import { useFrame } from "../../audio/react";
+import { Fragment, Suspense } from "react";
+import { useGlass } from "../../audio/react";
 import { useSessionEdits } from "../../model/react";
 import { catalogueOf } from "../../sessions/catalog";
 import { overviewOf } from "../../sessions/derive";
 import { clock, spokenDuration } from "../../sessions/format";
 import type { SessionId } from "../../sessions/ids";
 import { useSession } from "../../sessions/load";
-import { prepare, screenPalette, useSize } from "../../ui/lib/canvas";
 import type { ListRow } from "../../ui/lib/listbox";
 import { drawBars } from "../../ui/lib/waveform";
 
@@ -96,15 +95,10 @@ function Tape({
   inTransport: boolean;
 }) {
   const session = useSession(id);
-  const box = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const { width, height } = useSize(box);
-  useFrame(
+  const { box, canvas } = useGlass(
     paused,
-    (pos) => {
-      const g = prepare(canvas.current, width, height);
-      if (!g || !session) return;
-      const c = screenPalette();
+    (g, pos, c, { width, height }) => {
+      if (!session) return;
       drawBars(g, {
         envelope: overviewOf(session),
         box: { x: 0, y: 0, w: width, h: height },
@@ -115,7 +109,7 @@ function Tape({
         playedUntil: inTransport ? pos : -1,
       });
     },
-    [width, height, inTransport, session],
+    [inTransport, session],
   );
   return (
     <div ref={box} className="lib-wave screen" aria-hidden>

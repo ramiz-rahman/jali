@@ -9,12 +9,11 @@
 import { useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { WaveSineIcon } from "@phosphor-icons/react";
 import { useActivity, useJaliState } from "jali-layout/react";
-import { useFrame, useTransport } from "../../audio/react";
+import { useGlass } from "../../audio/react";
 import { clamp } from "../../ui/lib/numbers";
 import { useServices } from "../../services";
 import { colourOf, envelopeOf, hasTranscript } from "../../sessions/derive";
 import { clock } from "../../sessions/format";
-import { prepare, screenPalette, useSize } from "../../ui/lib/canvas";
 import { keyTarget, useWheel, wheelDelta } from "../../ui/lib/input";
 import { KIND, segmentOf } from "../shared/refs";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
@@ -27,11 +26,7 @@ function Timeline({ paused, view, transport, notLoaded }: SessionPaneProps) {
   const { engine } = useServices();
   const { session } = view;
   const { inTransport, loading, loop } = transport;
-  const box = useRef<HTMLDivElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const { width, height } = useSize(box);
   const [hover, setHover] = useState<number | null>(null);
-  const at = useTransport((s) => s.at);
   useActivity(loading ? "loading" : undefined);
 
   // The segments some list has selected (a transcript's cursor): bracketed on their lanes.
@@ -39,6 +34,27 @@ function Timeline({ paused, view, transport, notLoaded }: SessionPaneProps) {
   const selected = useMemo(
     () => new Set(Object.values(selection).flatMap((sel) => segmentOf(sel.ref, session.id) ?? [])),
     [selection, session.id],
+  );
+
+  // The lanes are laid out for the glass's height (below), and drawn on it every frame while playing.
+  const { box, canvas, width, height } = useGlass(
+    paused,
+    (g, pos, colours, size) =>
+      drawTimeline(
+        g,
+        {
+          ...size,
+          duration: session.duration,
+          lanes,
+          markers: view.markers,
+          loop,
+          hover,
+          playhead: inTransport ? pos : -1,
+        },
+        colours,
+      ),
+    // What the lanes are made from, besides the height, and what else it draws.
+    [session, selected, loop, hover, view, inTransport],
   );
 
   const lanes = useMemo((): Lane[] => {
@@ -63,29 +79,6 @@ function Timeline({ paused, view, transport, notLoaded }: SessionPaneProps) {
       return lane;
     });
   }, [height, session, view, selected]);
-
-  useFrame(
-    paused,
-    (pos) => {
-      const g = prepare(canvas.current, width, height);
-      if (!g) return;
-      drawTimeline(
-        g,
-        {
-          width,
-          height,
-          duration: session.duration,
-          lanes,
-          markers: view.markers,
-          loop,
-          hover,
-          playhead: inTransport ? pos : -1,
-        },
-        screenPalette(),
-      );
-    },
-    [width, height, lanes, loop, hover, view, inTransport, at],
-  );
 
   const timeAt = (x: number) => clamp((x / width) * session.duration, 0, session.duration);
   const xAt = (e: PointerEvent<HTMLDivElement>) =>
