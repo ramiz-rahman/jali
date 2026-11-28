@@ -7,11 +7,11 @@
  *
  * The store owns the state; this owns batching, the queue of batches to tell, and turning two states into events.
  */
-import * as core from "../layout/engine";
 import { sameRef } from "../layout/ops/ref";
 import { currentInput, type JaliInput } from "../dom/input";
 import type { ActionName } from "../actions/public";
 import type { Op } from "./commit/outcome";
+import { paneDiff } from "./pane-diff";
 import type { JaliEvent, JaliEvents } from "./instance";
 import type { UiState } from "./store";
 import type { Layout, ObjectRef, PaneNode } from "../layout/types";
@@ -88,24 +88,17 @@ export function createEvents(read: () => UiState, settle?: () => void): CommitEv
     if (!previous) emit("open", { pane: p.id, ref: p.ref, input });
     else if (!sameRef(previous, p.ref)) emit("open", { pane: p.id, ref: p.ref, previous, input });
   };
-  /** Panes still there that were pinned or unpinned. */
-  const pins = (old: PaneNode[], now: PaneNode[], input: JaliInput) => {
-    const pinnedBefore = new Map(old.map((p) => [p.id, !!p.pinned]));
-    for (const p of now) {
-      const was = pinnedBefore.get(p.id);
-      if (was !== undefined && was !== !!p.pinned)
+  /** What happened to the panes between two layouts: closed, then opened, then pinned or unpinned (panes still
+   *  there). */
+  const paneEvents = (before: Layout, after: Layout, input: JaliInput) => {
+    const d = paneDiff(before, after);
+    for (const { id: pane, ref } of d.removed) emit("close", { pane, ref, input });
+    for (const p of d.after.values()) opened(p, d.before.get(p.id)?.ref, input);
+    for (const p of d.after.values()) {
+      const was = d.before.get(p.id);
+      if (was && !!was.pinned !== !!p.pinned)
         emit("pin", { pane: p.id, pinned: !!p.pinned, input });
     }
-  };
-  /** What happened to the panes between two layouts: closed, then opened, then pinned. */
-  const paneEvents = (before: Layout, after: Layout, input: JaliInput) => {
-    const old = core.tree.panes(before.root);
-    const was = new Map(old.map((p) => [p.id, p.ref]));
-    const now = core.tree.panes(after.root);
-    const ids = new Set(now.map((p) => p.id));
-    for (const [pane, ref] of was) if (!ids.has(pane)) emit("close", { pane, ref, input });
-    for (const p of now) opened(p, was.get(p.id), input);
-    pins(old, now, input);
   };
   /** The layout changed by layout ops: from the address (a link arriving), or by an action, named when it is one. */
   const layoutEvent = (

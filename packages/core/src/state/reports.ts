@@ -117,7 +117,7 @@ function withoutFields(reports: Record<string, PaneReport>, fields: readonly Fie
  */
 export function prunedReports(
   reports: Reports,
-  live: ReadonlySet<NodeId>,
+  live: Pick<ReadonlySet<NodeId>, "has">,
   moved: ReadonlySet<NodeId>,
 ): Reports {
   const entries = Object.entries(reports);

@@ -24,6 +24,7 @@ import {
   type Intent,
 } from "./outcome";
 import { CLOSE_REASON } from "./policy";
+import { paneDiff } from "../pane-diff";
 import {
   askedBy,
   holdFor,
@@ -63,26 +64,14 @@ export interface ConfirmState {
 export function wouldLoseWork(s: UiState, next: Layout): NodeId[] {
   const dirty = Object.keys(s.unsaved);
   if (!dirty.length || next === s.layout) return [];
-  const before = new Map(core.tree.panes(s.layout.root).map((p) => [p.id, p]));
-  const after = new Map(core.tree.panes(next.root).map((p) => [p.id, p]));
-  return dirty.filter((id) => {
-    const a = before.get(id),
-      b = after.get(id);
-    return !!a && (!b || !sameRef(a.ref, b.ref));
-  });
+  const d = paneDiff(s.layout, next);
+  return dirty.filter((id) => d.before.has(id) && (!d.after.has(id) || d.replaced.has(id)));
 }
 
 /** Every pane `next` would remove or point at another object, with what it shows now (`beforeClose` is asked). */
 export function leavingPanes(s: UiState, next: Layout): CloseRequest["panes"] {
   if (next === s.layout) return [];
-  const after = new Map(core.tree.panes(next.root).map((p) => [p.id, p]));
-  return core.tree
-    .panes(s.layout.root)
-    .filter((a) => {
-      const b = after.get(a.id);
-      return !b || !sameRef(a.ref, b.ref);
-    })
-    .map((p) => ({ pane: p.id, ref: p.ref }));
+  return paneDiff(s.layout, next).leaving.map((p) => ({ pane: p.id, ref: p.ref }));
 }
 
 /** Ask the host. An answer that throws or rejects keeps the panes. */

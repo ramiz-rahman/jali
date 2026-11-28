@@ -3,9 +3,7 @@
  * agree to what it removes (state/commit/guard.ts), with what goes with the panes it changed (undo, pane records, the
  * work discarded) and what is said of it.
  */
-import * as core from "../../layout/engine";
 import type { Layout, NodeId, UndoEntry, ViewState } from "../../layout/types";
-import { sameRef } from "../../layout/ops/ref";
 import { linkUsage, MAX_LINK_TEXT, pastLimits } from "../../layout/codec/limits";
 import type { PaneKinds } from "../../pane-kinds";
 import { own } from "../../own";
@@ -26,6 +24,7 @@ import {
 } from "./outcome";
 import { POLICY, STABLE, geometryOf } from "./policy";
 import { askHost, unsavedWork } from "./guard";
+import { paneDiff } from "../pane-diff";
 import { fx, ok, set, snap, type ApplyIO, type Making, type Res, type Run } from "./proposal";
 
 /**
@@ -52,17 +51,10 @@ function prunePanes(
   kinds: PaneKinds,
   prior: UiState,
 ): Partial<UiState> {
-  const was = new Map(core.tree.panes(s.layout.root).map((p) => [p.id, p.ref]));
-  const moved = new Set(
-    core.tree
-      .panes(layout.root)
-      .filter((p) => was.has(p.id) && !sameRef(was.get(p.id), p.ref))
-      .map((p) => p.id),
-  );
   // What panes reported goes with the pane, and what described its object goes when it shows another
   // (state/reports.ts); the maps made from the reports follow them.
-  const live = new Set(core.tree.panes(layout.root).map((p) => p.id));
-  const reports = withMaps(prior, prunedReports(s.paneReports, live, moved));
+  const d = paneDiff(s.layout, layout);
+  const reports = withMaps(prior, prunedReports(s.paneReports, d.after, d.replaced));
   // A pane's own state stays while a pane with its id shows its object, here or in the undo stack; a list's selection
   // stays with the list it was made in (state/pane-state.ts).
   const owned = ownedPaneState(s, kinds, layout, closedPanes(undo));
