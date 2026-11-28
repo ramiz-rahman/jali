@@ -62,7 +62,7 @@ describe("the market simulator", () => {
 
   it("trades around the clock: today began at midnight UTC and has bars and volume since", () => {
     const m = sim();
-    expect(m.now()).toBe(start);
+    expect(m.snapshot({ channel: "clock" })).toBe(start);
     const bars = m.snapshot({ channel: "bars", symbol: "LMNA", range: "1D" });
     expect(bars).toHaveLength(11 * 60 + 45 + 1); // a minute at a time, and the one in progress
     expect(bars[0]?.time).toBe(Date.UTC(2026, 10, 19));

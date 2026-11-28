@@ -49,8 +49,6 @@ export interface Simulator extends MarketData {
   readonly instruments: readonly SimInstrument[];
   /** Move the market on by `count` steps. */
   step(count?: number): void;
-  /** The market's clock, ms since the epoch. */
-  now(): number;
   /** Follow the real clock until the returned function is called. */
   run(): () => void;
 }
@@ -114,55 +112,57 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     const j = Math.min(TICKS - 1, Math.floor((into - k * SLOT_MS) / tickMs));
 
     changes = { moved: new Set(), traded: new Set() };
-    for (const l of members) {
-      const tick: Tick = { moved: false, traded: false };
-      const next = detailed && l.slot.k !== -1 && k === l.slot.k + 1;
-      // A tick on into the next slot: the last slot's late trades print first.
-      if (next) printUpTo(l, TICKS - 1, detailed, tick);
-      if (l.slot.k !== k) {
-        const jumped = !next;
-        l.slot = newSlot(k, microOf(ctx, l, k), printsOf(ctx, l, k));
-        if (jumped) {
-          l.trades = null;
-          l.last = lastBefore(ctx, l, k) ?? price(l, l.slot.micro[0]!);
-        }
-      }
-      const before = l.mid;
-      l.mid = l.slot.micro[j]!;
-      const [bid, ask] = touchAt(ctx, l, l.slot.micro, j);
-      if (bid !== l.bid || ask !== l.ask || l.mid !== before) tick.moved = true;
-      l.bid = bid;
-      l.ask = ask;
-      const lots = (x: number) => Math.max(1, Math.round(x / l.lot)) * l.lot;
-      l.bidSize = lots(l.size * (2 + 4 * noise(seed, STREAM.bidSize, l.h, day, k, j)));
-      l.askSize = lots(l.size * (2 + 4 * noise(seed, STREAM.askSize, l.h, day, k, j)));
-      const p = price(l, l.mid);
-      l.slot.high = Math.max(l.slot.high, p);
-      l.slot.low = Math.min(l.slot.low, p);
-
-      printUpTo(l, j, detailed, tick);
-      if (l.lastIsMid) setLast(l, round(p, l.inst.decimals), tick);
-      note(l, tick);
-    }
-
-    for (const l of indices) {
-      if (l.slot.k !== k) l.slot = newSlot(k);
-      const level = indexLevel(
-        l.inst,
-        model.membersOf(l.inst),
-        (m) => lives.get(m.inst.symbol)!.mid,
-      );
-      const rounded = round(level, l.inst.decimals);
-      const tick: Tick = { moved: rounded !== l.last, traded: false };
-      l.mid = level;
-      l.bid = l.ask = rounded;
-      if (tick.moved) setLast(l, rounded, tick);
-      l.slot.high = Math.max(l.slot.high, rounded);
-      l.slot.low = Math.min(l.slot.low, rounded);
-      note(l, tick);
-    }
-
+    for (const l of members) note(l, tickMember(l, k, j, detailed));
+    // An index after its members: its level is theirs.
+    for (const l of indices) note(l, tickIndex(l, k));
     feed.advance(now);
+  }
+
+  /** Slot `k` begins. `jumped`: the slots between weren't ticked through, so the tape and the last are made again. */
+  function enterSlot(l: Live, k: number, jumped: boolean) {
+    l.slot = newSlot(k, microOf(ctx, l, k), printsOf(ctx, l, k));
+    if (!jumped) return;
+    l.trades = null;
+    l.last = lastBefore(ctx, l, k) ?? price(l, l.slot.micro[0]!);
+  }
+
+  /** A member at tick `j` of slot `k`: a tick on from the last, or a jump to it. */
+  function tickMember(l: Live, k: number, j: number, detailed: boolean): Tick {
+    const tick: Tick = { moved: false, traded: false };
+    const next = detailed && l.slot.k !== -1 && k === l.slot.k + 1;
+    // A tick on into the next slot: the last slot's late trades print first.
+    if (next) printUpTo(l, TICKS - 1, detailed, tick);
+    if (l.slot.k !== k) enterSlot(l, k, !next);
+    const before = l.mid;
+    l.mid = l.slot.micro[j]!;
+    const [bid, ask] = touchAt(ctx, l, l.slot.micro, j);
+    if (bid !== l.bid || ask !== l.ask || l.mid !== before) tick.moved = true;
+    l.bid = bid;
+    l.ask = ask;
+    const lots = (x: number) => Math.max(1, Math.round(x / l.lot)) * l.lot;
+    l.bidSize = lots(l.size * (2 + 4 * noise(seed, STREAM.bidSize, l.h, day, k, j)));
+    l.askSize = lots(l.size * (2 + 4 * noise(seed, STREAM.askSize, l.h, day, k, j)));
+    const p = price(l, l.mid);
+    l.slot.high = Math.max(l.slot.high, p);
+    l.slot.low = Math.min(l.slot.low, p);
+
+    printUpTo(l, j, detailed, tick);
+    if (l.lastIsMid) setLast(l, round(p, l.inst.decimals), tick);
+    return tick;
+  }
+
+  /** An index in slot `k`, at its members' levels now. */
+  function tickIndex(l: Live, k: number): Tick {
+    if (l.slot.k !== k) l.slot = newSlot(k);
+    const level = indexLevel(l.inst, model.membersOf(l.inst), (m) => lives.get(m.inst.symbol)!.mid);
+    const rounded = round(level, l.inst.decimals);
+    const tick: Tick = { moved: rounded !== l.last, traded: false };
+    l.mid = level;
+    l.bid = l.ask = rounded;
+    if (tick.moved) setLast(l, rounded, tick);
+    l.slot.high = Math.max(l.slot.high, rounded);
+    l.slot.low = Math.min(l.slot.low, rounded);
+    return tick;
   }
 
   /** The slot's trades whose ticks have come, up to tick `j`. */
@@ -296,7 +296,6 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
   return {
     instruments,
     instrument: (symbol) => lives.get(symbol)?.inst,
-    now: () => now,
     snapshot: read,
     subscribe(topic, onData) {
       if (topic.channel !== "clock" && topic.channel !== "news") live(topic.symbol);
