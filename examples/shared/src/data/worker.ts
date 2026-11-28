@@ -1,3 +1,5 @@
+// A worker's postMessage (and a Worker's) takes no target origin: the rule is for a window's.
+// oxlint-disable unicorn/require-post-message-target-origin
 /**
  * The database in a worker. Postgres (PGlite) compiles about 9 MB of WebAssembly and starts a cluster before it
  * answers, and a dataset as large as GCAT then copies tens of thousands of rows in: on the page's thread, that held
@@ -35,7 +37,7 @@ export function serveDataset(dataset: Dataset) {
     await dataset.load(pg);
     return pg;
   })();
-  scope.onmessage = async ({ data: ask }) => {
+  const answer = async (ask: Ask) => {
     try {
       const pg = await db;
       if ("ready" in ask) return scope.postMessage({ id: ask.id, ok: true });
@@ -50,6 +52,8 @@ export function serveDataset(dataset: Dataset) {
       scope.postMessage({ id: ask.id, error: { ...fields, message: err.message ?? String(e) } });
     }
   };
+  // Every failure is answered inside `answer`, so nothing is left for the handler to catch.
+  scope.onmessage = ({ data }) => void answer(data);
 }
 
 /** On the page: the worker's database, as the data layer calls it. */

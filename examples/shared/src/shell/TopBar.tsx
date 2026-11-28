@@ -119,7 +119,7 @@ export function TopBar({ name, itemNoun = "item", credit }: AppChrome) {
       )}
       <div className="topbar-right">
         <IconButton
-          onClick={() => copyLink(store)}
+          onClick={() => void copyLink(store)}
           label={page ? `Copy link to this ${itemNoun}` : "Copy link to this layout"}
           title="Copy link"
         >

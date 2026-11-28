@@ -70,7 +70,7 @@ export function TopBar() {
           className="icon-btn"
           aria-label="Copy a link to this layout"
           title="Copy link: it opens this layout, day and place"
-          onClick={() => copyLink(jali)}
+          onClick={() => void copyLink(jali)}
         >
           <LinkSimpleIcon size={18} aria-hidden />
         </button>
