@@ -98,30 +98,19 @@ export function TableGrid({
 
   return (
     <Shell>
-      <div className="pk-bar">
-        <span className="grow pk-meta">
-          <span className="pk-fig">{formatCount(w.total)}</span>{" "}
-          {audit ? (
-            `event${w.total === 1 ? "" : "s"}, newest first`
-          ) : (
-            <>
-              {w.total === 1 ? "row" : "rows"}
-              {filtered ? " (filtered)" : ""}
-            </>
-          )}
-        </span>
-        {!audit && (sort || filtered) && (
-          <button
-            className="pk-btn"
-            onClick={() => {
-              setSort(null);
-              setFilters({});
-            }}
-          >
-            Clear
-          </button>
-        )}
-      </div>
+      <GridBar
+        total={w.total}
+        audit={audit}
+        filtered={filtered}
+        onClear={
+          !audit && (sort || filtered)
+            ? () => {
+                setSort(null);
+                setFilters({});
+              }
+            : undefined
+        }
+      />
       {w.q.isLoading && !w.rows.length ? (
         <Loading />
       ) : (
@@ -135,13 +124,7 @@ export function TableGrid({
           selected={selected}
           onSelect={setSelected}
           focused={focused}
-          empty={
-            filtered ? (
-              <Empty title="No rows match" hint="Change or clear the filters." />
-            ) : (
-              <Empty title={`No ${audit ? "events" : "rows"} yet`} />
-            )
-          }
+          empty={<NoRows filtered={filtered} audit={audit} />}
           rowRef={refFor}
           select={report}
           peek={peek}
@@ -164,6 +147,44 @@ export function TableGrid({
         />
       )}
     </Shell>
+  );
+}
+
+/** The grid's bar: how many rows (or audit events) there are, and Clear once a sort or filter is on. */
+function GridBar({
+  total,
+  audit,
+  filtered,
+  onClear,
+}: {
+  total: number;
+  audit: boolean;
+  filtered: boolean;
+  onClear: (() => void) | undefined;
+}) {
+  const noun = audit ? "event" : "row";
+  return (
+    <div className="pk-bar">
+      <span className="grow pk-meta">
+        <span className="pk-fig">{formatCount(total)}</span> {noun}
+        {total === 1 ? "" : "s"}
+        {audit ? ", newest first" : filtered ? " (filtered)" : ""}
+      </span>
+      {onClear && (
+        <button className="pk-btn" onClick={onClear}>
+          Clear
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** What the grid says when it has no rows: that the filters matched nothing, or that there are none yet. */
+function NoRows({ filtered, audit }: { filtered: boolean; audit: boolean }) {
+  return filtered ? (
+    <Empty title="No rows match" hint="Change or clear the filters." />
+  ) : (
+    <Empty title={`No ${audit ? "events" : "rows"} yet`} />
   );
 }
 
