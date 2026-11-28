@@ -23,6 +23,7 @@ import { formatCount, formatMs } from "@jali-examples/shared/panes/format";
 import { chartRef } from "@jali-examples/shared/panes/shared/refs";
 import { Empty, ErrorState, Loading, Shell } from "@jali-examples/shared/panes/shared/states";
 import { useResultWindow } from "@jali-examples/shared/panes/grid/useWindow";
+import { followerOf, openFollowing } from "@jali-examples/shared/kit/workspace";
 
 /** What a new query starts with: how orbital launches have ended. */
 const DEFAULT_SQL =
@@ -67,16 +68,10 @@ function QueryPane({
 
   useActivity(run.isPending ? "working" : error ? "error" : "idle");
 
-  // The chart following this query, if one does: it shows each result the query selects.
-  const following = () =>
-    jali.model().panes.find((p) => p.linkedTo === node.id && p.follows && p.ref.kind === "chart");
-  // "Chart this result": the chart following the query, brought into view if it is hidden (never kept by a second
-  // press), else a new one beside it, which follows from the start (it opens the query's selection).
-  const showChart = (runId: string) => {
-    const chart = following();
-    if (!chart) openBeside(chartRef(runId));
-    else if (chart.where !== "shown") jali.actions.focus(chart.id);
-  };
+  // "Chart this result": the chart following the query (which shows each result the query selects), brought into
+  // view if it is hidden (never kept by a second press), else a new one beside it, which follows from the start (it
+  // opens the query's selection).
+  const showChart = (runId: string) => openFollowing(jali, node.id, chartRef(runId));
 
   const exec = (andChart = false, query = sql) => {
     setError(null);
@@ -86,7 +81,8 @@ function QueryPane({
         setHandle(h);
         // The query is on its latest result: a chart following it shows that one, where it is, focus staying here.
         select(chartRef(h.runId));
-        if (andChart && !following()) openBeside(chartRef(h.runId));
+        // On load, a chart already following waits where it is: it is brought forward only when asked to.
+        if (andChart && !followerOf(jali, node.id, "chart")) openBeside(chartRef(h.runId));
       },
       onError: (e) => setError(e instanceof Error ? e.message : String(e)),
     });
