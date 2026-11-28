@@ -16,8 +16,6 @@ export const recordRef = (table: TableName, id: string | number): ObjectRef => (
   params: { table, id: typeof id === "string" && /^-?(0|[1-9]\d*)$/.test(id) ? Number(id) : id },
 });
 export const tableRef = (table: TableName): ObjectRef => ({ kind: "table", params: { table } });
-export const erRef = (table: TableName): ObjectRef => ({ kind: "er", params: { table } });
-export const chartRef = (runId: string): ObjectRef => ({ kind: "chart", params: { runId } });
 
 /**
  * A related list as a related pane. A one-column key is its `column` and `value`, as a link writes them; a composite
@@ -48,7 +46,3 @@ export function foreignKeyRef(
 }
 
 export { singular } from "./names";
-
-export function tableInfoOf(catalog: TableInfo[] | undefined, name: string): TableInfo | undefined {
-  return catalog?.find((t) => t.name === name);
-}

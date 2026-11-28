@@ -8,6 +8,7 @@ import { useFocusWhen } from "@jali-examples/shared/ui/lib/useFocusWhen";
 import { useCatalog } from "@jali-examples/shared/data/hooks";
 import { formatCount } from "@jali-examples/shared/panes/format";
 import { recordRef, singular, tableRef } from "@jali-examples/shared/data/refs";
+import { queryKind } from "./query";
 import "./launcher.css";
 
 /** One choosable row. `open` marks an object already on screen: choosing it focuses that pane. */
@@ -20,7 +21,7 @@ interface Item {
   icon: ReactNode;
 }
 
-const NEW_QUERY: ObjectRef = { kind: "query", params: {} };
+const NEW_QUERY = queryKind({});
 
 /** "launch 1957 ALP", "satellite S00002", "organisation #NASA": a direct jump to a record when a word names a table. */
 function recordJump(q: string, tables: TableInfo[]): ObjectRef | null {

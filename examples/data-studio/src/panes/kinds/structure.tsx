@@ -1,16 +1,26 @@
 import { TreeViewIcon } from "@phosphor-icons/react/dist/csr/TreeView";
 import { definePane, type PaneProps } from "jali-layout/react";
+import { useTableInfo } from "@jali-examples/shared/data/hooks";
+import type { TableInfo } from "@jali-examples/shared/data/types";
 import { formatCount } from "@jali-examples/shared/panes/format";
-import { erRef, tableRef } from "@jali-examples/shared/data/refs";
-import { useTableInfo } from "./table-info";
+import { tableRef } from "@jali-examples/shared/data/refs";
 import { Shell } from "@jali-examples/shared/ui/atoms/states";
+import { Loaded } from "@jali-examples/shared/ui/molecules/Loaded";
+import { erKind } from "./er";
 import "./structure.css";
 
 function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
-  const table = params.table;
-  const read = useTableInfo(table, paused);
-  if (read.gate) return read.gate;
-  const { info } = read;
+  const info = useTableInfo(params.table, paused);
+  return (
+    <Loaded queries={[info]} value={info.data} gone={`Table "${params.table}"`}>
+      {(info) => <Structure info={info} openBeside={openBeside} />}
+    </Loaded>
+  );
+}
+
+/** A table's columns, their types and keys, and the tables that point at it. */
+function Structure({ info, openBeside }: { info: TableInfo; openBeside: PaneProps["openBeside"] }) {
+  const table = info.name;
   return (
     <Shell>
       {/* The header names the table; the bar says how big it is and where to go from it. Type says which columns may be
@@ -23,7 +33,7 @@ function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string
         <button className="pk-btn" onClick={() => openBeside(tableRef(table))}>
           Rows
         </button>
-        <button className="pk-btn" onClick={() => openBeside(erRef(table))}>
+        <button className="pk-btn" onClick={() => openBeside(erKind({ table }))}>
           Relations
         </button>
       </div>
@@ -54,7 +64,7 @@ function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string
                     <button
                       className="pk-link"
                       onClick={() =>
-                        openBeside({ kind: "structure", params: { table: c.references!.table } })
+                        openBeside(structureKind({ table: c.references?.table ?? "" }))
                       }
                     >
                       {c.references.table}.{c.references.column}
@@ -81,7 +91,7 @@ function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string
                 <button
                   className="pk-link"
                   style={{ textAlign: "left" }}
-                  onClick={() => openBeside({ kind: "structure", params: { table: r.table } })}
+                  onClick={() => openBeside(structureKind({ table: r.table }))}
                 >
                   {r.table}
                 </button>

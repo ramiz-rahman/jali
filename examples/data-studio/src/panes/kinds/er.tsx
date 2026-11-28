@@ -2,10 +2,10 @@ import { GitForkIcon } from "@phosphor-icons/react/dist/csr/GitFork";
 import { definePane, type PaneProps } from "jali-layout/react";
 import { useRef } from "react";
 import type { TableInfo, TableName } from "@jali-examples/shared/data/types";
-import { erRef, tableInfoOf } from "@jali-examples/shared/data/refs";
-import { useTableInfo } from "./table-info";
+import { useCatalog } from "@jali-examples/shared/data/hooks";
 import { useWidth } from "../../ui/lib/useWidth";
 import { Shell } from "@jali-examples/shared/ui/atoms/states";
+import { Loaded } from "@jali-examples/shared/ui/molecules/Loaded";
 import "./er.css";
 
 /** A box's width at its narrowest and widest, the gap a link crosses, and a box's head, line and foot. */
@@ -22,18 +22,29 @@ const BOX_MIN = 132,
   CHAR_W = 7,
   BESIDE = 40;
 
+/** A table in the catalog, by name. */
+const tableIn = (catalog: TableInfo[] | undefined, name: TableName) =>
+  catalog?.find((t) => t.name === name);
+
 function ErPane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
-  const read = useTableInfo(params.table, paused);
-  if (read.gate) return read.gate;
+  const cat = useCatalog({ paused });
   return (
-    <Shell>
-      <ErDiagram
-        table={params.table}
-        info={read.info}
-        catalog={read.cat.data}
-        open={(t) => openBeside(erRef(t))}
-      />
-    </Shell>
+    <Loaded
+      queries={[cat]}
+      value={tableIn(cat.data, params.table)}
+      gone={`Table "${params.table}"`}
+    >
+      {(info) => (
+        <Shell>
+          <ErDiagram
+            table={params.table}
+            info={info}
+            catalog={cat.data}
+            open={(table) => openBeside(erKind({ table }))}
+          />
+        </Shell>
+      )}
+    </Loaded>
   );
 }
 
@@ -61,7 +72,7 @@ function ErDiagram({
   ];
   const inn = [...new Set(info.referencedBy.map((r) => r.table))].filter((t) => t !== table);
   const boxH = (t: TableName) => {
-    const n = tableInfoOf(catalog, t)?.columns.length ?? 0;
+    const n = tableIn(catalog, t)?.columns.length ?? 0;
     return HEAD + (Math.min(SHOWN, n) + (n > SHOWN ? 1 : 0)) * LINE + FOOT;
   };
   const stack = (names: TableName[]) => {
@@ -91,7 +102,7 @@ function ErDiagram({
   const box = (t: TableName, x: number, y: number, h: number, current = false) => (
     <ErBox
       key={t + x}
-      info={tableInfoOf(catalog, t)}
+      info={tableIn(catalog, t)}
       name={t}
       x={x}
       y={y}
