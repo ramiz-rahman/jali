@@ -22,7 +22,7 @@ export function aggregate(bars: readonly Bar[], size: number, origin: number): B
 
 /** How one day comes, for a 1D chart or a sparkline: the simulator's day is midnight to midnight UTC in one-minute
  *  bars; a coin's is the last 24 hours, in Kraken's 5-minute bars. */
-export const dayOf = (inst: Instrument) => ({
+export const daySpan = (inst: Instrument) => ({
   minutes: 24 * 60,
   bar: facts(inst).continuous ? 5 : 1,
 });

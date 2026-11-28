@@ -2,7 +2,7 @@
  * Where the chart's bars and labels go, as plain functions of the bars and the width: how many minutes a 1D bar
  * covers, how many slots the chart has, and which bars get a time on the axis.
  */
-import { aggregate, dayOf, MINUTE } from "../../market/bars";
+import { aggregate, daySpan, MINUTE } from "../../market/bars";
 import type { Bar, Instrument, Range } from "../../market/types";
 import * as f from "../../ui/format";
 
@@ -21,7 +21,7 @@ const SLOTS_5D = 5 * 48;
  */
 export function fit(raw: readonly Bar[], inst: Instrument, range: Range, width: number) {
   if (range !== "1D") return { bars: raw, slots: range === "5D" ? SLOTS_5D : raw.length };
-  const day = dayOf(inst);
+  const day = daySpan(inst);
   const bucket =
     BUCKETS.find((m) => m >= day.bar && (width - AXIS_W) / (day.minutes / m) >= 5) ?? 30;
   const first = raw[0];

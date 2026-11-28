@@ -1,5 +1,5 @@
 /** One instrument in a watchlist: its level and change, the touch, and today's path. */
-import { dayOf } from "../../market/bars";
+import { daySpan } from "../../market/bars";
 import { facts } from "../../market/classes";
 import { useTopic } from "../../market/react";
 import type { Instrument, Quote } from "../../market/types";
@@ -83,6 +83,6 @@ function Today({ inst, base, paused }: { inst: Instrument; base: number; paused:
   const bars = useTopic({ channel: "bars", symbol: inst.symbol, range: "1D" }, paused, {
     throttleMs: 5000,
   });
-  const day = dayOf(inst);
+  const day = daySpan(inst);
   return <Sparkline values={bars.map((b) => b.close)} base={base} slots={day.minutes / day.bar} />;
 }

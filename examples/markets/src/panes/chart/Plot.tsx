@@ -3,7 +3,7 @@
  * crosshair. It draws what it is given; the pane (index.tsx) chooses the bars and owns the cursor.
  */
 import { useState, type PointerEvent } from "react";
-import { dayOf } from "../../market/bars";
+import { daySpan } from "../../market/bars";
 import type { Bar, Instrument } from "../../market/types";
 import * as f from "../../ui/format";
 import { niceTicks } from "../../ui/scale";
@@ -73,7 +73,7 @@ export function Plot({
     .map((b, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(b.close).toFixed(1)}`)
     .join("");
   const timeTicks = fittingLabels(
-    timeLabels(bars, view.range, slots, dayOf(inst).minutes).map((t) => ({ ...t, at: x(t.i) })),
+    timeLabels(bars, view.range, slots, daySpan(inst).minutes).map((t) => ({ ...t, at: x(t.i) })),
     plotW,
   );
   const under = cursor !== null ? bars[cursor] : undefined;
