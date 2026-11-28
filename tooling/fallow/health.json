@@ -226,9 +226,6 @@
       }
     },
     "examples/data-studio/src/panes/kinds/launcher.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      },
       "crap_moderate": {
         "count": 2
       }
