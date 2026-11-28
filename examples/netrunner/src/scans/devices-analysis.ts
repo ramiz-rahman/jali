@@ -6,8 +6,7 @@
 import { describeMac } from "./oui";
 import { ipv4Octets } from "./net";
 import { analysePath } from "./path-analysis";
-import type { LoadedScan } from "./store";
-import type { Device } from "./types";
+import type { Device, PathScan } from "./types";
 
 export type Role = "gateway" | "likely-gateway" | "multicast" | "broadcast" | "incomplete";
 
@@ -93,8 +92,6 @@ export function countDevices(rows: DeviceRow[]): DeviceCounts {
   };
 }
 
-/** The router's address, when a traceroute of the same kind (sample with sample, yours with yours) names it. */
-export function gatewayFor(loaded: LoadedScan, all: readonly LoadedScan[]): string | undefined {
-  const path = all.find((s) => s.sample === loaded.sample && s.scan.kind === "path");
-  return path?.scan.kind === "path" ? analysePath(path.scan).gateway : undefined;
-}
+/** The router's address, when a traceroute names it. */
+export const gatewayFor = (path: PathScan | undefined): string | undefined =>
+  path ? analysePath(path).gateway : undefined;

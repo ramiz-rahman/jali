@@ -14,6 +14,7 @@ import {
 } from "#src/vendor/cyberspec/components/ui/data-table.tsx";
 import { analyseDevices, gatewayFor, type DeviceRow } from "#src/scans/devices-analysis.ts";
 import { tableSize } from "#src/scans/oui.ts";
+import { pathBeside } from "#src/scans/store.ts";
 import { Empty } from "#src/ui/molecules/states.tsx";
 import { useWidth } from "#src/ui/lib/use-width.ts";
 import { runKey } from "#src/ui/lib/keys.ts";
@@ -204,7 +205,7 @@ function DevicesView({ loaded }: ScanPaneProps<"devices">) {
   const [filter, setFilter] = usePaneState<Filter>("filter", "all", {
     parse: isFilter,
   });
-  const gateway = gatewayFor(loaded, all);
+  const gateway = gatewayFor(pathBeside(loaded, all));
   const entries = loaded.scan.devices;
   const rows = useMemo(() => analyseDevices(entries, { gateway }), [entries, gateway]);
   const map = useMemo(() => subnetMap(rows), [rows]);

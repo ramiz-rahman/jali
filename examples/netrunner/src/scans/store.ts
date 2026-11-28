@@ -8,7 +8,7 @@ import { createStore, type Store } from "#src/store.ts";
 import { parseScan, type Detected } from "./detect";
 import { describeScan, type ScanOf } from "./kinds";
 import { SAMPLE_DEVICES, SAMPLE_PATH, SAMPLE_WIFI } from "./samples";
-import type { FormatId, ScanKind } from "./types";
+import type { FormatId, PathScan, ScanKind } from "./types";
 
 export const SAMPLE_IDS = {
   wifi: "sample-wifi",
@@ -34,6 +34,12 @@ export type LoadedScan<K extends ScanKind = ScanKind> = K extends ScanKind
 /** Whether a loaded scan is of `kind`, with its scan typed as that kind's. */
 export const isKind = <K extends ScanKind>(loaded: LoadedScan, kind: K): loaded is LoadedScan<K> =>
   loaded.scan.kind === kind;
+
+/** The traceroute of the same kind as `loaded` (sample with sample, yours with yours), the first in `all`. */
+export function pathBeside(loaded: LoadedScan, all: readonly LoadedScan[]): PathScan | undefined {
+  const path = all.find((s) => s.sample === loaded.sample && s.scan.kind === "path");
+  return path?.scan.kind === "path" ? path.scan : undefined;
+}
 
 interface Stored {
   id: string;
