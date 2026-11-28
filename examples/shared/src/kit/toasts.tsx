@@ -6,6 +6,9 @@ import { Toaster, toast, type ToasterProps } from "sonner";
 import { useJali, useJaliEvent, useJaliTheme } from "jali-layout/react";
 import type { Jali } from "jali-layout";
 
+/** Sonner's own `toast`, for a kind of toast that is the app's (an error that stays, with its own action). */
+export { toast };
+
 const undoAction = (onClick: () => void) => ({ label: "Undo", onClick });
 
 /** "⌘K ⌘Z to undo": the keys of "Undo last close or tuck", when it has any. */
