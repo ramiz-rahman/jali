@@ -21,6 +21,7 @@ import type { SegmentData } from "../sessions/types";
 import { slashForSearch, spaceForTransport } from "../shell/keys";
 import { kinds, startStudio } from "./createStudioJali";
 import { openFollowing, sessionInLayout } from "../panes/shared/links";
+import { sessionOf } from "../panes/shared/refs";
 
 /** The app's workspace as it starts, with nothing shared: a memory address and storage, a fixed size, no DOM focus, no
  *  sound. */
@@ -372,6 +373,59 @@ describe("the transport", () => {
     engine.play(20);
     engine.load(DINNER);
     expect(engine.get()).toMatchObject({ session: DINNER, playing: false, at: 0 });
+  });
+});
+
+// How the session being worked on keeps the transport and the library together (panes/shared/links.ts's workOn,
+// followTransport.ts), as it is: what a change to that rule must keep, or say it changes.
+describe("the session being worked on", () => {
+  afterEach(() => vi.useRealTimers());
+  const library = (jali: Jali) => sessionOf(jali.get().selection.library?.ref);
+
+  it("is the one ⌘K's Open session… chose: the transport loads it, and the library selects it at once", async () => {
+    vi.useFakeTimers();
+    const { jali, services } = await testJali();
+    run(jali, "studio.session");
+    chooser(jali).onChoose(DINNER);
+    expect(services.engine.get().session).toBe(DINNER);
+    expect(library(jali)).toBe(DINNER);
+    vi.advanceTimersByTime(200);
+    expect(shown(jali, "timeline")?.session).toBe(DINNER);
+  });
+
+  it("is the one a layout opens on: its followers come to it, and a kept segment detail takes its first segment", async () => {
+    vi.useFakeTimers();
+    const { jali, services } = await testJali();
+    run(jali, "studio.session");
+    chooser(jali).onChoose(DINNER);
+    vi.advanceTimersByTime(200);
+    // Compare was designed on the landing, with one segment kept (s39).
+    jali.actions.preset("compare");
+    expect(library(jali)).toBe(DINNER);
+    vi.advanceTimersByTime(200);
+    for (const id of ["transcript", "timeline"]) expect(shown(jali, id)?.session).toBe(DINNER);
+    const first = sessionById(DINNER)!.segments[0]!.id;
+    expect(shown(jali, "clip-a")).toEqual({ session: DINNER, segment: first });
+    expect(services.engine.get().session).toBe(DINNER);
+  });
+
+  it("stays where it is when the transport is given another session from a pane (a kept pane's load key)", async () => {
+    vi.useFakeTimers();
+    const { jali, services } = await testJali();
+    services.engine.cue(DINNER, 0);
+    expect(services.engine.get().session).toBe(DINNER);
+    vi.advanceTimersByTime(200);
+    expect(library(jali)).toBe(APOLLO);
+    expect(shown(jali, "timeline")?.session).toBe(APOLLO);
+  });
+
+  it("is not re-chosen by a layout change that keeps the layout (Reset, a closed pane)", async () => {
+    vi.useFakeTimers();
+    const { jali, services } = await testJali();
+    services.engine.cue(DINNER, 0);
+    jali.actions.close("timeline");
+    vi.advanceTimersByTime(200);
+    expect(library(jali)).toBe(APOLLO);
   });
 });
 
