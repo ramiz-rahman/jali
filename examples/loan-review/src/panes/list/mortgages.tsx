@@ -3,7 +3,7 @@
  * officer's or a property's (whose loans, and which are delinquent). Both lead with the book's totals.
  */
 import { WarningIcon } from "@phosphor-icons/react";
-import { Empty } from "@jali-examples/shared/panes/shared/states";
+import { Empty } from "@jali-examples/shared/ui/atoms/states";
 import { useBorrowerName, usePayments } from "../../data/hooks";
 import type { Mortgage } from "../../model/book";
 import { isDelinquent } from "../../model/statuses";

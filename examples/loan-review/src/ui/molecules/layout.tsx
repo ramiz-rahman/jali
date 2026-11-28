@@ -1,6 +1,6 @@
 /** A review view's frame and blocks: the scrolling view, its head, sections, fact lists and tables. */
 import type { ReactNode } from "react";
-import { Shell } from "@jali-examples/shared/panes/shared/states";
+import { Shell } from "@jali-examples/shared/ui/atoms/states";
 
 /** A view: scrolls, and sizes its layout to its own width (container queries), not the window's. */
 export function View({ children, label }: { children: ReactNode; label?: string }) {

@@ -13,7 +13,7 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import { optional, type ObjectRef, type ParamValue } from "jali-layout";
-import { singular } from "@jali-examples/shared/panes/shared/refs";
+import { singular } from "@jali-examples/shared/data/refs";
 import { BOOK, isBookTable, type BookTable, type ListColumn } from "../model/book";
 
 /** The review's pane kinds' ids: kinds.tsx defines them, and the refs below name them. */

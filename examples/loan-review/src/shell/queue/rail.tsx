@@ -8,7 +8,7 @@
  * each option is a row (`QueueRow`) or a square (`QueueDot`), and queue.css draws the list or the strip.
  */
 import { useEffect, useRef } from "react";
-import { useListKeys } from "@jali-examples/shared/panes/shared/useListKeys";
+import { useListKeys } from "@jali-examples/shared/ui/lib/useListKeys";
 import { useBorrowerName } from "../../data/hooks";
 import type { Application } from "../../model/book";
 import { APPLICATION_STATUS, isWaiting } from "../../model/statuses";

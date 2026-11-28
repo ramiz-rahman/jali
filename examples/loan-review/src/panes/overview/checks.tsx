@@ -3,7 +3,7 @@
  * that is one of the ratios the application qualifies on (credit score, DTI, reserves, LTV) shows as its gauge, so
  * the number, its limit and its verdict are said once, in the area they belong to.
  */
-import { Loading } from "@jali-examples/shared/panes/shared/states";
+import { Loading } from "@jali-examples/shared/ui/atoms/states";
 import type { Assessment } from "../../model/assessment";
 import { AREAS, type Signal } from "../../model/signals";
 import { plural } from "../../ui/format";
