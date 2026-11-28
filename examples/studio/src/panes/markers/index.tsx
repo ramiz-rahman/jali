@@ -170,5 +170,7 @@ export const markers = defineSessionPane(KIND.markers, {
   width: { min: 240, comfortable: 290, max: 400 },
   height: { min: 170 },
   allow: { fullScreen: false },
+  // No note: a marker cues its own session whether or not the transport has it.
+  notLoaded: false,
   Body: Markers,
 });

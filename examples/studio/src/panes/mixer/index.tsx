@@ -14,12 +14,11 @@ import { useServices } from "../../services";
 import { useSize } from "../../ui/lib/canvas";
 import { usePaneActions } from "../shared/actions";
 import { KIND } from "../shared/refs";
-import { NotInTransport } from "../shared/states";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { MeterLoopProvider, useMeterLoop } from "./meters";
 import { Master, Strip } from "./Strip";
 
-function Mixer({ paused, view, transport }: SessionPaneProps) {
+function Mixer({ paused, view, transport, notLoaded }: SessionPaneProps) {
   const { engine } = useServices();
   const { session } = view;
   const desk = useRef<HTMLDivElement>(null);
@@ -38,7 +37,7 @@ function Mixer({ paused, view, transport }: SessionPaneProps) {
 
   return (
     <div className="pane-body mixer">
-      {!transport.inTransport ? <NotInTransport session={session.id} /> : null}
+      {notLoaded}
       <MeterLoopProvider value={meters}>
         <div
           ref={desk}
@@ -64,5 +63,6 @@ export const mixer = defineSessionPane(KIND.mixer, {
   // Enough for a fader worth moving in the very short mixer (styles/panes/mixer.css), and little enough that Mix keeps
   // its timeline, mixer and markers together on a 1440 × 700 window, beside a timeline at its own minimum.
   height: { min: 300 },
+  notLoaded: { inPeek: true },
   Body: Mixer,
 });

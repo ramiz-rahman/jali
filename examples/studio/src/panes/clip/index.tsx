@@ -9,17 +9,7 @@
 import { useId } from "react";
 import { CaretDownIcon, PauseIcon, PlayIcon, WaveformIcon } from "@phosphor-icons/react";
 import { keyHint } from "jali-layout";
-import {
-  definePane,
-  useJaliState,
-  usePaneState,
-  useTitle,
-  useUnsaved,
-  type PaneProps,
-} from "jali-layout/react";
-import { useSessionTransport } from "../../audio/react";
-import { useSessionView } from "../../model/react";
-import type { SessionView } from "../../model/view";
+import { useJaliState, usePaneState, useTitle, useUnsaved } from "jali-layout/react";
 import { useServices } from "../../services";
 import { findCatalogue, catalogueOf } from "../../sessions/catalog";
 import { segmentById, trackById } from "../../sessions/derive";
@@ -31,33 +21,33 @@ import { Key } from "../../ui/atoms/Key";
 import { Picker } from "../../ui/molecules/Picker";
 import { usePaneActions } from "../shared/actions";
 import { KIND, segmentOf } from "../shared/refs";
-import { Missing, NotInTransport, SegmentMissing } from "../shared/states";
+import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { MiniWave } from "./MiniWave";
 
-const clipParams = { session: String, segment: String };
+const clipParams = { segment: String };
 
-function Clip(props: PaneProps<typeof clipParams>) {
-  const view = useSessionView(props.params.session);
-  const seg = view && segmentById(view.session, props.params.segment);
-  if (!view || !seg) return <Missing what="segment" openHere={props.openHere} />;
-  return <ClipBody {...props} view={view} seg={seg} />;
+/** "Segment 8", or "Line 8" in a song's lyrics; the word alone before the session's data has loaded. */
+function segmentName(session: string, segment: string) {
+  const n = (sessionById(session)?.segments.findIndex((x) => x.id === segment) ?? -1) + 1;
+  const Word = capitalise(findCatalogue(session)?.words.segment ?? "segment");
+  return n ? `${Word} ${n}` : Word;
 }
 
-function ClipBody({
+function Clip({
   paused,
-  inPeek,
   node,
   view,
-  seg,
-}: PaneProps<typeof clipParams> & { view: SessionView; seg: SegmentData }) {
+  transport,
+  item: seg,
+  notLoaded,
+}: SessionPaneProps<typeof clipParams, SegmentData>) {
   const { engine, notify } = useServices();
   const { session } = view;
   const n = session.segments.indexOf(seg) + 1;
-  // "Segment 8", or "Line 8" in a song's lyrics.
   const word = catalogueOf(session).words.segment;
-  const Word = capitalise(word);
+  const name = segmentName(session.id, seg.id);
   const speaker = view.speakerOf(seg);
-  const { inTransport, playing, loop } = useSessionTransport(session.id);
+  const { inTransport, playing, loop } = transport;
   const looping = loop?.segment === seg.id;
   const saved = view.changes.notes[seg.id] ?? "";
   const [note, setNote] = usePaneState<string | null>("note", null, { parse: stringOrNull });
@@ -65,7 +55,7 @@ function ClipBody({
   const dirty = note !== null && note !== saved;
   const noteId = useId();
 
-  useTitle(`${Word} ${n} · ${view.speakerName(speaker)}`);
+  useTitle(`${name} · ${view.speakerName(speaker)}`);
   // After the pane's title in "Discard unsaved changes?", which names the segment.
   useUnsaved(dirty && "an unsaved note");
   // Jali keeps a follower where it is while it has unsaved work, and its header still reads Following
@@ -82,7 +72,7 @@ function ClipBody({
   };
   const setSpeaker = (to: string) => {
     view.editor.setSegmentSpeaker(seg.id, to);
-    notify(`${Word} ${n} is now ${view.speakerName(to)}'s`, {
+    notify(`${name} is now ${view.speakerName(to)}'s`, {
       undo: () => view.editor.setSegmentSpeaker(seg.id, speaker),
     });
   };
@@ -105,7 +95,7 @@ function ClipBody({
 
   return (
     <div className="pane-body clip">
-      {!inTransport && !inPeek ? <NotInTransport session={session.id} /> : null}
+      {notLoaded}
       {held ? (
         <div className="not-live" role="status">
           <span>Held here by its unsaved note. Save or revert the note to follow again.</span>
@@ -205,16 +195,15 @@ function ClipBody({
   );
 }
 
-export const clip = definePane(KIND.clip, {
+export const clip = defineSessionPane(KIND.clip, {
   params: clipParams,
-  title: ({ session, segment }) => {
-    const n = (sessionById(session)?.segments.findIndex((x) => x.id === segment) ?? -1) + 1;
-    const Word = capitalise(findCatalogue(session)?.words.segment ?? "segment");
-    return n ? `${Word} ${n}` : Word;
-  },
+  title: ({ session, segment }) => segmentName(session, segment),
+  resolve: (view, { segment }) => segmentById(view.session, segment),
+  missing: "segment",
+  // Not in a peek: a glance at a line needn't say that its session isn't loaded.
+  notLoaded: { inPeek: false },
   icon: WaveformIcon,
   width: { min: 300, comfortable: 380, max: 560 },
   height: { min: 280 },
-  Component: Clip,
-  Missing: SegmentMissing,
+  Body: Clip,
 });

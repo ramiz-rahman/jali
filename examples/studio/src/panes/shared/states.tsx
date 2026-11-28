@@ -3,7 +3,6 @@
  * session isn't the one in the transport.
  */
 import type { ObjectRef } from "jali-layout";
-import type { MissingProps } from "jali-layout/react";
 import { PlayIcon } from "@phosphor-icons/react";
 import { useTransport } from "../../audio/react";
 import { useServices } from "../../services";
@@ -31,16 +30,6 @@ export function Missing({
     </StatusDisplay>
   );
 }
-
-/** A kind's `Missing` for a session that isn't in the library: Jali shows it when a link names one. */
-export const SessionMissing = ({ openHere }: MissingProps) => (
-  <Missing what="session" openHere={openHere} />
-);
-
-/** The same for a segment the session doesn't have. */
-export const SegmentMissing = ({ openHere }: MissingProps) => (
-  <Missing what="segment" openHere={openHere} />
-);
 
 /**
  * A pane showing a session the transport is not playing (kept to compare, or kept by its unsaved work while the

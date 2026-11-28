@@ -1029,11 +1029,6 @@
         "count": 1
       }
     },
-    "examples/studio/src/panes/timeline/index.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
     "examples/studio/src/panes/transcript/Editor.tsx": {
       "crap_moderate": {
         "count": 1

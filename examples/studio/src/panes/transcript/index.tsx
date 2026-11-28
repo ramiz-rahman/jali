@@ -33,7 +33,6 @@ import { clip } from "../clip";
 import { openFollowing } from "../shared/links";
 import { KIND, segmentOf } from "../shared/refs";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
-import { NotInTransport } from "../shared/states";
 import { useSelectionCursor } from "../shared/useSelectionCursor";
 import { overlapsOf, progressOf, sectionsOf } from "./lines";
 import { Segment, type LineHandlers } from "./Segment";
@@ -42,7 +41,16 @@ import { useCorrections } from "./useCorrections";
 import { useFollowPlayback } from "./useFollowPlayback";
 import { useScrolling } from "./useScrolling";
 
-function Transcript({ node, paused, focused, select, peek, view, transport }: SessionPaneProps) {
+function Transcript({
+  node,
+  paused,
+  focused,
+  select,
+  peek,
+  view,
+  transport,
+  notLoaded,
+}: SessionPaneProps) {
   const { engine } = useServices();
   const jali = useJali();
   const { session } = view;
@@ -217,7 +225,7 @@ function Transcript({ node, paused, focused, select, peek, view, transport }: Se
         total={segs.length}
         unsaved={corrections.count}
       />
-      {!transport.inTransport ? <NotInTransport session={session.id} /> : null}
+      {notLoaded}
       <div
         {...list.props}
         className="tr-rows"
@@ -280,5 +288,6 @@ export const transcript = defineSessionPane(KIND.transcript, {
   icon: TextAlignLeftIcon,
   width: { min: 380, comfortable: 560 },
   height: { min: 240 },
+  notLoaded: { inPeek: true },
   Body: Transcript,
 });

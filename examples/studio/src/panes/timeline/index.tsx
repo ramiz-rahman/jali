@@ -17,14 +17,13 @@ import { clock } from "../../sessions/format";
 import { prepare, screenPalette, useSize } from "../../ui/lib/canvas";
 import { keyTarget, useWheel, wheelDelta } from "../../ui/lib/input";
 import { KIND, segmentOf } from "../shared/refs";
-import { NotInTransport } from "../shared/states";
 import { defineSessionPane, type SessionPaneProps } from "../shared/sessionPane";
 import { drawTimeline, RULER, type Lane } from "./draw";
 
 /** Each lane's share of the height: a track with words in the transcript a little more than one without. */
 const laneWeight = (withWords: boolean) => (withWords ? 1.25 : 1);
 
-function Timeline({ paused, view, transport }: SessionPaneProps) {
+function Timeline({ paused, view, transport, notLoaded }: SessionPaneProps) {
   const { engine } = useServices();
   const { session } = view;
   const { inTransport, loading, loop } = transport;
@@ -136,7 +135,7 @@ function Timeline({ paused, view, transport }: SessionPaneProps) {
   const pos = inTransport ? engine.position() : 0;
   return (
     <div className="pane-body timeline">
-      {!inTransport ? <NotInTransport session={session.id} /> : null}
+      {notLoaded}
       <div className="tl-body">
         {/* Track headers: the mixer's scribble strips, in the mixer's order, with its lamps mirrored. */}
         <ol className="tl-labels" style={{ paddingTop: RULER }} aria-label="Tracks">
@@ -198,5 +197,6 @@ export const timeline = defineSessionPane(KIND.timeline, {
   // Room for four legible lanes under the ruler, with the "not loaded" note, and about that at any window height: a
   // tall window gives the rest to the pane above or below it.
   height: { min: 230, comfortable: 240, max: 260 },
+  notLoaded: { inPeek: true },
   Body: Timeline,
 });

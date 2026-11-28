@@ -1,38 +1,64 @@
 /**
- * A pane that shows one session: the transcript, the timeline, the mixer and the markers. Each is made the same way
- * and differs only in its body, so the kind is made here once:
+ * A pane that shows one session: the transcript, the timeline, the mixer, the markers and the segment detail. Each is
+ * made the same way and differs only in its body, so the kind is made here once:
  *
- *  - its params are `{ session }`, and its title is its name and the session's title ("Mixer · The Eagle has landed");
- *  - it follows the library: the library selects a session's transcript, and each follower shows that session;
- *  - its body gets the session with the person's edits (`view`) and the transport as this session sees it, and is
- *    never rendered for a session the library doesn't have: the pane says "no signal" instead.
+ *  - its params are `{ session }` and any of its own (the detail's `segment`); its title is its name and the
+ *    session's title ("Mixer · The Eagle has landed"), unless it gives its own;
+ *  - it follows the library (the library selects a session's transcript, and each follower shows that session), or,
+ *    for a kind with params of its own, the list it is opened from;
+ *  - its body gets the session with the person's edits (`view`), the transport as this session sees it, the object
+ *    `resolve` finds in it (`item`), and the "not loaded" note for a session the transport isn't playing, to place
+ *    where the body shows it (`notLoaded`, null when there is nothing to say). It is never rendered for a session the
+ *    library doesn't have, or an object the session doesn't: the pane says "no signal" instead.
  */
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { ObjectRef } from "jali-layout";
-import { definePane, type PaneOptionsReact, type PaneProps } from "jali-layout/react";
+import {
+  definePane,
+  type MissingProps,
+  type PaneOptionsReact,
+  type PaneProps,
+} from "jali-layout/react";
 import { useSessionTransport, type SessionTransport } from "../../audio/react";
 import { useSessionView } from "../../model/react";
 import type { SessionView } from "../../model/view";
 import { findCatalogue, type Catalogue } from "../../sessions/catalog";
 import { sessionOf } from "./refs";
-import { Missing, SessionMissing } from "./states";
+import { Missing, NotInTransport } from "./states";
 
 const sessionParams = { session: String };
 
-type Params = { session: string };
+/** A kind's params beyond `session`: names, as links carry them. */
+type Extra = Record<string, StringConstructor>;
+type Declared<E extends Extra> = typeof sessionParams & E;
+type ParamsOf<E extends Extra> = { session: string } & { [K in keyof E]: string };
 
-export type SessionPaneProps = PaneProps<typeof sessionParams> & {
+export type SessionPaneProps<E extends Extra = {}, Item = undefined> = PaneProps<ParamsOf<E>> & {
   view: SessionView;
   transport: SessionTransport;
+  /** What `resolve` found for these params. */
+  item: Item;
+  /** The "not loaded" note, or null: the body puts it where it reads. */
+  notLoaded: ReactNode;
 };
 
-type SessionPaneOptions = Omit<
-  PaneOptionsReact<Params>,
+type SessionPaneOptions<E extends Extra, Item> = Omit<
+  PaneOptionsReact<ParamsOf<E>>,
   "params" | "title" | "follow" | "Component" | "Missing"
 > & {
+  /** Params beyond `session`. */
+  params?: E;
   /** The pane's name, before the session's title: "Mixer", or one from the session's words ("Lyrics" for a song). */
-  name: string | ((catalogue: Catalogue | undefined) => string);
-  Body: ComponentType<SessionPaneProps>;
+  name?: string | ((catalogue: Catalogue | undefined) => string);
+  /** The whole title, for a kind whose name isn't followed by the session's title. */
+  title?: (params: ParamsOf<E>) => string;
+  /** The object the params name in the session; `undefined` shows "no signal". */
+  resolve?: (view: SessionView, params: ParamsOf<E>) => Item | undefined;
+  /** What "This … is gone" names: the session, or the kind's own object. */
+  missing?: "session" | "segment";
+  /** Whether the body is given the "not loaded" note for a session the transport isn't playing, and in a peek too. */
+  notLoaded: { inPeek: boolean } | false;
+  Body: ComponentType<SessionPaneProps<E, Item>>;
 };
 
 /** A follower's `follow`: the selected object's session, if it names one. */
@@ -41,26 +67,64 @@ const followSession = (selected: ObjectRef) => {
   return session ? { session } : undefined;
 };
 
-export function defineSessionPane<const K extends string>(
+export function defineSessionPane<
+  const K extends string,
+  const E extends Extra = {},
+  Item = undefined,
+>(
   kind: K,
-  { name, Body, ...options }: SessionPaneOptions,
+  {
+    params,
+    name,
+    title,
+    resolve,
+    missing = "session",
+    notLoaded,
+    Body,
+    ...options
+  }: SessionPaneOptions<E, Item>,
 ) {
-  function SessionPane(props: PaneProps<typeof sessionParams>) {
-    const view = useSessionView(props.params.session);
-    const transport = useSessionTransport(props.params.session);
-    if (!view) return <Missing what="session" openHere={props.openHere} />;
-    return <Body {...props} view={view} transport={transport} />;
+  const Gone = ({ openHere }: Pick<MissingProps, "openHere">) => (
+    <Missing what={missing} openHere={openHere} />
+  );
+  /** What the params name in the session, boxed: none is "no signal". A kind without `resolve` names the session. */
+  const find = (view: SessionView, p: ParamsOf<E>): { item: Item } | undefined => {
+    if (!resolve) return { item: undefined as Item };
+    const item = resolve(view, p);
+    return item === undefined ? undefined : { item };
+  };
+  const saysNotLoaded = (inTransport: boolean, inPeek: boolean) =>
+    !!notLoaded && !inTransport && (notLoaded.inPeek || !inPeek);
+
+  function SessionPane(props: PaneProps<ParamsOf<E>>) {
+    const p = props.params as ParamsOf<E>;
+    const view = useSessionView(p.session);
+    const transport = useSessionTransport(p.session);
+    const found = view && find(view, p);
+    if (!view || !found) return <Gone openHere={props.openHere} />;
+    const note = saysNotLoaded(transport.inTransport, props.inPeek) ? (
+      <NotInTransport session={view.session.id} />
+    ) : null;
+    return <Body {...props} view={view} transport={transport} item={found.item} notLoaded={note} />;
   }
   SessionPane.displayName = `SessionPane(${kind})`;
-  return definePane(kind, {
-    ...options,
-    params: sessionParams,
-    title: ({ session }) => {
+  const titleOf =
+    title ??
+    (({ session }: ParamsOf<E>) => {
       const c = findCatalogue(session);
-      return `${typeof name === "string" ? name : name(c)} · ${c?.title ?? session}`;
-    },
-    follow: followSession,
+      return `${typeof name === "function" ? name(c) : (name ?? kind)} · ${c?.title ?? session}`;
+    });
+  // Jali types a kind by its declaration, which a generic template can't spell out to it: the options are checked
+  // above (SessionPaneOptions), and the kind is typed by its declared params.
+  const declared = { ...sessionParams, ...params } as Declared<E>;
+  return definePane<K, Declared<E>>(kind, {
+    ...options,
+    params: declared,
+    title: (p: unknown) => titleOf(p as ParamsOf<E>),
+    // A kind with params of its own follows the list it was opened from as Jali does; a session pane follows the
+    // library's session.
+    ...(params ? {} : { follow: followSession }),
     Component: SessionPane,
-    Missing: SessionMissing,
-  });
+    Missing: Gone,
+  } as unknown as Parameters<typeof definePane<K, Declared<E>>>[1]);
 }
