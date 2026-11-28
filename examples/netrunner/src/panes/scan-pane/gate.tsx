@@ -1,59 +1,19 @@
 /**
- * What the scan panes share: finding the scan a pane was given (or showing why it is not there), and the strip at
- * the top of a scan pane that says whose data it is, where it stays, and how to forget it.
+ * The gate a scan pane puts its content behind: the scan it was given, typed as its kind, or why it is not there. And
+ * every loaded scan, for the panes that list them.
  */
 import type { ReactNode } from "react";
 import type { PaneProps } from "jali-layout/react";
-import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
-import { formatInfo } from "#src/scans/detect.ts";
 import { kindName } from "#src/scans/kinds.ts";
 import { isKind, scanStore, type LoadedScan } from "#src/scans/store.ts";
 import type { ScanKind } from "#src/scans/types.ts";
 import { Empty } from "#src/ui/molecules/states.tsx";
 import { useStore } from "#src/ui/lib/use-store.ts";
-import { MadeUp } from "#src/ui/atoms/badges.tsx";
-import { scanRef, scansRef } from "./refs";
-
-const time = (ms: number) =>
-  new Date(ms).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+import { scanRef, scansRef } from "../refs";
 
 /** Every loaded scan, the person's newest first, then the samples. */
 export const useScans = () => useStore(scanStore.state, (s) => s.scans);
-
-/** "Sample · made up" for the bundled scans, "Your scan" for the person's. */
-export function ScanOwner({ loaded }: { loaded: LoadedScan }) {
-  return loaded.sample ? (
-    <MadeUp>Sample · made up</MadeUp>
-  ) : (
-    <Badge tone="ok" title="A scan you added. It is kept in this browser only.">
-      Your scan
-    </Badge>
-  );
-}
-
-/** The strip over a scan pane's content. */
-export function ScanHead({ loaded, children }: { loaded: LoadedScan; children?: ReactNode }) {
-  return (
-    <header className="scan-head">
-      <div className="scan-head-line">
-        <b className="scan-head-title">{loaded.title}</b>
-        <ScanOwner loaded={loaded} />
-        <span className="scan-head-format">{formatInfo(loaded.format).label}</span>
-        {loaded.addedAt ? <span className="scan-head-format">{time(loaded.addedAt)}</span> : null}
-      </div>
-      {children}
-      {loaded.sample ? null : (
-        <div className="scan-head-line">
-          <span className="scan-note">Never leaves this browser.</span>
-          <Button size="sm" tone="ghost" onClick={() => scanStore.forget(loaded.id)}>
-            Forget this scan
-          </Button>
-        </div>
-      )}
-    </header>
-  );
-}
 
 /**
  * The scan a pane shows, typed as the pane's kind, or the pane's empty state: the id is not loaded (forgotten, or

@@ -8,7 +8,8 @@ import { Select } from "#src/vendor/cyberspec/components/ui/select.tsx";
 import { CAPTURES, captureTitle, DEFAULT_COMPARISON } from "#src/packets/captures.ts";
 import { compareLadders, ladderOf } from "#src/packets/ladder.ts";
 import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
-import { CaptureGate, Provenance, useCapture } from "./capture";
+import { CaptureGate, useCapture } from "./packet-pane/gate";
+import { Provenance } from "./packet-pane/head";
 import { LadderDiagram } from "./ladder/diagram";
 import { packet } from "./packet";
 

@@ -17,7 +17,7 @@ import { tableSize } from "#src/scans/oui.ts";
 import { Empty } from "#src/ui/molecules/states.tsx";
 import { useWidth } from "#src/ui/lib/use-width.ts";
 import { runKey } from "#src/ui/lib/keys.ts";
-import { useScans } from "../scan";
+import { useScans } from "../scan-pane/gate";
 import { defineScanPane, type ScanPaneProps } from "../scan-pane";
 import { SubnetMapView, type Filter, type Target } from "./map";
 import { KIND_PLURAL, KINDS, stepEntry, stepRow, subnetMap, type EntryKind } from "./map-model";

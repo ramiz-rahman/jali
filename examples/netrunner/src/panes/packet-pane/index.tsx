@@ -11,8 +11,8 @@ import type { ComponentType } from "react";
 import { definePane, type PaneOptionsReact, type PaneProps } from "jali-layout/react";
 import type { Capture, Packet } from "#src/packets/types.ts";
 import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
-import { PacketGate } from "./capture";
-import { packetOf } from "./refs";
+import { PacketGate } from "./gate";
+import { packetOf } from "../refs";
 
 const packetParams = { capture: String, n: Number };
 

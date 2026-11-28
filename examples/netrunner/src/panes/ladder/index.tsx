@@ -21,7 +21,8 @@ import {
 import type { Capture } from "#src/packets/types.ts";
 import { Empty } from "#src/ui/molecules/states.tsx";
 import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
-import { CaptureGate, Provenance } from "../capture";
+import { CaptureGate } from "../packet-pane/gate";
+import { Provenance } from "../packet-pane/head";
 import { selectUpstream } from "../lab";
 import { compare } from "../compare";
 import { packet } from "../packet";

@@ -33,7 +33,8 @@ import { useFileDrop } from "#src/ui/molecules/file-drop.tsx";
 import { bare } from "#src/ui/lib/keys.ts";
 import { useStore } from "#src/ui/lib/use-store.ts";
 import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
-import { ScanOwner, useScans } from "../scan";
+import { useScans } from "../scan-pane/gate";
+import { ScanOwner } from "../scan-pane/head";
 import { scanIdOf, scanRef } from "../refs";
 import { ScanRecipe } from "./recipe";
 

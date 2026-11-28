@@ -12,7 +12,8 @@ import { definePane, type PaneOptionsReact, type PaneProps } from "jali-layout/r
 import type { LoadedScan } from "#src/scans/store.ts";
 import type { ScanKind } from "#src/scans/types.ts";
 import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
-import { ScanGate, ScanHead } from "./scan";
+import { ScanGate } from "./gate";
+import { ScanHead } from "./head";
 
 const scanParams = { scan: String };
 

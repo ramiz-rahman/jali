@@ -17,7 +17,7 @@ import { LAYER_NAMES } from "#src/packets/types.ts";
 import { runKey } from "#src/ui/lib/keys.ts";
 import { useWidth } from "#src/ui/lib/use-width.ts";
 import { usePaneBody } from "#src/ui/molecules/pane-body.tsx";
-import { useHighlight } from "../capture";
+import { useHighlight } from "../packet-pane/field";
 import { definePacketPane, type PacketPaneProps } from "../packet-pane";
 import { Matrix } from "./matrix";
 import { BytesReadout } from "./readout";
