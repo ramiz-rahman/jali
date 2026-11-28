@@ -66,6 +66,7 @@ export function MortgageView({ row: m }: { row: Mortgage }) {
               <RecordLink
                 table="loan_officers"
                 id={m.loan_officer_id}
+                avatar
                 note={() => "Loan officer"}
               />
             </RelatedList>

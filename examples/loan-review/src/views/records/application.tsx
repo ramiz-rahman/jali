@@ -88,6 +88,7 @@ export function ApplicationView({ row: app }: { row: Application }) {
                 <RecordLink
                   table="loan_officers"
                   id={app.loan_officer_id}
+                  avatar
                   note={(o) => (o ? `Loan officer · ${nmls(o)}` : "Loan officer")}
                 />
               </RelatedList>
