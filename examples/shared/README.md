@@ -7,7 +7,7 @@ package's `exports`; add one there when an example needs another, and drop one n
 
 For every example:
 
-- `src/kit/`: what each example would otherwise write itself. `workspace.ts`: `followerOf`, `openFollowing` and `show`, the moves on a workspace beside Jali's actions. `useSelectionCursor.ts`: a list's cursor that is Jali's selection on it. `toasts.tsx`: Jali's toasts with Sonner (`useJaliToasts`, `notify`, `JaliToaster`). The kit imports nothing else of this package.
+- `src/kit/`: what each example would otherwise write itself. `workspace.ts`: `followerOf`, `openFollowing` and `show`, the moves on a workspace beside Jali's actions. `useSelectionCursor.ts`: a list's cursor that is Jali's selection on it. `toasts.tsx`: Jali's toasts with Sonner (`useJaliToasts`, `notify`, `JaliToaster`, and Sonner's `toast` for a kind of toast an app keeps); Sonner is a dependency of this package alone, so every app's toasts come from one Sonner. The kit imports nothing else of this package.
 - `src/store.ts`: a small external store, and what a store keeps on this device, with a version and a check when it is read back (Markets uses both; Studio the store, with its own versioned keys).
 - `src/theme.ts`: ⌘K's "Switch between light and dark".
 - `src/maker/`: who made this. `<Maker />` (the mark and the name, linking to the site) and `makerCommand` (⌘K "About"), also used by the docs site's footer.
