@@ -1,9 +1,15 @@
+/**
+ * The panes on screen: the layout's element (measured, moved, announced), every frame where placement() puts it, and
+ * what goes with the presentation: tiled, the dividers, the rows that scroll, the drag layer and a page's ⌥ preview;
+ * one pane at a time, the switcher and stacked view's divider or fold. Each pane's content renders once, in a flat
+ * list, whatever frame shows it (pane/content.tsx).
+ */
 import { useEffect, useRef } from "react";
 import type { NodeId, ViewState } from "@jali/core";
-import { FoldLine, StackDivider, useKeyboardUp, useStackAnnouncement } from "./Stacked";
 import {
-  keepPaneFocus,
+  chromeOf,
   currentPane,
+  keepPaneFocus,
   placement,
   type Chrome,
   type Frame,
@@ -16,12 +22,13 @@ import { Peek } from "../chrome/Peek";
 import { DividerLayer } from "../dividers/DividerLayer";
 import { PaneFrame } from "../pane/PaneFrame";
 import { ContentHosts, PaneContent, useContentHosts } from "../pane/content";
-import { Strip, useFocusIntoStrip } from "./Scroller";
 import { useGeometry, useUi } from "../state/select";
 import { useStore, type ReactJaliStore } from "../state/context";
 import { useHydrated } from "../state/ssr";
 import { PAGE_PARTS } from "../page/contract";
 import { useUniqueName, useWorkspaceLabel } from "../a11y/landmark";
+import { FoldLine, StackDivider, useKeyboardUp, useStackAnnouncement } from "./Stacked";
+import { Strip, useFocusIntoStrip } from "./Scroller";
 import { useEngaged, useMeasure } from "./element";
 import { useFoldAnnouncements } from "./announce";
 import { useReshapeMotion } from "./motion";
@@ -31,19 +38,6 @@ import { useFullScreen } from "./fullscreen";
 /** A data-* flag on the layout: present and empty when on, absent when off. */
 const mark = (on: unknown) => (on ? "" : undefined);
 
-/** The layout's inputs for the stacked view (a portrait phone, phone.stack) and a curated page's mode. */
-function useStackInputs(store: JaliStore) {
-  // A curated page in Single mode shows one view under its tabs: the tabs name it, so the pane has no header.
-  const page = useUi((s) => s.page?.mode);
-  // Stacked view (a portrait phone, phone.stack): two linked panes, unless the keyboard is up. Both are the store's,
-  // so the public model places the panes as they are drawn.
-  useKeyboardUp(store);
-  const keyboardUp = useUi((s) => !!s.keyboardUp);
-  // The top pane's share once the person moves the divider; until then the kinds' heights decide it.
-  const share = useUi((s) => s.stackShare);
-  return { page, keyboardUp, share };
-}
-
 /** The workspace's accessible name: by <JaliRoot aria-label>, a heading it points at, createJali({ label }), or Jali's
  *  own word. Unique on the page. */
 function useLayoutName(store: JaliStore) {
@@ -51,6 +45,17 @@ function useLayoutName(store: JaliStore) {
   const name = named.by ? undefined : (named.label ?? store.messages.panes.label);
   useUniqueName(named.by ?? name!);
   return { label: name, by: named.by };
+}
+
+/** Keep DOM focus on the focused pane after structural changes (focus is never lost), but only once the person has
+ *  been in this instance: mounting one, or a change while they are elsewhere on the page, leaves their place alone. */
+function useKeepFocus(store: JaliStore, m: ModelGeometry, view: ViewState) {
+  const engaged = useEngaged(store);
+  useEffect(() => {
+    if (!store.focusHeld) keepPaneFocus(store.dom, view.focused, { fromBody: engaged.current });
+    // Keeps focus when the focused pane or the layout changes; the store and the flag are read as they are then.
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [view.focused, m.layout]);
 }
 
 const layoutClass = (single: boolean, sliding: boolean) =>
@@ -70,213 +75,174 @@ function Frames(props: { frames: Frame[]; chrome: Chrome; dropTarget: NodeId | n
   ));
 }
 
-/** The tiled layout's dividers, and its rows that scroll sideways: their panes and dividers inside an element the
- *  browser scrolls. None in single view. */
-function TiledRows(props: {
-  on: boolean;
+/**
+ * What only tiled panes have: the dividers; the rows that scroll sideways, their panes and dividers inside an element
+ * the browser scrolls; the drag layer; and a curated page's ⌥ preview (its parts bring it, definePage), never during
+ * a drag. Where a drag would land, not where its pointer is: the pointer is DragLayer's.
+ */
+function TiledLayer({
+  m,
+  placed,
+  chrome,
+  zoomed,
+}: {
   m: ModelGeometry;
-  zoomed: NodeId | undefined;
-  placed: Frame[];
+  placed: Placement;
   chrome: Chrome;
-  dropTarget: NodeId | null | undefined;
+  zoomed: NodeId | undefined;
 }) {
-  const { zoomed } = props;
-  if (!props.on) return null;
+  const store = useStore();
+  const dropTarget = useUi((s) => s.dnd?.target);
+  const dragging = useUi((s) => !!s.dnd);
+  const ghost = useUi((s) => s.ghost);
+  const Ghost = store.env.profile?.[PAGE_PARTS]?.Ghost;
   return (
     <>
       <DividerLayer />
-      {props.m.content.scrollers.map((s) => (
+      {m.content.scrollers.map((s) => (
         <Strip key={s.id} strip={s} zoomed={!!zoomed && s.paneIds.includes(zoomed)}>
           <Frames
-            frames={props.placed.filter((f) => f.strip === s.id)}
-            chrome={props.chrome}
-            dropTarget={props.dropTarget}
+            frames={placed.frames.filter((f) => f.strip === s.id)}
+            chrome={chrome}
+            dropTarget={dropTarget}
           />
           <DividerLayer strip={s} />
         </Strip>
       ))}
+      <DragLayer m={m} />
+      {Ghost && ghost && !dragging ? <Ghost role={ghost} /> : null}
     </>
   );
 }
 
-/** The stacked view's fold line or divider, whichever it has. */
-function StackParts(props: {
-  m: ModelGeometry;
-  placed: Placement;
-  stacked: boolean;
-  setRatio: (share: number) => void;
-}) {
-  const { m, stacked } = props;
-  const { inner, divider } = props.placed;
+/** Stacked view's parts (one pane at a time, two linked panes): the fold's hairline, or the divider between them. */
+function StackParts({ m, placed }: { m: ModelGeometry; placed: Placement }) {
+  const store = useStore();
+  const { inner, divider } = placed;
+  const hinge = m.stacked?.hinge;
   return (
     <>
-      {stacked && m.stacked?.hinge ? <FoldLine hinge={m.stacked.hinge} origin={inner} /> : null}
+      {hinge ? <FoldLine hinge={hinge} origin={inner} /> : null}
       {divider ? (
-        <StackDivider m={m} at={divider} setRatio={props.setRatio} height={inner.height} />
+        <StackDivider
+          m={m}
+          at={divider}
+          setRatio={(stackShare) => store.set({ stackShare })}
+          height={inner.height}
+        />
       ) : null}
     </>
   );
 }
 
-/** The pane switcher, in single view outside a curated page (its tabs choose the view there). */
-function Switcher(props: { m: ModelGeometry; view: ViewState; stacked: boolean; on: boolean }) {
-  const { m, stacked } = props;
-  if (!props.on) return null;
+/**
+ * Where everything goes: the layout's geometry, view and area (not a live title: each frame, tab and the drag chip
+ * reads its own), a curated page's mode (in Single, its tabs name and choose the one view, so the pane's header is
+ * hidden), and stacked view's inputs (a portrait phone, phone.stack: two linked panes unless the keyboard is up, the
+ * top one's share once the person moves the divider; both the store's, so the public model places the panes as they
+ * are drawn). Then every frame's final rect, its chrome and stacked view's divider, from one calculation.
+ */
+function usePlacement(store: JaliStore) {
+  const m = useGeometry();
+  const view = useUi((s) => s.view);
+  const area = useUi((s) => s.area);
+  const page = useUi((s) => s.page?.mode);
+  useKeyboardUp(store);
+  const keyboardUp = useUi((s) => !!s.keyboardUp);
+  const share = useUi((s) => s.stackShare);
+  const placed = placement(m, view, { area, page: !!page, keyboardUp, share });
+  return { m, view, area, page, placed, chrome: chromeOf(placed, page === "single") };
+}
+
+/**
+ * The layout's element as it lives: measured into the core (once its panes hydrate, for an instance that hydrates a
+ * server's HTML, read on its first render), its reshape motion, the browser's full screen, what the room changing
+ * says, focus kept on the focused pane and brought into its row. Each pane's content renders once in a flat list
+ * (content.tsx), but not while hydrating, when it is inside the frames.
+ */
+function useLayoutElement(store: ReactJaliStore, where: ReturnType<typeof usePlacement>) {
+  const { m, view, area, placed } = where;
+  const hydrating = useRef(!useHydrated()).current;
+  const ref = useMeasure(store, hydrating);
+  const sliding = useReshapeMotion(useUi((s) => s.reshapes));
+  useFullScreen(store, m);
+  useFoldAnnouncements(store, m, area);
+  useStackAnnouncement(store, m, placed.stacked);
+  useKeepFocus(store, m, view);
+  useFocusIntoStrip(store);
+  const hosts = useContentHosts(store, !hydrating);
+  useEffect(() => hosts.keep(new Set(placed.frames.map((f) => f.node.id))));
+  return { ref, sliding, hosts };
+}
+
+/** The layout's data-* marks: one pane at a time, stacked, its fold, a pane in full screen, alone, zoomed. */
+function layoutMarks(m: ModelGeometry, view: ViewState, placed: Placement, fullScreen: boolean) {
+  const { stacked } = placed;
+  return {
+    "data-one-pane": mark(m.onePane),
+    "data-stacked": mark(stacked),
+    "data-fold": stacked ? m.stacked?.hinge?.axis : undefined,
+    "data-full-screen": mark(fullScreen),
+    "data-alone": mark(placed.alone),
+    "data-zoomed": mark(!m.onePane && view.zoomed),
+  };
+}
+
+/** The pane switcher, one pane at a time outside a curated page (its tabs choose the view there); in stacked view, both
+ *  panes on screen are in view. */
+function Switcher({ m, view, stacked }: { m: ModelGeometry; view: ViewState; stacked: boolean }) {
+  const pair = stacked ? m.stacked : undefined;
   return (
     <PaneSwitcher
       panes={m.onScreen}
-      current={currentPane(m, props.view)}
-      inView={stacked && m.stacked ? [m.stacked.top, m.stacked.bottom] : undefined}
+      current={currentPane(m, view)}
+      inView={pair ? [pair.top, pair.bottom] : undefined}
     />
   );
 }
 
-/** A curated page's ⌥ preview, which its parts bring (definePage). */
-const ghostOf = (store: ReactJaliStore) => store.env.profile?.[PAGE_PARTS]?.Ghost;
-
-/** The stacked view's fold, as data-fold says it. */
-const foldOf = (m: ModelGeometry, stacked: boolean) =>
-  stacked ? m.stacked?.hinge?.axis : undefined;
-
-/** A labelled region inside the host's page, or the page's main landmark when the host says Jali is the whole app. */
-const landmarkOf = (store: JaliStore) => (store.env.landmark === "main" ? "main" : "section");
-
-/** Each pane's content, rendered once in this flat list whatever frame shows it (content.tsx). */
-function Contents(props: { frames: Frame[]; get: ReturnType<typeof useContentHosts>["get"] }) {
-  const { get } = props;
-  if (!get) return null;
-  return props.frames.map((f) => <PaneContent key={f.node.id} frame={f} at={get(f.node.id)} />);
-}
-
-/** The layout's geometry, view and area. Not for a live title: each frame, tab and the drag chip reads its own. */
-function useWhere() {
-  const m = useGeometry();
-  const view = useUi((s) => s.view);
-  const area = useUi((s) => s.area);
-  return { m, view, area };
-}
-
-/** The layout's element: its reshape motion, its measuring, full screen, the fold's announcements, and focus kept on
- *  the focused pane. */
-function useLayoutElement(
-  store: JaliStore,
-  m: ModelGeometry,
-  view: ViewState,
-  area: { width: number; height: number },
-) {
-  const sliding = useReshapeMotion(useUi((s) => s.reshapes));
-  const hydrated = useHydrated();
-  const ref = useMeasure(store);
-  useFullScreen(store, m);
-  const fullScreen = useFullScreenShown(m);
-  useFoldAnnouncements(store, m, area);
-  useKeepFocus(store, m, view);
-  return { sliding, hydrated, ref, fullScreen };
-}
-
-/** What follows the placement: the stacked view's announcement, focus into a strip, and each pane's content, rendered
- *  once in a flat list whatever frame shows it (content.tsx). Not while hydrating a server's HTML, which has the
- *  content inside the frames. */
-function usePlacedContent(
-  store: ReactJaliStore,
-  m: ModelGeometry,
-  placed: Placement,
-  hydrated: boolean,
-) {
-  useStackAnnouncement(store, m, placed.stacked);
-  useFocusIntoStrip(store);
-  const hosts = useContentHosts(store, useRef(hydrated).current);
-  useEffect(() => hosts.keep(new Set(placed.frames.map((f) => f.node.id))));
-  return hosts;
-}
-
-/** Where a drag would land, not where its pointer is (the pointer is DragLayer's), and the page's ⌥ preview. */
-function useDrag() {
-  const dropTarget = useUi((s) => s.dnd?.target);
-  const dragging = useUi((s) => !!s.dnd);
-  const ghost = useUi((s) => s.ghost);
-  return { dropTarget, dragging, ghost };
-}
-
-/** A pane is in full screen, and is in the layout. */
-const useFullScreenShown = (m: ModelGeometry) =>
-  useUi((s) => !!s.fullScreen && !!m.pane(s.fullScreen));
-
-/** Keep DOM focus on the focused pane after structural changes (focus is never lost), but only once the person has
- *  been in this instance: mounting one, or a change while they are elsewhere on the page, leaves their place alone. */
-function useKeepFocus(store: JaliStore, m: ModelGeometry, view: ViewState) {
-  const engaged = useEngaged(store);
-  useEffect(() => {
-    if (!store.focusHeld) keepPaneFocus(store.dom, view.focused, { fromBody: engaged.current });
-    // Keeps focus when the focused pane or the layout changes; the store and the flag are read as they are then.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [view.focused, m.layout]);
-}
-
-/** A curated page's ⌥ preview, which its parts bring (definePage): never in single view or during a drag. */
-function GhostPreview(props: { store: ReactJaliStore; role: string | null; on: boolean }) {
-  const Ghost = ghostOf(props.store);
-  if (!Ghost || !props.role || !props.on) return null;
-  return <Ghost role={props.role} />;
-}
-
-/** The panes: the layout, its dividers, tabs, the shelf, the peek sheet and drop previews. */
+/** The panes: the layout, its dividers, tabs, the peek sheet and drop previews. */
 export function Panes() {
   const store = useStore();
-  const { m, view, area } = useWhere();
-  const { dropTarget, dragging, ghost } = useDrag();
-  const { sliding, hydrated, ref, fullScreen } = useLayoutElement(store, m, view, area);
-
-  const single = m.onePane;
-  const { page, keyboardUp, share } = useStackInputs(store);
-  const setStackRatio = (stackShare: number) => store.set({ stackShare });
-  // Every frame's final rect and the divider, from one calculation (placement.ts).
-  const placed = placement(m, view, { area, page, keyboardUp, share });
-  // One pane on screen, tiled, is quiet, as a plain tab strip would be (CHROME.alone); a curated page's Single view
-  // hides the header its tabs stand for.
-  const { presentation: mode, alone, stacked, frames, chrome } = placed;
-  const hosts = usePlacedContent(store, m, placed, hydrated);
-
-  const Landmark = landmarkOf(store);
+  const where = usePlacement(store);
+  const { m, view, page, placed, chrome } = where;
+  const { ref, sliding, hosts } = useLayoutElement(store, where);
   const name = useLayoutName(store);
+  // The pane in full screen, when it is in the layout.
+  const fullScreen = useUi((s) => !!s.fullScreen && !!m.pane(s.fullScreen));
+  const dropTarget = useUi((s) => s.dnd?.target);
+  // A labelled region inside the host's page, or the page's main landmark when the host says Jali is the whole app.
+  const Landmark = store.env.landmark === "main" ? "main" : "section";
   // One pane on screen: no drop targets, dividers, strips or drag layer, and no zoom to say.
-  const tiled = !single;
+  const single = m.onePane;
+  const { frames, stacked } = placed;
+  const at = hosts.get;
   return (
-    <ContentHosts.Provider value={hosts.get}>
+    <ContentHosts.Provider value={at}>
       <Landmark
         className={layoutClass(single, sliding)}
         ref={ref}
         aria-label={name.label}
         aria-labelledby={name.by}
-        data-one-pane={mark(single)}
-        data-stacked={mark(stacked)}
-        data-fold={foldOf(m, stacked)}
-        data-full-screen={mark(fullScreen)}
-        data-alone={mark(alone)}
-        data-zoomed={mark(tiled && view.zoomed)}
+        {...layoutMarks(m, view, placed, fullScreen)}
         data-page={page}
       >
-        <Switcher m={m} view={view} stacked={stacked} on={single && !page} />
+        {single && !page ? <Switcher m={m} view={view} stacked={stacked} /> : null}
         <div className="jali-layout-inner" style={placed.bleed}>
           <Frames
             frames={frames.filter((f) => !f.strip)}
             chrome={chrome}
-            dropTarget={tiled ? dropTarget : undefined}
+            dropTarget={single ? undefined : dropTarget}
           />
-          <TiledRows
-            on={tiled}
-            m={m}
-            zoomed={view.zoomed}
-            placed={frames}
-            chrome={chrome}
-            dropTarget={dropTarget}
-          />
-          <StackParts m={m} placed={placed} stacked={stacked} setRatio={setStackRatio} />
-          {tiled && <DragLayer m={m} />}
-          <GhostPreview store={store} role={ghost} on={tiled && !dragging} />
-          <Peek presentation={mode} />
+          {single ? null : (
+            <TiledLayer m={m} placed={placed} chrome={chrome} zoomed={view.zoomed} />
+          )}
+          {stacked ? <StackParts m={m} placed={placed} /> : null}
+          <Peek presentation={placed.presentation} />
         </div>
-        <Contents frames={frames} get={hosts.get} />
+        {at
+          ? frames.map((f) => <PaneContent key={f.node.id} frame={f} at={at(f.node.id)} />)
+          : null}
       </Landmark>
     </ContentHosts.Provider>
   );

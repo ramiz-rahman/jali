@@ -7,6 +7,7 @@ import { createJali, memoryLocation, memoryStorage, row } from "@jali/core";
 import {
   CHROME,
   STACK_GAP,
+  chromeOf,
   SWITCHER_H,
   defaultStackShare,
   frames,
@@ -90,14 +91,15 @@ describe("placement, tiled", () => {
 
   it("gives every frame its chrome: tiled, alone, or a curated page's Single view with its header hidden", () => {
     const two = make({ layout: row(note({ id: 1 }), note({ id: 2 })) });
-    expect(placed(two).p.chrome).toBe(CHROME.tiled);
-    expect(placed(make()).p.chrome).toBe(CHROME.alone);
-    expect(placed(two, { page: "split" }).p.chrome).toBe(CHROME.tiled);
-    const single = placed(two, { page: "single" }).p.chrome;
+    expect(chromeOf(placed(two).p, false)).toBe(CHROME.tiled);
+    expect(chromeOf(placed(make()).p, false)).toBe(CHROME.alone);
+    const single = chromeOf(placed(two, { page: true }).p, true);
     expect(single).toBe(CHROME.pageTiled);
     expect(single).toMatchObject({ header: "hidden", menu: false, follow: false, rename: false });
     expect(single).toMatchObject({ draggable: false, zoomable: false, island: true });
-    expect(placed(make({ size: PHONE }), { page: "single" }).p.chrome).toBe(CHROME.pageOnePane);
+    expect(chromeOf(placed(make({ size: PHONE }), { page: true }).p, true)).toBe(
+      CHROME.pageOnePane,
+    );
   });
 });
 

@@ -6,7 +6,7 @@
  */
 import type { ViewState } from "../layout/types";
 import type { ModelGeometry } from "../state/model";
-import { chromeOf, type Chrome, type Presentation } from "./chrome";
+import type { Presentation } from "./chrome";
 import { SWITCHER_H } from "../tokens";
 import { defaultStackShare, frames, stackSplit, type Frame } from "./frames";
 
@@ -21,9 +21,8 @@ export interface LayoutBox {
 export interface PlacementInput {
   /** The measured area: the instance's size inside its inset. */
   area: { width: number; height: number };
-  /** A curated page is showing (its tabs choose the view, so there is no pane switcher and no stacking), in its mode:
-   *  `"single"` shows one view, whose header its tabs stand for. */
-  page?: boolean | "single" | "split" | undefined;
+  /** A curated page is showing (its tabs choose the view, so there is no pane switcher and no stacking). */
+  page?: boolean;
   /** The on-screen keyboard is up: stacked view shows one pane, unless across a fold. */
   keyboardUp?: boolean;
   /** Stacked view: the top pane's share once the person moved the divider. Left out, the kinds' heights decide. */
@@ -34,8 +33,6 @@ export interface Placement {
   presentation: Presentation;
   /** Tiled, with one pane on screen and nothing zoomed: drawn full-bleed and quiet. */
   alone: boolean;
-  /** What every frame's chrome offers (`CHROME`): by presentation, alone, or in a curated page's Single view. */
-  chrome: Chrome;
   /** Stacked view: two linked panes, one above the other or either side of a fold. */
   stacked: boolean;
   /** Where the frames are measured from (under the pane switcher in single view, inside the inset when tiled). */
@@ -49,8 +46,7 @@ export interface Placement {
 }
 
 export function placement(m: ModelGeometry, view: ViewState, input: PlacementInput): Placement {
-  const { area, keyboardUp = false } = input;
-  const page = !!input.page;
+  const { area, page = false, keyboardUp = false } = input;
   const single = m.onePane;
   const presentation: Presentation = single ? "onePane" : "tiled";
   const { inset, gap } = m.env.spacing;
@@ -87,7 +83,6 @@ export function placement(m: ModelGeometry, view: ViewState, input: PlacementInp
   return {
     presentation,
     alone,
-    chrome: chromeOf(presentation, { alone, pageSingle: input.page === "single" }),
     stacked,
     inner,
     bleed,

@@ -1,5 +1,6 @@
 import { focusTab, mostPressing } from "@jali/core/adapter";
 import type { Messages, NodeId, PaneActivity } from "@jali/core";
+import type { ReactNode } from "react";
 import { useJaliIcons } from "../icons/context";
 import { Menu, menuAt, useMenu } from "../a11y/Menu";
 import type { Tab } from "@jali/core/adapter";
@@ -83,8 +84,7 @@ function ButtonFace(props: {
 }
 
 /** A small mark after an item's title: folded, or tucked. */
-function ItemMark(props: { on: boolean; icon: JaliIcons["fold"]; text: string }) {
-  if (!props.on) return null;
+function ItemMark(props: { icon: JaliIcons["fold"]; text: string }) {
   return (
     <small className="jali-tab-menu-mark">
       <props.icon {...ICON.menuSmall} aria-hidden />
@@ -96,17 +96,6 @@ function ItemMark(props: { on: boolean; icon: JaliIcons["fold"]; text: string })
 /** What an item says it is beyond its name: folded, or tucked. */
 const itemDescription = (tw: TabWords, folded: boolean, tucked: boolean) =>
   folded ? tw.foldedDescription : tucked ? tw.tuckedDescription : undefined;
-
-/** The column that marks the shown tab. */
-function CheckColumn(props: { on: boolean; current: boolean; icon: JaliIcons }) {
-  const { icon } = props;
-  if (!props.on) return null;
-  return (
-    <span className="jali-tab-menu-check" aria-hidden>
-      {props.current ? <icon.current {...ICON.menuMark} /> : null}
-    </span>
-  );
-}
 
 /** One of the menu's panes. */
 function OverflowItem(props: {
@@ -136,13 +125,17 @@ function OverflowItem(props: {
       tabIndex={-1}
       onClick={() => props.onChoose(t.id)}
     >
-      {/* The folded menu lists only panes not shown: no mark, so no column for one. */}
-      <CheckColumn on={!chip} current={current} icon={icon} />
+      {/* The column that marks the shown tab. The folded menu lists only panes not shown: no mark, so no column. */}
+      {chip ? null : (
+        <span className="jali-tab-menu-check" aria-hidden>
+          {current ? <icon.current {...ICON.menuMark} /> : null}
+        </span>
+      )}
       <PaneIcon node={t} at="menu" />
       <span className="jali-tab-menu-title">{face.title}</span>
       <Activity activity={face.activity} />
-      <ItemMark on={folded && !chip} icon={icon.fold} text={tw.folded} />
-      <ItemMark on={tucked} icon={icon.putBack} text={tw.tucked} />
+      {folded && !chip ? <ItemMark icon={icon.fold} text={tw.folded} /> : null}
+      {tucked ? <ItemMark icon={icon.putBack} text={tw.tucked} /> : null}
       {chip ? (
         <span className="jali-tab-menu-hint" aria-hidden>
           {tw.foldedShow}
@@ -152,23 +145,25 @@ function OverflowItem(props: {
   );
 }
 
-/** The folded menu's quiet heading naming what these are, and its foot saying nothing needs doing. */
-function FoldedHeading(props: { on: boolean; tw: TabWords }) {
-  if (!props.on) return null;
+/**
+ * The folded menu around its panes: a quiet heading naming what these are, then a foot saying nothing needs doing.
+ * The menu's description says the same for assistive technology, so these are hidden from it. Divs, not paragraphs:
+ * an app's own paragraph styles (a reset, a prose margin) never reach Jali's menu.
+ */
+function FoldedNote({ children }: { children: ReactNode }) {
+  const icon = useJaliIcons();
+  const tw = useStore().messages.tabs;
   return (
-    <div className="jali-tab-menu-heading" aria-hidden>
-      {props.tw.foldedHeading}
-    </div>
-  );
-}
-function FoldedFoot(props: { on: boolean; tw: TabWords; icon: JaliIcons }) {
-  const { icon } = props;
-  if (!props.on) return null;
-  return (
-    <div className="jali-tab-menu-foot" aria-hidden>
-      <icon.fold {...ICON.menuSmall} aria-hidden />
-      <span>{props.tw.foldedFoot}</span>
-    </div>
+    <>
+      <div className="jali-tab-menu-heading" aria-hidden>
+        {tw.foldedHeading}
+      </div>
+      {children}
+      <div className="jali-tab-menu-foot" aria-hidden>
+        <icon.fold {...ICON.menuSmall} aria-hidden />
+        <span>{tw.foldedFoot}</span>
+      </div>
+    </>
   );
 }
 
@@ -212,6 +207,16 @@ export function TabOverflow({
   const said = buttonWords(tw, folded, tabs.length, hiddenCount, behind);
   const named = menuWords(words, folded);
 
+  const items = tabs.map((tab) => (
+    <OverflowItem
+      key={tab.node.id}
+      tab={tab}
+      face={faceOf(tab.node)}
+      active={active}
+      chip={folded}
+      onChoose={choose}
+    />
+  ));
   return (
     <>
       <button
@@ -256,21 +261,7 @@ export function TabOverflow({
           aria-label={named.label}
           aria-description={named.description}
         >
-          {/* Folded: a quiet heading naming what these are, the panes, then a foot saying nothing needs doing. The
-              description above says the same for assistive technology, so these are hidden from it. Divs, not
-              paragraphs: an app's own paragraph styles (a reset, a prose margin) never reach Jali's menu. */}
-          <FoldedHeading on={folded} tw={tw} />
-          {tabs.map((tab) => (
-            <OverflowItem
-              key={tab.node.id}
-              tab={tab}
-              face={faceOf(tab.node)}
-              active={active}
-              chip={folded}
-              onChoose={choose}
-            />
-          ))}
-          <FoldedFoot on={folded} tw={tw} icon={icon} />
+          {folded ? <FoldedNote>{items}</FoldedNote> : items}
         </Menu>
       ) : null}
     </>

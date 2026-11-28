@@ -166,7 +166,7 @@ export {
   type PageOpening,
 } from "./page/profile";
 export { PHONE_BELOW, presetById, shownTitle, titleOf, type Env, type Preset } from "./env";
-export { CHROME, type Chrome, type Presentation } from "./present/chrome";
+export { CHROME, chromeOf, type Chrome, type Presentation } from "./present/chrome";
 export { DEFAULT_BUTTONS, buttonsOf, type ButtonsState } from "./present/buttons";
 
 // ---------- layouts as data ----------

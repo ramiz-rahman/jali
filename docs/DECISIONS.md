@@ -2641,8 +2641,26 @@ who has read one example finds their way in another, and can tell what a part ma
   controls, the buttons, follow and rename, the grip).
 - **Now:** `CHROME` has `alone`, `pageTiled` and `pageOnePane` beside `tiled` and `onePane`, each made once, and
   `Chrome` says what the bare flag meant: `alone`, `header: "shown" | "hidden"`, `menu`, `follow` and `rename`.
-  `placement()` returns the frames' `chrome` (`page: "single"` gives the page's), so each part asks the capability it
-  needs. Single view looks and behaves as before: the header visually hidden and its tabs inert.
+  `chromeOf(placement, pageSingle)` gives the frames' chrome, so each part asks the capability it needs. Single view
+  looks and behaves as before: the header visually hidden and its tabs inert. Not a field of `placement()`'s: the
+  public model places the panes too, and an instance without an adapter (headless) would ship every chrome for it.
 - **API:** `jali-layout/adapter` "may change in any minor version"; `ALONE_CHROME` is gone (docs/MIGRATION.md).
 - **Tests:** `packages/react/tests/placement.test.ts` (each chrome), and the header, alone and page-mode tests as they
   were.
+
+## 29 Nov 2026 · Panes and the shelf are composed by concept, not by line count (revises 28 Nov, "Smaller functions")
+
+- **Why:** splitting functions to pass fallow's limits (28 Nov) cut `Panes` and the shelf into single-use helpers that
+  took an `on` flag and returned null (`Switcher`, `TiledRows`, `GhostPreview`, the overflow menu's `FoldedHeading`,
+  `FoldedFoot`, `CheckColumn`, `ItemMark`), hooks that were bags of unrelated reads (`useWhere`, `useDrag`,
+  `useStackInputs`, `useShelfState`, `useShelfWords`) and prop bags typed by another hook's return (`ShelfMore`'s ten).
+  The branching moved out of sight without going: the components read like a table of contents. The owner's choice
+  then was readable code over bytes; this split didn't buy it.
+- **Now:** with one pane face, one menu opener, the frame's chrome and the frame context in place (the review's J1–J4,
+  J2, J3), most of the branches those helpers hid are gone, and what is left is extracted by what it is, not to pass
+  a count: `Panes` is `usePlacement` (where everything goes), `useLayoutElement` (the element's life: measured, moved,
+  announced, focus kept), `TiledLayer` (what only tiled panes have: dividers, rows that scroll, the drag layer, a
+  page's ⌥ preview) and `StackParts`; the shelf is `useChips`, `useScrolledOut`, one `ShelfChip` and one `ShelfMore`.
+  Conditions are plain conditional rendering. No function is over fallow's limits, and no limit was raised.
+- **Size:** React gzipped, what ships (before this round's React work → now): bare 27.3 → 26.9, full 33.8 → 33.5.
+- **Kept:** the single-purpose hooks (`useKeepFocus`, `useMeasure`, `useReshapeMotion`, `useFocusIntoStrip`).

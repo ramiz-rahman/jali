@@ -11,19 +11,17 @@ import {
   watchDirection,
   type JaliStore,
 } from "@jali/core/adapter";
-import { useHydrated, paneHydration } from "../state/ssr";
+import { paneHydration } from "../state/ssr";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
 declare const process: { env: { NODE_ENV?: string } };
 
 /** The instance's usable size follows the element (minus the inset), and so does its reading direction (an
  *  ancestor's `dir`, read again when any `dir` on the page changes), unless the instance was given one.
- *  An instance that hydrates a server's HTML measures once its panes have hydrated (state/ssr.ts). */
-export function useMeasure(store: JaliStore) {
+ *  An instance that hydrates a server's HTML (`hydrating`, read on its first render) measures once its panes have
+ *  hydrated (state/ssr.ts). */
+export function useMeasure(store: JaliStore, hydrating: boolean) {
   const ref = useRef<HTMLElement>(null);
-  // Whether this mount hydrates a server's HTML: read on the first render, and kept.
-  const hydrated = useHydrated();
-  const hydrating = useRef(!hydrated).current;
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
