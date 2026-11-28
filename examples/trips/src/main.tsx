@@ -10,7 +10,7 @@ import "@fontsource-variable/bricolage-grotesque/index.css";
 import "./styles/app.css";
 import { createRoot } from "react-dom/client";
 import { App } from "./shell/app";
-import { notify } from "./shell/toasts";
+import { notify } from "@jali-examples/shared/kit/toasts";
 import { createServices } from "./state/services";
 import { createTripsJali } from "./create-trips-jali";
 
