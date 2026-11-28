@@ -21,7 +21,7 @@ import { useScans } from "../scan-pane/gate";
 import { defineScanPane, type ScanPaneProps } from "../scan-pane";
 import { SubnetMapView, type Filter, type Target } from "./map";
 import { KIND_PLURAL, KINDS, stepEntry, stepRow, subnetMap, type EntryKind } from "./map-model";
-import { DevicesReadout, type ScanState } from "./readout";
+import { DevicesReadout, type PointMode } from "./readout";
 
 const FILTERS: Filter[] = ["all", ...KINDS];
 /** Older links said "hosts" for what is now "host". */
@@ -229,7 +229,7 @@ function DevicesView({ loaded }: ScanPaneProps<"devices">) {
     ? { entry: locked, octet: locked.octet }
     : undefined;
   const target = hover ?? lockedTarget;
-  const state: ScanState = !target
+  const state: PointMode = !target
     ? "idle"
     : !hover || (hover.entry && hover.entry === locked)
       ? "lock"

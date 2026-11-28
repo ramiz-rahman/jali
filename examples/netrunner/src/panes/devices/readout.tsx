@@ -20,7 +20,8 @@ import {
 } from "./map-model";
 import type { Target } from "./map";
 
-export type ScanState = "idle" | "scan" | "lock";
+/** Where the pointer and the lock leave the readout: nothing targeted, an address scanned, or an entry locked. */
+export type PointMode = "idle" | "scan" | "lock";
 
 export function DevicesReadout({
   id,
@@ -34,7 +35,7 @@ export function DevicesReadout({
   onRelease,
 }: {
   id: string;
-  state: ScanState;
+  state: PointMode;
   target?: Target;
   map: SubnetMap;
   summary: { answered: number; silent: number; makers: number; groups: number };
