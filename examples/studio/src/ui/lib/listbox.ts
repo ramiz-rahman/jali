@@ -10,19 +10,23 @@ import { useEffect, useRef, type KeyboardEvent } from "react";
 import { clamp } from "./numbers";
 import { keyTarget, typingIn } from "./input";
 
+/**
+ * Where the keys every list shares move a cursor at `at` among `count` rows: the arrows by one, the Page keys by
+ * `page`, Home and End to the ends. Not held in range: the caller clamps. The picker's list moves by it too.
+ */
+export const listMoves = (at: number, count: number, page: number): Record<string, number> => ({
+  ArrowDown: at + 1,
+  ArrowUp: at - 1,
+  PageDown: at + page,
+  PageUp: at - page,
+  Home: 0,
+  End: count - 1,
+});
+
 /** J/K and the arrows move by one, Page keys by ten, Home and End to the ends. The new index, or null. */
 function listMove(e: KeyboardEvent, at: number, count: number): number | null {
   if (!count || typingIn(e)) return null;
-  const to = keyTarget(e, {
-    j: at + 1,
-    ArrowDown: at + 1,
-    k: at - 1,
-    ArrowUp: at - 1,
-    PageDown: at + 10,
-    PageUp: at - 10,
-    Home: 0,
-    End: count - 1,
-  });
+  const to = keyTarget(e, { j: at + 1, k: at - 1, ...listMoves(at, count, 10) });
   return to === undefined ? null : clamp(to, 0, count - 1);
 }
 

@@ -23,6 +23,7 @@ import {
 import { createPortal } from "react-dom";
 import { keepFocus } from "../atoms/Key";
 import { cx } from "../lib/cx";
+import { listMoves } from "../lib/listbox";
 import { clamp } from "../lib/numbers";
 
 export interface PickerOption {
@@ -259,17 +260,11 @@ function useActiveInView(open: boolean, list: RefObject<HTMLDivElement | null>, 
   }, [open, list, at]);
 }
 
-/** Where a key moves the active option, or undefined when it doesn't move it. */
+/** Where a key moves the active option, or undefined when it doesn't move it: a list box's moves, a page being five
+ *  options (a short list). No J and K: letters type ahead here. */
 function moved(key: string, at: number, last: number): number | undefined {
-  const move: Record<string, number> = {
-    ArrowDown: Math.min(at + 1, last),
-    ArrowUp: Math.max(at - 1, 0),
-    Home: 0,
-    End: last,
-    PageDown: Math.min(at + 5, last),
-    PageUp: Math.max(at - 5, 0),
-  };
-  return move[key];
+  const to = listMoves(at, last + 1, 5)[key];
+  return to === undefined ? undefined : clamp(to, 0, last);
 }
 
 const isLetter = (e: KeyboardEvent) => e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey;
