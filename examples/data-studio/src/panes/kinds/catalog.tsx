@@ -80,7 +80,7 @@ function CatalogPane({ node, paused, focused, openBeside, peek, select }: PanePr
             }}
           >
             <span className="grow">{t.name}</span>
-            <span className="pk-mono pk-meta">{formatCount(t.rowCount)}</span>
+            <span className="pk-fig pk-meta">{formatCount(t.rowCount)}</span>
           </div>
         ))}
       </div>

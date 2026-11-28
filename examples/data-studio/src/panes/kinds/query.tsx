@@ -154,8 +154,8 @@ function QueryPane({
         <span className="grow pk-meta">
           {handle && !error ? (
             <>
-              <span className="pk-mono">{formatCount(handle.rowCount)}</span> rows in{" "}
-              <span className="pk-mono">{formatMs(handle.ms)}</span>
+              <span className="pk-fig">{formatCount(handle.rowCount)}</span> rows in{" "}
+              <span className="pk-fig">{formatMs(handle.ms)}</span>
             </>
           ) : writes ? (
             "Changes data"

@@ -100,7 +100,7 @@ export function TableGrid({
     <Shell>
       <div className="pk-bar">
         <span className="grow pk-meta">
-          <span className="pk-mono">{formatCount(w.total)}</span>{" "}
+          <span className="pk-fig">{formatCount(w.total)}</span>{" "}
           {audit ? "events, newest first" : <>rows{filtered ? " (filtered)" : ""}</>}
         </span>
         {!audit && (sort || filtered) && (

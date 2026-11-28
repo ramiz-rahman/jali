@@ -77,7 +77,7 @@ function LauncherPane({ node, focused, paused, openHere, dismiss }: PaneProps) {
         section: "Tables",
         ref: tableRef(tb.name),
         label: tb.name,
-        meta: <span className="pk-mono">{formatCount(tb.rowCount)}</span>,
+        meta: <span className="pk-fig">{formatCount(tb.rowCount)}</span>,
         icon: <TableIcon size={14} aria-hidden />,
       });
     }

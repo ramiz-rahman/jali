@@ -84,7 +84,7 @@ function ChartPane({ params, paused }: PaneProps<typeof chartParams>) {
         <ColumnSelect label="Value" value={y} options={numeric} onChange={setY} />
         <span className="grow" />
         <span className="pk-meta">
-          <span className="pk-mono">{formatCount(rows.length)}</span> rows
+          <span className="pk-fig">{formatCount(rows.length)}</span> rows
         </span>
       </div>
       <div className="pk-chart">

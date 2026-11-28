@@ -362,7 +362,7 @@ function RelationLink({ rel, openBeside }: { rel: Relation; openBeside: PaneProp
       >
         {rel.label}
       </button>
-      <span className="pk-mono pk-meta">{formatCount(rel.count)}</span>
+      <span className="pk-fig pk-meta">{formatCount(rel.count)}</span>
     </div>
   );
 }

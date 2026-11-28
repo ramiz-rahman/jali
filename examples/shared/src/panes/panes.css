@@ -22,10 +22,16 @@
   font: 400 var(--type-body)/1.4 var(--sans);
   outline: none;
 }
-.pk-mono,
-.pk .num {
+.pk-mono {
   font-family: var(--mono);
-  font-variant-numeric: tabular-nums;
+}
+/* Figures (counts, timings, number cells) are in the text face with tabular figures, so a column of them lines up and
+   their commas and points sit tight; the monospace face is for code (SQL, column types). The body turns tabular figures
+   off, so this turns them back on with the same property. */
+.pk-fig,
+.pk .num {
+  font-family: var(--sans);
+  font-feature-settings: "tnum";
 }
 .pk-meta {
   font-size: var(--type-meta);
@@ -365,8 +371,8 @@
 }
 .pk-chart .pk-chart-value,
 .pk-chart .pk-chart-tick {
-  font: 400 var(--type-caption) var(--mono);
-  font-variant-numeric: tabular-nums;
+  font: 400 var(--type-caption) var(--sans);
+  font-feature-settings: "tnum";
   fill: var(--jali-text-muted);
 }
 .pk-chart .pk-chart-bar {
@@ -619,7 +625,7 @@
   color: var(--text-2, #52525b);
 }
 .pk-cell.time {
-  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 .pk-json {
   display: flex;
@@ -647,7 +653,7 @@
   border-radius: 6px;
 }
 .pk-field .money {
-  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
 /* ---------- record: pane content contract (docs/DECISIONS.md, "Pane sizing") ----------

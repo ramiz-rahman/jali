@@ -15,8 +15,8 @@ function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string
       {/* The header names the table; the bar says how big it is and where to go from it. */}
       <div className="pk-bar">
         <span className="grow pk-meta">
-          <span className="pk-mono">{formatCount(info.rowCount)}</span> rows ·{" "}
-          <span className="pk-mono">{info.columns.length}</span> columns
+          <span className="pk-fig">{formatCount(info.rowCount)}</span> rows ·{" "}
+          <span className="pk-fig">{info.columns.length}</span> columns
         </span>
         <button className="pk-btn" onClick={() => openBeside(tableRef(table))}>
           Rows
