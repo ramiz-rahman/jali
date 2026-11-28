@@ -71,10 +71,10 @@ function limit(app: Application): Finding | undefined {
 /** What a rate-and-term refinance saves a month, or what a cash-out takes out and gives up. */
 function refinance(app: Application, qualifying: Qualifying): Finding | undefined {
   const { paysOff, payoff } = qualifying;
-  if (app.purpose === "Rate-and-term refinance" && paysOff.length) {
+  const [old] = paysOff;
+  if (app.purpose === "Rate-and-term refinance" && old) {
     const was = paysOff.reduce((sum, m) => sum + m.monthly_payment_cents, 0);
     const now = qualifying.housing.principalInterest;
-    const old = paysOff[0]!;
     return {
       kind: "note",
       id: "benefit",
@@ -101,8 +101,8 @@ function refinance(app: Application, qualifying: Qualifying): Finding | undefine
 /** The first mortgage a second lien stays behind. */
 function secondLien(app: Application, qualifying: Qualifying): Finding | undefined {
   const { staysBehind } = qualifying;
-  if (!isSecondLien(app) || !staysBehind.length) return undefined;
-  const first = staysBehind.find((m) => m.lien_position === 1) ?? staysBehind[0]!;
+  const first = staysBehind.find((m) => m.lien_position === 1) ?? staysBehind[0];
+  if (!isSecondLien(app) || !first) return undefined;
   const line = isLine(app);
   return {
     kind: "note",

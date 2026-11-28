@@ -34,7 +34,10 @@ export function QueueRail({
   const collapsed = useChrome().queue && !sheet;
   const list = useRef<HTMLDivElement>(null);
   const at = rows.findIndex((r) => r.id === item);
-  const onKey = useListKeys(rows.length, at, (i) => showItem(rows[i]!.id));
+  const onKey = useListKeys(rows.length, at, (i) => {
+    const row = rows[i];
+    if (row) showItem(row.id);
+  });
   useEffect(() => {
     const el = list.current?.querySelector<HTMLElement>("[aria-selected=true]");
     el?.scrollIntoView({ block: "nearest" });

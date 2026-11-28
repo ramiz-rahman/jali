@@ -160,8 +160,9 @@ export function usePayments(mortgages: Mortgage[] | undefined) {
     { paused: usePaused() },
   );
   const byMortgage = new Map<number, Payment[]>();
-  results.forEach((r, i) => {
-    if (r.data) byMortgage.set(ids[i]!, r.data.rows.map(parse.payments));
+  ids.forEach((id, i) => {
+    const data = results[i]?.data;
+    if (data) byMortgage.set(id, data.rows.map(parse.payments));
   });
   const ready = mortgages !== undefined && results.every((r) => r.data !== undefined);
   const all = ready ? [...byMortgage.values()].flat() : undefined;

@@ -121,7 +121,7 @@ export function Table<T extends TableRow>({
   rows: T[];
   label: string;
 }) {
-  const droppable = cols.filter((c) => c.pri > 1 && c.brief);
+  const droppable = cols.flatMap((c) => (c.pri > 1 && c.brief ? [{ ...c, brief: c.brief }] : []));
   return (
     <table className="rv-table" aria-label={label}>
       <thead>
@@ -150,8 +150,8 @@ export function Table<T extends TableRow>({
 }
 
 /** What the dropped columns say about a row, under its first cell; each goes when its column is back. */
-function Brief<T>({ row, cols }: { row: T; cols: Col<T>[] }) {
-  const said = cols.map((c) => ({ c, node: c.brief!(row) })).filter(({ node }) => !!node);
+function Brief<T>({ row, cols }: { row: T; cols: (Col<T> & Required<Pick<Col<T>, "brief">>)[] }) {
+  const said = cols.map((c) => ({ c, node: c.brief(row) })).filter(({ node }) => !!node);
   return said.length ? (
     <div className="rv-stack">
       {said.map(({ c, node }) => (

@@ -17,13 +17,14 @@ import type { ListProps } from "./index";
 
 export function BorrowerMortgages({ rows: loans, label }: ListProps<"mortgages">) {
   const { byMortgage, paid } = usePayments(loans);
-  if (!loans.length) return <NoLoans label={label} />;
+  const oldest = loans.at(-1);
+  if (!oldest) return <NoLoans label={label} />;
   const behind = loans.find(isDelinquent);
   return (
     <View label={label}>
       <ViewHead
         kicker="Mortgages with us"
-        title={`${plural(loans.length, "mortgage")} since ${monthYear(loans.at(-1)!.originated_on)}`}
+        title={`${plural(loans.length, "mortgage")} since ${monthYear(oldest.originated_on)}`}
       />
       <dl className="rv-stats rv-stats-strip">
         <BookTotals book={bookOf(loans)} />

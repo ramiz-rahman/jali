@@ -84,7 +84,7 @@ export const plural = (count: number, one: string, many = pluralOf(one)) =>
  * applications".
  */
 export function counted(count: number | undefined, one: string, many = pluralOf(one)) {
-  if (count === undefined) return `${many[0]!.toUpperCase()}${many.slice(1)}`;
+  if (count === undefined) return `${many.charAt(0).toUpperCase()}${many.slice(1)}`;
   if (count === 0) return `No ${many}`;
   return plural(count, one, many);
 }
