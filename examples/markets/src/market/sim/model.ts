@@ -63,6 +63,29 @@ export interface DayPath {
   volume: Float64Array;
 }
 
+/** A day's jumps for one instrument: a share's news, and each release with the move it makes. */
+interface Jumps {
+  news: NewsDay | undefined;
+  events: { slot: number; move: number }[];
+}
+
+/** Slot `k`'s step with the day's jumps that land in it. */
+function withJumps(step: number, k: number, { news, events }: Jumps): number {
+  let out = step;
+  if (news?.slot === k) out += news.size;
+  for (const e of events) if (e.slot === k) out += e.move;
+  return out;
+}
+
+/** How much busier slot `k` is for the news and the releases before it: 1 when none have landed. */
+function burstAt(k: number, { news, events }: Jumps): number {
+  let burst = 1;
+  if (news && k >= news.slot) burst += 10 * Math.exp(-(k - news.slot) / 80);
+  for (const e of events)
+    if (k >= e.slot && e.move !== 0) burst += 6 * Math.exp(-(k - e.slot) / 60);
+  return burst;
+}
+
 export interface Model {
   readonly seed: number;
   /** The level at the end of `day`: the next day's previous close. */
@@ -174,8 +197,10 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     const prev = memberClose(inst, day - 1);
     const close = memberClose(inst, day);
     const r = createRandom(seedOf(seed, STREAM.path, h, day));
-    const news = newsDayOf(seed, inst, day);
-    const events = eventsOn(seed, day);
+    const jumps: Jumps = {
+      news: newsDayOf(seed, inst, day),
+      events: eventsOn(seed, day).map((e) => ({ slot: e.slot, move: eventMove(inst, e) })),
+    };
     const d = dynamicsOf(inst);
     const { scale } = d;
     const sd = d.sd(inst);
@@ -188,11 +213,9 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     const own = new Float64Array(SLOTS);
     for (let k = 0; k < SLOTS; k++) {
       own[k] = r.gauss();
-      let step =
+      const step =
         (sd * Math.sqrt(SHAPE[k]!) * (b1 * f1[k]! + b2 * f2[k]! + b3 * own[k]!)) / Math.sqrt(SLOTS);
-      if (news?.slot === k) step += news.size;
-      for (const e of events) if (e.slot === k) step += eventMove(inst, e);
-      walk[k + 1] = walk[k]! + step;
+      walk[k + 1] = walk[k]! + withJumps(step, k, jumps);
     }
     // Bent to end at the day's close: the factors keep their shape, the day lands where the days say.
     const target = scale.diff(close, prev);
@@ -215,10 +238,7 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
       hi[k] = scale.apply(Math.max(a, b), band);
       lo[k] = scale.apply(Math.min(a, b), -band);
       // Busier when the price moves, and for a while after news or a release.
-      let burst = 1;
-      if (news && k >= news.slot) burst += 10 * Math.exp(-(k - news.slot) / 80);
-      for (const e of events)
-        if (k >= e.slot && eventMove(inst, e) !== 0) burst += 6 * Math.exp(-(k - e.slot) / 60);
+      const burst = burstAt(k, jumps);
       volume[k] =
         (perSlot *
           SHAPE[k]! *
