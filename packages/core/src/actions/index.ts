@@ -187,6 +187,9 @@ const onFocused = <const A extends readonly Arg<unknown>[]>(
 ): CheckedStep<[PaneTarget?, ...ArgsOf<A>]> =>
   checked([arg.optional(arg.target), ...args], onTarget(step as never, false) as never) as never;
 
+/** `step`, a close: done once the panes it was about are gone (`Step.done`). */
+const whenGone = <S extends Step>(step: S): S => ({ ...step, done: "when-gone" });
+
 /** "Pop out pane" (with `popOut()`): pane `id` (default: the focused one) in a window of its own, where the browser can.
  *  The window is the adapter's: this step says whether it may open, and the command opens it. */
 const popOut: Step<[NodeId?]> = {
@@ -247,9 +250,9 @@ export const STEPS = /* @__PURE__ */ (() =>
     split: onFocused([arg.optional(arg.oneOf("right", "bottom"))], split),
     newTab: onFocused(NONE, newTab),
     addTab: onPane([arg.ref], addTab),
-    close: onFocused(NONE, close),
-    closeOthers: onFocused(NONE, closeOthers),
-    closeTabs: onPane([TAB_SET], closeTabs),
+    close: whenGone(onFocused(NONE, close)),
+    closeOthers: whenGone(onFocused(NONE, closeOthers)),
+    closeTabs: whenGone(onPane([TAB_SET], closeTabs)),
     undo: checked(NONE, undo),
     // An object only an undo could bring back is removed from the undo stack (removeClosed).
     remove: checked([arg.target], (x: Snapshot, pane: PaneTarget) => {
@@ -300,7 +303,7 @@ export const STEPS = /* @__PURE__ */ (() =>
     "page.setMode": checked([MODE], pageStep("setMode")),
     "page.showView": checked([arg.text], pageStep("showView")),
     "page.showItem": checked([arg.item], pageStep("showItem")),
-    "page.back": checked(NONE, pageStep("back")),
+    "page.back": whenGone(checked(NONE, pageStep("back"))),
     "page.reset": checked(NONE, pageStep("reset")),
 
     // ---------- jali.dialogs ----------

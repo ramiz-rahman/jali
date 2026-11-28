@@ -107,6 +107,10 @@ export interface Change {
   defer?: Deferred | undefined;
   /** The host's `beforeClose` already allowed this change: it is not asked again. */
   allowed?: true | undefined;
+  /** Unsaved work in a pane it would remove or point elsewhere. "ask" (left out): "Discard unsaved changes?". "keep":
+   *  the change is refused "unsaved" and the pane keeps its object (a following detail). "ignore": the work goes
+   *  unasked, since its object is gone (the host removed it). */
+  unsaved?: "ask" | "keep" | "ignore" | undefined;
   /** History this change writes when it commits, in place of its op's, even when nothing changes (a link arrival). */
   history?: HistoryMode | undefined;
 }

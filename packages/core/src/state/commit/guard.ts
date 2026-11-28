@@ -129,22 +129,20 @@ function heldAnswer(
   });
 }
 
-/** The closes: what a host's `beforeClose` can do for them, by closing their panes itself. */
-const CLOSES: ReadonlySet<ActionName | undefined> = /* @__PURE__ */ new Set<ActionName>([
-  "close",
-  "closeOthers",
-  "closeTabs",
-  "page.back",
-]);
-
 /**
- * `intent` resuming: worked out again after a `beforeClose` that wrote, or as the answer to a question. A close among
- * them that finds nothing left to do, with every pane it was about (`named`: what the host let go, what the person
- * agreed to discard) gone already, however they went (most often the host's own close), has reached its goal: it is
- * done, not refused. Only a close, and only resuming: a first run on a pane that isn't there is still not-found.
+ * `intent` resuming: worked out again after a `beforeClose` that wrote, or as the answer to a question. An action done
+ * once its panes are gone (`Step.done`: the closes) that finds nothing left to do, with every pane it was about
+ * (`named`: what the host let go, what the person agreed to discard) gone already, however they went (most often the
+ * host's own close), has reached its goal: it is done, not refused. Only resuming: a first run on a pane that isn't
+ * there is still not-found.
  */
-export const resumed = (intent: Intent, action: ActionName | undefined, named: Asked): Intent =>
-  CLOSES.has(action) && named.length
+export const resumed = (
+  io: ApplyIO,
+  intent: Intent,
+  action: ActionName | undefined,
+  named: Asked,
+): Intent =>
+  action && io.doneWhenGone?.(action) && named.length
     ? (x) => {
         const out = intent(x);
         return isRefusal(out) &&
@@ -204,9 +202,9 @@ export function unsavedWork(
   { o, s, next }: Making,
   layoutChanged: boolean,
 ): NodeId[] | Res {
-  const losing = layoutChanged && o.op !== "remove" ? wouldLoseWork(s, next.layout) : [];
+  const losing = layoutChanged && o.unsaved !== "ignore" ? wouldLoseWork(s, next.layout) : [];
   if (!losing.length) return [];
-  if (o.op === "follow")
+  if (o.unsaved === "keep")
     return ok(refused("unsaved", say(snap(c)).keptUnsaved(s.unsaved[losing[0]!]!)));
   if (snap(c).env.confirmDiscard === false) return [];
   const refs = new Map(core.tree.panes(s.layout.root).map((n) => [n.id, n.ref]));

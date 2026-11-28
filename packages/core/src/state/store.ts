@@ -825,6 +825,7 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
     // As the address would carry it, through the writer's own encoder (`urlSync()`'s): a writer of the host's own
     // writes its own text, which no limit of Jali's measures.
     linkText: measure && ((l: LinkState) => measure(urlStateOf(l))),
+    doneWhenGone: (action) => stepOf(action)[0].done === "when-gone",
     signal: life.signal,
     url: store.writeUrl,
     announce: store.announce,

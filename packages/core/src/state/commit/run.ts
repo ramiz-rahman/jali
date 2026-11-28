@@ -55,7 +55,7 @@ export function apply(io: ApplyIO, o: Outcome, action?: ActionName): ActionResul
     const base = io.get();
     const c: Run = { io, p: { state: base, effects: [] }, base, agreed: {}, action, top };
     top.stop = false;
-    const res = whole(c, tries ? resumed(intent, action, top.host) : intent);
+    const res = whole(c, tries ? resumed(io, intent, action, top.host) : intent);
     if (io.signal.aborted) return UNAVAILABLE;
     const written = io.get() === base ? undefined : afterWrite(c, intent, res.r, tries);
     if (written === "again") continue;
@@ -184,7 +184,10 @@ function answered(c: Run, o: AnswerStep): Res {
   const agreed = agreedWith(c.agreed, o.agreed);
   const inner: Run = { ...c, agreed, action: o.action, hold: undefined };
   if (o.input) c.top.input = o.input;
-  const res = whole(inner, resumed(o.intent, o.action, [...agreed.host!, ...agreed.discard!]));
+  const res = whole(
+    inner,
+    resumed(c.io, o.intent, o.action, [...agreed.host!, ...agreed.discard!]),
+  );
   if (c.top.stop) return res;
   // Asked again: this question ends as that one does. Told once this commit lands.
   const settle = o.settle,

@@ -107,12 +107,13 @@ export function remove(x: Snapshot, id: NodeId): Outcome {
       layout: core.setRef(s.layout, s.view, id, ref, ctx, { hold: false }),
       view: core.focus(unzoomed(s.view), id, ctx),
       allowed: true,
+      unsaved: "ignore",
       patch,
       result: id,
     };
   }
   const r = core.close(s.layout, unzoomed(s.view), id, ctx);
-  return { op: "remove", layout: r.layout, view: r.view, allowed: true, patch };
+  return { op: "remove", layout: r.layout, view: r.view, allowed: true, unsaved: "ignore", patch };
 }
 
 /**

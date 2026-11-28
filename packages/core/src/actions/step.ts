@@ -19,6 +19,9 @@ export type ControlUse = readonly [PaneControl, NodeId | undefined];
 export interface Step<A extends unknown[] = any[]> {
   // Methods, so a step of particular arguments is a step of any (the table holds them all).
   args?: readonly Arg<unknown>[];
+  /** "when-gone": a close. Worked out again (after a host's `beforeClose` wrote, or as a question's answer) and finding
+   *  every pane it was about gone already, whoever removed them, it has reached its goal: done, not refused. */
+  done?: "when-gone";
   check?(x: Snapshot, ...a: A): RefusalStep | undefined;
   control?(x: Snapshot, ...a: A): readonly ControlUse[];
   run(x: Snapshot, ...a: A): Outcome;

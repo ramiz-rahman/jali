@@ -49,6 +49,8 @@ export interface ApplyIO {
   /** How long the instance's own params would be in the address it writes, for `s`; absent when it writes none (no URL
    *  sync), so text is then no limit. */
   linkText?: ((s: LinkState) => number) | undefined;
+  /** Whether `action` is done once the panes it was about are gone, however they went (its step's `done`). */
+  doneWhenGone?(action: ActionName): boolean;
   /** Aborted by `destroy()`: nothing is committed after, and every held answer settles as `"unavailable"`. */
   signal: AbortSignal;
 }

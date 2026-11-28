@@ -86,6 +86,8 @@ export function follow(
   const change: Change = {
     op: "follow",
     layout,
+    // It moves on its own while the person browses the list: one with unsaved work keeps its object, unasked.
+    unsaved: "keep",
     ...(moved.length ? { patch: { selection } } : {}),
     msg: say(env).followed(env.kinds.title(said.ref)),
   };
