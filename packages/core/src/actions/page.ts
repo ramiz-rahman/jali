@@ -43,7 +43,7 @@ import { messagesOf, say } from "../state/messages";
 import { pageEn } from "../state/page-messages";
 import type { PagePrefs } from "../state/page-prefs";
 import type { PageState, UiState } from "../state/store";
-import { openPaneFor } from "./open";
+import { openPaneFor, showExisting } from "./open";
 import { peekSheet } from "./peek-sheet";
 import { closeMany } from "../layout/ops/close";
 import { closed } from "./close";
@@ -803,22 +803,13 @@ function opening(x: Snapshot, source: NodeId, ref: ObjectRef, edge?: Edge): Page
   const { s, m, ctx } = x;
   const page = s.page;
   if (!page) return { instead: refuse("unavailable") };
-  const title = m.env.kinds.title(ref);
+  const title = x.env.kinds.title(ref);
   if (page.mode === "single")
     return { instead: { ...peekSheet(x, ref, source), msg: say(x).peekSingle(title) } };
   // One object, one pane: a link to what is already on the page goes there (a view, whatever kind shows it).
   const dup = openPaneFor(m, ref);
   if (dup?.role) return { instead: goToRole(x, dup.role, source) };
-  if (dup)
-    return {
-      instead: {
-        op: "focusExisting",
-        layout: core.reveal(s.layout, dup.id, ctx),
-        view: core.focus(unzoomed(s.view), dup.id, ctx),
-        msg: say(x).alreadyOpen(m.title(dup.id)),
-        result: dup.id,
-      },
-    };
+  if (dup) return { instead: showExisting(x, dup.id, say(x).alreadyOpen(m.title(dup.id))) };
   return {
     ...(m.pane(source)?.role
       ? { place: investigationPlace(s.layout, placeAfterArrangement(s.layout), edge) }

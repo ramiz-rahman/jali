@@ -16,7 +16,7 @@ export interface MergeTarget {
 }
 
 /** Panes and stacks on screen that `source` can join. Excludes itself and its own stack. */
-export function mergeTargets({ s, m }: Snapshot, source = s.view.focused): MergeTarget[] {
+export function mergeTargets({ s, m, env }: Snapshot, source = s.view.focused): MergeTarget[] {
   if (!source) return [];
   const own = m.stackOf(source);
   return m.flat.panes.flatMap((b): MergeTarget[] => {
@@ -26,7 +26,7 @@ export function mergeTargets({ s, m }: Snapshot, source = s.view.focused): Merge
       return [
         {
           id: b.id,
-          label: st.children.map((c) => m.env.kinds.title(c.ref)).join(" · "),
+          label: st.children.map((c) => env.kinds.title(c.ref)).join(" · "),
           hint: messagesOf(m).chooser.stackHint(st.children.length),
         },
       ];
@@ -35,8 +35,8 @@ export function mergeTargets({ s, m }: Snapshot, source = s.view.focused): Merge
       ? [
           {
             id: b.id,
-            label: m.env.kinds.title(p.ref),
-            hint: m.env.kinds.isTransient(p.ref) ? messagesOf(m).chooser.newPaneHint : p.ref.kind,
+            label: env.kinds.title(p.ref),
+            hint: env.kinds.isTransient(p.ref) ? messagesOf(m).chooser.newPaneHint : p.ref.kind,
           },
         ]
       : [];

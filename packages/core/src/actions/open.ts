@@ -11,7 +11,7 @@ import type {
 } from "../layout/types";
 import type { PageOpening } from "../profile";
 import type { PaneKinds } from "../pane-kinds";
-import { refuse, type Outcome, type Snapshot } from "../state/apply";
+import { refuse, type Change, type Outcome, type Snapshot } from "../state/apply";
 import type { Model } from "../state/model";
 import { say } from "../state/messages";
 import { follow, followLater, sameRef, setKept } from "./follow";
@@ -38,6 +38,20 @@ export function withRecent(kinds: PaneKinds, recent: ObjectRef[], refs: ObjectRe
 export function openPaneFor(m: Model, ref: ObjectRef, except?: NodeId): PaneNode | undefined {
   if (m.env.kinds.identityOf(ref) === undefined) return undefined;
   return m.panes.find((p) => p.id !== except && m.env.kinds.sameObject(p.ref, ref));
+}
+
+/**
+ * Pane `id` already shows what was asked for: it is brought forward (`reveal`) in `layout` and given `view` (by
+ * default focused, nothing maximised), and `msg` says it was open already.
+ */
+export function showExisting(
+  x: Snapshot,
+  id: NodeId,
+  msg: string,
+  view: ViewState = core.focus(unzoomed(x.s.view), id, x.ctx),
+  layout: Layout = x.s.layout,
+): Change {
+  return { op: "focusExisting", layout: core.reveal(layout, id, x.ctx), view, msg, result: id };
 }
 
 /** The pane of `source`'s chain of links that shows `ref`'s object: `source`, a pane up its chain, or one it opened. */
@@ -113,7 +127,7 @@ export function openBeside(
     show: (opts.noRoom ?? x.env.noRoom ?? "show") === "show",
     page,
     selected,
-    fromSelection: !!selected && sameRef(x.m.env.kinds.follow(ref.kind, selected), ref),
+    fromSelection: !!selected && sameRef(x.env.kinds.follow(ref.kind, selected), ref),
   };
   const shown = shownAlready(o);
   return shown ? shown.out : openNew(o);
@@ -162,17 +176,11 @@ function followerShows({ x, source, ref, selected }: Opening): Shown {
 
 /** A detail of this list already shows the row (one kept earlier, with no follower now): show that one, focus stays. */
 function keptShows(o: Opening): Shown {
-  const { s, m, ctx } = o.x;
+  const { m } = o.x;
   const kept = m.panes.find((p) => p.linkedTo === o.source && sameRef(p.ref, o.ref));
   if (!kept) return undefined;
-  const out: Outcome = {
-    op: "focusExisting",
-    layout: core.reveal(s.layout, kept.id, ctx),
-    view: front(o, kept.id),
-    msg: say(o.x).alreadyOpenBeside(m.title(kept.id)),
-    result: kept.id,
-  };
-  return { out };
+  const msg = say(o.x).alreadyOpenBeside(m.title(kept.id));
+  return { out: showExisting(o.x, kept.id, msg, front(o, kept.id)) };
 }
 
 /**
@@ -181,18 +189,14 @@ function keptShows(o: Opening): Shown {
  * two customers' orders side by side.
  */
 function chainShows(o: Opening): Shown {
-  const { s, m, ctx } = o.x;
+  const { s, m } = o.x;
   const inChain = !o.page ? chainPaneFor(o.x, o.source, o.ref) : undefined;
   if (!inChain) return undefined;
-  const revealed = core.reveal(s.layout, inChain, ctx);
   const msg = say(o.x).alreadyOpenBeside(m.title(inChain));
-  const view = front(o, inChain);
+  const shown = showExisting(o.x, inChain, msg, front(o, inChain));
   // Already on screen, nothing changes but what is said.
-  const out: Outcome =
-    revealed === s.layout && view === s.view
-      ? { op: "focus", msg, result: inChain }
-      : { op: "focusExisting", layout: revealed, view, msg, result: inChain };
-  return { out };
+  const same = shown.layout === s.layout && shown.view === s.view;
+  return { out: same ? { op: "focus", msg, result: inChain } : shown };
 }
 
 /** A new pane for the link. In a curated page nothing the person placed gives way for an opened pane: short of room,
@@ -222,7 +226,7 @@ function openNew(o: Opening): Outcome {
     layout,
     view,
     msg: sent.length ? say(x).both(said, say(x).sentToTabs(sent.map((id) => m.title(id)))) : said,
-    patch: { recent: withRecent(m.env.kinds, s.recent, [ref]), ...page?.patch },
+    patch: { recent: withRecent(x.env.kinds, s.recent, [ref]), ...page?.patch },
     result: opened,
   };
 }
@@ -239,8 +243,8 @@ function openedSaid(o: Opening, mode: OpenResult["mode"], layout: Layout, opened
   const openedKept =
     !!core.tree.panes(layout.root).find((p) => p.id === opened)?.kept && o.fromSelection;
   return openedKept && mode === "beside"
-    ? say(x).openedKept(x.m.env.kinds.title(ref), x.m.title(source))
-    : say(x).openedBeside(mode, x.m.env.kinds.title(ref), x.m.title(source));
+    ? say(x).openedKept(x.env.kinds.title(ref), x.m.title(source))
+    : say(x).openedBeside(mode, x.env.kinds.title(ref), x.m.title(source));
 }
 
 /**
@@ -308,36 +312,30 @@ export const splitAuto: Step<[]> = {
  * Show `ref` in pane `id`, in place (same node, new ref). If the object is already open elsewhere, focus that pane
  * instead and quietly drop a transient pane: one object, one pane.
  */
-export function openHere({ s, m, ctx }: Snapshot, id: NodeId, ref: ObjectRef): Outcome {
+export function openHere(x: Snapshot, id: NodeId, ref: ObjectRef): Outcome {
+  const { s, m, ctx } = x;
   const p = m.pane(id);
   if (!p) return null;
-  const patch = { recent: withRecent(m.env.kinds, s.recent, [ref]) };
+  const patch = { recent: withRecent(x.env.kinds, s.recent, [ref]) };
   const dup = openPaneFor(m, ref, id);
   if (dup) {
     let layout = s.layout,
       view = unzoomed(s.view);
-    if (m.env.kinds.isTransient(p.ref) && m.panes.length > 1)
+    if (x.env.kinds.isTransient(p.ref) && m.panes.length > 1)
       ({ layout, view } = core.close(layout, view, id, ctx));
-    layout = core.reveal(layout, dup.id, ctx);
-    return {
-      op: "focusExisting",
-      layout,
-      view: core.focus(view, dup.id, ctx),
-      msg: say(m).alreadyOpen(m.env.kinds.title(dup.ref)),
-      patch,
-      result: dup.id,
-    };
+    const msg = say(m).alreadyOpen(x.env.kinds.title(dup.ref));
+    return { ...showExisting(x, dup.id, msg, core.focus(view, dup.id, ctx), layout), patch };
   }
   // Choosing in a launcher fills a placeholder: the chosen object settles to its own measure (a reshape), not the
   // placeholder's slot. Replacing a real object keeps the slot (a swap).
-  if (m.env.kinds.isTransient(p.ref)) {
+  if (x.env.kinds.isTransient(p.ref)) {
     const layout = core.setRef(s.layout, s.view, id, ref, ctx, { hold: false });
     return {
       op: "openHere",
       geometry: "reshape",
       layout,
       view: core.focus(s.view, id, ctx),
-      msg: say(m).opened(m.env.kinds.title(ref)),
+      msg: say(m).opened(x.env.kinds.title(ref)),
       patch,
       result: id,
     };
@@ -347,7 +345,7 @@ export function openHere({ s, m, ctx }: Snapshot, id: NodeId, ref: ObjectRef): O
     op: "openHere",
     layout,
     view: core.focus(s.view, id, ctx),
-    msg: say(m).opened(m.env.kinds.title(ref)),
+    msg: say(m).opened(x.env.kinds.title(ref)),
     patch,
     result: id,
   };
@@ -400,21 +398,14 @@ export const addTab: Step<[NodeId, ObjectRef]> = {
   run(x, id, ref) {
     const { s, m, ctx } = x;
     const dup = openPaneFor(m, ref);
-    if (dup)
-      return {
-        op: "focusExisting",
-        layout: core.reveal(s.layout, dup.id, ctx),
-        view: core.focus(unzoomed(s.view), dup.id, ctx),
-        msg: say(m).alreadyOpen(m.title(dup.id)),
-        result: dup.id,
-      };
+    if (dup) return showExisting(x, dup.id, say(m).alreadyOpen(m.title(dup.id)));
     const r = core.addTab(s.layout, unzoomed(s.view), id, ref, ctx);
     return {
       op: "newTab",
       layout: r.layout,
       view: r.view,
-      msg: say(m).opened(m.env.kinds.title(ref)),
-      patch: { recent: withRecent(m.env.kinds, s.recent, [ref]) },
+      msg: say(m).opened(x.env.kinds.title(ref)),
+      patch: { recent: withRecent(x.env.kinds, s.recent, [ref]) },
       result: r.opened,
     };
   },

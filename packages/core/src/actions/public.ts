@@ -181,11 +181,11 @@ export type ActionName =
 export function paneFor(x: Snapshot, target: PaneTarget): NodeId | undefined {
   const { s, m } = x;
   if (typeof target === "string") return m.pane(target) ? target : undefined;
-  if (checkRef(m.env.kinds, target, { known: false })) return undefined;
+  if (checkRef(x.env.kinds, target, { known: false })) return undefined;
   const focused = m.pane(s.view.focused);
   const shows = (ref: ObjectRef) =>
     sameRef(ref, target) ||
-    (m.env.kinds.identityOf(target) !== undefined && m.env.kinds.sameObject(ref, target));
+    (x.env.kinds.identityOf(target) !== undefined && x.env.kinds.sameObject(ref, target));
   if (focused && shows(focused.ref)) return focused.id;
   return (openPaneFor(m, target) ?? m.panes.find((p) => sameRef(p.ref, target)))?.id;
 }
