@@ -172,8 +172,9 @@ export class TripMap {
   }
 
   /**
-   * Show `scene`, doing only what changed since the last. After every render, so the pins keep clear of what floats
-   * over the map as it comes and goes.
+   * Show `scene`, doing only what changed since the last, then lay the pins and badges out once (new pins, a badge
+   * whose text changed its size). After every render, so the pins keep clear of what floats over the map as it comes
+   * and goes.
    */
   // fallow-ignore-next-line unused-class-member -- called from the useTripMap effect through a ref, which fallow does not follow
   sync(scene: Scene) {
@@ -246,7 +247,6 @@ export class TripMap {
         m.marker.remove();
         this.markers.delete(id);
       }
-    this.relayout();
   }
 
   /**
@@ -274,8 +274,6 @@ export class TripMap {
       b.badge = badge;
       paintBadge(b.marker, badge);
     }
-    // Their text may have changed their size, and they move to stay clear.
-    this.relayout();
   }
 
   /** Frame the day (now, or when the map is next shown). */

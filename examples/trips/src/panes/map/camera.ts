@@ -7,6 +7,7 @@ import { CITY } from "../../trip/cities";
 import type { Point } from "../../trip/nearby";
 import type { Place } from "../../trip/places";
 import { haversineKm } from "../../trip/travel";
+import { FLOATING } from "./overlays";
 
 /** Below this zoom the map shows each city as one badge rather than its pins (they would pile up). */
 export const CITY_ZOOM = 8.5;
@@ -29,9 +30,9 @@ function framePadding(map: MapLibre) {
   const pad = Math.max(24, Math.min(64, w * 0.07));
   const height = (selector: string) =>
     box.parentElement?.querySelector<HTMLElement>(selector)?.offsetHeight;
-  const top = height(".map-top") ?? 40;
-  const card = height(".map-card") ?? 0;
-  const legend = height(".map-legend") ?? 0;
+  const top = height(FLOATING.top) ?? 40;
+  const card = height(FLOATING.card) ?? 0;
+  const legend = height(FLOATING.legend) ?? 0;
   const bottom = Math.max(card + 24, legend ? legend + 50 : 0, pad + 24);
   // The selected pin's photo stands 100px above it: the top keeps room for it.
   const padding = {

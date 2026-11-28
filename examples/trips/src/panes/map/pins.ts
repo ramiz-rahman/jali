@@ -8,6 +8,7 @@ import { CITY, type CityId } from "../../trip/cities";
 import { photoOf } from "../../trip/photos";
 import { photoSrc } from "../../ui/molecules/photo";
 import type { Badge, Pin, PinRole } from "./features";
+import { CLEAR_OF } from "./overlays";
 import {
   layoutPins,
   overlaps,
@@ -180,11 +181,7 @@ const badgeId = (city: CityId) => `city:${city}`;
 function floating(el: HTMLElement): Rect[] {
   const origin = el.getBoundingClientRect();
   const root = el.parentElement ?? el;
-  return Array.from(
-    root.querySelectorAll<HTMLElement>(
-      ".map-top > *, .map-legend, .map-card, .map-failed, .maplibregl-ctrl",
-    ),
-  )
+  return Array.from(root.querySelectorAll<HTMLElement>(CLEAR_OF))
     .map((f) => f.getBoundingClientRect())
     .filter((r) => r.width > 0 && r.height > 0)
     .map((r) => ({
