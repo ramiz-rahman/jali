@@ -12,6 +12,7 @@
     "./data/sample-sql": "./src/data/sample-sql.ts",
     "./data/types": "./src/data/types.ts",
     "./data/worker": "./src/data/worker.ts",
+    "./kit/useSelectionCursor": "./src/kit/useSelectionCursor.ts",
     "./kit/workspace": "./src/kit/workspace.ts",
     "./maker/maker": "./src/maker/maker.tsx",
     "./panes/format": "./src/panes/format.ts",
