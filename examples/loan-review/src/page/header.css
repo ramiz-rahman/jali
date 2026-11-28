@@ -480,14 +480,14 @@
     height: 48px;
     font-size: var(--type-name);
   }
-  /* Clear of the queue and the chevron at the top right. */
   .item-head:not([data-compact]) .item-name {
     flex: 1 1 0;
-    padding-right: 96px;
   }
+  /* The name and its pill clear the queue and the chevron at the top right; the address under them has the width. */
   .item-head:not([data-compact]) .item-title {
     flex-wrap: wrap;
     gap: 4px 8px;
+    padding-right: 96px;
   }
   .item-head:not([data-compact]) h1 {
     font-size: 20px;
