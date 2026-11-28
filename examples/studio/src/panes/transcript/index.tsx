@@ -289,6 +289,6 @@ export const transcript = defineSessionPane(KIND.transcript, {
   icon: TextAlignLeftIcon,
   width: { min: 380, comfortable: 560 },
   height: { min: 240 },
-  notLoaded: { inPeek: true },
+  notLoaded: true,
   Body: Transcript,
 });

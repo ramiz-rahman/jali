@@ -56,8 +56,11 @@ type SessionPaneOptions<E extends Extra, Item> = Omit<
   resolve?: (view: SessionView, params: ParamsOf<E>) => Item | undefined;
   /** What "This … is gone" names: the session, or the kind's own object. */
   missing?: "session" | "segment";
-  /** Whether the body is given the "not loaded" note for a session the transport isn't playing, and in a peek too. */
-  notLoaded: { inPeek: boolean } | false;
+  /**
+   * Whether the body is given the "not loaded" note for a session the transport isn't playing. Never in a peek: a peek
+   * is a quick look at the content, and the session is loaded from the pane itself.
+   */
+  notLoaded: boolean;
   Body: ComponentType<SessionPaneProps<E, Item>>;
 };
 
@@ -94,7 +97,7 @@ export function defineSessionPane<
     return item === undefined ? undefined : { item };
   };
   const saysNotLoaded = (inTransport: boolean, inPeek: boolean) =>
-    !!notLoaded && !inTransport && (notLoaded.inPeek || !inPeek);
+    notLoaded && !inTransport && !inPeek;
 
   function SessionPane(props: PaneProps<ParamsOf<E>>) {
     const p = props.params as ParamsOf<E>;

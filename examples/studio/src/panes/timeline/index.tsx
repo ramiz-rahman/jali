@@ -188,6 +188,6 @@ export const timeline = defineSessionPane(KIND.timeline, {
   // Room for four legible lanes under the ruler, with the "not loaded" note, and about that at any window height: a
   // tall window gives the rest to the pane above or below it.
   height: { min: 230, comfortable: 240, max: 260 },
-  notLoaded: { inPeek: true },
+  notLoaded: true,
   Body: Timeline,
 });

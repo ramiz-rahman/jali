@@ -199,7 +199,7 @@ export const clip = defineSessionPane(KIND.clip, {
   resolve: (view, { segment }) => segmentById(view.session, segment),
   missing: "segment",
   // Not in a peek: a glance at a line needn't say that its session isn't loaded.
-  notLoaded: { inPeek: false },
+  notLoaded: true,
   icon: WaveformIcon,
   width: { min: 300, comfortable: 380, max: 560 },
   height: { min: 280 },

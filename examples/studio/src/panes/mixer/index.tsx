@@ -63,6 +63,6 @@ export const mixer = defineSessionPane(KIND.mixer, {
   // Enough for a fader worth moving in the very short mixer (styles/panes/mixer.css), and little enough that Mix keeps
   // its timeline, mixer and markers together on a 1440 × 700 window, beside a timeline at its own minimum.
   height: { min: 300 },
-  notLoaded: { inPeek: true },
+  notLoaded: true,
   Body: Mixer,
 });
