@@ -66,21 +66,7 @@ export function MiniWave({
         bar: 3,
         gap: 2,
       });
-      // The baseline between the in and out, then the two as a pair of brackets, [ and ]: an upright with a serif
-      // at its head and its foot, each pointing in. Looping over the segment, they are lit orange.
-      g.fillStyle = c.line;
-      g.fillRect(x0, Math.round(height / 2), x1 - x0, 1);
-      g.fillStyle = looping ? c.played : c.dim;
-      const head = 2,
-        foot = height - 4;
-      for (const [at, serif] of [
-        [x0, x0],
-        [x1, x1 - 6],
-      ] as const) {
-        g.fillRect(at, head, 1, foot - head + 2);
-        g.fillRect(serif, head, 7, 2);
-        g.fillRect(serif, foot, 7, 2);
-      }
+      drawBrackets(g, { x0, x1, height, line: c.line, ink: looping ? c.played : c.dim });
       if (playhead >= 0) {
         // The timeline's playhead, a size smaller, down to where the brackets' feet stand.
         drawPlayhead(g, Math.round(x(pos)), {
@@ -119,4 +105,33 @@ export function MiniWave({
       </div>
     </div>
   );
+}
+
+/**
+ * The baseline between the in and out, then the two as a pair of brackets, [ and ]: an upright with a serif at its
+ * head and its foot, each pointing in. Looping over the segment, they are lit orange (`ink`).
+ */
+function drawBrackets(
+  g: CanvasRenderingContext2D,
+  {
+    x0,
+    x1,
+    height,
+    line,
+    ink,
+  }: { x0: number; x1: number; height: number; line: string; ink: string },
+) {
+  g.fillStyle = line;
+  g.fillRect(x0, Math.round(height / 2), x1 - x0, 1);
+  g.fillStyle = ink;
+  const head = 2,
+    foot = height - 4;
+  for (const [at, serif] of [
+    [x0, x0],
+    [x1, x1 - 6],
+  ] as const) {
+    g.fillRect(at, head, 1, foot - head + 2);
+    g.fillRect(serif, head, 7, 2);
+    g.fillRect(serif, foot, 7, 2);
+  }
 }

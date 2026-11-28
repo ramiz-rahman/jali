@@ -89,17 +89,7 @@ function Layouts() {
 function Tools() {
   const jali = useJali();
   const { layouts } = useServices();
-  const theme = useJaliTheme();
   const palette = useJaliShortcut("palette.toggle");
-  const other = theme === "dark" ? "light" : "dark";
-  const glyph = (Icon: typeof SunIcon) => <Icon size={22} aria-hidden className="face-glyph" />;
-  // The link key says "copied" for a moment once the link is on the clipboard (Jali reads it out as well).
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 1600);
-    return () => clearTimeout(t);
-  }, [copied]);
   return (
     <div className="zone zone-tools">
       <div className="pocket group-tools" role="group" aria-label="Tools">
@@ -111,21 +101,8 @@ function Tools() {
           legend="reset"
           onClick={() => void layouts.reset(jali)}
         />
-        <FaceKey
-          className="tool-link"
-          aria-label="Copy a link to this layout"
-          title="Copy a link to this layout"
-          glyph={glyph(copied ? CheckIcon : LinkSimpleIcon)}
-          legend={copied ? "copied" : "link"}
-          onClick={() => void copyLink(jali).then((ok) => ok && setCopied(true))}
-        />
-        <FaceKey
-          aria-label={`Use the ${other} theme`}
-          title={`${other === "light" ? "Light" : "Dark"} theme`}
-          glyph={glyph(theme === "dark" ? SunIcon : MoonIcon)}
-          legend={other}
-          onClick={() => jali.actions.changeSettings({ theme: other })}
-        />
+        <LinkKey />
+        <ThemeKey />
         <FaceKey
           aria-label="⌘K: commands"
           title={`Commands ${palette}`}
@@ -135,5 +112,43 @@ function Tools() {
         />
       </div>
     </div>
+  );
+}
+
+const glyph = (Icon: typeof SunIcon) => <Icon size={22} aria-hidden className="face-glyph" />;
+
+/** The link key says "copied" for a moment once the link is on the clipboard (Jali reads it out as well). */
+function LinkKey() {
+  const jali = useJali();
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = setTimeout(() => setCopied(false), 1600);
+    return () => clearTimeout(t);
+  }, [copied]);
+  return (
+    <FaceKey
+      className="tool-link"
+      aria-label="Copy a link to this layout"
+      title="Copy a link to this layout"
+      glyph={glyph(copied ? CheckIcon : LinkSimpleIcon)}
+      legend={copied ? "copied" : "link"}
+      onClick={() => void copyLink(jali).then((ok) => ok && setCopied(true))}
+    />
+  );
+}
+
+function ThemeKey() {
+  const jali = useJali();
+  const theme = useJaliTheme();
+  const other = theme === "dark" ? "light" : "dark";
+  return (
+    <FaceKey
+      aria-label={`Use the ${other} theme`}
+      title={`${other === "light" ? "Light" : "Dark"} theme`}
+      glyph={glyph(theme === "dark" ? SunIcon : MoonIcon)}
+      legend={other}
+      onClick={() => jali.actions.changeSettings({ theme: other })}
+    />
   );
 }
