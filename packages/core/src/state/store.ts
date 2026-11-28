@@ -19,8 +19,6 @@ import type {
 } from "../layout/types";
 import {
   linkLayout,
-  rereadLayout,
-  rereadRef,
   type PaneActivity,
   type PaneAttributes,
   type PaneCommand,
@@ -593,11 +591,8 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
   );
   const batch = events.batch;
   const offKinds = env.kinds.onChange(() =>
-    batch(() => {
-      rereadLinks();
-      // A kind registered changes titles and sizes even when no ref is read again.
-      events.changed();
-    }),
+    // A kind registered changes titles and sizes.
+    batch(() => events.changed()),
   );
   // The instance's lifetime (state/lifetime.ts): `destroy()` ends it, and whatever still waits on it (a host's
   // answer, a deferred step, a drag in progress) ends with it.
@@ -679,36 +674,6 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
     const r = reduce(state, patch);
     put(r.state);
     if (r.refit) store.writeUrl("debounce");
-  };
-
-  /**
-   * A kind registered after a link gave refs of it: those refs drop the app-only params the link carried, wherever
-   * the instance keeps them (the layout, the peek, Recent, Undo's closed panes). A link never sets one.
-   */
-  const rereadLinks = () => {
-    const kinds = env.kinds.registry();
-    const layout = (l: Layout) => rereadLayout(kinds, l);
-    const view = (v: ViewState) => {
-      const peek = v.peek && rereadRef(kinds, v.peek);
-      return peek === v.peek ? v : { ...v, peek };
-    };
-    const patch: Partial<UiState> = {};
-    const l = layout(state.layout);
-    if (l !== state.layout) patch.layout = l;
-    const v = view(state.view);
-    if (v !== state.view) patch.view = v;
-    const recent = state.recent.map((r) => rereadRef(kinds, r));
-    if (recent.some((r, i) => r !== state.recent[i])) patch.recent = recent;
-    const undo = state.undoStack.map((e) => {
-      if (e.kind === "tuck") return e;
-      const closed = e.closed.map((c) => {
-        const ref = rereadRef(kinds, c.pane.ref);
-        return ref === c.pane.ref ? c : { ...c, pane: { ...c.pane, ref } };
-      });
-      return closed.every((c, i) => c === e.closed[i]) ? e : { ...e, closed };
-    });
-    if (undo.some((e, i) => e !== state.undoStack[i])) patch.undoStack = undo;
-    if (Object.keys(patch).length) write(patch);
   };
 
   /**

@@ -2621,3 +2621,14 @@ who has read one example finds their way in another, and can tell what a part ma
   (`NETRUNNER_URL`), `/examples/netrunner` and `/apps/netrunner/`; the old addresses redirect (netlify.toml).
 - **Kept:** the storage keys (`createJali({ storage: "handshake" })`, `handshake.scans`, `handshake.course.progress`),
   so a visitor's layouts, scans and progress survive. Jali has no way to move stored data to a new key.
+
+## 28 Nov 2026 · No ref is read again when a kind registers: a link never gives one of an unknown kind
+
+- **Why:** the 0.2.0 architecture review feared that a ref a link gave before its kind was registered lost its "read
+  again" mark (a `WeakSet` keyed by the ref) to a layout op's copy, so its app-only params would survive. Checked: no
+  such ref can be read. A layout link naming an unknown kind is refused whole (the codec's `validate`), a page link's
+  opened pane of one is skipped, and the peek, the way in when the mark was added (21 Nov), is no longer in the address.
+- **Now:** the mark and the store's re-read on registration (`rereadRef`, `rereadLayout`, `rereadLinks`) are gone. A
+  registration still tells subscribers, since titles and sizes change.
+- **Tests:** `packages/core/tests/late-kind-link.test.ts`: such a link opens the app's layout, and stays unread after
+  layout ops and the kind's registration.
