@@ -14,7 +14,7 @@ import { news } from "../panes/news";
 import { INSTRUMENT_VIEWS, shows } from "../panes/views";
 import { SIDE } from "../ui/format";
 import { prepareTicket, showBlotter, watchlistFor } from "./actions";
-import { show } from "./show";
+import { show } from "@jali-examples/shared/kit/workspace";
 
 const SIDES: Side[] = ["buy", "sell"];
 

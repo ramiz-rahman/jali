@@ -2,7 +2,7 @@
 import type { Jali, NodeId } from "jali-layout";
 import type { TicketInbox, TicketRequest } from "../model/ticket";
 import { BLOTTER, NEWS, WATCHLIST } from "../panes/kinds";
-import { show } from "./show";
+import { show } from "@jali-examples/shared/kit/workspace";
 
 /** The blotter: on a desk without one, it opens as a tab of the news, so the desk keeps its shape. */
 export function showBlotter(jali: Jali, from?: NodeId) {

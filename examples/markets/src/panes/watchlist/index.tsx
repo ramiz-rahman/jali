@@ -29,7 +29,7 @@ import { LISTS, listName, useList } from "../../model/lists";
 import { useServices } from "../../services";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "../../ui/atoms/select";
 import { Empty } from "../../ui/molecules/Empty";
-import { openFollowing } from "../../workspace/show";
+import { openFollowing } from "@jali-examples/shared/kit/workspace";
 import { chart } from "../chart";
 import { listMove, scrollRowIntoView } from "../keys";
 import { quote } from "../quote";
