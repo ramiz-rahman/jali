@@ -4,8 +4,9 @@ import { afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
 import { createDataLayer } from "./index";
 import { useRecord, isLoading } from "./hooks";
 import { DataLayerProvider } from "./react";
+import { testDataset } from "./testing";
 
-const layer = createDataLayer();
+const layer = createDataLayer(testDataset);
 beforeAll(() => layer.api.ready(), 30_000);
 afterEach(() => {
   cleanup();

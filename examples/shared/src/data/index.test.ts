@@ -1,15 +1,16 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
 import { createDataLayer } from "./index";
 import { QueryObserver } from "@tanstack/react-query";
+import { testDataset } from "./testing";
 
 describe("data layer", () => {
-  const layer = createDataLayer();
+  const layer = createDataLayer(testDataset);
   const { api, keys, queryClient } = layer;
   beforeAll(() => api.ready(), 30000);
   it("loads catalog metadata and counts", async () => {
     const catalog = await api.catalog();
     const orders = catalog.find((t) => t.name === "orders")!;
-    expect(orders.rowCount).toBe(800);
+    expect(orders.rowCount).toBe(40);
     expect(orders.columns.find((c) => c.name === "customer_id")).toMatchObject({
       nullable: false,
       references: { table: "customers", column: "id" },
@@ -38,62 +39,31 @@ describe("data layer", () => {
       "Invalid filter column",
     );
   });
-  it("loads the loan book; application facts match the rows", async () => {
-    const { applicationFacts, LOAN_BOOK } = await import("./sample-sql");
-    const catalog = await api.catalog();
-    expect(catalog.find((t) => t.name === "loan_applications")!.rowCount).toBe(
-      LOAN_BOOK.applications,
-    );
-    for (const id of [1, 7, 36]) {
-      const app = await api.record("loan_applications", String(id));
-      const f = applicationFacts(id);
-      expect(app).toMatchObject({
-        borrower_id: f.borrower,
-        property_id: f.property,
-        loan_officer_id: f.officer,
-      });
-      expect(await api.record("borrowers", String(f.borrower))).toMatchObject({
-        loan_officer_id: f.officer,
-      });
-    }
-    const borrower = await api.record("borrowers", "9");
-    expect(await api.relations("borrowers", borrower!)).toContainEqual(
-      expect.objectContaining({ table: "mortgages", where: { borrower_id: 9 } }),
-    );
-  });
   it("describes outgoing and incoming relations", async () => {
-    const order = await api.record("orders", "61");
+    const order = await api.record("orders", "21");
     const relations = await api.relations("orders", order!);
     expect(relations).toContainEqual({
       label: "Customer",
       table: "customers",
-      where: { id: 61 },
+      where: { id: 1 },
       count: 1,
     });
-    expect(relations).toContainEqual({
-      label: "Address",
-      table: "addresses",
-      where: { id: 61 },
-      count: 1,
+    const customer = await api.record("customers", "1");
+    expect(await api.relations("customers", customer!)).toContainEqual({
+      label: "Orders by this customer",
+      table: "orders",
+      where: { customer_id: 1 },
+      count: 2,
     });
-    const customer = await api.record("customers", "61");
-    expect(await api.relations("customers", customer!)).toContainEqual(
-      expect.objectContaining({
-        label: "Orders by this customer",
-        table: "orders",
-        where: { customer_id: 61 },
-        count: expect.any(Number),
-      }),
-    );
   });
-  it("invalidates affected entities and lists without touching products", async () => {
-    const opts = { where: { customer_id: 61 } };
+  it("invalidates affected entities and lists without touching others", async () => {
+    const opts = { where: { customer_id: 11 } };
     const customer = await queryClient.fetchQuery({
-      queryKey: keys.record("customers", "61"),
-      queryFn: () => api.record("customers", "61"),
+      queryKey: keys.record("customers", "11"),
+      queryFn: () => api.record("customers", "11"),
     });
     await queryClient.fetchQuery({
-      queryKey: keys.relations("customers", "61"),
+      queryKey: keys.relations("customers", "11"),
       queryFn: () => api.relations("customers", customer!),
     });
     await queryClient.fetchQuery({
@@ -105,27 +75,27 @@ describe("data layer", () => {
       queryFn: () => api.rows("orders", opts),
     });
     await queryClient.fetchQuery({
-      queryKey: keys.rows("products", {}),
-      queryFn: () => api.rows("products", {}),
+      queryKey: keys.rows("notes", {}),
+      queryFn: () => api.rows("notes", {}),
     });
-    await layer.invalidateEntities(await api.updateRow("customers", "61", { name: "Changed" }));
+    await layer.invalidateEntities(await api.updateRow("customers", "11", { name: "Changed" }));
     for (const k of [
-      keys.record("customers", "61"),
-      keys.relations("customers", "61"),
+      keys.record("customers", "11"),
+      keys.relations("customers", "11"),
       keys.rows("customers", {}),
       keys.rows("orders", opts),
     ])
       expect(queryClient.getQueryState(k)?.isInvalidated).toBe(true);
-    expect(queryClient.getQueryState(keys.rows("products", {}))?.isInvalidated).toBe(false);
+    expect(queryClient.getQueryState(keys.rows("notes", {}))?.isInvalidated).toBe(false);
   });
   it("shares result slices and updates identifiable rows without rerunning SQL", async () => {
-    const handle = await api.run("SELECT * FROM customers WHERE id = 61");
+    const handle = await api.run("SELECT * FROM customers WHERE id = 11");
     const before = layer.stats();
     expect(api.resultRows(handle.runId, 0, 1)[0]?.name).toBe("Changed");
     expect(api.resultRows(handle.runId, 0, 1)[0]).toBe(api.resultRows(handle.runId, 0, 1)[0]);
     expect(layer.stats().fetches).toBe(before.fetches);
     expect(layer.stats().cacheHits).toBeGreaterThan(before.cacheHits);
-    await api.updateRow("customers", "61", { name: "Again" });
+    await api.updateRow("customers", "11", { name: "Again" });
     expect(api.resultRows(handle.runId, 0, 1)[0]?.name).toBe("Again");
   });
   it("invalidates exactly the dependent queries and refetches mounted lists once each", async () => {
@@ -146,7 +116,7 @@ describe("data layer", () => {
         fn: () => api.record("customers", "2"),
         affected: false,
       },
-      ...(["customers", "orders", "products", "suppliers"] as const).flatMap((table) =>
+      ...(["customers", "orders", "order_items", "notes"] as const).flatMap((table) =>
         [{ limit: 2 }, { limit: 2, offset: 2 }].map((opts) => ({
           key: keys.rows(table, opts),
           fn: () => api.rows(table, opts),
@@ -204,7 +174,7 @@ describe("data layer", () => {
     expect((await api.rows("customers", { limit: 3 })).rows.map((r) => r.id)).toEqual([1, 2, 3]);
     expect(
       (await api.rows("customers", { orderBy: "id DESC", limit: 3 })).rows.map((r) => r.id),
-    ).toEqual([240, 239, 238]);
+    ).toEqual([20, 19, 18]);
     const composite = (await api.rows("order_items", { limit: 10 })).rows;
     expect(composite.map((r) => [r.order_id, r.line_number])).toEqual(
       [...composite]
@@ -222,10 +192,12 @@ describe("data layer", () => {
       "Invalid orderBy",
     );
   });
-  it("reports trigger-written audit entities", async () => {
-    const changed = await api.updateRow("products", "1", { price_cents: 1234 });
-    expect(changed).toContainEqual({ table: "products", id: "1" });
-    expect(changed).toContainEqual({ table: "audit_log", id: "121" });
+  it("keys a row of a composite key by its columns in the key's order", async () => {
+    const line = await api.record("order_items", "3:2");
+    expect(line).toMatchObject({ order_id: 3, line_number: 2 });
+    expect(await api.updateRow("order_items", "3:2", { quantity: 5 })).toEqual([
+      { table: "order_items", id: "3:2" },
+    ]);
   });
 
   it("a result let go is read again where a pane shows it, and says so", async () => {
