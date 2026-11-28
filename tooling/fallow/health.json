@@ -291,9 +291,6 @@
       }
     },
     "examples/markets/src/market/sim/news.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
       "complexity_moderate": {
         "count": 1
       },

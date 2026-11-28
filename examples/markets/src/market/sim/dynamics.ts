@@ -6,7 +6,7 @@
  * adding. An index has no row: it is its members (model.ts `indexLevel`).
  */
 import type { Bond, Equity, Fx } from "../types";
-import { IMPACT, type MarketEvent } from "./calendar";
+import { RELEASES, type MarketEvent } from "./calendar";
 import { SLOTS, YEAR_DAYS } from "./clock";
 import type { Member, SimInstrument } from "./instruments";
 import { gaussAt, hash, noise, STREAM, type Random } from "./random";
@@ -131,7 +131,7 @@ const equity: Dynamics<Equity> = {
     betas: [BETA.market, BETA.sector, BETA.own],
   }),
   trend: (seed, inst, day, move) => move + DRIFT + (newsDayOf(seed, inst, day)?.size ?? 0),
-  eventMove: (_, e) => (-e.surprise * IMPACT[e.kind].shares) / 100,
+  eventMove: (_, e) => (-e.surprise * RELEASES[e.kind].impact.shares) / 100,
   // About 0.4% of the shares change hands a day.
   dailyVolume: (inst, own) => inst.shares * 0.004 * own,
   trading(inst, own) {
@@ -156,7 +156,7 @@ const bond: Omit<Dynamics<Bond>, "dailyVolume" | "trading"> = {
     // An auction moves the ten-year most; the rest, the front end.
     const reach =
       e.kind === "auction" ? Math.exp(-(((inst.maturity - 10) / 8) ** 2)) : frontOf(inst.maturity);
-    return (e.surprise * IMPACT[e.kind].bp * reach) / 100;
+    return (e.surprise * RELEASES[e.kind].impact.bp * reach) / 100;
   },
   // A yield's move times roughly its duration.
   daySpread: (inst) => (Math.min(inst.maturity * 0.85, 18) * yieldDay(inst)) / 100,
@@ -200,7 +200,7 @@ const fx: Dynamics<Fx> = {
     slots: [4, 4],
     betas: [0.6 * dollarSide(inst), 0, 0.8],
   }),
-  eventMove: (inst, e) => (dollarSide(inst) * e.surprise * IMPACT[e.kind].usd) / 100,
+  eventMove: (inst, e) => (dollarSide(inst) * e.surprise * RELEASES[e.kind].impact.usd) / 100,
   dailyVolume: (inst, own) => (FX_VOLUME[inst.symbol] ?? 3e9) * (0.85 + 0.3 * own),
   trading: (_, own) => ({ spread: 6 + own.int(0, 6), rate: 2.5, lot: 100_000 }),
   lastIsMid: true,

@@ -11,9 +11,9 @@
  * No headline is used twice in a day, and no company has two announcements in one.
  */
 import { isBond } from "../classes";
-import type { Equity, Headline, Instrument } from "../types";
+import type { Equity, Headline } from "../types";
 import { DAY_MS, dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
-import { eventsOn, IMPACT, nextEvent, type EventKind, type MarketEvent } from "./calendar";
+import { eventsOn, KINDS, nextEvent, RELEASES, type EventKind, type MarketEvent } from "./calendar";
 import type { SimInstrument } from "./instruments";
 import { dollarSide } from "./dynamics";
 import type { Model } from "./model";
@@ -164,14 +164,15 @@ export function newsOf({ model, instruments }: NewsSource, day: number, wraps: b
   });
 
   // Releases: previews the day before and that morning, then the result.
-  for (const kind of ["jobs", "inflation", "decision"] as const) {
+  for (const kind of KINDS.filter((k) => RELEASES[k].previewDayBefore)) {
     const e = nextEvent(seed, day + 1, kind);
     if (e?.day === day + 1)
-      add(at(day, 16), ...preview(kind, `${weekdayOf(e.day)}'s`), symbolsOf(kind));
+      add(at(day, 16), ...preview(kind, `${weekdayOf(e.day)}'s`), RELEASES[kind].symbols);
   }
   for (const e of eventsOn(seed, day)) {
-    add(at(day, 7), ...preview(e.kind, "today's"), symbolsOf(e.kind));
-    add(dayStart(day) + (e.slot + 2) * SLOT_MS, ...result(e, model, bySymbol), symbolsOf(e.kind));
+    const { symbols } = RELEASES[e.kind];
+    add(at(day, 7), ...preview(e.kind, "today's"), symbols);
+    add(dayStart(day) + (e.slot + 2) * SLOT_MS, ...result(e, model, bySymbol), symbols);
   }
 
   // The market as it stands, from its prices then (today), or the day's close (an earlier day).
@@ -290,87 +291,23 @@ function shuffle<T>(items: readonly T[], r: ReturnType<typeof createRandom>): T[
   return out;
 }
 
-function symbolsOf(kind: EventKind): string[] {
-  return kind === "auction" ? ["GOV10Y"] : ["GOV2Y", "GOV10Y", "EURUSD"];
-}
-
-const NAMES: Record<EventKind, string> = {
-  jobs: "jobs report",
-  inflation: "inflation figures",
-  retail: "retail sales figures",
-  decision: "central bank's rate decision",
-  auction: "ten-year auction",
-};
-const WATCH: Record<EventKind, string> = {
-  jobs: "Economists expect hiring to hold steady; the two-year yield is the one to watch.",
-  inflation: "Economists expect the core rate to ease by a tenth.",
-  retail: "Spending is expected to have risen modestly.",
-  decision: "No change is expected; traders will read the statement for the next move.",
-  auction: "Dealers expect solid demand for the sale.",
-};
-
 function preview(kind: EventKind, when: string): [string, string] {
-  return [`Traders look to ${when} ${NAMES[kind]}`, WATCH[kind]];
+  return [`Traders look to ${when} ${RELEASES[kind].name}`, RELEASES[kind].watch];
 }
 
-function result(e: MarketEvent, model: Model, bySymbol: Map<string, Instrument>): [string, string] {
+function result(
+  e: MarketEvent,
+  model: Model,
+  bySymbol: Map<string, SimInstrument>,
+): [string, string] {
   const s = e.surprise;
-  const hot = s > 0.3;
-  const cool = s < -0.3;
-  const two = bySymbol.get(e.kind === "auction" ? "GOV10Y" : "GOV2Y");
-  const moved = two && isBond(two) ? model.eventMove(two, e) * 100 : s * IMPACT[e.kind].bp;
-  const which = e.kind === "auction" ? "ten-year" : "two-year";
-  const yields = `The ${which} yield ${moved >= 0 ? "rose" : "fell"} ${bp(moved)} in minutes`;
+  const { impact, reports, result: words } = RELEASES[e.kind];
+  const threshold = words.threshold ?? 0.3;
+  const title = s > threshold ? words.hot : s < -threshold ? words.cool : words.flat;
+  const reported = bySymbol.get(reports.symbol);
+  const moved = reported && isBond(reported) ? model.eventMove(reported, e) * 100 : s * impact.bp;
+  const yields = `The ${reports.name} yield ${moved >= 0 ? "rose" : "fell"} ${bp(moved)} in minutes`;
   const dollar =
-    IMPACT[e.kind].usd && Math.abs(s) > 0.3
-      ? `, and the dollar ${s > 0 ? "firmed" : "eased"}.`
-      : ".";
-  const body = `${yields}${dollar}`;
-  switch (e.kind) {
-    case "jobs":
-      return [
-        hot
-          ? "Hiring beats forecasts; yields jump"
-          : cool
-            ? "Hiring slows more than expected; yields fall"
-            : "Hiring in line with forecasts",
-        body,
-      ];
-    case "inflation":
-      return [
-        hot
-          ? "Inflation runs hotter than forecast"
-          : cool
-            ? "Inflation cools more than expected"
-            : "Inflation in line with forecasts",
-        body,
-      ];
-    case "retail":
-      return [
-        hot
-          ? "Retail sales beat forecasts"
-          : cool
-            ? "Retail sales fall short of forecasts"
-            : "Retail sales in line with forecasts",
-        body,
-      ];
-    case "decision":
-      return [
-        s > 0.6
-          ? "Central bank holds rates, but warns it could raise them again"
-          : s < -0.6
-            ? "Central bank cuts rates by a quarter point"
-            : "Central bank holds rates, as expected",
-        body,
-      ];
-    case "auction":
-      return [
-        hot
-          ? "Weak demand at the ten-year auction lifts yields"
-          : cool
-            ? "Strong demand at the ten-year auction"
-            : "Ten-year auction draws average demand",
-        body,
-      ];
-  }
+    impact.usd && Math.abs(s) > 0.3 ? `, and the dollar ${s > 0 ? "firmed" : "eased"}.` : ".";
+  return [title, `${yields}${dollar}`];
 }
