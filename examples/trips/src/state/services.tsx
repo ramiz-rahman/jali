@@ -1,7 +1,7 @@
 /**
  * The app's services beside Jali: the plan and every change to it, what Explore is showing, the place the person
  * last asked to see, and how to tell the person something. Panes read them from context; the workspace's commands
- * get them when it is made (workspace/workspace.ts).
+ * get them when it is made (create-trips-jali.ts).
  */
 import { createContext, useContext, type ReactNode } from "react";
 import type { Plan } from "../trip/plan";

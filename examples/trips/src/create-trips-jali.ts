@@ -7,16 +7,16 @@ import { createJali, type Jali, type JaliOptions } from "jali-layout";
 import { defaultFeatures } from "jali-layout/features";
 import { popOut } from "jali-layout/pop-out";
 import { makerCommand } from "@jali-examples/shared/maker/maker";
-import { budget } from "../panes/budget/budget";
-import { day } from "../panes/day/day";
-import { explore } from "../panes/explore/explore";
-import { launcher } from "../panes/launcher/launcher";
-import { map } from "../panes/map/map";
-import { place } from "../panes/place/place";
-import { trip } from "../panes/trip/trip";
-import type { Services } from "../state/services";
-import { KEYMAP, tripCommands } from "./commands";
-import { presets } from "./presets";
+import { budget } from "./panes/budget/budget";
+import { day } from "./panes/day/day";
+import { explore } from "./panes/explore/explore";
+import { launcher } from "./panes/launcher/launcher";
+import { map } from "./panes/map/map";
+import { place } from "./panes/place/place";
+import { trip } from "./panes/trip/trip";
+import type { Services } from "./state/services";
+import { KEYMAP, tripCommands } from "./workspace/commands";
+import { presets } from "./workspace/presets";
 
 export const kinds = [trip, map, day, place, explore, budget];
 

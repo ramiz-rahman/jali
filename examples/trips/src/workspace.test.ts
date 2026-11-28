@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { listCommands, type Jali } from "jali-layout";
 import { chooserRequest, testJaliOptions } from "jali-layout/testing";
-import { createServices } from "../state/services";
-import { DEFAULT_PLAN, dayOf } from "../trip/plan";
-import { currentPlace, selectPlace, showDay } from "./hub";
-import { dayRef, placeRef, WHOLE_TRIP } from "./refs";
-import { createTripsJali, kinds } from "./workspace";
+import { createServices } from "./state/services";
+import { DEFAULT_PLAN, dayOf } from "./trip/plan";
+import { currentPlace, selectPlace, showDay } from "./workspace/hub";
+import { dayRef, placeRef, WHOLE_TRIP } from "./workspace/refs";
+import { createTripsJali, kinds } from "./create-trips-jali";
 
 /** The app's workspace with nothing shared: a memory address and storage, a fixed size, no DOM focus. */
 function testJali({ search = "", width = 1440, height = 900 } = {}) {

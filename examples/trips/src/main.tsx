@@ -12,7 +12,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./shell/app";
 import { notify } from "./shell/toasts";
 import { createServices } from "./state/services";
-import { createTripsJali } from "./workspace/workspace";
+import { createTripsJali } from "./create-trips-jali";
 
 const services = createServices({ notify });
 const jali = createTripsJali(services);
