@@ -57,6 +57,10 @@ const MOVES: Record<string, (at: number, last: number) => number> = {
   End: (_, last) => last,
 };
 
+/** The move a plain key makes in a list of `count` rows, if it makes one. */
+const moveFor = (e: KeyboardEvent, count: number) =>
+  e.metaKey || e.ctrlKey || e.altKey || !count ? undefined : MOVES[e.key];
+
 /** Whether `e` is the key `keys` names ("Alt+ArrowUp", "Space", "M"). Shift is free, so "M" is m or M. */
 function isKey(e: KeyboardEvent, keys: string): boolean {
   const parts = keys.split("+");
@@ -87,16 +91,25 @@ export function useCursorList<T>({
     if (list?.contains(document.activeElement) && document.activeElement !== row) row.focus();
   }, [cursor, at, keepInView]);
 
-  /** The keys on the list: a move, Enter, or one of its actions. Anything else goes on to the workspace. */
-  const onKeyDown = (e: KeyboardEvent) => {
-    const move = !e.metaKey && !e.ctrlKey && !e.altKey && items.length ? MOVES[e.key] : undefined;
+  /** Does what a key does on the list (a move, Enter, or one of its actions); false when the key isn't the list's. */
+  const handle = (e: KeyboardEvent): boolean => {
+    const move = moveFor(e, items.length);
+    if (move) {
+      onMove(items[Math.max(0, Math.min(items.length - 1, move(at, items.length - 1)))]!);
+      return true;
+    }
+    if (isKey(e, "Enter") && cursor !== null) {
+      onOpen(cursor);
+      return true;
+    }
     const action = actions.find((a) => a.keys.some((k) => isKey(e, k)));
-    if (move) onMove(items[Math.max(0, Math.min(items.length - 1, move(at, items.length - 1)))]!);
-    else if (isKey(e, "Enter") && cursor !== null) onOpen(cursor);
-    else if (action) {
-      if (!action.disabled) action.run();
-    } else return;
-    e.preventDefault();
+    if (action && !action.disabled) action.run();
+    return !!action;
+  };
+
+  /** The keys on the list. Anything that isn't the list's goes on to the workspace. */
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (handle(e)) e.preventDefault();
   };
 
   const setRow = useCallback(

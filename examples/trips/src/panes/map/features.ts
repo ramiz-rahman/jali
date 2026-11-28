@@ -9,7 +9,7 @@ import { centroid } from "../../trip/nearby";
 import { mustPlace, placeById, type Place } from "../../trip/places";
 import { daysIn, type Day, type Plan } from "../../trip/plan";
 import type { DaySummary, TripSummary } from "../../trip/summary";
-import { dayColor } from "../../ui/colors";
+import { dayColor } from "../../ui/lib/colors";
 import { WHOLE_TRIP } from "../../workspace/refs";
 
 export type Theme = "light" | "dark";

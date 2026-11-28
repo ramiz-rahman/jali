@@ -4,8 +4,8 @@ import { useServices } from "../../state/services";
 import { modeName, wordsFor } from "../../trip/modes";
 import { mustPlace } from "../../trip/places";
 import { FLIGHT, type Leg } from "../../trip/travel";
-import * as f from "../../ui/format";
-import { modeIcon } from "../../ui/icons";
+import * as f from "../../trip/format";
+import { modeIcon } from "../../ui/lib/icons";
 
 export function LegRow({ leg }: { leg: Leg }) {
   return leg.mode === "flight" ? <FlightLeg leg={leg} /> : <RideLeg leg={leg} />;

@@ -16,12 +16,13 @@ import {
 import { useServices, useSummary } from "../../state/services";
 import { CITIES, CITY } from "../../trip/cities";
 import { dayNumber, daysIn, hotelOf } from "../../trip/plan";
-import { useCursorList } from "../../ui/cursor-list";
-import { useDropDay } from "../../ui/drag";
-import * as f from "../../ui/format";
+import { useCursorList } from "../../ui/lib/cursor-list";
+import { useDropDay } from "../../ui/lib/drag";
+import * as f from "../../trip/format";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
-import { bringDayIntoView, selectPlace, showDay } from "../../workspace/hub";
+import { scrollIntoRow } from "../../ui/lib/scroll-into-row";
+import { dayPaneOf, selectPlace, showDay } from "../../workspace/hub";
 import { dayNumberOf, dayRef, KIND } from "../../workspace/refs";
 import { BudgetSummary } from "./budget-summary";
 import { DayRow } from "./day-row";
@@ -46,7 +47,8 @@ function TripPane({ node, focused, select, inPeek }: PaneProps) {
     setCursor(n);
     select(dayRef(n));
     // Where the days sit in a row that scrolls (Days), the one chosen comes into view; focus stays here.
-    bringDayIntoView(jali, n);
+    const pane = dayPaneOf(jali.model(), n);
+    if (pane) scrollIntoRow(pane.id);
   };
 
   const list = useCursorList({
@@ -99,7 +101,7 @@ function TripPane({ node, focused, select, inPeek }: PaneProps) {
         </p>
         <h3 className="trip-city">{plan.name}</h3>
         <p className="trip-dates">
-          {f.day(first.date)} to {f.day(last.date)} {last.date.slice(0, 4)}
+          {f.date(first.date)} to {f.date(last.date)} {last.date.slice(0, 4)}
         </p>
         <div className="trip-hotels">
           {cities.map(({ c, hotel }) => (

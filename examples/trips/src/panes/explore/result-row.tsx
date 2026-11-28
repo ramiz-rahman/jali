@@ -1,10 +1,10 @@
 /** A result in Explore: the place's own button (photo, name, what and where, how far, its price), and + beside it. */
 import { CheckIcon, PlusIcon } from "@phosphor-icons/react";
 import type { Standing } from "../../trip/plan";
-import type { RowProps } from "../../ui/cursor-list";
-import * as f from "../../ui/format";
+import type { RowProps } from "../../ui/lib/cursor-list";
+import * as f from "../../trip/format";
 import { DayMark } from "../../ui/atoms/day-mark";
-import { CATEGORY_ICON } from "../../ui/icons";
+import { CATEGORY_ICON } from "../../ui/lib/icons";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
 import type { Result } from "./filters";

@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { runCommand, type Jali } from "jali-layout";
 import { JaliRoot, JaliView, useJali } from "jali-layout/react";
 import { ServicesProvider, type Services } from "../state/services";
-import { useDrag } from "../ui/drag";
+import { useDrag } from "../ui/lib/drag";
 import { StatusLine } from "./status-line";
 import { Toasts } from "./toasts";
 import { TopBar } from "./top-bar";

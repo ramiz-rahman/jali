@@ -112,23 +112,9 @@ function show(jali: Jali, ref: ObjectRef): NodeId | undefined {
 /** The panes that list the days, and so can lead a day plan and a map: the overview and the budget. */
 const DAY_LISTS: readonly string[] = [KIND.trip, KIND.budget];
 
-/**
- * Bring the pane that shows day `n` into view where it sits in a row that scrolls (the week, in Days), without moving
- * focus: choosing a day in the overview, by a click or J and K, shows it, and the keys stay in the list. The row is
- * the nearest ancestor that scrolls sideways; the browser scrolls it and Jali records where it rests.
- */
-export function bringDayIntoView(jali: Jali, n: number) {
-  const pane = jali.model().panes.find((p) => dayNumberOf(p.ref) === n);
-  const el = pane && document.querySelector<HTMLElement>(`[data-pane="${CSS.escape(pane.id)}"]`);
-  let row = el?.parentElement;
-  while (row && !/(auto|scroll)/.test(getComputedStyle(row).overflowX)) row = row.parentElement;
-  if (!el || !row) return;
-  const box = row.getBoundingClientRect();
-  const r = el.getBoundingClientRect();
-  const by = r.left < box.left ? r.left - box.left : r.right > box.right ? r.right - box.right : 0;
-  const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (by) row.scrollBy({ left: by, behavior: smooth ? "smooth" : "auto" });
-}
+/** The day pane that shows day `n`, if one is open. */
+export const dayPaneOf = (m: JaliModel, n: number): PaneOf | undefined =>
+  m.panes.find((p) => dayNumberOf(p.ref) === n);
 
 /**
  * Bring day `n` into view: the day pane showing it, else the following day of a list of days (the focused one
@@ -137,7 +123,7 @@ export function bringDayIntoView(jali: Jali, n: number) {
 export function showDay(jali: Jali, n: number): NodeId | undefined {
   const m = jali.model();
   const ref = dayRef(n);
-  const exact = m.panes.find((p) => dayNumberOf(p.ref) === n);
+  const exact = dayPaneOf(m, n);
   if (exact) return jali.actions.focus(exact.id).pane;
   const focused = jali.get().view.focused;
   const lists = m.panes.filter((p) => DAY_LISTS.includes(p.ref.kind));

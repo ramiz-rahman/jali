@@ -17,9 +17,9 @@ import {
 import { stringIn } from "../../state/saved";
 import { useSummary } from "../../state/services";
 import { dayNumber } from "../../trip/plan";
-import { useCursorList } from "../../ui/cursor-list";
+import { useCursorList } from "../../ui/lib/cursor-list";
 import { BUDGET_CATEGORIES, BUDGET_LABEL, SPENDING } from "../../trip/budget";
-import * as f from "../../ui/format";
+import * as f from "../../trip/format";
 import { Segmented } from "../../ui/atoms/segmented";
 import { showDay } from "../../workspace/hub";
 import { dayNumberOf, dayRef, KIND } from "../../workspace/refs";

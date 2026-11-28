@@ -8,7 +8,7 @@ import type { Services } from "../state/services";
 import { CATEGORY_ONE, isPlannable, PLACES, type Place } from "../trip/places";
 import { CITY, type CityId } from "../trip/cities";
 import { dayWith, type Day, type Plan, type Standing } from "../trip/plan";
-import * as f from "../ui/format";
+import * as f from "../trip/format";
 
 /**
  * Ask for a day: only the days in `city`, when a place can only go there, and not day `except`. `hint` says
@@ -22,7 +22,7 @@ export function chooseDay(
   {
     except,
     city,
-    hint = (d) => `${f.day(d.date)}, ${CITY[d.city].name}, ${d.stops.length} stops`,
+    hint = (d) => `${f.date(d.date)}, ${CITY[d.city].name}, ${d.stops.length} stops`,
   }: { except?: number | undefined; city?: CityId; hint?: (d: Day) => string } = {},
 ) {
   jali.dialogs.choose({

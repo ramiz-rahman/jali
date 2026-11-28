@@ -11,8 +11,8 @@ import {
   TrainIcon,
   type Icon,
 } from "@phosphor-icons/react";
-import { isFerry, type Mode, type ModeOf } from "../trip/modes";
-import type { Category } from "../trip/places";
+import { isFerry, type Mode, type ModeOf } from "../../trip/modes";
+import type { Category } from "../../trip/places";
 
 export const CATEGORY_ICON: Record<Category, Icon> = {
   airport: AirplaneTiltIcon,

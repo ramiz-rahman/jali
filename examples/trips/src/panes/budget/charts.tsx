@@ -8,7 +8,7 @@ import type { KeyboardEvent } from "react";
 import { BUDGET_CATEGORIES, BUDGET_LABEL, SPENDING, type TripBudget } from "../../trip/budget";
 import type { TripSummary } from "../../trip/summary";
 import { DayMark } from "../../ui/atoms/day-mark";
-import * as f from "../../ui/format";
+import * as f from "../../trip/format";
 
 /** How the pane drives the list of days: the cursor, its keys and a press, from `useCursorList`. */
 export interface DayListProps {
@@ -55,7 +55,7 @@ export function ByDay({ summary, list }: { summary: TripSummary; list: DayListPr
             <DayMark n={d.n} size="sm" />
             <span>
               <span className="sr-only">Day {d.n}, </span>
-              <b>{f.day(day.date)}</b>
+              <b>{f.date(day.date)}</b>
             </span>
           </span>
           <span className="bar">

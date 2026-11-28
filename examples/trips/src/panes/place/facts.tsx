@@ -10,7 +10,7 @@ import { minutesToStops } from "../../trip/nearby";
 import { isPlannable, type Category, type Place } from "../../trip/places";
 import { daysIn, hotelOf, type Plan } from "../../trip/plan";
 import { leg } from "../../trip/travel";
-import * as f from "../../ui/format";
+import * as f from "../../trip/format";
 
 /** What a place's price buys. An airport has none. */
 const PRICE_LABEL: Partial<Record<Category, string>> = {

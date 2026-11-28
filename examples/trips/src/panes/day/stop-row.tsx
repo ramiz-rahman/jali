@@ -3,9 +3,9 @@ import type { PointerEvent } from "react";
 import { AirplaneTiltIcon, DotsSixVerticalIcon, HouseLineIcon } from "@phosphor-icons/react";
 import type { Place } from "../../trip/places";
 import type { Step, StepRole } from "../../trip/plan";
-import type { RowProps } from "../../ui/cursor-list";
-import * as f from "../../ui/format";
-import { CATEGORY_ICON } from "../../ui/icons";
+import type { RowProps } from "../../ui/lib/cursor-list";
+import * as f from "../../trip/format";
+import { CATEGORY_ICON } from "../../ui/lib/icons";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
 

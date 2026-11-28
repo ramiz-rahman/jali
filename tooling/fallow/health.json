@@ -1135,11 +1135,6 @@
         "count": 1
       }
     },
-    "examples/trips/src/ui/cursor-list.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "packages/core/src/actions/follow.ts": {
       "complexity_moderate": {
         "count": 1

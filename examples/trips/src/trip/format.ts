@@ -1,4 +1,4 @@
-/** How the app writes money, time, distance and dates. */
+/** How the trip writes money, time, distance and dates: plain words with no React, so the toasts say them too. */
 
 // US dollars, the trip's one currency (prices are Thai, made up, and shown in dollars).
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -42,7 +42,7 @@ function calendarDate(iso: string): Date {
 }
 
 /** "Thu 15 Apr", from an ISO date. */
-export const day = (iso: string) =>
+export const date = (iso: string) =>
   calendarDate(iso).toLocaleDateString("en-GB", {
     weekday: "short",
     day: "numeric",
@@ -50,5 +50,5 @@ export const day = (iso: string) =>
   });
 
 /** "Thursday 15 April". */
-export const dayLong = (iso: string) =>
+export const dateLong = (iso: string) =>
   calendarDate(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });

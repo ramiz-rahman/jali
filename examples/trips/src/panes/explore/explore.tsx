@@ -14,7 +14,7 @@ import { CITIES, CITY } from "../../trip/cities";
 import { dayCentre } from "../../trip/nearby";
 import { CATEGORY_LABEL, placeById } from "../../trip/places";
 import { dayOf, standingOf } from "../../trip/plan";
-import { useCursorList } from "../../ui/cursor-list";
+import { useCursorList } from "../../ui/lib/cursor-list";
 import { Field } from "../../ui/molecules/field";
 import { Empty } from "../../ui/atoms/empty";
 import { Segmented } from "../../ui/atoms/segmented";

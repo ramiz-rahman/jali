@@ -20,7 +20,7 @@ import {
 } from "../trip/plan";
 import { summarise } from "../trip/summary";
 import { legKey, type Leg } from "../trip/travel";
-import * as f from "../ui/format";
+import * as f from "../trip/format";
 import type { PlanStore } from "./plan-store";
 
 /** A short message for the person, with an optional Undo. */

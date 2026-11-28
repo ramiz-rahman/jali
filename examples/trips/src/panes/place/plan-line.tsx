@@ -9,7 +9,7 @@ import { useServices } from "../../state/services";
 import { CITY } from "../../trip/cities";
 import type { Category, Place } from "../../trip/places";
 import { daysIn, dayWith, hotelOf, standingOf, transferDay, type Plan } from "../../trip/plan";
-import * as f from "../../ui/format";
+import * as f from "../../trip/format";
 import { DayMark } from "../../ui/atoms/day-mark";
 import { offerPlace } from "../../workspace/choosers";
 
@@ -76,7 +76,7 @@ function StopLine({ p, plan }: LineProps) {
           <span>
             <span className="sr-only">Day {day.n}, </span>
             Stop {index + 1} of {day.stops.length}
-            <span className="muted">, {f.day(day.date)}</span>
+            <span className="muted">, {f.date(day.date)}</span>
           </span>
         </p>
         <div className="place-actions">

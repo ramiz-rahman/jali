@@ -22,10 +22,10 @@ import { cents } from "../../trip/money";
 import { mustPlace } from "../../trip/places";
 import { dayNumber } from "../../trip/plan";
 import type { DaySummary } from "../../trip/summary";
-import { useCursorList } from "../../ui/cursor-list";
-import { useTopOnChange } from "../../ui/scroll-top";
-import { startStopDrag, useDraggedFrom, useDropIndex } from "../../ui/drag";
-import * as f from "../../ui/format";
+import { useCursorList } from "../../ui/lib/cursor-list";
+import { useTopOnChange } from "../../ui/lib/scroll-top";
+import { startStopDrag, useDraggedFrom, useDropIndex } from "../../ui/lib/drag";
+import * as f from "../../trip/format";
 import { DayMark } from "../../ui/atoms/day-mark";
 import { Empty } from "../../ui/atoms/empty";
 import { Stat } from "../../ui/atoms/stat";
@@ -153,7 +153,7 @@ function DayBody({
         <DayMark n={day.n} size="lg" />
         <div className="day-head-text">
           <p className="day-date">
-            {f.dayLong(day.date)}, {day.from ? `${CITY[day.from].name} to ${city}` : city}
+            {f.dateLong(day.date)}, {day.from ? `${CITY[day.from].name} to ${city}` : city}
           </p>
           <h3 className="day-title">{day.title}</h3>
         </div>

@@ -1,5 +1,5 @@
 import type { TripBudget } from "../../trip/budget";
-import * as f from "../../ui/format";
+import * as f from "../../trip/format";
 
 /** The money so far: planned against the budget, as a figure and a meter, and the days over their allowance. */
 export function BudgetSummary({ budget }: { budget: TripBudget }) {

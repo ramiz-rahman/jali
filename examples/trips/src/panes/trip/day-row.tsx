@@ -2,7 +2,7 @@
 import { AirplaneTiltIcon, WarningIcon } from "@phosphor-icons/react";
 import type { DaySummary } from "../../trip/summary";
 import { DayMark } from "../../ui/atoms/day-mark";
-import * as f from "../../ui/format";
+import * as f from "../../trip/format";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
 
@@ -36,7 +36,7 @@ export function DayRow({
     >
       <DayMark n={d.n} />
       <span className="trip-day-text">
-        <span className="trip-day-date">{f.day(d.date)}</span>
+        <span className="trip-day-date">{f.date(d.date)}</span>
         <span className="trip-day-title">{d.title}</span>
         <DayStrip stops={d.stops} />
         <span className="trip-day-meta">

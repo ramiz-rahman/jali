@@ -7,7 +7,7 @@ import { wordsFor } from "../../trip/modes";
 import { neighbours } from "../../trip/nearby";
 import { CATEGORY_LABEL, type Place } from "../../trip/places";
 import { standingOf } from "../../trip/plan";
-import * as f from "../../ui/format";
+import * as f from "../../trip/format";
 import { DayMark } from "../../ui/atoms/day-mark";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";

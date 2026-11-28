@@ -5,7 +5,7 @@
 import type { Command } from "jali-layout";
 import type { Services } from "../state/services";
 import { summarise } from "../trip/summary";
-import * as f from "../ui/format";
+import * as f from "../trip/format";
 import { chooseDay, choosePlace, offerPlace } from "./choosers";
 import { selectPlace, showDay } from "./hub";
 import { toggleTheme } from "./theme";
