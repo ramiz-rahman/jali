@@ -128,29 +128,31 @@
    at its end. */
 .item-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px 16px;
   padding: 14px 0 16px;
   border-top: 1px solid var(--line);
 }
+/* Short of width, the persona switch goes under the facts before the facts break their line. When they do break,
+   each line starts flush: every fact has its hairline and gap before it, and the band starts that far to the left,
+   clipped, so the first fact of each line hides them. */
 .item-facts {
   display: flex;
   flex-wrap: wrap;
   row-gap: 12px;
-  margin: 0;
+  margin: 0 0 0 -29px;
   min-width: 0;
+  overflow: hidden;
 }
 .item-facts > div {
   display: grid;
+  align-content: start;
   gap: 2px;
   min-width: 0;
   padding: 0 28px;
   border-left: 1px solid var(--line);
-}
-.item-facts > div:first-child {
-  padding-left: 0;
-  border-left: 0;
 }
 .item-facts dt {
   font-size: var(--type-caption);
@@ -329,8 +331,8 @@
 }
 
 /* A narrow header (a tablet, or the queue open beside a small window): the decision moves to its own line under the
-   name, where it has the width, and the chevron stays at the top right; the facts two by two. */
-@container item-head (max-width: 680px) {
+   name, where it has the width, and the chevron stays at the top right. Narrower still, the facts two by two. */
+@container item-head (max-width: 980px) {
   .item-head:not([data-compact]) .item-id {
     flex-wrap: wrap;
   }
@@ -346,8 +348,11 @@
     justify-items: start;
     margin-left: 82px;
   }
+}
+@container item-head (max-width: 680px) {
   .item-head:not([data-compact]) .item-facts {
     display: grid;
+    margin-left: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 20px;
   }
@@ -394,6 +399,10 @@
 .item-head[data-compact] .item-facts > div:not([data-fact="amount"]),
 .item-head[data-compact] .item-facts dt {
   display: none;
+}
+.item-head[data-compact] .item-facts > div {
+  padding: 0;
+  border-left: 0;
 }
 .item-head[data-compact] .item-facts dd {
   font-size: var(--type-title);
@@ -464,7 +473,9 @@
     flex-wrap: wrap;
     gap: 12px 14px;
   }
+  /* The photo beside the name's first line, however many lines the name and address take. */
   .item-head:not([data-compact]) .item-photo {
+    align-self: flex-start;
     width: 48px;
     height: 48px;
     font-size: var(--type-name);
