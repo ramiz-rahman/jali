@@ -20,7 +20,7 @@ import { bookOf } from "./book";
 import { dayOf, dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
 import { createDailyBars, DAYS_SHOWN, pathBars, SLOTTED_DAYS } from "./history";
 import { INSTRUMENTS, type SimInstrument } from "./instruments";
-import { createLive, round, type Live, type Print } from "./live";
+import { createLive, newSlot, round, type Live, type Print } from "./live";
 import { createModel, indexLevel, SHAPE } from "./model";
 import { newsOf, type Dated } from "./news";
 import { createRandom, noise, seedOf, STREAM } from "./random";
@@ -81,7 +81,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     for (const l of all) {
       l.path = model.pathOf(l.inst, d);
       l.cum = totals(l);
-      l.slot = -1;
+      l.slot = newSlot(-1);
     }
     minuteBars.clear();
     // Yesterday's news and today's, each numbered by its day so a headline keeps its id.
@@ -168,17 +168,6 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     return [bid, round(bid + spread, inst.decimals)];
   }
 
-  function enterSlot(l: Live, k: number) {
-    l.slot = k;
-    l.micro = microOf(l, k);
-    l.prints = printsOf(l, k);
-    l.printed = 0;
-    l.slotVolume = 0;
-    l.slotTurnover = 0;
-    l.slotHigh = -Infinity;
-    l.slotLow = Infinity;
-  }
-
   const tradeOf = (l: Live, k: number, i: number, p: Print, at: number): Trade => ({
     id: (day * SLOTS + k) * 128 + i,
     symbol: l.inst.symbol,
@@ -220,20 +209,20 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     for (const l of members) {
       l.moved = false;
       l.traded = false;
-      const next = detailed && l.slot !== -1 && k === l.slot + 1;
+      const next = detailed && l.slot.k !== -1 && k === l.slot.k + 1;
       // A tick on into the next slot: the last slot's late trades print first.
       if (next) printUpTo(l, TICKS - 1, detailed);
-      if (l.slot !== k) {
+      if (l.slot.k !== k) {
         const jumped = !next;
-        enterSlot(l, k);
+        l.slot = newSlot(k, microOf(l, k), printsOf(l, k));
         if (jumped) {
           l.trades = null;
-          l.last = lastBefore(l, k) ?? price(l, l.micro[0]!);
+          l.last = lastBefore(l, k) ?? price(l, l.slot.micro[0]!);
         }
       }
       const before = l.mid;
-      l.mid = l.micro[j]!;
-      const [bid, ask] = touchAt(l, l.micro, j);
+      l.mid = l.slot.micro[j]!;
+      const [bid, ask] = touchAt(l, l.slot.micro, j);
       if (bid !== l.bid || ask !== l.ask || l.mid !== before) l.moved = true;
       l.bid = bid;
       l.ask = ask;
@@ -241,8 +230,8 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       l.bidSize = lots(l.size * (2 + 4 * noise(seed, STREAM.bidSize, l.h, day, k, j)));
       l.askSize = lots(l.size * (2 + 4 * noise(seed, STREAM.askSize, l.h, day, k, j)));
       const p = price(l, l.mid);
-      l.slotHigh = Math.max(l.slotHigh, p);
-      l.slotLow = Math.min(l.slotLow, p);
+      l.slot.high = Math.max(l.slot.high, p);
+      l.slot.low = Math.min(l.slot.low, p);
 
       printUpTo(l, j, detailed);
       if (l.lastIsMid) setLast(l, round(p, l.inst.decimals));
@@ -250,11 +239,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     }
 
     for (const l of indices) {
-      if (l.slot !== k) {
-        l.slot = k;
-        l.slotHigh = -Infinity;
-        l.slotLow = Infinity;
-      }
+      if (l.slot.k !== k) l.slot = newSlot(k);
       const level = indexLevel(
         l.inst,
         model.membersOf(l.inst),
@@ -265,8 +250,8 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       l.mid = level;
       l.bid = l.ask = rounded;
       if (l.moved) setLast(l, rounded);
-      l.slotHigh = Math.max(l.slotHigh, rounded);
-      l.slotLow = Math.min(l.slotLow, rounded);
+      l.slot.high = Math.max(l.slot.high, rounded);
+      l.slot.low = Math.min(l.slot.low, rounded);
       if (l.moved) l.quote = null;
     }
 
@@ -280,16 +265,16 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
 
   /** The slot's trades whose ticks have come, up to tick `j`. */
   function printUpTo(l: Live, j: number, detailed: boolean) {
-    while (l.printed < l.prints.length && l.prints[l.printed]!.tick <= j) {
-      const print = l.prints[l.printed]!;
-      const [bid, ask] = touchAt(l, l.micro, print.tick);
+    while (l.slot.printed < l.slot.prints.length && l.slot.prints[l.slot.printed]!.tick <= j) {
+      const print = l.slot.prints[l.slot.printed]!;
+      const [bid, ask] = touchAt(l, l.slot.micro, print.tick);
       const at = print.side === "buy" ? ask : bid;
-      const trade = tradeOf(l, l.slot, l.printed, print, at);
-      l.printed++;
-      l.slotVolume += print.size;
-      l.slotTurnover += print.size * at;
-      l.slotHigh = Math.max(l.slotHigh, at);
-      l.slotLow = Math.min(l.slotLow, at);
+      const trade = tradeOf(l, l.slot.k, l.slot.printed, print, at);
+      l.slot.printed++;
+      l.slot.volume += print.size;
+      l.slot.turnover += print.size * at;
+      l.slot.high = Math.max(l.slot.high, at);
+      l.slot.low = Math.min(l.slot.low, at);
       if (!l.lastIsMid) setLast(l, at);
       l.traded = true;
       if (detailed && l.trades) {
@@ -317,12 +302,12 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
 
   function quoteOf(l: Live): Quote {
     if (l.quote) return l.quote;
-    const k = l.slot;
+    const { k } = l.slot;
     const prevLevel = l.path.at[0]!;
     const prevClose = price(l, prevLevel);
-    const volume = l.cum.volume[k]! + l.slotVolume;
-    const high = Math.max(l.cum.high[k]!, l.slotHigh, l.last);
-    const low = Math.min(l.cum.low[k]!, l.slotLow, l.last);
+    const volume = l.cum.volume[k]! + l.slot.volume;
+    const high = Math.max(l.cum.high[k]!, l.slot.high, l.last);
+    const low = Math.min(l.cum.low[k]!, l.slot.low, l.last);
     const change = l.last - prevClose;
     l.quote = {
       symbol: l.inst.symbol,
@@ -339,7 +324,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       low,
       prevClose,
       volume,
-      vwap: volume ? (l.cum.turnover[k]! + l.slotTurnover) / volume : l.last,
+      vwap: volume ? (l.cum.turnover[k]! + l.slot.turnover) / volume : l.last,
       tickDir: l.tickDir,
       time: now,
       ...(isBond(l.inst) ? { yield: { pct: l.mid, changeBp: (l.mid - prevLevel) * 100 } } : {}),
@@ -351,11 +336,11 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     if (l.trades) return l.trades;
     const out: Trade[] = [];
     // The slot in progress, as far as it has printed, then the slots before it.
-    l.prints.slice(0, l.printed).forEach((p, i) => {
-      const [bid, ask] = touchAt(l, l.micro, p.tick);
-      out.unshift(tradeOf(l, l.slot, i, p, p.side === "buy" ? ask : bid));
+    l.slot.prints.slice(0, l.slot.printed).forEach((p, i) => {
+      const [bid, ask] = touchAt(l, l.slot.micro, p.tick);
+      out.unshift(tradeOf(l, l.slot.k, i, p, p.side === "buy" ? ask : bid));
     });
-    for (let s = l.slot - 1; s >= Math.max(0, l.slot - TAPE_SLOTS) && out.length < TAPE; s--)
+    for (let s = l.slot.k - 1; s >= Math.max(0, l.slot.k - TAPE_SLOTS) && out.length < TAPE; s--)
       out.push(...slotTrades(l, s).reverse());
     l.trades = out.slice(0, TAPE);
     return l.trades;
@@ -364,7 +349,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
   // Today's whole minutes, kept as they finish: they never change.
   const minuteBars = new Map<string, Bar[]>();
   function todayBars(l: Live): Bar[] {
-    const k = l.slot;
+    const { k } = l.slot;
     const whole = Math.floor(k / SLOTS_PER_MINUTE);
     let done = minuteBars.get(l.inst.symbol);
     if (!done) {
@@ -392,9 +377,9 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       time: dayStart(day) + from * SLOT_MS,
       open,
       close,
-      high: Math.max(part?.high ?? open, l.slotHigh, open, close),
-      low: Math.min(part?.low ?? open, l.slotLow, open, close),
-      volume: (part?.volume ?? 0) + l.slotVolume,
+      high: Math.max(part?.high ?? open, l.slot.high, open, close),
+      low: Math.min(part?.low ?? open, l.slot.low, open, close),
+      volume: (part?.volume ?? 0) + l.slot.volume,
     };
     return [...done, current];
   }
