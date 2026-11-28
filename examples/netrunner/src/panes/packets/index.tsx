@@ -5,48 +5,34 @@
  * bytes, layers and ladder panes beside it follow. Enter opens the dissection, Space peeks; a capture of your own
  * opens by button or by dropping the file on the pane.
  */
-import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
-import {
-  definePane,
-  useCommands,
-  useJaliState,
-  usePaneState,
-  useTitle,
-  type PaneProps,
-} from "jali-layout/react";
-import { keyHint } from "jali-layout";
+import { useMemo, useRef, type KeyboardEvent } from "react";
+import { definePane, useCommands, usePaneState, useTitle, type PaneProps } from "jali-layout/react";
 import { Rows3 } from "lucide-react";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { Collapsible } from "#src/vendor/cyberspec/components/ui/collapsible.tsx";
-import { Select } from "#src/vendor/cyberspec/components/ui/select.tsx";
-import { TextField } from "#src/vendor/cyberspec/components/ui/text-field.tsx";
-import { CAPTURES, captureTitle, DEFAULT_COMPARISON } from "#src/packets/captures.ts";
+import { captureTitle } from "#src/packets/captures.ts";
 import { topLayer } from "#src/packets/fields.ts";
 import { parseFilter } from "#src/packets/filter.ts";
 import type { Capture, Packet } from "#src/packets/types.ts";
-import { FLAG_MEANS, isRetransmission } from "#src/packets/tcp-analysis.ts";
+import { FLAG_MEANS } from "#src/packets/tcp-analysis.ts";
 import { bare, listMove } from "#src/ui/lib/keys.ts";
 import { Empty } from "#src/ui/molecules/states.tsx";
 import { PaneBody } from "#src/ui/molecules/pane-body.tsx";
 import { CaptureGate } from "../packet-pane/gate";
-import { OpenButton, useOpenCapture, type OpenCapture } from "../packet-pane/open-capture";
+import { useOpenCapture, type OpenCapture } from "../packet-pane/open-capture";
 import { RecordSteps } from "./record-steps";
 import { useLab } from "../lab";
-import { bytes } from "../bytes";
-import { compare } from "../compare";
-import { ladder } from "../ladder";
-import { layers } from "../layers";
 import { packet } from "../packet";
-import { packetOf } from "../refs";
+import { isFlagged, listCommands } from "./commands";
 import { PacketTimeline } from "./timeline";
+import { Toolbar } from "./toolbar";
+import { usePacketCursor } from "./use-cursor";
 import { useVirtualRows } from "./virtual-rows";
 
 const packetsParams = { capture: String };
 
 /** Row heights match `--pk-row` in styles/panes/packets.css. */
 const ROWS = { wide: 28, narrow: 46, narrowBelow: 560, overscan: 12 };
-
-const isFlagged = (p: Packet) => p.analysis.length > 0;
 
 function PacketList(pane: PaneProps<typeof packetsParams>) {
   const { params, openHere } = pane;
@@ -87,92 +73,24 @@ function ListBody({
   );
   useTitle(`Packets · ${capture.title}`);
 
-  // The cursor is the list's selection in Jali.
-  const selected = useJaliState((s) => s.selection[node.id]?.ref);
-  const picked = packetOf(selected);
-  const cursorN = picked?.capture === capture.id ? picked.n : undefined;
-  const at = cursorN === undefined ? -1 : rows.findIndex((p) => p.n === cursorN);
-  const current = cursorN === undefined ? undefined : capture.packets[cursorN - 1];
-  // A packet of this capture by number, as the params the packet panes take.
-  const of = (n: number) => ({ capture: capture.id, n });
-  const moveTo = (n: number) => select(packet(of(n)));
-
-  // Nothing selected on this list yet (a new capture, or no following packet pane): start on the first row.
-  const first = rows[0]?.n;
-  useEffect(() => {
-    if (cursorN === undefined && first !== undefined)
-      select(packet({ capture: capture.id, n: first }));
-  }, [cursorN, first, capture.id, select]);
-
-  // A filter that hides the selected packet says so, once, as it changes: the detail keeps the packet, with Jali's
-  // "not in the current results" note. The whole capture is loaded, so "not in results" is known, not guessed.
-  const hidden = cursorN !== undefined && at < 0;
-  const reported = useRef(hidden);
-  useEffect(() => {
-    if (reported.current === hidden || cursorN === undefined) return;
-    reported.current = hidden;
-    select(packet({ capture: capture.id, n: cursorN }), hidden ? { inResults: false } : undefined);
-  }, [hidden, cursorN, capture.id, select]);
+  const cursor = usePacketCursor({ node, select, capture, rows });
+  const { cursorN, at, current, of, moveTo } = cursor;
 
   /** A tap or click picks a packet, and goes on to the dissection only when nothing following the list is on screen. */
   const pick = (n: number) => lab.show(packet(of(n)), "quiet");
-  const nextWhere = (test: (p: Packet) => boolean) => {
-    const from = cursorN ?? 0;
-    const next = rows.find((p) => p.n > from && test(p)) ?? rows.find(test);
-    if (next) moveTo(next.n);
-  };
-  const noPacket = current ? false : "No packet selected";
 
-  useCommands([
-    {
-      id: "open-packet",
-      title: current ? `Open packet ${current.n}'s dissection beside` : "Open dissection beside",
-      keys: keyHint("Enter"),
-      disabled: noPacket,
-      run: () => current && lab.open(packet(of(current.n))),
-    },
-    {
-      id: "open-bytes",
-      title: "Open bytes beside",
-      disabled: noPacket,
-      run: () => current && lab.open(bytes(of(current.n))),
-    },
-    {
-      id: "open-layers",
-      title: "Open layers beside",
-      disabled: noPacket,
-      run: () => current && lab.open(layers(of(current.n))),
-    },
-    {
-      id: "open-ladder",
-      title: "Open ladder diagram beside",
-      run: () => lab.open(ladder({ capture: capture.id })),
-    },
-    {
-      id: "compare",
-      title: "Compare TLS 1.3 over TCP with HTTP/3 over QUIC beside",
-      run: () => openBeside(compare(DEFAULT_COMPARISON)),
-    },
-    {
-      id: "next-retransmission",
-      title: "Next retransmission",
-      disabled: rows.some(isRetransmission) ? false : "No retransmissions in these packets",
-      run: () => nextWhere(isRetransmission),
-    },
-    {
-      id: "next-flagged",
-      title: "Next TCP analysis flag",
-      disabled: rows.some(isFlagged) ? false : "No TCP analysis flags in these packets",
-      run: () => nextWhere(isFlagged),
-    },
-    { id: "open-file", title: "Open a capture file…", run: file.pick },
-    {
-      id: "clear-filter",
-      title: "Clear the display filter",
-      disabled: filterText ? false : "No filter set",
-      run: () => setFilterText(""),
-    },
-  ]);
+  useCommands(
+    listCommands({
+      capture,
+      rows,
+      cursor,
+      lab,
+      openBeside,
+      pickFile: file.pick,
+      filterText,
+      clearFilter: () => setFilterText(""),
+    }),
+  );
 
   const list = useVirtualRows(rows.length, at, ROWS);
 
@@ -193,49 +111,19 @@ function ListBody({
   if (at >= 0 && (at < list.start || at >= list.end)) drawn.push(at);
   const cursorRow = rows[at];
   const optionId = (n: number) => `${node.id}-pk-${n}`;
-  const options = [
-    // Every built-in capture is generated, so a tag on each would say nothing; a file of your own is the one marked.
-    ...CAPTURES.map((c) => ({ value: c.id, label: c.title })),
-    ...(capture.madeUp
-      ? []
-      : [{ value: capture.id, label: capture.fileName ?? "Your file", code: "Your file" }]),
-  ];
   const count = (n: number) => n.toLocaleString("en");
 
   return (
     <>
-      <div className="pk-toolbar">
-        <Select
-          label="Capture"
-          options={options}
-          value={capture.id}
-          onValueChange={(v) => v && v !== capture.id && openHere(packets({ capture: v }))}
-        />
-        <TextField
-          label="Display filter"
-          value={filterText}
-          onValueChange={setFilterText}
-          placeholder="tcp, port 443, ip.addr==…"
-          clearable
-          error={filter.ok ? undefined : filter.error}
-          className="pk-filter"
-        />
-        {/* What the filter leaves, beside it. A filter that doesn't parse filters nothing: the count says so. Where
-            the capture came from is the picker's to say (a file of your own is tagged), and the dissection's. */}
-        <div className="pk-about">
-          <span className="pk-count" aria-live="polite">
-            {rows.length === capture.packets.length
-              ? `${count(capture.packets.length)} packets`
-              : `${count(rows.length)} of ${count(capture.packets.length)} packets`}
-            {filter.ok ? (
-              <span className="pk-format"> · {capture.format}</span>
-            ) : (
-              " · filter not applied"
-            )}
-          </span>
-          <OpenButton file={file} />
-        </div>
-      </div>
+      <Toolbar
+        capture={capture}
+        shown={rows.length}
+        filter={filter}
+        filterText={filterText}
+        setFilterText={setFilterText}
+        file={file}
+        onCapture={(id) => openHere(packets({ capture: id }))}
+      />
       {file.error || capture.warnings.length ? (
         <div className="pk-notes">
           {file.error ? (
