@@ -92,6 +92,9 @@ export async function request(
   }
 }
 
+/** Which way a transfer runs: the connection measures both, and so does M-Lab. */
+export type Direction = "download" | "upload";
+
 /** Bytes counted at a time (ms, `performance.now()`). */
 export type OnBytes = (bytes: number, now: number) => void;
 

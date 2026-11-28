@@ -19,10 +19,8 @@ import {
   type Place,
   type Server,
 } from "./mlab-model";
-import { failure, HttpError, request, socket } from "./http";
+import { failure, HttpError, request, socket, type Direction } from "./http";
 import { freeLink, takeLink } from "./link";
-
-export type MlabDirection = "download" | "upload";
 
 export interface PlaceResult {
   /** The place's id, which keys its row. */
@@ -39,7 +37,7 @@ export interface PlaceResult {
 export interface MlabSession {
   status: "idle" | "running" | "complete" | "cancelled";
   /** The place and direction running now. */
-  current?: { place: string; direction?: MlabDirection };
+  current?: { place: string; direction?: Direction };
   results: PlaceResult[];
 }
 
@@ -104,7 +102,7 @@ function test(
  * download) or the server received (an upload), every quarter second. Not by the browser, which sees a download only
  * in whole WebSocket messages (up to 16 MiB each at speed) and counts an upload as it enters its own queue.
  */
-async function measure(id: string, url: string, direction: MlabDirection, signal: AbortSignal) {
+async function measure(id: string, url: string, direction: Direction, signal: AbortSignal) {
   const samples: { ms: number; bytes: number }[] = [];
   let reason: Throughput["stop"];
   const read = (stop?: Throughput["stop"]): Throughput => {

@@ -27,13 +27,21 @@ import {
   type Throughput,
   type Trace,
 } from "./connection-model";
-import { delay, download, failure, fresh, request, SPEED, upload, type Failure } from "./http";
+import {
+  delay,
+  download,
+  failure,
+  fresh,
+  request,
+  SPEED,
+  upload,
+  type Failure,
+  type Direction,
+} from "./http";
 import { freeLink, takeLink } from "./link";
 
 /** The stages of a run, in order. */
 export type Stage = "idle" | "download" | "upload" | "h3";
-
-export type Direction = "download" | "upload";
 
 const STAGE_TITLE: Record<Stage, string> = {
   idle: `Idle latency · ${RUN.idleSamples} requests`,

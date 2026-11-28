@@ -6,7 +6,7 @@
  */
 import { useRef } from "react";
 import { Readout } from "#src/vendor/cyberspec/components/ui/readout.tsx";
-import type { Direction } from "#src/live/connection.ts";
+import type { Direction } from "#src/live/http.ts";
 import { RUN, type Throughput } from "#src/live/connection-model.ts";
 import { useFxMoves } from "#src/ui/lib/motion.ts";
 import { useWidth } from "#src/ui/lib/use-width.ts";

@@ -25,8 +25,8 @@ import {
   PROBES,
   runConnection,
   type ConnectionSession,
-  type Direction,
 } from "#src/live/connection.ts";
+import type { Direction } from "#src/live/http.ts";
 import {
   bufferbloat,
   bufferGrade,

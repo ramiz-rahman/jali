@@ -17,6 +17,7 @@ import {
   type PlaceResult,
 } from "#src/live/mlab.ts";
 import { DEFAULT_PLACES, MLAB, mostBytes, PLACES } from "#src/live/mlab-model.ts";
+import type { Direction } from "#src/live/http.ts";
 import { linkStore } from "#src/live/link.ts";
 import { Causes } from "#src/ui/molecules/states.tsx";
 import { useStore } from "#src/ui/lib/use-store.ts";
@@ -29,7 +30,7 @@ const mbpsText = (rate: number | undefined) =>
   rate === undefined ? "–" : rate >= 100 ? rate.toFixed(0) : rate.toFixed(1);
 
 /** A rate cell: the result, or the latest half-second while it runs, or why there is none. */
-function rateCell(row: PlaceResult, direction: "download" | "upload", session: MlabSession) {
+function rateCell(row: PlaceResult, direction: Direction, session: MlabSession) {
   const live = session.current?.place === row.place.id && session.current.direction === direction;
   const t = row[direction];
   if (live) return t?.windows.length ? `${mbpsText(t.windows.at(-1))}…` : "Measuring…";
