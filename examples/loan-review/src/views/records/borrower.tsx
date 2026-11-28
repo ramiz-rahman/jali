@@ -69,12 +69,8 @@ export function BorrowerView({ row: b }: { row: Borrower }) {
             </Section>
             <Section title="Also on file">
               <RelatedList>
-                <CountLink
-                  to={mortgagesOf(b.id)}
-                  count={mortgages?.length}
-                  noun="mortgage"
-                  note={book?.open ? `${usd(book.balance)} owed` : undefined}
-                />
+                {/* What is owed is "Record with us"'s to say. */}
+                <CountLink to={mortgagesOf(b.id)} count={mortgages?.length} noun="mortgage" />
                 <CountLink to={applicationsBy(b.id, b.name)} count={apps} noun="application" />
               </RelatedList>
             </Section>
@@ -119,7 +115,7 @@ function record(
   if (book && !book.loans) return [since, ["Mortgages", "None yet"]];
   return [
     since,
-    ["Mortgages", book ? `${book.loans} · ${book.open} open` : "…"],
+    ["Mortgages", book ? loansSaid(book) : "…"],
     [
       "Owed now",
       book ? (book.balance ? usd(book.balance) : "Nothing") : "…",
@@ -132,3 +128,7 @@ function record(
     ],
   ];
 }
+
+/** How many they have borrowed and how many are open: "2 · 1 open", or "1 open" when all of them are. */
+const loansSaid = (book: Book) =>
+  book.loans === book.open ? `${book.open} open` : `${book.loans} · ${book.open} open`;

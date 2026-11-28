@@ -86,7 +86,7 @@ const about = (p: Property): Fact[] => [
 
 /** What it is worth and, when something is owed on it (`liens`, summed up), what is owed and the equity left. */
 function value(p: Property, liens: Book | undefined): Fact[] {
-  const worth: Fact = ["Value", usd(p.value_cents), "appraisal or AVM"];
+  const worth: Fact = ["Appraised", usd(p.value_cents), "appraisal or AVM"];
   if (!liens?.open) return [worth];
   const equity = p.value_cents - liens.balance;
   return [
