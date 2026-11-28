@@ -1,13 +1,14 @@
 /**
- * How a change that closes panes, or brings closed ones back, lands in the layout: the free layout's way (`FREE`), or
- * a curated page's, whose engine (profile.ts `PageEngine`) has the same two hooks. `policyOf` picks one per snapshot,
- * so a close or an undo never asks which it is on.
+ * How a change that closes panes, brings closed ones back, opens a link or leaves for another layout lands: the free
+ * layout's way (`FREE`), or a curated page's, whose engine (profile.ts `PageEngine`) has the same hooks. `policyOf`
+ * picks one per snapshot, so a close, an undo, a link or a preset never asks which it is on.
  */
 import * as core from "../layout/engine";
 import { closeMany } from "../layout/ops/close";
-import type { Layout, NodeId, ViewState } from "../layout/types";
+import type { Edge, Layout, NodeId, ObjectRef, ViewState } from "../layout/types";
 import type { Snapshot } from "../state/commit/outcome";
-import type { PageClosing } from "../profile";
+import type { PageClosing, PageOpening } from "../profile";
+import type { UiState } from "../state/types";
 
 /** A layout and its view, as a change leaves them. */
 export interface Placed {
@@ -32,6 +33,10 @@ export interface LayoutPolicy {
   ): PageClosing;
   /** The panes an undo put back (`keep`) in `placed`: a page sends the views they would fold back to its tabs. */
   restored(x: Snapshot, placed: Placed, keep: NodeId[]): Placed;
+  /** How a link from `source` opens (`openBeside` asks, and does what it says). Only a page has a say. */
+  opening?(x: Snapshot, source: NodeId, ref: ObjectRef, edge?: Edge): PageOpening;
+  /** What leaving for another layout keeps (a preset, `setLayout`, a link to a free layout). Only a page is left. */
+  leaving?(x: Snapshot): Partial<UiState>;
 }
 
 /** The free layout's: what closes closes, and what an undo puts back stays where it lands. */

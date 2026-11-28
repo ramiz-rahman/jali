@@ -8,6 +8,7 @@ import { toLayout, type LayoutInput } from "../layout/build";
 import { messagesOf, say } from "../state/messages";
 import { settingsWith, type Settings } from "../state/settings";
 import { withRecent } from "./open";
+import { policyOf } from "./layout-policy";
 import { hasFeature } from "../features/feature";
 import { agreeWithSelection, agreeOnArrival } from "./follow";
 
@@ -18,12 +19,8 @@ import { agreeWithSelection, agreeOnArrival } from "./follow";
  * With no page open, `change` is as it is.
  */
 function intoFreeLayout(x: Snapshot, change: Change): Change {
-  if (!x.s.page) return change;
-  return {
-    ...change,
-    patch: { ...change.patch, page: null, ...x.env.page?.leaving(x) },
-    undo: [],
-  };
+  const kept = policyOf(x).leaving?.(x);
+  return kept ? { ...change, patch: { ...change.patch, page: null, ...kept }, undo: [] } : change;
 }
 
 /** Switch to a preset: the layout the app saved for it (`PresetOptions.saved`), if it has one this instance can

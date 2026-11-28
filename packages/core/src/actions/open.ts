@@ -19,6 +19,7 @@ import { own } from "../own";
 import { allows } from "./allow";
 import { layoutNeeded, uses, type Step } from "./step";
 import { peekSheet } from "./peek-sheet";
+import { policyOf } from "./layout-policy";
 
 /** What a new split or a stack's "+" shows until the person chooses an object: the instance's launcher. */
 const launcherOf = (x: Snapshot): ObjectRef | undefined =>
@@ -115,7 +116,7 @@ export function openBeside(
   const edge = opts.edge ? treeSide(opts.edge, ctx.dir) : "right";
   // A curated page decides how its links open (actions/page.ts `opening`): a peek, the pane already showing the
   // object, or where an opened pane goes and what opening one starts.
-  const page = s.page ? x.env.page?.opening(x, source, ref, opts.edge && edge) : undefined;
+  const page = policyOf(x).opening?.(x, source, ref, opts.edge && edge);
   if (page && "instead" in page) return page.instead;
   const selected = own(s.selection, source)?.ref;
   const o: Opening = {
