@@ -182,12 +182,13 @@
 
 /* The payment: one stacked bar, then its lines with a swatch each. */
 .rv-pay {
-  /* A blue ramp for what every payment has; other hues only for the lines some loans add. */
+  /* A blue ramp for what every payment has; other hues only for the lines some loans add, none of them a status's
+     colour (green is fine, amber waits, red is a problem), so mortgage insurance reads as a cost, not a warning. */
   --pay-1: #24508a;
   --pay-2: #7d9cc4;
   --pay-3: #c3d2e4;
-  --pay-4: #3c6b35;
-  --pay-5: #b0661a;
+  --pay-4: #80858f;
+  --pay-5: #2f7d84;
   --pay-6: #6b5a8e;
   display: grid;
   gap: 12px;
@@ -196,8 +197,8 @@
   --pay-1: #9fbde6;
   --pay-2: #5d7ea8;
   --pay-3: #34465e;
-  --pay-4: #9cc48f;
-  --pay-5: #e6b35c;
+  --pay-4: #9aa0ab;
+  --pay-5: #7cc3c9;
   --pay-6: #b3a3d6;
 }
 .rv-pay [data-line="principalInterest"] {
