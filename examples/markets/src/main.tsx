@@ -3,7 +3,7 @@
  * (no keys or licences), eight kinds of pane, five desks, and a layout that lives in the address, so a desk is a link.
  */
 import { createRoot } from "react-dom/client";
-import { toast } from "sonner";
+import { notify } from "@jali-examples/shared/kit/toasts";
 import { createKrakenMarket } from "./market/kraken";
 import { createSimulator } from "./market/sim";
 import { createServices } from "./services";
@@ -28,9 +28,12 @@ async function start() {
   const market = createKrakenMarket(simulator);
   // The first quote of every pair, so nothing opens at zero; past a few seconds, open anyway and fill in.
   if (!(await market.ready()))
-    setTimeout(() => toast("Kraken is slow to answer: crypto prices fill in as they arrive."), 500);
+    setTimeout(
+      () => notify("Kraken is slow to answer: crypto prices fill in as they arrive."),
+      500,
+    );
   const services = createServices(market);
-  const jali = createMarketsJali(services, { notify: (text) => toast(text), ask });
+  const jali = createMarketsJali(services, { notify, ask });
   services.trading.connect();
   const root = document.getElementById("root");
   if (!root) throw new Error("Markets needs an element with the id “root” (index.html).");
