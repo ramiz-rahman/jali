@@ -1,4 +1,9 @@
-/** An application: its terms, how it qualifies, what the payment is made of, and who and what it is for. */
+/**
+ * An application: its terms, how it qualifies, what the payment is made of, and who and what it is for. Its head
+ * (number, purpose, amount, product and status) goes when it is the page's own application, whose header above says
+ * all of it; a pane showing another application keeps it.
+ */
+import { useJaliState } from "jali-layout/react";
 import { useAssessment, useListCount } from "../../data/hooks";
 import { guidelines } from "../../model/programs";
 import type { Application } from "../../model/book";
@@ -31,17 +36,23 @@ export function ApplicationView({ row: app }: { row: Application }) {
   const qualified = read?.stage === "qualified" ? read : undefined;
   const qualifying = qualified?.qualifying;
   const book = read?.assessment.book;
+  const isPageItem = useJaliState((s) => s.page?.item === app.id);
   return (
     <View label="Application">
-      <ViewHead
-        kicker={
-          <>
-            Application <span className="rv-num">#{app.id}</span> · {app.purpose}
-          </>
-        }
-        title={`${usd(app.amount_cents)} ${product(app)}`}
-        status={<StatusMark status={app.status} />}
-      />
+      {isPageItem ? (
+        // Still a heading for a screen reader, so the sections' headings sit under one.
+        <h3 className="sr-only">Application {app.id}</h3>
+      ) : (
+        <ViewHead
+          kicker={
+            <>
+              Application <span className="rv-num">#{app.id}</span> · {app.purpose}
+            </>
+          }
+          title={`${usd(app.amount_cents)} ${product(app)}`}
+          status={<StatusMark status={app.status} />}
+        />
+      )}
       <Columns
         main={
           <>
