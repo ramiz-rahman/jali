@@ -41,7 +41,7 @@ describe("⌘K's cursor", () => {
       moveFocus: false,
     });
     const { getByRole } = render(<JaliRoot jali={jali} />);
-    act(() => jali.actions.focus("a"));
+    act(() => void jali.actions.focus("a"));
     act(() => void jali.dialogs.openPalette());
     const first = document.querySelector('[role="option"]');
     expect(first?.textContent).toContain("Save the note");

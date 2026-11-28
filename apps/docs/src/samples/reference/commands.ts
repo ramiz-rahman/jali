@@ -10,5 +10,5 @@ function onClick() {
   if (!runCommand(store, "pane.zoom")) console.info("refused");
 }
 
-copyLink(store); // the address on the clipboard, and "Link copied" read out
+void copyLink(store); // the address on the clipboard, and "Link copied" read out
 export { disabled, tooltip, onClick };
