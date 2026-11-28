@@ -23,6 +23,7 @@ import { chartRef } from "@jali-examples/shared/panes/shared/refs";
 import { Empty, ErrorState, Loading, Shell } from "@jali-examples/shared/panes/shared/states";
 import { useResultWindow } from "@jali-examples/shared/panes/grid/useWindow";
 import { followerOf, openFollowing } from "@jali-examples/shared/kit/workspace";
+import "./query.css";
 
 /** What a new query starts with: how orbital launches have ended. */
 const DEFAULT_SQL =
@@ -91,7 +92,7 @@ function QueryPane({
   useUnsaved(sql.trim() !== ran.trim() && "an edited query that has not run");
 
   // A query that changes data is marked wherever the pane appears (its header, its tab, its shelf chip), so it is
-  // never run by mistake for one that only reads (panes.css).
+  // never run by mistake for one that only reads (query.css).
   const writes = changesData(sql);
   usePaneAttributes(writes ? { "data-query": "writes" } : null);
 

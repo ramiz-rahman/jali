@@ -6,6 +6,7 @@ import { erRef, tableInfoOf } from "@jali-examples/shared/panes/shared/refs";
 import { useTableInfo } from "./table-info";
 import { useWidth } from "./useWidth";
 import { Shell } from "@jali-examples/shared/panes/shared/states";
+import "./er.css";
 
 /** A box's width at its narrowest and widest, the gap a link crosses, and a box's head, line and foot. */
 const BOX_MIN = 132,

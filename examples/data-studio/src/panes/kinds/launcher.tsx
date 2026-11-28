@@ -8,6 +8,7 @@ import { useFocusWhen } from "@jali-examples/shared/panes/shared/useFocusWhen";
 import { useCatalog } from "@jali-examples/shared/data/hooks";
 import { formatCount } from "@jali-examples/shared/panes/format";
 import { recordRef, singular, tableRef } from "@jali-examples/shared/panes/shared/refs";
+import "./launcher.css";
 
 /** One choosable row. `open` marks an object already on screen: choosing it focuses that pane. */
 interface Item {

@@ -4,6 +4,7 @@ import { formatCount } from "@jali-examples/shared/panes/format";
 import { erRef, tableRef } from "@jali-examples/shared/panes/shared/refs";
 import { useTableInfo } from "./table-info";
 import { Shell } from "@jali-examples/shared/panes/shared/states";
+import "./structure.css";
 
 function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
   const table = params.table;

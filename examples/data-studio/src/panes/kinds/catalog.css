@@ -1,0 +1,41 @@
+/* The tables list (catalog.tsx). */
+.pk-list {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  padding-block: 4px;
+  outline: none;
+}
+.pk-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 0 12px;
+  height: 32px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: inherit;
+  cursor: default;
+  color: var(--z900);
+}
+/* A finger needs a taller row than a pointer does. */
+@media (pointer: coarse) {
+  .pk-item {
+    height: 44px;
+  }
+}
+.pk-item:hover {
+  background: var(--z50);
+}
+.pk-item[aria-selected="true"] {
+  background: var(--accent-soft);
+}
+.pk-item .grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

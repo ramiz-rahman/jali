@@ -13,6 +13,7 @@ import { formatCompact, formatCount } from "@jali-examples/shared/panes/format";
 import { Empty, Shell } from "@jali-examples/shared/panes/shared/states";
 import { PaneGate } from "@jali-examples/shared/panes/shared/PaneGate";
 import { useResultWindow } from "@jali-examples/shared/panes/grid/useWindow";
+import "./chart.css";
 
 const MAX_BARS = 20;
 

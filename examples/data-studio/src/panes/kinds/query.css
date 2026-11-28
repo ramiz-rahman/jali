@@ -1,0 +1,31 @@
+/* The query pane (query.tsx): its SQL, the rule under it, and Run's keys. */
+/* A button's keys (Run's ⌘↵) are for a keyboard; a touch screen has none to press. */
+@media (hover: none) and (pointer: coarse) {
+  .pk-keys {
+    display: none;
+  }
+}
+.pk-split {
+  height: 1px;
+  background: var(--z200);
+  flex: none;
+}
+/* A query that changes data (Data Studio's query.tsx, with usePaneAttributes): an edge in the warning colour on its
+   header, and on its tab, shelf chip and menu entries, wherever it appears. */
+.jali-pane[data-query="writes"] .jali-pane-header,
+:not(.jali-pane)[data-query="writes"] {
+  box-shadow: inset 0 2px 0 var(--jali-blocked);
+}
+.pk-sql {
+  font: var(--type-meta)/1.5 var(--mono);
+  border: 0;
+  resize: none;
+  padding: 10px 12px;
+  width: 100%;
+  box-sizing: border-box;
+  flex: none;
+  height: 35%;
+  min-height: 72px;
+  background: var(--jali-surface);
+  color: var(--z900);
+}

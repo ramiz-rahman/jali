@@ -1,4 +1,6 @@
-/* Data Studio's pane kinds. Neutrals come from Jali's tokens; the ramp adds three steps of its own, per theme. */
+/* The shared panes (table, record, related, the grid and their states), as Data Studio and Loan review show them. Each
+   app's own panes have their own styles beside them. Neutrals come from Jali's tokens; the ramp adds three steps of its
+   own, per theme. */
 .pk {
   --z50: color-mix(in srgb, var(--jali-hover) 60%, var(--jali-surface));
   --z100: var(--jali-hover);
@@ -9,7 +11,6 @@
   --z700: #3f3f46;
   --z900: var(--jali-text);
   --pk-danger: #b42318;
-  --er-head: #f4f4f5;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -80,12 +81,6 @@
   outline: 1.5px solid var(--accent);
   outline-offset: 1px;
 }
-/* A button's keys (Run's ⌘↵) are for a keyboard; a touch screen has none to press. */
-@media (hover: none) and (pointer: coarse) {
-  .pk-keys {
-    display: none;
-  }
-}
 .pk-btn.primary {
   background: var(--z900);
   color: var(--jali-on-chip);
@@ -126,46 +121,6 @@
   50% {
     opacity: 0.45;
   }
-}
-.pk-list {
-  overflow: auto;
-  flex: 1;
-  min-height: 0;
-  padding-block: 4px;
-  outline: none;
-}
-.pk-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 0 12px;
-  height: 32px;
-  border: 0;
-  background: none;
-  text-align: left;
-  font: inherit;
-  cursor: default;
-  color: var(--z900);
-}
-/* A finger needs a taller row than a pointer does. */
-@media (pointer: coarse) {
-  .pk-item {
-    height: 44px;
-  }
-}
-.pk-item:hover {
-  background: var(--z50);
-}
-.pk-item[aria-selected="true"] {
-  background: var(--accent-soft);
-}
-.pk-item .grow {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .pk-link {
   color: var(--accent);
@@ -311,30 +266,6 @@
 .pk-hcell.r {
   align-items: flex-end;
 }
-.pk-split {
-  height: 1px;
-  background: var(--z200);
-  flex: none;
-}
-/* A query that changes data (Data Studio's query.tsx, with usePaneAttributes): an edge in the warning colour on its
-   header, and on its tab, shelf chip and menu entries, wherever it appears. */
-.jali-pane[data-query="writes"] .jali-pane-header,
-:not(.jali-pane)[data-query="writes"] {
-  box-shadow: inset 0 2px 0 var(--jali-blocked);
-}
-.pk-sql {
-  font: var(--type-meta)/1.5 var(--mono);
-  border: 0;
-  resize: none;
-  padding: 10px 12px;
-  width: 100%;
-  box-sizing: border-box;
-  flex: none;
-  height: 35%;
-  min-height: 72px;
-  background: var(--jali-surface);
-  color: var(--z900);
-}
 .pk-rec {
   overflow: auto;
   flex: 1;
@@ -351,10 +282,6 @@
 }
 .pk-field:hover {
   background: var(--z50);
-}
-/* A table's header row (the structure's Column, Type, Keys): it labels the rows, so it doesn't light up as one. */
-.pk-field.pk-head:hover {
-  background: none;
 }
 .pk-field .k {
   color: var(--z500);
@@ -383,279 +310,6 @@
   color: var(--z500);
   text-transform: none;
 }
-.pk-chart {
-  flex: 1;
-  min-height: 0;
-  padding: 8px 12px;
-}
-.pk-chart text {
-  font-family: var(--mono);
-  font-size: var(--type-caption);
-  fill: var(--z500);
-}
-/* The bar chart: drawn at the pane's width in pixels, so its text keeps these sizes. A label reads as text, a value
-   and the axis as figures. */
-.pk-chart-plot {
-  width: 100%;
-}
-.pk-chart .pk-chart-label {
-  font: 400 var(--type-meta) var(--sans);
-  fill: var(--jali-text);
-}
-.pk-chart .pk-chart-value,
-.pk-chart .pk-chart-tick {
-  font: 400 var(--type-caption) var(--sans);
-  font-feature-settings: "tnum";
-  fill: var(--jali-text-muted);
-}
-.pk-chart .pk-chart-bar {
-  fill: var(--accent);
-}
-.pk-chart .pk-chart-grid {
-  stroke: var(--z200);
-  stroke-width: 1;
-}
-
-/* The entity diagram (Data Studio's er.tsx): drawn at the pane's width, so its text keeps the type scale's sizes. A key
-   column reads in the text colour with its kind (PK, FK) in the accent at the line's end; the rest are muted. */
-.er {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 16px 12px;
-}
-.er svg {
-  display: block;
-  margin-inline: auto;
-}
-.er-fill {
-  fill: var(--jali-surface);
-}
-.er-head {
-  fill: var(--er-head);
-}
-.er-rule {
-  stroke: var(--z200);
-}
-.er-frame {
-  fill: none;
-  stroke: var(--z300);
-}
-.er-box:not(.is-current) {
-  cursor: pointer;
-}
-.er-box:not(.is-current):hover .er-frame {
-  stroke: var(--z500);
-}
-.er-box.is-current .er-head {
-  fill: var(--accent-soft);
-}
-.er-box.is-current .er-frame {
-  stroke: var(--accent);
-  stroke-width: 1.5;
-}
-.er-name {
-  font: 500 var(--type-meta) var(--sans);
-  fill: var(--jali-text);
-}
-.er-col {
-  font: 400 var(--type-caption) var(--mono);
-  fill: var(--z500);
-}
-.is-key .er-col {
-  fill: var(--jali-text);
-}
-.er-key {
-  font: 500 var(--type-caption) var(--mono);
-  fill: var(--accent);
-}
-.er-more {
-  font: 400 var(--type-caption) var(--sans);
-  fill: var(--z400);
-}
-.er-link {
-  fill: none;
-  stroke: var(--z300);
-}
-
-/* A column picker in a pane's bar: Radix's Select in Jali's tokens. The list opens on <body>, where the tokens apply. */
-.pk-pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.pk-select {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  max-width: 12rem;
-  padding: 0 8px 0 10px;
-  border: 1px solid var(--jali-border-strong);
-  border-radius: var(--jali-radius-control);
-  background: var(--jali-surface);
-  color: var(--jali-text);
-  font: 500 var(--type-meta) var(--sans);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.pk-select > span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.pk-select svg {
-  flex: none;
-  color: var(--jali-text-muted);
-}
-.pk-select:hover {
-  background: var(--jali-hover);
-}
-.pk-select:focus-visible {
-  outline: 2px solid var(--jali-focus-ring);
-  outline-offset: 1px;
-}
-.pk-select-menu {
-  z-index: 1000;
-  min-width: max(var(--radix-select-trigger-width), 9rem);
-  max-height: min(var(--radix-select-content-available-height), 22.5rem);
-  overflow: hidden;
-  padding: 4px;
-  background: var(--jali-surface-raised);
-  border: 1px solid var(--jali-border-strong);
-  border-radius: var(--jali-radius-menu);
-  box-shadow: var(--jali-shadow-menu);
-  color: var(--jali-text);
-  font: 400 var(--type-meta) var(--jali-font);
-}
-.pk-select-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 4px;
-  outline: none;
-  cursor: pointer;
-  user-select: none;
-}
-.pk-select-item[data-highlighted] {
-  background: var(--jali-hover);
-}
-.pk-select-item[data-state="checked"] {
-  font-weight: 600;
-}
-.pk-select-check {
-  display: grid;
-  color: var(--jali-accent);
-}
-
-/* ---------- launcher (New pane) ---------- */
-.launcher {
-  position: relative;
-}
-.launcher-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  height: 44px;
-  padding: 0 14px;
-  border-bottom: 1px solid var(--z200);
-  color: var(--z400);
-  cursor: text;
-}
-.launcher-search:focus-within {
-  color: var(--accent);
-  box-shadow: inset 0 -1.5px 0 var(--accent);
-}
-.launcher-search input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  outline: none;
-  background: none;
-  font: inherit;
-  font-size: var(--type-name);
-  color: var(--z900);
-}
-.launcher-search input::placeholder {
-  color: var(--z400);
-}
-.launcher-list {
-  flex: 1;
-  min-height: 0;
-  overflow: auto;
-  padding: 2px 6px 8px;
-  scrollbar-width: thin;
-}
-.launcher-section {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 10px 8px 4px;
-  background: var(--jali-surface);
-  font-size: var(--type-caption);
-  font-weight: 500;
-  color: var(--z500);
-  letter-spacing: 0.01em;
-}
-.launcher-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 6px;
-  cursor: default;
-  color: var(--z900);
-}
-.launcher-item[aria-selected="true"] {
-  background: var(--accent-soft);
-}
-.launcher-icon {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  flex: none;
-  color: var(--z500);
-}
-.launcher-item[aria-selected="true"] .launcher-icon {
-  color: var(--accent);
-}
-.launcher-label {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.launcher-meta {
-  flex: none;
-  font-size: var(--type-meta);
-  color: var(--z500);
-}
-.launcher-open {
-  flex: none;
-  font: 500 var(--type-caption)/16px var(--mono);
-  padding: 0 5px;
-  border-radius: 4px;
-  color: var(--z500);
-  box-shadow: inset 0 0 0 1px var(--z200);
-}
-.launcher-note {
-  padding: 12px 8px;
-  color: var(--z500);
-  font-size: var(--type-meta);
-  max-width: 360px;
-}
-/* The row's accent underline and icon are the focus indicator; no box outline on the bare field. */
-.pk .launcher-search input:focus-visible,
-.pk .launcher-search input:focus {
-  outline: none;
-}
-
 /* ---------- row action, context menu, formatted cells ---------- */
 .pk-act {
   display: grid;
@@ -765,13 +419,12 @@
   }
 }
 
-/* Dark: the three ramp steps of its own, the danger ink, and the chart and diagram labels. */
+/* Dark: the three ramp steps of its own and the danger ink. */
 :where(.dark, [data-theme="dark"]) .pk {
   --z400: #8f8f99;
   --z500: #a1a1aa;
   --z700: #d4d4d8;
   --pk-danger: #f87171;
-  --er-head: #232327;
 }
 @media (prefers-color-scheme: dark) {
   :root:not(.light, [data-theme="light"]) .pk {
@@ -779,7 +432,6 @@
     --z500: #a1a1aa;
     --z700: #d4d4d8;
     --pk-danger: #f87171;
-    --er-head: #232327;
   }
 }
 :where(.dark, [data-theme="dark"]) .pk-chip.key {

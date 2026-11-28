@@ -8,6 +8,7 @@ import { useCatalog, isLoading } from "@jali-examples/shared/data/hooks";
 import { formatCount } from "@jali-examples/shared/panes/format";
 import { tableRef } from "@jali-examples/shared/panes/shared/refs";
 import { Shell, Empty } from "@jali-examples/shared/panes/shared/states";
+import "./catalog.css";
 
 /**
  * The tables, as a list whose selection is Jali's: the table beside it that follows it shows the one it is on, and as
