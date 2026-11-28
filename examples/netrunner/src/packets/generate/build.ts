@@ -116,7 +116,8 @@ export function ethernet(dst: string, src: string, type: number, payload: Uint8A
   return w.out();
 }
 
-export function ipv4(
+/** An IPv4 packet: its header, checksummed, then `payload`. */
+export function ipv4Packet(
   o: {
     src: string;
     dst: string;
@@ -144,7 +145,8 @@ export function ipv4(
   return new W().bytes(h).bytes(payload).out();
 }
 
-export function ipv6(
+/** An IPv6 packet: its fixed header, then `payload`. */
+export function ipv6Packet(
   o: { src: string; dst: string; next: number; hlim: number; flow?: number },
   payload: Uint8Array,
 ) {

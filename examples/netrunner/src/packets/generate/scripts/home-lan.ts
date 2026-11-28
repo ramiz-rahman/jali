@@ -8,8 +8,8 @@ import {
   icmpv6,
   ipBytes,
   ipOpt,
-  ipv4,
-  ipv6,
+  ipv4Packet,
+  ipv6Packet,
   ndLla,
   ndPrefix,
   ndRdnss,
@@ -31,7 +31,7 @@ function homeLanScript(): Script {
       BROADCAST,
       L.mac,
       0x0800,
-      ipv4(
+      ipv4Packet(
         { src: "0.0.0.0", dst: "255.255.255.255", proto: 17, ttl: 64, id: 0, df: false, tos: 0x10 },
         udp("0.0.0.0", "255.255.255.255", 68, 67, payload),
       ),
@@ -125,7 +125,7 @@ function homeLanScript(): Script {
       dmac,
       smac,
       0x86dd,
-      ipv6({ src, dst, next: 58, hlim: 255 }, icmpv6(src, dst, type, body)),
+      ipv6Packet({ src, dst, next: 58, hlim: 255 }, icmpv6(src, dst, type, body)),
     );
   tape.add(
     1020.2,

@@ -18,8 +18,8 @@ import {
   icmpError,
   icmpv6,
   ipOpt,
-  ipv4,
-  ipv6,
+  ipv4Packet,
+  ipv6Packet,
   ndLla,
   rng,
   tcp,
@@ -62,7 +62,7 @@ const v4udp = (
     B,
     A,
     0x0800,
-    ipv4({ src, dst, proto: 17, ttl: 64, id: 1 }, udp(src, dst, sport, dport, payload)),
+    ipv4Packet({ src, dst, proto: 17, ttl: 64, id: 1 }, udp(src, dst, sport, dport, payload)),
   );
 
 describe("link layer", () => {
@@ -81,7 +81,7 @@ describe("link layer", () => {
   });
 
   it("walks past an 802.1Q tag to the EtherType", async () => {
-    const inner = ipv4(
+    const inner = ipv4Packet(
       { src: "10.0.0.1", dst: "10.0.0.2", proto: 1, ttl: 64, id: 2 },
       new W().u8(8, 0).u16(0xf7ff).u32(0).out(),
     );
@@ -101,7 +101,7 @@ describe("link layer", () => {
   });
 
   it("reads Linux cooked v1 and v2 headers", async () => {
-    const ip = ipv4(
+    const ip = ipv4Packet(
       { src: "10.0.0.1", dst: "10.0.0.2", proto: 17, ttl: 64, id: 3 },
       udp("10.0.0.1", "10.0.0.2", 5000, 6000, new Uint8Array(4)),
     );
@@ -132,7 +132,7 @@ describe("link layer", () => {
 
   it("reads raw IP with no link header", async () => {
     const p = await one(
-      ipv6({ src: "2001:db8::1", dst: "2001:db8::2", next: 59, hlim: 64 }, new Uint8Array(0)),
+      ipv6Packet({ src: "2001:db8::1", dst: "2001:db8::2", next: 59, hlim: 64 }, new Uint8Array(0)),
       LINK.RAW,
     );
     expect(p.src).toBe("2001:db8::1");
@@ -157,7 +157,7 @@ describe("ARP", () => {
 
 describe("IPv4", () => {
   it("checks the header checksum, and says why a bad one is common", async () => {
-    const good = ipv4(
+    const good = ipv4Packet(
       { src: "192.168.1.23", dst: "198.51.100.10", proto: 17, ttl: 64, id: 7 },
       udp("192.168.1.23", "198.51.100.10", 1, 2, new Uint8Array(0)),
     );
@@ -171,7 +171,7 @@ describe("IPv4", () => {
 
   it("explains TTL and classifies addresses", async () => {
     const p = await one(
-      ipv4(
+      ipv4Packet(
         { src: "192.168.1.23", dst: "203.0.113.9", proto: 17, ttl: 128, id: 9 },
         udp("192.168.1.23", "203.0.113.9", 1, 2, new Uint8Array(0)),
       ),
@@ -183,7 +183,7 @@ describe("IPv4", () => {
   });
 
   it("leaves a later fragment's payload alone", async () => {
-    const frag = ipv4(
+    const frag = ipv4Packet(
       { src: "10.0.0.1", dst: "10.0.0.2", proto: 17, ttl: 64, id: 0x1234, df: false },
       new Uint8Array(16),
     );
@@ -206,7 +206,7 @@ describe("IPv6", () => {
     );
     const hbh = new W().u8(17, 0).u8(1, 4, 0, 0, 0, 0).out(); // hop-by-hop: next UDP, 8 bytes of PadN
     const p = await one(
-      ipv6(
+      ipv6Packet(
         { src: "2001:db8::1", dst: "2001:db8::2", next: 0, hlim: 64 },
         new W().bytes(hbh).bytes(payload).out(),
       ),
@@ -220,12 +220,12 @@ describe("IPv6", () => {
 
 describe("ICMP and ICMPv6", () => {
   it("reads a time exceeded and the probe it quotes", async () => {
-    const probe = ipv4(
+    const probe = ipv4Packet(
       { src: "192.168.1.23", dst: "192.0.2.80", proto: 17, ttl: 1, id: 0x6c01 },
       udp("192.168.1.23", "192.0.2.80", 51034, 33434, new Uint8Array(24)),
     );
     const p = await one(
-      ipv4(
+      ipv4Packet(
         { src: "198.51.100.1", dst: "192.168.1.23", proto: 1, ttl: 254, id: 5 },
         icmpError(11, 0, probe),
       ),
@@ -250,7 +250,7 @@ describe("ICMP and ICMPv6", () => {
         "33:33:ff:00:00:01",
         A,
         0x86dd,
-        ipv6({ src, dst, next: 58, hlim: 255 }, icmpv6(src, dst, 135, body)),
+        ipv6Packet({ src, dst, next: 58, hlim: 255 }, icmpv6(src, dst, 135, body)),
       ),
     );
     expect(p.info).toBe("Neighbor Solicitation for 2001:db8:1::1");
@@ -277,7 +277,7 @@ describe("UDP and TCP", () => {
       opts: [{ mss: 1460 }, { sackPerm: true }, { ts: [10, 0] }, { nop: true }, { ws: 7 }],
     });
     const p = await one(
-      ipv4({ src: "192.168.1.23", dst: "198.51.100.10", proto: 6, ttl: 64, id: 1 }, seg),
+      ipv4Packet({ src: "192.168.1.23", dst: "198.51.100.10", proto: 6, ttl: 64, id: 1 }, seg),
       LINK.RAW,
     );
     expect(p.info).toBe(
@@ -409,7 +409,7 @@ describe("DHCP", () => {
 
 describe("HTTP and TLS over TCP", () => {
   const seg = (payload: Uint8Array, dport: number, seq = 1) =>
-    ipv4(
+    ipv4Packet(
       { src: "192.168.1.23", dst: "203.0.113.50", proto: 6, ttl: 64, id: seq },
       tcp(
         "192.168.1.23",
@@ -516,7 +516,10 @@ describe("damaged packets", () => {
       B,
       A,
       0x0800,
-      ipv4({ src: "10.0.0.1", dst: "10.0.0.2", proto: 6, ttl: 64, id: 1 }, new Uint8Array(20)),
+      ipv4Packet(
+        { src: "10.0.0.1", dst: "10.0.0.2", proto: 6, ttl: 64, id: 1 },
+        new Uint8Array(20),
+      ),
     );
     const p = await one(full.subarray(0, 14 + 20 + 6));
     const tcpHeader = p.headers.find((h) => h.proto === "tcp");

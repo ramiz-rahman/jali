@@ -1,5 +1,5 @@
 /** The bundled capture “Tracing the path”. */
-import { ethernet, icmpError, ipv4, udp } from "../build";
+import { ethernet, icmpError, ipv4Packet, udp } from "../build";
 import { HOSTS, L, R, Tape, v4, type Bundled, type Script } from "./tape";
 
 function tracerouteScript(): Script {
@@ -17,13 +17,13 @@ function tracerouteScript(): Script {
   for (let ttl = 1; ttl <= 6; ttl++) {
     // Classic traceroute: UDP to port 33434 and up, one port per probe, so a reply's quote says which probe it was.
     const seg = udp(L.ip, target, 51034, 33433 + ttl, new Uint8Array(24));
-    const packet = ipv4(
+    const packet = ipv4Packet(
       { src: L.ip, dst: target, proto: 17, ttl, id: 0x6c00 + ttl, df: false },
       seg,
     );
     tape.add(ms, ethernet(R.mac, L.mac, 0x0800, packet), `ttl-${ttl}`);
     // The probe as the replying router saw it: TTL 1 on arrival (its header checksum recomputed on the way).
-    const quoted = ipv4(
+    const quoted = ipv4Packet(
       { src: L.ip, dst: target, proto: 17, ttl: 1, id: 0x6c00 + ttl, df: false },
       seg,
     );

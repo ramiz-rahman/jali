@@ -51,8 +51,6 @@
     "duplicate-export:dayOf:examples/markets/src/market/bars.ts|examples/markets/src/market/sim/clock.ts",
     "duplicate-export:find:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
     "duplicate-export:fitLayout:packages/core/src/layout/fit/refit.ts|packages/core/src/layout/test/legacy-fit/refit.ts",
-    "duplicate-export:ipv4:examples/netrunner/src/packets/bytes.ts|examples/netrunner/src/packets/generate/build.ts",
-    "duplicate-export:ipv6:examples/netrunner/src/packets/bytes.ts|examples/netrunner/src/packets/generate/build.ts",
     "duplicate-export:isSplit:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
     "duplicate-export:map:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
     "duplicate-export:newId:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",

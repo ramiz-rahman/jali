@@ -7,7 +7,7 @@
  * A script builds its packets in order, so its marks are known at once (`captureMark` is synchronous); only the
  * QUIC Initials need WebCrypto to seal, so a packet's bytes may be a promise.
  */
-import { ethernet, ipv4, tcp, TCPF, type Rng, type TcpOpt } from "../build";
+import { ethernet, ipv4Packet, tcp, TCPF, type Rng, type TcpOpt } from "../build";
 
 export const HOSTS = {
   laptop: { mac: "3c:22:fb:4a:9e:01", ip: "192.168.1.23", ll: "fe80::3e22:fbff:fe4a:9e01" },
@@ -57,7 +57,7 @@ export function v4(
   ttl?: number,
 ) {
   const id = typeof ids === "number" ? ids : nextId(ids, src);
-  const packet = ipv4(
+  const packet = ipv4Packet(
     { src, dst, proto, ttl: ttl ?? (from === "laptop" ? 64 : from === "router" ? 64 : 52), id },
     payload,
   );
