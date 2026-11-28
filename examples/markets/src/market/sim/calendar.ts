@@ -5,7 +5,7 @@
  * the news (news.ts) previews it the day before and reports it as it lands.
  */
 import { SLOTS_PER_MINUTE } from "./clock";
-import { gaussAt } from "./random";
+import { gaussAt, STREAM } from "./random";
 
 export type EventKind = "jobs" | "inflation" | "retail" | "decision" | "auction";
 
@@ -73,7 +73,7 @@ export function eventsOn(seed: number, day: number): MarketEvent[] {
     kind: r.kind,
     day,
     slot: (r.at[0] * 60 + r.at[1]) * SLOTS_PER_MINUTE,
-    surprise: gaussAt(seed, 7101, KIND_ID[r.kind], day),
+    surprise: gaussAt(seed, STREAM.surprise, KIND_ID[r.kind], day),
   }));
 }
 

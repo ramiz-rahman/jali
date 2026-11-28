@@ -1,5 +1,38 @@
 /** Seeded randomness, so the same seed always gives the same market (and tests can say what it does). */
 
+/**
+ * Each kind of draw's stream id, the first part after the seed: no two kinds of draw share a stream. The numbers are
+ * the market itself (golden.test.ts): a new kind of draw takes a new one.
+ */
+export const STREAM = {
+  // A day (model.ts): the factors, each instrument's own move, its news day.
+  market: 11,
+  sector: 12,
+  level: 13,
+  slope: 14,
+  dollar: 15,
+  own: 16,
+  news: 17,
+  newsSize: 18,
+  newsSide: 19,
+  newsAt: 20,
+  // A day's slots (model.ts), and a past day's bar (history.ts).
+  path: 21,
+  shared: 22,
+  wick: 23,
+  dayVolume: 24,
+  /** An instrument's usual volume: its own, the same for every seed. */
+  turnover: 25,
+  // A slot, tick by tick (index.ts).
+  micro: 31,
+  prints: 32,
+  bidSize: 33,
+  askSize: 34,
+  // A day's headlines (news.ts), and a release's surprise (calendar.ts).
+  headlines: 41,
+  surprise: 7101,
+} as const;
+
 export interface Random {
   /** Uniform in [0, 1). */
   next(): number;

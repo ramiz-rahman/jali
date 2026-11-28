@@ -16,6 +16,7 @@ export function bookOf(l: Live, now: number): Book {
     Array.from({ length: l.rate ? LEVELS : 0 }, (_, i) => {
       const price = round(best + dir * i * step, inst.decimals);
       const ticks = Math.round(price / inst.tick);
+      // A level's size is the instrument's own and the clock's, the same for every seed.
       const phase = noise(l.h, ticks) * 4000;
       const n = noise(l.h, ticks, Math.floor((now + phase) / 4000));
       const size =

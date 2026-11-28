@@ -80,6 +80,7 @@ function trading(inst: SimInstrument, own: Random): { spread: number; rate: numb
 /** An instrument's live state, before its day is set (index.ts `setDay`). */
 export function createLive(inst: SimInstrument): Live {
   const h = hash(inst.symbol);
+  // How it trades is the instrument's own, the same for every seed: a stream of its hash alone.
   const { spread, rate, lot } = trading(inst, createRandom(h));
   const empty = new Float64Array(0);
   return {

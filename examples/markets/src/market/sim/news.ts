@@ -15,7 +15,7 @@ import { DAY_MS, dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
 import { eventsOn, IMPACT, nextEvent, type EventKind, type MarketEvent } from "./calendar";
 import type { SimInstrument } from "./instruments";
 import type { Model } from "./model";
-import { createRandom, seedOf } from "./random";
+import { createRandom, seedOf, STREAM } from "./random";
 
 /** A headline before the market numbers it. */
 export type HeadlineDraft = Omit<Headline, "id" | "time">;
@@ -109,7 +109,7 @@ export interface NewsSource {
 /** `day`'s headlines, oldest first. `wraps`: the day's market reports too, which need its slots (model.pathOf). */
 export function newsOf({ model, instruments }: NewsSource, day: number, wraps: boolean): Dated[] {
   const seed = model.seed;
-  const r = createRandom(seedOf(seed, 41, day));
+  const r = createRandom(seedOf(seed, STREAM.headlines, day));
   const source = () => r.pick(SOURCES);
   const out: Dated[] = [];
   const add = (time: number, title: string, body: string, symbols: string[]) =>

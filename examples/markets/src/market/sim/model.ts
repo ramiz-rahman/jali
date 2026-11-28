@@ -16,7 +16,7 @@ import type { Bond, Index } from "../types";
 import { ANCHOR_DAY, SLOTS, YEAR_DAYS } from "./clock";
 import { eventsOn, IMPACT, type MarketEvent } from "./calendar";
 import { bondPrice, type SimInstrument } from "./instruments";
-import { createRandom, gaussAt, hash, noise, seedOf } from "./random";
+import { createRandom, gaussAt, hash, noise, seedOf, STREAM } from "./random";
 
 export type Member = Exclude<SimInstrument, Index>;
 
@@ -26,25 +26,6 @@ const BETA = { market: 0.55, sector: 0.4, own: Math.sqrt(1 - 0.55 ** 2 - 0.4 ** 
 const DRIFT = 0.05 / YEAR_DAYS;
 /** A share's chance of a news day: across 40 shares, two or three a day. */
 const NEWS_DAY = 0.06;
-
-/** Draw ids: no two kinds of draw share a stream. */
-const D = {
-  market: 11,
-  sector: 12,
-  level: 13,
-  slope: 14,
-  dollar: 15,
-  own: 16,
-  news: 17,
-  newsSize: 18,
-  newsSide: 19,
-  newsAt: 20,
-  path: 21,
-  shared: 22,
-  wick: 23,
-  dayVolume: 24,
-  turnover: 25,
-} as const;
 
 /** How busy each slot of the day is, UTC: quiet overnight, busier in Europe's morning, busiest while New York trades,
  *  with a burst at New York's open and close. 1 on average. */
@@ -84,7 +65,7 @@ const dayVol = (vol: number) => vol / Math.sqrt(YEAR_DAYS);
 
 /** Typical daily volume, in the units the instrument trades in. */
 export function dailyVolume(inst: Member): number {
-  const own = 0.6 + 0.8 * noise(D.turnover, hash(inst.symbol));
+  const own = 0.6 + 0.8 * noise(STREAM.turnover, hash(inst.symbol));
   switch (inst.assetClass) {
     case "equity":
       // About 0.4% of the shares change hands a day.
@@ -168,10 +149,10 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
   function newsDayOf(inst: SimInstrument, day: number): NewsDay | undefined {
     if (inst.assetClass !== "equity") return undefined;
     const h = hash(inst.symbol);
-    if (noise(seed, D.news, h, day) >= NEWS_DAY) return undefined;
-    const size = 0.015 + 0.022 * Math.abs(gaussAt(seed, D.newsSize, h, day));
-    const up = noise(seed, D.newsSide, h, day) < 0.52;
-    const slot = Math.floor((7 / 24 + noise(seed, D.newsAt, h, day) * (14 / 24)) * SLOTS);
+    if (noise(seed, STREAM.news, h, day) >= NEWS_DAY) return undefined;
+    const size = 0.015 + 0.022 * Math.abs(gaussAt(seed, STREAM.newsSize, h, day));
+    const up = noise(seed, STREAM.newsSide, h, day) < 0.52;
+    const slot = Math.floor((7 / 24 + noise(seed, STREAM.newsAt, h, day) * (14 / 24)) * SLOTS);
     return { slot, size: up ? size : -size };
   }
 
@@ -198,27 +179,29 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
 
   /** Day `day`'s move: a log return, or for a bond its yield's change in %. */
   function dayMove(inst: Member, day: number): number {
-    const own = gaussAt(seed, D.own, hash(inst.symbol), day);
+    const own = gaussAt(seed, STREAM.own, hash(inst.symbol), day);
     const events = eventsOn(seed, day).reduce((s, e) => s + eventMove(inst, e), 0);
     switch (inst.assetClass) {
       case "equity": {
         const factors =
-          BETA.market * gaussAt(seed, D.market, day) +
-          BETA.sector * gaussAt(seed, D.sector, hash(inst.sector), day) +
+          BETA.market * gaussAt(seed, STREAM.market, day) +
+          BETA.sector * gaussAt(seed, STREAM.sector, hash(inst.sector), day) +
           BETA.own * own;
         return dayVol(inst.vol) * factors + DRIFT + (newsDayOf(inst, day)?.size ?? 0) + events;
       }
       case "govt":
       case "corp": {
         const factors =
-          0.8 * gaussAt(seed, D.level, day) +
-          0.4 * slopeOf(inst.maturity) * gaussAt(seed, D.slope, day) +
+          0.8 * gaussAt(seed, STREAM.level, day) +
+          0.4 * slopeOf(inst.maturity) * gaussAt(seed, STREAM.slope, day) +
           0.45 * own;
         return yieldDay(inst) * factors + events;
       }
       case "fx": {
         const usd = inst.base === "USD" ? 1 : -1;
-        return dayVol(inst.vol) * (0.6 * usd * gaussAt(seed, D.dollar, day) + 0.8 * own) + events;
+        return (
+          dayVol(inst.vol) * (0.6 * usd * gaussAt(seed, STREAM.dollar, day) + 0.8 * own) + events
+        );
       }
     }
   }
@@ -273,7 +256,7 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     }
     let xs = days.get(factor);
     if (!xs) {
-      const r = createRandom(seedOf(seed, D.shared, factor, day));
+      const r = createRandom(seedOf(seed, STREAM.shared, factor, day));
       xs = new Float64Array(SLOTS).map(() => r.gauss());
       days.set(factor, xs);
     }
@@ -298,7 +281,7 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     const h = hash(inst.symbol);
     const prev = memberClose(inst, day - 1);
     const close = memberClose(inst, day);
-    const r = createRandom(seedOf(seed, D.path, h, day));
+    const r = createRandom(seedOf(seed, STREAM.path, h, day));
     const news = newsDayOf(inst, day);
     const events = eventsOn(seed, day);
     const bond = isBond(inst);
@@ -445,8 +428,8 @@ export function wickOf(
 ): [number, number] {
   const h = hash(inst.symbol);
   return [
-    Math.abs(gaussAt(seed, D.wick, h, day, 1)) * sd * 0.6,
-    Math.abs(gaussAt(seed, D.wick, h, day, 2)) * sd * 0.6,
+    Math.abs(gaussAt(seed, STREAM.wick, h, day, 1)) * sd * 0.6,
+    Math.abs(gaussAt(seed, STREAM.wick, h, day, 2)) * sd * 0.6,
   ];
 }
 
@@ -456,7 +439,8 @@ export function dayVolumeOf(model: Model, inst: SimInstrument, day: number): num
   if (inst.assetClass === "index")
     return model.membersOf(inst).reduce((s, m) => s + dayVolumeOf(model, m.inst, day), 0);
   const base =
-    dailyVolume(inst) * Math.exp(0.3 * gaussAt(model.seed, D.dayVolume, hash(inst.symbol), day));
+    dailyVolume(inst) *
+    Math.exp(0.3 * gaussAt(model.seed, STREAM.dayVolume, hash(inst.symbol), day));
   return model.newsDayOf(inst, day) ? base * 3 : base;
 }
 

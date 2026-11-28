@@ -23,7 +23,7 @@ import { INSTRUMENTS, type SimInstrument } from "./instruments";
 import { createLive, round, type Live, type Print } from "./live";
 import { createModel, SHAPE } from "./model";
 import { newsOf, type Dated } from "./news";
-import { createRandom, noise, seedOf } from "./random";
+import { createRandom, noise, seedOf, STREAM } from "./random";
 
 export interface SimulatorOptions {
   /** Default 1. The same seed is the same market, at every moment. */
@@ -128,7 +128,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     const { at, hi, lo } = l.path;
     const a = at[k]!;
     const b = at[k + 1]!;
-    const r = createRandom(seedOf(seed, 31, l.h, day, k));
+    const r = createRandom(seedOf(seed, STREAM.micro, l.h, day, k));
     const sd = (model.slotVol(l.inst, k, a) / Math.sqrt(TICKS)) * 0.8;
     const walk = new Float64Array(TICKS + 1);
     for (let j = 1; j <= TICKS; j++) walk[j] = walk[j - 1]! + sd * r.gauss();
@@ -143,7 +143,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
   /** The slot's trades: how many as busy as the hour is, sizes adding up to its volume, leaning with its move. */
   function printsOf(l: Live, k: number): Print[] {
     if (!l.rate) return [];
-    const r = createRandom(seedOf(seed, 32, l.h, day, k));
+    const r = createRandom(seedOf(seed, STREAM.prints, l.h, day, k));
     const n = Math.min(80, r.poisson(l.rate * SHAPE[k]! * (SLOT_MS / 1000)));
     if (!n) return [];
     const weights = Array.from({ length: n }, () => Math.exp(0.9 * r.gauss() - 0.4));
@@ -241,8 +241,8 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       l.bid = bid;
       l.ask = ask;
       const lots = (x: number) => Math.max(1, Math.round(x / l.lot)) * l.lot;
-      l.bidSize = lots(l.size * (2 + 4 * noise(seed, 33, l.h, day, k, j)));
-      l.askSize = lots(l.size * (2 + 4 * noise(seed, 34, l.h, day, k, j)));
+      l.bidSize = lots(l.size * (2 + 4 * noise(seed, STREAM.bidSize, l.h, day, k, j)));
+      l.askSize = lots(l.size * (2 + 4 * noise(seed, STREAM.askSize, l.h, day, k, j)));
       const p = price(l, l.mid);
       l.slotHigh = Math.max(l.slotHigh, p);
       l.slotLow = Math.min(l.slotLow, p);
