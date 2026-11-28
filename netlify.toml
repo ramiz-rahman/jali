@@ -138,3 +138,19 @@ status = 301
 from = "/guides/agents.md"
 to = "/guides/your-app.md"
 status = 301
+
+# The network lab was Handshake before it was Netrunner (28 Nov 2026): its old addresses go to the new ones.
+[[redirects]]
+from = "/apps/handshake/*"
+to = "/apps/netrunner/:splat"
+status = 301
+
+[[redirects]]
+from = "/examples/handshake"
+to = "/examples/netrunner"
+status = 301
+
+[[redirects]]
+from = "/examples/handshake.md"
+to = "/examples/netrunner.md"
+status = 301

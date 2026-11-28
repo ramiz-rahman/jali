@@ -92,7 +92,8 @@ test("no page has the same id twice", () => {
 test("every old guide address goes on to a page and section that are there", () => {
   for (const [from, to] of redirects) {
     const [path, anchor] = to.split("#");
-    const file = fileFor(path!);
+    // A folder's redirect (`/apps/old/*` → `/apps/new/:splat`) lands on that folder's page.
+    const file = fileFor(path!.replace(/:splat$/, ""));
     expect(file, `${from} → ${to}`).toBeTruthy();
     if (anchor) expect(idsOf(file!), `${from} → ${to}`).toContain(anchor);
   }
