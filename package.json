@@ -24,7 +24,7 @@
     "size": "pnpm build:packages && tsc -p tooling/size && node tooling/size.mjs",
     "pack-check": "node tooling/pack-check.mjs",
     "fallow": "fallow --baseline tooling/fallow/dead-code.json --dupes-baseline tooling/fallow/dupes.json --health-baseline tooling/fallow/health.json --fail-on-issues --fail-on-stale-baseline --fail-on-baseline-growth",
-    "fallow:prune": "fallow baselines prune",
+    "fallow:prune": "fallow baselines prune && vp fmt tooling/fallow",
     "mutation:core": "node tooling/mutation-core.mjs",
     "data-studio": "vp dev examples/data-studio",
     "loan-review": "vp dev examples/loan-review",
