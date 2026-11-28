@@ -1,3 +1,38 @@
+# Migrating to 0.2.0
+
+## Core restructure (`jali-layout/adapter`)
+
+The core's options are written down once, and the store takes them in two parts: what its env holds and what only the
+store reads. Nothing changes for an app that calls `createJali`; an adapter or a test that makes a store by hand
+changes its call.
+
+| Before                                                                                            | After                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `createJaliStore(config: JaliConfig)`, one object                                                 | `createJaliStore(env: EnvOptions, options?: StoreOptions)`                                                                                                                                                                     |
+| `JaliConfig`                                                                                      | gone: `EnvOptions` (kinds, profile, presets, the chrome's options, `messages`, `gap`) and `StoreOptions` (`preset`, `url`, `sync`, `storage`, `id`, `initial`, `settings`, `keyboard`, `focusPane`, `unstable`, `beforeClose`) |
+| `JaliConfig.initial: Partial<UiState>`                                                            | `StoreOptions.initial: { layout?, area? }`, all an instance was ever given. A reading direction is `EnvOptions.dir`                                                                                                            |
+| `JaliConfig.url`: the app's writer or the `urlSync()` feature's, told apart by the methods it has | `StoreOptions.url` (a writer of the app's own) or `StoreOptions.sync` (the feature's `UrlSync`). `store.sync` is the feature's address, `store.url` the writer in use                                                          |
+| `Feature.address` gave a `UrlWriter`                                                              | a `UrlSync`                                                                                                                                                                                                                    |
+| `Env.messages` was optional                                                                       | always there: the store resolves the words                                                                                                                                                                                     |
+
+```ts
+// Before
+const store = createJaliStore({
+  kinds,
+  name: "Shop",
+  features: [palette()],
+  id: "shop",
+  storage: memoryStorage(),
+  initial: { layout, area: { width: 0, height: 0 } },
+});
+
+// After
+const store = createJaliStore(
+  { kinds, name: "Shop", features: [palette()] },
+  { id: "shop", storage: memoryStorage(), initial: { layout, area: { width: 0, height: 0 } } },
+);
+```
+
 # Migrating to 0.1.1
 
 ## Core state and keyboard fixes

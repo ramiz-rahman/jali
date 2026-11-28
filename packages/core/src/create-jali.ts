@@ -30,7 +30,7 @@ import { browserStorage, memoryStorage, type StoragePort } from "./ports";
 import type { ProfileBase } from "./profile";
 import type { BeforeClose } from "./state/commit/outcome";
 import type { Jali, PageOf } from "./state/instance";
-import { createJaliStore, type JaliConfig } from "./state/store";
+import { createJaliStore, type EnvOptions, type StoreOptions } from "./state/store";
 import { type UrlWriter } from "./state/types";
 import type { Feature } from "./features/feature";
 import { warnUnknown } from "./dev-options";
@@ -216,11 +216,12 @@ const presetOf = ({ id, label, layout, saved, focus }: PresetOptions): Preset =>
 };
 
 /**
- * `JaliOptions` resolved once into the shape the store reads (`JaliConfig`): kinds registered, presets built, the
- * address and storage ports made, and every option that a later step would otherwise check again normalised. Options
- * whose name and meaning are the same in both pass through as they are.
+ * `JaliOptions` resolved once into the two shapes the store takes: the env's (`EnvOptions`) and its own
+ * (`StoreOptions`). Kinds are registered, presets built, the address and storage ports made, and every option that a
+ * later step would otherwise check again normalised. Options whose name and meaning are the same pass through as they
+ * are.
  */
-export function resolveOptions(options: JaliOptions): JaliConfig {
+export function resolveOptions(options: JaliOptions): { env: EnvOptions; store: StoreOptions } {
   const {
     panes,
     launcher,
@@ -232,11 +233,16 @@ export function resolveOptions(options: JaliOptions): JaliConfig {
     size,
     moveFocus = true,
     storage: kept,
-    beforeClose: _guard,
     landmark,
     label,
     confirmDiscard,
     pageTheme,
+    // The store's own. The host's guard is set on the store once the first layout is in place (`createJali`).
+    preset,
+    id,
+    keyboard,
+    settings,
+    beforeClose: _guard,
     ...same
   } = options;
   // One of each: a later one of the same id takes the earlier's place.
@@ -247,31 +253,38 @@ export function resolveOptions(options: JaliOptions): JaliConfig {
     typeof kept === "object"
       ? kept
       : typeof window !== "undefined"
-        ? browserStorage(kept ?? options.id ?? "jali")
+        ? browserStorage(kept ?? id ?? "jali")
         : memoryStorage();
+  const rename = features.find((f) => f.env?.rename)?.env?.rename;
   return {
-    ...same,
-    kinds,
-    profile: page ?? null,
-    presets: presets?.map(presetOf) ?? [],
-    ...(launcher ? { launcher: launcher.kind } : {}),
-    features,
-    url:
-      url && typeof url === "object" && "write" in url
-        ? url
-        : features.find((f) => f.address)?.address?.(storage),
-    storage,
-    ...(features.some((f) => f.env?.rename)
-      ? { rename: features.find((f) => f.env?.rename)!.env!.rename! }
-      : {}),
-    ...(landmark === "main" ? { landmark } : {}),
-    ...(typeof label === "string" && label.trim() ? { label: label.trim() } : {}),
-    ...(confirmDiscard === false ? { confirmDiscard } : {}),
-    ...(pageTheme === false ? { pageTheme } : {}),
-    ...(moveFocus ? {} : { focusPane: null }),
-    initial: {
-      ...(layout ? { layout: toLayout(copyIn(layout)) } : {}),
-      ...(size ? { area: size } : {}),
+    env: {
+      ...same,
+      kinds,
+      profile: page ?? null,
+      presets: presets?.map(presetOf) ?? [],
+      ...(launcher ? { launcher: launcher.kind } : {}),
+      features,
+      ...(rename ? { rename } : {}),
+      ...(landmark === "main" ? { landmark } : {}),
+      ...(typeof label === "string" && label.trim() ? { label: label.trim() } : {}),
+      ...(confirmDiscard === false ? { confirmDiscard } : {}),
+      ...(pageTheme === false ? { pageTheme } : {}),
+    },
+    store: {
+      preset,
+      id,
+      keyboard,
+      settings,
+      storage,
+      // A writer of the app's own, else the address feature's.
+      ...(url && typeof url === "object" && "write" in url
+        ? { url }
+        : { sync: features.find((f) => f.address)?.address?.(storage) }),
+      ...(moveFocus ? {} : { focusPane: null }),
+      initial: {
+        ...(layout ? { layout: toLayout(copyIn(layout)) } : {}),
+        ...(size ? { area: size } : {}),
+      },
     },
   };
 }
@@ -295,7 +308,8 @@ export function createJali<
   } catch {
     /* no `process`: production */
   }
-  const store = createJaliStore(resolveOptions(options));
+  const { env, store: own } = resolveOptions(options);
+  const store = createJaliStore(env, own);
   boot(store);
   // Only now: putting the first layout in place closes nothing the person had.
   store.guard = options.beforeClose;

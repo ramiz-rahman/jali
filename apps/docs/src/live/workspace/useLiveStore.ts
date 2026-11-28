@@ -19,18 +19,24 @@ export function useLiveStore(
   centreDrop?: "swap" | "tab",
 ): JaliStore {
   const id = useEmbeddedId(`live-${layoutId}`);
-  const [store] = useState(() =>
-    createJaliStore({
-      ...embedded(id),
-      kinds: createPaneKinds(shopKinds),
-      initial: { layout: buildDemoLayout(layoutId), area: { width: 0, height: 0 } },
-      name: "Shop",
-      label,
-      // ⌘K and the chooser; Settings stays the site's own.
-      features: [palette(), chooser()],
-      ...(centreDrop ? { settings: { centreDrop } } : {}),
-    }),
-  );
+  const [store] = useState(() => {
+    const { pageTheme, ...own } = embedded(id);
+    return createJaliStore(
+      {
+        kinds: createPaneKinds(shopKinds),
+        name: "Shop",
+        label,
+        pageTheme,
+        // ⌘K and the chooser; Settings stays the site's own.
+        features: [palette(), chooser()],
+      },
+      {
+        ...own,
+        initial: { layout: buildDemoLayout(layoutId), area: { width: 0, height: 0 } },
+        ...(centreDrop ? { settings: { centreDrop } } : {}),
+      },
+    );
+  });
   return store;
 }
 

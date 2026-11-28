@@ -5,12 +5,11 @@
  * shapes are in state/types.ts, how a write lands in state/invariants.ts, the address's history in state/history.ts
  * and one pane at a time in state/one-pane.ts.
  */
-import type { Direction, LayoutContext, NodeId, ViewState } from "../layout/types";
-import { linkLayout, type PaneErrorInfo, type PaneKinds } from "../pane-kinds";
+import type { Layout, LayoutContext, NodeId, ViewState } from "../layout/types";
+import { linkLayout, type PaneKinds } from "../pane-kinds";
 import { spacingOf } from "../tokens";
 import { hasFeature } from "../features/feature";
 import { sameHinge } from "../workspace/stack";
-import type { Rename } from "../actions/rename";
 import { bindSteps, stepOf, type Actions, type StepArgs, type StepName } from "../actions";
 import { refusalOf } from "../actions/step";
 import type { ActionName } from "../actions/public";
@@ -50,7 +49,7 @@ import { createEvents } from "./events";
 import { developmentChecks, firstLayout, freezeTree, initialState } from "./initial";
 import { startUi } from "../boot";
 import { createKeymap, PALETTE_ID, type Keymap, type KeyboardOptions } from "../commands/keymap";
-import { commandKeys, type Command } from "../commands/registry";
+import { commandKeys } from "../commands/registry";
 import { resolveMessages, type MessageOverrides, type Messages } from "./messages";
 
 declare const process: { env: { NODE_ENV?: string } };
@@ -63,57 +62,48 @@ function withoutPeek(view: ViewState): ViewState {
 }
 
 /**
- * An instance's options, resolved once (`resolveOptions`, create-jali.ts) into the one shape the store reads. The
- * fields the env holds (kinds, page, presets, the chrome's options) are copied into it as they are; the rest is the
- * store's own. Adapters and tests make a store from one with `createJaliStore`. What each option means is said once,
- * on `JaliOptions`.
+ * What the env (`x.env`, env.ts) takes as given: every field of `Env` the store doesn't work out itself, which it
+ * works out from these (its words, its spacing, the page's engine, whether it draws its palette). `createJali`
+ * resolves its options into it (`resolveOptions`); adapters and tests make a store from one with `createJaliStore`.
  */
-export interface JaliConfig {
-  /** This instance's pane kinds (createPaneKinds). */
+export type EnvOptions = Partial<
+  Omit<Env, "kinds" | "messages" | "spacing" | "palette" | "page" | "presets" | "profile">
+> & {
   kinds: PaneKinds;
   /** The curated page (made with `definePage`). Default: none. */
   profile?: ProfileBase | null | undefined;
   /** Layouts to start from, in menu order. Default: none. */
-  presets?: readonly Preset[];
+  presets?: readonly Preset[] | undefined;
+  /** The app's words over Jali's English. */
+  messages?: MessageOverrides | undefined;
+  /** The gap between panes, in px. */
+  gap?: number | undefined;
+};
+
+/** What only the store reads of an instance's options. What each means for an app is said on `JaliOptions`. */
+export interface StoreOptions {
   /** The preset the instance opens on, when no link or saved state says otherwise. Default: the first. An instance
    *  without presets passes `initial.layout` instead, or a `profile` alone: it then starts on its page. */
   preset?: string | undefined;
-  name?: string | undefined;
-  /** The launcher's kind (it must be in `kinds`). Default: none, so no Split. */
-  launcher?: string | undefined;
-  commands?: readonly Command[];
-  /** The features it has (features/feature.ts), one of each id. */
-  features?: readonly import("../features/feature").Feature[] | undefined;
-  dir?: Direction | undefined;
-  /** `"main"` or nothing (resolved: any other value is a region). */
-  landmark?: "main" | undefined;
-  /** Trimmed, and nothing when empty. */
-  label?: string | undefined;
-  confirmDiscard?: false | undefined;
-  pageTheme?: false | undefined;
-  tabMenu?: import("../commands/tab-menu").TabMenu | undefined;
-  rename?: Rename | undefined;
-  phone?: import("../env").PhoneOptions | undefined;
-  noRoom?: import("../actions/open").NoRoom | undefined;
-  allow?: import("../actions/allow").Allow | undefined;
-  buttons?: import("../pane/buttons").PaneButtons | undefined;
-  onPaneError?: ((error: unknown, info: PaneErrorInfo) => void) | undefined;
-  gap?: number | undefined;
-  keyboard?: KeyboardOptions | undefined;
-  /** Where the instance writes its address (usually `createUrlSync()`, which `boot` and `startUi` read from too).
-   *  Default: none. */
+  /** Where the instance writes its address: a writer of the app's own. Default: `sync`, else none. */
   url?: UrlWriter | undefined;
+  /** The `urlSync()` feature's address, which also reads links, holds a write while a gesture lasts and measures a
+   *  link's length. */
+  sync?: UrlSync | undefined;
   /** Default: localStorage under `id`. */
   storage?: StoragePort | undefined;
-  /** Prefix for this instance's DOM ids. Default "jali". */
+  /** Prefix for this instance's DOM ids and its storage. Default "jali". */
   id?: string | undefined;
-  initial?: Partial<UiState> | undefined;
+  /** The layout it starts on (when no link or saved state says otherwise), and its room before it is measured. */
+  initial?:
+    | { layout?: Layout | undefined; area?: { width: number; height: number } | undefined }
+    | undefined;
+  settings?: Partial<Settings> | undefined;
+  keyboard?: KeyboardOptions | undefined;
   /** Moves DOM focus into a pane after the next paint. Default: Jali's (dom/focus.ts); `null` leaves DOM focus alone. */
   focusPane?: (((scope: JaliDom, id: NodeId, life?: AbortSignal) => void) | null) | undefined;
   unstable?: ((op: string, before: string, after: string) => void) | undefined;
   beforeClose?: BeforeClose | undefined;
-  settings?: Partial<Settings> | undefined;
-  messages?: MessageOverrides | undefined;
 }
 
 export interface JaliStore {
@@ -141,7 +131,7 @@ export interface JaliStore {
   /** On a preset's own first layout, the pane it starts in (`PresetOptions.focus`): boot focuses and reveals it,
    *  unless the address brought a layout of its own. */
   startsIn: NodeId | undefined;
-  /** The host's close guard in use (`deps.beforeClose`). `createJali` sets it once the first layout is in place. */
+  /** The host's close guard in use (`StoreOptions.beforeClose`). `createJali` sets it once the first layout is in place. */
   guard: BeforeClose | undefined;
   announce(text: string): void;
   writeUrl(mode: HistoryMode): void;
@@ -152,7 +142,7 @@ export interface JaliStore {
   run<N extends StepName>(name: N, ...args: StepArgs<N>): ActionResult;
   /** The steps without a group, by name, each through `run`: `store.actions.close(id)`. */
   actions: Actions;
-  /** Keys → command ids, resolved once from the defaults and `deps.keymap`. */
+  /** Keys → command ids, resolved once from the defaults and `keyboard.keymap`. */
   keymap: Keymap;
   /** The pane kinds and profile this store was made with. */
   env: Env;
@@ -166,8 +156,10 @@ export interface JaliStore {
   paneStates: PaneStateSync;
   /** The address to share, from the URL port. */
   href(): string;
-  /** The URL writer this store was made with (`deps.url`). */
+  /** The URL writer this store writes its address to (`StoreOptions.url`, else `sync`). */
   url: UrlWriter | undefined;
+  /** The `urlSync()` feature's address, when it has one: it reads links, and Back and Forward. */
+  sync: UrlSync | undefined;
   /**
    * While true, the instance moves no DOM focus of its own: not into a pane after a change, not into a dialog's
    * field when it opens, not back when the dialog closes. For something that drives the instance while the person
@@ -193,55 +185,40 @@ export interface JaliStore {
   ended(): boolean;
 }
 
-/** What of the options the env holds as they are: the rest the store resolves or keeps for itself. */
-type Shared = Omit<
-  JaliConfig,
-  | "preset"
-  | "url"
-  | "storage"
-  | "id"
-  | "initial"
-  | "focusPane"
-  | "unstable"
-  | "beforeClose"
-  | "settings"
-  | "messages"
-  | "keyboard"
-  | "gap"
->;
-
-/** The env as the store holds it: its words resolved. */
-type StoreEnv = Env & { messages: Messages };
-
-/** The env holds the options it shares with the store as they were resolved, and what only the store can work out. */
+/** The env: the options it takes as they were given, and what only the store can work out from them. */
 function envOf(
-  deps: JaliConfig,
-  shared: Shared,
+  given: EnvOptions,
   page: PageEngine | undefined,
   devPaneError: Env["onPaneError"],
-): StoreEnv {
-  const messages = resolveMessages(
-    deps.messages,
-    page?.words,
-    deps.features?.map((f) => f.words),
-  );
-  const env: StoreEnv = {
-    presets: [],
+): Env {
+  const {
+    messages: words,
+    gap,
+    profile,
+    presets = [],
+    onPaneError = devPaneError,
+    ...rest
+  } = given;
+  const env: Env = {
+    presets,
     commands: [],
-    ...shared,
-    profile: deps.profile ?? null,
-    palette: hasFeature(deps, "palette"),
-    messages,
-    spacing: spacingOf({ gap: deps.gap }),
+    ...rest,
+    profile: profile ?? null,
+    palette: hasFeature(given, "palette"),
+    messages: resolveMessages(
+      words,
+      page?.words,
+      given.features?.map((f) => f.words),
+    ),
+    spacing: spacingOf({ gap }),
   };
-  const onPaneError = deps.onPaneError ?? devPaneError;
   if (onPaneError) env.onPaneError = onPaneError;
   if (page) env.page = page;
   return env;
 }
 
 /** How the instance moves DOM focus into a pane: the host's way, Jali's own, or none (no document, or `null`). */
-const focusMoverOf = (given: JaliConfig["focusPane"]) =>
+const focusMoverOf = (given: StoreOptions["focusPane"]) =>
   given === undefined ? (typeof document === "undefined" ? null : focusPane) : given;
 
 /**
@@ -250,34 +227,35 @@ const focusMoverOf = (given: JaliConfig["focusPane"]) =>
  */
 function firstStateOf(
   env: Env,
-  deps: JaliConfig,
+  options: StoreOptions,
   ports: { storage: StoragePort; paneStates: PaneStateSync },
   dev: boolean,
 ) {
-  const { initial } = deps;
-  const start = presetById(env, deps.preset);
+  const { initial, settings } = options;
+  const start = presetById(env, options.preset);
   // A page-only app (a page, no presets or layout) starts on its page.
   const pageOnly = !initial?.layout && !start && !!env.profile;
   const first = firstLayout(env, initial?.layout, start, dev);
-  const state = initialState({ env, ...ports, first, start, ...givenOf(deps) });
+  const state = initialState({
+    env,
+    ...ports,
+    first,
+    start,
+    settings,
+    dir: env.dir,
+    area: initial?.area,
+  });
   return {
     state,
-    arrive: (pageOnly || !!first.page) && !initial?.page,
+    arrive: pageOnly || !!first.page,
     // On the preset's own layout, the pane it starts in: boot shows and focuses it, unless a link's layout came.
     startsIn: first.preset && startPane(first.preset, first.layout),
   };
 }
 
-/** What the options give of the first state, when they give it. */
-const givenOf = ({ settings, dir, initial }: JaliConfig) => ({
-  ...(settings ? { settings } : {}),
-  ...(dir ? { dir } : {}),
-  ...(initial ? { initial } : {}),
-});
-
 /** The keymap: the app's commands' own keys, under its keymap. Without Jali's palette, its key is the host's, unless
  *  the host binds it on purpose. */
-function keymapOf(env: StoreEnv, keyboard: KeyboardOptions): Keymap {
+function keymapOf(env: Env, keyboard: KeyboardOptions): Keymap {
   const ownPalette = !env.palette && !(PALETTE_ID in (keyboard.keymap ?? {}));
   return createKeymap(
     {
@@ -289,35 +267,24 @@ function keymapOf(env: StoreEnv, keyboard: KeyboardOptions): Keymap {
   );
 }
 
-export function createJaliStore(deps: JaliConfig): JaliStore {
-  const page = pageEngineOf(deps.profile);
-  if (deps.profile && !page)
+/** A store from the env's options (`given`) and its own (`options`). */
+export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): JaliStore {
+  const page = pageEngineOf(given.profile);
+  if (given.profile && !page)
     throw new Error("Jali: make the page with `definePage`, which gives it the code that runs it");
   // Development-only defaults and checks (state/initial.ts); a production build drops them.
-  const { dev: DEV, paneError: devPaneError, unstable: devUnstable } = developmentChecks(deps);
-  const {
-    preset: _preset,
-    url,
-    storage: storagePort,
-    id = "jali",
-    initial: _initial,
-    focusPane: focusGiven,
-    unstable,
-    beforeClose,
-    settings: _settings,
-    messages: _words,
-    keyboard = {},
-    gap: _gap,
-    ...shared
-  } = deps;
-  const env = envOf(deps, shared, page, devPaneError);
+  const checks = developmentChecks(given, options);
+  const { dev: DEV, paneError: devPaneError, unstable: devUnstable } = checks;
+  const { sync, id = "jali", keyboard = {}, unstable, beforeClose } = options;
+  const url = options.url ?? sync;
+  const env = envOf(given, page, devPaneError);
   const { messages } = env;
-  const focusOf = focusMoverOf(focusGiven);
+  const focusOf = focusMoverOf(options.focusPane);
   const dom = createDom(id);
   // The id is the prefix: two instances with their own ids never overwrite each other ("jali" stays "jali").
-  const storage = storagePort ?? browserStorage(id);
+  const storage = options.storage ?? browserStorage(id);
   const paneStates = paneStateSync(storage);
-  const first = firstStateOf(env, deps, { storage, paneStates }, DEV);
+  const first = firstStateOf(env, options, { storage, paneStates }, DEV);
   let state: UiState = first.state;
   // `DEV` first: a page without `process` never reads it; a production build folds the test to false and drops it.
   if (DEV && process.env.NODE_ENV !== "production") {
@@ -349,6 +316,7 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
   let ending = false;
   const history = createHistory({
     url,
+    sync,
     state: () => urlState(),
     inBatch: () => !!events.batchStart(),
     gesturing: () => life.gesturing(),
@@ -364,9 +332,10 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
   });
   /** The state's, read when the writer writes. */
   const urlState = () => urlStateOf(state);
-  const measure = url && "measure" in url ? (url as UrlSync).measure : undefined;
+  // A writer of the host's own writes its own text, which no limit of Jali's measures.
+  const measure = url === sync ? sync?.measure : undefined;
   // urlSync writes only what its reader reads back, with these kinds.
-  if (url && "readWith" in url) (url as UrlSync).readWith(() => env.kinds.registry());
+  sync?.readWith(() => env.kinds.registry());
   const models = modelCache();
   const defer = (d: Deferred) => {
     const run = d.run;
@@ -486,12 +455,13 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
     paneStates,
     href: () => url?.href?.() ?? (typeof location === "undefined" ? "" : location.href),
     url,
+    sync,
     start() {
       if (stop || life.ended()) return () => {};
       const offInput = trackInput();
       const off = startUi(store, {
         keys: (keyboard.scope ?? "page") === "page" ? {} : { root: rootElement },
-        pageTheme: deps.pageTheme,
+        pageTheme: env.pageTheme,
       });
       // Each start's stop is its own: once it has run, or once another start has taken over, calling it again does
       // nothing, so a stale handle never stops (or forgets) a later start's listeners.

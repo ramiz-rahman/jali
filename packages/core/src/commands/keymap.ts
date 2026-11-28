@@ -1,6 +1,6 @@
 /**
  * The keymap: which keys run which command. A typed object with defaults that a host overrides or disables per
- * command (`createJaliStore({ keymap: { "pane.close": "Mod+K Mod+X", "pane.zoom": null } })`). Nothing here is global:
+ * command (`createJali({ keyboard: { keymap: { "pane.close": "Mod+K Mod+X", "pane.zoom": null } } })`). Nothing here is global:
  * each store resolves its own keymap, and the keyboard layer, tooltips, the status line, the palette and Settings all
  * read it from the store.
  *

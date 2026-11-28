@@ -25,10 +25,6 @@ import { urlSyncEn as words } from "../state/feature-messages";
 
 const inBrowser = typeof window !== "undefined";
 
-/** The store's URL sync, when it was made with one that can also read (createUrlSync). */
-const syncOf = (store: JaliStore): UrlSync | undefined =>
-  store.url && "read" in store.url ? (store.url as UrlSync) : undefined;
-
 /** Apply the URL to the store (first load, Back/Forward). A link that can't be read opens the current preset.
  *  Undefined when the address holds no layout. `current`: whether this arrival is still the latest; one held for an
  *  answer (beforeClose, "Discard unsaved changes?") does nothing if a newer Back or Forward came meanwhile. */
@@ -161,12 +157,10 @@ export function urlSync(options: Omit<UrlSyncOptions, "storage"> = {}): Feature 
     address: (storage) =>
       options.location || inBrowser ? createUrlSync({ storage, ...options }) : undefined,
     boot: (store) => {
-      const sync = syncOf(store);
-      if (sync) arriveFromUrl(store, sync);
+      if (store.sync) arriveFromUrl(store, store.sync);
     },
     start: (store) => {
-      const sync = syncOf(store);
-      return sync ? listen(store, sync) : () => {};
+      return store.sync ? listen(store, store.sync) : () => {};
     },
   };
 }

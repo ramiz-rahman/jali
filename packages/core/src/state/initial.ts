@@ -14,7 +14,7 @@ import { pageDirection } from "../dom/direction";
 import { loadPrefs } from "./page-prefs";
 import type { PaneStateSync } from "./pane-state";
 import { loadSettings, systemPrefersDark, type Settings } from "./settings";
-import type { JaliConfig } from "./store";
+import type { EnvOptions, StoreOptions } from "./store";
 import type { UiState } from "./types";
 
 declare const process: { env: { NODE_ENV?: string } };
@@ -24,22 +24,25 @@ declare const process: { env: { NODE_ENV?: string } };
  * with `false` and drops all of it, messages included; an unbundled page, which has no `process`, lands in the catch
  * and is production (dev.ts). `paneError` and `unstable` are what development says when the app gives none.
  */
-export function developmentChecks(deps: JaliConfig): {
+export function developmentChecks(
+  given: EnvOptions,
+  options: StoreOptions,
+): {
   dev: boolean;
   paneError?: (error: unknown, info: PaneErrorInfo) => void;
   unstable?: (op: string) => void;
 } {
   try {
     if (process.env.NODE_ENV !== "production") {
-      const presets = deps.presets ?? [];
-      const scope = deps.keyboard?.scope;
+      const presets = given.presets ?? [];
+      const scope = options.keyboard?.scope;
       if (scope !== undefined && scope !== "page" && scope !== "local")
         console.error(`Jali: keyboard.scope is "page" or "local", not ${JSON.stringify(scope)}`);
       for (const [i, p] of presets.entries())
         if (presets.findIndex((q) => q.id === p.id) !== i)
           console.error(`Jali: two presets have the id "${p.id}"`);
-      if (deps.preset !== undefined && !presets.some((p) => p.id === deps.preset))
-        console.error(`Jali: there is no preset "${deps.preset}"`);
+      if (options.preset !== undefined && !presets.some((p) => p.id === options.preset))
+        console.error(`Jali: there is no preset "${options.preset}"`);
       return {
         dev: true,
         paneError: (error, { pane, ref }) =>
@@ -55,16 +58,17 @@ export function developmentChecks(deps: JaliConfig): {
 }
 
 /** The instance's first state: `first.layout`, what this device kept (settings, the page's mode and layout, pane
- *  state), and `initial` over all of it. */
+ *  state), and the room it was given before it is measured. */
 export function initialState(o: {
   env: Env;
   storage: StoragePort;
   paneStates: PaneStateSync;
   first: { layout: Layout; preset?: Preset };
   start: Preset | undefined;
-  settings?: Partial<Settings>;
-  dir?: Direction;
-  initial?: Partial<UiState>;
+  settings?: Partial<Settings> | undefined;
+  dir?: Direction | undefined;
+  /** Its room before it is measured. */
+  area?: { width: number; height: number } | undefined;
 }): UiState {
   const { env, storage, first } = o;
   // Nothing focused yet: boot focuses the pane the preset starts in, or the address's layout's first pane on screen.
@@ -87,7 +91,7 @@ export function initialState(o: {
     renaming: null,
     wide: null,
     recent: [],
-    area: initialArea(env.spacing.inset),
+    area: o.area ?? initialArea(env.spacing.inset),
     dir: o.dir ?? pageDirection(),
     announcement: { text: "", seq: 0 },
     reshapes: 0,
@@ -101,7 +105,6 @@ export function initialState(o: {
     ...o.paneStates.read(),
     paneStateHeld: {},
     selectionOf: {},
-    ...o.initial,
     // The layout given, once checked (`firstLayout`), or what took its place.
     layout: first.layout,
   };

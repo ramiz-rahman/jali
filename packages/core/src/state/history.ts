@@ -17,6 +17,8 @@ const ROUNDS = 8;
 /** What the history reads of the store. */
 interface HistoryIO {
   url: UrlWriter | undefined;
+  /** The `urlSync()` feature's address, which holds a write while a gesture lasts. */
+  sync: UrlSync | undefined;
   /** The state's, as a link carries it, read when the writer writes. */
   state(): UrlState;
   inBatch(): boolean;
@@ -26,11 +28,10 @@ interface HistoryIO {
 }
 
 export function createHistory(io: HistoryIO) {
-  const { url } = io;
+  const { url, sync } = io;
   /** What the batch running, and the gestures in progress, asked of the address. */
   let batchMode: HistoryMode = "none",
     gestureMode: HistoryMode = "none";
-  const held = () => (url && "hold" in url ? (url as UrlSync) : undefined);
   const submit = (mode: HistoryMode) => {
     if (mode === "none" || !url || io.ended()) return;
     // Nothing while a gesture (a drag, edge scrolling) holds the instance: it would be a write per frame.
@@ -53,12 +54,12 @@ export function createHistory(io: HistoryIO) {
     },
     /** The first gesture began: a write the writer had waiting is held with it. */
     gestureStarted() {
-      held()?.hold(true);
+      sync?.hold(true);
     },
     /** The last gesture ended: the address is written once, with the strongest mode asked for while it lasted. A
      *  write held since the first began becomes a replace of the final state. */
     gestureEnded() {
-      const mode = held()?.hold(false) ? stronger(gestureMode, "replace") : gestureMode;
+      const mode = sync?.hold(false) ? stronger(gestureMode, "replace") : gestureMode;
       gestureMode = "none";
       submit(mode);
     },

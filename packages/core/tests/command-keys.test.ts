@@ -19,11 +19,10 @@ function setup(
   keyboard: NonNullable<NonNullable<Parameters<typeof createTestStore>[0]>["keyboard"]> = {},
 ) {
   ranWith.mockReset();
-  const store = createTestStore({
-    commands,
-    keyboard: { platform: "mac", ...keyboard },
-    initial: { area: { width: 1600, height: 900 } },
-  });
+  const store = createTestStore(
+    { keyboard: { platform: "mac", ...keyboard }, initial: { area: { width: 1600, height: 900 } } },
+    { commands },
+  );
   off = installKeyboard(store);
   return store;
 }

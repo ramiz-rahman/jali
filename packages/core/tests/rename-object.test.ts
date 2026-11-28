@@ -17,10 +17,10 @@ const order = (id: number): ObjectRef => ({ kind: "record", params: { table: "or
 beforeEach(() => {
   vi.useFakeTimers();
   localStorage.clear();
-  store = createTestStore({
-    rename: { run: () => {} },
-    initial: { area: { width: 1600, height: 800 } },
-  });
+  store = createTestStore(
+    { initial: { area: { width: 1600, height: 800 } } },
+    { rename: { run: () => {} } },
+  );
   store.actions.preset("order-chain");
   store.actions.focus("order");
 });

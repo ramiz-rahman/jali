@@ -13,7 +13,7 @@ import { createTestStore } from "./fixtures/workspace";
 
 const area = { width: 1600, height: 900 };
 const make = (dir: Direction) => {
-  const s = createTestStore({ focusPane: null, initial: { area, dir } });
+  const s = createTestStore({ focusPane: null, initial: { area } }, { dir });
   s.actions.preset("order-chain");
   return s;
 };

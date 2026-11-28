@@ -6,7 +6,7 @@
  * What a feature can bring, and nothing else (internal: adapters read it, apps never write one):
  *
  *  - `words`: its English, merged over the instance's own before the app's `messages`;
- *  - `address`: the URL writer (one feature only: `urlSync`);
+ *  - `address`: the address, which reads links and writes them (one feature only: `urlSync`);
  *  - `boot` and `start`: work before the first render, and listeners for the page's lifetime (returning their stop);
  *  - `env`: options it sets on the instance (`rename`'s `{ can, run }`);
  *  - `services`: what the core itself calls, each a named, typed field (Pop out's window);
@@ -21,7 +21,7 @@ import type { Env } from "../env";
 import type { StoragePort } from "../ports";
 import type { MessageOverrides } from "../state/messages";
 import type { JaliStore } from "../state/store";
-import type { UrlWriter } from "../state/types";
+import type { UrlSync } from "../url";
 import type { Rename } from "../actions/rename";
 import type { PopOutWindow } from "./pop-out";
 
@@ -40,7 +40,7 @@ export interface Feature {
   readonly id: FeatureId;
   readonly words?: MessageOverrides;
   /** The address port, from the instance's storage (`urlSync`). Undefined: no address here (a server). */
-  readonly address?: (storage: StoragePort) => UrlWriter | undefined;
+  readonly address?: (storage: StoragePort) => UrlSync | undefined;
   readonly boot?: (store: JaliStore) => void;
   readonly start?: (store: JaliStore) => () => void;
   readonly env?: { readonly rename?: Rename };

@@ -15,7 +15,8 @@ import {
   paletteFeature,
   settingsFeature,
   toLayout,
-  type JaliConfig,
+  type EnvOptions,
+  type StoreOptions,
   type JaliStore,
 } from "@jali/core/adapter";
 
@@ -306,20 +307,29 @@ export const testKinds = () =>
   createPaneKinds([...browser, ...review, { ...launcher, transient: true }]);
 
 /**
- * The store before it boots, with nothing outside it (no address, no DOM focus unless given). `deps` adds or
- * overrides the rest (tests pass `initial`, `url`, ...). It has Jali's dialogs, as an app with `defaultFeatures()`
- * does, without the address (a store made by hand has none) and without parts to draw them: no test of it renders.
+ * The store before it boots, with nothing outside it (no address, no DOM focus unless given). `options` adds or
+ * overrides the store's own (tests pass `initial`, `url`, ...), `env` the env's. It has Jali's dialogs, as an app with
+ * `defaultFeatures()` does, without the address (a store made by hand has none) and without parts to draw them: no
+ * test of it renders.
  */
-export function createTestStore(deps: Partial<JaliConfig> = {}): JaliStore {
-  return createJaliStore({
-    kinds: testKinds(),
-    launcher: launcher.kind,
-    profile: loanReview,
-    presets: presets.map((p) => ({ id: p.id, label: p.label, build: () => toLayout(p.layout()) })),
-    preset: "order-chain",
-    name: "Data Studio",
-    storage: browserStorage("jali-tests"),
-    features: [paletteFeature(), settingsFeature(), chooserFeature()],
-    ...deps,
-  });
+export function createTestStore(
+  options: StoreOptions = {},
+  env: Partial<EnvOptions> = {},
+): JaliStore {
+  return createJaliStore(
+    {
+      kinds: testKinds(),
+      launcher: launcher.kind,
+      profile: loanReview,
+      presets: presets.map((p) => ({
+        id: p.id,
+        label: p.label,
+        build: () => toLayout(p.layout()),
+      })),
+      name: "Data Studio",
+      features: [paletteFeature(), settingsFeature(), chooserFeature()],
+      ...env,
+    },
+    { preset: "order-chain", storage: browserStorage("jali-tests"), ...options },
+  );
 }

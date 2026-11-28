@@ -47,7 +47,7 @@ export interface Env {
   profile: ProfileBase | null;
   /** Layouts to start from, in menu order. May be empty. */
   presets: readonly Preset[];
-  /** The host's own commands, after Jali's in the palette; the keymap can bind them (`createJaliStore({ commands })`). */
+  /** The host's own commands, after Jali's in the palette; the keymap can bind them (`createJali({ commands })`). */
   commands?: readonly Command[];
   /** The app's name for the free layout, where the person builds it ("Data Studio"), in commands such as "Open Data
    *  Studio". Default: none. */
@@ -59,8 +59,8 @@ export interface Env {
   palette?: boolean | undefined;
   /** The instance's features (`createJali({ features })`), one of each id. */
   features?: readonly import("./features/feature").Feature[] | undefined;
-  /** Every word the instance shows or says (state/messages.ts). Default: English (`en`). */
-  messages?: Messages | undefined;
+  /** Every word the instance shows or says (state/messages.ts): English (`en`) with the app's and its features' over it. */
+  messages: Messages;
   /** The curated page's engine, when `profile` is set (from `definePage`). */
   page?: PageEngine | undefined;
   /** Told when a pane's content throws while rendering (`createJali({ onPaneError })`). */

@@ -23,13 +23,14 @@ import { noUrl } from "./features";
 
 const area = { width: 1600, height: 900 };
 // With React's dialogs (the fixture's own features have no parts to draw them).
-const make = (deps: Parameters<typeof createTestStore>[0] = {}) => {
-  const s = createTestStore({
-    focusPane: null,
-    features: noUrl(),
-    ...deps,
-    initial: { area, ...deps.initial },
-  });
+const make = (
+  options: Parameters<typeof createTestStore>[0] = {},
+  env: Parameters<typeof createTestStore>[1] = {},
+) => {
+  const s = createTestStore(
+    { focusPane: null, ...options, initial: { area, ...options.initial } },
+    { features: noUrl(), ...env },
+  );
   s.actions.preset("order-chain");
   return s;
 };
@@ -133,18 +134,14 @@ describe("dialog ids (2)", () => {
 
 describe("default storage (3)", () => {
   it("two stores with their own ids save under their own prefixes", () => {
-    const a = core.createJaliStore({
-      kinds: make().env.kinds,
-      initial: { layout: make().get().layout },
-      id: "orders",
-      focusPane: null,
-    });
-    const b = core.createJaliStore({
-      kinds: make().env.kinds,
-      initial: { layout: make().get().layout },
-      id: "notes",
-      focusPane: null,
-    });
+    const a = core.createJaliStore(
+      { kinds: make().env.kinds },
+      { initial: { layout: make().get().layout }, id: "orders", focusPane: null },
+    );
+    const b = core.createJaliStore(
+      { kinds: make().env.kinds },
+      { initial: { layout: make().get().layout }, id: "notes", focusPane: null },
+    );
     a.storage.set("k", "A");
     b.storage.set("k", "B");
     expect(a.storage.get("k")).toBe("A");
@@ -164,11 +161,10 @@ describe("default storage (3)", () => {
     expect(localStorage.getItem("orders:k")).toBe("v");
   });
   it("the default store keeps its old prefix", () => {
-    const s = core.createJaliStore({
-      kinds: make().env.kinds,
-      initial: { layout: make().get().layout },
-      focusPane: null,
-    });
+    const s = core.createJaliStore(
+      { kinds: make().env.kinds },
+      { initial: { layout: make().get().layout }, focusPane: null },
+    );
     s.storage.set("k", "v");
     expect(localStorage.getItem("jali:k")).toBe("v");
   });
@@ -209,7 +205,7 @@ describe("startUi for one of several workspaces (9, 10, 11): StartOptions { keys
       expect(el.getAttribute("data-theme")).toBe("light");
   });
   it("with pageTheme: false, or a data-theme the app gave the root, it writes none of its own (the app's reaches the dialogs)", () => {
-    const s = make({ pageTheme: false });
+    const s = make({}, { pageTheme: false });
     const { container, unmount } = render(<JaliRoot jali={s.jali} />);
     act(() => s.set({ settings: { ...s.get().settings, theme: "dark" } }));
     expect(container.querySelector("[data-jali]")!.hasAttribute("data-theme")).toBe(false);
@@ -263,10 +259,10 @@ describe("startUi for one of several workspaces (9, 10, 11): StartOptions { keys
 describe("host commands (18)", () => {
   it("a host's own command can be bound and runs from its keys", () => {
     const run = vi.fn();
-    const s = make({
-      commands: [{ id: "host.hello", title: "Say hello", group: "Host", run }],
-      keyboard: { keymap: { "host.hello": "Mod+K Mod+H" } },
-    });
+    const s = make(
+      { keyboard: { keymap: { "host.hello": "Mod+K Mod+H" } } },
+      { commands: [{ id: "host.hello", title: "Say hello", group: "Host", run }] },
+    );
     expect(core.commandDefsOf(s).some((c) => c.id === "host.hello")).toBe(true);
     const off = installKeyboard(s);
     chordAt(s, () => document.body, "Mod+K Mod+H");
