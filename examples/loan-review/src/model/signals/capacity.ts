@@ -3,8 +3,8 @@ import type { Case } from "../case";
 import { guidelines } from "../programs";
 import type { Borrower } from "../rows";
 import type { Qualifying } from "../underwriting";
-import { pct, plural, usd } from "../words";
-import type { AreaCheck, Finding } from ".";
+import { pct, plural, usd } from "../../ui/format";
+import type { AreaCheck, Finding } from "./index";
 
 export const capacity: AreaCheck = ({ app, borrower }: Case, qualifying) => {
   if (!qualifying || !borrower) return [];

@@ -6,8 +6,9 @@ import type { Case } from "../case";
 import { guidelines, isLine, isSecondLien } from "../programs";
 import type { Application } from "../rows";
 import { CONFORMING_LIMIT_CENTS, type Qualifying } from "../underwriting";
-import { amountShort, rate, rateKind, usd } from "../words";
-import type { AreaCheck, Finding } from ".";
+import { amountShort, rateKind } from "../words";
+import { rate, usd } from "../../ui/format";
+import type { AreaCheck, Finding } from "./index";
 
 export const loan: AreaCheck = ({ app }: Case, qualifying) =>
   [

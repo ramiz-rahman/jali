@@ -2,8 +2,8 @@
 import type { Case } from "../case";
 import { guidelines, isPurchase, isSecondLien, maxLtv } from "../programs";
 import { inFloodZone, LIMIT_TOLERANCE } from "../underwriting";
-import { pct, usd } from "../words";
-import type { AreaCheck, Finding } from ".";
+import { pct, usd } from "../../ui/format";
+import type { AreaCheck, Finding } from "./index";
 
 export const collateral: AreaCheck = ({ app, property }: Case, qualifying) => {
   if (!qualifying || !property) return [];

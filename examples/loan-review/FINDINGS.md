@@ -8,11 +8,11 @@ Loan review is the curated-page example: one application at a time, with its vie
 
 **What happened.** `definePage({ bind })` must return the views at once. It can't wait for data. Until 20 Nov the app bound its views with a formula copied from the seed generator, so the views and the database could disagree.
 
-**Workaround.** `src/parties.ts` reads the facts the binding needs from the database before the page opens, `main.tsx` hands them to `createLoanReview(parties)`, and the page's `bind` closes over them. Jali's unit tests seed the same facts (`packages/core/tests/fixtures/workspace.ts`).
+**Workaround.** `src/data/parties.ts` reads the facts the binding needs from the database before the page opens, `main.tsx` hands them to `createLoanReview(parties)`, and the page's `bind` closes over them. Jali's unit tests seed the same facts (`packages/core/tests/fixtures/workspace.ts`).
 
 **Suggested change.** Let `bind` return a promise, with the page showing its loading state until it settles, or document "load before `createJali`" as the pattern.
 
-**Now.** "Load before `createJali`" is the documented pattern (21 Nov 2026; DECISIONS says why `bind` stays synchronous: it runs inside every page step, each of which answers and writes the address at once). The Curated pages guide shows it, as `src/parties.ts` does it.
+**Now.** "Load before `createJali`" is the documented pattern (21 Nov 2026; DECISIONS says why `bind` stays synchronous: it runs inside every page step, each of which answers and writes the address at once). The Curated pages guide shows it, as `src/data/parties.ts` does it.
 
 ## 2. A page's view tabs sit outside every landmark
 
@@ -46,15 +46,15 @@ As in Markets and Data Studio: the app has its own `.icon-btn` because `.jali-ic
 
 **What happened.** The examples' data hooks pause a hidden pane by turning its query off and unsubscribing it (`examples/shared/src/data/hooks.ts`: `enabled` and `subscribed` follow `paused`). A hidden pane then renders the state its query had when it rendered and hears nothing after. When the header read a record by the same key a hidden pane did, the header's fetch filled the cache, but the hidden pane stayed "loading" until it was shown: its tab showed activity for nothing, and with nobody fetching it could even say the record no longer exists.
 
-**Workaround.** The header reads its rows as queries (`where id`), whose cache entries are its own, not as records (`src/data.ts`: `useUnsharedRow`, used by `useAssessment`). Overview and the Application view read the same way, and their gates don't depend on those reads.
+**Workaround.** The header reads its rows as queries (`where id`), whose cache entries are its own, not as records (`src/data/hooks.ts`: `useUnsharedRow`, used by `useAssessment`). Overview and the Application view read the same way, and their gates don't depend on those reads.
 
 **Suggested change.** Keep a paused query subscribed but not fetching, or let a paused pane's gate treat "paused, no data yet" as waiting rather than loading or gone.
 
-**Now.** A paused read does no work but keeps listening (23 Nov 2026): the shared hooks stop fetching while a pane is out of sight and stay subscribed to its cache entries, so an answer the header fetched reaches the hidden pane, which shows it when it comes back with no fetch. A hidden pane is notified only when its own entries change, and only Data Studio and Loan review read through these hooks. `useUnsharedRow` is gone; the header reads records like every pane (`src/data.ts`, `useAssessment`). Tested in `examples/shared/src/data/paused.test.tsx`.
+**Now.** A paused read does no work but keeps listening (23 Nov 2026): the shared hooks stop fetching while a pane is out of sight and stay subscribed to its cache entries, so an answer the header fetched reaches the hidden pane, which shows it when it comes back with no fetch. A hidden pane is notified only when its own entries change, and only Data Studio and Loan review read through these hooks. `useUnsharedRow` is gone; the header reads records like every pane (`src/data/hooks.ts`, `useAssessment`). Tested in `examples/shared/src/data/paused.test.tsx`.
 
 ## 6. A command has no keys
 
-**Wanted.** ⌘B collapses the queue and ⌘. collapses the queue and header together (`src/page/chrome.ts`), each also a ⌘K command, with the key shown beside it.
+**Wanted.** ⌘B collapses the queue and ⌘. collapses the queue and header together (`src/workspace/commands.ts`), each also a ⌘K command, with the key shown beside it.
 
 **What happened.** A `Command` is `{ id, title, group, run }`: it can't carry its keys, and it can't say when it doesn't apply (⌘B does nothing below 768px, where the queue is a sheet). `keyboard.keymap` can bind a host command by id, but the binding then lives apart from the command, and nothing would stop ⌘B on a phone.
 
@@ -66,10 +66,10 @@ As in Markets and Data Studio: the app has its own `.icon-btn` because `.jali-ic
 
 ## 7. A link can't ask what following it will do
 
-**Wanted.** Each link's tooltip says what a click does: "Peek at the borrower" when it opens the peek sheet, "Open the borrower beside" when it opens a pane (`src/views/parts/links.tsx`: `RefLink`).
+**Wanted.** Each link's tooltip says what a click does: "Peek at the borrower" when it opens the peek sheet, "Open the borrower beside" when it opens a pane (`src/panes/parts/links.tsx`: `RefLink`).
 
 **What happened.** `usePane().openBeside` decides that itself: a peek in Single view, or when the instance may not open panes (`allow: { open: false }`, the processor persona), and a pane beside otherwise. Nothing public says which it will be before the click. The gate that decides (`can`, `actions/allow.ts`) is internal.
 
-**Workaround.** `useLinkVerb` works the rule out again from the page's mode (`useJaliState`) and the app's own persona (`src/persona.ts`). That copies Jali's policy, and it stays right only while the two agree: a kind's own `allow`, or a rule Jali adds later, would make the tooltip promise the wrong thing.
+**Workaround.** `useLinkVerb` works the rule out again from the page's mode (`useJaliState`) and the app's own persona (`src/workspace/persona.ts`). That copies Jali's policy, and it stays right only while the two agree: a kind's own `allow`, or a rule Jali adds later, would make the tooltip promise the wrong thing.
 
 **Suggested change.** Let a pane ask before it acts. Either `usePane().linkAction(ref)` returning `"peek" | "beside" | "refused"`, or a public `useCan(step, ...args)` over the same gate the chrome uses. Then the tooltip, an icon or a disabled state reads the same answer the click gets.

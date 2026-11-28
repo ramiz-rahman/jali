@@ -1,6 +1,6 @@
 /** Opening Loan review in the tests: an application on one view, or in Split view, once its panes have their data. */
 import { expect, type Page } from "@playwright/test";
-import { ROLES, type Role } from "../src/nav/roles";
+import { ROLES, type Role } from "../src/workspace/roles";
 
 /** The page's views, as its tabs name them, by the `tab` a link carries. */
 export const VIEWS = Object.fromEntries(

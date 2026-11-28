@@ -5,8 +5,9 @@ import type { Borrower, Mortgage, Payment } from "../rows";
 import { NEAR_MINIMUM, scoreBand, STRONG_SCORE } from "../scores";
 import { isDelinquent } from "../statuses";
 import { paidOf, paidTone } from "../underwriting";
-import { offTime, onTime, plural } from "../words";
-import type { AreaCheck, Finding } from ".";
+import { offTime, onTime } from "../words";
+import { plural } from "../../ui/format";
+import type { AreaCheck, Finding } from "./index";
 
 export const credit: AreaCheck = ({ app, borrower, mortgages, payments }: Case) => {
   const out: Finding[] = [];

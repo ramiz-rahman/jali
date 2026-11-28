@@ -8,7 +8,8 @@ import { guidelines, isSecondLien, maxLtv } from "./programs";
 import { SCORE_SCALE, scoreBand } from "./scores";
 import type { SignalId, Tone } from "./signals";
 import type { Qualifying } from "./underwriting";
-import { pct, reserveSpan, usd } from "./words";
+import { reserveSpan } from "./words";
+import { pct, usd } from "../ui/format";
 
 export type RatioId = Extract<SignalId, "ltv" | "dti" | "score" | "reserves">;
 
