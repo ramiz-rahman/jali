@@ -21,7 +21,7 @@ import { dayOf, dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
 import { createDailyBars, DAYS_SHOWN, pathBars, SLOTTED_DAYS } from "./history";
 import { INSTRUMENTS, type SimInstrument } from "./instruments";
 import { createLive, round, type Live, type Print } from "./live";
-import { createModel, SHAPE } from "./model";
+import { createModel, indexLevel, SHAPE } from "./model";
 import { newsOf, type Dated } from "./news";
 import { createRandom, noise, seedOf, STREAM } from "./random";
 
@@ -259,11 +259,11 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
         l.slotHigh = -Infinity;
         l.slotLow = Infinity;
       }
-      const level =
-        l.inst.prevClose *
-        model
-          .membersOf(l.inst)
-          .reduce((s, m) => s + (m.weight * lives.get(m.inst.symbol)!.mid) / m.inst.prevClose, 0);
+      const level = indexLevel(
+        l.inst,
+        model.membersOf(l.inst),
+        (m) => lives.get(m.inst.symbol)!.mid,
+      );
       const rounded = round(level, l.inst.decimals);
       l.moved = rounded !== l.last;
       l.mid = level;

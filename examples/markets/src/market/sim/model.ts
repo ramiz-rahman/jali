@@ -19,6 +19,19 @@ import { bondPrice, type SimInstrument } from "./instruments";
 import { createRandom, gaussAt, hash, noise, seedOf, STREAM } from "./random";
 
 export type Member = Exclude<SimInstrument, Index>;
+/** One of an index's members, with its weight at the anchor. */
+export interface Weighted {
+  inst: Member;
+  weight: number;
+}
+
+/** An index's level from its members' (`levelOf`): their moves from the anchor, weighted, on the index's own. */
+export const indexLevel = <M extends Weighted>(
+  index: Pick<Index, "prevClose">,
+  members: readonly M[],
+  levelOf: (m: M) => number,
+): number =>
+  index.prevClose * members.reduce((s, m) => s + (m.weight * levelOf(m)) / m.inst.prevClose, 0);
 
 /** How much of a share's move is the market's, its sector's and its own: shares in one sector move together more. */
 const BETA = { market: 0.55, sector: 0.4, own: Math.sqrt(1 - 0.55 ** 2 - 0.4 ** 2) };
@@ -117,7 +130,7 @@ export interface Model {
   /** A share's news day, if `day` is one. */
   newsDayOf(inst: SimInstrument, day: number): NewsDay | undefined;
   /** An index's members, with their weights at the anchor; none for anything else. */
-  membersOf(inst: SimInstrument): readonly { inst: Member; weight: number }[];
+  membersOf(inst: SimInstrument): readonly Weighted[];
   /** A level as a price: a bond's yield as its price per 100. */
   priceOf(inst: SimInstrument, level: number): number;
   /** A slot's spread of levels as prices, low first: a higher yield is a lower price. */
@@ -144,7 +157,7 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
   };
   const weights = new Map(
     instruments.flatMap((i) => (i.assetClass === "index" ? [[i.symbol, weightsOf(i)]] : [])),
-  ) as Map<string, { inst: Member; weight: number }[]>;
+  ) as Map<string, Weighted[]>;
 
   function newsDayOf(inst: SimInstrument, day: number): NewsDay | undefined {
     if (inst.assetClass !== "equity") return undefined;
@@ -234,12 +247,7 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
 
   function closeOf(inst: SimInstrument, day: number): number {
     if (inst.assetClass !== "index") return memberClose(inst, day);
-    return (
-      inst.prevClose *
-      weights
-        .get(inst.symbol)!
-        .reduce((s, m) => s + (m.weight * memberClose(m.inst, day)) / m.inst.prevClose, 0)
-    );
+    return indexLevel(inst, weights.get(inst.symbol)!, (m) => memberClose(m.inst, day));
   }
 
   // ---------- a day, slot by slot ----------
@@ -353,11 +361,7 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     const hi = new Float64Array(SLOTS);
     const lo = new Float64Array(SLOTS);
     const volume = new Float64Array(SLOTS);
-    for (let k = 0; k <= SLOTS; k++) {
-      let level = 0;
-      for (const m of ws) level += (m.weight * m.path.at[k]!) / m.inst.prevClose;
-      at[k] = index.prevClose * level;
-    }
+    for (let k = 0; k <= SLOTS; k++) at[k] = indexLevel(index, ws, (m) => m.path.at[k]!);
     for (let k = 0; k < SLOTS; k++) {
       // Members don't all peak at once: an index's range is narrower than theirs.
       let reach = 0;
