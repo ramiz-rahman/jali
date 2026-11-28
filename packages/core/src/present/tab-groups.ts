@@ -1,5 +1,5 @@
-import type { NodeId } from "@jali/core";
-import type { Tab } from "@jali/core/adapter";
+import type { NodeId } from "../layout/types";
+import type { Tab } from "./frames";
 
 /** A group's tabs, in the parts the strip draws them in. Each list keeps the group's order. */
 export interface TabGroups {

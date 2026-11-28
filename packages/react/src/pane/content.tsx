@@ -15,8 +15,8 @@
 import { createContext, memo, useContext, useMemo, type HTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import type { NodeId } from "@jali/core";
-import type { Frame, JaliStore } from "@jali/core/adapter";
-import { PaneBody, paneHost, type PaneHost } from "./PaneBody";
+import { hostFor, type Frame, type JaliStore, type PaneHost } from "@jali/core/adapter";
+import { PaneBody } from "./PaneBody";
 import { createHeaderSlot, type HeaderSlot } from "./header-slot";
 import { popOutOf, usePoppedOut } from "./popped";
 import { useStore } from "../state/context";
@@ -64,7 +64,7 @@ export function useContentHosts(store: JaliStore, on: boolean) {
         const enter = focusOnEnter(store, id);
         el.addEventListener("pointerdown", enter.press, true);
         el.addEventListener("focusin", enter.focus, true);
-        all.set(id, (h = { el, header: createHeaderSlot(), host: paneHost(store, id) }));
+        all.set(id, (h = { el, header: createHeaderSlot(), host: hostFor(store, id) }));
       }
       return h;
     },
@@ -114,7 +114,7 @@ export interface PaneParts {
 export function usePaneParts(id: NodeId): PaneParts {
   const store = useStore();
   const at = useContext(ContentHosts)?.(id);
-  const ownHost = useMemo(() => paneHost(store, id), [store, id]);
+  const ownHost = useMemo(() => hostFor(store, id), [store, id]);
   const ownHeader = useMemo(createHeaderSlot, []);
   return { host: at?.host ?? ownHost, header: at?.header ?? ownHeader, at };
 }

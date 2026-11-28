@@ -1,4 +1,4 @@
-import { observeResize } from "@jali/core/adapter";
+import { observeResize, tabGroups } from "@jali/core/adapter";
 import { fadeEdges, revealTab, scrolledOut } from "../dom/scroll";
 import type { NodeId } from "@jali/core";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -9,7 +9,6 @@ import { useStore } from "../state/context";
 import { useCan, useUi } from "../state/select";
 import { TabIndicator } from "./TabIndicator";
 import { TabItem } from "./TabItem";
-import { tabGroups } from "./tabGroups";
 import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
 import { TabOverflow } from "./TabOverflow";
 import { ICON } from "../icons/sized";

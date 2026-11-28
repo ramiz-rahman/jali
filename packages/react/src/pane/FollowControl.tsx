@@ -2,50 +2,20 @@
  * Linked selection in a detail's header (actions/follow.ts): the Following / Kept toggle, and a note when the list's filter no
  * longer shows the item the detail follows.
  */
-import { own, sameRef } from "@jali/core/adapter";
-import type { Messages, ObjectRef, PaneNode } from "@jali/core";
+import { followStatus, own, sameRef, type FollowState } from "@jali/core/adapter";
+import type { Messages, PaneNode } from "@jali/core";
 import { useJaliIcons } from "../icons/context";
 import { useStore } from "../state/context";
-import { useUi } from "../state/select";
+import { useModelValue, useUi } from "../state/select";
 import { ICON } from "../icons/sized";
 
-/**
- * A following pane's list's selection, and what the pane shows for it (actions/follow.ts): its kind's `follow` of it,
- * so a pane of another kind counts too (a packet's bytes follow the packet list). `shows` is undefined when the pane
- * can't show what is selected, and keeps what it has. Undefined when the pane doesn't follow, or nothing is selected.
- */
-function useFollowed(
-  node: PaneNode,
-): { selected: ObjectRef; shows?: ObjectRef | undefined; inResults: boolean } | undefined {
+/** Pane `node`'s following (core's followStatus), re-rendering when its list's selection changes. */
+function useFollow(node: PaneNode) {
   const store = useStore();
   const sel = useUi((s) =>
     node.follows && node.linkedTo ? own(s.selection, node.linkedTo) : undefined,
   );
-  if (!sel) return undefined;
-  return {
-    selected: sel.ref,
-    shows: store.env.kinds.follow(node.ref.kind, sel.ref),
-    inResults: sel.inResults,
-  };
-}
-
-type FollowState = "kept" | "plain" | "idle" | "following";
-
-/** The title of what its list has selected, when this following pane can't show it. */
-function unshownTitle(
-  store: ReturnType<typeof useStore>,
-  node: PaneNode,
-  followed: ReturnType<typeof useFollowed>,
-) {
-  if (node.kept || !node.follows || !followed || followed.shows) return undefined;
-  return store.env.kinds.title(followed.selected);
-}
-
-/** What the pane does now: kept, a plain link, holding what it has, or following. */
-function followState(node: PaneNode, unshown: string | undefined): FollowState {
-  if (node.kept) return "kept";
-  if (!node.follows) return "plain";
-  return unshown !== undefined ? "idle" : "following";
+  return followStatus(store.env, node, sel);
 }
 
 /** The toggle's visible word, its name and its hint, for the state. */
@@ -83,12 +53,11 @@ export function FollowControl({ node, compact }: { node: PaneNode; compact?: boo
   const icon = useJaliIcons();
   const store = useStore();
   const t = useStore().messages.pane;
-  const list = useUi(() => (node.linkedTo ? store.model().title(node.linkedTo) : ""));
-  const followed = useFollowed(node);
+  // Its list's name only: another pane's title never re-renders the toggle.
+  const list = useModelValue((m) => (node.linkedTo ? m.title(node.linkedTo) : ""));
+  const { state, unshown } = useFollow(node);
   if (!node.linkedTo)
     return node.kept ? <span className="jali-badge jali-kept-badge">{t.kept}</span> : null;
-  const unshown = unshownTitle(store, node, followed);
-  const state = followState(node, unshown);
   const said = followWords(t, state, list, unshown);
   return (
     <button
@@ -120,8 +89,8 @@ export function FollowControl({ node, compact }: { node: PaneNode; compact?: boo
  */
 export function NotInResults({ node }: { node: PaneNode }) {
   const store = useStore();
-  const followed = useFollowed(node);
-  const out = !!followed?.shows && !followed.inResults && sameRef(followed.shows, node.ref);
+  const { shows, inResults } = useFollow(node);
+  const out = !!shows && !inResults && sameRef(shows, node.ref);
   if (!out || !node.linkedTo) return null;
   return (
     <p className="jali-pane-note" role="note">

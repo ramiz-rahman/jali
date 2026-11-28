@@ -17,9 +17,7 @@
 import type { ObjectRef, PaneActivity, PaneCommand, Params } from "@jali/core";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import type { PaneReportPatch } from "@jali/core/adapter";
-import type { PaneHost } from "./context";
-import { openPaneFor, sameRef } from "@jali/core/adapter";
+import { openPaneFor, sameRef, type PaneHost, type PaneReportPatch } from "@jali/core/adapter";
 import type { Pane, PaneProps, ParamsOfPane } from "../define";
 import { shallow, useKept, useModel, useUi } from "../state/select";
 import { usePaneContext } from "./context";

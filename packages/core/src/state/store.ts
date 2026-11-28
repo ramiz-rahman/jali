@@ -32,6 +32,7 @@ import type { Measurement, UiState, UrlState, UrlWriter } from "./types";
 import { contextOf, reduceState } from "./invariants";
 import { createHistory } from "./history";
 import { createOnePane } from "./one-pane";
+import { foldWords, stackKey, stackWords } from "./room-words";
 import { createInstance, type Jali, type JaliEvent, type JaliEvents } from "./instance";
 import { trackInput } from "../dom/input";
 import { modelCache, type Model } from "./model";
@@ -268,6 +269,10 @@ function keymapOf(env: Env, keyboard: KeyboardOptions): Keymap {
   );
 }
 
+/** The room measured is another size. */
+const resized = (a: Measurement["area"], b: Measurement["area"]) =>
+  a.width !== b.width || a.height !== b.height;
+
 /** A store from the env's options (`given`) and its own (`options`). */
 export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): JaliStore {
   const page = pageEngineOf(given.profile);
@@ -294,10 +299,32 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
   }
   // Who hears what the instance did, once each commit ends (state/events.ts). One pane at a time is settled as each
   // ends, whatever changed it.
+  // What the room said last of two panes stacking (room-words.ts): undefined until the adapter measures after a start.
+  let stackSaid: string | undefined;
+  const sayStack = () => {
+    const m = modelOf(state);
+    const key = stackKey(m, state);
+    if (key && key !== stackSaid) store.announce(stackWords(m, messages.announcements));
+    stackSaid = key;
+  };
+  // The panes before the room changed, while a measure that changed it settles: what it folded or unfolded is said then.
+  // The first measure since a start is where it starts: what the room changes after it, it says.
+  let roomFrom: Model | undefined;
+  const noteRoom = (area: Measurement["area"]) => {
+    if (resized(state.area, area) && stackSaid !== undefined && area.width > 0)
+      roomFrom = modelOf(state);
+  };
+  const sayFolds = () => {
+    const folds = roomFrom && foldWords(roomFrom, modelOf(state), messages.announcements);
+    roomFrom = undefined;
+    if (folds) store.announce(folds);
+  };
   const events = createEvents(
     () => state,
     () => {
       onePane.settle();
+      sayFolds();
+      if (stackSaid !== undefined) sayStack();
       history.batchEnded();
     },
   );
@@ -402,16 +429,13 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
     on: events.on,
     subscribe: events.subscribe,
     model: () => modelOf(state),
-    measure: ({ area, dir, hinge }) => {
+    measure: (measured) => {
       if (life.ended()) return;
-      const s = state;
-      if (
-        s.area.width !== area.width ||
-        s.area.height !== area.height ||
-        s.dir !== dir ||
-        !sameHinge(s.hinge, hinge)
-      )
+      const { area, dir, hinge } = measured;
+      noteRoom(area);
+      if (resized(state.area, area) || state.dir !== dir || !sameHinge(state.hinge, hinge))
         store.set({ area, dir, hinge });
+      if (stackSaid === undefined) sayStack();
       onePane.measured();
     },
     ctx,
@@ -470,6 +494,7 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
         if (stop !== mine) return;
         stop = null;
         onePane.reset();
+        stackSaid = undefined;
         // A drag still going has listeners of its own on the window: it ends with the listeners it began under.
         life.cancelGestures();
         off();

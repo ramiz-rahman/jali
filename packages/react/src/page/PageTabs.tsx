@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { can, paneDomId, startTabDrag } from "@jali/core/adapter";
+import { can, pageTabState, paneDomId, startTabDrag } from "@jali/core/adapter";
 import { useRovingKeys } from "../a11y/roving";
 import { useLandmarkName } from "../a11y/landmark";
 import { shallow, useDerived, useGeometry, useUi } from "../state/select";
@@ -49,11 +49,7 @@ export function PageTabs() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
   const multi = page.mode === "split";
-  const state = (id: string) => {
-    if (!multi) return id === page.tab ? "focused" : "off";
-    if (m.pane(focused)?.role === id) return "focused";
-    return m.visible.includes(id) ? "shown" : m.off.includes(id) ? "off" : "behind";
-  };
+  const state = (role: string) => pageTabState(m, page, focused, role);
   const selected = multi ? (m.pane(focused)?.role ?? page.tab) : page.tab;
   // The view a tab shows, while one is on the page.
   const paneOf = (role: string) => {

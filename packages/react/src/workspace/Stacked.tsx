@@ -6,6 +6,7 @@
 import {
   paneDomId,
   stackSplit,
+  watchKeyboard,
   type Hinge,
   type JaliStore,
   type ModelGeometry,
@@ -21,35 +22,7 @@ const nearest = (r: number) =>
 
 /** Tells the store whether the on-screen keyboard (or anything else) takes a quarter or more of the window's height. */
 export function useKeyboardUp(store: JaliStore): void {
-  useEffect(() => {
-    const vv = typeof window === "undefined" ? undefined : window.visualViewport;
-    if (!vv) return;
-    const check = () => {
-      const keyboardUp = vv.height < window.innerHeight * 0.75;
-      if (!!store.get().keyboardUp !== keyboardUp) store.set({ keyboardUp });
-    };
-    check();
-    vv.addEventListener("resize", check);
-    return () => vv.removeEventListener("resize", check);
-  }, [store]);
-}
-
-/** Says once when two panes stack, naming them. */
-export function useStackAnnouncement(store: JaliStore, m: ModelGeometry, shown: boolean) {
-  const key = shown && m.stacked ? `${m.stacked.top} ${m.stacked.bottom}` : "";
-  const was = useRef("");
-  useEffect(() => {
-    if (key && key !== was.current && m.stacked) {
-      const said = store.messages.announcements;
-      // The names as they are now: the geometry has none of its own.
-      const { title } = store.model();
-      const [a, b] = [title(m.stacked.top), title(m.stacked.bottom)];
-      store.announce(m.stacked.hinge ? said.foldSplit(a, b) : said.stacked(a, b));
-    }
-    was.current = key;
-    // Says it once per pair of panes: the key names them.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [key]);
+  useEffect(() => watchKeyboard(store), [store]);
 }
 
 /** The divider between the stacked panes: drag it, or use the arrow keys; it settles on a third, a half or two thirds. */

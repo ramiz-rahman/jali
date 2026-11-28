@@ -1,8 +1,7 @@
-/** The tab strip's parts (pane/tabGroups.ts), worked out without React: which tabs it lists, and where each goes. */
+/** The tab strip's parts (present/tab-groups.ts), worked out without React: which tabs it lists, and where each goes. */
 import { describe, expect, it } from "vite-plus/test";
 import type { PaneNode } from "@jali/core";
-import type { Tab } from "@jali/core/adapter";
-import { tabGroups } from "../src/pane/tabGroups";
+import { tabGroups, type Tab } from "@jali/core/adapter";
 
 const tab = (
   id: string,

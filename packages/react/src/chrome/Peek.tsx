@@ -1,5 +1,6 @@
 import {
   mergeReports,
+  peekHostFor,
   sameRef,
   type PaneReport,
   type PaneReportPatch,
@@ -9,7 +10,7 @@ import type { NodeId, ObjectRef, PaneNode } from "@jali/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useJaliIcons } from "../icons/context";
 import { KindIcon } from "../pane/icons";
-import { PaneBody, peekHost } from "../pane/PaneBody";
+import { PaneBody } from "../pane/PaneBody";
 import { UnsavedMark } from "../pane/Unsaved";
 import { usePaneFaces } from "../pane/face";
 import { useCan, useDerived, useUi } from "../state/select";
@@ -51,7 +52,7 @@ function usePeekUi() {
 function usePeekHost(store: Store, shows: number) {
   const [ownTitle, setOwnTitle] = useState<{ shows: number; title: string | null }>();
   const host = useMemo(() => {
-    const base = peekHost(store);
+    const base = peekHostFor(store);
     const reports = new Map<string, PaneReport>();
     return {
       ...base,

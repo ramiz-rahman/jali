@@ -44,8 +44,4 @@ export function useFullScreen(store: JaliStore, m: ModelGeometry) {
     document.addEventListener("fullscreenchange", left);
     return () => document.removeEventListener("fullscreenchange", left);
   }, [store]);
-  // The pane closed while on the whole screen.
-  useEffect(() => {
-    if (full && !m.pane(full)) store.set({ fullScreen: undefined });
-  });
 }

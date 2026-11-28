@@ -43,6 +43,7 @@ import { messagesOf, say } from "../state/messages";
 import { pageEn } from "./messages";
 import type { PagePrefs } from "./prefs";
 import type { PageState, UiState } from "../state/types";
+import type { Model } from "../state/model";
 import { openPaneFor, showExisting } from "../actions/open";
 import { peekSheet } from "../actions/peek-sheet";
 import { closeMany } from "../layout/ops/close";
@@ -56,6 +57,22 @@ const unzoomed = core.tree.unzoom;
 
 /** Panes the person opened by following links: everything without a role. */
 export const investigation = (panes: PaneNode[]) => panes.filter((p) => !p.role);
+
+/**
+ * A page tab's state, for its view `role`. Single view: the one on screen is `"focused"`, the rest `"off"`. Split view:
+ * the view of the focused pane is `"focused"`, a view on screen `"shown"`, one the page hides `"off"`, and one behind
+ * another (a tab, or a maximised pane) `"behind"`.
+ */
+export function pageTabState(
+  m: Pick<Model, "pane" | "visible" | "off">,
+  page: PageState,
+  focused: NodeId | undefined,
+  role: string,
+): "focused" | "shown" | "off" | "behind" {
+  if (page.mode !== "split") return role === page.tab ? "focused" : "off";
+  if (m.pane(focused)?.role === role) return "focused";
+  return m.visible.includes(role) ? "shown" : m.off.includes(role) ? "off" : "behind";
+}
 
 /** Opened panes go after the whole layout, so the investigation stays one region at the right. */
 function placeAfterArrangement(layout: Layout): core.Placement {

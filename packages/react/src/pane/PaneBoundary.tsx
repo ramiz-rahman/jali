@@ -4,7 +4,7 @@
  * its kind's `Loading` (or a quiet default). Both report their state as the pane's activity.
  */
 import { Component, Fragment, Suspense, useEffect, type ReactNode } from "react";
-import type { PaneHost } from "./context";
+import type { PaneHost } from "@jali/core/adapter";
 import { useReporter } from "./hooks";
 import { useStore } from "../state/context";
 import type { PaneHydration } from "../state/ssr";

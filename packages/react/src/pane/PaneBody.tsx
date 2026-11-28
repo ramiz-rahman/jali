@@ -1,57 +1,13 @@
-import type { NodeId, ObjectRef, PaneNode } from "@jali/core";
+import type { PaneNode } from "@jali/core";
 import { memo, useMemo } from "react";
-import type { ActionResult, JaliStore } from "@jali/core/adapter";
-import { flashPane, parseKeys, sameNode, sameRef } from "@jali/core/adapter";
+import { parseKeys, sameNode, sameRef, type PaneHost } from "@jali/core/adapter";
 import type { PaneProps } from "../define";
-import { PaneContext, type PaneHost } from "./context";
+import { PaneContext } from "./context";
 import { useStore } from "../state/context";
 import { useKept } from "../state/select";
 import { useKeymap, paneHydration } from "../state/ssr";
 import { DefaultLoading, PaneBoundary } from "./PaneBoundary";
 import { HeaderControls, type HeaderSlot } from "./header-slot";
-
-export type { PaneHost };
-
-/** What pane `id`'s content can ask. Opening, peeking and selecting are `jali.actions`, so they return its result. */
-export function paneHost(store: JaliStore, id: NodeId): PaneHost {
-  const { actions } = store,
-    app = store.jali.actions;
-  return {
-    openBeside: (ref, options) => {
-      const before = store.jali.model();
-      const result = app.openBeside(id, ref, options);
-      // A link from the pane's content to an object already open beside it opens nothing: Jali shows that pane and
-      // says "Already open". Light the pane up too, so the click visibly lands. Only when it was already showing that
-      // object: a detail that follows its list changes what it shows, which is answer enough.
-      const was = result.ok && result.pane ? before.pane(result.pane) : undefined;
-      if (was && sameRef(was.ref, ref)) flashPane(store.dom, was.id);
-      return result;
-    },
-    peek: (ref) => (ref ? app.peek(id, ref) : app.closePeek()),
-    select: (ref, opts) => app.select(id, ref, opts),
-    openHere: (ref) => app.openHere(id, ref),
-    dismiss: () => void actions.dismiss(id),
-    report: (caller, seq, patch) => void actions.reportPane(id, caller, seq, patch),
-  };
-}
-
-/** The peek sheet has no pane of its own to show something else in. */
-const noPlace: ActionResult = { ok: false, reason: "unavailable" };
-
-/** The peek sheet acts for the pane it came from, and has no place of its own to fill, close or report on. */
-export function peekHost(store: JaliStore): PaneHost {
-  const source = () => store.get().peekSource ?? store.get().view.focused ?? "";
-  const none = () => {};
-  const app = store.jali.actions;
-  return {
-    openBeside: (ref, options) => app.openBeside(source(), ref, options),
-    peek: (ref: ObjectRef | null) => (ref ? app.peek(source(), ref) : app.closePeek()),
-    select: (ref: ObjectRef | null) => app.select(source(), ref),
-    openHere: () => noPlace,
-    dismiss: none,
-    report: none,
-  };
-}
 
 interface BodyProps {
   node: PaneNode;

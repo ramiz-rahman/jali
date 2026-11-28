@@ -134,7 +134,13 @@ export { paneFor } from "./actions/public";
 export { restoreLayout, arrive } from "./actions/layout";
 export { mergeTargets, type MergeTarget } from "./actions/tabs";
 export { tuckHome } from "./actions/tuck";
-export { besidePreview, definePageEngine, investigation, pageEngine } from "./page/engine";
+export {
+  besidePreview,
+  definePageEngine,
+  investigation,
+  pageEngine,
+  pageTabState,
+} from "./page/engine";
 
 // ---------- pane kinds, profiles and pane chrome ----------
 export { linkLayout, linkRef, readLayout, readRef, keepOwnParams } from "./url/link-params";
@@ -167,6 +173,9 @@ export {
 } from "./page/profile";
 export { PHONE_BELOW, presetById, shownTitle, titleOf, type Env, type Preset } from "./env";
 export { CHROME, chromeOf, type Chrome, type Presentation } from "./present/chrome";
+export { tabGroups, type TabGroups } from "./present/tab-groups";
+export { followStatus, type FollowState, type FollowStatus } from "./present/follow";
+export { hostFor, peekHostFor, type PaneHost } from "./actions/host";
 export { DEFAULT_BUTTONS, buttonsOf, type ButtonsState } from "./present/buttons";
 
 // ---------- layouts as data ----------
@@ -256,6 +265,7 @@ export {
   watchDirection,
 } from "./dom/direction";
 export { observeResize } from "./dom/resize";
+export { watchKeyboard, watchMeasure, type MeasureOptions } from "./dom/measure";
 
 // ---------- drags, dividers and the instance's geometry ----------
 export { isDividerDragging, startDividerDrag } from "./gestures/divider-drag";
