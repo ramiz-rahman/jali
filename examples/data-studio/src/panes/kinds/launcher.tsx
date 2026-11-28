@@ -203,24 +203,12 @@ function LauncherPane({ node, focused, paused, openHere, dismiss }: PaneProps) {
         ) : null}
         {!items.length && !catalog.isLoading ? (
           <div className="launcher-note">
-            Nothing matches “{q}”. Try a table name, or a table and an id such as “customer 3”.
+            Nothing matches “{q}”. Try a table name, or a table and an id such as “launch 1957 ALP”.
           </div>
         ) : null}
         {!catalog.data && catalog.isLoading ? (
           <div className="launcher-note">Loading tables…</div>
         ) : null}
-      </div>
-      <div className="launcher-foot" aria-hidden>
-        <span>
-          <kbd>↑</kbd>
-          <kbd>↓</kbd> choose
-        </span>
-        <span>
-          <kbd>↵</kbd> open here
-        </span>
-        <span>
-          <kbd>esc</kbd> {q ? "clear" : "close"}
-        </span>
       </div>
     </div>
   );
