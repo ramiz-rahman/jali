@@ -80,6 +80,12 @@
   outline: 1.5px solid var(--accent);
   outline-offset: 1px;
 }
+/* A button's keys (Run's ⌘↵) are for a keyboard; a touch screen has none to press. */
+@media (hover: none) and (pointer: coarse) {
+  .pk-keys {
+    display: none;
+  }
+}
 .pk-btn.primary {
   background: var(--z900);
   color: var(--jali-on-chip);
@@ -125,6 +131,7 @@
   overflow: auto;
   flex: 1;
   min-height: 0;
+  padding-block: 4px;
   outline: none;
 }
 .pk-item {

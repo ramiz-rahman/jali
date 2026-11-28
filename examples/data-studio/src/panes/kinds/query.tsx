@@ -147,7 +147,7 @@ function QueryPane({
           disabled={run.isPending || !sql.trim()}
         >
           {run.isPending ? "Running" : "Run"}{" "}
-          <span className="pk-mono" style={{ opacity: 0.7 }}>
+          <span className="pk-mono pk-keys" style={{ opacity: 0.7 }}>
             {keyHint("Mod+Enter")}
           </span>
         </button>
