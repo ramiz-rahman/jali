@@ -14,7 +14,7 @@ import { useApplication } from "../data/hooks";
 import type { Application, Property } from "../model/book";
 import { headlineFacts } from "../model/headline";
 import { cityLine, household } from "../model/words";
-import { useChrome } from "./chrome";
+import { useChrome, useRoomForSplit } from "./chrome";
 import { CollapseToggle } from "./collapse-toggle";
 import { StatusPill } from "../panes/parts/status";
 import { Decision } from "./decision";
@@ -26,6 +26,7 @@ export function ApplicationHeader({ item }: { item: number }) {
   const { app: read, borrower, property } = useApplication(item);
   const app = read.data ?? undefined;
   const collapsed = useChrome().header;
+  useRoomForSplit();
   // An application the database doesn't have says so, as the views beside it do, rather than loading for ever.
   const name =
     read.data === null

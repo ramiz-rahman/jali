@@ -11,7 +11,7 @@ vp dev examples/loan-review  # http://localhost:5350, or the next free port
 
 - Move through the queue with J and K while it has focus (F6 reaches it).
 - Decide an application: Approve, Conditions or Suspend in its header. The queue moves it below what still waits, its count drops, and "Next" opens the next one waiting. Reopen undoes it; a reload restores the sample. As a processor ("Switch to processor") there is nothing to press.
-- Make room for the review: collapse the queue to a slim strip (⌘B, or its button), where each application is a square you can click or move through with J/K, and the header to one line that keeps who, the amount and the decision (its chevron). ⌘. collapses both at once; all three are in ⌘K, and the choice stays in your browser.
+- Make room for the review: collapse the queue to a slim strip (⌘B, or its button), where each application is a square you can click or move through with J/K, and the header to one line that keeps who, the amount and the decision (its chevron). ⌘. collapses both at once; all three are in ⌘K, and the choice stays in your browser. In Split view on a window under 800px tall, the header starts collapsed; expand it and it stays so.
 - In Single, one view shows at a time and a link opens as a peek. Switch to Split view: the views sit side by side in a designed layout you can rearrange by dragging the tabs.
 - Follow a link to something that is no view on this page: it opens a pane after the layout, and "Back to Loan review" returns.
 - Copy the link: it carries only the content (`?page=loan-review&item=4&tab=application`). The mode and arrangement stay the reader's own.
