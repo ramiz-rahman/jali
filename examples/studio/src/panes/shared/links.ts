@@ -1,6 +1,6 @@
 /**
- * How Studio's panes reach each other, shared by the panes, the chrome and ⌘K: which pane shows what, and how to
- * bring it into view.
+ * How Studio's panes reach each other, shared by the panes, the chrome and ⌘K: which pane shows what, and how a list
+ * opens what follows it. (Showing any object in view is show.ts.)
  *
  * Studio's links between panes: the library selects a session's transcript (`transcript({ session })`) and its
  * followers (transcript, timeline, mixer, markers) show that session; the transcript selects a segment
@@ -56,23 +56,6 @@ const libraryOf = (jali: Jali) => panes(jali).find((p) => p.ref.kind === KIND.li
 /** The pane that follows `list`, of `kind` when one is named. */
 export const followerOf = (jali: Jali, list: NodeId, kind?: string) =>
   panes(jali).find((p) => p.linkedTo === list && p.follows && (!kind || p.ref.kind === kind));
-
-/**
- * Show `ref` and bring it into view, without reshaping the layout:
- *  - the pane that already shows it is focused (one object, one pane);
- *  - else it opens as a tab of a pane of the same kind on screen, in one step;
- *  - else beside `from` (default: the focused pane), focused, so it comes to the front even when Jali folds it.
- */
-export function show(jali: Jali, ref: ObjectRef, { from }: { from?: NodeId } = {}) {
-  const open = jali.model().paneOf(ref);
-  if (open) return jali.actions.focus(open.id).pane;
-  const sameKind = panes(jali).find((p) => p.ref.kind === ref.kind && p.where === "shown");
-  if (sameKind) return jali.actions.addTab(sameKind.id, ref).pane;
-  const source = from ?? jali.get().view.focused ?? panes(jali)[0]?.id;
-  const id = source ? jali.actions.openBeside(source, ref).pane : undefined;
-  if (id) jali.actions.focus(id);
-  return id;
-}
 
 /**
  * Open `ref` from a list as a detail that follows it: the segment detail for a transcript line. If the list already
