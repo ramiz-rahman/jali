@@ -97,17 +97,8 @@ export function useUpdateRow() {
   );
 }
 
-export interface Q<T> {
-  data: T | undefined;
-  isLoading?: boolean | undefined;
-  isPending?: boolean | undefined;
-  isError?: boolean | undefined;
-  error?: unknown;
-  isFetching?: boolean | undefined;
-}
-export const isLoading = (q: Q<unknown>) => !!(q.isLoading ?? q.isPending) && q.data === undefined;
-export const errorText = (q: { error?: unknown }) =>
-  q.error ? (q.error instanceof Error ? q.error.message : String(q.error)) : null;
+// Loan review reads these from here; they live with the gate (ui/lib/gate.ts).
+export { errorText, isLoading, type Gateable as Q } from "../ui/lib/gate";
 export function useTableInfo(table: TableName, paused: boolean) {
   const query = useCatalog({ paused });
   return { ...query, data: query.data?.find((item) => item.name === table) };

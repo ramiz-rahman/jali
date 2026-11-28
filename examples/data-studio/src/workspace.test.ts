@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { en, memoryLocation, memoryStorage } from "jali-layout";
 import { paneStateOf, reportPaneState } from "jali-layout/testing";
 import { urlSync } from "jali-layout/url";
-import { tableRef } from "@jali-examples/shared/panes/shared/refs";
+import { tableRef } from "@jali-examples/shared/data/refs";
 import { createDataStudio, tableMenu } from "./workspace";
 
 /** Data Studio as a browser tab would have it: the address and what the person keeps, here in memory. */

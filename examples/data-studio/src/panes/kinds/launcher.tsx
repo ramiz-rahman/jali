@@ -4,10 +4,10 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGl
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { TableIcon } from "@phosphor-icons/react/dist/csr/Table";
 import type { ObjectRef, TableInfo } from "@jali-examples/shared/data/types";
-import { useFocusWhen } from "@jali-examples/shared/panes/shared/useFocusWhen";
+import { useFocusWhen } from "@jali-examples/shared/ui/lib/useFocusWhen";
 import { useCatalog } from "@jali-examples/shared/data/hooks";
 import { formatCount } from "@jali-examples/shared/panes/format";
-import { recordRef, singular, tableRef } from "@jali-examples/shared/panes/shared/refs";
+import { recordRef, singular, tableRef } from "@jali-examples/shared/data/refs";
 import "./launcher.css";
 
 /** One choosable row. `open` marks an object already on screen: choosing it focuses that pane. */

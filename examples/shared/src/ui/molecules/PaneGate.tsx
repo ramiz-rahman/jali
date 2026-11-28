@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { errorText, isLoading, type Q } from "../../data/hooks";
-import { ErrorState, Gone, Loading, Shell } from "./states";
+import { errorText, isLoading, type Gateable } from "../lib/gate";
+import { ErrorState, Gone, Loading, Shell } from "../atoms/states";
 
 export function PaneGate({
   queries,
@@ -8,7 +8,7 @@ export function PaneGate({
   onRetry,
   children,
 }: {
-  queries: Q<unknown>[];
+  queries: Gateable[];
   gone?: string | undefined;
   onRetry?: (() => void) | undefined;
   children?: ReactNode;

@@ -1,7 +1,7 @@
 import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { definePane, useActivity, useJaliState, type PaneProps } from "jali-layout/react";
 import { sameRef, type ParamValue } from "jali-layout";
-import { copyRaw } from "../shared/copyRaw";
+import { copyRaw } from "../../ui/lib/copyRaw";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   ColumnInfo,
@@ -29,9 +29,9 @@ import {
   rawText,
   isNumericType,
 } from "../format";
-import { foreignKeyRef, relatedRef, rowId, singular, tableRef } from "../shared/refs";
-import { ErrorState, Loading, NullChip, Shell } from "../shared/states";
-import { PaneGate } from "../shared/PaneGate";
+import { foreignKeyRef, relatedRef, rowId, singular, tableRef } from "../../data/refs";
+import { ErrorState, Loading, NullChip, Shell } from "../../ui/atoms/states";
+import { PaneGate } from "../../ui/molecules/PaneGate";
 
 /** A record's id: a number, or text (a composite key is joined with ":"). Links keep whichever it was. */
 const rowKey = (v: ParamValue): string | number => (typeof v === "number" ? v : String(v));

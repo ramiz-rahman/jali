@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import "../panes.css";
+import "../../panes/panes.css";
 
 export function Shell({ children }: { children: ReactNode }) {
   return (

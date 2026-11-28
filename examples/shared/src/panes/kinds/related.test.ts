@@ -1,6 +1,6 @@
 /** Which rows a related pane is (related.tsx): the same rows, however a link names them, are one pane. */
 import { describe, expect, it } from "vite-plus/test";
-import { relatedRef } from "../shared/refs";
+import { relatedRef } from "../../data/refs";
 import { relatedIdentity } from "./related";
 
 describe("a related list's identity", () => {

@@ -1,8 +1,8 @@
 /** A key column's value as a link to its record (refs.ts), on the catalog the data layer reads. */
 import { beforeAll, describe, expect, it } from "vite-plus/test";
-import { createDataLayer } from "../../data";
-import { testDataset } from "../../data/testing";
-import type { TableInfo } from "../../data/types";
+import { createDataLayer } from "./index";
+import { testDataset } from "./testing";
+import type { TableInfo } from "./types";
 import { foreignKeyRef, recordRef } from "./refs";
 
 describe("a key column's link", () => {

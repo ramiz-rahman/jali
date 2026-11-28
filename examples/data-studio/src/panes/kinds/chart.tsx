@@ -6,12 +6,12 @@ import { optional } from "jali-layout";
 import { Select } from "radix-ui";
 import type { Row } from "@jali-examples/shared/data/types";
 import { useMemo, useRef, useState } from "react";
-import { useWidth } from "./useWidth";
+import { useWidth } from "../../ui/lib/useWidth";
 import { isLoading } from "@jali-examples/shared/data/hooks";
 import { UnknownRun } from "@jali-examples/shared/data/result-store";
 import { formatCompact, formatCount } from "@jali-examples/shared/panes/format";
-import { Empty, Shell } from "@jali-examples/shared/panes/shared/states";
-import { PaneGate } from "@jali-examples/shared/panes/shared/PaneGate";
+import { Empty, Shell } from "@jali-examples/shared/ui/atoms/states";
+import { PaneGate } from "@jali-examples/shared/ui/molecules/PaneGate";
 import { useResultWindow } from "@jali-examples/shared/panes/grid/useWindow";
 import "./chart.css";
 

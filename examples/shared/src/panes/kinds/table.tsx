@@ -6,11 +6,11 @@ import type { ObjectRef, Row, TableName, ColumnInfo } from "../../data/types";
 import { Grid, type GridColumn } from "../grid/Grid";
 import { useTableInfo, isLoading } from "../../data/hooks";
 import { formatCount } from "../format";
-import { foreignKeyRef, recordRef, rowId, singular } from "../shared/refs";
-import { Empty, Loading, Shell } from "../shared/states";
+import { foreignKeyRef, recordRef, rowId, singular } from "../../data/refs";
+import { Empty, Loading, Shell } from "../../ui/atoms/states";
 import { useWindowRows } from "../grid/useWindow";
 import { nextSort, orderByString, parseFilter, type SortState } from "../grid/grid-state";
-import { PaneGate } from "../shared/PaneGate";
+import { PaneGate } from "../../ui/molecules/PaneGate";
 import { useSelectionAcrossResults } from "../grid/useSelectionAcrossResults";
 
 /** A grid over one table, optionally pre-filtered by a relation (used by RelatedPane). */

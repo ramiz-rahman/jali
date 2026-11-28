@@ -3,15 +3,15 @@
  * "open beside" action. Focus stays on the grid itself; the selected row is its active descendant.
  */
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { copyRaw } from "../shared/copyRaw";
-import { useFocusWhen } from "../shared/useFocusWhen";
-import { useListKeys } from "../shared/useListKeys";
+import { copyRaw } from "../../ui/lib/copyRaw";
+import { useFocusWhen } from "../../ui/lib/useFocusWhen";
+import { useListKeys } from "../../ui/lib/useListKeys";
 import { RowMenu } from "./RowMenu";
 import { keyHint, type ObjectRef } from "jali-layout";
 import type { Row } from "../../data/types";
 import { cellKind, columnLabel, formatCell, isNumericType, rawText } from "../format";
 import type { SortState } from "./grid-state";
-import { NullChip } from "../shared/states";
+import { NullChip } from "../../ui/atoms/states";
 
 export const ROW_H = 28;
 const OVERSCAN_ROWS = 6;

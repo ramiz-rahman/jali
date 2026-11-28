@@ -16,7 +16,7 @@ import {
   formatMs,
   isNumericType,
 } from "./format";
-import { foreignKeyRef, recordRef, relatedRef, rowId } from "./shared/refs";
+import { foreignKeyRef, recordRef, relatedRef, rowId } from "../data/refs";
 
 const col = (name: string, type = "text", extra: Partial<ColumnInfo> = {}): ColumnInfo => ({
   name,

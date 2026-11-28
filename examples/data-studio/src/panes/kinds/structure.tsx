@@ -1,9 +1,9 @@
 import { TreeViewIcon } from "@phosphor-icons/react/dist/csr/TreeView";
 import { definePane, type PaneProps } from "jali-layout/react";
 import { formatCount } from "@jali-examples/shared/panes/format";
-import { erRef, tableRef } from "@jali-examples/shared/panes/shared/refs";
+import { erRef, tableRef } from "@jali-examples/shared/data/refs";
 import { useTableInfo } from "./table-info";
-import { Shell } from "@jali-examples/shared/panes/shared/states";
+import { Shell } from "@jali-examples/shared/ui/atoms/states";
 import "./structure.css";
 
 function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string }>) {

@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 import { useCatalog } from "@jali-examples/shared/data/hooks";
 import type { TableInfo } from "@jali-examples/shared/data/types";
-import { tableInfoOf } from "@jali-examples/shared/panes/shared/refs";
-import { PaneGate } from "@jali-examples/shared/panes/shared/PaneGate";
+import { tableInfoOf } from "@jali-examples/shared/data/refs";
+import { PaneGate } from "@jali-examples/shared/ui/molecules/PaneGate";
 
 type Catalog = ReturnType<typeof useCatalog>;
 

@@ -1,11 +1,4 @@
-import type {
-  ColumnInfo,
-  ObjectRef,
-  RelatedList,
-  Row,
-  TableInfo,
-  TableName,
-} from "../../data/types";
+import type { ColumnInfo, ObjectRef, RelatedList, Row, TableInfo, TableName } from "./types";
 
 /** A row's id: its primary key's values, a composite key's joined with ":" in the key's order ("789:2"). A table
  *  without a primary key is named by its first column. */
@@ -54,7 +47,7 @@ export function foreignKeyRef(
   return recordRef(column.linksTo, String(value));
 }
 
-export { singular } from "../../data/names";
+export { singular } from "./names";
 
 export function tableInfoOf(catalog: TableInfo[] | undefined, name: string): TableInfo | undefined {
   return catalog?.find((t) => t.name === name);

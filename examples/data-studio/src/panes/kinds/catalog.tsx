@@ -1,13 +1,13 @@
 import { DatabaseIcon } from "@phosphor-icons/react/dist/csr/Database";
 import { definePane, type PaneProps } from "jali-layout/react";
 import { useSelectionCursor } from "@jali-examples/shared/kit/useSelectionCursor";
-import { PaneGate } from "@jali-examples/shared/panes/shared/PaneGate";
-import { useFocusWhen } from "@jali-examples/shared/panes/shared/useFocusWhen";
-import { useListKeys } from "@jali-examples/shared/panes/shared/useListKeys";
+import { PaneGate } from "@jali-examples/shared/ui/molecules/PaneGate";
+import { useFocusWhen } from "@jali-examples/shared/ui/lib/useFocusWhen";
+import { useListKeys } from "@jali-examples/shared/ui/lib/useListKeys";
 import { useCatalog, isLoading } from "@jali-examples/shared/data/hooks";
 import { formatCount } from "@jali-examples/shared/panes/format";
-import { tableRef } from "@jali-examples/shared/panes/shared/refs";
-import { Shell, Empty } from "@jali-examples/shared/panes/shared/states";
+import { tableRef } from "@jali-examples/shared/data/refs";
+import { Shell, Empty } from "@jali-examples/shared/ui/atoms/states";
 import "./catalog.css";
 
 /**
