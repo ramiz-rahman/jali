@@ -2,14 +2,14 @@
 import { XIcon } from "@phosphor-icons/react";
 import { useServices } from "../../state/services";
 import { CITY } from "../../trip/cities";
-import { isPlannable, type Place } from "../../trip/places";
-import { dayToOffer, standingOf, type Plan, type Standing } from "../../trip/plan";
+import { offerDay, offerLabel, offerOf } from "../../trip/offer";
+import type { Place } from "../../trip/places";
+import { standingOf, type Plan, type Standing } from "../../trip/plan";
 import * as f from "../../trip/format";
 import { DayMark } from "../../ui/atoms/day-mark";
 import { CATEGORY_ICON } from "../../ui/lib/icons";
 import { Photo } from "../../ui/molecules/photo";
 import { photoOf } from "../../trip/photos";
-import { offerLabel } from "../../workspace/choosers";
 import { useMoves } from "../../workspace/use-hub";
 
 /** Where the place stands in the plan, in the card's words. */
@@ -41,7 +41,8 @@ export function PlaceCard({
   const standing = standingOf(plan, p.id);
   const on = standing.kind === "stop" ? standing.day : undefined;
   const Icon = CATEGORY_ICON[p.category];
-  const target = dayToOffer(plan, p, dayN);
+  const offer = offerOf(plan, p);
+  const target = offerDay(offer, dayN);
   return (
     <div className="map-card" aria-label={`Selected: ${p.name}`} role="region">
       <Photo photo={photoOf(p.id)} className="map-card-photo" />
@@ -70,13 +71,13 @@ export function PlaceCard({
         <XIcon size={16} aria-hidden />
       </button>
       <div className="map-card-actions">
-        {isPlannable(p) && target && on?.n !== target.n ? (
+        {target ? (
           <button
             type="button"
             className="btn btn-primary"
             onClick={() => services.changes.addToDay(p.id, target.n)}
           >
-            {offerLabel(standing, target.n)}
+            {offerLabel(offer, target.n)}
           </button>
         ) : null}
         <button

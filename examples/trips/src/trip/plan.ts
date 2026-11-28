@@ -295,16 +295,6 @@ export function standingOf(plan: Plan, id: string): Standing {
   return day ? { kind: "stop", day, index: day.stops.indexOf(id) } : { kind: "unplanned" };
 }
 
-/**
- * The day to offer a sight or a meal: `preferred` when it is in the place's city, else the day it is on, else its
- * city's first.
- */
-export function dayToOffer(plan: Plan, p: Place, preferred?: number): Day | undefined {
-  const shown = preferred === undefined ? undefined : dayOf(plan, preferred);
-  if (shown?.city === p.city) return shown;
-  return dayWith(plan, p.id) ?? daysIn(plan, p.city)[0];
-}
-
 // ---------- changes: each returns a new plan ----------
 
 const withDay = (plan: Plan, n: number, fn: (stops: string[]) => string[]): Plan => ({

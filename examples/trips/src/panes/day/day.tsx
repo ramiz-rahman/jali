@@ -273,9 +273,7 @@ function DayBody({
         Up and down arrows move between stops. Alt with up or down reorders. M moves to another day.
         Space peeks.
       </p>
-      {current && !stops.includes(current) && !inPeek && (focused || alone) ? (
-        <AddCurrent id={current} day={day} />
-      ) : null}
+      {current && !inPeek && (focused || alone) ? <AddCurrent id={current} day={day} /> : null}
     </div>
   );
 }

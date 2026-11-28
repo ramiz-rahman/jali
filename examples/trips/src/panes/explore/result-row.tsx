@@ -1,5 +1,6 @@
 /** A result in Explore: the place's own button (photo, name, what and where, how far, its price), and + beside it. */
 import { CheckIcon, PlusIcon } from "@phosphor-icons/react";
+import type { Offer } from "../../trip/offer";
 import type { Standing } from "../../trip/plan";
 import type { RowProps } from "../../ui/lib/cursor-list";
 import * as f from "../../trip/format";
@@ -12,6 +13,7 @@ import type { Result } from "./filters";
 export function ResultRow({
   result: { p, km, walkMin },
   standing,
+  offer,
   cursor,
   selected,
   row,
@@ -20,6 +22,8 @@ export function ResultRow({
   result: Result;
   /** What it is to the plan: a stop on a day, the person's hotel, or neither. */
   standing: Standing;
+  /** What + does with it (trip/offer.ts). */
+  offer: Offer;
   cursor: boolean;
   /** It is the place selected on the map. */
   selected: boolean;
@@ -28,8 +32,8 @@ export function ResultRow({
   onAdd: () => void;
 }) {
   const Icon = CATEGORY_ICON[p.category];
-  const stay = p.category === "stay";
-  const yours = standing.kind === "hotel";
+  const stay = offer.kind === "stay";
+  const yours = stay && offer.yours;
   return (
     <li
       data-row={p.id}

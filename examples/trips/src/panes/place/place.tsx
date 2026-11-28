@@ -10,13 +10,13 @@ import { definePane, useCommands, useJaliModel, usePane, type PaneProps } from "
 import { usePlan, useServices } from "../../state/services";
 import { CITY } from "../../trip/cities";
 import { photoOf } from "../../trip/photos";
-import { CATEGORY_ONE, isPlannable, placeById, type Place } from "../../trip/places";
-import { dayWith, isHotel } from "../../trip/plan";
+import { offerOf, offerTitle } from "../../trip/offer";
+import { CATEGORY_ONE, placeById, type Place } from "../../trip/places";
+import { dayWith } from "../../trip/plan";
 import { Empty } from "../../ui/atoms/empty";
 import { useTopOnChange } from "../../ui/lib/scroll-top";
 import { CATEGORY_ICON } from "../../ui/lib/icons";
 import { Photo } from "../../ui/molecules/photo";
-import { offerTitle } from "../../workspace/choosers";
 import { keptPlaces } from "../../workspace/hub";
 import { KIND } from "../../workspace/refs";
 import { useMoves } from "../../workspace/use-hub";
@@ -63,15 +63,15 @@ function PlaceBody({ p }: { p: Place }) {
   const kept = useJaliModel((m) => keptToCompare(m, p, except));
   const offer = () => moves.offer(p);
 
-  const yours = isHotel(plan, p.id);
+  const o = offerOf(plan, p);
   const commands: (PaneCommand | false)[] = [
-    p.category === "stay" && {
+    o.kind === "stay" && {
       id: "stay",
-      title: yours ? `Staying at ${p.name}` : `Stay at ${p.name}`,
-      disabled: yours ? "It is your hotel already" : false,
+      title: o.yours ? `Staying at ${p.name}` : `Stay at ${p.name}`,
+      disabled: o.yours ? "It is your hotel already" : false,
       run: offer,
     },
-    isPlannable(p) && { id: "add", title: offerTitle(plan, p), run: offer },
+    (o.kind === "add" || o.kind === "move") && { id: "add", title: offerTitle(o, p), run: offer },
     {
       id: "remove",
       title: `Remove ${p.name} from the plan`,

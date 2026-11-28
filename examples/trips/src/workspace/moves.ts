@@ -11,7 +11,8 @@ import type { Jali, NodeId, ObjectRef } from "jali-layout";
 import type { Services } from "../state/services";
 import { CITY, type CityId } from "../trip/cities";
 import * as f from "../trip/format";
-import { CATEGORY_ONE, isPlannable, PLACES, type Place } from "../trip/places";
+import { offerOf } from "../trip/offer";
+import { CATEGORY_ONE, PLACES, type Place } from "../trip/places";
 import { dayWith, type Day } from "../trip/plan";
 import { dayListOf, dayPaneOf, followerOf, mapsOf, placePanesOf } from "./hub";
 import { dayRef, KIND, placeRef } from "./refs";
@@ -152,17 +153,18 @@ export function createMoves(jali: Jali, services: Services) {
   }
 
   /**
-   * Offer a place to the plan, the one way every button, key and command does: a hotel to stay at; a sight or a
-   * meal to a day in its own city, other than the one it is on (a planned place moves). An airport is the flight's.
+   * Offer a place to the plan, as it offers itself (trip/offer.ts): stay at a hotel; ask which day for a sight or a
+   * meal, among those in its city other than the one it is on. An airport is the flight's.
    */
   function offer(p: Place) {
-    if (p.category === "stay") return services.changes.stayAt(p.id);
-    if (!isPlannable(p)) return;
-    const on = dayWith(services.plan.get(), p.id);
-    askDay(`${on ? "Move" : "Add"} ${p.name} to…`, (n) => services.changes.addToDay(p.id, n), {
-      city: p.city,
-      except: on?.n,
-    });
+    const o = offerOf(services.plan.get(), p);
+    if (o.kind === "stay") return services.changes.stayAt(p.id);
+    if (o.kind === "none") return;
+    askDay(
+      `${o.kind === "move" ? "Move" : "Add"} ${p.name} to…`,
+      (n) => services.changes.addToDay(p.id, n),
+      { city: p.city, except: o.on?.n },
+    );
   }
 
   return { select, clear, showDay, askDay, askPlace, offer };

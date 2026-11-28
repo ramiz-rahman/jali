@@ -12,13 +12,13 @@ import { usePlan, useServices, type Results } from "../../state/services";
 import { idOrNull } from "../../state/saved";
 import { CITIES, CITY } from "../../trip/cities";
 import { dayCentre } from "../../trip/nearby";
+import { offerOf, offerTitle } from "../../trip/offer";
 import { CATEGORY_LABEL, placeById } from "../../trip/places";
 import { dayOf, standingOf } from "../../trip/plan";
 import { useCursorList } from "../../ui/lib/cursor-list";
 import { Field } from "../../ui/molecules/field";
 import { Empty } from "../../ui/atoms/empty";
 import { Segmented } from "../../ui/atoms/segmented";
-import { offerTitle } from "../../workspace/choosers";
 import { KIND, placeRef } from "../../workspace/refs";
 import { useMapDay, useMoves, useSelectedPlace } from "../../workspace/use-hub";
 import {
@@ -109,7 +109,7 @@ function ExplorePane({ params, node, paused, peek, inPeek }: PaneProps<typeof ex
     actions: [
       {
         id: "add",
-        title: cur ? offerTitle(plan, cur) : "Add to a day…",
+        title: cur ? offerTitle(offerOf(plan, cur), cur) : "Add to a day…",
         keys: ["A"],
         disabled: cur ? false : "Pick a place first",
         run: add,
@@ -222,6 +222,7 @@ function ExplorePane({ params, node, paused, peek, inPeek }: PaneProps<typeof ex
               key={r.p.id}
               result={r}
               standing={standingOf(plan, r.p.id)}
+              offer={offerOf(plan, r.p)}
               cursor={r.p.id === cur?.id}
               selected={r.p.id === current}
               row={list.row(r.p.id)}
