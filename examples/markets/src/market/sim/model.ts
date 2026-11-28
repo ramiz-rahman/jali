@@ -12,12 +12,12 @@
  * A level is a price, except a bond's, which is its yield in %: `priceOf` turns one into the other.
  */
 import { isBond } from "../classes";
-import type { Bond, Index } from "../types";
-import { ANCHOR_DAY, SLOTS, YEAR_DAYS } from "./clock";
-import { eventsOn, IMPACT, type MarketEvent } from "./calendar";
-import { scaleOf } from "./dynamics";
+import type { Index } from "../types";
+import { ANCHOR_DAY, SLOTS } from "./clock";
+import { eventsOn, type MarketEvent } from "./calendar";
+import { dailyVolume, dynamicsOf, INDEX_SD, newsDayOf, type NewsDay } from "./dynamics";
 import { bondPrice, type Member, type SimInstrument } from "./instruments";
-import { createRandom, gaussAt, hash, noise, seedOf, STREAM } from "./random";
+import { createRandom, gaussAt, hash, seedOf, STREAM } from "./random";
 
 /** One of an index's members, with its weight at the anchor. */
 export interface Weighted {
@@ -32,13 +32,6 @@ export const indexLevel = <M extends Weighted>(
   levelOf: (m: M) => number,
 ): number =>
   index.prevClose * members.reduce((s, m) => s + (m.weight * levelOf(m)) / m.inst.prevClose, 0);
-
-/** How much of a share's move is the market's, its sector's and its own: shares in one sector move together more. */
-const BETA = { market: 0.55, sector: 0.4, own: Math.sqrt(1 - 0.55 ** 2 - 0.4 ** 2) };
-/** A share's drift: about 5% a year. */
-const DRIFT = 0.05 / YEAR_DAYS;
-/** A share's chance of a news day: across 40 shares, two or three a day. */
-const NEWS_DAY = 0.06;
 
 /** How busy each slot of the day is, UTC: quiet overnight, busier in Europe's morning, busiest while New York trades,
  *  with a burst at New York's open and close. 1 on average. */
@@ -59,55 +52,6 @@ export const SHAPE: Float64Array = /* @__PURE__ */ (() => {
   const mean = raw.reduce((s, x) => s + x, 0) / SLOTS;
   return raw.map((x) => x / mean);
 })();
-
-/** A share's news day: when its news lands (between 07:00 and 21:00 UTC), and the jump in its log price. */
-export interface NewsDay {
-  slot: number;
-  size: number;
-}
-
-/** Where a bond sits on the curve, for the slope: −1 at the front, +1 at the long end. */
-const slopeOf = (maturity: number) =>
-  Math.max(-1, Math.min(1, Math.log(maturity / 5) / Math.log(6)));
-/** How much of a release reaches a bond: the front end most. */
-const frontOf = (maturity: number) => 1 / (1 + 0.06 * Math.max(0, maturity - 2));
-/** A bond's daily yield move in %: its table's figure is in bp a trading day, spread here over every day. */
-const yieldDay = (b: Bond) => (b.vol * Math.sqrt(252 / YEAR_DAYS)) / 100;
-/** A share's or a currency's daily volatility. */
-const dayVol = (vol: number) => vol / Math.sqrt(YEAR_DAYS);
-
-/** Typical daily volume, in the units the instrument trades in. */
-export function dailyVolume(inst: Member): number {
-  const own = 0.6 + 0.8 * noise(STREAM.turnover, hash(inst.symbol));
-  switch (inst.assetClass) {
-    case "equity":
-      // About 0.4% of the shares change hands a day.
-      return inst.shares * 0.004 * own;
-    case "fx":
-      return (FX_VOLUME[inst.symbol] ?? 3e9) * (0.85 + 0.3 * own);
-    case "govt":
-      return (GOVT_VOLUME[inst.symbol] ?? 4e9) * (0.85 + 0.3 * own);
-    case "corp":
-      return 1.5e8 * own;
-  }
-}
-/** The busiest pairs trade most: in the base currency. */
-const FX_VOLUME: Record<string, number> = {
-  EURUSD: 1.2e10,
-  USDJPY: 9e9,
-  GBPUSD: 6e9,
-  AUDUSD: 4e9,
-  USDCAD: 3.5e9,
-  USDCHF: 2.5e9,
-};
-/** The ten-year trades most, then the two-year: face value. */
-const GOVT_VOLUME: Record<string, number> = {
-  GOV3M: 4e9,
-  GOV2Y: 6e9,
-  GOV5Y: 5e9,
-  GOV10Y: 8e9,
-  GOV30Y: 2.5e9,
-};
 
 export interface DayPath {
   /** The level at the start of each slot, and the day's close last: SLOTS + 1 values. */
@@ -138,12 +82,11 @@ export interface Model {
   /** One slot's volatility, in level units at level `at`: for a live tick's size. */
   slotVol(inst: SimInstrument, slot: number, at: number): number;
   /** What a release moves: a share's log price, a bond's yield in %, a pair's log rate. */
-  eventMove(inst: SimInstrument, e: MarketEvent): number;
+  eventMove(inst: Member, e: MarketEvent): number;
 }
 
 export function createModel(seed: number, instruments: readonly SimInstrument[]): Model {
   const bySymbol = new Map(instruments.map((i) => [i.symbol, i]));
-  const anchorLevel = (inst: Member) => (isBond(inst) ? inst.prevYield : inst.prevClose);
 
   // An index's members, weighted by market value at the anchor.
   const weightsOf = (index: Index) => {
@@ -159,64 +102,17 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     instruments.flatMap((i) => (i.assetClass === "index" ? [[i.symbol, weightsOf(i)]] : [])),
   ) as Map<string, Weighted[]>;
 
-  function newsDayOf(inst: SimInstrument, day: number): NewsDay | undefined {
-    if (inst.assetClass !== "equity") return undefined;
-    const h = hash(inst.symbol);
-    if (noise(seed, STREAM.news, h, day) >= NEWS_DAY) return undefined;
-    const size = 0.015 + 0.022 * Math.abs(gaussAt(seed, STREAM.newsSize, h, day));
-    const up = noise(seed, STREAM.newsSide, h, day) < 0.52;
-    const slot = Math.floor((7 / 24 + noise(seed, STREAM.newsAt, h, day) * (14 / 24)) * SLOTS);
-    return { slot, size: up ? size : -size };
-  }
-
-  function eventMove(inst: SimInstrument, e: MarketEvent): number {
-    const k = IMPACT[e.kind];
-    switch (inst.assetClass) {
-      case "equity":
-        return (-e.surprise * k.shares) / 100;
-      case "govt":
-      case "corp": {
-        // An auction moves the ten-year most; the rest, the front end.
-        const reach =
-          e.kind === "auction"
-            ? Math.exp(-(((inst.maturity - 10) / 8) ** 2))
-            : frontOf(inst.maturity);
-        return (e.surprise * k.bp * reach) / 100;
-      }
-      case "fx":
-        return ((inst.base === "USD" ? 1 : -1) * e.surprise * k.usd) / 100;
-      case "index":
-        return 0;
-    }
-  }
+  const eventMove = (inst: Member, e: MarketEvent) => dynamicsOf(inst).eventMove(inst, e);
 
   /** Day `day`'s move: a log return, or for a bond its yield's change in %. */
   function dayMove(inst: Member, day: number): number {
+    const d = dynamicsOf(inst);
     const own = gaussAt(seed, STREAM.own, hash(inst.symbol), day);
     const events = eventsOn(seed, day).reduce((s, e) => s + eventMove(inst, e), 0);
-    switch (inst.assetClass) {
-      case "equity": {
-        const factors =
-          BETA.market * gaussAt(seed, STREAM.market, day) +
-          BETA.sector * gaussAt(seed, STREAM.sector, hash(inst.sector), day) +
-          BETA.own * own;
-        return dayVol(inst.vol) * factors + DRIFT + (newsDayOf(inst, day)?.size ?? 0) + events;
-      }
-      case "govt":
-      case "corp": {
-        const factors =
-          0.8 * gaussAt(seed, STREAM.level, day) +
-          0.4 * slopeOf(inst.maturity) * gaussAt(seed, STREAM.slope, day) +
-          0.45 * own;
-        return yieldDay(inst) * factors + events;
-      }
-      case "fx": {
-        const usd = inst.base === "USD" ? 1 : -1;
-        return (
-          dayVol(inst.vol) * (0.6 * usd * gaussAt(seed, STREAM.dollar, day) + 0.8 * own) + events
-        );
-      }
-    }
+    const { day: draws, betas } = d.factors(inst);
+    const [g1, g2] = draws(seed, day);
+    const move = d.sd(inst) * (betas[0] * g1 + betas[1] * g2 + betas[2] * own);
+    return (d.trend ? d.trend(seed, inst, day, move) : move) + events;
   }
 
   // ---------- closes ----------
@@ -226,15 +122,15 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
   function memberClose(inst: Member, day: number): number {
     let c = closes.get(inst.symbol);
     if (!c) {
-      c = { from: ANCHOR_DAY - 1, levels: [anchorLevel(inst)] };
+      c = { from: ANCHOR_DAY - 1, levels: [dynamicsOf(inst).anchor(inst)] };
       closes.set(inst.symbol, c);
     }
     while (day >= c.from + c.levels.length) {
       const d = c.from + c.levels.length;
-      c.levels.push(scaleOf(inst).apply(c.levels[c.levels.length - 1]!, dayMove(inst, d)));
+      c.levels.push(dynamicsOf(inst).scale.apply(c.levels[c.levels.length - 1]!, dayMove(inst, d)));
     }
     while (day < c.from) {
-      c.levels.unshift(scaleOf(inst).undo(c.levels[0]!, dayMove(inst, c.from)));
+      c.levels.unshift(dynamicsOf(inst).scale.undo(c.levels[0]!, dayMove(inst, c.from)));
       c.from--;
     }
     return c.levels[day - c.from]!;
@@ -268,16 +164,9 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
 
   function slotVol(inst: SimInstrument, slot: number, at: number): number {
     const busy = Math.sqrt(SHAPE[slot % SLOTS]!) / Math.sqrt(SLOTS);
-    switch (inst.assetClass) {
-      case "equity":
-      case "fx":
-        return dayVol(inst.vol) * busy * at;
-      case "govt":
-      case "corp":
-        return yieldDay(inst) * busy;
-      case "index":
-        return dayVol(0.18) * busy * at;
-    }
+    if (inst.assetClass === "index") return INDEX_SD * busy * at;
+    const d = dynamicsOf(inst);
+    return d.scale.size(d.sd(inst) * busy, at);
   }
 
   function memberPath(inst: Member, day: number): DayPath {
@@ -285,24 +174,14 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     const prev = memberClose(inst, day - 1);
     const close = memberClose(inst, day);
     const r = createRandom(seedOf(seed, STREAM.path, h, day));
-    const news = newsDayOf(inst, day);
+    const news = newsDayOf(seed, inst, day);
     const events = eventsOn(seed, day);
-    const bond = isBond(inst);
-    const scale = scaleOf(inst);
-    const sd =
-      inst.assetClass === "equity" || inst.assetClass === "fx" ? dayVol(inst.vol) : yieldDay(inst);
-    const [f1, f2, b1, b2, b3] =
-      inst.assetClass === "equity"
-        ? [
-            shared(day, 1),
-            shared(day, 100 + (hash(inst.sector) % 997)),
-            BETA.market,
-            BETA.sector,
-            BETA.own,
-          ]
-        : bond
-          ? [shared(day, 2), shared(day, 3), 0.8, 0.4 * slopeOf(inst.maturity), 0.45]
-          : [shared(day, 4), shared(day, 4), 0.6 * (inst.base === "USD" ? 1 : -1), 0, 0.8];
+    const d = dynamicsOf(inst);
+    const { scale } = d;
+    const sd = d.sd(inst);
+    const { slots, betas } = d.factors(inst);
+    const [f1, f2] = [shared(day, slots[0]), shared(day, slots[1])];
+    const [b1, b2, b3] = betas;
 
     // The walk, in log price (a bond: yield), with its own draws kept for the volume.
     const walk = new Float64Array(SLOTS + 1);
@@ -408,7 +287,7 @@ export function createModel(seed: number, instruments: readonly SimInstrument[])
     seed,
     closeOf,
     pathOf,
-    newsDayOf,
+    newsDayOf: (inst, day) => newsDayOf(seed, inst, day),
     membersOf: (inst) => weights.get(inst.symbol) ?? [],
     pin,
     priceOf,
@@ -445,16 +324,5 @@ export function dayVolumeOf(model: Model, inst: SimInstrument, day: number): num
 }
 
 /** A level's daily volatility, in price terms: for a past day's wick. */
-export function daySpread(inst: SimInstrument): number {
-  switch (inst.assetClass) {
-    case "equity":
-    case "fx":
-      return dayVol(inst.vol);
-    case "govt":
-    case "corp":
-      // A yield's move times roughly its duration.
-      return (Math.min(inst.maturity * 0.85, 18) * yieldDay(inst)) / 100;
-    case "index":
-      return dayVol(0.18);
-  }
-}
+export const daySpread = (inst: SimInstrument): number =>
+  inst.assetClass === "index" ? INDEX_SD : dynamicsOf(inst).daySpread(inst);

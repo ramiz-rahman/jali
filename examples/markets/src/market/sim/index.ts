@@ -245,8 +245,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       l.slotLow = Math.min(l.slotLow, p);
 
       printUpTo(l, j, detailed);
-      // Currencies have no single exchange price: their last is the mid.
-      if (l.inst.assetClass === "fx") setLast(l, round(p, l.inst.decimals));
+      if (l.lastIsMid) setLast(l, round(p, l.inst.decimals));
       if (l.moved || l.traded) l.quote = null;
     }
 
@@ -291,7 +290,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       l.slotTurnover += print.size * at;
       l.slotHigh = Math.max(l.slotHigh, at);
       l.slotLow = Math.min(l.slotLow, at);
-      if (l.inst.assetClass !== "fx") setLast(l, at);
+      if (!l.lastIsMid) setLast(l, at);
       l.traded = true;
       if (detailed && l.trades) {
         l.trades.unshift(trade);

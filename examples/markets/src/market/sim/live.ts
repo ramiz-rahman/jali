@@ -5,8 +5,9 @@
  */
 import type { Quote, Trade } from "../types";
 import type { SimInstrument } from "./instruments";
-import { dailyVolume, type DayPath } from "./model";
-import { createRandom, hash, type Random } from "./random";
+import { dailyVolume, dynamicsOf, type Trading } from "./dynamics";
+import type { DayPath } from "./model";
+import { createRandom, hash } from "./random";
 
 /** A trade in a slot before it prints: the tick it lands on, its side and size. */
 export interface Print {
@@ -24,6 +25,8 @@ export interface Live {
   rate: number;
   size: number;
   lot: number;
+  /** Its last price is its mid, not its last trade's (a currency). */
+  lastIsMid: boolean;
 
   /** Today's slots, with their running totals before each slot: volume, turnover, highest and lowest price. */
   path: DayPath;
@@ -57,31 +60,18 @@ export interface Live {
 
 export const round = (x: number, decimals: number) => Number(x.toFixed(decimals));
 
-/** How a class trades: its spread in ticks, trades a second, and its lot. */
-function trading(inst: SimInstrument, own: Random): { spread: number; rate: number; lot: number } {
-  switch (inst.assetClass) {
-    case "equity": {
-      // The larger the company, the tighter and busier its market: the largest trade a cent wide.
-      const thin = 1 - Math.min(1, inst.shares / 2e9);
-      const spread = 1 + Math.round(thin * 3 + own.next() * thin * 2);
-      return { spread, rate: 0.6 + (1 - thin) * 2.2, lot: 10 };
-    }
-    case "govt":
-      return { spread: 4 + Math.round(inst.maturity / 4), rate: 0.5, lot: 1_000 };
-    case "corp":
-      return { spread: 30, rate: 0.12, lot: 1_000 };
-    case "fx":
-      return { spread: 6 + own.int(0, 6), rate: 2.5, lot: 100_000 };
-    case "index":
-      return { spread: 0, rate: 0, lot: 1 };
-  }
+/** How it trades, and its mean trade's size; an index doesn't trade. */
+function tradingOf(inst: SimInstrument, h: number): Trading & { size: number } {
+  if (inst.assetClass === "index") return { spread: 0, rate: 0, lot: 1, size: 0 };
+  // How it trades is the instrument's own, the same for every seed: a stream of its hash alone.
+  const t = dynamicsOf(inst).trading(inst, createRandom(h));
+  return { ...t, size: t.rate ? dailyVolume(inst) / 86_400 / t.rate : 0 };
 }
 
 /** An instrument's live state, before its day is set (index.ts `setDay`). */
 export function createLive(inst: SimInstrument): Live {
   const h = hash(inst.symbol);
-  // How it trades is the instrument's own, the same for every seed: a stream of its hash alone.
-  const { spread, rate, lot } = trading(inst, createRandom(h));
+  const { spread, rate, lot, size } = tradingOf(inst, h);
   const empty = new Float64Array(0);
   return {
     inst,
@@ -89,7 +79,8 @@ export function createLive(inst: SimInstrument): Live {
     spreadTicks: spread,
     rate,
     lot,
-    size: rate && inst.assetClass !== "index" ? dailyVolume(inst) / 86_400 / rate : 0,
+    size,
+    lastIsMid: inst.assetClass !== "index" && !!dynamicsOf(inst).lastIsMid,
     path: { at: empty, hi: empty, lo: empty, volume: empty },
     cum: { volume: empty, turnover: empty, high: empty, low: empty },
     slot: -1,

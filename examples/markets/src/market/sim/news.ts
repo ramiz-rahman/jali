@@ -10,10 +10,12 @@
  *
  * No headline is used twice in a day, and no company has two announcements in one.
  */
+import { isBond } from "../classes";
 import type { Equity, Headline, Instrument } from "../types";
 import { DAY_MS, dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
 import { eventsOn, IMPACT, nextEvent, type EventKind, type MarketEvent } from "./calendar";
 import type { SimInstrument } from "./instruments";
+import { dollarSide } from "./dynamics";
 import type { Model } from "./model";
 import { createRandom, seedOf, STREAM } from "./random";
 
@@ -226,7 +228,7 @@ export function newsOf({ model, instruments }: NewsSource, day: number, wraps: b
       const moves = pairs.map((p) => ({
         p,
         move: change(p, slot),
-        usd: (p.base === "USD" ? 1 : -1) * change(p, slot),
+        usd: dollarSide(p) * change(p, slot),
       }));
       const usd = moves.reduce((t, m) => t + m.usd, 0) / moves.length;
       const most = [...moves].sort((a, b) => Math.abs(b.move) - Math.abs(a.move))[0]!;
@@ -316,7 +318,7 @@ function result(e: MarketEvent, model: Model, bySymbol: Map<string, Instrument>)
   const hot = s > 0.3;
   const cool = s < -0.3;
   const two = bySymbol.get(e.kind === "auction" ? "GOV10Y" : "GOV2Y");
-  const moved = two ? model.eventMove(two as SimInstrument, e) * 100 : s * IMPACT[e.kind].bp;
+  const moved = two && isBond(two) ? model.eventMove(two, e) * 100 : s * IMPACT[e.kind].bp;
   const which = e.kind === "auction" ? "ten-year" : "two-year";
   const yields = `The ${which} yield ${moved >= 0 ? "rose" : "fell"} ${bp(moved)} in minutes`;
   const dollar =
