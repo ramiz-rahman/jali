@@ -12,10 +12,8 @@ import { Badge } from "#src/vendor/cyberspec/components/ui/badge.tsx";
 import { Button } from "#src/vendor/cyberspec/components/ui/button.tsx";
 import { hex } from "#src/packets/bytes.ts";
 import { byteIndex, pathTo, valueParts } from "#src/packets/fields.ts";
-import { highlightKey, lockField } from "#src/packets/highlight.ts";
 import { LAYER_NAMES, type Field, type Packet } from "#src/packets/types.ts";
 import { usePaneBody } from "#src/ui/molecules/pane-body.tsx";
-import { useHighlight } from "../packet-pane/field";
 import { PacketHead } from "../packet-pane/head";
 import { definePacketPane, type PacketPaneProps } from "../packet-pane";
 import { bytes } from "../bytes";
@@ -26,9 +24,7 @@ import { byteSpan, DissectionTree } from "./dissection-tree";
 const branches = (fields: readonly Field[]): string[] =>
   fields.flatMap((f) => (f.children?.length ? [f.id, ...branches(f.children)] : []));
 
-function Dissection({ capture, packet: p, openBeside }: PacketPaneProps) {
-  const key = highlightKey(capture.id, p.n);
-  const { lit } = useHighlight(key);
+function Dissection({ capture, packet: p, field: { lit, lock }, openBeside }: PacketPaneProps) {
   const index = byteIndex(p);
   // Open branches by field id: ids are the same for the same protocol in every packet (ip.flags, tcp.options).
   const [open, setOpen] = useState<string[]>(() => {
@@ -104,7 +100,7 @@ function Dissection({ capture, packet: p, openBeside }: PacketPaneProps) {
         p={p}
         label={`Packet ${p.n} headers`}
         value={lit}
-        onValueChange={(v) => lockField(key, v)}
+        onValueChange={lock}
         expanded={expanded}
         onExpandedChange={setOpen}
       />

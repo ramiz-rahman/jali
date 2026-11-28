@@ -8,16 +8,14 @@
  * field; Escape lets go. A header in the strip, or a field in the dissection, is held the same way. A decrypted QUIC
  * Initial can be shown as it was on the wire or as plaintext.
  */
-import { useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useId, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Binary } from "lucide-react";
 import { SegmentedControl } from "#src/vendor/cyberspec/components/ui/segmented-control.tsx";
 import { byteIndex, displayLayer } from "#src/packets/fields.ts";
-import { endPreview, highlightKey, lockField, previewField } from "#src/packets/highlight.ts";
 import { LAYER_NAMES } from "#src/packets/types.ts";
 import { runKey } from "#src/ui/lib/keys.ts";
 import { useWidth } from "#src/ui/lib/use-width.ts";
 import { usePaneBody } from "#src/ui/molecules/pane-body.tsx";
-import { useHighlight } from "../packet-pane/field";
 import { definePacketPane, type PacketPaneProps } from "../packet-pane";
 import { Matrix } from "./matrix";
 import { BytesReadout } from "./readout";
@@ -34,10 +32,9 @@ const MIN_READOUT = 240;
 const MAX_READOUT = 440;
 const GAP = 16;
 
-function Dump({ capture, packet: p }: PacketPaneProps) {
+function Dump({ packet: p, field: lighting }: PacketPaneProps) {
   // The pane's title names the packet, and the strip its headers and size: no head line over them.
-  const key = highlightKey(capture.id, p.n);
-  const { lit, locked } = useHighlight(key);
+  const { key, lit, locked, lock } = lighting;
   const index = byteIndex(p);
   const units = unitsOf(p);
   const [mode, setMode] = useState<"wire" | "plain">("wire");
@@ -59,13 +56,12 @@ function Dump({ capture, packet: p }: PacketPaneProps) {
   const [pointing, setPointing] = useState(false);
   const preview = (id: string | null) => {
     setPointing(true);
-    previewField(key, id);
+    lighting.preview(id);
   };
   const leave = () => {
     setPointing(false);
-    endPreview(key);
+    lighting.end();
   };
-  const lock = (id: string | null) => lockField(key, id);
 
   const field = lit ? units.byId.get(lit) : undefined;
   const unit = lit ? units.byField.get(lit) : undefined;
@@ -108,7 +104,7 @@ function Dump({ capture, packet: p }: PacketPaneProps) {
   };
 
   const segs = segmentsOf(p, data.length);
-  const statusId = `${key}-readout`;
+  const statusId = useId();
 
   return (
     <div

@@ -8,20 +8,18 @@
  * header or field in those panes locks its row here.
  */
 import { Layers as LayersIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { byteIndex, pathTo, stackOf } from "#src/packets/fields.ts";
-import { endPreview, highlightKey, lockField, previewField } from "#src/packets/highlight.ts";
-import { useHighlight } from "../packet-pane/field";
 import { PacketHead } from "../packet-pane/head";
 import { definePacketPane, type PacketPaneProps } from "../packet-pane";
 import { stackModel, type StackModel } from "./model";
 import { LayerReadout, Stack } from "./stack";
 
-function Layers({ capture, packet: p }: PacketPaneProps) {
+function Layers({ capture, packet: p, field }: PacketPaneProps) {
   const stack = useMemo(() => stackOf(p), [p]);
   const model = useMemo(() => stackModel(stack, p.data.length, byteIndex(p).layer), [p, stack]);
-  const key = highlightKey(capture.id, p.n);
-  const { lit, locked } = useHighlight(key);
+  const { key, lit, locked } = field;
+  const readoutId = useId();
 
   // Pointing previews a row; a click, the keys, or another pane lock one. Leaving goes back to the locked one.
   const [hover, setHover] = useState<string | null>(null);
@@ -41,18 +39,17 @@ function Layers({ capture, packet: p }: PacketPaneProps) {
   const onHover = (id: string | null) => {
     setHover(id);
     const n = byId(id);
-    if (n?.header) previewField(key, n.id);
-    else if (!id) endPreview(key);
+    if (n?.header) field.preview(n.id);
+    else if (!id) field.end();
   };
   const onPick = (id: string | null) => {
     setPicked(id);
     const n = byId(id);
     // A letter no dissector named has no header to light: what was lit stays.
     if (n && !n.header) return;
-    lockField(key, id);
+    field.lock(id);
   };
 
-  const readoutId = `${key}-layer`;
   return (
     <>
       <PacketHead capture={capture} p={p} detail={p.info} />
@@ -71,7 +68,7 @@ function Layers({ capture, packet: p }: PacketPaneProps) {
         stack={stack}
         locked={shown.id === picked}
         lit={lit}
-        onField={(id) => lockField(key, id)}
+        onField={field.lock}
       />
       <p className="pk-lyr-foot">
         Rows are numbered by OSI's seven layers, a teaching model; the thin ones are layers this
