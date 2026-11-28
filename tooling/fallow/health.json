@@ -241,6 +241,149 @@
         "count": 1
       }
     },
+    "examples/loan-review/src/model/signals/collateral.ts": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/loan-review/src/model/signals/loan.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/loan-review/src/page/header.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/loan-review/src/views/overview/index.tsx": {
+      "complexity_high": {
+        "count": 1
+      }
+    },
+    "examples/loan-review/src/views/records/borrower.tsx": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/market/kraken/frames.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/market/kraken/index.ts": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/market/sim/index.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/market/sim/model.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/market/sim/news.ts": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/model/trading.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/blotter/Ticket.tsx": {
+      "complexity_critical": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/book.tsx": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/chart/Plot.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/chart/axes.ts": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/chart/index.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "examples/markets/src/panes/news.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      },
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/quote/index.tsx": {
+      "complexity_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/panes/watchlist/index.tsx": {
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 2
+      }
+    },
+    "examples/markets/src/shell/App.tsx": {
+      "crap_high": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/shell/Question.tsx": {
+      "crap_moderate": {
+        "count": 1
+      }
+    },
+    "examples/markets/src/shell/TopBar.tsx": {
+      "crap_high": {
+        "count": 1
+      }
+    },
     "examples/netrunner/src/course/markup.ts": {
       "complexity_moderate": {
         "count": 1
@@ -816,149 +959,6 @@
         "count": 2
       }
     },
-    "examples/loan-review/src/model/signals/collateral.ts": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "examples/loan-review/src/model/signals/loan.ts": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "examples/loan-review/src/page/header.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "examples/loan-review/src/views/overview/index.tsx": {
-      "complexity_high": {
-        "count": 1
-      }
-    },
-    "examples/loan-review/src/views/records/borrower.tsx": {
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/market/kraken/frames.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/market/kraken/index.ts": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/market/sim/index.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/market/sim/model.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/market/sim/news.ts": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/model/trading.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/panes/blotter/Ticket.tsx": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/panes/book.tsx": {
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/panes/chart/Plot.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/panes/chart/axes.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/panes/chart/index.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 2
-      }
-    },
-    "examples/markets/src/panes/news.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/panes/quote/index.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/panes/watchlist/index.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 2
-      }
-    },
-    "examples/markets/src/shell/App.tsx": {
-      "crap_high": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/shell/Question.tsx": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "examples/markets/src/shell/TopBar.tsx": {
-      "crap_high": {
-        "count": 1
-      }
-    },
     "examples/shared/e2e/quality.ts": {
       "complexity_critical": {
         "count": 1
@@ -1116,11 +1116,6 @@
         "count": 1
       },
       "crap_high": {
-        "count": 1
-      }
-    },
-    "examples/studio/src/shell/TopBar.tsx": {
-      "crap_moderate": {
         "count": 1
       }
     },
