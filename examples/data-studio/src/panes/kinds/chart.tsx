@@ -115,7 +115,7 @@ function Bars({ data, label }: { data: { label: string; value: number }[]; label
   const xOf = (v: number) => labelW + ((v - min) / span) * plotW;
   const zero = xOf(0);
   const height = data.length * ROW_H + AXIS_H;
-  const ticks = min < 0 ? [min, 0, max] : [0, max / 2, max];
+  const ticks = axisTicks(min, max);
 
   return (
     <div ref={ref} className="pk-chart-plot">
@@ -131,7 +131,7 @@ function Bars({ data, label }: { data: { label: string; value: number }[]; label
                 className="pk-chart-grid"
               />
               <text x={xOf(t)} y={height - 4} textAnchor="middle" className="pk-chart-tick">
-                {formatCompact(t)}
+                {figure(t)}
               </text>
             </g>
           ))}
@@ -165,7 +165,7 @@ function Bars({ data, label }: { data: { label: string; value: number }[]; label
                   dominantBaseline="central"
                   className="pk-chart-value"
                 >
-                  {formatCompact(d.value)}
+                  {figure(d.value)}
                 </text>
               </g>
             );
@@ -175,6 +175,24 @@ function Bars({ data, label }: { data: { label: string; value: number }[]; label
     </div>
   );
 }
+
+/**
+ * Where the axis is marked: steps of 1, 2 or 5 times a power of ten, about four of them across the data, and only
+ * within it, so the longest bar still reaches the plot's edge. Never -0.
+ */
+export function axisTicks(min: number, max: number): number[] {
+  const span = max - min;
+  if (!(span > 0)) return [0];
+  const rough = span / 4;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = ([1, 2, 5].find((m) => m * power >= rough) ?? 10) * power;
+  const ticks: number[] = [];
+  for (let k = Math.ceil(min / step); k <= Math.floor(max / step); k++) ticks.push(k * step || 0);
+  return ticks;
+}
+
+/** A value or a tick as a figure: in full (1,190, not 1.2k, which 1,182 would also be), short only from a million. */
+export const figure = (n: number) => (Math.abs(n) < 1e6 ? formatCount(n) : formatCompact(n));
 
 /** An element's content width in whole pixels, kept up to date; 0 until it is measured. */
 function useWidth(ref: RefObject<HTMLElement | null>) {
