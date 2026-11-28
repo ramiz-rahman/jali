@@ -51,6 +51,12 @@ const TAPE = 200;
 const TAPE_SLOTS = 40;
 const MAX_NEWS = 300;
 
+/** What one tick did to an instrument: its price changed; a trade printed. */
+interface Tick {
+  moved: boolean;
+  traded: boolean;
+}
+
 export function createSimulator(options: SimulatorOptions = {}): Simulator {
   const seed = options.seed ?? 1;
   const tickMs = options.tickMs ?? 250;
@@ -72,6 +78,8 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
   let news: Headline[] = [];
   let upcoming: Headline[] = [];
   let freshNews: Headline[] = [];
+  /** What the last move changed: the instruments whose price moved or traded, and those that traded. */
+  let changes = { moved: new Set<string>(), traded: new Set<string>() };
 
   // ---------- a day ----------
 
@@ -206,12 +214,12 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     const k = Math.min(SLOTS - 1, Math.floor(into / SLOT_MS));
     const j = Math.min(TICKS - 1, Math.floor((into - k * SLOT_MS) / tickMs));
 
+    changes = { moved: new Set(), traded: new Set() };
     for (const l of members) {
-      l.moved = false;
-      l.traded = false;
+      const tick: Tick = { moved: false, traded: false };
       const next = detailed && l.slot.k !== -1 && k === l.slot.k + 1;
       // A tick on into the next slot: the last slot's late trades print first.
-      if (next) printUpTo(l, TICKS - 1, detailed);
+      if (next) printUpTo(l, TICKS - 1, detailed, tick);
       if (l.slot.k !== k) {
         const jumped = !next;
         l.slot = newSlot(k, microOf(l, k), printsOf(l, k));
@@ -223,7 +231,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       const before = l.mid;
       l.mid = l.slot.micro[j]!;
       const [bid, ask] = touchAt(l, l.slot.micro, j);
-      if (bid !== l.bid || ask !== l.ask || l.mid !== before) l.moved = true;
+      if (bid !== l.bid || ask !== l.ask || l.mid !== before) tick.moved = true;
       l.bid = bid;
       l.ask = ask;
       const lots = (x: number) => Math.max(1, Math.round(x / l.lot)) * l.lot;
@@ -233,9 +241,9 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       l.slot.high = Math.max(l.slot.high, p);
       l.slot.low = Math.min(l.slot.low, p);
 
-      printUpTo(l, j, detailed);
-      if (l.lastIsMid) setLast(l, round(p, l.inst.decimals));
-      if (l.moved || l.traded) l.quote = null;
+      printUpTo(l, j, detailed, tick);
+      if (l.lastIsMid) setLast(l, round(p, l.inst.decimals), tick);
+      note(l, tick);
     }
 
     for (const l of indices) {
@@ -246,13 +254,13 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
         (m) => lives.get(m.inst.symbol)!.mid,
       );
       const rounded = round(level, l.inst.decimals);
-      l.moved = rounded !== l.last;
+      const tick: Tick = { moved: rounded !== l.last, traded: false };
       l.mid = level;
       l.bid = l.ask = rounded;
-      if (l.moved) setLast(l, rounded);
+      if (tick.moved) setLast(l, rounded, tick);
       l.slot.high = Math.max(l.slot.high, rounded);
       l.slot.low = Math.min(l.slot.low, rounded);
-      if (l.moved) l.quote = null;
+      note(l, tick);
     }
 
     while (upcoming.length && upcoming[0]!.time <= now) {
@@ -264,7 +272,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
   }
 
   /** The slot's trades whose ticks have come, up to tick `j`. */
-  function printUpTo(l: Live, j: number, detailed: boolean) {
+  function printUpTo(l: Live, j: number, detailed: boolean, tick: Tick) {
     while (l.slot.printed < l.slot.prints.length && l.slot.prints[l.slot.printed]!.tick <= j) {
       const print = l.slot.prints[l.slot.printed]!;
       const [bid, ask] = touchAt(l, l.slot.micro, print.tick);
@@ -275,8 +283,8 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
       l.slot.turnover += print.size * at;
       l.slot.high = Math.max(l.slot.high, at);
       l.slot.low = Math.min(l.slot.low, at);
-      if (!l.lastIsMid) setLast(l, at);
-      l.traded = true;
+      if (!l.lastIsMid) setLast(l, at, tick);
+      tick.traded = true;
       if (detailed && l.trades) {
         l.trades.unshift(trade);
         if (l.trades.length > TAPE) l.trades.length = TAPE;
@@ -284,12 +292,21 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     }
   }
 
-  function setLast(l: Live, p: number) {
+  function setLast(l: Live, p: number, tick: Tick) {
     if (p !== l.last) {
       l.tickDir = p > l.last ? 1 : -1;
-      l.moved = true;
+      tick.moved = true;
     }
     l.last = p;
+  }
+
+  /** What `tick` did to `l`: its quote is made again when it is next read, and its topics are told. */
+  function note(l: Live, tick: Tick) {
+    if (tick.moved || tick.traded) {
+      l.quote = null;
+      changes.moved.add(l.inst.symbol);
+    }
+    if (tick.traded) changes.traded.add(l.inst.symbol);
   }
 
   // ---------- reading ----------
@@ -422,11 +439,11 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
     switch (t.channel) {
       case "quote":
       case "bars":
-        return live(t.symbol).moved || live(t.symbol).traded;
+        return changes.moved.has(t.symbol);
       case "book":
         return true; // sizes away from the touch change on their own
       case "trades":
-        return live(t.symbol).traded;
+        return changes.traded.has(t.symbol);
       case "news":
         return freshNews.some((h) => !t.symbol || h.symbols.includes(t.symbol));
       case "clock":

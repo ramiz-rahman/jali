@@ -75,9 +75,6 @@ export interface Live {
   /** Newest first, once a tape is asked for (`null` until then). */
   trades: Trade[] | null;
   quote: Quote | null;
-  /** Set during a tick: the price changed; a trade printed. */
-  moved: boolean;
-  traded: boolean;
 }
 
 export const round = (x: number, decimals: number) => Number(x.toFixed(decimals));
@@ -115,7 +112,5 @@ export function createLive(inst: SimInstrument): Live {
     tickDir: 0,
     trades: null,
     quote: null,
-    moved: true,
-    traded: false,
   };
 }
