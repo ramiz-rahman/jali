@@ -20,10 +20,13 @@ import {
   type BookRows,
   type BookTable,
   type Mortgage,
+  type Application,
+  type Borrower,
   type Officer,
+  type Property,
   type Payment,
 } from "../model/book";
-import { bookOf, paidOf } from "../model/underwriting";
+import { bookOf, paidOf, type Qualifying } from "../model/underwriting";
 import { applicationsFrom, loansBy, mortgagesOf, type ListRef } from "../workspace/refs";
 
 /** Whether the pane reading is out of sight. A review pane gives it; outside one (the header, the queue) it is false. */
@@ -168,33 +171,67 @@ export function useOfficerBook(officer: Officer | undefined) {
   };
 }
 
-/** An application's case as read so far, its loan officer, its payments by mortgage, and the case assessed. */
-export interface Assessed extends Partial<Omit<Case, "app">> {
-  app?: Case["app"] | undefined;
-  officer?: Officer | undefined;
-  byMortgage: Map<number, Payment[]>;
-  /** The case assessed (model/assessment.ts), once the application has loaded. */
-  assessment?: Assessment | undefined;
+/**
+ * An application, and who and what it is for: what the header shows, and nothing more (no mortgages or payments).
+ * `app` is the read itself, so the header can tell an application that is loading from one the database doesn't
+ * have (its data null).
+ */
+export function useApplication(item: number) {
+  const app = useBookRecordQuery("loan_applications", item);
+  const row = app.data ?? undefined;
+  return {
+    app,
+    borrower: useBookRecord("borrowers", row?.borrower_id),
+    property: useBookRecord("properties", row?.property_id),
+  };
 }
 
 /**
- * An application assessed: the application, then who and what it is for (by the ids on it), the borrower's
- * mortgages and their payments, and the officer. The header, Overview and the Application view all read this, so
- * they never disagree. An application the database doesn't have reads nothing more.
+ * An application as Overview and the Application view read it, in stages. The read itself loads, fails or finds
+ * the application gone, as any record does, and a view gates on it (`Loaded`). Then:
+ *
+ * - `reading`: the application is there, and the rest arrives as it loads: who and what it is for (by the ids on
+ *   it), the borrower's mortgages and their payments, and the officer, each undefined until it has, so a view fills
+ *   in part by part. What has loaded is assessed already (the loan's own checks, then the credit score).
+ * - `qualified`: the borrower, the home and the borrower's mortgages are in, so the application qualifies: its
+ *   payment and every ratio. The officer and the payments may still be on their way.
  */
-export function useAssessment(item: number): Assessed {
-  const app = useBookRecord("loan_applications", item);
+interface Reading extends Omit<Case, "app"> {
+  stage: "reading";
+  app: Application;
+  officer?: Officer | undefined;
+  /** Each mortgage's payments, by mortgage id, as they load. */
+  byMortgage: Map<number, Payment[]>;
+  assessment: Assessment;
+}
+interface Qualified extends Omit<Reading, "stage" | "borrower" | "property" | "mortgages"> {
+  stage: "qualified";
+  borrower: Borrower;
+  property: Property;
+  mortgages: Mortgage[];
+  qualifying: Qualifying;
+}
+export type Assessed = Reading | Qualified;
+
+/** An application assessed, as a read: see `Assessed`. Its data is null when the database doesn't have it. */
+export function useAssessment(item: number): Read<Assessed | null> {
+  const read = useBookRecordQuery("loan_applications", item);
+  const app = read.data ?? undefined;
   const borrower = useBookRecord("borrowers", app?.borrower_id);
   const property = useBookRecord("properties", app?.property_id);
   const officer = useBookRecord("loan_officers", app?.loan_officer_id);
   const mortgages = useMortgagesOf(app?.borrower_id);
   const { byMortgage, all: payments } = usePayments(mortgages);
   const theCase = { borrower, property, mortgages, payments };
+  if (!app) return { ...read, data: read.data === null ? null : undefined };
+  const assessment = assess({ app, ...theCase });
+  const reading: Reading = { stage: "reading", app, ...theCase, officer, byMortgage, assessment };
+  const { qualifying } = assessment;
   return {
-    app,
-    ...theCase,
-    officer,
-    byMortgage,
-    assessment: app && assess({ app, ...theCase }),
+    ...read,
+    data:
+      qualifying && borrower && property && mortgages
+        ? { ...reading, stage: "qualified", borrower, property, mortgages, qualifying }
+        : reading,
   };
 }

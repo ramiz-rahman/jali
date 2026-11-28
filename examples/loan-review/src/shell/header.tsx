@@ -10,10 +10,10 @@
  * the line.
  */
 import { HashIcon, HouseLineIcon, MapPinIcon } from "@phosphor-icons/react";
-import { useAssessment } from "../data/hooks";
+import { useApplication } from "../data/hooks";
 import type { Application, Property } from "../model/book";
-import { amountLabel, cityLine, household, product } from "../model/words";
-import { day, usd } from "../ui/format";
+import { headlineFacts } from "../model/headline";
+import { cityLine, household } from "../model/words";
 import { useChrome } from "./chrome";
 import { CollapseToggle } from "./collapse-toggle";
 import { StatusPill } from "../panes/parts/status";
@@ -23,9 +23,16 @@ import { Portrait } from "../ui/atoms/portrait";
 import { QueueSheet } from "./queue/sheet";
 
 export function ApplicationHeader({ item }: { item: number }) {
-  const { app, borrower, property } = useAssessment(item);
+  const { app: read, borrower, property } = useApplication(item);
+  const app = read.data ?? undefined;
   const collapsed = useChrome().header;
-  const name = borrower ? household(borrower.name, borrower.co_borrower) : "…";
+  // An application the database doesn't have says so, as the views beside it do, rather than loading for ever.
+  const name =
+    read.data === null
+      ? `Application ${item} no longer exists`
+      : borrower
+        ? household(borrower.name, borrower.co_borrower)
+        : "…";
   const facts = app ? headlineFacts(app, property) : [];
 
   return (
@@ -103,16 +110,4 @@ function Meta({
       ) : null}
     </ul>
   );
-}
-
-/** The four facts under the header: how much, against what (the price, else the home's value), program, when. */
-function headlineFacts(app: Application, property: Property | undefined) {
-  return [
-    { id: "amount", label: amountLabel(app), value: usd(app.amount_cents) },
-    app.purchase_price_cents
-      ? { id: "price", label: "Purchase price", value: usd(app.purchase_price_cents) }
-      : { id: "value", label: "Home value", value: property ? usd(property.value_cents) : "…" },
-    { id: "program", label: "Program", value: product(app) },
-    { id: "submitted", label: "Submitted", value: day(app.submitted_at) },
-  ];
 }

@@ -2,38 +2,43 @@
  * Overview: the designed page. It answers "can we make this loan?" the way an underwriter reads a file: what to check
  * (credit, capacity, collateral and the loan itself, each ratio as a gauge against the program's limit), what the new
  * payment is made of, who and what stands behind the loan, and the borrower's mortgages with us when they have any.
- * Each card leads to its view. What it reads is the application assessed (data/hooks.ts: `useAssessment`, as the header and
- * the Application view read it) and the officer's book beside it.
+ * Each card leads to its view. What it reads is the application assessed (data/hooks.ts: `useAssessment`, as the
+ * Application view reads it), gated as every view is (`Loaded`), and the officer's book beside it. Once the
+ * application is there, each card fills in as its part loads, and the payment once the application qualifies.
  */
 import type { PaneProps } from "jali-layout/react";
-import { Loading } from "@jali-examples/shared/panes/shared/states";
-import { useAssessment, useOfficerBook } from "../../data/hooks";
+import { useAssessment, useOfficerBook, type Assessed } from "../../data/hooks";
 import type { Application, Borrower, Mortgage, Officer, Payment, Property } from "../../model/book";
 import { inFloodZone, type Book, type Paid, type Qualifying } from "../../model/underwriting";
 import { cityLine, historyLine, household, nmls, owed, product, tenure } from "../../model/words";
 import { rate, usd } from "../../ui/format";
 import { mortgageCols as cols } from "../columns/mortgages";
 import { BookStats, PaymentBreakdown } from "../../ui/molecules/figures";
+import { Loaded } from "../../ui/molecules/gate";
 import { Facts, Table, View } from "../../ui/molecules/layout";
 import { OverviewCard as Card } from "./card";
 import { Checks } from "./checks";
 
 export function OverviewPane({ params: { item } }: PaneProps<{ item: number }>) {
-  const { app, borrower, property, officer, mortgages, byMortgage, assessment } =
-    useAssessment(item);
-  if (!app || !assessment)
-    return (
-      <View label="Overview">
-        <Loading />
-      </View>
-    );
+  return (
+    <Loaded query={useAssessment(item)} gone={`Application ${item}`}>
+      {(read) => <Overview read={read} />}
+    </Loaded>
+  );
+}
+
+function Overview({ read }: { read: Assessed }) {
+  const { app, borrower, property, officer, mortgages, byMortgage, assessment } = read;
   const { book } = assessment;
 
   return (
     <View label="Overview">
       <div className="ov">
         <Checks signals={assessment.signals} tally={assessment.tally} />
-        <PaymentCard app={app} qualifying={assessment.qualifying} />
+        <PaymentCard
+          app={app}
+          qualifying={read.stage === "qualified" ? read.qualifying : undefined}
+        />
         <BorrowerCard app={app} borrower={borrower} book={book} />
         <PropertyCard app={app} property={property} />
         <OfficerCard officer={officer} />

@@ -25,10 +25,12 @@ import { CountLink, RecordLink, RelatedList } from "../parts/links";
 import { StatusMark } from "../parts/status";
 
 export function ApplicationView({ row: app }: { row: Application }) {
-  const { borrower, mortgages, assessment } = useAssessment(app.id);
+  const read = useAssessment(app.id).data;
   const apps = useListCount(applicationsBy(app.borrower_id));
-  const qualifying = assessment?.qualifying;
-  const book = assessment?.book;
+  // The ratios and the payment once the application qualifies (data/hooks.ts: `Assessed`).
+  const qualified = read?.stage === "qualified" ? read : undefined;
+  const qualifying = qualified?.qualifying;
+  const book = read?.assessment.book;
   return (
     <View label="Application">
       <ViewHead
@@ -47,11 +49,7 @@ export function ApplicationView({ row: app }: { row: Application }) {
               <Facts rows={terms(app)} />
             </Section>
             <Section title="Qualifying">
-              {assessment?.qualifying && borrower ? (
-                <Qualifiers ratios={assessment.ratios} />
-              ) : (
-                <Pending />
-              )}
+              {qualified ? <Qualifiers ratios={qualified.assessment.ratios} /> : <Pending />}
             </Section>
             <Section
               title="Monthly payment"
@@ -95,12 +93,12 @@ export function ApplicationView({ row: app }: { row: Application }) {
               <RelatedList>
                 <CountLink
                   to={mortgagesOf(app.borrower_id)}
-                  count={mortgages?.length}
+                  count={read?.mortgages?.length}
                   noun="mortgage"
                   note={book?.loans ? (book.open ? owed(book) : "all paid off") : undefined}
                 />
                 <CountLink
-                  to={applicationsBy(app.borrower_id, borrower?.name)}
+                  to={applicationsBy(app.borrower_id, read?.borrower?.name)}
                   count={apps === undefined ? undefined : apps - 1}
                   noun="other application"
                 />
