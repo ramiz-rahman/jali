@@ -31,8 +31,6 @@ export interface Equity extends Closing {
   sector: string;
   /** Shares in issue, for a market value. */
   shares: number;
-  /** Annualised volatility of the price, for the simulator's walk. */
-  vol: number;
 }
 
 export interface Bond extends Closing {
@@ -43,16 +41,12 @@ export interface Bond extends Closing {
   coupon: number;
   maturity: number;
   prevYield: number;
-  /** The yield's typical move in a day, in bp, for the simulator's walk. */
-  vol: number;
 }
 
 export interface Fx extends Closing {
   assetClass: "fx";
   /** The currency bought: EUR in EUR/USD. `currency` is the one it is priced in. */
   base: string;
-  /** Annualised volatility of the rate, for the simulator's walk. */
-  vol: number;
 }
 
 export interface Index extends Closing {

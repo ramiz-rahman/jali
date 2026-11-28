@@ -70,7 +70,7 @@ const SECTORS: Record<string, EquityRow[]> = {
 };
 
 const equities: Equity[] = Object.entries(SECTORS).flatMap(([sector, rows]) =>
-  rows.map(([symbol, name, prevClose, vol, sharesM]) => ({
+  rows.map(([symbol, name, prevClose, , sharesM]) => ({
     symbol,
     name,
     assetClass: "equity" as const,
@@ -79,7 +79,6 @@ const equities: Equity[] = Object.entries(SECTORS).flatMap(([sector, rows]) =>
     decimals: 2,
     tick: 0.01,
     prevClose,
-    vol,
     shares: sharesM * 1e6,
   })),
 );
@@ -109,7 +108,7 @@ const CORPS: BondRow[] = [
 
 const bond =
   (assetClass: Bond["assetClass"]) =>
-  ([symbol, name, issuer, maturity, coupon, prevYield, vol]: BondRow): Bond => ({
+  ([symbol, name, issuer, maturity, coupon, prevYield]: BondRow): Bond => ({
     symbol,
     name,
     assetClass,
@@ -118,7 +117,6 @@ const bond =
     decimals: 3,
     tick: 0.001,
     prevClose: bondPrice(prevYield, coupon, maturity),
-    vol,
     coupon,
     maturity,
     prevYield,
@@ -136,7 +134,7 @@ const FX: FxRow[] = [
   ["AUDUSD", "Australian dollar / US dollar", 0.65841, 0.1, 5],
   ["USDCAD", "US dollar / Canadian dollar", 1.36118, 0.062, 5],
 ];
-const fx: Fx[] = FX.map(([symbol, name, prevClose, vol, decimals]) => ({
+const fx: Fx[] = FX.map(([symbol, name, prevClose, , decimals]) => ({
   symbol,
   name,
   assetClass: "fx",
@@ -146,7 +144,6 @@ const fx: Fx[] = FX.map(([symbol, name, prevClose, vol, decimals]) => ({
   decimals,
   tick: 10 ** -decimals,
   prevClose,
-  vol,
 }));
 
 const inSector = (...sectors: string[]) =>
@@ -185,6 +182,20 @@ const indices: Index[] = INDICES.map(([symbol, name, prevClose, members, tracks]
 }));
 
 export const INSTRUMENTS: readonly SimInstrument[] = [...equities, ...bonds, ...fx, ...indices];
+
+/**
+ * How much each instrument moves, for the simulator's walk alone: a real feed's instruments have no such figure, so it
+ * stays off theirs. A share's or a pair's is its annual volatility; a bond's, its yield's typical move in a day, in bp.
+ */
+const VOL = new Map<string, number>([
+  ...Object.values(SECTORS)
+    .flat()
+    .map(([symbol, , , vol]): [string, number] => [symbol, vol]),
+  ...[...GOVTS, ...CORPS].map(([symbol, , , , , , vol]): [string, number] => [symbol, vol]),
+  ...FX.map(([symbol, , , vol]): [string, number] => [symbol, vol]),
+]);
+export const annualVolOf = (inst: Equity | Fx): number => VOL.get(inst.symbol)!;
+export const yieldVolBpOf = (bond: Bond): number => VOL.get(bond.symbol)!;
 
 /** What the news reports the market by: the main index, the ten-year and two-year yields, and the main pair. */
 export const BENCHMARKS = {

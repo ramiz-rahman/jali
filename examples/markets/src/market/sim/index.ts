@@ -42,7 +42,6 @@ export interface SimulatorOptions {
   start?: number;
   /** Market time per step, in ms: it must divide a slot (15 s). Default 250: four ticks a second. */
   tickMs?: number;
-  instruments?: readonly SimInstrument[];
 }
 
 export interface Simulator extends MarketData {
@@ -67,7 +66,7 @@ export function createSimulator(options: SimulatorOptions = {}): Simulator {
   const tickMs = options.tickMs ?? 250;
   const TICKS = SLOT_MS / tickMs;
   if (!Number.isInteger(TICKS)) throw new RangeError("tickMs must divide 15,000");
-  const instruments = options.instruments ?? INSTRUMENTS;
+  const instruments = INSTRUMENTS;
   const model = createModel(seed, instruments);
   const bars = createTodayBars(model);
 

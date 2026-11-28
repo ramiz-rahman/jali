@@ -8,7 +8,7 @@
 import type { Bond, Equity, Fx } from "../types";
 import { RELEASES, type MarketEvent } from "./calendar";
 import { SLOTS, YEAR_DAYS } from "./clock";
-import type { Member, SimInstrument } from "./instruments";
+import { annualVolOf, yieldVolBpOf, type Member, type SimInstrument } from "./instruments";
 import { gaussAt, hash, noise, STREAM, type Random } from "./random";
 
 /** How a level moves. */
@@ -85,7 +85,7 @@ const dayVol = (vol: number) => vol / Math.sqrt(YEAR_DAYS);
 /** An index's: its members move it, but a past day's wick and a slot's wander need one. */
 export const INDEX_SD = dayVol(0.18);
 /** A bond's daily yield move in %: its table's figure is in bp a trading day, spread here over every day. */
-const yieldDay = (b: Bond) => (b.vol * Math.sqrt(252 / YEAR_DAYS)) / 100;
+const yieldDay = (b: Bond) => (yieldVolBpOf(b) * Math.sqrt(252 / YEAR_DAYS)) / 100;
 /** Where a bond sits on the curve, for the slope: −1 at the front, +1 at the long end. */
 const slopeOf = (maturity: number) =>
   Math.max(-1, Math.min(1, Math.log(maturity / 5) / Math.log(6)));
@@ -116,8 +116,8 @@ export function newsDayOf(seed: number, inst: SimInstrument, day: number): NewsD
 const priced: Pick<Dynamics<Equity | Fx>, "scale" | "anchor" | "sd" | "daySpread"> = {
   scale: LOG,
   anchor: (inst) => inst.prevClose,
-  sd: (inst) => dayVol(inst.vol),
-  daySpread: (inst) => dayVol(inst.vol),
+  sd: (inst) => dayVol(annualVolOf(inst)),
+  daySpread: (inst) => dayVol(annualVolOf(inst)),
 };
 
 const equity: Dynamics<Equity> = {
