@@ -42,7 +42,7 @@ import { isChange, refuse, type Outcome, type Snapshot } from "../state/commit/o
 import { messagesOf, say } from "../state/messages";
 import { pageEn } from "../state/page-messages";
 import type { PagePrefs } from "../state/page-prefs";
-import type { PageState, UiState } from "../state/store";
+import type { PageState, UiState } from "../state/types";
 import { openPaneFor, showExisting } from "./open";
 import { peekSheet } from "./peek-sheet";
 import { closeMany } from "../layout/ops/close";

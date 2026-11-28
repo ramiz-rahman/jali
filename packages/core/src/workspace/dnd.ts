@@ -7,7 +7,8 @@
 import { can } from "../actions";
 import { edgeScroll } from "./edge-scroll";
 import type { Edge, PaneBox, Rect } from "../layout/types";
-import type { DndState, JaliStore } from "../state/store";
+import type { JaliStore } from "../state/store";
+import type { DndState } from "../state/types";
 
 export const DRAG_THRESHOLD = 4;
 

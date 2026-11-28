@@ -20,7 +20,8 @@
 import type { Env } from "../env";
 import type { StoragePort } from "../ports";
 import type { MessageOverrides } from "../state/messages";
-import type { JaliStore, UrlWriter } from "../state/store";
+import type { JaliStore } from "../state/store";
+import type { UrlWriter } from "../state/types";
 import type { Rename } from "../actions/rename";
 import type { PopOutWindow } from "./pop-out";
 

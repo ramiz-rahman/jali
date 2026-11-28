@@ -13,7 +13,7 @@ import type { ActionName } from "../actions/public";
 import type { Op } from "./commit/outcome";
 import { paneDiff } from "./pane-diff";
 import type { JaliEvent, JaliEvents } from "./instance";
-import type { UiState } from "./store";
+import type { UiState } from "./types";
 import type { Layout, ObjectRef, PaneNode } from "../layout/types";
 
 export interface CommitEvents {

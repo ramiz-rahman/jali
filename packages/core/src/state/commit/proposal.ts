@@ -5,7 +5,7 @@
 import type { Layout, NodeId, ViewState } from "../../layout/types";
 import type { ActionName } from "../../actions/public";
 import { currentInput, type JaliInput } from "../../dom/input";
-import type { UiState } from "../store";
+import type { UiState } from "../types";
 import type { Policy } from "./policy";
 import {
   UNAVAILABLE,

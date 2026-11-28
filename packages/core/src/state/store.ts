@@ -1,32 +1,16 @@
-import { sameHinge, type Hinge } from "../workspace/stack";
-import { restoreWide, snapshotWide, type WideSnapshot } from "../workspace/single-view";
-import type { Rename } from "../actions/rename";
-import type { PaneReport } from "../actions/content";
 /**
  * The instance: state, one derived model, and apply(). Layout and view come from the layout ops; actions are pure
  * (actions/) and the store only commits them. Effects leave through sinks given at creation (URL, DOM focus) and
- * through `on("toast")`; announcements are state, so nothing said before the live region mounts is lost.
+ * through `on("toast")`; announcements are state, so nothing said before the live region mounts is lost. The state's
+ * shapes are in state/types.ts, how a write lands in state/invariants.ts, the address's history in state/history.ts
+ * and one pane at a time in state/one-pane.ts.
  */
-import * as core from "../layout/engine";
-import type {
-  Direction,
-  Layout,
-  LayoutContext,
-  NodeId,
-  ObjectRef,
-  UndoEntry,
-  ViewState,
-} from "../layout/types";
-import {
-  linkLayout,
-  type PaneActivity,
-  type PaneAttributes,
-  type PaneCommand,
-  type PaneErrorInfo,
-  type PaneKinds,
-} from "../pane-kinds";
+import type { Direction, LayoutContext, NodeId, ViewState } from "../layout/types";
+import { linkLayout, type PaneErrorInfo, type PaneKinds } from "../pane-kinds";
 import { spacingOf } from "../tokens";
 import { hasFeature } from "../features/feature";
+import { sameHinge } from "../workspace/stack";
+import type { Rename } from "../actions/rename";
 import { bindSteps, stepOf, type Actions, type StepArgs, type StepName } from "../actions";
 import { refusalOf } from "../actions/step";
 import type { ActionName } from "../actions/public";
@@ -44,181 +28,38 @@ import {
 } from "./commit/outcome";
 import { apply } from "./commit/run";
 import type { ApplyIO } from "./commit/proposal";
-import type { ConfirmState } from "./commit/guard";
+import type { Measurement, UiState, UrlState, UrlWriter } from "./types";
+import { contextOf, reduceState } from "./invariants";
+import { createHistory } from "./history";
+import { createOnePane } from "./one-pane";
 import { createInstance, type Jali, type JaliEvent, type JaliEvents } from "./instance";
 import { trackInput } from "../dom/input";
 import { modelCache, type Model } from "./model";
 import type { Settings } from "./settings";
-import type { PagePrefs } from "./page-prefs";
-import {
-  pageEngineOf,
-  type ItemId,
-  type PageEngine,
-  type ViewMode,
-  type ProfileBase,
-} from "../profile";
-import { presetById, PHONE_BELOW, startPane, type Env, type Preset } from "../env";
+import { pageEngineOf, type PageEngine, type ProfileBase } from "../profile";
+import { presetById, startPane, type Env, type Preset } from "../env";
 import { browserStorage, type StoragePort } from "../ports";
 import { focusPane } from "../dom/focus";
 import { createDom, type JaliDom } from "../dom/scope";
 export type { JaliDom } from "../dom/scope";
 import { copyIn } from "./ingress";
-import { objectKey, paneStateSync, type HeldStates, type PaneStateSync } from "./pane-state";
+import { paneStateSync, type PaneStateSync } from "./pane-state";
 import { createLifetime } from "./lifetime";
 import type { UrlSync } from "../url";
 import { createEvents } from "./events";
 import { developmentChecks, firstLayout, freezeTree, initialState } from "./initial";
-
-declare const process: { env: { NODE_ENV?: string } };
-
-const RANK: Record<HistoryMode, number> = { none: 0, debounce: 1, replace: 2, push: 3 };
-/** Of two history modes, the one that does more: push > replace > debounce > none. */
-const stronger = (a: HistoryMode, b: HistoryMode) => (RANK[b] > RANK[a] ? b : a);
 import { startUi } from "../boot";
 import { createKeymap, PALETTE_ID, type Keymap, type KeyboardOptions } from "../commands/keymap";
 import { commandKeys, type Command } from "../commands/registry";
 import { resolveMessages, type MessageOverrides, type Messages } from "./messages";
-import type { ChooseOptions } from "../actions/choose";
 
-/** A drag in progress. `label` names a view dragged from a page's tabs, which may not be on screen. */
-export interface DndState {
-  dragged: NodeId;
-  x: number;
-  y: number;
-  target?: NodeId | undefined;
-  zone?: import("../layout/types").Edge | "centre" | undefined;
-  label?: string | undefined;
-  /** Over its own tab strip: where the tab would go (workspace/dnd.ts). */
-  tabAt?: import("../workspace/dnd").TabDrop | undefined;
-}
-/** A chooser dialog: ⌘K "Add to tabs of…" (`merge`), or an item asked for by the app (`choose`, actions/choose.ts). */
-export type ChooserState =
-  | { kind: "merge"; source: NodeId }
-  | { kind: "choose"; request: ChooseOptions<unknown> };
-
-/** A curated page in use (profile.ts): the item, the mode, the view Single shows, and what this person may do. */
-export interface PageState {
-  /** The profile's id: what a link names (`?page=loan-review`). */
-  profile: string;
-  item: ItemId;
-  mode: ViewMode;
-  /** The view Single mode shows (in Split view, the last role focused). */
-  tab: string;
-}
-
-/** A list's selected item, as its pane reported it (`select`). `inResults: false`: the list's filter no longer shows it. */
-export interface Selection<R extends ObjectRef = ObjectRef> {
-  ref: R;
-  inResults: boolean;
-}
-
-export interface UiState {
-  layout: Layout;
-  /** Null in the free layout, where the person builds the layout. */
-  page: PageState | null;
-  /** The person's mode and split layout (while Split view is on screen, the live layout is the truth). */
-  prefs: PagePrefs;
-  view: ViewState;
-  /** The preset last chosen ("Reset layout" rebuilds it); undefined in an instance without presets. */
-  presetId: string | undefined;
-  settings: Settings;
-  /** The system's colour preference, for the "system" theme. */
-  systemDark: boolean;
-  /** Undo (⌘K ⌘Z, the Undo toast): closes and tucks, most recent last (state/undo.ts). */
-  undoStack: UndoEntry[];
-  activity: Record<NodeId, PaneActivity>;
-  peekSource?: NodeId | undefined;
-  /** Each list pane's selected item; its following detail shows it (layout/ops/follow.ts). */
-  selection: Record<NodeId, Selection>;
-  dnd: DndState | null;
-  resizeMode: NodeId | null;
-  paletteOpen: boolean;
-  settingsOpen: boolean;
-  chooser: ChooserState | null;
-  /** The pane whose title is being renamed in place (`actions.startRename`), and the object (`objectKey`) it showed
-   *  when it began: the rename ends with that object (state/store.ts `reduce`). */
-  renaming: { pane: NodeId; object: string } | null;
-  /** Objects opened this session, most recent first (the launcher's "Recent"). */
-  recent: ObjectRef[];
-  area: { width: number; height: number };
-  /** The on-screen keyboard is up (the adapter measures it): stacked view shows the focused pane alone. */
-  keyboardUp?: boolean | undefined;
-  /** Stacked view: the top pane's share, once the person moved the divider (the adapter sets it). */
-  stackShare?: number | undefined;
-  /** The pane on the whole screen (`actions.toggleFullScreen`): maximised, with the page in the browser's full
-   *  screen. Not in the layout or the address. */
-  fullScreen?: NodeId | undefined;
-  /** A fold that splits the layout in two, measured from the browser's viewport segments; unset on a flat screen
-   *  and in browsers without them. */
-  hinge?: Hinge | undefined;
-  /** The arrangement just before one pane at a time began, put back when it ends (workspace/single-view.ts). */
-  wide: WideSnapshot | null;
-  /** The reading direction the panes are laid out in: right to left, a row starts at the right. Read from the page
-   *  when the instance is measured, unless `createJali({ dir })` fixed it. */
-  dir: Direction;
-  /** Layout changes of the reshape class so far (state/commit/policy.ts): the layout animates on a new one. */
-  reshapes: number;
-  /** A page tab hovered with ⌥ held: the instance previews where it would open beside. */
-  ghost: string | null;
-  /** Panes with unsaved work, and what it is (useUnsaved). */
-  unsaved: Record<NodeId, string>;
-  /** A change that would lose unsaved work, held until the person discards it or keeps editing. */
-  confirm: ConfirmState | null;
-  /** Each pane's commands for ⌘K (useCommands). */
-  paneCommands: Record<NodeId, PaneCommand[]>;
-  /** Titles panes set from their data (useTitle), in place of their kind's title. Not saved; a pane that shows
-   *  another object loses its title until it sets one again. */
-  titles: Record<NodeId, string>;
-  /** `data-*` attributes panes set from their data (usePaneAttributes), put on everything that stands for the pane.
-   *  Not saved; cleared, like a title, when the pane closes or shows another object. */
-  paneAttributes: Record<NodeId, PaneAttributes>;
-  /** What each caller of the pane hooks reports, per pane and caller: the one source of `activity`, `unsaved`,
-   *  `paneCommands`, `titles` and `paneAttributes`, which are made from it (state/reports.ts) and written nowhere
-   *  else. */
-  paneReports: Record<NodeId, Record<string, PaneReport>>;
-  /** Each pane's own state (usePaneState): JSON values, kept through folds, tabs and reloads, dropped on close. */
-  paneState: Record<NodeId, Record<string, unknown>>;
-  /** The object (`objectKey`) each pane's state belongs to: a pane that shows another object under the same id
-   *  (a reused id, an undo, a reload) never reads it. */
-  paneStateOf: Record<NodeId, string>;
-  /** Pane state an undo could still bring back, by pane id and object (`objectKey`): another object's state under the
-   *  same id took its place (A, then B in its pane, then Undo brings A back with A's state). Not saved. */
-  paneStateHeld: HeldStates;
-  /** The list (`objectKey`) each selection was made in: a new list under a closed list's id starts without it. */
-  selectionOf: Record<NodeId, string>;
-  /** The live region's text; `seq` makes a repeat a new announcement. */
-  announcement: { text: string; seq: number };
-}
+declare const process: { env: { NODE_ENV?: string } };
 
 /** `view` without the peek, which no address holds. */
 function withoutPeek(view: ViewState): ViewState {
   if (!view.peek) return view;
   const { peek: _peek, ...rest } = view;
   return rest;
-}
-
-export interface UrlState {
-  /** The layout on screen. */
-  layout: Layout;
-  /** Focus, the maximised pane and where rows that scroll came to rest. Never the peek: a reload closes it. */
-  view: ViewState;
-  /** The preset the layout came from, if any. */
-  presetId: string | undefined;
-  /** The curated page open, if any: a page link carries its item and view, not the layout. */
-  page: PageState | null;
-}
-
-/** Writes the instance to an address: `createJali({ url })` takes one for a router of the host's own. */
-export interface UrlWriter {
-  /** `state` reads the instance when the write happens (a debounced write reads it late, so it writes the latest). */
-  write(state: () => UrlState, mode: HistoryMode): void;
-  /** The address to share ("Copy link"). */
-  href?(): string;
-  /** The instance is going away (`jali.destroy()`): drop a write still waiting (a debounced one), and every later
-   *  one. */
-  cancel?(): void;
-  /** The page is leaving (a reload, a closed tab, a hidden page): write a replace still waiting, now. */
-  flush?(): void;
 }
 
 /**
@@ -273,13 +114,6 @@ export interface JaliConfig {
   beforeClose?: BeforeClose | undefined;
   settings?: Partial<Settings> | undefined;
   messages?: MessageOverrides | undefined;
-}
-
-/** The panes' element as the adapter measured it (`store.measure`). */
-export interface Measurement {
-  area: { width: number; height: number };
-  dir: Direction;
-  hinge: Hinge | undefined;
 }
 
 export interface JaliStore {
@@ -455,72 +289,6 @@ function keymapOf(env: StoreEnv, keyboard: KeyboardOptions): Keymap {
   );
 }
 
-/** The fitter's context for `s`. */
-const contextOf = (env: Env, s: UiState): LayoutContext => ({
-  fit: { ...s.area, gap: env.spacing.gap, kinds: env.kinds.registry() },
-  paneCap: s.settings.paneCap,
-  ...(s.dir === "rtl" ? { dir: s.dir } : {}),
-});
-
-/** A rename belongs to its object: the pane showing another one, or gone, ends it, however that came about. */
-function keptRenaming(env: Env, prev: UiState, next: UiState): UiState {
-  const r = next.renaming;
-  if (!r || (next.layout === prev.layout && r === prev.renaming)) return next;
-  const shown = core.tree.panes(next.layout.root).find((p) => p.id === r.pane);
-  return shown && objectKey(env.kinds, shown.ref) === r.object ? next : { ...next, renaming: null };
-}
-
-/** Resize mode is on the focused pane, as it was: focus moving on (the pane closed, tucked or left) or the maximised
- *  pane changing ends it, else its capture-phase keys would outlive it. */
-function keptResizeMode(prev: UiState, next: UiState): UiState {
-  const { resizeMode } = next;
-  return resizeMode && (next.view.focused !== resizeMode || next.view.zoomed !== prev.view.zoomed)
-    ? { ...next, resizeMode: null }
-    : next;
-}
-
-/** Full screen is a pane maximised on the whole screen: the pane gone, or no longer maximised, ends it. */
-function keptFullScreen(prev: UiState, next: UiState): UiState {
-  const { fullScreen } = next;
-  if (!fullScreen || (next.layout === prev.layout && next.view === prev.view)) return next;
-  const gone = !core.tree.find(next.layout.root, fullScreen);
-  const unzoomed = prev.view.zoomed === fullScreen && next.view.zoomed !== fullScreen;
-  return gone || unzoomed ? { ...next, fullScreen: undefined } : next;
-}
-
-/** `s` refitted to its room, once every kind it shows is known. */
-function refitLayout(env: Env, s: UiState): UiState {
-  const known = env.kinds.registry();
-  if (!core.tree.panes(s.layout.root).every((p) => Object.hasOwn(known, p.ref.kind))) return s;
-  const layout = core.refit(s.layout, s.view, contextOf(env, s));
-  return layout === s.layout ? s : { ...s, layout };
-}
-
-/** On a phone (Single view) the address stays as it was: widen, and the arrangement comes back (19 Nov 2026). */
-const pastPhone = (env: Env, s: UiState) => s.area.width >= (env.phone?.below ?? PHONE_BELOW);
-
-/**
- * Size and cap changes come from outside the layout, so they refit it. A refit's folds are part of what is on screen,
- * so the address follows (once the size rests, `refit`): a link copied, or a reload at this size, reopens it. No
- * history entry and no `layout` event: it is no change the person made.
- */
-function refitted(env: Env, prev: UiState, next: UiState, patch: Partial<UiState>) {
-  const resized = prev.area.width !== next.area.width || prev.area.height !== next.area.height;
-  if (!resized && prev.settings.paneCap === next.settings.paneCap)
-    return { state: next, refit: false };
-  const state = refitLayout(env, next);
-  const refit =
-    state.layout !== patch.layout && state.layout !== prev.layout && pastPhone(env, state);
-  return { state, refit };
-}
-
-/** `prev` with `patch` over it. Size and cap changes come from outside the layout, so they refit it. Link arrivals
- *  refit where they land. Computed whole, changing nothing, so a refit that throws leaves the state as it was. */
-function reduceState(env: Env, prev: UiState, patch: Partial<UiState>) {
-  const next = keptRenaming(env, prev, { ...prev, ...patch });
-  return refitted(env, prev, keptFullScreen(prev, keptResizeMode(prev, next)), patch);
-}
-
 export function createJaliStore(deps: JaliConfig): JaliStore {
   const page = pageEngineOf(deps.profile);
   if (deps.profile && !page)
@@ -561,14 +329,8 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
   const events = createEvents(
     () => state,
     () => {
-      settleOnePane();
-      // One history decision per batch, written once, from the state it ends with. A writer of the host's own that
-      // runs an action as it writes adds that action's decision, written before the batch ends (a few rounds at most).
-      for (let round = 0; batchMode !== "none" && round < 8; round++) {
-        const mode = batchMode;
-        batchMode = "none";
-        submitUrl(mode);
-      }
+      onePane.settle();
+      history.batchEnded();
     },
   );
   const batch = events.batch;
@@ -577,30 +339,21 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
     batch(() => events.changed()),
   );
   // The instance's lifetime (state/lifetime.ts): `destroy()` ends it, and whatever still waits on it (a host's
-  // answer, a deferred step, a drag in progress) ends with it.
-  // The address is written once the last gesture ends, with the strongest mode asked for while it lasted. A write
-  // the writer had waiting when the first began is held with them, and becomes a replace of the final state.
-  const held = () => (url && "hold" in url ? (url as UrlSync) : undefined);
+  // answer, a deferred step, a drag in progress) ends with it. Gestures hold the address's history (state/history.ts).
   const life = createLifetime(
-    () => held()?.hold(true),
-    () => {
-      const mode = held()?.hold(false) ? stronger(gestureMode, "replace") : gestureMode;
-      gestureMode = "none";
-      submitUrl(mode);
-    },
+    () => history.gestureStarted(),
+    () => history.gestureEnded(),
   );
-  /** What the batch running, and the gestures in progress, asked of the address: the strongest wins. */
-  let batchMode: HistoryMode = "none",
-    gestureMode: HistoryMode = "none";
   /** Set as `destroy()` starts: no action commits, and what it ends (a gesture, a strip's last scroll) writes no
    *  address. */
   let ending = false;
-  const submitUrl = (mode: HistoryMode) => {
-    if (mode === "none" || !url || ending || life.ended()) return;
-    // Nothing while a gesture (a drag, edge scrolling) holds the instance: it would be a write per frame.
-    if (life.gesturing()) gestureMode = stronger(gestureMode, mode);
-    else url.write(urlState, mode);
-  };
+  const history = createHistory({
+    url,
+    state: () => urlState(),
+    inBatch: () => !!events.batchStart(),
+    gesturing: () => life.gesturing(),
+    ended: () => ending || life.ended(),
+  });
   /** The share of a state an address holds, as a link carries it: without params only the app sets (`appOnly`), and
    *  without the peek. */
   const urlStateOf = ({ layout, view, presetId, page }: LinkState): UrlState => ({
@@ -658,31 +411,15 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
     if (r.refit) store.writeUrl("debounce");
   };
 
-  /**
-   * One pane at a time, as last settled; undefined until the adapter measures (`measure`) after a start, so an instance
-   * with no element, or one only just mounted, says nothing about it.
-   */
-  let onePane: boolean | undefined;
-  /** Settles one pane at a time starting or ending, as the batch that changed it ends: it freezes the arrangement the
-   *  batch started from, or puts the frozen one back, and says so, in the same batch. */
-  const settleOnePane = () => {
-    // A hidden element (no width) says nothing about room: one pane at a time stays as it was.
-    if (onePane === undefined || !state.area.width) return;
-    const now = modelOf(state).onePane;
-    if (now === onePane) return;
-    onePane = now;
-    const from = events.batchStart()!;
-    if (now) write({ wide: snapshotWide(modelOf(from), from.view) });
-    else {
-      const wide = state.wide;
-      if (wide) {
-        commit((x) => restoreWide(x, wide));
-        write({ wide: null });
-      }
-    }
-    const said = messages.announcements;
-    store.announce(now ? said.onePaneOn : said.onePaneOff);
-  };
+  const onePane = createOnePane({
+    get: () => state,
+    model: modelOf,
+    batchStart: () => events.batchStart(),
+    write,
+    commit: (o) => void commit(o),
+    announce: (text) => store.announce(text),
+    messages,
+  });
 
   const store: JaliStore = {
     get: () => state,
@@ -705,7 +442,7 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
         !sameHinge(s.hinge, hinge)
       )
         store.set({ area, dir, hinge });
-      onePane ??= modelOf(state).onePane;
+      onePane.measured();
     },
     ctx,
     snapshot: () => snapshotOf(state),
@@ -724,9 +461,7 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
         },
       });
     },
-    // Inside a batch, kept for its end: an action's parts, its refit and one pane at a time make one decision.
-    writeUrl: (mode) =>
-      events.batchStart() ? (batchMode = stronger(batchMode, mode)) : submitUrl(mode),
+    writeUrl: (mode) => history.asked(mode),
     toast: events.toast,
     run: (name, ...args) => {
       const [step, as] = stepOf(name);
@@ -763,8 +498,7 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
       const mine = () => {
         if (stop !== mine) return;
         stop = null;
-        // The next start measures afresh.
-        onePane = undefined;
+        onePane.reset();
         // A drag still going has listeners of its own on the window: it ends with the listeners it began under.
         life.cancelGestures();
         off();

@@ -3,7 +3,7 @@
  * one beneath comes back when the one above closes, so their order is state's, and every reader asks it here (the
  * keyboard, which leaves the keys to an open dialog; the adapter, which draws the top one).
  */
-import type { UiState } from "./store";
+import type { UiState } from "./types";
 
 /** One of the instance's dialogs. */
 export type DialogName = "confirm" | "chooser" | "palette" | "settings";

@@ -113,7 +113,7 @@ export type {
 } from "./state/commit/outcome";
 
 // ---------- the instance's state ----------
-export type { PageState, Selection, UrlState, UrlWriter } from "./state/store";
+export type { PageState, Selection, UrlState, UrlWriter } from "./state/types";
 export type { Feature, FeatureId } from "./features/feature";
 export type { JaliModel, PaneOf } from "./state/model";
 export type { Settings, ThemeChoice, Theme } from "./state/settings";

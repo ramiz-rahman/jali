@@ -17,7 +17,7 @@ import {
   type PaneAttributes,
   type PaneCommand,
 } from "../pane-kinds";
-import type { UiState } from "./store";
+import type { UiState } from "./types";
 import { own } from "../own";
 
 /**

@@ -10,7 +10,7 @@ import { sameRef } from "../../layout/ops/ref";
 import type { ActionName } from "../../actions/public";
 import type { JaliInput } from "../../dom/input";
 import { say } from "../messages";
-import type { UiState } from "../store";
+import type { UiState } from "../types";
 import {
   UNAVAILABLE,
   isRefusal,

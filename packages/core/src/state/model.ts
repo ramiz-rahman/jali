@@ -24,7 +24,7 @@ import { currentPane } from "../workspace/frames";
 import { sameRef } from "../layout/ops/ref";
 import { own } from "../own";
 import { messagesOf } from "./messages";
-import type { UiState } from "./store";
+import type { UiState } from "./types";
 
 /** A tab group as the frame shows it: a deliberate stack, or a fold or tuck group made by resolve. */
 export interface Group {

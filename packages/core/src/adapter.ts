@@ -38,15 +38,8 @@ export { createInstance, storeOf } from "./state/instance";
 export { boot, flushPaneState, startUi, type StartOptions } from "./boot";
 
 // ---------- the store, its state and its changes ----------
-export {
-  createJaliStore,
-  type ChooserState,
-  type DndState,
-  type JaliDom,
-  type UiState,
-  type JaliStore,
-  type JaliConfig,
-} from "./state/store";
+export { createJaliStore, type JaliDom, type JaliStore, type JaliConfig } from "./state/store";
+export { type ChooserState, type DndState, type UiState } from "./state/types";
 export {
   DONE,
   each,

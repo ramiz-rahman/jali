@@ -15,7 +15,7 @@ import type {
 } from "./layout/types";
 import type { HistoryMode } from "./state/commit/outcome";
 import type { ItemId } from "./profile";
-import type { UrlState, UrlWriter } from "./state/store";
+import type { UrlState, UrlWriter } from "./state/types";
 import { readLayout, readRef } from "./pane-kinds";
 import { browserLocation, browserStorage, type LocationPort, type StoragePort } from "./ports";
 import { own as ownOf } from "./own";

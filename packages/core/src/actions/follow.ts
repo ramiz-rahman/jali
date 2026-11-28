@@ -20,7 +20,7 @@ import {
   type Snapshot,
 } from "../state/commit/outcome";
 import { say } from "../state/messages";
-import type { UiState } from "../state/store";
+import type { UiState } from "../state/types";
 import { own as ownOf } from "../own";
 import { sameRef } from "../layout/ops/ref";
 import { selectionFor } from "../state/pane-state";

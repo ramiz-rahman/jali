@@ -14,7 +14,8 @@ import { pageDirection } from "../dom/direction";
 import { loadPrefs } from "./page-prefs";
 import type { PaneStateSync } from "./pane-state";
 import { loadSettings, systemPrefersDark, type Settings } from "./settings";
-import type { JaliConfig, UiState } from "./store";
+import type { JaliConfig } from "./store";
+import type { UiState } from "./types";
 
 declare const process: { env: { NODE_ENV?: string } };
 

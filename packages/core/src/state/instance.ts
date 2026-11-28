@@ -17,7 +17,8 @@ import type { PaneActivity } from "../pane-kinds";
 import type { Settings } from "./settings";
 import type { JaliInput } from "../dom/input";
 import type { ProfileBase } from "../profile";
-import type { PageState, Selection, UiState, JaliStore } from "./store";
+import type { JaliStore } from "./store";
+import type { PageState, Selection, UiState } from "./types";
 
 /** What every event carries. */
 export interface JaliEventBase {

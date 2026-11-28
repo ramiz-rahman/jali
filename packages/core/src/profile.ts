@@ -25,7 +25,7 @@ import type { MessageOverrides } from "./state/messages";
 import type { Outcome, RefusalStep, Snapshot } from "./state/commit/outcome";
 import type { Step } from "./actions/step";
 import type { Placement } from "./layout/ops/open";
-import type { UiState } from "./state/store";
+import type { UiState } from "./state/types";
 import type { PagePrefs } from "./state/page-prefs";
 import type { Env } from "./env";
 

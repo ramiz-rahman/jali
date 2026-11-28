@@ -15,7 +15,7 @@ import type { Env } from "../../env";
 import type { ActionName } from "../../actions/public";
 import type { JaliInput } from "../../dom/input";
 import type { Model } from "../model";
-import type { UiState } from "../store";
+import type { UiState } from "../types";
 
 /** The share of a state a link holds, as the budget measures it (`ApplyIO.linkText`). */
 export type LinkState = Pick<UiState, "layout" | "view" | "presetId" | "page">;

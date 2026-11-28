@@ -11,7 +11,7 @@ import { say } from "../messages";
 import { closedPanes, pruneUndo } from "../undo";
 import { discardedReports, prunedReports, withMaps } from "../reports";
 import { ownedPaneState, ownedSelection } from "../pane-state";
-import type { UiState } from "../store";
+import type { UiState } from "../types";
 import {
   DONE,
   refused,
