@@ -58,7 +58,6 @@ function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) 
   // Only whether a place pane beside says it all: the whole model would re-render the map on every layout change.
   const placeBeside = useJaliModel((m) => placeShownBeside(m, node.id));
   const results = useStore(services.results, (r) => r);
-  const reveal = useStore(services.reveal, (r) => r);
   const box = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
 
@@ -70,11 +69,13 @@ function MapPane({ params, paused, node, inPeek }: PaneProps<typeof mapParams>) 
     const at = selected ? placeById(selected) : undefined;
     return at ? candidatesNear(plan, at) : [];
   }, [explored, selected, plan]);
-  const scene = useScene({ day: params.day, theme, paused, candidates, selected, reveal });
+  const scene = useScene({ day: params.day, theme, paused, candidates, selected });
   const tm = useTripMap(box, scene, inPeek, {
     pick: (id) => moves.select(id, { from: node.id }),
     failed: setFailed,
   });
+  // A place the person asks to see: the map brings it into view, without a render of its own.
+  useEffect(() => services.reveal.on((id) => tm.current?.revealPlace(id)), [services, tm]);
 
   const showOnMap = (n: number) => jali.actions.openHere(node.id, mapRef(n));
   useCommands(
@@ -141,8 +142,7 @@ function useScene({
   paused,
   candidates,
   selected,
-  reveal,
-}: Pick<Scene, "day" | "theme" | "paused" | "selected" | "reveal"> & {
+}: Pick<Scene, "day" | "theme" | "paused" | "selected"> & {
   candidates: readonly string[];
 }): Scene {
   const summary = useSummary();
@@ -154,7 +154,7 @@ function useScene({
   const routes = useMemo(() => routesFor(summary, day, theme), [summary, day, theme]);
   const badges = useMemo(() => badgesFor(plan), [plan]);
   const framing = useMemo(() => framePoints(summary, day), [summary, day]);
-  return { theme, paused, day, routes, pins, selected, badges, framing, reveal };
+  return { theme, paused, day, routes, pins, selected, badges, framing };
 }
 
 /**

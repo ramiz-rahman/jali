@@ -7,6 +7,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import { createStore, useStore, type Store } from "@jali-examples/shared/store";
 import type { Plan } from "../trip/plan";
 import { summarise, type TripSummary } from "../trip/summary";
+import { createEvents, type Events } from "./events";
 import { createPlanChanges, type Notify, type PlanChanges } from "./plan-changes";
 import { createPlanStore, type PlanStore } from "./plan-store";
 
@@ -16,23 +17,18 @@ export interface Results {
   ids: readonly string[];
 }
 
-/**
- * A place the person asked to see (a pin, a stop, a result, ⌘K): each request is a new object, so asking for the
- * same place again is a new request. A layout, a link or Back changes the selection without one, so the map keeps
- * its framing then.
- */
-export interface Reveal {
-  id: string;
-}
-
 export interface Services {
   plan: PlanStore;
   /** Every change the person makes to the plan, each undoable and said in a toast (state/plan-changes.ts). */
   changes: PlanChanges;
   /** The results of the Explore pane on screen, which the map shows as candidates. */
   results: Store<Results | null>;
-  /** The place last asked to be shown, which every map brings into view (workspace/moves.ts, `select`). */
-  reveal: Store<Reveal | null>;
+  /**
+   * A place the person asked to see (a pin, a stop, a result, ⌘K; workspace/moves.ts, `select`), which every map
+   * brings into view. Asking for the same place again is a new request. A layout, a link or Back changes the
+   * selection without one, so the map keeps its framing then.
+   */
+  reveal: Events<string>;
   /** A short message for the person, with an optional Undo. */
   notify: Notify;
 }
@@ -46,7 +42,7 @@ export function createServices({
     plan,
     changes: createPlanChanges(plan, notify),
     results: createStore<Results | null>(null),
-    reveal: createStore<Reveal | null>(null),
+    reveal: createEvents<string>(),
     notify,
   };
 }

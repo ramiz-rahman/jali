@@ -18,7 +18,6 @@ import {
 // MapLibre runs its tile work in a Web Worker, a file of its own. Bundled, it can't find it beside itself, so the
 // bundler copies the file and gives its URL.
 import mapWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import type { Reveal } from "../../state/services";
 import type { CityId } from "../../trip/cities";
 import { placeById, type Place } from "../../trip/places";
 import * as camera from "./camera";
@@ -47,8 +46,6 @@ export interface Scene {
   badges: readonly Badge[];
   /** The places a frame takes in: the day's, as the plan is now. */
   framing: readonly Place[];
-  /** The place last asked to be shown: a new request brings it into view. */
-  reveal: Reveal | null;
 }
 
 export interface TripMapEvents {
@@ -80,6 +77,9 @@ export class TripMap {
   private piles = new Map<string, string[]>();
   private readonly resizes: ResizeObserver;
   private resizeFrame = 0;
+  /** The place last asked to be shown, until the next render or frame brings it into view (`revealPlace`). */
+  private asked: Place | null = null;
+  private askedFrame = 0;
 
   constructor(
     el: HTMLElement,
@@ -172,9 +172,8 @@ export class TripMap {
   }
 
   /**
-   * Show `scene`, doing only what changed since the last: on the first, everything but a reveal (the map frames its
-   * day instead, and the request may be for the other city). After every render, so the pins keep clear of what
-   * floats over the map as it comes and goes.
+   * Show `scene`, doing only what changed since the last. After every render, so the pins keep clear of what floats
+   * over the map as it comes and goes.
    */
   // fallow-ignore-next-line unused-class-member -- called from the useTripMap effect through a ref, which fallow does not follow
   sync(scene: Scene) {
@@ -188,8 +187,7 @@ export class TripMap {
     if (scene.badges !== last?.badges) this.setBadges(scene.badges);
     this.framing = scene.framing;
     if (scene.day !== last?.day) this.frame();
-    const p = scene.reveal && placeById(scene.reveal.id);
-    if (last && scene.reveal !== last.reveal && p) this.reveal(p);
+    this.revealAsked();
     this.relayout();
   }
 
@@ -291,8 +289,22 @@ export class TripMap {
     this.framed = true;
   }
 
-  /** Bring a place into view, unless it is already well inside (now, or when the map is next shown). */
-  private reveal(p: Place) {
+  /**
+   * Bring a place the person asked to see into view, unless it is already well inside. It waits for the render the
+   * request brings (the card it may show is measured then), or the next frame when it brings none (the same place
+   * asked for again); then now, or when the map is next shown.
+   */
+  // fallow-ignore-next-line unused-class-member -- called from the map pane's effect through a ref, which fallow does not follow
+  revealPlace(id: string) {
+    this.asked = placeById(id) ?? null;
+    cancelAnimationFrame(this.askedFrame);
+    this.askedFrame = requestAnimationFrame(() => this.revealAsked());
+  }
+
+  private revealAsked() {
+    const p = this.asked;
+    this.asked = null;
+    if (!p) return;
     this.whenShown(() => {
       if (camera.reveal(this.map, p)) this.framed = false;
     });
@@ -317,6 +329,7 @@ export class TripMap {
   destroy() {
     this.resizes.disconnect();
     cancelAnimationFrame(this.resizeFrame);
+    cancelAnimationFrame(this.askedFrame);
     for (const m of this.markers.values()) m.marker.remove();
     this.markers.clear();
     for (const b of this.badges.values()) b.marker.remove();

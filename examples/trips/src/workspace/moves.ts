@@ -48,7 +48,7 @@ export function createMoves(jali: Jali, services: Services) {
     const maps = mapsOf(jali.model());
     if (from && !maps.some((m) => m.id === from)) jali.actions.select(from, ref);
     for (const m of maps) jali.actions.select(m.id, ref);
-    services.reveal.set({ id });
+    services.reveal.emit(id);
     const hub = maps[0];
     // No map on screen (a layout the person built): show the place as any detail.
     if (!hub) return open ? show(ref) : undefined;
