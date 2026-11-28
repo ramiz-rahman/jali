@@ -6,10 +6,12 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { topicKey } from "./topics";
 import type { FeedState, MarketData, Quote, Topic, TopicData } from "./types";
 
 const MarketContext = createContext<MarketData | null>(null);
@@ -24,8 +26,6 @@ export function useMarket(): MarketData {
   return market;
 }
 
-const keyOf = (topic: Topic) => JSON.stringify(topic);
-
 /**
  * A topic's latest value, kept up to date until `paused`; on resuming, it catches up at once. With `throttleMs`, at
  * most one update in that time: for what barely changes on a tick (a sparkline, a year's range).
@@ -36,12 +36,15 @@ export function useTopic<T extends Topic>(
   { throttleMs = 0 }: { throttleMs?: number } = {},
 ): TopicData<T> {
   const market = useMarket();
-  const key = keyOf(topic);
+  // A new topic object each render is the same topic while its key is: the effect follows the key.
+  const key = topicKey(topic);
+  const latest = useRef(topic);
+  latest.current = topic;
   const [state, setState] = useState(() => ({ key, data: market.snapshot(topic) }));
 
   useEffect(() => {
     if (paused) return; // out of sight: stop listening, keep what is shown
-    const t = JSON.parse(key) as T;
+    const t = latest.current;
     setState({ key, data: market.snapshot(t) });
     let timer: ReturnType<typeof setTimeout> | undefined;
     const stop = market.subscribe(t, (data) => {
@@ -103,6 +106,10 @@ export function useQuotes(symbols: readonly string[], paused = false): ReadonlyM
 
   return state.key === key ? state.quotes : read();
 }
+
+/** One instrument's quote, or null when there is no such instrument or its price is not known yet. */
+export const useQuote = (symbol: string, paused = false): Quote | null =>
+  useQuotes(symbol ? [symbol] : [], paused).get(symbol) ?? null;
 
 const none = () => () => {};
 

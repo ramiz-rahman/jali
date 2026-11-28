@@ -290,9 +290,6 @@
     "examples/markets/src/panes/blotter/Ticket.tsx": {
       "complexity_critical": {
         "count": 1
-      },
-      "crap_critical": {
-        "count": 1
       }
     },
     "examples/markets/src/panes/book.tsx": {

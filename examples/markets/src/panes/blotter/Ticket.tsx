@@ -8,7 +8,7 @@ import { keyHint } from "jali-layout";
 import { useCommands, usePane, usePaneState, useUnsaved } from "jali-layout/react";
 import { isRecord, oneOf, text, useStore } from "@jali-examples/shared/store";
 import { facts } from "../../market/classes";
-import { useQuotes } from "../../market/react";
+import { useQuote } from "../../market/react";
 import type { Side } from "../../market/types";
 import { inUsd, notional, type OrderType } from "../../model/ledger";
 import { useServices } from "../../services";
@@ -46,7 +46,7 @@ export function Ticket() {
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const qtyRef = useRef<HTMLInputElement>(null);
   const inst = market.instrument(draft.symbol);
-  const q = useQuotes(inst ? [inst.symbol] : [], usePane().paused).get(draft.symbol);
+  const q = useQuote(draft.symbol, usePane().paused);
 
   // "Buy LMNA" fills in the instrument and side, and keeps any quantity already typed; then the quantity has focus.
   const request = useStore(ticket, (r) => r);
