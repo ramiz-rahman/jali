@@ -6,8 +6,8 @@
 import { Component, Fragment, Suspense, useEffect, type ReactNode } from "react";
 import type { PaneHost } from "./context";
 import { useReporter } from "./hooks";
-import { useMessages } from "../state/react";
-import type { PaneHydration } from "../state/hydration";
+import { useStore } from "../state/context";
+import type { PaneHydration } from "../state/ssr";
 
 interface BoundaryProps {
   /** What the pane shows: a new value clears a failure, as the content is now about something else. */
@@ -20,7 +20,7 @@ interface BoundaryProps {
   onError: (error: unknown) => void;
   loading: ReactNode;
   /** The instance's boundaries as they hydrate: one that mounts before its content holds the instance's measuring
-   *  back until the content arrives (state/hydration.ts). */
+   *  back until the content arrives (state/ssr.ts). */
   hydration: PaneHydration;
   children: ReactNode;
 }
@@ -103,7 +103,7 @@ function PaneLoading({ host, children }: { host: PaneHost; children: ReactNode }
 export function DefaultLoading() {
   return (
     <div className="jali-pane-loading" role="status">
-      {useMessages().pane.loadingContent}
+      {useStore().messages.pane.loadingContent}
     </div>
   );
 }
@@ -125,7 +125,7 @@ function PaneFailed({
   retry: () => void;
   close: () => void;
 }) {
-  const t = useMessages().pane;
+  const t = useStore().messages.pane;
   const report = useReporter(host);
   useEffect(() => {
     report({ activity: "error", commands: [{ id: "retry", title: t.retryCommand, run: retry }] });

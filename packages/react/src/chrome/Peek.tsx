@@ -5,8 +5,9 @@ import { useJaliIcons } from "../icons/context";
 import { KindIcon } from "../pane/icons";
 import { PaneBody, peekHost } from "../pane/PaneBody";
 import { UnsavedMark } from "../pane/Unsaved";
-import { useDerived, useEntriesOf, useStore, useUi } from "../state/react";
-import { useKeymap } from "../state/hydrated";
+import { useDerived, useEntriesOf, useUi } from "../state/select";
+import { useStore } from "../state/context";
+import { useKeymap } from "../state/ssr";
 import { ICON } from "../icons/sized";
 import { useLandmarkName } from "../a11y/landmark";
 

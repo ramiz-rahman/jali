@@ -2,8 +2,9 @@ import { useEffect, useRef } from "react";
 import { can, paneDomId, startTabDrag } from "@jali/core/adapter";
 import { useRovingKeys } from "../a11y/roving";
 import { useLandmarkName } from "../a11y/landmark";
-import { useGeometry, useProfile, useStore, useUi } from "../state/react";
-import { useKeymap } from "../state/hydrated";
+import { useGeometry, useUi } from "../state/select";
+import { useStore } from "../state/context";
+import { useKeymap } from "../state/ssr";
 import { revealInList } from "../chrome/SwitcherItem";
 
 /**
@@ -11,7 +12,7 @@ import { revealInList } from "../chrome/SwitcherItem";
  * marked focused, on screen or not, and dragging one into the panes places it there. ⌥-click opens a view beside.
  */
 export function PageTabs() {
-  const p = useProfile()!;
+  const p = useStore().env.profile!;
   const store = useStore();
   const landmarkName = useLandmarkName();
   const { actions } = store;

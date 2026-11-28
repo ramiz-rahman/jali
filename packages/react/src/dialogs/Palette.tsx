@@ -1,7 +1,8 @@
 import type { ListedCommand } from "@jali/core";
 import { listCommands } from "@jali/core/adapter";
 import { useSyncExternalStore } from "react";
-import { useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useUi } from "../state/select";
 import { ListDialog } from "./ListDialog";
 import { closeThen } from "./close";
 

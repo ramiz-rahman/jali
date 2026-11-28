@@ -21,7 +21,7 @@ import type { PaneReportPatch } from "@jali/core/adapter";
 import type { PaneHost } from "./context";
 import { openPaneFor, sameRef } from "@jali/core/adapter";
 import type { Pane, PaneProps, ParamsOfPane } from "../define";
-import { shallow, useKept, useModel, useUi } from "../state/react";
+import { shallow, useKept, useModel, useUi } from "../state/select";
 import { usePaneContext } from "./context";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).

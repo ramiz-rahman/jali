@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { besidePreview, roleOf } from "@jali/core/adapter";
-import { useModel, useStore } from "../state/react";
+import { useModel } from "../state/select";
+import { useStore } from "../state/context";
 
 /** ⌥ over a page tab: a dashed outline where ⌥-click would open that view, and a fainter one for each view it moves.
  *  The preview runs the very placement the click commits (besidePreview), so the two cannot differ. */

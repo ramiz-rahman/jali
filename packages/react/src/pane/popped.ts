@@ -1,5 +1,5 @@
 /**
- * What the chrome reads of Pop out (features/pop-out.tsx), when the instance has the feature: whether this browser
+ * What the chrome reads of Pop out (features/pop-out.ts), when the instance has the feature: whether this browser
  * can, and whether a pane is out. Without the feature every answer is "no", and none of Pop out's code is here.
  */
 import type { NodeId } from "@jali/core";

@@ -235,6 +235,20 @@
         "count": 1
       }
     },
+    "examples/loan-review/src/data/generate.ts": {
+      "complexity_critical": {
+        "count": 2
+      },
+      "complexity_high": {
+        "count": 1
+      },
+      "crap_critical": {
+        "count": 1
+      },
+      "crap_high": {
+        "count": 1
+      }
+    },
     "examples/loan-review/src/model/signals/loan.ts": {
       "complexity_moderate": {
         "count": 1
@@ -882,20 +896,6 @@
         "count": 1
       }
     },
-    "examples/loan-review/src/data/generate.ts": {
-      "complexity_critical": {
-        "count": 2
-      },
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      },
-      "crap_high": {
-        "count": 1
-      }
-    },
     "examples/shared/src/panes/grid/Grid.tsx": {
       "complexity_moderate": {
         "count": 1
@@ -1238,11 +1238,6 @@
         "count": 2
       }
     },
-    "packages/react/src/features/pop-out.tsx": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "packages/react/src/pane/HeaderActions.tsx": {
       "complexity_moderate": {
         "count": 1
@@ -1262,11 +1257,6 @@
       }
     },
     "packages/react/src/pane/rename-session.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "packages/react/src/state/react.tsx": {
       "crap_moderate": {
         "count": 1
       }

@@ -1,21 +1,14 @@
 import { useCallback } from "react";
 import type { ItemId } from "@jali/core";
-import { InstanceScope, useProfile, useStore, useUi } from "../state/react";
-import { Panes } from "../workspace/Workspace";
+import { scoped, useStore } from "../state/context";
+import { useUi } from "../state/select";
+import { Panes } from "../workspace/Panes";
 import { Guard } from "../chrome/Guard";
 import { PageTabs } from "./PageTabs";
 
 /** The curated page: the queue at the left; the item's header, its tabs and the panes at the right. */
-export function CuratedPage() {
-  return (
-    <InstanceScope>
-      <CuratedPageOf />
-    </InstanceScope>
-  );
-}
-
-function CuratedPageOf() {
-  const p = useProfile()!;
+export const CuratedPage = /* @__PURE__ */ scoped(function CuratedPage() {
+  const p = useStore().env.profile!;
   const item = useUi((s) => s.page!.item);
   const store = useStore();
   const showItem = useCallback((item: ItemId) => void store.run("page.showItem", item), [store]);
@@ -35,4 +28,4 @@ function CuratedPageOf() {
       </div>
     </div>
   );
-}
+});

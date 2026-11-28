@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react";
 import { inlineStep } from "@jali/core/adapter";
-import { useUi } from "../state/react";
+import { useUi } from "../state/select";
 
 /**
  * The keys of a row with one tab stop (APG roving tabindex: a tablist or a toolbar). ← and → move along the row in

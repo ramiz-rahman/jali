@@ -37,8 +37,10 @@ import { IconsProvider } from "./icons/context";
 import { defaultIcons } from "./icons/default";
 import type { JaliIcon, JaliIcons } from "./icons/types";
 import { Guard } from "./chrome/Guard";
-import { InstanceScope, StoreProvider, useStore, useJaliTheme, useUi } from "./state/react";
-import { Panes } from "./workspace/Workspace";
+import { InstanceScope, StoreProvider, useStore } from "./state/context";
+import { useJaliTheme } from "./state/hooks";
+import { useUi } from "./state/select";
+import { Panes } from "./workspace/Panes";
 import { PAGE_PARTS } from "./page/contract";
 import { overlaysDomId } from "./a11y/ModalDialog";
 import { LabelContext } from "./a11y/landmark";
@@ -120,8 +122,9 @@ function Root({
   onError,
   "aria-label": label,
   "aria-labelledby": by,
+  "data-theme": theme,
   ...rest
-}: Omit<JaliRootProps, "jali" | "icons">) {
+}: Omit<JaliRootProps, "jali" | "icons"> & { "data-theme"?: string }) {
   const store = useStore();
   useEffect(() => store.start(), [store]);
   const host = useFullScreenPane(store);
@@ -132,7 +135,6 @@ function Root({
   // What the root's scope gives its panes, the dialog layer and the overlays get too (they render outside it): its
   // direction, the host's data-theme and its --jali-* tokens.
   const dir = store.env.dir ?? rest.dir;
-  const theme = (rest as Record<string, unknown>)["data-theme"] as string | undefined;
   const tokens = Object.fromEntries(
     Object.entries(rest.style ?? {}).filter(([k]) => k.startsWith("--jali-")),
   ) as CSSProperties;
@@ -156,6 +158,7 @@ function Root({
     <LabelContext.Provider value={named}>
       <div
         {...rest}
+        data-theme={theme}
         style={{ ...rest.style, ...spacing }}
         dir={dir}
         data-jali=""
@@ -188,10 +191,7 @@ function Root({
           </Guard>
         </div>,
       )}
-      {store.env.pageTheme === false ||
-      (rest as Record<string, unknown>)["data-theme"] !== undefined ? null : (
-        <ThemeOnRoot layer={host} />
-      )}
+      {store.env.pageTheme === false || theme !== undefined ? null : <ThemeOnRoot layer={host} />}
       {/* The host's toaster, beside the layer and like it: in the full-screen pane while there is one, else no toast
           would be on screen. */}
       {overlays == null

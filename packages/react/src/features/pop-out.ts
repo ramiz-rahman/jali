@@ -122,6 +122,15 @@ function syncZoom(html: HTMLElement, win: Window) {
   if (html.style.zoom !== zoom) html.style.zoom = zoom;
 }
 
+/** Whether pane `pane` may pop out now: the browser can, the pane is there, and the instance allows it (else it says
+ *  why). */
+function allowed(store: JaliStore, pane: NodeId) {
+  if (!can() || !store.model().pane(pane)) return false;
+  const answer = gate(store, "popOut", pane);
+  if (!answer.ok && answer.message) store.announce(answer.message);
+  return answer.ok;
+}
+
 /** One window per instance: the slots of the instances this feature value is given to. */
 function createWindow(): ReactPopOut & { started(store: JaliStore): () => void } {
   const slots = new WeakMap<JaliStore, Slot>();
@@ -173,12 +182,7 @@ function createWindow(): ReactPopOut & { started(store: JaliStore): () => void }
     },
     async open(store: JaliStore, pane: NodeId) {
       const pip = api();
-      if (!pip || !can() || !store.model().pane(pane)) return false;
-      const answer = gate(store, "popOut", pane);
-      if (!answer.ok) {
-        if (answer.message) store.announce(answer.message);
-        return false;
-      }
+      if (!pip || !allowed(store, pane)) return false;
       const x = slot(store);
       const mine = ++x.asked;
       let win: Window;

@@ -1,5 +1,5 @@
 import { useJaliIcons } from "../icons/context";
-import { useEnv } from "../state/react";
+import { useStore } from "../state/context";
 import { ICON } from "../icons/sized";
 import { Guard } from "../chrome/Guard";
 
@@ -18,7 +18,7 @@ export function KindIcon({
   className?: string;
 }) {
   const { defaultKind } = useJaliIcons();
-  const Icon = useEnv().kinds.get(kind)?.icon ?? defaultKind;
+  const Icon = useStore().env.kinds.get(kind)?.icon ?? defaultKind;
   const at = size === undefined ? ICON.title : { size, className: undefined };
   // A kind's icon is the app's code: one that throws draws nothing, and the pane stays.
   return (

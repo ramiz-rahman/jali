@@ -4,12 +4,13 @@ import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObjec
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { Frame, JaliStore, Tab } from "@jali/core/adapter";
-import { useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useUi } from "../state/select";
 import { useCanRename } from "./rename";
 import { TabIndicator } from "./TabIndicator";
 import { TabItem } from "./TabItem";
 import { tabGroups } from "./tabGroups";
-import { TabMenu, type TabMenuAt } from "./TabMenu";
+import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
 import { TabOverflow } from "./TabOverflow";
 import { ICON } from "../icons/sized";
 import { useRovingKeys } from "../a11y/roving";
@@ -149,7 +150,7 @@ function useStripUi() {
 
 /** A tab's menu: where it is open, and focus back to its tab when it closes. */
 function useTabMenu(bar: Ref<HTMLDivElement>) {
-  const [menu, setMenu] = useState<TabMenuAt | null>(null);
+  const [menu, setMenu] = useState<PaneMenuAt | null>(null);
   const closeMenu = useCallback(
     (refocus: boolean) => {
       setMenu(null);
@@ -378,7 +379,7 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
           {activeIn === "scrolling" ? indicator : null}
         </div>
       </div>
-      {menu ? <TabMenu at={menu} onClose={closeMenu} /> : null}
+      {menu ? <PaneMenu at={menu} onClose={closeMenu} /> : null}
       <Overflows
         store={store}
         group={group}

@@ -5,7 +5,7 @@
  * another (`<JaliRoot jali>` changed), it tries its children again: the failure was the old instance's.
  */
 import { Component, type ReactNode } from "react";
-import { StoreContext } from "../state/react";
+import { StoreContext } from "../state/context";
 
 interface Props {
   children?: ReactNode;

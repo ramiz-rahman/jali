@@ -1,7 +1,9 @@
 import { own, type ConfirmState } from "@jali/core/adapter";
 import { useRef } from "react";
 import { ModalDialog } from "../a11y/ModalDialog";
-import { bold, Parts, shallow, useEntriesOf, useModelValue, useStore, useUi } from "../state/react";
+import { bold, Parts } from "../ui/message-parts";
+import { shallow, useEntriesOf, useModelValue, useUi } from "../state/select";
+import { useStore } from "../state/context";
 
 /**
  * "Discard unsaved changes?": a change would close or replace panes with unsaved work. Keep editing is the default

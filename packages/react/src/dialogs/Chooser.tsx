@@ -7,7 +7,9 @@ import {
   type ChooserState,
 } from "@jali/core/adapter";
 import { KindIcon } from "../pane/icons";
-import { bold, Parts, useModel, useStore, useUi } from "../state/react";
+import { bold, Parts } from "../ui/message-parts";
+import { useModel, useUi } from "../state/select";
+import { useStore } from "../state/context";
 import { ListDialog } from "./ListDialog";
 import { closeThen } from "./close";
 

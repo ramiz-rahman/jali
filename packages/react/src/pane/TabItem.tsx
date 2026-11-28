@@ -5,11 +5,12 @@ import { useRef, type KeyboardEvent } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { JaliStore, Tab, TabDrop } from "@jali/core/adapter";
-import { useEnv, usePaneAttributesOf, useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { usePaneAttributesOf, useUi } from "../state/select";
 import { Activity, activityLabel } from "./Activity";
 import { KindIcon } from "./icons";
 import { renameFieldOf } from "./rename";
-import type { TabMenuAt } from "./TabMenu";
+import type { PaneMenuAt } from "./PaneMenu";
 import { UnsavedMark } from "./Unsaved";
 import { ICON } from "../icons/sized";
 import type { JaliIcons } from "../icons/types";
@@ -32,7 +33,7 @@ export interface TabItemProps {
   /** Scrolls the strip to show the tab (the shown one on mount, any one on focus). */
   reveal: (el: HTMLDivElement | null) => void;
   /** Opens the tab's menu at a point. */
-  onMenu: (at: TabMenuAt) => void;
+  onMenu: (at: PaneMenuAt) => void;
   /** Its size may have changed (its title, marks or unsaved mark did): the strip measures again. */
   onLaidOut: () => void;
 }
@@ -71,7 +72,7 @@ const isCloseKey = (e: KeyboardEvent) =>
 function onTabKey(
   e: KeyboardEvent<HTMLDivElement>,
   store: JaliStore,
-  at: { group: NodeId; id: NodeId; dir: Direction; onMenu: (at: TabMenuAt) => void },
+  at: { group: NodeId; id: NodeId; dir: Direction; onMenu: (at: PaneMenuAt) => void },
 ) {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
@@ -332,7 +333,7 @@ export function TabItem({
 
 /** A role tab shows its role's icon; anything else its kind's. */
 function TabIcon({ node }: { node: PaneNode }) {
-  const { profile } = useEnv();
+  const { profile } = useStore().env;
   const role =
     useUi((s) => !!s.page) && node.role && profile ? roleOf(profile, node.role) : undefined;
   return role ? (

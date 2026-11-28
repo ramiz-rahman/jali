@@ -4,9 +4,9 @@ import type { ActionResult, JaliStore } from "@jali/core/adapter";
 import { flashPane, parseKeys, sameNode, sameRef } from "@jali/core/adapter";
 import type { PaneProps } from "../define";
 import { PaneContext, type PaneHost } from "./context";
-import { useEnv, useKept, useMessages, useStore } from "../state/react";
-import { useKeymap } from "../state/hydrated";
-import { paneHydration } from "../state/hydration";
+import { useStore } from "../state/context";
+import { useKept } from "../state/select";
+import { useKeymap, paneHydration } from "../state/ssr";
 import { DefaultLoading, PaneBoundary } from "./PaneBoundary";
 import { HeaderControls, type HeaderSlot } from "./header-slot";
 
@@ -67,7 +67,7 @@ interface BodyProps {
 export const PaneBody = /* @__PURE__ */ memo(
   function PaneBody({ node, host, paused, focused, inPeek = false, header }: BodyProps) {
     const store = useStore();
-    const { kinds } = useEnv();
+    const { kinds } = useStore().env;
     const { messages } = useStore();
     const def = kinds.get(node.ref.kind);
     const params = useMemo(() => kinds.params(node.ref), [kinds, node.ref]);
@@ -155,9 +155,9 @@ export const PaneBody = /* @__PURE__ */ memo(
 
 /**
  * How to open what's missing, with the palette's key. A part of its own: the key's label changes once the page has
- * hydrated, and the body around a pane's Suspense boundary must not re-render for that (state/hydration.ts).
+ * hydrated, and the body around a pane's Suspense boundary must not re-render for that (state/ssr.ts).
  */
 function UnknownKindHelp() {
   const keymap = useKeymap();
-  return <span>{useMessages().pane.unknownKindHelp(keymap.format(parseKeys("Mod+K")))}</span>;
+  return <span>{useStore().messages.pane.unknownKindHelp(keymap.format(parseKeys("Mod+K")))}</span>;
 }

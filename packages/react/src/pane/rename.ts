@@ -6,7 +6,7 @@ import type { NodeId } from "@jali/core";
 import { useCallback } from "react";
 import { can, type JaliStore } from "@jali/core/adapter";
 import { partOf } from "../features/feature-parts";
-import { useStore } from "../state/react";
+import { useStore } from "../state/context";
 
 /** Whether pane `id` can be renamed now (`rename({ can })`), for a double-click to ask. It asks when it is called,
  *  so it is the same function on every render. */

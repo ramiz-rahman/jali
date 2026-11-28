@@ -1,25 +1,17 @@
 import { own, cssString, flashTab, observeResize, scrolledFromStart } from "@jali/core/adapter";
-import type { PaneActivity } from "@jali/core";
+import type { Messages, PaneActivity } from "@jali/core";
 import type { Model, TuckedEntry } from "@jali/core/adapter";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
-
-import { useJaliShortcut } from "../commands/react";
+import { useJaliShortcut } from "../state/hooks";
+import { scoped, useStore } from "../state/context";
+import { shallow, useEntriesOf, useModelValue } from "../state/select";
 import { useRovingKeys } from "../a11y/roving";
 import { Menu, type MenuAt } from "../a11y/Menu";
 import { Activity, shelfActivity } from "../pane/Activity";
 import { KindIcon } from "../pane/icons";
 import { UnsavedMark } from "../pane/Unsaved";
-import {
-  InstanceScope,
-  shallow,
-  useActions,
-  useEntriesOf,
-  useMessages,
-  useModelValue,
-  useStore,
-} from "../state/react";
 import { ICON } from "../icons/sized";
 import { useLandmarkName } from "../a11y/landmark";
 
@@ -28,20 +20,6 @@ function label(m: Model, it: TuckedEntry, a: PaneActivity | undefined) {
   const title = m.title(it.paneId);
   const home = m.title(it.homeId);
   return { node, title, home, state: shelfActivity(a)?.state ?? "idle" };
-}
-
-/**
- * The shelf: the panes you tucked, as chips by home. Renders nothing unless something is tucked. Folded panes (the
- * layout's, for want of room) are not here: they wait behind their strip's "N folded" chip, so what you put away and
- * what the layout put away never look the same.
- */
-
-export function Shelf() {
-  return (
-    <InstanceScope>
-      <ShelfBar />
-    </InstanceScope>
-  );
 }
 
 /**
@@ -64,8 +42,8 @@ function useShelfItems() {
 
 /** The shelf's actions, words and the put back command's keys. */
 function useShelfWords() {
-  const actions = useActions();
-  const words = useMessages();
+  const actions = useStore().actions;
+  const words = useStore().messages;
   const putBackKeys = useJaliShortcut("pane.putBack");
   return { actions, words, putBackKeys };
 }
@@ -166,7 +144,7 @@ function ShelfMore(props: {
   closeMenu: (refocus: boolean) => void;
   activity: ReturnType<typeof useShelfItems>["activity"];
   marks: ReturnType<typeof useShelfItems>["marks"];
-  t: ReturnType<typeof useMessages>["shelf"];
+  t: Messages["shelf"];
   reveal: (it: TuckedEntry) => void;
 }) {
   const { m, hidden, menu, setMenu, more, activity, marks, t } = props;
@@ -394,3 +372,10 @@ function ShelfBar() {
     </div>
   );
 }
+
+/**
+ * The shelf: the panes you tucked, as chips by home. Renders nothing unless something is tucked. Folded panes (the
+ * layout's, for want of room) are not here: they wait behind their strip's "N folded" chip, so what you put away and
+ * what the layout put away never look the same.
+ */
+export const Shelf = /* @__PURE__ */ scoped(ShelfBar);

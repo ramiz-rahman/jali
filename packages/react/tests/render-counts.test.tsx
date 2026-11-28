@@ -95,10 +95,10 @@ vi.mock("../src/chrome/SwitcherItem", async (original) => {
     ),
   };
 });
-vi.mock("../src/pane/TabMenu", async (original) => {
-  const mod = await original<typeof import("../src/pane/TabMenu")>();
+vi.mock("../src/pane/PaneMenu", async (original) => {
+  const mod = await original<typeof import("../src/pane/PaneMenu")>();
   const React = await import("react");
-  return { ...mod, TabMenu: profiled(React, mod.TabMenu, () => counts.chrome.push("tabMenu")) };
+  return { ...mod, PaneMenu: profiled(React, mod.PaneMenu, () => counts.chrome.push("tabMenu")) };
 });
 vi.mock("../src/chrome/Peek", async (original) => {
   const mod = await original<typeof import("../src/chrome/Peek")>();
@@ -664,7 +664,7 @@ describe("render counts", () => {
     for (let i = 0; i < 5; i++) act(() => void store.actions.setTitle(single, `Live ${i}`));
     markFive(store, single);
     // eslint-disable-next-line no-console
-    console.info(`open tab menu, 15 changes to another pane: TabMenu ${chrome("tabMenu")}`);
+    console.info(`open tab menu, 15 changes to another pane: PaneMenu ${chrome("tabMenu")}`);
     expect(chrome("tabMenu")).toBe(0);
 
     // Its own tab's title names it.

@@ -2,7 +2,8 @@ import type { Edge, Rect } from "@jali/core";
 import { dropText, zoneRect } from "@jali/core/adapter";
 import { useJaliIcons } from "../icons/context";
 import type { JaliIconName } from "../icons/types";
-import { useMessages, useModelValue, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useModelValue, useUi } from "../state/select";
 
 /** The tinted part of the target pane that the drop will fill. */
 export function DropIndicator({ rect, zone }: { rect: Rect; zone: Edge | "centre" }) {
@@ -39,7 +40,7 @@ export function DropZoneLabel({ paneId }: { paneId: string }) {
   // A view dragged from a page's tabs always joins the group in the centre.
   const centreDrop = useUi((s) => (s.dnd?.label ? "tab" : s.settings.centreDrop));
   const title = useModelValue((m) => (zone ? m.title(paneId) : ""));
-  const words = useMessages().drop;
+  const words = useStore().messages.drop;
   const icons = useJaliIcons();
   if (!zone) return null;
   const Icon = icons[ICONS[zone === "centre" ? centreDrop : zone]];

@@ -1,7 +1,7 @@
 import type { PaneNode } from "@jali/core";
 import { useRef } from "react";
 import { useRovingKeys } from "../a11y/roving";
-import { useStore } from "../state/react";
+import { useStore } from "../state/context";
 import { useLandmarkName } from "../a11y/landmark";
 import { SwitcherItem } from "./SwitcherItem";
 

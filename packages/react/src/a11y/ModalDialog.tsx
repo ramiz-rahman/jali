@@ -1,6 +1,6 @@
 import { useEffect, useRef, type HTMLAttributes, type RefObject } from "react";
 import { cssString, lastPressedControl } from "@jali/core/adapter";
-import { useStore } from "../state/react";
+import { useStore } from "../state/context";
 
 const TABBABLE =
   'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]';

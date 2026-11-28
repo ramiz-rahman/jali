@@ -1,5 +1,6 @@
 import type { Settings as S } from "@jali/core";
-import { useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useUi } from "../state/select";
 
 /** The page's fieldset in Settings: how opened panes are marked. */
 export function PageSettings() {

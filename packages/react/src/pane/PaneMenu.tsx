@@ -4,24 +4,26 @@ import { useMemo } from "react";
 import { Menu, type MenuAt } from "../a11y/Menu";
 import { paneMenu } from "./actions";
 import { useJaliIcons } from "../icons/context";
-import { useModelValue, useStore } from "../state/react";
+import { useModelValue } from "../state/select";
+import { useStore } from "../state/context";
 import { ICON } from "../icons/sized";
 
-/** Where a tab's menu opens: at the pointer, or under the tab from the keyboard. */
-export interface TabMenuAt extends MenuAt {
+/** Where a pane's menu opens: at the pointer, or under its tab or ⋯ button from the keyboard. */
+export interface PaneMenuAt extends MenuAt {
   pane: NodeId;
 }
 
 /**
- * A tab's own menu (APG menu): Jali's items for that tab, then the app's, in groups. Arrows move, Enter or Space
- * chooses, Esc closes and returns focus to the tab; a disabled item can be reached and says why, but does nothing.
+ * A pane's menu (APG menu), from its tab or its header's ⋯: Jali's items for that pane, then the app's, in groups.
+ * Arrows move, Enter or Space chooses, Esc closes and returns focus to what opened it; a disabled item can be reached
+ * and says why, but does nothing. Its classes stay `jali-tab-menu jali-tab-actions-menu` (public parts).
  */
-export function TabMenu({
+export function PaneMenu({
   at,
   onClose,
   commands = false,
 }: {
-  at: TabMenuAt;
+  at: PaneMenuAt;
   onClose: (refocus: boolean) => void;
   /** Also list the pane's commands (useCommands), last: its header is too narrow for the app's controls. */
   commands?: boolean;

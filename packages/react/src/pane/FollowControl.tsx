@@ -1,12 +1,12 @@
-import { own, sameRef } from "@jali/core/adapter";
 /**
  * Linked selection in a detail's header (actions/follow.ts): the Following / Kept toggle, and a note when the list's filter no
  * longer shows the item the detail follows.
  */
-
+import { own, sameRef } from "@jali/core/adapter";
 import type { Messages, ObjectRef, PaneNode } from "@jali/core";
 import { useJaliIcons } from "../icons/context";
-import { useMessages, useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useUi } from "../state/select";
 import { ICON } from "../icons/sized";
 
 /**
@@ -82,7 +82,7 @@ const showsWord = (state: FollowState, compact: boolean | undefined) =>
 export function FollowControl({ node, compact }: { node: PaneNode; compact?: boolean }) {
   const icon = useJaliIcons();
   const store = useStore();
-  const t = useMessages().pane;
+  const t = useStore().messages.pane;
   const list = useUi(() => (node.linkedTo ? store.model().title(node.linkedTo) : ""));
   const followed = useFollowed(node);
   if (!node.linkedTo)

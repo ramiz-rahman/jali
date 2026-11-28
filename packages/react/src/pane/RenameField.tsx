@@ -1,7 +1,8 @@
 import type { NodeId } from "@jali/core";
 import { useRef } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useUi } from "../state/select";
 import { useRenameSession } from "./rename-session";
 
 /**

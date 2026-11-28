@@ -14,8 +14,9 @@ import {
 import type { NodeId, PaneNode } from "@jali/core";
 import { memo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { PaneOutlet, usePaneParts } from "./content";
-import { TabMenu, type TabMenuAt } from "./TabMenu";
-import { usePaneAttributesOf, useStore, useUi, type ReactJaliStore } from "../state/react";
+import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
+import { usePaneAttributesOf, useUi } from "../state/select";
+import { useStore, type ReactJaliStore } from "../state/context";
 import { DropZoneLabel } from "../workspace/DropIndicator";
 import { FollowControl, NotInResults } from "./FollowControl";
 import { PaneHeader } from "./PaneHeader";
@@ -64,11 +65,11 @@ function keyMenuAt(e: KeyboardEvent<HTMLElement>, store: JaliStore) {
 
 /** The pane's menu: where it is open, and focus back to what opened it when it closes. */
 function usePaneMenu(store: JaliStore, id: NodeId) {
-  const [menu, setMenu] = useState<TabMenuAt | null>(null);
+  const [menu, setMenu] = useState<PaneMenuAt | null>(null);
   // What opened the menu (the ⋯ button, the pane for a right-click or Shift+F10): focus goes back there when it
   // closes. Taken from the event, not from what has focus: Safari doesn't focus a button it is clicked.
   const opener = useRef<HTMLElement | null>(null);
-  const open = (at: TabMenuAt, from: HTMLElement | null) => {
+  const open = (at: PaneMenuAt, from: HTMLElement | null) => {
     opener.current = from;
     setMenu(at);
   };
@@ -180,9 +181,9 @@ const panelOf = (dom: string, id: NodeId, tab: boolean) => ({
 });
 
 /** The pane's menu, while it is open. */
-function PaneMenu({ menu, commands }: { menu: ReturnType<typeof usePaneMenu>; commands: boolean }) {
+function OpenMenu({ menu, commands }: { menu: ReturnType<typeof usePaneMenu>; commands: boolean }) {
   if (!menu.menu) return null;
-  return <TabMenu at={menu.menu} commands={commands} onClose={menu.close} />;
+  return <PaneMenu at={menu.menu} commands={commands} onClose={menu.close} />;
 }
 
 /** Named by its title; in an instance the host named, by its title and the instance's name. */
@@ -302,7 +303,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
             />
           )}
         </PaneHeader>
-        <PaneMenu menu={menu} commands={narrow === 2} />
+        <OpenMenu menu={menu} commands={narrow === 2} />
         {dropTarget ? <DropZoneLabel paneId={node.id} /> : null}
         <NotInResults node={node} />
         <PaneOutlet frame={frame} parts={parts} panel={panelOf(dom, node.id, !!group)} />

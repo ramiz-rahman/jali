@@ -1,7 +1,7 @@
 import type { NodeId, Rect } from "@jali/core";
 import { dividerKey, STEP, STEP_BIG } from "@jali/core/adapter";
 import { memo, type KeyboardEvent } from "react";
-import { useMessages } from "../state/react";
+import { useStore } from "../state/context";
 
 export interface DividerProps {
   parentId: NodeId;
@@ -38,7 +38,7 @@ const rectEq = (a: Rect, b: Rect) =>
 export const Divider = /* @__PURE__ */ memo(
   function Divider(p: DividerProps) {
     const row = p.axis === "row";
-    const t = useMessages().panes;
+    const t = useStore().messages.panes;
     // The arrow that shrinks the first neighbour, and the one that grows it: the divider moves the way it points.
     const [less, more] = !row
       ? ["ArrowUp", "ArrowDown"]

@@ -19,7 +19,7 @@ import type { Frame, JaliStore } from "@jali/core/adapter";
 import { PaneBody, paneHost, type PaneHost } from "./PaneBody";
 import { createHeaderSlot, type HeaderSlot } from "./header-slot";
 import { popOutOf, usePoppedOut } from "./popped";
-import { useStore } from "../state/react";
+import { useStore } from "../state/context";
 
 /** A pane's lasting parts: the element its content renders into, its header slot and what its content can ask. */
 export interface ContentHost {
@@ -51,7 +51,7 @@ export function useContentHosts(store: JaliStore, on: boolean) {
       if (!h) {
         const el = document.createElement("div");
         el.className = "jali-pane-content-inner";
-        // Pop out moves this element into its window (features/pop-out.tsx), and finds it by this mark.
+        // Pop out moves this element into its window (features/pop-out.ts), and finds it by this mark.
         el.setAttribute("data-jali-host", "");
         // The frame's own handlers don't hear what happens in content rendered elsewhere: a press or focus in it
         // focuses the pane, as a press anywhere in the frame does.

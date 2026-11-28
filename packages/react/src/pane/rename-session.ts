@@ -7,7 +7,7 @@
 import type { NodeId } from "@jali/core";
 import { cssString, paneDomId } from "@jali/core/adapter";
 import { useEffect, useRef, useState } from "react";
-import { useStore } from "../state/react";
+import { useStore } from "../state/context";
 
 export function useRenameSession(pane: NodeId, title: string) {
   const store = useStore();

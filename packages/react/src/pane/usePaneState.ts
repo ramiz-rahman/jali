@@ -1,5 +1,3 @@
-import { objectKey, own } from "@jali/core/adapter";
-import type { UiState } from "@jali/core/adapter";
 /**
  * A pane's own state, kept by the instance: it survives the pane being tabbed, folded, tucked or moved, and a reload
  * (saved through the store's storage port). It is dropped when the pane closes for good or shows another object. It
@@ -17,8 +15,11 @@ import type { UiState } from "@jali/core/adapter";
  *
  *   const [sort] = usePaneState("sort", { column: "id", dir: "asc" }, { parse: (v) => (isSort(v) ? v : undefined) });
  */
+import { objectKey, own } from "@jali/core/adapter";
+import type { UiState } from "@jali/core/adapter";
 import { useCallback, useContext, useMemo, useRef, useState } from "react";
-import { useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useUi } from "../state/select";
 import { PaneContext } from "./context";
 
 /** How `usePaneState` reads what was stored. */

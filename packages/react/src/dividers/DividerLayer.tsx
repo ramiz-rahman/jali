@@ -12,7 +12,8 @@ import {
   geometryFor,
   can,
 } from "@jali/core/adapter";
-import { useModel, useStore, useUi } from "../state/react";
+import { useModel, useUi } from "../state/select";
+import { useStore } from "../state/context";
 import { Divider } from "./Divider";
 
 /**

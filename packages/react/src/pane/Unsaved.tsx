@@ -1,6 +1,7 @@
 import { own } from "@jali/core/adapter";
 import type { NodeId } from "@jali/core";
-import { useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useUi } from "../state/select";
 
 /**
  * The unsaved mark: a dot on a pane with unsaved work (`useUnsaved`). Where the element it sits on already says so

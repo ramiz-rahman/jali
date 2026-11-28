@@ -1,36 +1,22 @@
 /** A curated page's bar: the view mode (Single or Split view), the investigation with its way back, and Reset. */
 import { can, investigation } from "@jali/core/adapter";
 import { useJaliIcons } from "../icons/context";
-import {
-  bold,
-  InstanceScope,
-  Parts,
-  useGeometry,
-  useProfile,
-  useStore,
-  useUi,
-} from "../state/react";
+import { bold, Parts } from "../ui/message-parts";
+import { scoped, useStore } from "../state/context";
+import { useGeometry, useUi } from "../state/select";
 
 /**
  * A curated page's controls in the top bar: the mode (Single or Split view), the investigation (panes opened from
  * links) with its way back, and Reset for the split layout. Which views are on screen is the tabs' job.
  */
-export function PageBar() {
-  return (
-    <InstanceScope>
-      <PageBarOf />
-    </InstanceScope>
-  );
-}
-
-function PageBarOf() {
+export const PageBar = /* @__PURE__ */ scoped(function PageBar() {
   const icon = useJaliIcons();
   const page = useUi((s) => s.page);
   const m = useGeometry();
   const store = useStore();
   const { messages } = store;
   const t = messages.page;
-  const profile = useProfile();
+  const profile = useStore().env.profile;
   if (!profile || !page) return null;
   const opened = investigation(m.panes).length;
   const multi = page.mode === "split";
@@ -107,4 +93,4 @@ function PageBarOf() {
       ) : null}
     </div>
   );
-}
+});

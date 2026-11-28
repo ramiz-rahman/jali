@@ -1,4 +1,3 @@
-import { own, layout as core, type ModelGeometry, type ScrollerBox } from "@jali/core/adapter";
 /**
  * Rows that scroll sideways (`row({ scroll: "x" }, …)`, docs/research/scrolling-rows.md), on screen.
  *
@@ -11,6 +10,7 @@ import { own, layout as core, type ModelGeometry, type ScrollerBox } from "@jali
  * The content box starts at the layout's left edge (shifted back by the strip's x), so a pane's place inside it
  * is its place in the layout, unscrolled: what a divider drag writes onto the DOM as it goes.
  */
+import { own, layout as core, type ModelGeometry, type ScrollerBox } from "@jali/core/adapter";
 import {
   useEffect,
   useRef,
@@ -19,7 +19,8 @@ import {
   type ReactNode,
 } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { useGeometry, useStore, useUi } from "../state/react";
+import { useGeometry, useUi } from "../state/select";
+import { useStore } from "../state/context";
 import { STRIP_VIEWPORT } from "../dom";
 
 type Store = ReturnType<typeof useStore>;

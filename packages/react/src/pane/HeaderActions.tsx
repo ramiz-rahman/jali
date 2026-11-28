@@ -9,10 +9,11 @@ import {
   type PaneButton,
 } from "@jali/core/adapter";
 import { useJaliIcons } from "../icons/context";
-import { useDerived, useStore, useUi } from "../state/react";
+import { useDerived, useUi } from "../state/select";
+import { useStore } from "../state/context";
+import { useKeymap } from "../state/ssr";
 import { useCanPopOut, usePoppedOut } from "./popped";
 import { paneActionsOf, popOutItem, type PaneActionId } from "./actions";
-import { useKeymap } from "../state/hydrated";
 import { ICON } from "../icons/sized";
 import type { NarrowLevel } from "./header-width";
 
@@ -46,10 +47,6 @@ const MOVES: ReadonlySet<PaneButton> = /* @__PURE__ */ new Set([
   "popOut",
 ]);
 
-/**
- * The header's buttons (`buttons`: Jali's choice unless the app's), then ⋯ for the rest of the pane's menu: 26px
- * targets, 4px apart. Tuck is a plain minus: it puts the pane behind the pane it would join.
- */
 /** What the header shows, worked out from the whole instance: compared by value, so a change elsewhere (a divider
  *  moved, another pane's title) doesn't re-render every pane's header. */
 interface Plan {
@@ -68,6 +65,10 @@ const samePlan = (a: Plan, b: Plan) =>
   a.buttons.length === b.buttons.length &&
   a.buttons.every((x, i) => x === b.buttons[i]);
 
+/**
+ * The header's buttons (`buttons`: Jali's choice unless the app's), then ⋯ for the rest of the pane's menu: 26px
+ * targets, 4px apart. Tuck is a plain minus: it puts the pane behind the pane it would join.
+ */
 export function HeaderActions({ id, title, zoomed, chrome, tabs, narrow = 0, onMenu }: P) {
   const icon = useJaliIcons();
   const store = useStore();

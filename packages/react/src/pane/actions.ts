@@ -1,5 +1,5 @@
 /**
- * A pane's actions, one model for both of its views. Its menu (TabMenu, from ⋯ or its tab) lists them, with the app's
+ * A pane's actions, one model for both of its views. Its menu (PaneMenu, from ⋯ or its tab) lists them, with the app's
  * items after Jali's. Its header (HeaderActions) reads Jali's own to know what a narrow header can move into ⋯, and
  * runs the same action from its button. The app's `tabMenu` runs only to build a menu, or when nothing else says
  * whether the header needs ⋯.

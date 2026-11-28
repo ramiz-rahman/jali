@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import type { ModelGeometry } from "@jali/core/adapter";
-import { useModelValue, useUi } from "../state/react";
+import { useModelValue, useUi } from "../state/select";
 import { DropIndicator } from "./DropIndicator";
 
 /**

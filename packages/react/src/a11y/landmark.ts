@@ -4,7 +4,7 @@
  * instance's name too, so two instances on one page never repeat a landmark. Without a name they are Jali's own.
  */
 import { createContext, useContext, useEffect } from "react";
-import { useStore } from "../state/react";
+import { useStore } from "../state/context";
 
 /** The name `<JaliRoot>` was given at render: `label` from `aria-label` (or the text of what `by`, its
  *  `aria-labelledby`, points at, once mounted). */

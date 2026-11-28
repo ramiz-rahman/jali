@@ -1,6 +1,6 @@
 import type { Messages, PaneActivity } from "@jali/core";
 import { warnUnknown } from "@jali/core/adapter";
-import { useMessages } from "../state/react";
+import { useStore } from "../state/context";
 import { useJaliIcons } from "../icons/context";
 
 declare const process: { env: { NODE_ENV?: string } };
@@ -40,7 +40,7 @@ export function Activity(props: { activity: PaneActivity | undefined; shape?: bo
     /* no `process`: production */
   }
   const { activity: a, shape = false } = props;
-  const words = useMessages().pane;
+  const words = useStore().messages.pane;
   const icon = useJaliIcons();
   const label = activityLabel(words, a);
   if (!a || !label) return null;

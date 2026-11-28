@@ -9,7 +9,8 @@ import {
 } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { createPortal } from "react-dom";
-import { useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useUi } from "../state/select";
 
 /** Where a menu opens: at a point (the pointer, or under a control); with `end`, `x` is where it ends, not starts. */
 export interface MenuAt {

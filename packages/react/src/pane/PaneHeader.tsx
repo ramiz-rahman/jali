@@ -6,7 +6,7 @@ import { ICON } from "../icons/sized";
 import type { HeaderSlot } from "./header-slot";
 import type { NarrowLevel } from "./header-width";
 import { HeaderActions } from "./HeaderActions";
-import type { TabMenuAt } from "./TabMenu";
+import type { PaneMenuAt } from "./PaneMenu";
 
 interface Props {
   store: JaliStore;
@@ -26,7 +26,7 @@ interface Props {
   /** The content has its own controls (useHeaderActions). */
   tools: boolean;
   narrow: NarrowLevel;
-  openMenu: (at: TabMenuAt, from: HTMLElement | null) => void;
+  openMenu: (at: PaneMenuAt, from: HTMLElement | null) => void;
 }
 
 /** The event happened in the element's own DOM, not in something a control in it portalled elsewhere. */

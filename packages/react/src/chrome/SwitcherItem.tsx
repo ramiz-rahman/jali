@@ -3,7 +3,8 @@ import type { PaneNode } from "@jali/core";
 import { Activity } from "../pane/Activity";
 import { KindIcon } from "../pane/icons";
 import { UnsavedMark, useUnsavedOf } from "../pane/Unsaved";
-import { useActions, useModelValue, usePaneAttributesOf, useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useModelValue, usePaneAttributesOf, useUi } from "../state/select";
 import { ICON } from "../icons/sized";
 
 /**
@@ -35,7 +36,7 @@ export function SwitcherItem({
   const title = useModelValue((m) => m.title(node.id));
   const marks = usePaneAttributesOf(node.id);
   const tucked = useModelValue((m) => !!m.tuckOf(node.id));
-  const actions = useActions();
+  const actions = useStore().actions;
   const store = useStore();
   return (
     <button

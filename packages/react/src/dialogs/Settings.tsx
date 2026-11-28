@@ -3,7 +3,8 @@ import { useRef, useState, type ReactNode } from "react";
 import { ModalDialog } from "../a11y/ModalDialog";
 import { useJaliIcons } from "../icons/context";
 
-import { useStore, useUi } from "../state/react";
+import { useStore } from "../state/context";
+import { useUi } from "../state/select";
 import { PALETTE_ID, commandById, parseKeys } from "@jali/core/adapter";
 import { PAGE_PARTS } from "../page/contract";
 

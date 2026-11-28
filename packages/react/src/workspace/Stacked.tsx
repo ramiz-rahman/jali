@@ -11,7 +11,8 @@ import {
   type ModelGeometry,
 } from "@jali/core/adapter";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { useModelValue, useStore } from "../state/react";
+import { useModelValue } from "../state/select";
+import { useStore } from "../state/context";
 
 /** The heights the top pane snaps to, as a share of the stack. */
 const SNAPS = [1 / 3, 1 / 2, 2 / 3];

@@ -43,8 +43,8 @@ export {
   useJaliTheme,
   useIsShown,
   useFollowers,
-} from "./state/react";
-export { useJaliShortcut } from "./commands/react";
+  useJaliShortcut,
+} from "./state/hooks";
 // Framework-free, from @jali/core, here too for an app's own keys.
 export { keyBelongsToContent } from "@jali/core/adapter";
 

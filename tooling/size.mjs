@@ -62,7 +62,7 @@ const FEATURE_FILES = {
   settings: ["react/src/dialogs/Settings.tsx"],
   chooser: ["react/src/dialogs/Chooser.tsx"],
   rename: ["react/src/pane/RenameField.tsx", "core/src/features/rename.ts"],
-  popOut: ["react/src/features/pop-out.tsx", "core/src/features/pop-out.ts"],
+  popOut: ["react/src/features/pop-out.ts", "core/src/features/pop-out.ts"],
   pressed: ["react/src/features/pressed.ts"],
   page: [
     "core/src/page/engine.ts",

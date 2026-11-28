@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { JaliStore, ModelGeometry } from "@jali/core/adapter";
-import { useUi } from "../state/react";
+import { useUi } from "../state/select";
 
 /**
  * Full screen: while a pane is on the whole screen (`actions.toggleFullScreen`), the page is in the browser's full
