@@ -28,11 +28,18 @@ export const nullable =
   (v) =>
     v == null ? null : read(v);
 
-/** One of `values`; the first for anything else (the sample has nothing else). */
+/**
+ * One of `values`. Anything else is `otherwise` when there is one (a status the review doesn't know reads as
+ * "unknown", and says so); without one the row can't be read, and the read that met it fails with what it met,
+ * rather than read it as something it isn't (an unknown program underwritten by another's rules).
+ */
 export const oneOf =
-  <T extends string>(values: readonly T[]): Codec<T> =>
-  (v) =>
-    values.find((x) => x === v) ?? values[0]!;
+  <T extends string>(values: readonly T[], otherwise?: T): Codec<T> =>
+  (v) => {
+    const known = values.find((x) => x === v) ?? otherwise;
+    if (known === undefined) throw new Error(`"${String(v)}" isn't one the review knows`);
+    return known;
+  };
 
 /** An id of a row of `table`: a whole number, marked as a link to that table. */
 export type Ref<T extends string> = Codec<number> & { refers: T };
@@ -55,5 +62,14 @@ export const reader =
   <C extends Columns>(columns: C) =>
   (r: Row): RowOf<C> =>
     Object.fromEntries(
-      Object.entries(columns).map(([name, read]) => [name, read(r[name])]),
+      Object.entries(columns).map(([name, read]) => {
+        try {
+          return [name, read(r[name])];
+        } catch (e) {
+          throw new Error(
+            `Row ${String(r.id)}: ${name} ${e instanceof Error ? e.message : String(e)}`,
+            { cause: e },
+          );
+        }
+      }),
     ) as RowOf<C>;

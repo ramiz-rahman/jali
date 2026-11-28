@@ -7,6 +7,7 @@ import {
   ClockIcon,
   ListChecksIcon,
   PauseCircleIcon,
+  QuestionIcon,
   WarningIcon,
   type Icon,
 } from "@phosphor-icons/react";
@@ -34,6 +35,7 @@ const STATUS_ICON: Record<ApplicationStatus, Icon> = {
   approved: CheckCircleIcon,
   conditions: ListChecksIcon,
   suspended: PauseCircleIcon,
+  unknown: QuestionIcon,
 };
 
 /** Where an application stands: a soft pill in its colour, its icon before the words. */

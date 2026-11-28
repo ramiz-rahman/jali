@@ -72,7 +72,7 @@ const applications = table({
     note_rate: real,
     term_months: int,
     submitted_at: text,
-    status: oneOf(APPLICATION_STATUSES),
+    status: oneOf(APPLICATION_STATUSES, "unknown"),
   },
 });
 
@@ -142,7 +142,7 @@ const mortgages = table({
     originated_on: text,
     balance_cents: int,
     monthly_payment_cents: int,
-    status: oneOf(MORTGAGE_STATUSES),
+    status: oneOf(MORTGAGE_STATUSES, "unknown"),
     closed_on: nullable(text),
   },
 });
@@ -156,7 +156,7 @@ const payments = table({
     due_on: text,
     paid_on: nullable(text),
     amount_cents: int,
-    status: oneOf(PAYMENT_STATUSES),
+    status: oneOf(PAYMENT_STATUSES, "unknown"),
   },
 });
 

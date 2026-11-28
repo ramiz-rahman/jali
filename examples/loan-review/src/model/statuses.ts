@@ -1,6 +1,6 @@
 /**
  * Where an application, a mortgage or a payment stands, one table per kind of row: what a reader calls each status,
- * and what it means to the review. The rows' `status` is one of these (rows.ts). Pure.
+ * and what it means to the review. The rows' `status` is one of these (book.ts). Pure.
  */
 
 /** What every status says: its words, and whether it is marked with a warning sign. */
@@ -11,14 +11,25 @@ export interface StatusWords {
 
 /**
  * An application's decision, in the order the queue lists them: what waits for one first, what is cleared last.
- * `short` is what the queue's narrow rail says.
+ * `short` is what the queue's narrow rail says. `decides`: whether the underwriter acts on it here (decides it, or
+ * reopens it). A status the review doesn't know (`unknown`: book.ts reads anything else as it) is shown as such,
+ * marked, listed last, and offers nothing to press.
  */
 export const APPLICATION_STATUS = {
-  pending: { label: "In review", short: "In review", waiting: true },
-  conditions: { label: "Approved with conditions", short: "Conditional", waiting: false },
-  suspended: { label: "Suspended", short: "Suspended", waiting: false },
-  approved: { label: "Clear to close", short: "Clear to close", waiting: false },
-} as const satisfies Record<string, StatusWords & { short: string; waiting: boolean }>;
+  pending: { label: "In review", short: "In review", waiting: true, decides: true },
+  conditions: {
+    label: "Approved with conditions",
+    short: "Conditional",
+    waiting: false,
+    decides: true,
+  },
+  suspended: { label: "Suspended", short: "Suspended", waiting: false, decides: true },
+  approved: { label: "Clear to close", short: "Clear to close", waiting: false, decides: true },
+  unknown: { label: "Unknown", short: "Unknown", waiting: false, decides: false, warn: true },
+} as const satisfies Record<
+  string,
+  StatusWords & { short: string; waiting: boolean; decides: boolean }
+>;
 
 /**
  * What an underwriter can decide on an application that waits, in the order the buttons read: the usual decision last,
@@ -37,6 +48,8 @@ const MORTGAGE_STATUS = {
   delinquent: { label: "Delinquent", open: true, warn: true },
   "paid off": { label: "Paid off", open: false },
   refinanced: { label: "Refinanced", open: false },
+  // Counted as open, so qualifying counts its payment until someone looks.
+  unknown: { label: "Unknown", open: true, warn: true },
 } as const satisfies Record<string, StatusWords & { open: boolean }>;
 
 /** How a payment was made. */
@@ -44,12 +57,14 @@ const PAYMENT_STATUS = {
   "on time": { label: "On time" },
   late: { label: "Late" },
   missed: { label: "Missed" },
+  unknown: { label: "Unknown", warn: true },
 } as const satisfies Record<string, StatusWords>;
 
 export type ApplicationStatus = keyof typeof APPLICATION_STATUS;
 export type MortgageStatus = keyof typeof MORTGAGE_STATUS;
 export type PaymentStatus = keyof typeof PAYMENT_STATUS;
-/** Any row's status. The three kinds share no value, so a status alone says which it is. */
+/** Any row's status. The three kinds share no value but "unknown", which says the same in each, so a status alone
+ *  says what it means. */
 export type Status = ApplicationStatus | MortgageStatus | PaymentStatus;
 
 const STATUS: Record<Status, StatusWords> = {
@@ -72,6 +87,9 @@ export const queueOrder = (
   b: { status: ApplicationStatus; id: number },
 ) => APPLICATION_STATUSES.indexOf(a.status) - APPLICATION_STATUSES.indexOf(b.status) || a.id - b.id;
 
+/** An application the underwriter can act on: decide it, or reopen it. */
+export const isDecidable = (app: { status: ApplicationStatus }) =>
+  APPLICATION_STATUS[app.status].decides;
 /** An application that waits for a decision. */
 export const isWaiting = (app: { status: ApplicationStatus }) =>
   APPLICATION_STATUS[app.status].waiting;

@@ -51,14 +51,29 @@ export interface Read<T> extends Q<T> {
   refetch: () => unknown;
 }
 
-/** A query's state as a pane gates on it, with its data read as the review's type. */
-const readOf = <T>(q: Q<unknown> & { refetch: () => unknown }, data: T | undefined): Read<T> => ({
-  data,
-  isLoading: isLoading(q),
-  isError: q.isError,
-  error: q.error,
-  refetch: q.refetch,
-});
+/** What reading a query's data as the review's type gave: the data, or why a row couldn't be read. */
+type Parsed<T> = { data: T | undefined } | { data: undefined; error: unknown };
+const tryRead = <T>(read: () => T | undefined): Parsed<T> => {
+  try {
+    return { data: read() };
+  } catch (error) {
+    return { data: undefined, error };
+  }
+};
+
+/**
+ * A query's state as a pane gates on it, with its data read as the review's type. A row the review can't read (a
+ * value it doesn't know: model/codec.ts) fails the read, with what it met, as a failed fetch would.
+ */
+function readOf<T>(q: Q<unknown> & { refetch: () => unknown }, parsed: Parsed<T>): Read<T> {
+  return {
+    data: parsed.data,
+    isLoading: isLoading(q),
+    isError: q.isError || "error" in parsed,
+    error: "error" in parsed ? parsed.error : q.error,
+    refetch: q.refetch,
+  };
+}
 
 /** The rows of a loan-book table, read as their type, with the read's state. No `query`: nothing is read. */
 export function useBookQuery<T extends BookTable>(
@@ -68,7 +83,7 @@ export function useBookQuery<T extends BookTable>(
   const q = useRows(table, query ?? {}, { paused: usePaused() || !query });
   return readOf(
     q,
-    useMemo(() => q.data?.rows.map(parse[table]), [q.data, table]),
+    useMemo(() => tryRead(() => q.data?.rows.map(parse[table])), [q.data, table]),
   );
 }
 
@@ -84,7 +99,7 @@ export function useBookRecordQuery<T extends BookTable>(
   const q = useRecord(table, String(id ?? ""), { paused: usePaused() || id === undefined });
   return readOf(
     q,
-    useMemo(() => (q.data ? parse[table](q.data) : q.data), [q.data, table]),
+    useMemo(() => tryRead(() => (q.data ? parse[table](q.data) : q.data)), [q.data, table]),
   );
 }
 
