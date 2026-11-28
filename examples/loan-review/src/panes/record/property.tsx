@@ -2,7 +2,7 @@
  * A property: where it is, what it is worth and costs to hold, and every lien recorded on it. Equity is said only
  * where something is owed: with no liens, the value is the whole story, and "On file" says there are none.
  */
-import { useCount, useLiensOn } from "../../data/hooks";
+import { useList } from "../../data/hooks";
 import type { Property } from "../../model/book";
 import { AS_OF_YEAR, bookOf, inFloodZone, type Book } from "../../model/underwriting";
 import { cityLine } from "../../model/words";
@@ -22,9 +22,8 @@ import {
 import { CountLink, RelatedList } from "../parts/links";
 
 export function PropertyView({ row: p }: { row: Property }) {
-  const liens = useLiensOn(p.id);
+  const liens = useList(liensOn(p.id, p.address));
   const book = liens && bookOf(liens);
-  const apps = useCount("loan_applications", { property_id: p.id });
   return (
     <View label="Property">
       <ViewHead kicker={`Property · ${p.property_type}`} title={p.address}>
@@ -61,7 +60,7 @@ export function PropertyView({ row: p }: { row: Property }) {
           <Section title="On file">
             <RelatedList>
               <CountLink to={liensOn(p.id, p.address)} count={liens?.length} noun="lien" />
-              <CountLink to={applicationsOn(p.id, p.address)} count={apps} noun="application" />
+              <CountLink to={applicationsOn(p.id, p.address)} noun="application" />
             </RelatedList>
           </Section>
         }

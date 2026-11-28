@@ -208,3 +208,9 @@ type RefColumns<T extends BookTable> = {
 }[keyof (typeof BOOK)[T]["columns"]];
 /** Any table's columns that link to another's. */
 export type ListColumn = { [T in BookTable]: RefColumns<T> }[BookTable];
+
+/** Whether `column` of `table` links to another table's rows (a link may name any column). */
+export const isListColumn = (table: BookTable, column: string): column is ListColumn => {
+  const read: unknown = (BOOK[table].columns as Record<string, unknown>)[column];
+  return typeof read === "function" && "refers" in read;
+};

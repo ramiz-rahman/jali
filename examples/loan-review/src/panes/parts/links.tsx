@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import type { ObjectRef } from "jali-layout";
 import { useJaliState, usePane } from "jali-layout/react";
-import { useBookRecord } from "../../data/hooks";
+import { useBookRecord, useListCount } from "../../data/hooks";
 import { BOOK, nameOf, type BookRows, type BookTable, type Named } from "../../model/book";
 import { counted, pluralOf } from "../../ui/format";
 import { ICONS, recordRef, refKey, type ListRef } from "../../workspace/refs";
@@ -122,23 +122,22 @@ export function RecordLink<T extends Named>({
 
 /**
  * A link to a list (`to`: listRef) as a count in words: "Three applications". It links only when there is something
- * to see, `count` above zero. Until the count loads it reads the noun's plural: "Applications".
+ * to see. It counts the list itself, unless it is given `count`: the rows it lists, when the view has read them, or a
+ * count in other terms ("other applications"). Until the count loads it reads the noun's plural: "Applications".
  */
-export function CountLink({
-  to,
-  count,
-  noun,
-  label,
-  note,
-}: {
+export function CountLink(props: {
   to: ListRef;
-  count: number | undefined;
+  /** How many, when the view knows (undefined while that loads); without it, the link counts `to`. */
+  count?: number | undefined;
   /** What one row is: "mortgage", "other application". */
   noun: string;
   /** Says it in other words than the count. */
   label?: ReactNode;
   note?: ReactNode;
 }) {
+  const { to, noun, label, note } = props;
+  const own = useListCount("count" in props ? undefined : to);
+  const count = "count" in props ? props.count : own;
   const Icon = ICONS[to.params.table];
   return (
     <Related

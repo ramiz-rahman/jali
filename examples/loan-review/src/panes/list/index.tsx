@@ -7,9 +7,9 @@
 import type { ComponentType } from "react";
 import type { PaneProps } from "jali-layout/react";
 import { RelatedPane } from "@jali-examples/shared/panes/kinds/related";
-import { MOST, useBookQuery } from "../../data/hooks";
+import { listQuery, useBookQuery } from "../../data/hooks";
 import {
-  BOOK,
+  isListColumn,
   isBookTable,
   type BookRows,
   type BookTable,
@@ -66,11 +66,7 @@ function Designed<T extends BookTable>({
   label?: string;
 }) {
   const design = LISTS[table]!;
-  const List = design.byColumn?.[column as ListColumn] ?? design.otherwise;
-  const query = useBookQuery(table, {
-    where: { [column]: value },
-    orderBy: BOOK[table].order,
-    limit: MOST.list,
-  });
+  const List = (isListColumn(table, column) && design.byColumn?.[column]) || design.otherwise;
+  const query = useBookQuery(table, listQuery({ table, column, value }));
   return <Loaded query={query}>{(rows) => <List rows={rows} label={label} />}</Loaded>;
 }

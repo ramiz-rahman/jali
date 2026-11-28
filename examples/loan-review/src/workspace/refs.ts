@@ -53,12 +53,17 @@ export const recordRef = (table: BookTable, id: number): ObjectRef => ({
 });
 
 /** A ref to a list of one loan-book table's rows. */
-export interface ListRef extends ObjectRef {
-  params: { table: BookTable; column: ListColumn; value: number; label: string };
+export interface ListRef<T extends BookTable = BookTable> extends ObjectRef {
+  params: { table: T; column: ListColumn; value: number; label: string };
 }
 
 /** The rows of `table` whose `column` is `value`, in the review's list view, titled `label`. */
-const listRef = (table: BookTable, column: ListColumn, value: number, label: string): ListRef => ({
+const listRef = <T extends BookTable>(
+  table: T,
+  column: ListColumn,
+  value: number,
+  label: string,
+): ListRef<T> => ({
   kind: KIND.list,
   params: { table, column, value, label },
 });

@@ -1,5 +1,5 @@
 /** A borrower: who they are, their income, debts and assets, their record with us, and their files. */
-import { useBookRows, useCount, useMortgagesOf, usePayments } from "../../data/hooks";
+import { useBookRows, useMortgagesOf, usePayments } from "../../data/hooks";
 import type { Borrower, Payment } from "../../model/book";
 import { scoreBand } from "../../model/scores";
 import { bookOf, type Book, type Paid } from "../../model/underwriting";
@@ -12,7 +12,6 @@ import { Payments } from "../parts/payments";
 
 export function BorrowerView({ row: b }: { row: Borrower }) {
   const mortgages = useMortgagesOf(b.id);
-  const apps = useCount("loan_applications", { borrower_id: b.id });
   const payments = usePayments(mortgages);
   const book = mortgages && bookOf(mortgages);
   // The home their latest application is for: the one in review, usually.
@@ -72,7 +71,7 @@ export function BorrowerView({ row: b }: { row: Borrower }) {
               <RelatedList>
                 {/* What is owed is "Record with us"'s to say. */}
                 <CountLink to={mortgagesOf(b.id)} count={mortgages?.length} noun="mortgage" />
-                <CountLink to={applicationsBy(b.id, b.name)} count={apps} noun="application" />
+                <CountLink to={applicationsBy(b.id, b.name)} noun="application" />
               </RelatedList>
             </Section>
           </>

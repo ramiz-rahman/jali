@@ -152,7 +152,7 @@ function PropertyCard({ app, property }: { app: Application; property?: Property
 
 /** The loan officer, with their book and pipeline. */
 function OfficerCard({ officer }: { officer?: Officer | undefined }) {
-  const { book, pipeline } = useOfficerBook(officer?.id);
+  const { book, pipeline } = useOfficerBook(officer);
   return (
     <Card
       title="Loan officer"

@@ -1,7 +1,7 @@
 /**
- * What the review reads from the database, typed (model/rows.ts). A pane that is out of sight stops reading: every
- * hook here reads `usePaused()`, which each review pane gives (workspace/kinds.tsx) and which is false outside them, for the
- * header and the queue.
+ * What the review reads from the database, typed (model/book.ts). A pane that is out of sight stops reading: every
+ * hook here reads `usePaused()`, which each review pane gives (workspace/kinds.tsx) and which is false outside them,
+ * for the header and the queue.
  */
 import { createContext, useCallback, useContext, useMemo } from "react";
 import {
@@ -15,6 +15,7 @@ import type { RowsQuery } from "@jali-examples/shared/data/types";
 import { assess, type Assessment } from "../model/assessment";
 import type { Case } from "../model/case";
 import {
+  BOOK,
   parse,
   type BookRows,
   type BookTable,
@@ -23,6 +24,7 @@ import {
   type Payment,
 } from "../model/book";
 import { bookOf, paidOf } from "../model/underwriting";
+import { applicationsFrom, loansBy, mortgagesOf, type ListRef } from "../workspace/refs";
 
 /** Whether the pane reading is out of sight. A review pane gives it; outside one (the header, the queue) it is false. */
 export const Paused = createContext(false);
@@ -37,14 +39,11 @@ const usePaused = () => useContext(Paused);
 export const MOST = {
   /** Every application: the parties read them all before the page opens, and so does the queue. */
   applications: 500,
-  /** A list pane's rows. */
+  /** A list's rows, wherever it is read: a borrower's mortgages (qualifying counts every open one), an officer's
+   *  book and pipeline, a list pane. */
   list: 500,
   /** Every borrower, for their names. */
   borrowers: 400,
-  /** Mortgages: the whole book. A borrower's are all read, since qualifying counts every open one. */
-  mortgages: 2000,
-  /** An officer's applications. */
-  pipeline: 200,
   /** One mortgage's payments: the last year's. */
   payments: 100,
 } as const;
@@ -95,27 +94,38 @@ export function useBookRecordQuery<T extends BookTable>(
 export const useBookRecord = <T extends BookTable>(table: T, id: number | undefined) =>
   useBookRecordQuery(table, id).data ?? undefined;
 
-/** How many rows match: one row fetched, the total read. */
-export function useCount(table: BookTable, where: Record<string, number>) {
-  return useRows(table, { where, limit: 1 }, { paused: usePaused() }).data?.total;
+/**
+ * What a list shows, as a query: the rows of its table whose column is its value, in the table's order, up to a
+ * list's most. A list pane and every view that reads the same rows read them by this, so they share one read.
+ */
+export const listQuery = ({
+  table,
+  column,
+  value,
+}: {
+  table: BookTable;
+  column: string;
+  value: string | number;
+}) => ({
+  where: { [column]: value },
+  orderBy: BOOK[table].order,
+  limit: MOST.list,
+});
+
+/** The rows a list shows, read as their type; undefined until they load. No `ref`: nothing is read. */
+export const useList = <T extends BookTable>(ref: ListRef<T> | undefined) =>
+  useBookRows(ref?.params.table ?? ("loan_applications" as T), ref && listQuery(ref.params));
+
+/** How many rows a list shows: one row fetched, the total read. No `ref`: nothing is read. */
+export function useListCount(ref: ListRef | undefined) {
+  const { table = "loan_applications", column = "id", value = 0 } = ref?.params ?? {};
+  return useRows(table, { where: { [column]: value }, limit: 1 }, { paused: usePaused() || !ref })
+    .data?.total;
 }
 
-/** Every mortgage whose `column` is `value`, newest first. No `value`: nothing is read. */
-const useMortgagesWhere = (column: "borrower_id" | "property_id", value: number | undefined) =>
-  useBookRows(
-    "mortgages",
-    value === undefined
-      ? undefined
-      : { where: { [column]: value }, orderBy: "originated_on DESC", limit: MOST.mortgages },
-  );
-
-/** Every mortgage a borrower has with us, newest first. */
+/** Every mortgage a borrower has with us, newest first, as their Mortgages view lists them. */
 export const useMortgagesOf = (borrower: number | undefined) =>
-  useMortgagesWhere("borrower_id", borrower);
-
-/** Every lien recorded on a property, newest first. */
-export const useLiensOn = (property: number | undefined) =>
-  useMortgagesWhere("property_id", property);
+  useList(borrower === undefined ? undefined : mortgagesOf(borrower));
 
 /** A borrower's name by id, for lists that show many: their number until the names load. The queue reads the same
  *  query, so it is usually cached. */
@@ -145,17 +155,16 @@ export function usePayments(mortgages: Mortgage[] | undefined) {
   return { byMortgage, all, paid: all && paidOf(all) };
 }
 
-/** A loan officer's book and pipeline: the mortgages they closed, summed up, and the applications they brought. */
-export function useOfficerBook(officer: number | undefined) {
-  const where = officer === undefined ? undefined : { loan_officer_id: officer };
-  const mortgages = useBookRows("mortgages", where && { where, limit: MOST.mortgages });
+/**
+ * A loan officer's book and pipeline, as their lists show them: the mortgages they closed, summed up, and the
+ * applications they brought. No officer: nothing is read.
+ */
+export function useOfficerBook(officer: Officer | undefined) {
+  const mortgages = useList(officer && loansBy(officer.id, officer.name));
   return {
     mortgages,
     book: mortgages && bookOf(mortgages),
-    pipeline: useBookRows(
-      "loan_applications",
-      where && { where, orderBy: "submitted_at DESC", limit: MOST.pipeline },
-    ),
+    pipeline: useList(officer && applicationsFrom(officer.id, officer.name)),
   };
 }
 

@@ -1,5 +1,5 @@
 /** An application: its terms, how it qualifies, what the payment is made of, and who and what it is for. */
-import { useAssessment, useCount } from "../../data/hooks";
+import { useAssessment, useListCount } from "../../data/hooks";
 import { guidelines } from "../../model/programs";
 import type { Application } from "../../model/book";
 import {
@@ -26,7 +26,7 @@ import { StatusMark } from "../parts/status";
 
 export function ApplicationView({ row: app }: { row: Application }) {
   const { borrower, mortgages, assessment } = useAssessment(app.id);
-  const apps = useCount("loan_applications", { borrower_id: app.borrower_id });
+  const apps = useListCount(applicationsBy(app.borrower_id));
   const qualifying = assessment?.qualifying;
   const book = assessment?.book;
   return (

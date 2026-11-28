@@ -3,7 +3,7 @@
  * and their pipeline in underwriting.
  */
 import { EnvelopeSimpleIcon, PhoneIcon } from "@phosphor-icons/react";
-import { useBorrowerName, useCount, useOfficerBook } from "../../data/hooks";
+import { useBorrowerName, useOfficerBook } from "../../data/hooks";
 import type { Officer } from "../../model/book";
 import { nmls } from "../../model/words";
 import { counted } from "../../ui/format";
@@ -14,9 +14,8 @@ import { Columns, Pending, Section, Table, View, ViewHead } from "../../ui/molec
 import { CountLink, RelatedList } from "../parts/links";
 
 export function OfficerView({ row: o }: { row: Officer }) {
-  const { mortgages, book, pipeline } = useOfficerBook(o.id);
+  const { mortgages, book, pipeline } = useOfficerBook(o);
   const name = useBorrowerName();
-  const clients = useCount("borrowers", { loan_officer_id: o.id });
   return (
     <View label="Loan officer">
       <ViewHead kicker={`Loan officer · ${o.branch} · ${nmls(o)}`} title={o.name}>
@@ -70,7 +69,7 @@ export function OfficerView({ row: o }: { row: Officer }) {
                 count={pipeline?.length}
                 noun="application"
               />
-              <CountLink to={clientsOf(o.id, o.name)} count={clients} noun="borrower" />
+              <CountLink to={clientsOf(o.id, o.name)} noun="borrower" />
             </RelatedList>
           </Section>
         }
