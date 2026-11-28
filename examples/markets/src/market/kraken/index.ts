@@ -49,26 +49,22 @@ export function createKrakenMarket(base: MarketData, options: KrakenOptions = {}
   const bySymbol = new Map(pairs.map((p) => [p.inst.symbol, p]));
   const byKrakenName = new Map(pairs.map((p) => [p.pair, p]));
   const pairOf = (t: Topic) => ("symbol" in t && t.symbol ? bySymbol.get(t.symbol) : undefined);
+  /** Who waits for every pair's first quote (`ready`). */
+  const waiting: (() => void)[] = [];
+
+  /** A channel's reader: a coin's from its pair, any other instrument's from the market underneath. */
+  const crypto =
+    <T extends Topic & { symbol: string }, D>(own: (p: Pair, t: T) => D) =>
+    (t: T): D => {
+      const p = bySymbol.get(t.symbol);
+      return p ? own(p, t) : (base.snapshot(t) as D);
+    };
 
   const read = readWith({
-    quote: (t) => {
-      const p = bySymbol.get(t.symbol);
-      return p ? p.quote : base.snapshot(t);
-    },
-    book: (t) => {
-      const p = bySymbol.get(t.symbol);
-      return p
-        ? (p.book ?? { symbol: t.symbol, bids: [], asks: [], time: now() })
-        : base.snapshot(t);
-    },
-    trades: (t) => {
-      const p = bySymbol.get(t.symbol);
-      return p ? [...p.trades] : base.snapshot(t);
-    },
-    bars: (t) => {
-      const p = bySymbol.get(t.symbol);
-      return p ? history.barsOf(p, t.range) : base.snapshot(t);
-    },
+    quote: crypto((p) => p.quote),
+    book: crypto((p, t) => p.book ?? { symbol: t.symbol, bids: [], asks: [], time: now() }),
+    trades: crypto((p) => [...p.trades]),
+    bars: crypto((p, t) => history.barsOf(p, t.range)),
     // No free news feed is tagged by coin (see the README): a coin has none, the market's are the simulator's.
     news: (t) => (pairOf(t) ? [] : base.snapshot(t)),
     clock: (t) => base.snapshot(t),
@@ -124,9 +120,6 @@ export function createKrakenMarket(base: MarketData, options: KrakenOptions = {}
     pairs: pairs.map((p) => p.pair),
     onFrame: receive,
   });
-
-  /** Who waits for every pair's first quote (`ready`). */
-  const waiting: (() => void)[] = [];
 
   return {
     instruments: [...pairs.map((p) => p.inst), ...base.instruments],
