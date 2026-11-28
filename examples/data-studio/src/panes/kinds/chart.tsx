@@ -82,10 +82,6 @@ function ChartPane({ params, paused }: PaneProps<typeof chartParams>) {
       <div className="pk-bar">
         <ColumnSelect label="Label" value={x} options={columns} onChange={setX} />
         <ColumnSelect label="Value" value={y} options={numeric} onChange={setY} />
-        <span className="grow" />
-        <span className="pk-meta">
-          <span className="pk-fig">{formatCount(rows.length)}</span> rows
-        </span>
       </div>
       <div className="pk-chart">
         <Bars data={data} label={`Bar chart of ${y} by ${x}`} />

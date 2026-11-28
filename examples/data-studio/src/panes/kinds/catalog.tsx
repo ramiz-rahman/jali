@@ -54,9 +54,6 @@ function CatalogPane({ node, paused, focused, openBeside, peek, select }: PanePr
     );
   return (
     <Shell>
-      <div className="pk-bar">
-        <span className="pk-meta">{tables.length} tables</span>
-      </div>
       <div
         className="pk-list"
         ref={ref}

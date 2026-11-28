@@ -3,7 +3,7 @@ import { definePane, type PaneProps } from "jali-layout/react";
 import { formatCount } from "@jali-examples/shared/panes/format";
 import { erRef, tableRef } from "@jali-examples/shared/panes/shared/refs";
 import { useTableInfo } from "./table-info";
-import { NullChip, Shell } from "@jali-examples/shared/panes/shared/states";
+import { Shell } from "@jali-examples/shared/panes/shared/states";
 
 function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
   const table = params.table;
@@ -12,11 +12,12 @@ function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string
   const { info } = read;
   return (
     <Shell>
-      {/* The header names the table; the bar says how big it is and where to go from it. */}
+      {/* The header names the table; the bar says how big it is and where to go from it. Type says which columns may be
+          null, so Keys holds only keys. */}
       <div className="pk-bar">
         <span className="grow pk-meta">
-          <span className="pk-fig">{formatCount(info.rowCount)}</span> rows ·{" "}
-          <span className="pk-fig">{info.columns.length}</span> columns
+          <span className="pk-fig">{formatCount(info.rowCount)}</span>{" "}
+          {info.rowCount === 1 ? "row" : "rows"}
         </span>
         <button className="pk-btn" onClick={() => openBeside(tableRef(table))}>
           Rows
@@ -67,7 +68,6 @@ function StructurePane({ params, paused, openBeside }: PaneProps<{ table: string
               <span role="cell" style={{ display: "flex", gap: 4 }}>
                 {c.primaryKey && <span className="pk-chip key">PK</span>}
                 {c.references && <span className="pk-chip key">FK</span>}
-                {!c.primaryKey && !c.references && c.nullable && <NullChip />}
               </span>
             </div>
           ))}

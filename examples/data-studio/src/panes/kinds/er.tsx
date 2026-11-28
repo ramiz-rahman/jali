@@ -98,11 +98,6 @@ function ErPane({ params, paused, openBeside }: PaneProps<{ table: string }>) {
 
   return (
     <Shell>
-      <div className="pk-bar">
-        <span className="grow pk-meta">
-          {out.length} referenced · {inn.length} referencing. Click a table to re-centre.
-        </span>
-      </div>
       <div className="pk-chart" style={{ overflow: "auto" }}>
         <svg
           viewBox={`0 0 ${W} ${H}`}
