@@ -287,11 +287,6 @@
         "count": 1
       }
     },
-    "examples/markets/src/panes/blotter/Ticket.tsx": {
-      "complexity_critical": {
-        "count": 1
-      }
-    },
     "examples/markets/src/panes/book.tsx": {
       "crap_high": {
         "count": 1
