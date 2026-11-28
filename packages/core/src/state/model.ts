@@ -419,7 +419,7 @@ export function publicModel(env: Env) {
       flat,
       boxes,
       full,
-      single: placed.presentation === "single",
+      single: placed.presentation === "onePane",
       screen: { x: 0, y: 0, width: area.width + inset * 2, height: area.height + inset * 2 },
       bleed: placed.bleed,
       inner: placed.inner,

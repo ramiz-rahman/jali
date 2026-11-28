@@ -189,7 +189,7 @@ describe("stacked view, from the kinds' heights", () => {
     const placed = frames(
       m,
       storeOf(jali).get().view,
-      "single",
+      "onePane",
       { width: 378, height: 760 },
       stack,
     );

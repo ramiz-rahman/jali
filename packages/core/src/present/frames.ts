@@ -105,7 +105,7 @@ export function frames(
   /** Where this box sits in the layout, which a fold's hinge is measured in. */
   origin: { x: number; y: number } = { x: 0, y: 0 },
 ): Frame[] {
-  if (mode === "single" && m.stacked && (stack !== false || m.stacked.hinge)) {
+  if (mode === "onePane" && m.stacked && (stack !== false || m.stacked.hinge)) {
     const { top, bottom, hinge } = m.stacked;
     const { gap } = m.env.spacing;
     const ratio = stack === false ? 0.5 : (stack ?? defaultStackShare(m, size.height));
@@ -134,7 +134,7 @@ export function frames(
       covered: false,
     }));
   }
-  if (mode === "single") {
+  if (mode === "onePane") {
     const current = currentPane(m, view);
     const rect = { x: 0, y: 0, ...size };
     return m.panes.map((node) => ({

@@ -51,7 +51,7 @@ describe("buttons", () => {
     const x = storeOf(make()).snapshot();
     expect(buttonsOf(x, "a", tiled)).toEqual(["tuck", "maximise", "close"]);
     expect(buttonsOf(x, "a", { ...tiled, chrome: ALONE_CHROME })).toEqual(["fullScreen", "close"]);
-    expect(buttonsOf(x, "a", { ...tiled, chrome: CHROME.single })).toEqual(["close"]);
+    expect(buttonsOf(x, "a", { ...tiled, chrome: CHROME.onePane })).toEqual(["close"]);
   });
 
   it("Pop out is one of Jali's, before Close, with the popOut() feature", () => {

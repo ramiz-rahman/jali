@@ -14,6 +14,7 @@ changes its call.
 | `JaliConfig.url`: the app's writer or the `urlSync()` feature's, told apart by the methods it has | `StoreOptions.url` (a writer of the app's own) or `StoreOptions.sync` (the feature's `UrlSync`). `store.sync` is the feature's address, `store.url` the writer in use                                                          |
 | `Feature.address` gave a `UrlWriter`                                                              | a `UrlSync`                                                                                                                                                                                                                    |
 | `Env.messages` was optional                                                                       | always there: the store resolves the words                                                                                                                                                                                     |
+| `Presentation`: `"tiled" \| "single"`, and `CHROME.single`                                        | `"tiled" \| "onePane"`, and `CHROME.onePane`: one pane at a time (a phone) is no longer named like a curated page's Single view                                                                                                |
 
 ```ts
 // Before

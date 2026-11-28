@@ -98,7 +98,7 @@ describe("placement, stacked", () => {
   it("places the divider in the split the frames are cut by, from the kinds' heights", () => {
     const jali = stackedPair("strip");
     const { m, p } = placed(jali);
-    expect(p.presentation).toBe("single");
+    expect(p.presentation).toBe("onePane");
     expect(p.stacked).toBe(true);
     const { inset, gap } = m.env.spacing;
     const { area } = storeOf(jali).get();

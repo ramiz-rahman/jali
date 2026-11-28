@@ -47,7 +47,7 @@ function useStackInputs(store: JaliStore) {
 
 /** One pane on screen, tiled, is quiet, as a plain tab strip would be (ALONE_CHROME). */
 const chromeOf = (single: boolean, alone: boolean): Chrome =>
-  single ? CHROME.single : alone ? ALONE_CHROME : CHROME.tiled;
+  single ? CHROME.onePane : alone ? ALONE_CHROME : CHROME.tiled;
 
 /** The workspace's accessible name: by <JaliRoot aria-label>, a heading it points at, createJali({ label }), or Jali's
  *  own word. Unique on the page. */

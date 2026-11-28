@@ -66,7 +66,7 @@ describe("across a fold", () => {
     const shown = frames(
       m,
       storeOf(jali).get().view,
-      "single",
+      "onePane",
       { width: 690, height: 760 },
       0.5,
     ).filter((f) => !f.hidden);

@@ -181,7 +181,7 @@ export function Peek({ presentation }: { presentation: Presentation }) {
     <aside
       {...marks}
       className={`jali-peek${openedBy.current === "pointer" ? " is-animated" : ""}`}
-      style={{ width: presentation === "single" ? "100%" : Math.min(PEEK_WIDTH, areaW) }}
+      style={{ width: presentation === "onePane" ? "100%" : Math.min(PEEK_WIDTH, areaW) }}
       role="complementary"
       aria-label={landmarkName(t.label(title))}
       data-testid="peek"

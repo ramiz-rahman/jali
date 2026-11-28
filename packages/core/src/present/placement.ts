@@ -48,7 +48,7 @@ export interface Placement {
 export function placement(m: ModelGeometry, view: ViewState, input: PlacementInput): Placement {
   const { area, page = false, keyboardUp = false } = input;
   const single = m.onePane;
-  const presentation: Presentation = single ? "single" : "tiled";
+  const presentation: Presentation = single ? "onePane" : "tiled";
   const { inset, gap } = m.env.spacing;
   // On a phone the page tabs already choose the view, so a curated page has no pane switcher under them.
   const switcherH = page ? 0 : SWITCHER_H;

@@ -1,6 +1,6 @@
-/** How a pane is presented decides its chrome. Tiled panes are islands you can drag, maximise and tuck; in single
- *  view (phone) each pane is full-bleed, chosen from the switcher. */
-export type Presentation = "tiled" | "single";
+/** How a pane is presented decides its chrome. Tiled panes are islands you can drag, maximise and tuck; one pane at
+ *  a time (a phone) each pane is full-bleed, chosen from the switcher. (A curated page's Single view is another thing.) */
+export type Presentation = "tiled" | "onePane";
 
 export interface Chrome {
   /** The header drags the pane (grip shown). */
@@ -25,7 +25,7 @@ export const CHROME: Record<Presentation, Chrome> = {
     closeWithTabs: true,
     fullScreenable: true,
   },
-  single: {
+  onePane: {
     draggable: false,
     zoomable: false,
     tuckable: false,
