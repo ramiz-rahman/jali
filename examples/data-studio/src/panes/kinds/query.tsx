@@ -46,14 +46,17 @@ const changesData = (sql: string) =>
 /** A query may come with its SQL, and a preset may ask it to run on load (never a link). A new query has neither. */
 const queryParams = { sql: optional(String), autorun: appOnly(Boolean) };
 
-function QueryPane({
+/**
+ * A query's run: its draft and the SQL last run (pane state), the result it gave or the error, running it (`exec`),
+ * the autorun a preset asks for, and the chart it leads to. What the pane reports while it runs (its activity, and an
+ * edit that hasn't run as unsaved work) is said here too.
+ */
+function useQueryRun({
   params,
   node,
-  paused,
-  focused,
   openBeside,
   select,
-}: PaneProps<typeof queryParams>) {
+}: Pick<PaneProps<typeof queryParams>, "params" | "node" | "openBeside" | "select">) {
   const jali = useJali();
   const start = params.sql ?? DEFAULT_SQL;
   // The draft is the pane's own state: it outlives a fold, a tab switch and a reload.
@@ -92,9 +95,35 @@ function QueryPane({
   // An edit that has not run is work the person would lose by closing the pane.
   useUnsaved(sql.trim() !== ran.trim() && "an edited query that has not run");
 
+  // A preset can ask its own query to run on load and hand its result to the linked chart (OWN_SQL above). It runs
+  // the app's SQL as written (`start`, which `held` has checked is the draft too), never whatever the editor holds.
+  const autorun = useRef(false);
+  useEffect(() => {
+    if (!params.autorun || held || autorun.current) return;
+    autorun.current = true;
+    exec(true, start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { sql, setSql, start, held, ran, handle, error, running: run.isPending, exec, showChart };
+}
+
+type QueryRun = ReturnType<typeof useQueryRun>;
+
+function QueryPane({
+  params,
+  node,
+  paused,
+  focused,
+  openBeside,
+  select,
+}: PaneProps<typeof queryParams>) {
+  const q = useQueryRun({ params, node, openBeside, select });
+  const { handle } = q;
+
   // A query that changes data is marked wherever the pane appears (its header, its tab, its shelf chip), so it is
   // never run by mistake for one that only reads (query.css).
-  const writes = changesData(sql);
+  const writes = changesData(q.sql);
   usePaneAttributes(writes ? { "data-query": "writes" } : null);
 
   // What the result leads to sits in the header; a narrow header moves it to the pane's menu, as "Chart this result".
@@ -102,7 +131,7 @@ function QueryPane({
     <IconButton
       label="Chart this result"
       disabled={!handle}
-      onClick={() => handle && showChart(handle.runId)}
+      onClick={() => handle && q.showChart(handle.runId)}
     >
       <ChartBarIcon size={16} aria-hidden />
     </IconButton>,
@@ -114,81 +143,80 @@ function QueryPane({
       id: "run",
       title: "Run query",
       keys: keyHint("Mod+Enter"),
-      disabled: run.isPending ? "Already running" : !sql.trim() ? "The query is empty" : false,
-      run: () => exec(),
+      disabled: q.running ? "Already running" : !q.sql.trim() ? "The query is empty" : false,
+      run: () => q.exec(),
     },
     {
       id: "chart",
       title: "Chart this result",
       disabled: handle ? false : "Run the query first",
-      run: () => handle && showChart(handle.runId),
+      run: () => handle && q.showChart(handle.runId),
     },
   ]);
 
-  // A preset can ask its own query to run on load and hand its result to the linked chart (OWN_SQL above). It runs
-  // the app's SQL as written (`start`, which `held` has checked is the draft too), never whatever the editor holds.
-  const autorun = useRef(false);
-  useEffect(() => {
-    if (!params.autorun || held || autorun.current) return;
-    autorun.current = true;
-    exec(true, start);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   return (
     <Shell>
-      <div className="pk-bar">
-        <button
-          className="pk-btn primary"
-          onClick={() => exec()}
-          disabled={run.isPending || !sql.trim()}
-        >
-          {run.isPending ? "Running" : "Run"}{" "}
-          <span className="pk-mono pk-keys" style={{ opacity: 0.7 }}>
-            {keyHint("Mod+Enter")}
-          </span>
-        </button>
-        <span className="grow pk-meta">
-          {handle && !error ? (
-            <>
-              <span className="pk-fig">{formatCount(handle.rowCount)}</span>{" "}
-              {handle.rowCount === 1 ? "row" : "rows"} in{" "}
-              <span className="pk-fig">{formatMs(handle.ms)}</span>
-            </>
-          ) : writes ? (
-            "Changes data"
-          ) : null}
-        </span>
-      </div>
+      <QueryBar q={q} writes={writes} />
       <textarea
         className="pk-sql"
-        value={sql}
+        value={q.sql}
         spellCheck={false}
         aria-label="SQL"
-        onChange={(e) => setSql(e.target.value)}
+        onChange={(e) => q.setSql(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
             e.preventDefault();
-            exec();
+            q.exec();
           }
         }}
       />
       <div className="pk-split" />
-      {error ? (
-        <ErrorState title="The query failed" message={error} />
-      ) : run.isPending && !handle ? (
-        <Loading />
-      ) : handle ? (
-        <ResultGrid handle={handle} paused={paused} focused={focused} />
-      ) : held && ran === start ? (
-        <Empty
-          title="This query hasn't run"
-          hint={`Read it above, then press Run (${keyHint("Mod+Enter")}) if it is what you want.`}
-        />
-      ) : (
-        <Empty title="No results yet" hint={`Press ${keyHint("Mod+Enter")} to run the query.`} />
-      )}
+      <QueryResult q={q} paused={paused} focused={focused} />
     </Shell>
+  );
+}
+
+/** Run, and what the last run gave: its rows and time, or that the SQL changes data. */
+function QueryBar({ q, writes }: { q: QueryRun; writes: boolean }) {
+  return (
+    <div className="pk-bar">
+      <button
+        className="pk-btn primary"
+        onClick={() => q.exec()}
+        disabled={q.running || !q.sql.trim()}
+      >
+        {q.running ? "Running" : "Run"}{" "}
+        <span className="pk-mono pk-keys" style={{ opacity: 0.7 }}>
+          {keyHint("Mod+Enter")}
+        </span>
+      </button>
+      <span className="grow pk-meta">
+        {q.handle && !q.error ? (
+          <>
+            <span className="pk-fig">{formatCount(q.handle.rowCount)}</span>{" "}
+            {q.handle.rowCount === 1 ? "row" : "rows"} in{" "}
+            <span className="pk-fig">{formatMs(q.handle.ms)}</span>
+          </>
+        ) : writes ? (
+          "Changes data"
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
+/** Under the SQL: the error, the result's grid, or why there is none yet. */
+function QueryResult({ q, paused, focused }: { q: QueryRun; paused: boolean; focused: boolean }) {
+  if (q.error) return <ErrorState title="The query failed" message={q.error} />;
+  if (q.running && !q.handle) return <Loading />;
+  if (q.handle) return <ResultGrid handle={q.handle} paused={paused} focused={focused} />;
+  return q.held && q.ran === q.start ? (
+    <Empty
+      title="This query hasn't run"
+      hint={`Read it above, then press Run (${keyHint("Mod+Enter")}) if it is what you want.`}
+    />
+  ) : (
+    <Empty title="No results yet" hint={`Press ${keyHint("Mod+Enter")} to run the query.`} />
   );
 }
 
