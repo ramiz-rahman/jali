@@ -68,7 +68,7 @@ export const EXAMPLES: ExampleApp[] = [
     summary:
       "An underwriter works through a queue of mortgage applications, one curated page per application.",
     port: 5350,
-    data: "The same in-browser database: a fictional US home lender's borrowers, properties, mortgages and applications.",
+    data: "A made-up US home lender's borrowers, properties, mortgages and applications, in a database that runs in the browser (PGlite), with no backend. Rates and limits follow the US market of November 2026, and the applicants' photos are AI-generated, of people who don't exist.",
     shows: [
       {
         title: "A curated page",

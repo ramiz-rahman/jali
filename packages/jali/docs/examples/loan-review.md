@@ -14,7 +14,7 @@ Each link opens Loan review in the state that shows it, so you can try it at onc
 
 ## Its data
 
-The same in-browser database: a fictional US home lender's borrowers, properties, mortgages and applications.
+A made-up US home lender's borrowers, properties, mortgages and applications, in a database that runs in the browser (PGlite), with no backend. Rates and limits follow the US market of November 2026, and the applicants' photos are AI-generated, of people who don't exist.
 
 ## Run it yourself
 
