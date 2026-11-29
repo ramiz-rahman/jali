@@ -27,7 +27,7 @@ Every key option lives in one group, `createJali({ keyboard })`: `scope`, `keyma
 | Move tab left / right | ⌘K ⇧PageUp / ⌘K ⇧PageDown | Ctrl+K Shift+PageUp / Ctrl+K Shift+PageDown |
 | Rename (with `rename()`) | F2 | F2 |
 
-Every command and its id is in the [Commands reference](../reference/commands.md). Esc closes the peek sheet, then restores a maximised pane, once the content has had its turn.
+Every command and its id is in the [Commands reference](../reference/commands.md). Resize mode ends with Esc, and on its own once focus leaves its pane, so the arrows go back to whatever has focus. Esc closes the peek sheet, then restores a maximised pane, once the content has had its turn.
 
 In a tab strip, ← and → move focus between the tabs (Home and End to the ends) and Enter or Space shows the focused one. A focused tab takes two keys of its own: Delete or Backspace closes it, and on a tucked tab ⌘K ⌘] puts that tab back. Closing this way asks about unsaved work, as the close button does. A tab's close and put back buttons are for the pointer: they are not in the Tab order, and screen readers hear the keys in the tab's description instead.
 
@@ -356,7 +356,35 @@ export const jali = createJali({
 });
 ```
 
-Give them ids of your own (`orders.refresh`), not one of Jali's prefixes. To replace one of Jali's commands, give yours its id (`layout.reset`): ⌘K lists yours in place of Jali's, and Jali's keys for it run yours, as well as any `keys` of your own. Jali's own buttons and menus still run Jali's action. Your keys win over Jali's defaults: a command of yours on ⌘\\ takes it from Split right, which then has no key, and `keyboard.onInvalid` hears about it (by default, a console warning). Between two of your own commands on the same keys, the first keeps them and the second is reported.
+Give them ids of your own (`orders.refresh`), not one of Jali's prefixes, unless you mean to replace one of Jali's (below). Your keys win over Jali's defaults: a command of yours on ⌘\\ takes it from Split right, which then has no key, and `keyboard.onInvalid` hears about it (by default, a console warning). Between two of your own commands on the same keys, the first keeps them and the second is reported.
+
+### Replace one of Jali's commands
+
+A command of yours with one of Jali's ids takes that command's place. ⌘K lists yours, among your own commands, and no longer lists Jali's. The keys bound to that id run yours: Jali's default keys for it, the keymap's, and any `keys` you give it. Use it when your app does something its own way, such as a reset that also forgets the layouts it saved:
+
+```ts filename="src/jali.ts"
+import { createJali } from "jali-layout";
+import { forgetSavedLayouts, panes, presets } from "./app";
+
+export const jali = createJali({
+  panes,
+  presets,
+  commands: [
+    {
+      // Now the one "Reset layout" in ⌘K.
+      id: "layout.reset",
+      title: "Reset layout",
+      group: "Layout",
+      run: (jali) => {
+        forgetSavedLayouts();
+        jali.actions.resetLayout();
+      },
+    },
+  ],
+});
+```
+
+The replacement is the command, not the action: Jali's own buttons and menus still run Jali's. To keep Jali's command and list yours beside it, give yours an id of its own (`orders.reset-layout`).
 
 ### Commands that ask for something
 
