@@ -1,6 +1,6 @@
 # Jali docs
 
-The docs for this version of Jali (0.1.0), as Markdown, for people and coding agents. Start with
+The docs for this version of Jali (0.2.0), as Markdown, for people and coding agents. Start with
 [Using Jali with coding agents](get-started/coding-agents.md), then the Quickstart and Key concepts.
 Written from the docs site by tooling/agent-docs.mjs; don't edit these files.
 

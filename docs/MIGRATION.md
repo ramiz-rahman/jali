@@ -1,5 +1,9 @@
 # Migrating to 0.2.0
 
+From 0.1.0, the release on npm before it. 0.1.1 was never published; its notes are part of these. The docs site's
+[Upgrading to 0.2.0](https://jali.ramizrahman.com/get-started/upgrading) puts the same changes in the order an
+app meets them.
+
 ## Core restructure (`jali-layout/adapter`)
 
 The core's options are written down once, and the store takes them in two parts: what its env holds and what only the
@@ -68,7 +72,7 @@ test that reads `jali-layout/adapter`.
 | `ALONE_CHROME`, and an adapter telling a lone pane by `chrome === ALONE_CHROME` | `CHROME.alone`, and `chrome.alone`                                                                                                                                                                                                     |
 | A curated page's Single view (its header hidden) was the adapter's own flag     | `chromeOf(placement, pageSingle)` gives the frames' chrome: `CHROME.tiled`, `onePane`, `alone`, or `pageTiled` and `pageOnePane` in Single view. `Chrome` has `alone`, `header` (`"shown" \| "hidden"`), `menu`, `follow` and `rename` |
 
-### Owner's decisions (29 Nov 2026)
+### Commands with Jali's ids
 
 - **An app command with one of Jali's ids replaces Jali's** (`createJali({ commands })`): ⌘K lists the app's in
   its place, and Jali's keys for it run the app's. This has been so since 27 Nov; 0.1.0's docs said Jali's won. An
@@ -80,8 +84,6 @@ test that reads `jali-layout/adapter`.
   // To keep Jali's beside it, give yours an id of your own.
   commands: [{ id: "studio.reset", title: "Reset layout", group: "Layout", run: forgetAndReset }];
   ```
-
-# Migrating to 0.1.1
 
 ## Core state and keyboard fixes
 

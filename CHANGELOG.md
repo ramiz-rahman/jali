@@ -6,8 +6,42 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
-- Added `jali-layout/base.css` for apps that only need core pane, tab, divider and strip styles (leaving out dialogs, the shelf, curated pages and pop-out styles). `jali-layout/styles.css` is unchanged.
-- Stopped apps without `urlSync()` or `definePage` from shipping `page-prefs`, the layout codec (`encode`/`decode`), and curated-page announcements.
+## 0.2.0 · 30 Nov 2026
+
+The first release after 0.1.0 (0.1.1 was never published; its changes are here). For most apps, upgrading is changing the version: nothing an app writes with `createJali`, `definePane` and `<JaliRoot>` was removed. [Upgrading to 0.2.0](https://jali.ramizrahman.com/get-started/upgrading) goes through it in order; [docs/MIGRATION.md](https://github.com/ramiz-rahman/jali/blob/master/docs/MIGRATION.md#migrating-to-020) has every change with the code before and after.
+
+### Upgrading from 0.1.0
+
+- **`ProfileBase` is now `PageBase`**, the same type. `ProfileBase` still works, deprecated, until a later release.
+- **A command of the app's with one of Jali's ids replaces Jali's**: ⌘K lists the app's, and Jali's keys for that id run it.
+- **`jali-layout/adapter`** (an adapter for another framework, or a store made by hand) changed: `createJaliStore(env, options)` in place of `createJaliStore(config)`, `JaliConfig` gone, `"single"` is `"onePane"`, `ALONE_CHROME` is `CHROME.alone` with `chromeOf()`, `Frame.paused`, a page's names (`Env.page`, `Env.pageEngine`, `viewOf`, `openedPanes`), and framework-free helpers that moved from the React adapter into core. An app that calls `createJali` changes nothing here.
+- **Public option types** now say `| undefined` where an option may be left out, so they type-check under `exactOptionalPropertyTypes`. Code that compiled before still does.
+
+### What people will notice
+
+- A preset shows all its panes, whatever the pane cap; a link opened with no room folds the panes in least use, not the new one (`noRoom: "fold"` keeps the old way).
+- Tabs share a short strip down to `--jali-tab-min` (6rem) before it scrolls, and a pane can give a short title for a squeezed tab.
+- On touch screens only the focused pane shows its header buttons.
+- A pane in error shows its title in the error colour, with no dot.
+- Keyboard resize mode ends when focus leaves its pane; Esc leaves full screen; ⌘K ranks its matches and waits at most 2 seconds after its prefix.
+- Apps without a curated page or `urlSync()` ship less: no page preferences, no layout codec and none of a page's announcements.
+- Jali sets `color-scheme` on its own elements only, and its stacking is set by `--jali-z-dialog`, `--jali-z-menu` and `--jali-z-fullscreen`.
+
+### New
+
+- `jali-layout/base.css`: the panes, tabs, dividers and strips without the dialogs, the shelf, curated pages or pop-out windows, about 2 KB smaller than `styles.css`, which is unchanged.
+- `useHydrated()` and `<ClientOnly>` for server-rendered pages (Next, Astro, Remix).
+- `usePaused()`, which returns `false` outside a pane.
+- `useTitle(title, { short })` and the `--jali-tab-min` token.
+- Activity marks of an app's own: `<JaliRoot parts={{ activity }}>`, `JaliParts`, `ActivityMarkProps`, and `data-activity`.
+- `createJali({ noRoom })` and `openBeside(…, { noRoom, focus })`; a preset's `focus`.
+- `jali.model().isShown(id)`, `useIsShown(id)` and `useFollowers(id)`.
+- `Menu`, with `MenuProps` and `MenuAt`.
+- `copyLink(jali)` resolves to whether the link reached the clipboard; `messages.pane.plainName`; new parts for styling.
+
+### Fixes
+
+Many, from the issues filed after 0.1.0: undo, focus and keyboard handling, the layout engine's fitting, lifecycle and performance, accessibility (forced colours, 24px hit areas) and CSS. MIGRATION.md lists those that change what an app sees.
 
 ## 0.1.0 · 25 Nov 2026
 
