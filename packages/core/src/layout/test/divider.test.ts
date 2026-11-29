@@ -133,7 +133,8 @@ describe("a divider beside a tucked stack", () => {
       shown: {},
     },
   });
-  const box = (r: ResolvedLayout, id: string) => r.panes.find((p) => p.id === id && !p.hidden)!.rect;
+  const box = (r: ResolvedLayout, id: string) =>
+    r.panes.find((p) => p.id === id && !p.hidden)!.rect;
 
   // The column people get from splitting the course's tabs: four panes whose minimums don't fit its height, two of
   // them tucked behind the second, one of those from beyond the pane under the stack.
@@ -169,10 +170,10 @@ describe("a divider beside a tucked stack", () => {
   it("starts where it is drawn: no jump on the first pixel of a drag", () => {
     const f = fit(1400, 800);
     const tree = freeze(
-      tucked(layout(pane("a", "list"), pane("b", "list", { size: { weight: 2 } }), pane("c", "list")), [
-        "a",
-        "b",
-      ]),
+      tucked(
+        layout(pane("a", "list"), pane("b", "list", { size: { weight: 2 } }), pane("c", "list")),
+        ["a", "b"],
+      ),
     );
     const before = core.resolve(tree, view("b"), ctx(f));
     const d = before.dividers.find((v) => v.parentId === "root")!;

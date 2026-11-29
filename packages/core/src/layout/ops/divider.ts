@@ -63,7 +63,11 @@ export function resizeDivider(
   // them by the room each has untucked, so a pane put back later comes back in proportion, not at its minimum.
   let untucked: ResolvedLayout | undefined;
   const roomOf = (child: LayoutNode) => {
-    untucked ??= resolve({ ...layout, overlay: { ...overlayOf(layout), tucks: [] } }, noFocus(), ctx);
+    untucked ??= resolve(
+      { ...layout, overlay: { ...overlayOf(layout), tucks: [] } },
+      noFocus(),
+      ctx,
+    );
     const ids = panes(child).map((p) => p.id);
     return extentIn(untucked, ids, owner.type) || extentOf(child);
   };
