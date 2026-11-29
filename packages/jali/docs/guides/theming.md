@@ -58,13 +58,15 @@ The tokens you are most likely to change:
 | `--jali-border`, `--jali-border-strong`, `--jali-control` | Lines between things; the edges of buttons and inputs |
 | `--jali-text`, `--jali-text-muted`, `--jali-text-subtle`, `--jali-text-faint` | Text, from strongest to faintest |
 | `--jali-pane-border`, `--jali-pane-border-focused`, `--jali-pane-shadow`, `--jali-pane-shadow-focused` | A pane's edge and shadow, at rest and focused. Set them once and the focused pane, a maximised one and a drag follow, with no rule for `[data-focused]` of your own |
-| `--jali-working`, `--jali-live`, `--jali-blocked`, `--jali-done`, `--jali-failed` | A pane's activity marks: working, live, needs-you and error (the rename field's error too). An error colours the pane's title and icon; it has no dot. The pane and its tab carry `data-activity` for your own styles, and `<JaliRoot parts={{ activity: MyMark }}>` draws a mark of your own in Jali's place ([Parts](../reference/parts.md)) |
+| `--jali-working`, `--jali-live`, `--jali-blocked`, `--jali-failed` | A pane's activity marks: working, live, needs-you and error (the rename field's error too). See [Activity marks](#activity-marks) |
+| `--jali-done` | A finished state, for status marks of your own. A pane's activity has none |
 | `--jali-radius`, `--jali-radius-control`, `--jali-radius-menu`, `--jali-radius-chip` | Corners of panes, controls, menus and the small things in headers, tabs and chips. Every corner reads one of them (a dialog is 1.2 × `--jali-radius`, rounded to a whole pixel), so setting all four to `0` or `2px` squares everything Jali draws |
 | `--jali-dialog-padding` | The space inside a dialog, between its edge and its content |
 | `--jali-z-fullscreen`, `--jali-z-menu`, `--jali-z-dialog` | What sits above what: a pane in full screen (50), menus (60) and dialogs (100). Raise them when your own navbar or modals sit higher |
 | `--jali-font`, `--jali-font-mono` | Type |
 | `--jali-text-xs`, `--jali-text-sm`, `--jali-text-md`, `--jali-text-lg`, `--jali-tracking` | The type scale every part reads (11, 12, 13 and 14px by default), and letter spacing. A wider face needs only these, not a size per part |
 | `--jali-icon-header`, `--jali-icon-tab`, `--jali-icon-menu`, `--jali-icon-shelf` | Icon sizes by place: a pane's header, a tab, menus, shelf chips. They size your own `icons` too, as long as your icon applies the `className` Jali passes it (Phosphor's, Lucide's and most sets' do) |
+| `--jali-tab-min` | The narrowest a tab gets in a strip too short for every title, before the strip scrolls (6rem): see [Tab widths](#tab-widths) |
 
 Every token, with its light and dark values, is in the [Tokens reference](../reference/tokens.md).
 
@@ -195,6 +197,64 @@ Every class Jali renders starts with `jali-`, so none collide with yours. [Parts
 ```
 
 With Tailwind, put rules like these in your stylesheet, in a layer after `jali`. Jali's parts don't take class names from your code.
+
+## Tab widths
+
+Three tokens size tabs, each read where it is used, so set them on `:root` or on any element around the panes: `--jali-tab-max-width`, the widest a tab gets (20rem); `--jali-tab-min`, the narrowest it gets in a strip too short for every title, before the strip scrolls (6rem); and `--jali-tab-pinned-width`, the widest a pinned tab gets (12rem). A tab squeezed below its whole title shows the pane's short title, if it has one ([Tab widths and short titles](layouts.md#tab-widths-and-short-titles)).
+
+```css filename="src/app.css"
+:root {
+  /* Short titles here are numbers ("#1024"): room for one and its close button. */
+  --jali-tab-min: 4.5rem;
+}
+```
+
+Set `--jali-tab-min` smaller when your short titles are short, so more tabs fit before the strip scrolls, or larger when a few letters of a title say too little.
+
+## Activity marks
+
+A pane that reports what it is doing (`useActivity`, in [Define a pane kind](pane-kinds.md#what-a-pane-reports)) shows it wherever the pane is named: its header, its tab, the pane switcher, the tab menus and the shelf. After the title it is a small dot in the activity's colour. An error draws no dot: the title and the pane's icon take the colour instead, and the title's tooltip says "Error". On the shelf and the "N folded" chip the mark is a shape as well as a colour, so no state is told by colour alone:
+
+| Activity | Colour | On the shelf |
+|---|---|---|
+| `loading` | `--jali-text-faint` | As `working` |
+| `working` | `--jali-working` | A spinning ring |
+| `live` | `--jali-live` | A dot in a halo, breathing slowly |
+| `needs-you` | `--jali-blocked` | "!" |
+| `error` | `--jali-failed` | A cross |
+
+Screen readers hear each state's word ("Working", "Needs you", "Error"), from `messages.pane`.
+
+**To restyle Jali's mark,** change its token, or select on `data-activity`. The pane, its title, its tab, its switcher entry and its menu item carry it, as does the mark itself (`.jali-activity`); the shelf's chip and its shape (`.jali-activity-shape`) carry the shelf's states, where `failed` stands for an error. Every one is listed in [Parts](../reference/parts.md).
+
+```css filename="src/activity.css"
+@layer components {
+  /* A pane that needs the person: its tab's title too. */
+  .jali-tab[data-activity="needs-you"] {
+    color: var(--jali-blocked);
+  }
+}
+```
+
+**To draw a mark of your own,** give `<JaliRoot>` a component as `parts.activity`. Jali renders it in its own mark's place, everywhere a mark goes, with the pane's `activity` (never `idle`), its `label` in the instance's words, and `shape`, which is `true` on the shelf and the "N folded" chip, where your mark should be a shape as well as a colour:
+
+```tsx filename="src/App.tsx"
+import { JaliRoot, type ActivityMarkProps } from "jali-layout/react";
+
+function ActivityMark({ activity, label, shape }: ActivityMarkProps) {
+  // On the shelf, the chip's own name says the state: the mark only shows it.
+  if (shape) return <span className="mark-shape" data-state={activity} aria-hidden />;
+  return (
+    <span className="mark-word" data-state={activity} role="img" aria-label={label}>
+      {label}
+    </span>
+  );
+}
+
+export const App = () => <JaliRoot jali={jali} parts={{ activity: ActivityMark }} />;
+```
+
+Your mark replaces Jali's dot and shape, not the error's colour: an erroring pane's title still takes `--jali-failed`, so leave it out of your mark or set the token. A mark that throws draws nothing, and the pane goes on.
 
 ## Your own icons
 

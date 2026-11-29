@@ -143,7 +143,8 @@ export const TOKEN_PURPOSE: Record<string, TokenInfo> = {
   "--jali-failed": {
     group: "Status",
     swatch: "color",
-    purpose: 'A pane reporting "error": its activity dot and the shelf\'s cross.',
+    purpose:
+      "A pane reporting \"error\": its title and icon, in its header, tab, switcher entry and menu item (it draws no dot), the shelf's cross, and the rename field's error.",
   },
   "--jali-done": {
     group: "Status",
