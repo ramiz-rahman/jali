@@ -46,8 +46,10 @@ describe("a tab's short title", () => {
     make();
     const t = tab("b");
     expect(t.querySelector(".jali-tab-title")!.textContent).toBe("Application 5 for Ada Lovelace");
-    const short = t.querySelector(".jali-tab-short")!;
-    expect(short.textContent).toBe("#5");
+    const short = t.querySelector<HTMLElement>(".jali-tab-short")!;
+    expect(short.dataset.text).toBe("#5");
+    // Until the tab is too narrow, the tab's text is its whole title alone.
+    expect(t.textContent).not.toContain("#5");
     expect(short.getAttribute("aria-hidden")).toBe("true");
     expect(t.getAttribute("aria-label")).toBe("Application 5 for Ada Lovelace");
     expect(t.title).toBe("Application 5 for Ada Lovelace");
@@ -70,6 +72,7 @@ describe("a tab's short title", () => {
     // A scroll of the strip measures it again, as a resize does.
     act(() => void tab("b").closest(".jali-tabs")!.dispatchEvent(new Event("scroll")));
     expect(tab("b").hasAttribute("data-short")).toBe(true);
+    expect(tab("b").querySelector(".jali-tab-short")!.textContent).toBe("#5");
   });
 
   it("is the pane's own: the model's title, the tab menus' and ⌘K's stay whole", () => {

@@ -75,6 +75,7 @@ function markShort(bar: HTMLElement) {
     // Both stay laid out in one place (tabs.css), so the whole title is measured while the short one shows.
     whole.style.visibility = on ? "hidden" : "";
     short.style.visibility = on ? "" : "hidden";
+    short.textContent = on ? (short.dataset.text ?? "") : "";
   }
 }
 

@@ -137,9 +137,13 @@ function TabFace(props: { tab: Tab; face: PaneFace; titleId: string | undefined 
           {props.face.title}
         </span>
         {props.face.short ? (
-          <span className="jali-tab-short" aria-hidden style={HIDDEN}>
-            {props.face.short}
-          </span>
+          // Its text is the strip's to put in while it shows (markShort), so the tab's text is its whole title.
+          <span
+            className="jali-tab-short"
+            data-text={props.face.short}
+            aria-hidden
+            style={HIDDEN}
+          />
         ) : null}
       </span>
       <Activity activity={props.face.activity} />
