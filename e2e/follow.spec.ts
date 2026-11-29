@@ -74,7 +74,7 @@ test.describe("A list's detail follows its selection", () => {
     await app.recordAnnouncements();
     for (let i = 0; i < 6; i++) await page.keyboard.press("j");
     await expect(app.heading("launch")).toHaveText("launch 1958 EPS");
-    const shown = (await app.announcements()).filter((m) => m.startsWith("Showing order"));
+    const shown = (await app.announcements()).filter((m) => m.startsWith("Showing launch"));
     expect(shown.length).toBeLessThan(6);
   });
 
