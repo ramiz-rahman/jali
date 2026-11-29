@@ -151,7 +151,7 @@ Jali passes these to `Component`:
 |---|---|
 | `params` | What to show, typed by the kind's `params`. |
 | `node` | The pane in the layout, with the full ref as `node.ref`. In the peek sheet it is a node that is not in the layout. |
-| `paused` | True while the pane is hidden: behind a tab, tucked, folded, or behind a maximised pane. |
+| `paused` | True while the pane is out of sight: behind a tab, tucked, folded, behind a maximised pane, or scrolled out of its row. See [Pause hidden panes](#pause-hidden-panes). |
 | `focused` | True while this pane has focus. |
 | `inPeek` | True when rendered in the peek sheet rather than a pane. |
 | `openBeside(ref)` | Open an object beside this pane. Focus stays here. A pane this one opened earlier for the same kind shows the new object instead. |
@@ -174,7 +174,7 @@ That box is also the pane's scroller (`overflow: auto`). Content taller than the
 
 Three hooks tell Jali about the pane they are called in:
 
-- `useActivity("loading")` shows `"loading"`, `"working"`, `"live"`, `"needs-you"`, `"error"` or `"idle"` in the header, tab and shelf. Use `"working"` for work the person waits on. Use `"live"` for work that is meant to go on, such as a recording or playback: it shows a slowly breathing dot instead of a spinner, and reads "Live".
+- `useActivity("loading")` shows `"loading"`, `"working"`, `"live"`, `"needs-you"`, `"error"` or `"idle"` in the header, tab and shelf. Use `"working"` for work the person waits on. Use `"live"` for work that is meant to go on, such as a recording or playback: it shows a slowly breathing dot instead of a spinner, and reads "Live". An error draws no dot: the pane's title and icon turn the error colour. [Activity marks](theming.md#activity-marks) shows how to restyle the marks or draw your own.
 - `useUnsaved(dirty && "an unsaved note")` reports work the person would lose.
 - `useCommands([...])` adds commands to ⌘K while the pane is focused.
 
@@ -267,7 +267,7 @@ export const session = definePane("session", {
 });
 ```
 
-**To name a pane from its data,** call `useTitle(name)` in the pane. "Ada Okafor" then replaces "Customer 7" in the header, the tab, the shelf, ⌘K and announcements. The kind's `title` comes back when the component unmounts, when the pane shows another object, or when you pass `null`. The title is not saved. In the peek sheet, the sheet's own content's `useTitle` names it first, then a pane showing the same object, then the kind's `title` ([`useTitle`](../reference/react.md#usetitle)).
+**To name a pane from its data,** call `useTitle(name)` in the pane. "Ada Okafor" then replaces "Customer 7" in the header, the tab, the shelf, ⌘K and announcements. The kind's `title` comes back when the component unmounts, when the pane shows another object, or when you pass `null`. The title is not saved. A long title can also give a short one for a squeezed tab, `useTitle(name, { short: "#7" })`: see [Tab widths and short titles](layouts.md#tab-widths-and-short-titles). In the peek sheet, the sheet's own content's `useTitle` names it first, then a pane showing the same object, then the kind's `title` ([`useTitle`](../reference/react.md#usetitle)).
 
 `src/panes/customer.tsx`
 
@@ -333,6 +333,26 @@ function OrderStatus() {
     return () => clearInterval(timer);
   }, [paused]);
   return null;
+}
+```
+
+A hook that your panes and your own chrome both use can't call `usePane`, which throws outside a pane. Call `usePaused()` instead: inside a pane it is the pane's `paused`, and outside one it is `false`. The hook then needs no prop passed down to it:
+
+```tsx
+import { useEffect, useState } from "react";
+import { usePaused } from "jali-layout/react";
+
+// Read in a pane and in the top bar alike; in a pane, it stops out of sight.
+export function useUnreadCount(): number {
+  const paused = usePaused();
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (paused) return;
+    const source = new EventSource("/api/unread");
+    source.onmessage = (event) => setCount(Number(event.data));
+    return () => source.close();
+  }, [paused]);
+  return count;
 }
 ```
 

@@ -110,7 +110,7 @@ Folded panes wait behind one **N folded** chip at the end of the tab strip, neve
 
 <h3 id="pane-cap">Pane cap</h3>
 
-The pane cap is the most panes shown at once, 8 by default. Past it, the oldest pane that is not kept or focused becomes a tab, even when there is room.
+The pane cap is the most panes shown at once, 8 by default. Past it, the oldest pane that is not kept or focused becomes a tab, even when there is room. A preset shows all its panes, whatever the cap ([The pane cap](../learn/fitting.md#the-pane-cap)).
 
 <h3 id="one-at-a-time">One pane at a time</h3>
 

@@ -63,7 +63,7 @@ List what the pane can do in ⌘K with `useCommands([...])`, on every render. It
 
 ### 8. Pause while hidden
 
-A pane gets `paused: true` while it is out of sight: behind a tab, tucked, folded or behind a maximised pane. Stop polling, timers and live subscriptions while paused, and keep the pane's state. The pane stays mounted, so nothing needs to reload when it comes back.
+A pane gets `paused: true` while it is out of sight: behind a tab, tucked, folded, behind a maximised pane or scrolled out of its row. Stop polling, timers and live subscriptions while paused, and keep the pane's state. The pane stays mounted, so nothing needs to reload when it comes back. A hook deeper in the pane, or one your own chrome shares, reads the same flag with `usePaused()`, which is `false` outside a pane.
 
 <Code code={paused} filename="clock.tsx" highlight="7-11" />
 
