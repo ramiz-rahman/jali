@@ -65,13 +65,21 @@ test.describe("Move: drag by the grip", () => {
   }) => {
     await app.open();
     await app.drag("rocket", "launches", "centre", { release: false });
-    const label = (await page.locator(".jali-drop-label").boundingBox())!;
-    const chip = (await app.dragChip().boundingBox())!;
-    const overlaps =
-      chip.x < label.x + label.width &&
-      chip.x + chip.width > label.x &&
-      chip.y < label.y + label.height &&
-      chip.y + chip.height > label.y;
+    // The label is drawn once the pointer reaches the drop, and its zone may be redrawn a frame later (a new node in
+    // the same tick): measure both in one read, retried until the label is there, so a read never falls between.
+    await expect(app.dragChip()).toBeVisible();
+    let overlaps: boolean | undefined;
+    await expect
+      .poll(
+        async () =>
+          (overlaps = await page.evaluate(() => {
+            const l = document.querySelector(".jali-drop-label")?.getBoundingClientRect();
+            const c = document.querySelector(".jali-drag-chip")?.getBoundingClientRect();
+            if (!l || !c || !l.width) return undefined;
+            return c.x < l.right && c.right > l.x && c.y < l.bottom && c.bottom > l.y;
+          })),
+      )
+      .not.toBeUndefined();
     expect(overlaps).toBe(false);
     const dragged = app.pane("rocket");
     expect(await dragged.evaluate((e) => getComputedStyle(e).boxShadow)).toBe("none");
