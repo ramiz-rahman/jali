@@ -14,13 +14,19 @@ import { agreeOnArrival } from "./actions/follow";
 
 /** Put the first state in place before the first render: the address's layout if it has one, fitted to the window. */
 export function boot(store: JaliStore) {
+  const own = store.get().layout;
   // A feature's work before the first render: urlSync opens the address's layout.
   for (const f of store.env.features ?? []) f.boot?.(store);
   const panes = () => core.tree.panes(store.get().layout.root);
   store.actions.noteOpen(panes().map((p) => p.ref));
   const s = store.get();
-  const layout = core.refit(s.layout, s.view, store.ctx());
-  const first = panes()[0]?.id;
+  const ctx = store.ctx();
+  // Still on the preset's own layout (no address took its place): the pane it starts in has focus, its tab shown, and
+  // the layout is fitted around it, so a phone shows it. Else the first pane.
+  const start = s.layout === own && !s.view.focused ? store.startsIn : undefined;
+  const view = start ? { ...s.view, focused: start, focusHistory: [start] } : s.view;
+  const layout = core.refit(start ? core.reveal(s.layout, start, ctx) : s.layout, view, ctx);
+  const first = start ?? panes()[0]?.id;
   // The lists' selections agree with what their followers show (a link has done it already).
   const selection = agreeOnArrival(store.env, layout, s.selection, s.selectionOf);
   // Saved pane state is only for panes that show the object it was saved for; selections belong to their lists.
@@ -30,9 +36,11 @@ export function boot(store: JaliStore) {
     layout,
     ...owned,
     ...selected,
-    ...(!s.view.focused && first
-      ? { view: { ...s.view, focused: first, focusHistory: [first] } }
-      : {}),
+    ...(!view.focused && first
+      ? { view: { ...view, focused: first, focusHistory: [first] } }
+      : view !== s.view
+        ? { view }
+        : {}),
   });
   // What came from storage and the arriving layout shows is in step with storage; the rest stays there, untouched
   // (another tab's panes), and is never written over by this one.

@@ -42,10 +42,13 @@ export function preset(x: Snapshot, id: string | undefined, own = false): Outcom
     { focused: initial, focusHistory: initial ? [initial] : [] },
     ctx,
   );
-  const first = startPane(p, fitted) ?? core.tree.panes(fitted.root)[0]?.id;
+  const start = startPane(p, fitted);
+  const first = start ?? core.tree.panes(fitted.root)[0]?.id;
   const view: ViewState = first ? { focused: first, focusHistory: [first] } : { focusHistory: [] };
+  // The pane people start in is on screen, not only focused: its tab is the one shown.
+  const shown = start ? core.reveal(fitted, start, ctx) : fitted;
   // A list that stays (the same id) keeps its selection: it and its new followers agree, the layout's word first.
-  const { layout, selection } = agreeWithSelection({ s, ctx, env }, fitted, view);
+  const { layout, selection } = agreeWithSelection({ s, ctx, env }, shown, view);
   const panes = core.tree.panes(layout.root);
   const recent = withRecent(env.kinds, s.recent, panes.map((p) => p.ref).reverse());
   return intoFreeLayout(x, {

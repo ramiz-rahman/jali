@@ -54,7 +54,7 @@ import { modelCache, type Model } from "./model";
 import type { Settings } from "./settings";
 import type { PagePrefs } from "./page-prefs";
 import { pageEngineOf, type ItemId, type ViewMode, type ProfileBase } from "../profile";
-import { presetById, PHONE_BELOW, type Env, type Preset } from "../env";
+import { presetById, PHONE_BELOW, startPane, type Env, type Preset } from "../env";
 import { browserStorage, type StoragePort } from "../ports";
 import { focusPane } from "../dom/focus";
 import { createDom, type JaliDom } from "../dom/scope";
@@ -318,6 +318,9 @@ export interface JaliStore {
   on<E extends JaliEvent>(event: E, handler: (event: JaliEvents[E]) => void): () => void;
   /** The instance as an app sees it: what `createJali` returns. */
   jali: Jali;
+  /** On a preset's own first layout, the pane it starts in (`PresetOptions.focus`): boot focuses and reveals it,
+   *  unless the address brought a layout of its own. */
+  startsIn: NodeId | undefined;
   /** The host's close guard in use (`deps.beforeClose`). `createJali` sets it once the first layout is in place. */
   guard: BeforeClose | undefined;
   announce(text: string): void;
@@ -634,6 +637,7 @@ export function createJaliStore(deps: JaliConfig): JaliStore {
     // Once destroyed, a raw write lands nowhere either: a handle kept past the instance changes nothing.
     set: (patch) => (life.ended() ? undefined : batch(() => write(patch))),
     jali: undefined as unknown as Jali,
+    startsIn: first.preset && startPane(first.preset, first.layout),
     guard: beforeClose,
     focusHeld: false,
     on: events.on,
