@@ -46,7 +46,6 @@
     "duplicate-export:clone:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
     "duplicate-export:close:packages/core/src/actions/close.ts|packages/core/src/layout/ops/close.ts",
     "duplicate-export:closeOthers:packages/core/src/actions/close.ts|packages/core/src/layout/ops/close.ts",
-    "duplicate-export:day:examples/trips/src/panes/day/day.tsx|examples/trips/src/ui/format.ts",
     "duplicate-export:find:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
     "duplicate-export:fitLayout:packages/core/src/layout/fit/refit.ts|packages/core/src/layout/test/legacy-fit/refit.ts",
     "duplicate-export:isSplit:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
