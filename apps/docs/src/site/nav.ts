@@ -20,6 +20,7 @@ const NAV: NavSection[] = [
       { path: "/get-started/quickstart" },
       { path: "/get-started/key-concepts" },
       { path: "/get-started/coding-agents" },
+      { path: "/get-started/upgrading" },
     ],
   },
   {

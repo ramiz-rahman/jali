@@ -12,6 +12,7 @@ Written from the docs site by tooling/agent-docs.mjs; don't edit these files.
 - [Quickstart](get-started/quickstart.md): Build the smallest Jali app, a note whose button opens the next note beside it.
 - [Key concepts](get-started/key-concepts.md): Every word Jali uses, defined in a sentence or two, most with an example or a picture.
 - [Using Jali with coding agents](get-started/coding-agents.md): The rules a coding agent, or a person, should follow when adding Jali to an app.
+- [Upgrading to 0.2.0](get-started/upgrading.md): What changes for an app moving from Jali 0.1.0 to 0.2.0, what is new, and the few calls an adapter or a hand-made store must change.
 
 ## Learn
 
