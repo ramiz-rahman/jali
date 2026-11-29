@@ -3,8 +3,9 @@
  * useCommands, useTitle, usePaneAttributes) keeps its own report in `paneReports`; the six maps the rest of the
  * instance reads (`activity`, `unsaved`, `paneCommands`, `titles`, `shortTitles`, `paneAttributes`) are made from
  * those reports here, and nowhere else. A report changed, a pane closed, a pane showing another object, work discarded: each changes the
- * reports, and the maps follow from them (`withMaps`). A map, and each pane's entry in it, keeps its object while what
- * it says is unchanged, so a part that reads one pane's title doesn't render for another pane's activity.
+ * reports, and every write that changes them makes the maps again (`keptReportMaps`, state/invariants.ts), so a
+ * writer only ever writes the reports. A map, and each pane's entry in it, keeps its object while what it says is
+ * unchanged, so a part that reads one pane's title doesn't render for another pane's activity.
  *
  * Two lifetimes: a title and attributes describe the object a pane shows, so they go when the pane shows another
  * (`OF_OBJECT`); activity, unsaved work and commands belong to the content mounted in the pane, which stays mounted
@@ -235,7 +236,7 @@ function mapOf<T>(
 }
 
 /** The six maps `reports` make, each keeping its object (and each entry its own) from `prev` while unchanged. */
-function reportMaps(reports: Reports, prev: ReportMaps): ReportMaps {
+export function reportMaps(reports: Reports, prev: ReportMaps): ReportMaps {
   const ids = Object.keys(reports);
   const merged = new Map(ids.map((id) => [id, mergeReports(Object.values(reports[id]!))]));
   const gave = (id: NodeId, f: Field) =>
@@ -265,16 +266,6 @@ function reportMaps(reports: Reports, prev: ReportMaps): ReportMaps {
       sameRecord,
     ),
   };
-}
-
-/** A patch that puts `reports` in place with the maps made from them: only what changed. */
-export function withMaps(s: ReportMaps & { paneReports: Reports }, reports: Reports) {
-  const maps = reportMaps(reports, s);
-  const patch: Partial<UiState> = {};
-  if (reports !== s.paneReports) patch.paneReports = reports;
-  for (const k of Object.keys(maps) as (keyof ReportMaps)[])
-    if (maps[k] !== s[k]) (patch as Record<string, unknown>)[k] = maps[k];
-  return patch;
 }
 
 /** The caller a direct report (`store.actions.setUnsaved`, `setTitle`, … from an adapter or a test) is kept under:

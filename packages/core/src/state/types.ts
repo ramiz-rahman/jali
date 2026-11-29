@@ -123,8 +123,8 @@ export interface UiState {
    *  Not saved; cleared, like a title, when the pane closes or shows another object. */
   paneAttributes: Record<NodeId, PaneAttributes>;
   /** What each caller of the pane hooks reports, per pane and caller: the one source of `activity`, `unsaved`,
-   *  `paneCommands`, `titles`, `shortTitles` and `paneAttributes`, which are made from it (state/reports.ts) and written nowhere
-   *  else. */
+   *  `paneCommands`, `titles`, `shortTitles` and `paneAttributes`, which are made from it on every write that changes it
+   *  (state/reports.ts, state/invariants.ts) and written nowhere else. */
   paneReports: Record<NodeId, Record<string, PaneReport>>;
   /** Each pane's own state (usePaneState): JSON values, kept through folds, tabs and reloads, dropped on close. */
   paneState: Record<NodeId, Record<string, unknown>>;

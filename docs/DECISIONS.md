@@ -2716,3 +2716,20 @@ who has read one example finds their way in another, and can tell what a part ma
 - **`consumers`:** a deprecated alias of a type is answered for by the type it names: no example should be written
   with a name kept for old code (`tooling/consumers.mjs`). Without the `@deprecated` tag, the alias fails as before.
 - **API:** docs/MIGRATION.md, 0.2.0, "A curated page's names".
+
+## 29 Nov 2026 · The report maps follow the reports on every write (core review, step 12)
+
+- **Why:** the six maps made from what panes report (`activity`, `unsaved`, `paneCommands`, `titles`, `shortTitles`,
+  `paneAttributes`) were said to be "written nowhere else", but each writer of `paneReports` had to call `withMaps`
+  itself (`actions/content.ts`, `state/commit/land.ts`), and a discard wrote the reports without it, relying on the
+  layout change that comes with one.
+- **Now:** writers write only `paneReports`. `keptReportMaps`, first in the list of what holds after every write
+  (`state/invariants.ts`), makes the maps again whenever the reports changed, keeping each map's object, and each
+  pane's entry, while what it says is unchanged. Every write goes through it, a proposal's steps included, so a later
+  step of the same change reads maps that agree with the reports. `withMaps` is gone.
+- **Not done: the review's selector.** Its Move 4 drops the six fields from `UiState` and reads them through a
+  memoised `mapsOf(s)`. The fields stay: `UiState` is the adapter's, read by React's subscriptions and about 70 test
+  sites, and a selector needs a per-store memory of the last maps to keep their identity (the render-count tests fail
+  without it). Deriving them where the state is written gives the same guarantee with no read changed.
+- **Tests:** `packages/core/tests/pane-reports.test.ts` (a write of the reports alone makes the maps), and the
+  render-count tests as they were.

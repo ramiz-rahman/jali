@@ -6,6 +6,7 @@ import * as core from "../layout/engine";
 import type { LayoutContext } from "../layout/types";
 import { PHONE_BELOW, type Env } from "../env";
 import { objectKey } from "./pane-state";
+import { reportMaps } from "./reports";
 import type { UiState } from "./types";
 
 /**
@@ -53,6 +54,14 @@ function keptFullScreen(_env: Env, prev: UiState, next: UiState): UiState {
   return gone || unzoomed ? { ...next, fullScreen: undefined } : next;
 }
 
+/** The maps made from what panes report follow the reports, whoever wrote them (state/reports.ts): each keeps its
+ *  object while what it says is unchanged. */
+function keptReportMaps(_env: Env, prev: UiState, next: UiState): UiState {
+  return next.paneReports === prev.paneReports
+    ? next
+    : { ...next, ...reportMaps(next.paneReports, prev) };
+}
+
 /** `s` refitted to its room, once every kind it shows is known. */
 function refitLayout(env: Env, s: UiState): UiState {
   const known = env.kinds.registry();
@@ -62,10 +71,11 @@ function refitLayout(env: Env, s: UiState): UiState {
 }
 
 /**
- * What holds after every write, in order: a mode that belongs to a pane, or to its object, ends with it. A new such
- * mode is one more entry.
+ * What holds after every write, in order: the maps made from the panes' reports follow them, and a mode that belongs
+ * to a pane, or to its object, ends with it. A new such mode is one more entry.
  */
 const KEPT: readonly ((env: Env, prev: UiState, next: UiState) => UiState)[] = [
+  keptReportMaps,
   keptRenaming,
   keptResizeMode,
   keptFullScreen,

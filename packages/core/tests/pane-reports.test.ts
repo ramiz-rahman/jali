@@ -31,6 +31,16 @@ describe("pane reports", () => {
     expect(store.get().paneReports).toEqual({});
   });
 
+  it("make the maps on any write of the reports alone: a writer never writes them", () => {
+    const store = storeOf(make());
+    store.set({ paneReports: { a: { editor: { seq: 1, unsaved: "a draft", title: "Draft" } } } });
+    expect(store.get().unsaved).toEqual({ a: "a draft" });
+    expect(store.get().titles).toEqual({ a: "Draft" });
+    store.set({ paneReports: {} });
+    expect(store.get().unsaved).toEqual({});
+    expect(store.get().titles).toEqual({});
+  });
+
   it("keep the maps of panes a report doesn't touch, entry by entry", () => {
     const store = storeOf(make());
     store.actions.setTitle("a", "Quarterly");

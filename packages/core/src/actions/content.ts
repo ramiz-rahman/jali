@@ -2,15 +2,21 @@
 export { mergeReports, type PaneReport, type PaneReportPatch } from "../state/reports";
 import type { NodeId, ObjectRef } from "../layout/types";
 import { each, refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
-import { DIRECT, DIRECT_SEQ, withMaps, withReport, type PaneReportPatch } from "../state/reports";
+import {
+  DIRECT,
+  DIRECT_SEQ,
+  mergeReports,
+  withReport,
+  type PaneReportPatch,
+} from "../state/reports";
 import { follow } from "./follow";
 import { say } from "../state/messages";
 import { own } from "../own";
 import { objectKey, paneStateFor } from "../state/pane-state";
 
 /**
- * One caller's report for pane `id` (`patch: null` when the caller unmounts). The reports and the maps made from them
- * change together (state/reports.ts). A following detail held on its object by unsaved work (actions/follow.ts)
+ * One caller's report for pane `id` (`patch: null` when the caller unmounts). The maps made from the reports follow
+ * them (state/reports.ts). A following detail held on its object by unsaved work (actions/follow.ts)
  * catches up with its list's selection as soon as the work is gone: a separate part, so the report stands even if
  * the catch-up is refused.
  */
@@ -25,10 +31,10 @@ export function reportPane(
   if (!p) return null;
   const reports = withReport(s.paneReports, id, caller, seq, patch);
   if (reports === s.paneReports) return null;
-  const next = withMaps(s, reports);
-  const change: Change = { op: "patch", patch: next };
+  const change: Change = { op: "patch", patch: { paneReports: reports } };
   const saved =
-    own(s.unsaved, id) !== undefined && own(next.unsaved ?? s.unsaved, id) === undefined;
+    own(s.unsaved, id) !== undefined &&
+    !mergeReports(Object.values(own(reports, id) ?? {})).unsaved;
   const sel = saved && p.follows && p.linkedTo ? own(s.selection, p.linkedTo) : undefined;
   return sel ? each(change, (y: Snapshot) => follow(y, p.linkedTo!, sel.ref, id)) : change;
 }

@@ -9,7 +9,7 @@ import type { PaneKinds } from "../../kinds/registry";
 import { own } from "../../own";
 import { say } from "../messages";
 import { closedPanes, pruneUndo } from "../undo";
-import { discardedReports, prunedReports, withMaps } from "../reports";
+import { discardedReports, prunedReports } from "../reports";
 import { ownedPaneState, ownedSelection } from "../pane-state";
 import type { UiState } from "../types";
 import {
@@ -52,9 +52,9 @@ function prunePanes(
   prior: UiState,
 ): Partial<UiState> {
   // What panes reported goes with the pane, and what described its object goes when it shows another
-  // (state/reports.ts); the maps made from the reports follow them.
+  // (state/reports.ts); the maps made from the reports follow them (state/invariants.ts).
   const d = paneDiff(s.layout, layout);
-  const reports = withMaps(prior, prunedReports(s.paneReports, d.after, d.replaced));
+  const paneReports = prunedReports(s.paneReports, d.after, d.replaced);
   // A pane's own state stays while a pane with its id shows its object, here or in the undo stack; a list's selection
   // stays with the list it was made in (state/pane-state.ts).
   const owned = ownedPaneState(s, kinds, layout, closedPanes(undo));
@@ -64,7 +64,7 @@ function prunePanes(
     ...(selected.selection !== s.selection || selected.selectionOf !== s.selectionOf
       ? selected
       : {}),
-    ...reports,
+    ...(paneReports !== s.paneReports ? { paneReports } : {}),
   };
 }
 
