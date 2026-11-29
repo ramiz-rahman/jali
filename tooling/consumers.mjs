@@ -13,6 +13,8 @@
  *   `Partial<JaliOptions>` passed along) gives no option a value: only a literal's own properties count.
  * - every type an app entry exports, named by an example (in a type, too) or reachable from a public value's
  *   signature: what a function takes and returns, an un-annotated constant's shape, and the types those name in turn.
+ *   A deprecated alias of a type (`@deprecated`, `type Old = New`) is kept for code written before a rename, so the
+ *   type it names answers for it.
  *
  * The app entries are every entry but `jali-layout/adapter`: that one is for people writing a framework adapter, may change in
  * any minor version, and no app imports it (tooling/public-types.mjs leaves it out the same way).
@@ -354,8 +356,22 @@ for (const [set, options] of Object.entries(optionSets))
         `${call} option ${o.name} (${declaredAt(o.symbol)}) is given by no example${note(o.name, call)}`,
       );
     }
-for (const [id, t] of types)
-  if (!typeWitness.has(id) && !reached.has(id))
+/**
+ * A deprecated alias (`/** @deprecated Use New. *\/ type Old<…> = New<…>`) is there for code written before the rename,
+ * so no example should name it: the type it names answers for it.
+ */
+const successorOf = (symbol) => {
+  const node = declOf(symbol);
+  const lead = node?.getSourceFile().text.slice(node.pos, node.getStart(node.getSourceFile()));
+  return /@deprecated\b/.test(lead) && node.type?.typeName
+    ? original(checker.getSymbolAtLocation([node.type.typeName])[0])
+    : undefined;
+};
+const covered = (symbol) =>
+  !!symbol &&
+  (typeWitness.has(symbol.id) || reached.has(symbol.id) || covered(successorOf(symbol)));
+for (const t of types.values())
+  if (!covered(t.symbol))
     missing.push(
       `${t.entry}: type ${t.name} (${declaredAt(t.symbol)}) is named by no example and reached by no public value's signature`,
     );
