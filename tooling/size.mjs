@@ -71,6 +71,12 @@ const FEATURE_FILES = {
   pressed: ["react/src/features/pressed.ts", "core/src/features/pressed.ts"],
   page: [
     "core/src/page/engine.ts",
+    "core/src/page/modes.ts",
+    "core/src/page/views.ts",
+    "core/src/page/policy.ts",
+    "core/src/page/commands.ts",
+    "core/src/page/layouts.ts",
+    "core/src/page/state.ts",
     "core/src/page/messages.ts",
     "react/src/page/PageBar.tsx",
     "react/src/page/PageTabs.tsx",
