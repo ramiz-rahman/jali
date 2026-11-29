@@ -73,7 +73,11 @@ function Lessons({ node, select, openBeside }: PaneProps) {
             const read = stepsRead(progress, l);
             const n = l.steps.length;
             const steps =
-              read === 0 ? `${n} steps` : read < n ? `${read} of ${n} steps read` : `all ${n} steps read`;
+              read === 0
+                ? `${n} steps`
+                : read < n
+                  ? `${read} of ${n} steps read`
+                  : `all ${n} steps read`;
             return { value: l.id, label: l.title, meta: `${l.minutes} min · ${steps}` };
           })}
         />

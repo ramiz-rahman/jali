@@ -28,13 +28,7 @@ import type { Capture, Packet } from "#src/packets/types.ts";
 import { FLAG_MEANS, isRetransmission } from "#src/packets/tcp-analysis.ts";
 import { bare, listMove } from "#src/ui/lib/keys.ts";
 import { Empty } from "#src/ui/molecules/states.tsx";
-import {
-  CaptureGate,
-  OpenButton,
-  RecordSteps,
-  useOpenCapture,
-  type OpenCapture,
-} from "../capture";
+import { CaptureGate, OpenButton, RecordSteps, useOpenCapture, type OpenCapture } from "../capture";
 import { openFollower } from "../lab";
 import { bytes } from "../bytes";
 import { compare } from "../compare";
