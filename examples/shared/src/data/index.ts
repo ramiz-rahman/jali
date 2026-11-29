@@ -20,9 +20,13 @@ export function createDataLayer(): DataLayer {
     init: Promise<void> | undefined;
   const index = new Map<string, Set<string>>();
   const primaryKeys = new Map<TableName, string[]>();
-  // A result let go (past the store's budget) stops being tracked too.
+  // A result let go (past the store's budget) stops being tracked too, and its pages are read again: a pane showing
+  // one hears it was let go (UnknownRun), instead of showing rows the visit no longer has.
   const results = createResultStore({
-    dropped: (runId) => index.delete(hashKey(keys.result(runId))),
+    dropped: (runId) => {
+      index.delete(hashKey(keys.result(runId)));
+      void queryClient.invalidateQueries({ queryKey: keys.result(runId) });
+    },
   });
   const call = async <T extends Record<string, unknown>>(sql: string, params: unknown[] = []) => {
     fetches++;

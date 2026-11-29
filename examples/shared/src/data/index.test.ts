@@ -208,4 +208,21 @@ describe("data layer", () => {
     expect(changed).toContainEqual({ table: "products", id: "1" });
     expect(changed).toContainEqual({ table: "audit_log", id: "121" });
   });
+
+  it("a result let go is read again where a pane shows it, and says so", async () => {
+    // Two results of 60,000 rows are past the budget (100,000): the first is let go once the second is kept.
+    const big = "select n from generate_series(1, 60000) as n";
+    const first = await api.run(big);
+    const page = new QueryObserver(queryClient, {
+      queryKey: keys.resultPage(first.runId, 0, 10),
+      queryFn: () => api.resultRows(first.runId, 0, 10),
+    });
+    const seen: unknown[] = [];
+    const off = page.subscribe((r) => seen.push(r.error ?? r.data));
+    await expect.poll(() => page.getCurrentResult().data?.length).toBe(10);
+    await api.run(big);
+    await expect.poll(() => page.getCurrentResult().error?.name).toBe("UnknownRun");
+    expect((page.getCurrentResult().error as { why?: string }).why).toBe("let-go");
+    off();
+  });
 });
