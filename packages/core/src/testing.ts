@@ -14,7 +14,7 @@
  */
 import { createJali, type JaliOptions } from "./create-jali";
 import type { PaneKindBase, RefOf } from "./kinds/define";
-import type { ProfileBase } from "./page/profile";
+import type { PageBase } from "./page/definition";
 import { memoryLocation, memoryStorage } from "./ports";
 import { urlSync } from "./url/feature";
 import { storeOf, type AnyJali, type Jali, type PageOf } from "./state/instance";
@@ -26,7 +26,7 @@ import { paneStateFor } from "./state/pane-state";
 export interface TestJaliOptions<
   D extends PaneKindBase,
   L extends PaneKindBase,
-  P extends ProfileBase<any, any> | null | undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
+  P extends PageBase<any, any> | null | undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
 > extends JaliOptions<D, L, P> {
   /** The address the instance opens on, as a link would (`"?l=…"`). Default: none. */
   search?: string | undefined;
@@ -65,7 +65,7 @@ export function testJaliOptions({
 export function createTestJali<
   const D extends PaneKindBase,
   const L extends PaneKindBase = never,
-  const P extends ProfileBase<any, any> | null | undefined = undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
+  const P extends PageBase<any, any> | null | undefined = undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
 >({
   search,
   ...options

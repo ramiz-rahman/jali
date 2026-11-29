@@ -138,12 +138,12 @@ export { tuckHome } from "./actions/tuck";
 export {
   besidePreview,
   definePageEngine,
-  investigation,
+  openedPanes,
   pageEngine,
   pageTabState,
 } from "./page/engine";
 
-// ---------- pane kinds, profiles and pane chrome ----------
+// ---------- pane kinds, pages and pane chrome ----------
 export { linkLayout, linkRef, readLayout, readRef, keepOwnParams } from "./url/link-params";
 export { checkRef } from "./kinds/check-ref";
 export { createPaneKinds, type PaneKinds } from "./kinds/registry";
@@ -166,12 +166,12 @@ export {
   PAGE,
   asItem,
   pageEngineOf,
-  roleOf,
+  viewOf,
   type BesidePreview,
   type OpenPage,
   type PageEngine,
   type PageOpening,
-} from "./page/profile";
+} from "./page/definition";
 export { PHONE_BELOW, presetById, shownTitle, titleOf, type Env, type Preset } from "./env";
 export { CHROME, chromeOf, type Chrome, type Presentation } from "./present/chrome";
 export { tabGroups, type TabGroups } from "./present/tab-groups";

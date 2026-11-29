@@ -10,7 +10,7 @@
  */
 import type { Edge, NodeId } from "../layout/types";
 import type { LayoutInput } from "../layout/build";
-import type { OpenPage, PageEngine } from "../page/profile";
+import type { OpenPage, PageEngine } from "../page/definition";
 import type { Jali } from "../state/instance";
 import {
   DONE,
@@ -122,7 +122,7 @@ export type PageSteps = Pick<
 /** A step of the curated page's engine, as a step of the instance: each part is the page's own, and without a page
  *  it is refused (`"unavailable"`). */
 function pageStep<K extends keyof PageSteps>(name: K): Step<StepArgsOf<PageSteps[K]>> {
-  const of = (x: Snapshot) => x.env.page?.[name] as Step | undefined;
+  const of = (x: Snapshot) => x.env.pageEngine?.[name] as Step | undefined;
   return {
     check: (x, ...a) => {
       const step = of(x);

@@ -320,7 +320,7 @@ export function createTestStore(
     {
       kinds: testKinds(),
       launcher: launcher.kind,
-      profile: loanReview,
+      page: loanReview,
       presets: presets.map((p) => ({
         id: p.id,
         label: p.label,

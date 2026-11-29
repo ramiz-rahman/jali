@@ -120,7 +120,7 @@ export function createUrlSync({
     const r = readSearch(searchWith("", s, keys, encode), kindsNow(), keys);
     if (!s.page) return !!r && "layout" in r;
     const opened = core.tree.panes(s.layout.root).filter((p) => !p.role).length;
-    return !!r && "page" in r && r.page.investigation.length === opened;
+    return !!r && "page" in r && r.page.opened.length === opened;
   };
   /** The same, keeping the sizes on the device; undefined (nothing written, nothing kept) when the address would be
    *  one no instance reads back whole. It never is from an action (they are refused first): only from a start-up

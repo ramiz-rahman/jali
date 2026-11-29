@@ -575,7 +575,7 @@ A command a pane adds to the palette while it is focused (`useCommands`). `keys`
 type ItemId = string | number
 ```
 
-A curated page's item id: a number, or a string such as a UUID or a slug. See `firstItem` under `ProfileBase`.
+A curated page's item id: a number, or a string such as a UUID or a slug. See `firstItem` under `PageBase`.
 
 ### PaneActivity
 
@@ -597,12 +597,12 @@ interface PaneErrorInfo { pane: NodeId | null; ref: ObjectRef }
 
 Which pane failed, for `createJali({ onPaneError })`: its id (`null` in the peek sheet) and the ref it was showing.
 
-### ProfileBase
+### PageBase
 
 *type*, from `jali-layout`
 
 ```ts
-interface ProfileBase<R extends RoleBase = RoleBase, I extends ItemId = ItemId>
+interface PageBase<V extends RoleBase = RoleBase, I extends ItemId = ItemId>
 ```
 
 A curated page about one item (a loan application), framework-free. In React, `definePage` makes a `Page`, which adds the rail and header.
@@ -615,15 +615,25 @@ A curated page about one item (a loan application), framework-free. In React, `d
 
 - **`itemNoun`** (`string`, required): The singular noun for an item ("application").
 
-- **`roles`** (`R[]`, required): The views, in tab order.
+- **`roles`** (`V[]`, required): The views, in tab order.
 
 - **`home`** (`string`, required): The view Single opens on.
 
-- **`build`** (`(item: I) => LayoutInput`, required): Split view's designed layout. Every role is in the tree, as a pane whose `id` and `role` are the role's id; those not shown at first are `hidden`.
+- **`build`** (`(item: I) => LayoutInput`, required): Split view's designed layout. Every view is in the tree, as a pane whose `id` and `role` are the view's id; those not shown at first are `hidden`.
 
-- **`bind`** (`(item: I) => Record<string, ObjectRef>`, required): What each role shows for an item. Another item swaps these in place. It runs inside every page action, so it answers at once: it names objects, and their panes load them. Ids only your data knows are read before `createJali` (see [Curated pages](../../learn/curated-pages.md#when-a-views-object-comes-from-your-data)).
+- **`bind`** (`(item: I) => Record<string, ObjectRef>`, required): What each view shows for an item. Another item swaps these in place. It runs inside every page action, so it answers at once: it names objects, and their panes load them. Ids only your data knows are read before `createJali` (see [Curated pages](../../learn/curated-pages.md#when-a-views-object-comes-from-your-data)).
 
 - **`firstItem`** (`I`, required): The item the page opens on. Its type (number or string) is the type of every item id the page is given: a link's `"4"` comes back as `4` when `firstItem` is a number.
+
+### ProfileBase
+
+*type*, from `jali-layout`
+
+```ts
+type ProfileBase<R extends RoleBase = RoleBase, I extends ItemId = ItemId> = PageBase<R, I>
+```
+
+Deprecated: the name `PageBase` had before 0.2.0. It is the same type, and goes in a later release.
 
 ### RoleBase
 

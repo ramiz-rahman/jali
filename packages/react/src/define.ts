@@ -28,7 +28,7 @@ import type {
   Params,
   ParamsOf,
   ParamsDeclaration,
-  ProfileBase,
+  PageBase,
   RoleBase,
   ItemId,
 } from "@jali/core";
@@ -139,7 +139,7 @@ export interface PageView extends RoleBase {
 
 /** A curated page: one item at a time, with a list beside it (the rail) and the item's header above its tabs. `I` is
  *  the item id's type (`number` or `string`), as in `firstItem`. */
-export interface Page<I extends ItemId = any> extends ProfileBase<PageView, I> {
+export interface Page<I extends ItemId = any> extends PageBase<PageView, I> {
   /** The list of items at the left, which calls `showItem(item)` to show another (`jali.page.showItem`). Leave it out
    *  for a page that is about one item and has nothing to switch to: the header, tabs and panes then take the whole
    *  width. */
@@ -152,5 +152,5 @@ export interface Page<I extends ItemId = any> extends ProfileBase<PageView, I> {
 /** The env as a React instance sees it: its kinds have components, its page a rail and header. */
 export interface ReactEnv extends Env {
   kinds: PaneKinds<PaneKindDef>;
-  profile: Page | null;
+  page: Page | null;
 }

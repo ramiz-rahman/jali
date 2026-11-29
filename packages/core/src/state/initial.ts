@@ -74,7 +74,7 @@ export function initialState(o: {
   // Nothing focused yet: boot focuses the pane the preset starts in, or the address's layout's first pane on screen.
   return {
     page: null,
-    prefs: loadPrefs(storage, env.profile?.id, env.kinds.registry()),
+    prefs: loadPrefs(storage, env.page?.id, env.kinds.registry()),
     view: { focusHistory: [] },
     // A layout that can't be shown gave way to a preset: the instance is on that preset.
     presetId: (first.preset ?? o.start)?.id,
@@ -156,7 +156,7 @@ export function firstLayout(
   if (layout) return { layout };
   for (const p of start ? [start, ...env.presets.filter((q) => q !== start)] : env.presets)
     if ((layout = read(p.build))) return done({ layout, preset: p });
-  const p = env.profile,
+  const p = env.page,
     launcher = env.launcher;
   // The page's layout opens the page, as a page-only instance does.
   if (p && (layout = read(() => p.build(p.firstItem)))) return done({ layout, page: true });

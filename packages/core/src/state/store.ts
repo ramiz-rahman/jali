@@ -36,7 +36,7 @@ import { createInstance, type Jali, type JaliEvent, type JaliEvents } from "./in
 import { trackInput } from "../dom/input";
 import { modelCache, type Model } from "./model";
 import type { Settings } from "./settings";
-import { pageEngineOf, type PageEngine, type ProfileBase } from "../page/profile";
+import { pageEngineOf, type PageEngine, type PageBase } from "../page/definition";
 import { presetById, startPane, type Env, type Preset } from "../env";
 import { browserStorage, type StoragePort } from "../ports";
 import { focusPane } from "../dom/focus";
@@ -68,11 +68,11 @@ function withoutPeek(view: ViewState): ViewState {
  * resolves its options into it (`resolveOptions`); adapters and tests make a store from one with `createJaliStore`.
  */
 export type EnvOptions = Partial<
-  Omit<Env, "kinds" | "messages" | "spacing" | "palette" | "page" | "presets" | "profile">
+  Omit<Env, "kinds" | "messages" | "spacing" | "palette" | "page" | "pageEngine" | "presets">
 > & {
   kinds: PaneKinds;
   /** The curated page (made with `definePage`). Default: none. */
-  profile?: ProfileBase | null | undefined;
+  page?: PageBase | null | undefined;
   /** Layouts to start from, in menu order. Default: none. */
   presets?: readonly Preset[] | undefined;
   /** The app's words over Jali's English. */
@@ -84,7 +84,7 @@ export type EnvOptions = Partial<
 /** What only the store reads of an instance's options. What each means for an app is said on `JaliOptions`. */
 export interface StoreOptions {
   /** The preset the instance opens on, when no link or saved state says otherwise. Default: the first. An instance
-   *  without presets passes `initial.layout` instead, or a `profile` alone: it then starts on its page. */
+   *  without presets passes `initial.layout` instead, or a `page` alone: it then starts on it. */
   preset?: string | undefined;
   /** Where the instance writes its address: a writer of the app's own. Default: `sync`, else none. */
   url?: UrlWriter | undefined;
@@ -145,7 +145,7 @@ export interface JaliStore {
   actions: Actions;
   /** Keys → command ids, resolved once from the defaults and `keyboard.keymap`. */
   keymap: Keymap;
-  /** The pane kinds and profile this store was made with. */
+  /** The pane kinds and page this store was made with. */
   env: Env;
   /** Where this instance lives in the DOM. */
   dom: JaliDom;
@@ -189,32 +189,25 @@ export interface JaliStore {
 /** The env: the options it takes as they were given, and what only the store can work out from them. */
 function envOf(
   given: EnvOptions,
-  page: PageEngine | undefined,
+  pageEngine: PageEngine | undefined,
   devPaneError: Env["onPaneError"],
 ): Env {
-  const {
-    messages: words,
-    gap,
-    profile,
-    presets = [],
-    onPaneError = devPaneError,
-    ...rest
-  } = given;
+  const { messages: words, gap, page, presets = [], onPaneError = devPaneError, ...rest } = given;
   const env: Env = {
     presets,
     commands: [],
     ...rest,
-    profile: profile ?? null,
+    page: page ?? null,
     palette: hasFeature(given, "palette"),
     messages: resolveMessages(
       words,
-      page?.words,
+      pageEngine?.words,
       given.features?.map((f) => f.words),
     ),
     spacing: spacingOf({ gap }),
   };
   if (onPaneError) env.onPaneError = onPaneError;
-  if (page) env.page = page;
+  if (pageEngine) env.pageEngine = pageEngine;
   return env;
 }
 
@@ -235,7 +228,7 @@ function firstStateOf(
   const { initial, settings } = options;
   const start = presetById(env, options.preset);
   // A page-only app (a page, no presets or layout) starts on its page.
-  const pageOnly = !initial?.layout && !start && !!env.profile;
+  const pageOnly = !initial?.layout && !start && !!env.page;
   const first = firstLayout(env, initial?.layout, start, dev);
   const state = initialState({
     env,
@@ -270,15 +263,15 @@ function keymapOf(env: Env, keyboard: KeyboardOptions): Keymap {
 
 /** A store from the env's options (`given`) and its own (`options`). */
 export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): JaliStore {
-  const page = pageEngineOf(given.profile);
-  if (given.profile && !page)
+  const pageEngine = pageEngineOf(given.page);
+  if (given.page && !pageEngine)
     throw new Error("Jali: make the page with `definePage`, which gives it the code that runs it");
   // Development-only defaults and checks (state/initial.ts); a production build drops them.
   const checks = developmentChecks(given, options);
   const { dev: DEV, paneError: devPaneError, unstable: devUnstable } = checks;
   const { sync, id = "jali", keyboard = {}, unstable, beforeClose } = options;
   const url = options.url ?? sync;
-  const env = envOf(given, page, devPaneError);
+  const env = envOf(given, pageEngine, devPaneError);
   const { messages } = env;
   const focusOf = focusMoverOf(options.focusPane);
   const dom = createDom(id);

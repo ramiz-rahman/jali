@@ -23,7 +23,7 @@ export function SettingsPanel({ children }: { children?: ReactNode } = {}) {
   const id = store.dom.id;
   const settings = useUi((s) => s.settings);
   // A curated page's own settings, which its parts bring (definePage).
-  const PageSettings = store.env.profile?.[PAGE_PARTS]?.Settings;
+  const PageSettings = store.env.page?.[PAGE_PARTS]?.Settings;
   const t = store.messages.settings;
   const first = useRef<HTMLInputElement>(null);
   const set = (patch: Partial<S>) => store.actions.changeSettings(patch);

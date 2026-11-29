@@ -58,7 +58,7 @@ describe("a workspace without a launcher (finding 4)", () => {
 });
 
 describe("a curated page whose items are string ids (finding 13)", () => {
-  const profile = definePage({
+  const page = definePage({
     id: "desk",
     name: "Desk",
     itemNoun: "ticket",
@@ -69,7 +69,7 @@ describe("a curated page whose items are string ids (finding 13)", () => {
     build: (item: string) => pane(ticket({ id: item }), { id: "main", role: "main" }),
   });
   it("opens on the first item, switches item, and a link carries it", () => {
-    const store = make({ page: profile });
+    const store = make({ page });
     store.run("page.open");
     expect(store.get().page?.item).toBe("t-abc");
     store.run("page.showItem", "t-def");
@@ -82,10 +82,10 @@ describe("a curated page whose items are string ids (finding 13)", () => {
   it("a page with number items still gets numbers from a link", () => {
     const store = make({
       page: {
-        ...profile,
+        ...page,
         firstItem: 1,
-        bind: (i: number) => profile.bind(String(i)),
-        build: (i: number) => profile.build(String(i)),
+        bind: (i: number) => page.bind(String(i)),
+        build: (i: number) => page.build(String(i)),
       },
     });
     store.run("page.open", { item: "4" });
@@ -94,7 +94,7 @@ describe("a curated page whose items are string ids (finding 13)", () => {
   it("a page-only app needs no preset or layout: the workspace starts on its page (finding 14)", () => {
     const store = createJali({
       panes: [ticket],
-      page: profile,
+      page,
       features: [...defaultFeatures(), urlSync({ location: memoryLocation() })],
       storage: memoryStorage(),
       size: { width: 1200, height: 800 },
@@ -108,7 +108,7 @@ describe("a curated page whose items are string ids (finding 13)", () => {
     const location = memoryLocation("?page=desk&item=t-xyz");
     const store = createJali({
       panes: [ticket],
-      page: profile,
+      page,
       features: [...defaultFeatures(), urlSync({ location })],
       storage: memoryStorage(),
       size: { width: 1200, height: 800 },

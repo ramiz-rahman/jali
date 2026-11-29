@@ -16,7 +16,7 @@ import { publicModel, type JaliModel } from "./model";
 import type { PaneActivity } from "../kinds/define";
 import type { Settings } from "./settings";
 import type { JaliInput } from "../dom/input";
-import type { ProfileBase } from "../page/profile";
+import type { PageBase } from "../page/definition";
 import type { JaliStore } from "./store";
 import type { PageState, Selection, UiState } from "./types";
 
@@ -135,7 +135,7 @@ function publicState() {
 }
 
 /** The page's actions an instance has: `JaliPage` for the page's item type, or none. */
-export type PageOf<P> = P extends ProfileBase<any, infer I> ? JaliPage<I> : undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
+export type PageOf<P> = P extends PageBase<any, infer I> ? JaliPage<I> : undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /**
  * An instance: `createJali(...)` returns one, `<JaliRoot jali>` renders it. `R` is the refs of its kinds, which
@@ -237,7 +237,9 @@ export function createInstance(store: JaliStore): Jali {
   const jali: Jali = {
     actions: group(store, "") as unknown as JaliActions,
     // Only with a page: without one there is no `page` at all.
-    ...((store.env.page ? { page: group(store, "page") } : {}) as unknown as { page: JaliPage }),
+    ...((store.env.pageEngine ? { page: group(store, "page") } : {}) as unknown as {
+      page: JaliPage;
+    }),
     dialogs: group(store, "dialogs") as unknown as JaliDialogs,
     get: () => state(store.get()),
     subscribe: store.subscribe,

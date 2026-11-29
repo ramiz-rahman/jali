@@ -141,9 +141,9 @@ Defines a curated page: one item at a time (a loan application, a customer), its
 
 </Entry>
 
-<Entry name="Page" kind="type" from="jali-layout/page" signature={`interface Page<I extends ItemId = any> extends ProfileBase<PageView, I> {\n  Rail?: ComponentType<{ item: I; showItem: (item: I) => void }>;\n  Header: ComponentType<{ item: I }>;\n}`} compact>
+<Entry name="Page" kind="type" from="jali-layout/page" signature={`interface Page<I extends ItemId = any> extends PageBase<PageView, I> {\n  Rail?: ComponentType<{ item: I; showItem: (item: I) => void }>;\n  Header: ComponentType<{ item: I }>;\n}`} compact>
 
-A curated page for React: <Ref to="ProfileBase" page="/reference/core/types" /> with its header and, if it has one, its rail. Without a `Rail`, the header, tabs and panes take the whole width. `I` is the item id's type, `number` or `string`, as in `firstItem`.
+A curated page for React: <Ref to="PageBase" page="/reference/core/types" /> with its header and, if it has one, its rail. Without a `Rail`, the header, tabs and panes take the whole width. `I` is the item id's type, `number` or `string`, as in `firstItem`.
 
 </Entry>
 

@@ -119,14 +119,14 @@ export function tabDropAt(
 export function startTabDrag(
   store: JaliStore,
   e: PointerStart,
-  role: string,
+  viewId: string,
   label: string,
 ): { dragged(): boolean } {
   return startDrag(store, e, {
-    id: role,
+    id: viewId,
     label,
     fromOutside: true,
-    onDrop: (target, zone) => store.actions.placeTab(role, target, zone),
+    onDrop: (target, zone) => store.actions.placeTab(viewId, target, zone),
   });
 }
 

@@ -152,14 +152,14 @@ describe("openBeside with an edge, on a curated page", () => {
       return !b || b.hidden || rect(id).x >= b.rect.x + b.rect.width;
     });
 
-  it("from a view, the first opened pane starts the investigation after the views, whatever the edge", () => {
+  it("from a view, the first opened pane starts the opened panes after the views, whatever the edge", () => {
     const r = store.jali.actions.openBeside("application", loan("30"), { edge: "bottom" });
     expect(r.ok).toBe(true);
     expect(store.model().pane(r.pane)?.linkedTo).toBe("application");
     expect(rightOfViews(r.pane!)).toBe(true);
   });
 
-  it("from a view again, opens on that edge of the investigation, never beside the views", () => {
+  it("from a view again, opens on that edge of the opened panes, never beside the views", () => {
     const first = store.jali.actions.openBeside("application", loan("30")).pane!;
     const r = store.jali.actions.openBeside("overview", loan("31"), { edge: "bottom" });
     const second = r.pane!;

@@ -9,7 +9,7 @@
  * no other pane's (DECISIONS, 21 Nov: re-render only what shows that pane; tests/render-counts.test.tsx).
  */
 import type { NodeId, PaneActivity, PaneNode } from "@jali/core";
-import { own, roleOf, titleOf, type PaneAttributes, type UiState } from "@jali/core/adapter";
+import { own, viewOf, titleOf, type PaneAttributes, type UiState } from "@jali/core/adapter";
 import { useMemo } from "react";
 import { useStore } from "../state/context";
 import { shallow, useEntriesOf, useUi } from "../state/select";
@@ -84,13 +84,13 @@ export function usePaneFaces(ids: readonly NodeId[]): (node: PaneNode) => PaneFa
   }, [store, titles, shortTitles, unsaved, activity, attributes]);
 }
 
-/** A pane's icon at one of Jali's places (`ICON`): its role's while a curated page shows it in one, else its kind's. */
+/** A pane's icon at one of Jali's places (`ICON`): its view's while a curated page shows it as one, else its kind's. */
 export function PaneIcon({ node, at }: { node: PaneNode; at: keyof typeof ICON }) {
-  const { profile } = useStore().env;
+  const definition = useStore().env.page;
   const page = useUi((s) => !!s.page);
-  const role = page && node.role && profile ? roleOf(profile, node.role) : undefined;
-  return role ? (
-    <role.icon {...ICON[at]} aria-hidden />
+  const view = page && node.role && definition ? viewOf(definition, node.role) : undefined;
+  return view ? (
+    <view.icon {...ICON[at]} aria-hidden />
   ) : (
     <KindIcon kind={node.ref.kind} {...ICON[at]} />
   );

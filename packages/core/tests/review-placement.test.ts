@@ -192,7 +192,7 @@ describe("a link with opened panes", () => {
     reader.run("arrivePage", {
       item: 4,
       tab: "application",
-      investigation: [member149],
+      opened: [member149],
       fromUrl: true,
     });
     expect(reader.get().page?.mode).toBe("split");

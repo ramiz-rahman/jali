@@ -337,7 +337,7 @@ describe("a ref its kind can't read", () => {
       registry,
     );
     expect(read).toEqual({
-      page: { page: "p", tab: "", item: "1", investigation: [order({ id: 2 })] },
+      page: { page: "p", tab: "", item: "1", opened: [order({ id: 2 })] },
       view: {},
     });
   });
@@ -374,7 +374,7 @@ describe("every new value goes through every link", () => {
     const q = new URLSearchParams({ page: "p", item: "1" });
     for (const ref of [full, off]) q.append("open", encodeRef(ref));
     const read = readSearch(`?${q}`, registry);
-    expect(read && "page" in read && read.page.investigation).toEqual([full, off]);
+    expect(read && "page" in read && read.page.opened).toEqual([full, off]);
   });
 
   it("a saved layout", () => {

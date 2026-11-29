@@ -63,7 +63,7 @@ describe("a pane that may not be resized", () => {
 });
 
 describe("Back to the page", () => {
-  it("keeps the investigation while an opened pane may not close", () => {
+  it("keeps the opened panes while one may not close", () => {
     const page = definePage({
       id: "p",
       name: "Page",

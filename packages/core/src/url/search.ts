@@ -5,7 +5,7 @@
  */
 import * as core from "../layout/engine";
 import type { KindRegistry, Layout, NodeId, ObjectRef, ViewState } from "../layout/types";
-import type { ItemId } from "../page/profile";
+import type { ItemId } from "../page/definition";
 import type { UrlState } from "../state/types";
 import { readLayout, readRef } from "../url/link-params";
 import { sameRef } from "../layout/ops/ref";
@@ -145,11 +145,11 @@ function setPage(q: URLSearchParams, k: UrlKeys, link: PageLink) {
 
 /** A link to a curated page: which page, its item, the view in use and the panes opened from it. */
 interface PageLink {
-  /** The page's id (its profile's `id`). */
+  /** The page's id (its `id`). */
   page: string;
   /** The item it shows. Default: the one the reader saw last, else the page's first. */
   item?: ItemId;
-  /** The view in use (a role id). Default: the one the reader used last, else the page's home view. */
+  /** The view in use (its id). Default: the one the reader used last, else the page's home view. */
   tab?: string;
   /** Panes opened from the page's views, in order. A link with any opens in Split view. */
   open?: readonly ObjectRef[];
@@ -200,15 +200,15 @@ export const fitsAddress = (
   encode: Encoder = core.encode,
 ): boolean => fitsLink(linkUsage(s.layout, !!s.page)) && linkText(s, k, encode) <= MAX_LINK_TEXT;
 
-/** A page link: its view, its item as the link wrote it (text; the page converts it to its profile's type), and the
- *  panes opened while investigating. `item` is undefined when the link names none. */
+/** A page link: its view, its item as the link wrote it (text; the page converts it to its own type), and the
+ *  panes opened from links. `item` is undefined when the link names none. */
 export interface PageRead {
-  /** The page the link names (its profile's `id`); undefined for an old lab link (`?app=review`). */
+  /** The page the link names (its `id`); undefined for an old lab link (`?app=review`). */
   page?: string;
   tab: string;
   item: string | undefined;
-  investigation: ObjectRef[];
-  /** The opened pane the link maximised, by its place among `investigation` (from 1). */
+  opened: ObjectRef[];
+  /** The opened pane the link maximised, by its place among `opened` (from 1). */
   zoomOpened?: number;
 }
 /** What the address holds: a layout and view, a code that could not be read (`broken`), a page link, or a preset
@@ -247,7 +247,7 @@ export function readSearch(
 /** A page link. An older link's `peek=` is ignored: a peek is never in the address. */
 function readPage(q: URLSearchParams, kinds: KindRegistry, k: UrlKeys, tooLong: boolean): UrlRead {
   const zoom = q.get(k.zoom);
-  const { investigation, zoomOpened } = readOpened(q.getAll(k.open), kinds, zoom, tooLong);
+  const { opened, zoomOpened } = readOpened(q.getAll(k.open), kinds, zoom, tooLong);
   const page = q.get(k.page) || undefined;
   const view: Partial<ViewState> = pageZoom(zoom);
   return {
@@ -255,7 +255,7 @@ function readPage(q: URLSearchParams, kinds: KindRegistry, k: UrlKeys, tooLong: 
       ...(page ? { page } : {}),
       tab: q.get(k.tab) ?? "",
       item: q.get(k.item) || undefined,
-      investigation,
+      opened,
       ...(zoomOpened ? { zoomOpened } : {}),
     },
     view,
@@ -275,19 +275,19 @@ function pageZoom(zoom: string | null): Partial<ViewState> {
  * those read (`zoomOpened`, from 1; 0 for none).
  */
 function readOpened(texts: string[], kinds: KindRegistry, zoom: string | null, tooLong: boolean) {
-  const investigation: ObjectRef[] = [];
+  const opened: ObjectRef[] = [];
   let place = (zoom?.startsWith("~") && Number(zoom.slice(1))) || 0,
     zoomOpened = 0;
   for (const text of tooLong ? [] : texts) {
     place--;
     // A hand-made link may name more than an instance writes: the first OPEN_MAX are read.
-    if (investigation.length >= OPEN_MAX) break;
-    const r = readOpen(kinds, text, investigation);
+    if (opened.length >= OPEN_MAX) break;
+    const r = readOpen(kinds, text, opened);
     if (!r) continue;
-    investigation.push(r);
-    if (!place) zoomOpened = investigation.length;
+    opened.push(r);
+    if (!place) zoomOpened = opened.length;
   }
-  return { investigation, zoomOpened };
+  return { opened, zoomOpened };
 }
 
 /** One `open=` of a page link, unless it can't be read or names an object read already. */

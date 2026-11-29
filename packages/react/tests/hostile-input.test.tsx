@@ -390,7 +390,7 @@ describe("C6: limits on what a link opens", () => {
     for (let i = 0; i < 10_000; i++) q.append("open", encodeRef(note({ id: i % 50 })));
     q.append("open", encodeRef(note({ id: 1 })));
     const read = readSearch(`?${q}`, registry);
-    const opened = read && "page" in read ? read.page.investigation : [];
+    const opened = read && "page" in read ? read.page.opened : [];
     expect(opened.length).toBeLessThanOrEqual(32);
     expect(new Set(opened.map((r) => encodeRef(r))).size).toBe(opened.length);
     expect(opened[0]).toEqual(note({ id: 0 }));
@@ -463,7 +463,7 @@ describe("P17: what a link carries reads back as written", () => {
     const q = new URLSearchParams({ page: "p", item: "1", peek: encodeRef(ref) });
     q.append("open", encodeRef(ref));
     const read = readSearch(`?${q}`, registry);
-    expect(read && "page" in read && read.page.investigation).toEqual([ref]);
+    expect(read && "page" in read && read.page.opened).toEqual([ref]);
     expect(read?.view.peek).toBeUndefined();
   });
 });

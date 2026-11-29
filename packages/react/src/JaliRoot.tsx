@@ -249,11 +249,11 @@ function useFullScreenPane(store: ReturnType<typeof storeOf>): HTMLElement | nul
 /** The panes, or the curated page (its rail, header and tabs around them) while one is open. */
 export function JaliView() {
   const open = useUi((s) => !!s.page);
-  const profile = useStore().env.profile;
-  const Page = profile?.[PAGE_PARTS]?.View;
+  const definition = useStore().env.page;
+  const Page = definition?.[PAGE_PARTS]?.View;
   useEffect(() => {
     try {
-      if (process.env.NODE_ENV !== "production" && profile && !Page)
+      if (process.env.NODE_ENV !== "production" && definition && !Page)
         console.error(
           "Jali: this page has no parts to render it, so <JaliView> shows bare panes. Make it with definePage from " +
             "jali-layout/page.",
@@ -261,6 +261,6 @@ export function JaliView() {
     } catch {
       /* no `process`: production */
     }
-  }, [profile, Page]);
+  }, [definition, Page]);
   return <InstanceScope>{open && Page ? <Page /> : <Panes />}</InstanceScope>;
 }

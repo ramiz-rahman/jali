@@ -95,7 +95,7 @@ function TiledLayer({
   const dropTarget = useUi((s) => s.dnd?.target);
   const dragging = useUi((s) => !!s.dnd);
   const ghost = useUi((s) => s.ghost);
-  const Ghost = store.env.profile?.[PAGE_PARTS]?.Ghost;
+  const Ghost = store.env.page?.[PAGE_PARTS]?.Ghost;
   return (
     <>
       <DividerLayer />

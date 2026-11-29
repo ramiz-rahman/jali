@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { besidePreview, roleOf } from "@jali/core/adapter";
+import { besidePreview, viewOf } from "@jali/core/adapter";
 import { useModel } from "../state/select";
 import { useStore } from "../state/context";
 
@@ -12,8 +12,8 @@ export function Ghost({ role }: { role: string }) {
   // oxlint-disable-next-line react/exhaustive-deps
   const preview = useMemo(() => besidePreview(store.snapshot(), role), [store, role, m]);
   if (!preview) return null;
-  const p = store.env.profile!;
-  const name = (id: string) => roleOf(p, id)?.label ?? m.title(id);
+  const p = store.env.page!;
+  const name = (id: string) => viewOf(p, id)?.label ?? m.title(id);
   const box = (r: { x: number; y: number; width: number; height: number }) => ({
     left: r.x,
     top: r.y,

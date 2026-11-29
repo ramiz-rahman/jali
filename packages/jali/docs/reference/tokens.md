@@ -126,7 +126,7 @@ One set for both themes.
 | `--jali-radius` | Corners of panes, the peek sheet, the drop indicator and the tab-preview outline. Dialogs (the palette, the chooser, Settings and the discard question) are 1.2 × this, rounded down to a whole pixel. | `0.625rem` | `0.625rem` |
 | `--jali-radius-control` | Corners of buttons, inputs, palette rows, the drag chip and the tab preview's label. | `0.375rem` | `0.375rem` |
 | `--jali-radius-menu` | Corners of menus and the drop label. | `0.5rem` | `0.5rem` |
-| `--jali-radius-chip` | Corners of small things inside a header, tab or chip: the Following / Kept toggle, a tab's close button, the rename field, the Kept badge and the peek's label. Shelf chips and their buttons, the shelf's "more" and its items, and tab menu items are 1.25 × this; investigation chips 1.75 ×, each rounded down to a whole pixel. | `0.25rem` | `0.25rem` |
+| `--jali-radius-chip` | Corners of small things inside a header, tab or chip: the Following / Kept toggle, a tab's close button, the rename field, the Kept badge and the peek's label. Shelf chips and their buttons, the shelf's "more" and its items, and tab menu items are 1.25 × this; opened-pane chips 1.75 ×, each rounded down to a whole pixel. | `0.25rem` | `0.25rem` |
 | `--jali-icon-header` | Icons in a pane's header: its buttons, its grip and the peek's buttons. A pane's title icon is this + 2px, the Following / Kept toggle's icon this − 2px. | `14px` | `14px` |
 | `--jali-icon-tab` | Icons in a tab: its kind's icon, close, put back, New tab, and the pane switcher's icons. A folded tab's mark is this − 1px; a pinned tab's pin and the "+N" and "N folded" chips' icons this − 2px. | `14px` | `14px` |
 | `--jali-tab-min` | The narrowest a tab gets in a strip too short for every title, before the strip scrolls and "+N" shows: a few letters, or the tab's short title (`useTitle(title, { short })`), and its ×. | `6rem` | `6rem` |
@@ -137,7 +137,7 @@ One set for both themes.
 | `--jali-z-menu` | The stacking order of menus: a tab's menu and the shelf's +N list (60). | `60` | `60` |
 | `--jali-z-dialog` | The stacking order of the palette, the chooser, Settings and the discard question (100). | `100` | `100` |
 | `--jali-text-xs` | The smallest type: key hints, the Following / Kept toggle, badges, the "+N" and "N folded" chips, menu marks, the peek's label and Settings' legends. | `0.6875rem` | `0.6875rem` |
-| `--jali-text-sm` | Small type: the shelf, tab menus, palette groups, the chooser's heading, notes in a pane, the drag chip and a divider's size tip. The investigation chips on a curated page are this + 0.0312rem (12.5px). | `0.75rem` | `0.75rem` |
+| `--jali-text-sm` | Small type: the shelf, tab menus, palette groups, the chooser's heading, notes in a pane, the drag chip and a divider's size tip. The opened-pane chips on a curated page are this + 0.0312rem (12.5px). | `0.75rem` | `0.75rem` |
 | `--jali-text-md` | A pane's title, the phone's pane switcher and a popped-out pane's note. | `0.8125rem` | `0.8125rem` |
 | `--jali-text-lg` | The palette's field, the titles of Settings and the discard question, and the drop label. | `0.875rem` | `0.875rem` |
 | `--jali-tracking` | Letter spacing for Jali's panes and dialogs (a length, such as `0.01em`). Read in place with no default: until you set it, they inherit yours. Settings' small capitals keep their own 0.04em. | `inherited` | `inherited` |

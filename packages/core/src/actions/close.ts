@@ -11,7 +11,7 @@ import {
   type Snapshot,
   type Toast,
 } from "../state/commit/outcome";
-import type { PageClosing } from "../page/profile";
+import type { PageClosing } from "../page/definition";
 import { messagesOf, say } from "../state/messages";
 import { closedPanes, forgetObject, pushUndo } from "../state/undo";
 import { objectKey } from "../state/pane-state";
@@ -24,7 +24,7 @@ const unzoomed = core.tree.unzoom;
 
 /** A curated page's engine, while its page is open: its checks plan a close (the free layout's need not), and its
  *  Close others is Back to the page. */
-const pageOf = (x: Snapshot) => (x.s.page ? x.env.page : undefined);
+const pageOf = (x: Snapshot) => (x.s.page ? x.env.pageEngine : undefined);
 
 /** Closing `ids` (or the one pane of a `"close"`), as the layout's policy plans it: on a curated page its views go
  *  back to the page tabs instead of closing (actions/layout-policy.ts). */

@@ -8,7 +8,7 @@
  * function for "it depends"). Everything is allowed by default; `popOut` needs its feature, `popOut()`.
  */
 import type { NodeId, PaneNode } from "../layout/types";
-import type { ViewMode } from "../page/profile";
+import type { ViewMode } from "../page/definition";
 import { refuse, type RefusalStep, type Snapshot } from "../state/commit/outcome";
 import { say } from "../state/messages";
 import { hasFeature } from "../features/feature";
@@ -55,7 +55,7 @@ export interface AllowContext {
 /** An instance's rule: `false` refuses; `true` or nothing leaves it to the other levels. */
 export type AllowRule = (ctx: AllowContext) => boolean | undefined | void;
 
-/** An instance's `allow`: its defaults, and `when` for "it depends" (a preset, a curated page, a role). */
+/** An instance's `allow`: its defaults, and `when` for "it depends" (a preset, a curated page, a view). */
 export type Allow = PaneAllow & { when?: AllowRule };
 
 /** Whether `action` may happen to pane `id`. */

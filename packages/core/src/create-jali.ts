@@ -22,7 +22,7 @@ import type { Direction } from "./layout/types";
 import { createPaneKinds, type PaneKinds } from "./kinds/registry";
 import { type PaneErrorInfo, type PaneKindBase, type RefOf } from "./kinds/define";
 import { browserStorage, memoryStorage, type StoragePort } from "./ports";
-import type { ProfileBase } from "./page/profile";
+import type { PageBase } from "./page/definition";
 import type { BeforeClose } from "./state/commit/outcome";
 import type { Jali, PageOf } from "./state/instance";
 import { createJaliStore, type EnvOptions, type StoreOptions } from "./state/store";
@@ -55,7 +55,7 @@ export interface PresetOptions {
 export interface JaliOptions<
   D extends PaneKindBase = PaneKindBase,
   L extends PaneKindBase = D,
-  P extends ProfileBase<any, any> | null | undefined = ProfileBase | null | undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
+  P extends PageBase<any, any> | null | undefined = PageBase | null | undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
 > {
   /** The kinds of pane this instance can show. */
   panes: readonly D[] | PaneKinds<D>;
@@ -256,7 +256,7 @@ export function resolveOptions(options: JaliOptions): { env: EnvOptions; store: 
     env: {
       ...same,
       kinds,
-      profile: page ?? null,
+      page: page ?? null,
       presets: presets?.map(presetOf) ?? [],
       ...(launcher ? { launcher: launcher.kind } : {}),
       features,
@@ -292,7 +292,7 @@ export function resolveOptions(options: JaliOptions): { env: EnvOptions; store: 
 export function createJali<
   const D extends PaneKindBase,
   const L extends PaneKindBase = never,
-  const P extends ProfileBase<any, any> | null | undefined = undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
+  const P extends PageBase<any, any> | null | undefined = undefined, // eslint-disable-line @typescript-eslint/no-explicit-any
 >(options: JaliOptions<D, L, P>): Jali<RefOf<D | L>, PageOf<P>> {
   try {
     if (process.env.NODE_ENV !== "production")

@@ -25,7 +25,7 @@ export interface Snapshot {
   s: UiState;
   m: Model;
   ctx: LayoutContext;
-  /** The instance's pane kinds and profile. */
+  /** The instance's pane kinds and page. */
   env: Env;
 }
 

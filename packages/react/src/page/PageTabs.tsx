@@ -12,7 +12,7 @@ import { revealInList } from "../dom/scroll";
  * marked focused, on screen or not, and dragging one into the panes places it there. ⌥-click opens a view beside.
  */
 export function PageTabs() {
-  const p = useStore().env.profile!;
+  const p = useStore().env.page!;
   const store = useStore();
   const landmarkName = useLandmarkName();
   const { actions } = store;

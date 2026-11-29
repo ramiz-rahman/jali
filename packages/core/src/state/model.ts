@@ -41,7 +41,7 @@ export interface Group {
 export interface PaneOf<R extends ObjectRef = ObjectRef> {
   readonly id: NodeId;
   readonly ref: R;
-  /** Its name: its role on a curated page, else the title its content set (`useTitle`), else its kind's title. */
+  /** Its name: its view on a curated page, else the title its content set (`useTitle`), else its kind's title. */
   readonly title: string;
   /**
    * Where it is: `"shown"` (on screen, its content visible), `"tab"` (behind another tab, or another pane's turn while
@@ -85,7 +85,7 @@ export interface JaliModel<R extends ObjectRef = ObjectRef> {
 
 /** The model as the engine and adapters read it. */
 export interface Model {
-  /** The pane kinds and profile it was built with. */
+  /** The pane kinds and page it was built with. */
   env: Env;
   layout: Layout;
   /** Boxes, dividers, groups and shelf, zoom-aware, with each row that scrolls at its scroll position. */
@@ -99,7 +99,7 @@ export interface Model {
   /** Every pane in tree order. */
   panes: PaneNode[];
   pane(id: NodeId | undefined): PaneNode | undefined;
-  /** The pane's name: its role, the title its content set (useTitle), else its kind's title; "pane" for none. */
+  /** The pane's name: its view, the title its content set (useTitle), else its kind's title; "pane" for none. */
   title(id: NodeId | undefined): string;
   /** Panes on screen, reading order (zoom-aware). */
   visible: NodeId[];
@@ -115,7 +115,7 @@ export interface Model {
    *  here: they wait behind their strip's "N folded" chip. */
   shelf: TuckedEntry[];
   folded: NodeId[];
-  /** Panes hidden by the overlay: no slot and no tab (a curated page's hidden roles). */
+  /** Panes hidden by the overlay: no slot and no tab (a curated page's hidden views). */
   off: NodeId[];
   /** Every pane except hidden ones, in tree order: what the pane switcher lists while one pane shows at a time. */
   onScreen: PaneNode[];
@@ -276,7 +276,7 @@ export function modelCache() {
       input.area.width,
       input.area.height,
       input.env.kinds.version(),
-      input.env.profile,
+      input.env.page,
       input.env.phone?.below,
       // Stacked view pairs the focused pane: only then does focus change the model.
       input.env.phone?.stack || input.hinge ? input.view.focused : undefined,

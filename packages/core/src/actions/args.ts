@@ -6,7 +6,7 @@
  * runs: the same refusal for every caller, never a throw and never a value stored as given.
  */
 import type { Edge, ObjectRef } from "../layout/types";
-import type { ItemId } from "../page/profile";
+import type { ItemId } from "../page/definition";
 import { checkRef } from "../kinds/check-ref";
 import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/commit/outcome";
 import { say } from "../state/messages";

@@ -1,13 +1,13 @@
 /**
  * How a change that closes panes, brings closed ones back, opens a link or leaves for another layout lands: the free
- * layout's way (`FREE`), or a curated page's, whose engine (page/profile.ts `PageEngine`) has the same hooks. `policyOf`
+ * layout's way (`FREE`), or a curated page's, whose engine (page/definition.ts `PageEngine`) has the same hooks. `policyOf`
  * picks one per snapshot, so a close, an undo, a link or a preset never asks which it is on.
  */
 import * as core from "../layout/engine";
 import { closeMany } from "../layout/ops/close";
 import type { Edge, Layout, NodeId, ObjectRef, ViewState } from "../layout/types";
 import type { Snapshot } from "../state/commit/outcome";
-import type { PageClosing, PageOpening } from "../page/profile";
+import type { PageClosing, PageOpening } from "../page/definition";
 import type { UiState } from "../state/types";
 
 /** A layout and its view, as a change leaves them. */
@@ -53,4 +53,4 @@ const FREE: LayoutPolicy = {
 };
 
 /** The policy for `x`: its curated page's while one is open, else the free layout's. */
-export const policyOf = (x: Snapshot): LayoutPolicy => (x.s.page && x.env.page) || FREE;
+export const policyOf = (x: Snapshot): LayoutPolicy => (x.s.page && x.env.pageEngine) || FREE;

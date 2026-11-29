@@ -2700,3 +2700,19 @@ who has read one example finds their way in another, and can tell what a part ma
   72.54 / 33.78 / 106.32 → 75.73 / 31.47 / 107.20; headless 57.31 → 57.57; the stylesheet 8.86 → 8.89. The rest of the
   growth is the owner's decisions (short titles, the activity slot, the preset cap, the touch rule, `usePaused`).
 - **Now:** core bare 64.7, minimal 68.1, full 76.7, headless 58.3; React bare 27.0, full 31.9 (`tooling/size.mjs`).
+
+## 29 Nov 2026 · A curated page is a page inside core too; `ProfileBase` is `PageBase` (core review, step 15)
+
+- **Why:** a page's definition was a `ProfileBase` held as `env.profile`, its engine was `env.page`, its views were
+  roles in the code and views in the API, and its opened panes were an "investigation" in the code but `open=` in a
+  link and "opened panes" in the docs: five names for four things.
+- **Now:** inside core, `page` is the definition (`env.page`, `EnvOptions.page`), `pageEngine` its engine
+  (`env.pageEngine`), a view is a view (`viewOf`, `settleViews`, `placeView`), and the opened panes are `opened`
+  (`openedPanes`, `OpenPage.opened`, `PageRead.opened`). The public `ProfileBase` is `PageBase`; `ProfileBase` stays as
+  a deprecated alias (`type ProfileBase = PageBase`, so the bundled types keep its `@deprecated`).
+- **Kept as they were:** whatever is stored or in a link (a pane's `role`, `page.profile` and `page.tab` in the state,
+  `?page=`, `?tab=`, `?open=`, the `review:` storage key), the public `RoleBase`, `PageView` and `roles`, `showView`,
+  the messages' keys, and the error a page with an unsafe view id throws.
+- **`consumers`:** a deprecated alias of a type is answered for by the type it names: no example should be written
+  with a name kept for old code (`tooling/consumers.mjs`). Without the `@deprecated` tag, the alias fails as before.
+- **API:** docs/MIGRATION.md, 0.2.0, "A curated page's names".

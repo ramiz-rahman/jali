@@ -1,10 +1,10 @@
 /**
- * An instance profile: a curated page about one item (a loan application), with a list beside it (the queue), a
+ * A curated page's definition: a page about one item (a loan application), with a list beside it (the queue), a
  * header, and a tab strip of views. A free layout has none: the person builds the layout.
  *
  * Two modes, the person's choice. Single (default): one view at a time, chosen from the tabs, like any web app; links
  * open as a peek. Split view: the tabs become a palette of views that can be dragged into split layouts with full
- * freedom; it starts from the profile's designed layout (Overview's sections as panes). Each view exists once: a view
+ * freedom; it starts from the page's designed layout (Overview's sections as panes). Each view exists once: a view
  * that is closed goes back to the tabs. Following a link opens an "opened" pane after the layout.
  *
  * A link carries content only (item, focused view, opened panes); the mode and the split layout are personal.
@@ -30,7 +30,7 @@ import type { UiState } from "../state/types";
 import type { PagePrefs } from "./prefs";
 import type { Env } from "../env";
 
-/** One of a curated page's views. Adapters add its icon (@jali/react: RoleDef). */
+/** One of a curated page's views. Adapters add its icon (@jali/react: PageView). */
 export interface RoleBase {
   id: string;
   label: string;
@@ -39,7 +39,7 @@ export interface RoleBase {
 
 export type ViewMode = "single" | "split";
 
-/** A curated page's item id: a number (`4`) or a string (a UUID, a slug). A link carries it as text; a profile whose
+/** A curated page's item id: a number (`4`) or a string (a UUID, a slug). A link carries it as text; a page whose
  *  `firstItem` is a number gets numbers back. */
 export type ItemId = string | number;
 
@@ -69,18 +69,18 @@ export const PAGE: unique symbol = /* @__PURE__ */ Symbol.for("jali.page");
 
 /** A curated page, framework-free. Adapters add its rail and header (@jali/react: Page). Make one with
  *  `definePage`, which gives it its engine. */
-export interface ProfileBase<R extends RoleBase = RoleBase, I extends ItemId = ItemId> {
+export interface PageBase<V extends RoleBase = RoleBase, I extends ItemId = ItemId> {
   id: string;
   name: string;
   /** Singular noun for the active item ("application"). */
   itemNoun: string;
-  /** The views, in tab order. A role's node id equals its role id. */
-  roles: R[];
+  /** The views, in tab order. A view's pane id is its id. */
+  roles: V[];
   /** The view Single mode opens on. */
   home: string;
-  /** Split view's designed starting layout: every role is in the tree; those not shown are hidden. */
+  /** Split view's designed starting layout: every view is in the tree; those not shown are hidden. */
   build(item: I): LayoutInput;
-  /** What each role shows for an item; another item swaps these in place. */
+  /** What each view shows for an item; another item swaps these in place. */
   bind(item: I): Record<string, ObjectRef>;
   /** The item the page opens on. Its type (number or string) is the type of every item id the page is given. */
   firstItem: I;
@@ -88,12 +88,16 @@ export interface ProfileBase<R extends RoleBase = RoleBase, I extends ItemId = I
   readonly [PAGE]?: PageEngine;
 }
 
+/** @deprecated Use PageBase. */
+export type ProfileBase<V extends RoleBase = RoleBase, I extends ItemId = ItemId> = PageBase<V, I>;
+
 /** Where the page opens (`jali.page.open`), and what a link brings with it (adapters). */
 export interface OpenPage {
   item?: ItemId | undefined;
   tab?: string | undefined;
-  investigation?: ObjectRef[];
-  /** The opened pane a link maximised, by its place among `investigation` (from 1). */
+  /** The panes opened by following links, after the views. */
+  opened?: ObjectRef[];
+  /** The opened pane a link maximised, by its place among `opened` (from 1). */
   zoomOpened?: number | undefined;
   fromUrl?: boolean;
   view?: Partial<ViewState>;
@@ -112,7 +116,7 @@ export interface BesidePreview {
 /**
  * The curated page's code (page/engine.ts), reached only through a page made with `definePage`: its steps, what the
  * free layout's own steps ask of it, its commands and its English words. Adapters reach it as
- * `store.env.page`; apps never do.
+ * `store.env.pageEngine`; apps never do.
  */
 export interface PageEngine {
   // Its steps, each with its own check and controls (actions/step.ts).
@@ -137,14 +141,14 @@ export interface PageEngine {
   ): PageClosing;
   /** How a link from `source` opens while the page is open: `openBeside` asks, and does what it says. */
   opening(x: Snapshot, source: NodeId, ref: ObjectRef, edge?: Edge): PageOpening;
-  /** Panes an undo put back (`keep`): views they would fold go back to the page tabs instead (`settleRoles`). */
+  /** Panes an undo put back (`keep`): views they would fold go back to the page tabs instead (`settleViews`). */
   restored(x: Snapshot, placed: Placed, keep: NodeId[]): Placed;
   /** What leaving the page for a layout keeps (a preset, `setLayout`, a link to a free layout). */
   leaving(x: Snapshot): Partial<UiState>;
   /** What the page saves for the person when the state went from `prev` to `s`; undefined when nothing it saves
    *  changed. */
   prefsToSave(s: UiState, prev: UiState, ctx: LayoutContext): PagePrefs | undefined;
-  besidePreview(x: Snapshot, role: string): BesidePreview | undefined;
+  besidePreview(x: Snapshot, view: string): BesidePreview | undefined;
   /** The page's commands, listed after the layout commands. */
   commands(env: Env): CommandDef[];
   /** The page's English: the `page` area, and the announcements, command titles and toasts only a page uses. */
@@ -176,10 +180,11 @@ export type PageOpening =
     };
 
 /** The engine of the instance's page, if it has one. */
-export const pageEngineOf = (p: ProfileBase | null | undefined): PageEngine | undefined =>
-  p?.[PAGE];
+export const pageEngineOf = (page: PageBase | null | undefined): PageEngine | undefined =>
+  page?.[PAGE];
 
-export const roleOf = <R extends RoleBase>(
-  p: ProfileBase<R, any>,
+/** The page's view `id`, if it has one. */
+export const viewOf = <V extends RoleBase>(
+  page: PageBase<V, any>,
   id: string | undefined,
-): R | undefined => p.roles.find((r) => r.id === id);
+): V | undefined => page.roles.find((v) => v.id === id);

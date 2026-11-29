@@ -17,7 +17,7 @@
  * (`createJali` infers it), so a ref of a kind it doesn't have is a type error.
  */
 import type { Edge, NodeId, ObjectRef } from "../layout/types";
-import type { ItemId, ViewMode } from "../page/profile";
+import type { ItemId, ViewMode } from "../page/definition";
 import type { ActionResult, Snapshot } from "../state/commit/outcome";
 import type { Settings } from "../state/settings";
 import { sameRef } from "./follow";
@@ -32,7 +32,7 @@ export type PaneTarget<R extends ObjectRef = ObjectRef> = NodeId | R;
 export interface OpenPageOptions<I extends ItemId = ItemId> {
   /** The item it shows. Default: the one it showed last, else the page's `firstItem`. */
   item?: I;
-  /** The view (a role id) Single view shows. Default: the last one, else the page's home view. */
+  /** The view (its id) Single view shows. Default: the last one, else the page's home view. */
   tab?: string;
 }
 
@@ -143,7 +143,7 @@ export interface JaliPage<I extends ItemId = ItemId> {
   leave(): ActionResult;
   /** Single view or Split view. */
   setMode(mode: ViewMode): ActionResult;
-  /** Show one of the page's views (a role id), as a click on its tab does. */
+  /** Show one of the page's views (its id), as a click on its tab does. */
   showView(view: string): ActionResult;
   /** Show another item: every view shows it. */
   showItem(item: I): ActionResult;

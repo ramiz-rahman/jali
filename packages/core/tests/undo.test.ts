@@ -1,7 +1,7 @@
 /**
  * Undo reverses the operation; it never puts back an old layout (stabilisation step 3, findings UNDO and A2-5). An
  * undone close puts the pane back in its slot in the layout as it is now, so everything done since stays; an entry for
- * an object the host removed, or one open again, is dropped; "Back to …" closes the investigation's panes, and undo
+ * an object the host removed, or one open again, is dropped; "Back to …" closes the opened panes, and undo
  * reopens only those. Each test follows the action to its next consequence.
  */
 import { beforeEach, describe, expect, it } from "vite-plus/test";
@@ -422,7 +422,7 @@ describe("an undo entry is published only with the close", () => {
   });
 });
 
-describe("Back to the page closes the investigation; undo reopens only it", () => {
+describe("Back to the page closes the opened panes; undo reopens only them", () => {
   let store: JaliStore;
   beforeEach(() => {
     localStorage.clear();
@@ -436,10 +436,10 @@ describe("Back to the page closes the investigation; undo reopens only it", () =
   const sizeOf = (id: string) => L.tree.find(store.get().layout.root, id)!.size;
   const loan = (id: number) => ({ kind: "review-record", params: { table: "loans", id } });
 
-  it("keeps a role's resize and a pin made during the investigation", () => {
+  it("keeps a view's resize and a pin made while panes were opened", () => {
     const first = store.actions.openBeside("application", loan(77)).pane!;
     expect(opened()).toHaveLength(1);
-    // During the investigation: the divider after Application dragged, and Borrower pinned.
+    // While panes are opened: the divider after Application dragged, and Borrower pinned.
     const divider = store
       .model()
       .resolved.dividers.find(
@@ -460,7 +460,7 @@ describe("Back to the page closes the investigation; undo reopens only it", () =
     expect(L.tree.find(store.get().layout.root, "borrower")).toMatchObject({ pinned: true });
   });
 
-  it("undo after it reopens only the investigation's panes, and keeps what changed since", () => {
+  it("undo after it reopens only the opened panes, and keeps what changed since", () => {
     const first = store.actions.openBeside("application", loan(77)).pane!;
     store.actions.openBeside(first, loan(78));
     expect(opened()).toHaveLength(2);

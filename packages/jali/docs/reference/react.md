@@ -419,13 +419,13 @@ Defines a curated page: one item at a time (a loan application, a customer), its
 *type*, from `jali-layout/page`
 
 ```ts
-interface Page<I extends ItemId = any> extends ProfileBase<PageView, I> {
+interface Page<I extends ItemId = any> extends PageBase<PageView, I> {
   Rail?: ComponentType<{ item: I; showItem: (item: I) => void }>;
   Header: ComponentType<{ item: I }>;
 }
 ```
 
-A curated page for React: [`ProfileBase`](core/types.md#profilebase) with its header and, if it has one, its rail. Without a `Rail`, the header, tabs and panes take the whole width. `I` is the item id's type, `number` or `string`, as in `firstItem`.
+A curated page for React: [`PageBase`](core/types.md#pagebase) with its header and, if it has one, its rail. Without a `Rail`, the header, tabs and panes take the whole width. `I` is the item id's type, `number` or `string`, as in `firstItem`.
 
 ### PageView
 

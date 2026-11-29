@@ -34,8 +34,8 @@ const empty = (): Layout => ({
  *  with them. */
 const SAMPLE_ENV: Env = {
   kinds: createPaneKinds([{ kind: "note", title: "Note" }]),
-  profile: null,
-  page: pageEngine,
+  page: null,
+  pageEngine,
   messages: en,
   presets: [{ id: "orders", label: "Orders", build: empty }],
   name: "Notes",

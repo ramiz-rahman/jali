@@ -1,7 +1,7 @@
 /**
  * What an instance is made of, beyond its state: its pane kinds, presets, features and options, resolved once by
  * `createJali` (create-jali.ts) and read by every step through its snapshot (`x.env`). A curated page's own types are
- * in page/profile.ts.
+ * in page/definition.ts.
  */
 import type { Direction, Layout, NodeId, PaneNode } from "./layout/types";
 import type { LayoutInput } from "./layout/build";
@@ -9,18 +9,18 @@ import type { PaneKinds } from "./kinds/registry";
 import type { PaneErrorInfo } from "./kinds/define";
 import type { Command } from "./commands/registry";
 import type { Messages } from "./state/messages";
-import { roleOf, type PageEngine, type ProfileBase } from "./page/profile";
+import { viewOf, type PageEngine, type PageBase } from "./page/definition";
 import { own } from "./own";
 import { panes } from "./layout/tree/tree";
 
-/** A pane's name: its role in a curated page ("Borrower"), else what it shows: the title its content set from its
+/** A pane's name: its view in a curated page ("Borrower"), else what it shows: the title its content set from its
  *  data (`titles`, useTitle), else its kind's title ("member 12"). */
 export function titleOf(env: Env, node: PaneNode, titles?: Record<NodeId, string>): string {
-  const role = node.role && env.profile ? roleOf(env.profile, node.role) : undefined;
-  return role?.label ?? shownTitle(env, node, titles);
+  const view = node.role && env.page ? viewOf(env.page, node.role) : undefined;
+  return view?.label ?? shownTitle(env, node, titles);
 }
 
-/** What a pane shows, by name: the title its content set (useTitle), else its kind's title. Ignores roles. */
+/** What a pane shows, by name: the title its content set (useTitle), else its kind's title. Ignores views. */
 export const shownTitle = (env: Env, node: PaneNode, titles?: Record<NodeId, string>): string =>
   own(titles, node.id) ?? env.kinds.title(node.ref);
 
@@ -41,11 +41,11 @@ export const startPane = (p: Preset | undefined, layout: Layout): NodeId | undef
   return id && panes(layout.root).some((n) => n.id === id) ? id : undefined;
 };
 
-/** What an instance is made of, beyond its state: its pane kinds, presets and (a curated page) its profile. One per store. */
+/** What an instance is made of, beyond its state: its pane kinds, presets and (a curated page) its page. One per store. */
 export interface Env {
   kinds: PaneKinds;
   /** The curated page this instance can show (`?page=<id>`); null for an instance with none. */
-  profile: ProfileBase | null;
+  page: PageBase | null;
   /** Layouts to start from, in menu order. May be empty. */
   presets: readonly Preset[];
   /** The host's own commands, after Jali's in the palette; the keymap can bind them (`createJali({ commands })`). */
@@ -62,8 +62,8 @@ export interface Env {
   features?: readonly import("./features/feature").Feature[] | undefined;
   /** Every word the instance shows or says (state/messages.ts): English (`en`) with the app's and its features' over it. */
   messages: Messages;
-  /** The curated page's engine, when `profile` is set (from `definePage`). */
-  page?: PageEngine | undefined;
+  /** The curated page's engine, when `page` is set (from `definePage`). */
+  pageEngine?: PageEngine | undefined;
   /** Told when a pane's content throws while rendering (`createJali({ onPaneError })`). */
   onPaneError?: ((error: unknown, info: PaneErrorInfo) => void) | undefined;
   /** The reading direction it was given (`createJali({ dir })`); unset, the instance follows its page. */

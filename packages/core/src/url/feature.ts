@@ -70,16 +70,15 @@ function arrivePage(
   r: Extract<UrlRead, { page: unknown }>,
   latest: Latest,
 ): ActionResult | undefined {
-  const { tab, item, investigation, zoomOpened } = r.page;
-  const page = store.env.page;
-  if (!page || (r.page.page !== undefined && r.page.page !== store.env.profile?.id))
-    return undefined;
+  const { tab, item, opened, zoomOpened } = r.page;
+  const page = store.env.pageEngine;
+  if (!page || (r.page.page !== undefined && r.page.page !== store.env.page?.id)) return undefined;
   return store.apply(
     latest((x) =>
       through(x, page.open, {
         tab: tab || undefined,
         item: item || undefined,
-        investigation,
+        opened,
         zoomOpened,
         fromUrl: true,
         view: r.view,

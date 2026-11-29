@@ -1,5 +1,5 @@
 @layer jali {
-  /* ---------- curated workspaces: role panes name their role; opened panes carry the investigation's tint ---------- */
+  /* ---------- curated workspaces: view panes name their view; opened panes carry their tint ---------- */
   .jali-pane-sub {
     font-size: var(--jali-text-sm);
     color: var(--jali-text-subtle);
@@ -28,7 +28,7 @@
     background: var(--jali-surface);
   }
 
-  /* ---------- a curated page: the profile's rail at the left; its header, the page's tabs and the panes at the right ---------- */
+  /* ---------- a curated page: the page's rail at the left; its header, the page's tabs and the panes at the right ---------- */
   .jali-page {
     display: grid;
     grid-template-columns: 17rem minmax(0, 1fr);
@@ -153,7 +153,7 @@
       grid-template-columns: 13.75rem minmax(0, 1fr);
     }
   }
-  /* Phones: the rail is the profile's to offer another way (the loan review opens it as a sheet). */
+  /* Phones: the rail is the page's to offer another way (the loan review opens it as a sheet). */
   @media (max-width: 47.9375rem) {
     .jali-page {
       grid-template-columns: minmax(0, 1fr);

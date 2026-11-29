@@ -276,7 +276,7 @@ export const TOKEN_PURPOSE: Record<string, TokenInfo> = {
     group: "Shape and type",
     swatch: "radius",
     purpose:
-      "Corners of small things inside a header, tab or chip: the Following / Kept toggle, a tab's close button, the rename field, the Kept badge and the peek's label. Shelf chips and their buttons, the shelf's \"more\" and its items, and tab menu items are 1.25 × this; investigation chips 1.75 ×, each rounded down to a whole pixel.",
+      "Corners of small things inside a header, tab or chip: the Following / Kept toggle, a tab's close button, the rename field, the Kept badge and the peek's label. Shelf chips and their buttons, the shelf's \"more\" and its items, and tab menu items are 1.25 × this; opened-pane chips 1.75 ×, each rounded down to a whole pixel.",
   },
   "--jali-icon-header": {
     group: "Shape and type",
@@ -340,7 +340,7 @@ export const TOKEN_PURPOSE: Record<string, TokenInfo> = {
     group: "Shape and type",
     swatch: "type",
     purpose:
-      "Small type: the shelf, tab menus, palette groups, the chooser's heading, notes in a pane, the drag chip and a divider's size tip. The investigation chips on a curated page are this + 0.0312rem (12.5px).",
+      "Small type: the shelf, tab menus, palette groups, the chooser's heading, notes in a pane, the drag chip and a divider's size tip. The opened-pane chips on a curated page are this + 0.0312rem (12.5px).",
   },
   "--jali-text-md": {
     group: "Shape and type",

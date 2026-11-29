@@ -6,15 +6,15 @@ The core's options are written down once, and the store takes them in two parts:
 store reads. Nothing changes for an app that calls `createJali`; an adapter or a test that makes a store by hand
 changes its call.
 
-| Before                                                                                            | After                                                                                                                                                                                                                          |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `createJaliStore(config: JaliConfig)`, one object                                                 | `createJaliStore(env: EnvOptions, options?: StoreOptions)`                                                                                                                                                                     |
-| `JaliConfig`                                                                                      | gone: `EnvOptions` (kinds, profile, presets, the chrome's options, `messages`, `gap`) and `StoreOptions` (`preset`, `url`, `sync`, `storage`, `id`, `initial`, `settings`, `keyboard`, `focusPane`, `unstable`, `beforeClose`) |
-| `JaliConfig.initial: Partial<UiState>`                                                            | `StoreOptions.initial: { layout?, area? }`, all an instance was ever given. A reading direction is `EnvOptions.dir`                                                                                                            |
-| `JaliConfig.url`: the app's writer or the `urlSync()` feature's, told apart by the methods it has | `StoreOptions.url` (a writer of the app's own) or `StoreOptions.sync` (the feature's `UrlSync`). `store.sync` is the feature's address, `store.url` the writer in use                                                          |
-| `Feature.address` gave a `UrlWriter`                                                              | a `UrlSync`                                                                                                                                                                                                                    |
-| `Env.messages` was optional                                                                       | always there: the store resolves the words                                                                                                                                                                                     |
-| `Presentation`: `"tiled" \| "single"`, and `CHROME.single`                                        | `"tiled" \| "onePane"`, and `CHROME.onePane`: one pane at a time (a phone) is no longer named like a curated page's Single view                                                                                                |
+| Before                                                                                            | After                                                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `createJaliStore(config: JaliConfig)`, one object                                                 | `createJaliStore(env: EnvOptions, options?: StoreOptions)`                                                                                                                                                                  |
+| `JaliConfig`                                                                                      | gone: `EnvOptions` (kinds, page, presets, the chrome's options, `messages`, `gap`) and `StoreOptions` (`preset`, `url`, `sync`, `storage`, `id`, `initial`, `settings`, `keyboard`, `focusPane`, `unstable`, `beforeClose`) |
+| `JaliConfig.initial: Partial<UiState>`                                                            | `StoreOptions.initial: { layout?, area? }`, all an instance was ever given. A reading direction is `EnvOptions.dir`                                                                                                         |
+| `JaliConfig.url`: the app's writer or the `urlSync()` feature's, told apart by the methods it has | `StoreOptions.url` (a writer of the app's own) or `StoreOptions.sync` (the feature's `UrlSync`). `store.sync` is the feature's address, `store.url` the writer in use                                                       |
+| `Feature.address` gave a `UrlWriter`                                                              | a `UrlSync`                                                                                                                                                                                                                 |
+| `Env.messages` was optional                                                                       | always there: the store resolves the words                                                                                                                                                                                  |
+| `Presentation`: `"tiled" \| "single"`, and `CHROME.single`                                        | `"tiled" \| "onePane"`, and `CHROME.onePane`: one pane at a time (a phone) is no longer named like a curated page's Single view                                                                                             |
 
 ```ts
 // Before
@@ -33,6 +33,29 @@ const store = createJaliStore(
   { id: "shop", storage: memoryStorage(), initial: { layout, area: { width: 0, height: 0 } } },
 );
 ```
+
+## A curated page's names
+
+Inside Jali a curated page's definition is now its `page`, its engine its `pageEngine`, one of its views a view, and the
+panes opened from links its opened panes. One name an app can see changes, and keeps its old name for now; the others
+are the adapter's. Links, stored layouts and the state's fields (`page.profile`, `page.tab`, a pane's `role`, `?open=`)
+are as they were.
+
+### `jali-layout`
+
+| Before        | After                                                                                   |
+| ------------- | --------------------------------------------------------------------------------------- |
+| `ProfileBase` | `PageBase`, the same type. `ProfileBase` still works, deprecated, until a later release |
+
+### `jali-layout/adapter`
+
+| Before                                                             | After                                                |
+| ------------------------------------------------------------------ | ---------------------------------------------------- |
+| `Env.profile`: the page; `Env.page`: its engine                    | `Env.page`: the page; `Env.pageEngine`: its engine   |
+| `EnvOptions.profile`                                               | `EnvOptions.page`                                    |
+| `roleOf(profile, id)`                                              | `viewOf(page, id)`                                   |
+| `investigation(panes)`                                             | `openedPanes(panes)`                                 |
+| `OpenPage.investigation`, and `readSearch(...).page.investigation` | `OpenPage.opened`, and `readSearch(...).page.opened` |
 
 ## React restructure
 

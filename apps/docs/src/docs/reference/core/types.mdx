@@ -346,7 +346,7 @@ A command a pane adds to the palette while it is focused (`useCommands`). `keys`
 
 <Entry name="ItemId" kind="type" from="jali-layout" signature={`type ItemId = string | number`} compact>
 
-A curated page's item id: a number, or a string such as a UUID or a slug. See `firstItem` under <Ref to="ProfileBase" />.
+A curated page's item id: a number, or a string such as a UUID or a slug. See `firstItem` under <Ref to="PageBase" />.
 
 </Entry>
 
@@ -362,7 +362,7 @@ Which pane failed, for `createJali({ onPaneError })`: its id (`null` in the peek
 
 </Entry>
 
-<Entry name="ProfileBase" kind="type" from="jali-layout" signature={`interface ProfileBase<R extends RoleBase = RoleBase, I extends ItemId = ItemId>`} compact>
+<Entry name="PageBase" kind="type" from="jali-layout" signature={`interface PageBase<V extends RoleBase = RoleBase, I extends ItemId = ItemId>`} compact>
 
 A curated page about one item (a loan application), framework-free. In React, `definePage` makes a `Page`, which adds the rail and header.
 
@@ -370,12 +370,18 @@ A curated page about one item (a loan application), framework-free. In React, `d
 <Param name="id" type="string" required>What a link names: `?page=loan-review`.</Param>
 <Param name="name" type="string" required>The page's name, in titles and commands ("Back to Loan review").</Param>
 <Param name="itemNoun" type="string" required>The singular noun for an item ("application").</Param>
-<Param name="roles" type="R[]" required>The views, in tab order.</Param>
+<Param name="roles" type="V[]" required>The views, in tab order.</Param>
 <Param name="home" type="string" required>The view Single opens on.</Param>
-<Param name="build" type="(item: I) => LayoutInput" required>Split view's designed layout. Every role is in the tree, as a pane whose `id` and `role` are the role's id; those not shown at first are `hidden`.</Param>
-<Param name="bind" type="(item: I) => Record<string, ObjectRef>" required>What each role shows for an item. Another item swaps these in place. It runs inside every page action, so it answers at once: it names objects, and their panes load them. Ids only your data knows are read before `createJali` (see [Curated pages](/learn/curated-pages#when-a-views-object-comes-from-your-data)).</Param>
+<Param name="build" type="(item: I) => LayoutInput" required>Split view's designed layout. Every view is in the tree, as a pane whose `id` and `role` are the view's id; those not shown at first are `hidden`.</Param>
+<Param name="bind" type="(item: I) => Record<string, ObjectRef>" required>What each view shows for an item. Another item swaps these in place. It runs inside every page action, so it answers at once: it names objects, and their panes load them. Ids only your data knows are read before `createJali` (see [Curated pages](/learn/curated-pages#when-a-views-object-comes-from-your-data)).</Param>
 <Param name="firstItem" type="I" required>The item the page opens on. Its type (number or string) is the type of every item id the page is given: a link's `"4"` comes back as `4` when `firstItem` is a number.</Param>
 </Params>
+
+</Entry>
+
+<Entry name="ProfileBase" kind="type" from="jali-layout" signature={`type ProfileBase<R extends RoleBase = RoleBase, I extends ItemId = ItemId> = PageBase<R, I>`} compact>
+
+Deprecated: the name <Ref to="PageBase" /> had before 0.2.0. It is the same type, and goes in a later release.
 
 </Entry>
 

@@ -1,11 +1,11 @@
 import type { StoragePort } from "../ports";
 /**
  * What a curated page remembers for one person on this device: the mode they last chose and their split layout
- * (structure and sizes). Never part of a link. Opened panes are investigation, not layout: they are not saved.
+ * (structure and sizes). Never part of a link. Opened panes are not layout: they are not saved.
  */
 import * as core from "../layout/engine";
 import type { KindRegistry, Layout } from "../layout/types";
-import type { ViewMode } from "./profile";
+import type { ViewMode } from "./definition";
 
 export interface PagePrefs {
   mode: ViewMode;
@@ -13,17 +13,17 @@ export interface PagePrefs {
 }
 
 // "review:" is the key from before pages were called pages (19 Nov 2026), kept so saved layouts are not lost.
-const key = (profile: string) => `review:${profile}`;
+const key = (page: string) => `review:${page}`;
 
 export function loadPrefs(
   storage: StoragePort,
-  profile: string | undefined,
+  page: string | undefined,
   kinds: KindRegistry,
 ): PagePrefs {
   const none: PagePrefs = { mode: "single", split: null };
-  if (!profile) return none;
+  if (!page) return none;
   try {
-    const v = JSON.parse(storage.get(key(profile)) ?? "null") as {
+    const v = JSON.parse(storage.get(key(page)) ?? "null") as {
       mode?: string;
       split?: string;
       multi?: string;
@@ -40,9 +40,9 @@ export function loadPrefs(
   }
 }
 
-export function savePrefs(storage: StoragePort, profile: string, prefs: PagePrefs): void {
+export function savePrefs(storage: StoragePort, page: string, prefs: PagePrefs): void {
   storage.set(
-    key(profile),
+    key(page),
     JSON.stringify({ mode: prefs.mode, split: prefs.split ? core.encode(prefs.split) : undefined }),
   );
 }

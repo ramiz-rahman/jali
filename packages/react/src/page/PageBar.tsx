@@ -1,13 +1,12 @@
-/** A curated page's bar: the view mode (Single or Split view), the investigation with its way back, and Reset. */
-import { investigation } from "@jali/core/adapter";
+/** A curated page's bar: the view mode (Single or Split view), the opened panes with the way back, and Reset. */
+import { openedPanes } from "@jali/core/adapter";
 import { useJaliIcons } from "../icons/context";
 import { bold, Parts } from "../ui/message-parts";
 import { scoped, useStore } from "../state/context";
 import { useCan, useGeometry, useUi } from "../state/select";
 
 /**
- * A curated page's controls in the top bar: the mode (Single or Split view), the investigation (panes opened from
- * links) with its way back, and Reset for the split layout. Which views are on screen is the tabs' job.
+ * A curated page's controls in the top bar: the mode (Single or Split view), the opened panes (panes opened from * links) with the way back, and Reset for the split layout. Which views are on screen is the tabs' job.
  */
 export const PageBar = /* @__PURE__ */ scoped(function PageBar() {
   const icon = useJaliIcons();
@@ -16,10 +15,10 @@ export const PageBar = /* @__PURE__ */ scoped(function PageBar() {
   const store = useStore();
   const { messages } = store;
   const t = messages.page;
-  const profile = store.env.profile;
+  const definition = store.env.page;
   const back = useCan("page.back");
-  if (!profile || !page) return null;
-  const opened = investigation(m.panes).length;
+  if (!definition || !page) return null;
+  const opened = openedPanes(m.panes).length;
   const multi = page.mode === "split";
   return (
     <div className="jali-page-bar">
@@ -76,7 +75,7 @@ export const PageBar = /* @__PURE__ */ scoped(function PageBar() {
             title={back.message}
             onClick={() => back.ok && store.run("page.back")}
           >
-            <icon.back size={13} aria-hidden /> {t.backTo(profile.name)}
+            <icon.back size={13} aria-hidden /> {t.backTo(definition.name)}
           </button>
         </div>
       ) : null}

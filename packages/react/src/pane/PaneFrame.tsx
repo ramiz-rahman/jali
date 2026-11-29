@@ -1,6 +1,6 @@
 import {
   paneDomId,
-  roleOf,
+  viewOf,
   sameFrame,
   type Frame,
   type JaliStore,
@@ -50,10 +50,10 @@ function keyMenuAt(e: KeyboardEvent<HTMLElement>, store: JaliStore, menu: boolea
   return under ? menuAt(under, store.get().dir, { end: true }) : null;
 }
 
-/** The role the pane fills in a curated page, if it fills one. */
-function paneRole(store: ReactJaliStore, page: boolean, node: PaneNode) {
-  const profile = store.env.profile;
-  return page && node.role && profile ? roleOf(profile, node.role) : undefined;
+/** The view the pane is in a curated page, if it is one. */
+function paneView(store: ReactJaliStore, page: boolean, node: PaneNode) {
+  const definition = store.env.page;
+  return page && node.role && definition ? viewOf(definition, node.role) : undefined;
 }
 
 /** A grip only where the pane may be dragged: Jali's chrome (never a page's Single view), and the app's `allow`. */
@@ -94,8 +94,8 @@ function paneClass(
 function usePagePlace(store: ReactJaliStore, node: PaneNode) {
   const page = useUi((s) => !!s.page);
   const boundary = useUi((s) => s.settings.boundary);
-  const role = paneRole(store, page, node);
-  // In a curated page, a pane without a role was opened by following a link: it belongs to the investigation.
+  const role = paneView(store, page, node);
+  // In a curated page, a pane that isn't one of its views was opened by following a link.
   const opened = page && !node.role;
   return {
     role,

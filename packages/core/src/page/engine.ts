@@ -1,10 +1,10 @@
 /**
- * Curated pages (page/profile.ts). Single mode shows one view, chosen from the tabs. Split view lays the views out
- * freely, starting from the profile's design; each view exists once, and closing one sends it back to the tabs.
- * Panes opened by following links form an investigation after the layout that "Back to <page>" clears.
+ * Curated pages (page/definition.ts). Single mode shows one view, chosen from the tabs. Split view lays the views out
+ * freely, starting from the page's design; each view exists once, and closing one sends it back to the tabs.
+ * Panes opened by following links (the opened panes) go after the layout, and "Back to <page>" closes them.
  *
  * Opt-in: only `definePage` reaches this module. It puts the page's engine (`pageEngine`) on the page, and the
- * instance runs the page through `env.page`, so an app without a page ships none of it.
+ * instance runs the page through `env.pageEngine`, so an app without a page ships none of it.
  */
 import { copyIn } from "../state/ingress";
 import { UNSAFE_IDS } from "../layout/codec/validate";
@@ -26,7 +26,7 @@ import type {
 import {
   readItem,
   PAGE,
-  roleOf,
+  viewOf,
   type BesidePreview,
   type ItemId,
   type OpenPage,
@@ -34,8 +34,8 @@ import {
   type PageEngine,
   type PageOpening,
   type ViewMode,
-  type ProfileBase,
-} from "./profile";
+  type PageBase,
+} from "./definition";
 import { type Env } from "../env";
 import type { CommandDef } from "../commands/registry";
 import { isChange, refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
@@ -55,11 +55,11 @@ import type { ClosingOptions, Placed } from "../actions/layout-policy";
 
 const unzoomed = core.tree.unzoom;
 
-/** Panes the person opened by following links: everything without a role. */
-export const investigation = (panes: PaneNode[]) => panes.filter((p) => !p.role);
+/** Panes the person opened by following links: every pane that isn't one of the page's views. */
+export const openedPanes = (panes: PaneNode[]) => panes.filter((p) => !p.role);
 
 /**
- * A page tab's state, for its view `role`. Single view: the one on screen is `"focused"`, the rest `"off"`. Split view:
+ * A page tab's state, for its view `viewId`. Single view: the one on screen is `"focused"`, the rest `"off"`. Split view:
  * the view of the focused pane is `"focused"`, a view on screen `"shown"`, one the page hides `"off"`, and one behind
  * another (a tab, or a maximised pane) `"behind"`.
  */
@@ -67,24 +67,24 @@ export function pageTabState(
   m: Pick<Model, "pane" | "visible" | "off">,
   page: PageState,
   focused: NodeId | undefined,
-  role: string,
+  viewId: string,
 ): "focused" | "shown" | "off" | "behind" {
-  if (page.mode !== "split") return role === page.tab ? "focused" : "off";
-  if (m.pane(focused)?.role === role) return "focused";
-  return m.visible.includes(role) ? "shown" : m.off.includes(role) ? "off" : "behind";
+  if (page.mode !== "split") return viewId === page.tab ? "focused" : "off";
+  if (m.pane(focused)?.role === viewId) return "focused";
+  return m.visible.includes(viewId) ? "shown" : m.off.includes(viewId) ? "off" : "behind";
 }
 
-/** Opened panes go after the whole layout, so the investigation stays one region at the right. */
+/** Opened panes go after the whole layout, so they stay one region at the right. */
 function placeAfterArrangement(layout: Layout): core.Placement {
   const root = layout.root;
   return { target: root.type === "row" ? root.children.at(-1)!.id : root.id, edge: "right" };
 }
 
 /** What the page binds `item` to, copied: the app may cache its refs, and what Jali keeps is its own. */
-const bound = (p: ProfileBase, item: ItemId) => copyIn(p.bind(item));
+const bound = (p: PageBase, item: ItemId) => copyIn(p.bind(item));
 
-/** Every role shows `item`; opened panes keep what they show. */
-function rebind(layout: Layout, p: ProfileBase, item: ItemId): Layout {
+/** Every view shows `item`; opened panes keep what they show. */
+function rebind(layout: Layout, p: PageBase, item: ItemId): Layout {
   const refs = bound(p, item);
   const root = core.tree.map(layout.root, (n) =>
     n.type === "pane" && n.role && refs[n.role] ? { ...n, ref: refs[n.role]! } : n,
@@ -96,21 +96,21 @@ function rebind(layout: Layout, p: ProfileBase, item: ItemId): Layout {
 function withoutOpened(layout: Layout, ctx: LayoutContext): Layout {
   let next = layout,
     view: ViewState = { focusHistory: [] };
-  for (const o of investigation(core.tree.panes(layout.root)))
+  for (const o of openedPanes(core.tree.panes(layout.root)))
     ({ layout: next, view } = core.close(next, view, o.id, ctx));
   return next;
 }
 
-/** A saved layout is usable if it still holds every role exactly once. */
-function usable(layout: Layout | null, p: ProfileBase): layout is Layout {
+/** A saved layout is usable if it still holds every view exactly once. */
+function usable(layout: Layout | null, p: PageBase): layout is Layout {
   if (!layout) return false;
-  const roles = core.tree.panes(layout.root).flatMap((n) => (n.role ? [n.role] : []));
-  return roles.length === p.roles.length && p.roles.every((r) => roles.includes(r.id));
+  const views = core.tree.panes(layout.root).flatMap((n) => (n.role ? [n.role] : []));
+  return views.length === p.roles.length && p.roles.every((v) => views.includes(v.id));
 }
 
 /** Single mode: one pane, the chosen view. */
-function single(p: ProfileBase, item: ItemId, tab: string, ctx: LayoutContext): Placed {
-  const r = roleOf(p, tab) ?? roleOf(p, p.home)!;
+function single(p: PageBase, item: ItemId, tab: string, ctx: LayoutContext): Placed {
+  const r = viewOf(p, tab) ?? viewOf(p, p.home)!;
   const view: ViewState = { focused: r.id, focusHistory: [r.id] };
   const node: PaneNode = {
     id: r.id,
@@ -123,23 +123,17 @@ function single(p: ProfileBase, item: ItemId, tab: string, ctx: LayoutContext): 
   return { layout: core.resetLayout({ version: 1, root: node }, view, ctx), view };
 }
 
-/** Put a role on screen and focus it: shown from hidden (its own place), or its tab chosen if it is behind another. */
-function onScreen(layout: Layout, view: ViewState, role: NodeId, ctx: LayoutContext): Placed {
-  if (layout.overlay?.hidden?.includes(role)) {
-    const r = core.show(layout, view, role, ctx);
+/** Put a view on screen and focus it: shown from hidden (its own place), or its tab chosen if it is behind another. */
+function onScreen(layout: Layout, view: ViewState, viewId: NodeId, ctx: LayoutContext): Placed {
+  if (layout.overlay?.hidden?.includes(viewId)) {
+    const r = core.show(layout, view, viewId, ctx);
     if (r.ok) return r;
   }
-  return { layout: core.reveal(layout, role, ctx), view: core.focus(view, role, ctx) };
+  return { layout: core.reveal(layout, viewId, ctx), view: core.focus(view, viewId, ctx) };
 }
 
-/** Split view: the person's own layout (with or without the investigation it had), else the design. */
-function split(
-  x: Snapshot,
-  p: ProfileBase,
-  item: ItemId,
-  tab: string,
-  keepOpened: boolean,
-): Placed {
+/** Split view: the person's own layout (with or without the opened panes it had), else the design. */
+function split(x: Snapshot, p: PageBase, item: ItemId, tab: string, keepOpened: boolean): Placed {
   const { ctx } = x;
   const saved = x.s.prefs.split;
   let layout = usable(saved, p)
@@ -177,8 +171,8 @@ function reopen(
   return { layout, view: core.focus(view, tab, ctx) };
 }
 
-/** The role the person is working in: the focused pane's, else the most recent one focused. */
-function currentRole({ s, m }: Snapshot): string | undefined {
+/** The view the person is working in: the focused pane's, else the most recent one focused. */
+function currentView({ s, m }: Snapshot): string | undefined {
   return [s.view.focused, ...s.view.focusHistory].map((id) => m.pane(id)?.role).find(Boolean);
 }
 
@@ -191,19 +185,19 @@ function keep(x: Snapshot, mode?: ViewMode): PagePrefs {
   };
 }
 
-const label = (p: ProfileBase, id: string | undefined) => roleOf(p, id)?.label ?? id ?? "";
+const label = (p: PageBase, id: string | undefined) => viewOf(p, id)?.label ?? id ?? "";
 
 export type { BesidePreview };
 
 /** Whether opening the page asks for anything but the page: a link, an item, a view or opened panes. */
 const asksFor = (o: OpenPage) =>
-  !!(o.fromUrl || o.item !== undefined || o.tab !== undefined || o.investigation?.length);
+  !!(o.fromUrl || o.item !== undefined || o.tab !== undefined || o.opened?.length);
 
 /** Open the curated page (or arrive at it from a link). A link with opened panes needs Split view to show them. Asked
  *  for the page already open, with nothing else, there is nothing to do. */
 const openPageStep: Step<[OpenPage?]> = {
   check(x, o = {}) {
-    const p = x.env.profile;
+    const p = x.env.page;
     if (!p) return refuse("unavailable");
     // An item the page can't take: a link's falls back to the item before (or the first); an app's call is refused.
     if (!o.fromUrl && o.item !== undefined && readItem(o.item, p.firstItem) === undefined)
@@ -214,7 +208,7 @@ const openPageStep: Step<[OpenPage?]> = {
 };
 
 function openPage(x: Snapshot, o: OpenPage = {}): Outcome {
-  const p = x.env.profile!;
+  const p = x.env.page!;
   const opened = openedOf(x, o);
   const page = pageStateOf(x, p, o, opened.length > 0);
   // Opened panes need Split view, but that is the link's need, not the person's choice: their mode stays theirs.
@@ -245,27 +239,27 @@ function openPage(x: Snapshot, o: OpenPage = {}): Outcome {
 function openedOf(x: Snapshot, o: OpenPage): ObjectRef[] {
   const kinds = x.env.kinds.registry();
   const onScreen = core.tree.panes(x.s.layout.root).map((n) => n.ref);
-  return (o.investigation ?? []).map((ref) => (o.fromUrl ? keepOwnRef(kinds, ref, onScreen) : ref));
+  return (o.opened ?? []).map((ref) => (o.fromUrl ? keepOwnRef(kinds, ref, onScreen) : ref));
 }
 
 /** The page `o` opens: its item and view, else the page's as it was, else its first; Split view for opened panes. */
-function pageStateOf(x: Snapshot, p: ProfileBase, o: OpenPage, opens: boolean): PageState {
+function pageStateOf(x: Snapshot, p: PageBase, o: OpenPage, opens: boolean): PageState {
   const prev = x.s.page;
   return {
     profile: p.id,
     item: itemOf(p, o, prev),
-    tab: roleOf(p, o.tab)?.id ?? prev?.tab ?? p.home,
+    tab: viewOf(p, o.tab)?.id ?? prev?.tab ?? p.home,
     mode: opens ? "split" : (prev?.mode ?? x.s.prefs.mode),
   };
 }
 
-const itemOf = (p: ProfileBase, o: OpenPage, prev: PageState | null) =>
+const itemOf = (p: PageBase, o: OpenPage, prev: PageState | null) =>
   (o.item === undefined ? undefined : readItem(o.item, p.firstItem)) ?? prev?.item ?? p.firstItem;
 
 /** A link's maximised pane, if the page's layout shows it (in Single view, only the view on screen). An opened pane is
  *  named by its place among those the link opened (`zoomOpened`), which are opened in that order after the views. */
 const zoomedOf = (layout: Layout, o: OpenPage) =>
-  o.zoomOpened ? investigation(core.tree.panes(layout.root))[o.zoomOpened - 1]?.id : o.view?.zoomed;
+  o.zoomOpened ? openedPanes(core.tree.panes(layout.root))[o.zoomOpened - 1]?.id : o.view?.zoomed;
 
 /** Back to the free layout: the person's own layout again. The page's mode and layout are kept for next time. */
 const leavePage: Step<[]> = {
@@ -276,9 +270,8 @@ const leavePage: Step<[]> = {
   run: (x) => preset(x, x.s.presetId),
 };
 
-/** The page's steps that need it open, and its profile. */
-const needPage = ({ s, env }: Snapshot) =>
-  env.profile && s.page ? undefined : refuse("unavailable");
+/** The page's steps that need it open, and the page. */
+const needPage = ({ s, env }: Snapshot) => (env.page && s.page ? undefined : refuse("unavailable"));
 
 /** Single or Split view. Leaving Split view keeps its layout exactly, opened panes included, for coming back. */
 const setModeStep: Step<[ViewMode]> = {
@@ -288,11 +281,11 @@ const setModeStep: Step<[ViewMode]> = {
 };
 
 function setMode(x: Snapshot, mode: ViewMode): Outcome {
-  const p = x.env.profile!,
+  const p = x.env.page!,
     r = x.s.page!;
   if (r.mode === mode) return null;
   if (mode === "single") {
-    const tab = currentRole(x) ?? r.tab;
+    const tab = currentView(x) ?? r.tab;
     const { layout, view } = single(p, r.item, tab, x.ctx);
     return {
       op: "mode",
@@ -328,69 +321,69 @@ function slotFor({ s, m }: Snapshot): NodeId | undefined {
  * view you're in, at exactly that size, and that view goes back to the tabs. Placing a view beside is a drag or ⌥-click.
  */
 const showView: Step<[string]> = {
-  check: (x, role) =>
-    needPage(x) ?? (roleOf(x.env.profile!, role) ? undefined : refuse("not-found")),
-  run: (x, role) => openTab(x, role),
+  check: (x, viewId) =>
+    needPage(x) ?? (viewOf(x.env.page!, viewId) ? undefined : refuse("not-found")),
+  run: (x, viewId) => openTab(x, viewId),
 };
 
-function openTab(x: Snapshot, role: string): Outcome {
-  const p = x.env.profile!,
+function openTab(x: Snapshot, viewId: string): Outcome {
+  const p = x.env.page!,
     r = x.s.page!;
-  const patch = { page: { ...r, tab: role } };
+  const patch = { page: { ...r, tab: viewId } };
   if (r.mode === "single") {
-    if (r.tab === role) return null;
-    const { layout, view } = single(p, r.item, role, x.ctx);
+    if (r.tab === viewId) return null;
+    const { layout, view } = single(p, r.item, viewId, x.ctx);
     return {
       op: "page",
       layout,
       view,
-      msg: say(x).viewing(label(p, role)),
+      msg: say(x).viewing(label(p, viewId)),
       patch: { ...patch, peekSource: undefined },
     };
   }
   const view = unzoomed(x.s.view);
-  if (!x.m.pane(role)) return refuse("not-found");
-  if (x.m.visible.includes(role))
-    return { op: "focus", view: core.focus(view, role, x.ctx), patch, focusDom: role };
-  if (!x.m.off.includes(role))
+  if (!x.m.pane(viewId)) return refuse("not-found");
+  if (x.m.visible.includes(viewId))
+    return { op: "focus", view: core.focus(view, viewId, x.ctx), patch, focusDom: viewId };
+  if (!x.m.off.includes(viewId))
     return {
       op: "reveal",
-      layout: core.reveal(x.s.layout, role, x.ctx),
-      view: core.focus(view, role, x.ctx),
-      msg: say(x).viewing(label(p, role)),
+      layout: core.reveal(x.s.layout, viewId, x.ctx),
+      view: core.focus(view, viewId, x.ctx),
+      msg: say(x).viewing(label(p, viewId)),
       patch,
-      focusDom: role,
+      focusDom: viewId,
     };
   const slot = slotFor(x);
   // One view is always on screen (closing): a tab click never succeeds without doing something.
   if (!slot) return refuse("blocked");
-  const rep = core.replace(x.s.layout, view, slot, role, x.ctx);
+  const rep = core.replace(x.s.layout, view, slot, viewId, x.ctx);
   return {
     op: "page",
     layout: rep.layout,
     view: rep.view,
     patch,
-    focusDom: role,
+    focusDom: viewId,
     msg: rep.reshaped
-      ? say(x).replacedNeedsRoom(label(p, role), label(p, slot))
-      : say(x).replaced(label(p, role), label(p, slot)),
+      ? say(x).replacedNeedsRoom(label(p, viewId), label(p, slot))
+      : say(x).replaced(label(p, viewId), label(p, slot)),
     ...(rep.reshaped ? { geometry: "reshape" as const } : {}),
   };
 }
 
 /**
- * Curated pages: a role view never folds into a tab group because of something placed (that would repeat page tabs
- * inside a pane). When placing a view leaves roles folded that were not before, the least recently used role views
+ * Curated pages: a view never folds into a tab group because of something placed (that would repeat page tabs
+ * inside a pane). When placing a view leaves views folded that were not before, the least recently used views
  * (never `keep` or the focused one; supporting before primary) go back to the page tabs until none is folded. A view
  * that frees enough room on its own goes first. Pure.
  */
-function settleRoles(
+function settleViews(
   before: Layout,
   placed: Placed,
   keep: readonly NodeId[],
   ctx: LayoutContext,
 ): Placed & { sent: NodeId[] } {
-  const role = (l: Layout, id: NodeId) =>
+  const viewIdOf = (l: Layout, id: NodeId) =>
     (core.tree.find(l.root, id) as PaneNode | undefined)?.role;
   const stacked = (l: Layout, v: ViewState) =>
     new Set(
@@ -401,7 +394,7 @@ function settleRoles(
     );
   const was = stacked(before, placed.view);
   const fresh = (l: Layout, v: ViewState) =>
-    [...stacked(l, v)].filter((id) => !was.has(id) && role(l, id));
+    [...stacked(l, v)].filter((id) => !was.has(id) && viewIdOf(l, id));
   let { layout, view } = placed;
   const sent: NodeId[] = [];
   while (fresh(layout, view).length) {
@@ -414,7 +407,10 @@ function settleRoles(
     const candidates = boxes
       .filter(
         (b) =>
-          b.hidden !== "off" && role(layout, b.id) && !keep.includes(b.id) && b.id !== view.focused,
+          b.hidden !== "off" &&
+          viewIdOf(layout, b.id) &&
+          !keep.includes(b.id) &&
+          b.id !== view.focused,
       )
       .map((b) => core.tree.find(layout.root, b.id) as PaneNode)
       .sort(
@@ -435,27 +431,27 @@ function settleRoles(
   return { layout, view, sent };
 }
 
-/** Put `role` at `zone` of `target`, then settle the roles. Pure: the ⌥ preview and the commit both run it. */
-function placeRole(
+/** Put `viewId` at `zone` of `target`, then settle the views. Pure: the ⌥ preview and the commit both run it. */
+function placeView(
   layout: Layout,
   view: ViewState,
-  role: string,
+  viewId: string,
   target: NodeId,
   zone: Edge | "centre",
   ctx: LayoutContext,
 ) {
-  const d = core.drop(layout, view, role, target, zone, "tab", ctx);
+  const d = core.drop(layout, view, viewId, target, zone, "tab", ctx);
   if (d.layout === layout) return null;
-  const settled = settleRoles(
+  const settled = settleViews(
     layout,
-    { layout: d.layout, view: core.focus(d.view, role, ctx) },
-    [role, target],
+    { layout: d.layout, view: core.focus(d.view, viewId, ctx) },
+    [viewId, target],
     ctx,
   );
-  return { ...settled, view: core.focus(settled.view, role, ctx) };
+  return { ...settled, view: core.focus(settled.view, viewId, ctx) };
 }
 
-/** The view ⌥-click puts another beside: the focused pane if it is on screen, else the role in use on screen. */
+/** The view ⌥-click puts another beside: the focused pane if it is on screen, else the view in use on screen. */
 function besideTarget(layout: Layout, view: ViewState, ctx: LayoutContext): NodeId | undefined {
   const boxes = core.resolve(layout, view, ctx).panes;
   const shown = (id?: NodeId) => !!id && boxes.some((b) => b.id === id && !b.hidden);
@@ -467,25 +463,25 @@ function besideTarget(layout: Layout, view: ViewState, ctx: LayoutContext): Node
 
 /** What ⌥-click on a tab does, as layouts: where it starts (from Single, the split layout setMode shows), the
  *  view it goes beside, and the result. One function for the preview and the commit, so they cannot drift. */
-function beside(x: Snapshot, role: string) {
-  const p = x.env.profile,
+function beside(x: Snapshot, viewId: string) {
+  const p = x.env.page,
     r = x.s.page;
-  if (!p || !r || !roleOf(p, role)) return undefined;
+  if (!p || !r || !viewOf(p, viewId)) return undefined;
   const base =
     r.mode === "single"
       ? split(x, p, r.item, r.tab, true)
       : { layout: x.s.layout, view: unzoomed(x.s.view) };
   const target = besideTarget(base.layout, base.view, x.ctx);
-  if (!target || target === role) return undefined;
-  const placed = placeRole(base.layout, base.view, role, target, "right", x.ctx);
+  if (!target || target === viewId) return undefined;
+  const placed = placeView(base.layout, base.view, viewId, target, "right", x.ctx);
   return placed ? { base, target, placed } : undefined;
 }
 
 /** Where ⌥-click would put a view, and what else moves: the very placement the commit runs, and nothing where the
  *  commit is refused (its check and controls: `showViewBeside`). Pure. */
-export function besidePreview(x: Snapshot, role: string): BesidePreview | undefined {
-  if (refusalOf(x, showViewBeside, [role])) return undefined;
-  const b = beside(x, role);
+export function besidePreview(x: Snapshot, viewId: string): BesidePreview | undefined {
+  if (refusalOf(x, showViewBeside, [viewId])) return undefined;
+  const b = beside(x, viewId);
   if (!b) return undefined;
   const shown = (l: Layout, v: ViewState) =>
     new Map(
@@ -496,12 +492,12 @@ export function besidePreview(x: Snapshot, role: string): BesidePreview | undefi
     );
   const now = shown(x.s.layout, unzoomed(x.s.view)),
     next = shown(b.placed.layout, b.placed.view);
-  const incoming = next.get(role);
+  const incoming = next.get(viewId);
   if (!incoming) return undefined;
   const same = (a: Rect, c: Rect) =>
     [a.x - c.x, a.y - c.y, a.width - c.width, a.height - c.height].every((d) => Math.abs(d) < 0.5);
   const moved = [...next]
-    .filter(([id, rect]) => id !== role && !(now.has(id) && same(now.get(id)!, rect)))
+    .filter(([id, rect]) => id !== viewId && !(now.has(id) && same(now.get(id)!, rect)))
     .map(([id, rect]) => ({ id, rect }));
   return { incoming, moved, leaving: [...now.keys()].filter((id) => !next.has(id)) };
 }
@@ -513,49 +509,49 @@ export function besidePreview(x: Snapshot, role: string): BesidePreview | undefi
  */
 function placing(
   { s, m }: Snapshot,
-  role: string,
+  viewId: string,
   target: NodeId | undefined,
 ): readonly ControlUse[] {
-  if (!s.page || !target || role === target) return [];
-  return s.page.mode === "single" || m.off.includes(role) || !m.pane(role)
+  if (!s.page || !target || viewId === target) return [];
+  return s.page.mode === "single" || m.off.includes(viewId) || !m.pane(viewId)
     ? [["open", target]]
     : [];
 }
 
 /** A view of this page, while it is open. */
-const viewCheck = (x: Snapshot, role: string) =>
-  needPage(x) ?? (roleOf(x.env.profile!, role) ? undefined : refuse("not-found"));
+const viewCheck = (x: Snapshot, viewId: string) =>
+  needPage(x) ?? (viewOf(x.env.page!, viewId) ? undefined : refuse("not-found"));
 
 /** A view of this page placed by `target`: never by itself, which places nothing (and switches no mode). */
-const placeCheck = (x: Snapshot, role: string, target: NodeId | undefined) =>
-  viewCheck(x, role) ?? (role === target ? refuse("nothing-to-do") : undefined);
+const placeCheck = (x: Snapshot, viewId: string, target: NodeId | undefined) =>
+  viewCheck(x, viewId) ?? (viewId === target ? refuse("nothing-to-do") : undefined);
 
 /** Drop a view from the tabs onto a pane's edge, a side of the screen (or centre: as a tab of its group). From Single,
  *  this switches to Split view first: dragging a tab out is asking for two views at once. Room is made by sending the
- *  least recently used views back to the tabs (settleRoles), never by folding views into tab groups. */
+ *  least recently used views back to the tabs (settleViews), never by folding views into tab groups. */
 const placeTab: Step<[string, NodeId, Edge | "centre"]> = {
-  check: (x, role, target) => placeCheck(x, role, target),
-  control: (x, role, target) => placing(x, role, target),
-  run: (x, role, target, zone) => place(x, role, target, zone),
+  check: (x, viewId, target) => placeCheck(x, viewId, target),
+  control: (x, viewId, target) => placing(x, viewId, target),
+  run: (x, viewId, target, zone) => place(x, viewId, target, zone),
 };
 
-function place(x: Snapshot, role: string, target: NodeId, zone: Edge | "centre"): Outcome {
-  const p = x.env.profile!,
+function place(x: Snapshot, viewId: string, target: NodeId, zone: Edge | "centre"): Outcome {
+  const p = x.env.page!,
     r = x.s.page!;
   const at = (y: Snapshot): Outcome => {
-    if (role === target || !y.m.pane(target)) return openTab(y, role);
-    const d = placeRole(y.s.layout, y.s.view, role, target, treeSide(zone, y.ctx.dir), y.ctx);
-    if (!d) return openTab(y, role);
+    if (viewId === target || !y.m.pane(target)) return openTab(y, viewId);
+    const d = placeView(y.s.layout, y.s.view, viewId, target, treeSide(zone, y.ctx.dir), y.ctx);
+    if (!d) return openTab(y, viewId);
     const said =
       zone === "centre"
-        ? say(x).addedToTabsOf(label(p, role), y.m.title(target))
-        : say(x).placed(label(p, role), zone, y.m.title(target));
+        ? say(x).addedToTabsOf(label(p, viewId), y.m.title(target))
+        : say(x).placed(label(p, viewId), zone, y.m.title(target));
     return {
       op: "drop",
       layout: d.layout,
       view: d.view,
-      ...(y.s.page ? { patch: { page: { ...y.s.page, tab: role } } } : {}),
-      focusDom: role,
+      ...(y.s.page ? { patch: { page: { ...y.s.page, tab: viewId } } } : {}),
+      focusDom: viewId,
       msg: d.sent.length
         ? say(x).both(said, say(x).sentToTabs(d.sent.map((id) => label(p, id))))
         : said,
@@ -573,15 +569,18 @@ const besideFrom = (x: Snapshot): NodeId | undefined =>
 
 /** ⌥-click a tab: that view beside the one you're in (the same placement besidePreview shows). */
 const showViewBeside: Step<[string]> = {
-  check: (x, role) => placeCheck(x, role, besideFrom(x)),
-  control: (x, role) => placing(x, role, besideFrom(x)),
-  run(x, role) {
+  check: (x, viewId) => placeCheck(x, viewId, besideFrom(x)),
+  control: (x, viewId) => placing(x, viewId, besideFrom(x)),
+  run(x, viewId) {
     const r = x.s.page!;
     const target = (y: Snapshot) =>
       besideTarget(y.s.layout, unzoomed(y.s.view), y.ctx) ?? y.s.page?.tab ?? r.tab;
     if (r.mode === "single")
-      return [setMode(x, "split"), (y: Snapshot) => place(y, role, target(y), endSide(y.ctx.dir))];
-    return place(x, role, target(x), endSide(x.ctx.dir));
+      return [
+        setMode(x, "split"),
+        (y: Snapshot) => place(y, viewId, target(y), endSide(y.ctx.dir)),
+      ];
+    return place(x, viewId, target(x), endSide(x.ctx.dir));
   },
 };
 
@@ -594,34 +593,34 @@ const showViewBeside: Step<[string]> = {
 const apply1 = (o: Outcome, y: Snapshot): Outcome =>
   typeof o === "function" ? apply1(o(y), y) : o;
 
-function goToRole(x: Snapshot, role: string, from?: NodeId): Outcome {
-  const p = x.env.profile;
+function goToView(x: Snapshot, viewId: string, from?: NodeId): Outcome {
+  const p = x.env.page;
   if (!p) return null;
-  if (from && x.m.off.includes(role) && x.m.visible.includes(from)) {
-    const t = label(p, role);
+  if (from && x.m.off.includes(viewId) && x.m.visible.includes(from)) {
+    const t = label(p, viewId);
     const prefix = (o: Outcome): Outcome =>
       isChange(o) && o.msg ? { ...o, msg: say(x).both(say(x).alreadyView(t), o.msg) } : o;
-    return (y: Snapshot) => prefix(apply1(place(y, role, from, endSide(y.ctx.dir)), y));
+    return (y: Snapshot) => prefix(apply1(place(y, viewId, from, endSide(y.ctx.dir)), y));
   }
-  const o = openTab(x, role);
+  const o = openTab(x, viewId);
   if (!isChange(o)) return o;
-  const t = label(p, role);
+  const t = label(p, viewId);
   return {
     ...o,
     msg: o.op === "page" ? say(x).both(say(x).alreadyView(t), o.msg ?? "") : say(x).alreadyOpen(t),
   };
 }
 
-/** Another item: every role shows it, in place, and the previous item's investigation closes. */
+/** Another item: every view shows it, in place, and the previous item's opened panes close. */
 const showItem: Step<[ItemId]> = {
   check: (x, given) =>
     needPage(x) ??
-    (readItem(given, x.env.profile!.firstItem) === undefined ? refuse("invalid") : undefined),
+    (readItem(given, x.env.page!.firstItem) === undefined ? refuse("invalid") : undefined),
   run: (x, given) => activate(x, given),
 };
 
 function activate(x: Snapshot, given: ItemId): Outcome {
-  const p = x.env.profile!,
+  const p = x.env.page!,
     r = x.s.page!;
   const item = readItem(given, p.firstItem)!;
   if (r.item === item) return null;
@@ -642,12 +641,12 @@ function activate(x: Snapshot, given: ItemId): Outcome {
       undo: [],
     };
   }
-  const dropped = investigation(x.m.panes).length;
+  const dropped = openedPanes(x.m.panes).length;
   const view = unzoomed(x.s.view);
   const layout = core.refit(rebind(withoutOpened(x.s.layout, x.ctx), p, item), view, x.ctx);
   const focused = x.m.pane(view.focused)?.role
     ? view
-    : core.focus(view, currentRole(x) ?? r.tab, x.ctx);
+    : core.focus(view, currentView(x) ?? r.tab, x.ctx);
   return {
     op: "activate",
     layout,
@@ -666,20 +665,20 @@ function activate(x: Snapshot, given: ItemId): Outcome {
 const back: Step<[]> = {
   check: (x) =>
     x.s.page
-      ? investigation(x.m.panes).length
+      ? openedPanes(x.m.panes).length
         ? undefined
         : refuse("nothing-to-do", say(x).nothingOpened)
       : refuse("unavailable"),
-  // It closes every opened pane: one the app keeps (`allow` close false) keeps the investigation, as `close` would.
-  control: (x) => investigation(x.m.panes).map((p) => ["close", p.id] as const),
+  // It closes every opened pane: one the app keeps (`allow` close false) keeps them all, as `close` would.
+  control: (x) => openedPanes(x.m.panes).map((p) => ["close", p.id] as const),
   run(x) {
     const r = x.s.page!;
-    const name = x.env.profile?.name ?? "page";
-    const opened = investigation(x.m.panes).map((p) => p.id);
+    const name = x.env.page?.name ?? "page";
+    const opened = openedPanes(x.m.panes).map((p) => p.id);
     // The views keep their sizes, a resize made meanwhile included: none takes an opened pane's room as its own.
     const plan = closing(x, opened, "closeOthers", {
       keepSizes: true,
-      focus: x.m.pane(x.s.view.focused)?.role ? undefined : (currentRole(x) ?? r.tab),
+      focus: x.m.pane(x.s.view.focused)?.role ? undefined : (currentView(x) ?? r.tab),
     });
     if ("op" in plan) return plan;
     return closed(
@@ -728,7 +727,7 @@ function closing(
 ): PageClosing {
   const { m, ctx } = x;
   const views = ids.filter((id) => m.pane(id)?.role);
-  const names = views.map((id) => label(x.env.profile!, m.pane(id)!.role));
+  const names = views.map((id) => label(x.env.page!, m.pane(id)!.role));
   const last = () => refuse("last-pane", names[0] && say(x).lastView(names[0]));
   const noLayout = views.length ? layoutNeeded(x) : undefined;
   if (noLayout) return noLayout;
@@ -753,17 +752,17 @@ function closing(
   };
 }
 
-/** Reset Split view to the design, dropping this person's layout. The investigation stays. */
+/** Reset Split view to the design, dropping this person's layout. The opened panes stay. */
 const reset: Step<[]> = {
   check: (x) => needPage(x) ?? (x.s.page!.mode === "split" ? undefined : refuse("single-view")),
   run: (x) => resetPage(x),
 };
 
 function resetPage(x: Snapshot): Outcome {
-  const p = x.env.profile!,
+  const p = x.env.page!,
     r = x.s.page!;
-  const tab = currentRole(x) ?? r.tab;
-  const opened = investigation(x.m.panes).map((o) => o.ref);
+  const tab = currentView(x) ?? r.tab;
+  const opened = openedPanes(x.m.panes).map((o) => o.ref);
   const y = { ...x, s: { ...x.s, prefs: { ...x.s.prefs, split: null } } };
   const base = split(y, p, r.item, tab, false);
   const { layout, view } = reopen(base, opened, base.view.focused ?? tab, x.ctx);
@@ -783,20 +782,20 @@ function resetPage(x: Snapshot): Outcome {
 /** The page's commands, in the palette after the layout commands: back to the page, its modes, opening and leaving
  *  it. A page-only app (no presets) is always on its page with nowhere to leave to, so it lists neither of those. */
 function pageCommands(env: Env): CommandDef[] {
-  const profile = env.profile;
+  const page = env.page;
   const { commands: t, commandGroups: g } = messagesOf(env);
   const group = g.layout;
   return [
-    { id: "page.back", title: t.pageBack(profile?.name), group, step: "page.back" },
+    { id: "page.back", title: t.pageBack(page?.name), group, step: "page.back" },
     { id: "page.reset", title: t.pageReset, group, step: "page.reset" },
     { id: "page.single", title: t.pageSingle, group, step: "page.setMode", args: () => ["single"] },
     { id: "page.split", title: t.pageSplit, group, step: "page.setMode", args: () => ["split"] },
     ...(env.presets.length
       ? ([
-          { id: "page.open", title: t.pageOpen(profile?.name), group, step: "page.open" },
+          { id: "page.open", title: t.pageOpen(page?.name), group, step: "page.open" },
           {
             id: "page.leave",
-            title: t.pageLeave(env.name, profile?.name),
+            title: t.pageLeave(env.name, page?.name),
             group,
             step: "page.leave",
           },
@@ -806,21 +805,21 @@ function pageCommands(env: Env): CommandDef[] {
 }
 
 /**
- * A pane opened from one of a curated page's views goes to the investigation, after the page's views. With an `edge`
- * (a tree side), it opens on that side of the investigation's last part; the first opened pane starts the
- * investigation after the views whatever the edge, so the views never share a column with an opened pane.
+ * A pane opened from one of a curated page's views goes with the opened panes, after the page's views. With an `edge`
+ * (a tree side), it opens on that side of the opened panes' last part; the first opened pane starts them after the
+ * views whatever the edge, so the views never share a column with an opened pane.
  */
-function investigationPlace(layout: Layout, after: core.Placement, edge?: Edge): core.Placement {
+function openedPlace(layout: Layout, after: core.Placement, edge?: Edge): core.Placement {
   if (!edge) return after;
   const target = core.tree.find(layout.root, after.target);
-  const hasRole = (n: LayoutNode): boolean =>
-    n.type === "pane" ? !!n.role : n.children.some(hasRole);
-  return target && !hasRole(target) ? { target: after.target, edge } : after;
+  const hasView = (n: LayoutNode): boolean =>
+    n.type === "pane" ? !!n.role : n.children.some(hasView);
+  return target && !hasView(target) ? { target: after.target, edge } : after;
 }
 
 /**
  * How a link from `source` opens while the page is open (`openBeside` asks): Single view peeks;
- * an object already on the page is shown where it is; otherwise the opened pane goes to the investigation, and short
+ * an object already on the page is shown where it is; otherwise the opened pane goes after the views, and short
  * of room it opens as a tab of its source, sending views back to the page tabs rather than folding them.
  */
 function opening(x: Snapshot, source: NodeId, ref: ObjectRef, edge?: Edge): PageOpening {
@@ -832,11 +831,11 @@ function opening(x: Snapshot, source: NodeId, ref: ObjectRef, edge?: Edge): Page
     return { instead: { ...peekSheet(x, ref, source), msg: say(x).peekSingle(title) } };
   // One object, one pane: a link to what is already on the page goes there (a view, whatever kind shows it).
   const dup = openPaneFor(m, ref);
-  if (dup?.role) return { instead: goToRole(x, dup.role, source) };
+  if (dup?.role) return { instead: goToView(x, dup.role, source) };
   if (dup) return { instead: showExisting(x, dup.id, say(x).alreadyOpen(m.title(dup.id))) };
   return {
     ...(m.pane(source)?.role
-      ? { place: investigationPlace(s.layout, placeAfterArrangement(s.layout), edge) }
+      ? { place: openedPlace(s.layout, placeAfterArrangement(s.layout), edge) }
       : {}),
     asTab(fromSelection) {
       // No room beside: a tab of the source, in the source's slot at its size, shown and focused (the source is behind
@@ -854,7 +853,7 @@ function opening(x: Snapshot, source: NodeId, ref: ObjectRef, edge?: Edge): Page
             : n,
         ),
       };
-      const settled = settleRoles(
+      const settled = settleViews(
         s.layout,
         { layout: linked, view: t.view },
         [source, t.opened],
@@ -891,7 +890,7 @@ export const pageEngine: PageEngine = {
   showItem,
   back,
   closing,
-  restored: (x, placed, keep) => settleRoles(x.s.layout, placed, keep, x.ctx),
+  restored: (x, placed, keep) => settleViews(x.s.layout, placed, keep, x.ctx),
   reset,
   opening,
   leaving,
@@ -906,8 +905,8 @@ export const pageEngine: PageEngine = {
  * calls it, and adds the parts that render the page). Apps use their adapter's `definePage`: a page made with this
  * alone renders no rail, header or tabs. Returns a copy of `page`; the fields are `page`'s own.
  */
-export function definePageEngine<P extends ProfileBase<any, any>>(page: P): P {
-  // A role's id is its pane's id, so it can't be one that names something on every object.
+export function definePageEngine<P extends PageBase<any, any>>(page: P): P {
+  // A view's id is its pane's id, so it can't be one that names something on every object.
   for (const r of page.roles)
     if (UNSAFE_IDS.has(r.id))
       throw new Error(`Jali: "${r.id}" can't be a page role (it can't be a pane id).`);
