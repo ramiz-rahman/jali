@@ -11,6 +11,7 @@
  */
 import type {
   Edge,
+  KindRegistry,
   Layout,
   LayoutContext,
   NodeId,
@@ -19,6 +20,7 @@ import type {
   CloseUndo,
   ViewState,
 } from "./layout/types";
+import type { StoragePort } from "./ports";
 import type { LayoutInput } from "./layout/build";
 import type { CommandDef } from "./commands/registry";
 import type { MessageOverrides } from "./state/messages";
@@ -147,6 +149,10 @@ export interface PageEngine {
   /** What the page saves for the person when the state went from `prev` to `s`; undefined when nothing it saves
    *  changed. */
   prefsToSave(s: UiState, prev: UiState, ctx: LayoutContext): PagePrefs | undefined;
+  /** Read and write this device's saved mode and split layout for the page (kept on the engine so apps without a page
+   *  ship neither `page-prefs` nor the layout codec). */
+  loadPrefs(storage: StoragePort, profile: string, kinds: KindRegistry): PagePrefs;
+  savePrefs(storage: StoragePort, profile: string, prefs: PagePrefs): void;
   besidePreview(x: Snapshot, role: string): BesidePreview | undefined;
   /** The page's commands, listed after the layout commands. */
   commands(env: Env): CommandDef[];

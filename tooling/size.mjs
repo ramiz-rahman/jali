@@ -28,11 +28,11 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // docs/DECISIONS.md, "Stabilisation step 8: the size pass and new budgets", has the numbers; "Phase 3b's size" has
 // what each feature adds over the floor.
 const BUDGETS = {
-  bare: { core: 60.4, react: 25.3, css: 8.7, phosphor: 0 },
-  minimal: { core: 63.7, react: 25.3, css: 8.7, phosphor: 0 },
+  bare: { core: 60.2, react: 25.3, css: 7.0, phosphor: 0 },
+  minimal: { core: 63.7, react: 25.3, css: 7.0, phosphor: 0 },
   full: { core: 70.4, react: 31.9, css: 8.7, phosphor: 1.7 },
   "own-icons": { core: 64.9, react: 29, css: 8.7, phosphor: 0 },
-  headless: { core: 55.6 },
+  headless: { core: 55.3 },
   layout: { core: 11.4 },
   "+url": { core: 63.7, react: 25.3 },
   "+palette": { core: 60.9, react: 26.3 },
@@ -58,6 +58,7 @@ const FEATURE_FILES = {
   page: [
     "core/src/actions/page.ts",
     "core/src/state/page-messages.ts",
+    "core/src/state/page-prefs.ts",
     "react/src/page/PageBar.tsx",
     "react/src/page/PageTabs.tsx",
     "react/src/page/CuratedPage.tsx",
@@ -71,6 +72,7 @@ const without = (...have) =>
   Object.entries(FEATURE_FILES)
     .filter(([name]) => !have.includes(name))
     .flatMap(([, files]) => files)
+    .concat(have.includes("url") || have.includes("page") ? [] : ["core/src/layout/codec/codec.ts"])
     .concat(DEV_ONLY);
 
 // The per-feature scenarios: the floor (bare.tsx) and one feature, written as they
@@ -143,10 +145,14 @@ const SCENARIOS = {
   "+page": { entry: "page.tsx", budget: BUDGETS["+page"], mustNotShip: without("page") },
 };
 
+/** Features that draw dialogs or a floating window, and therefore use `styles.css` rather than `base.css`. */
+const FULL_CSS_FEATURES = new Set(["palette", "settings", "chooser", "popOut", "defaults"]);
+
 /** The entry of a generated feature scenario: bare.tsx with the feature's import and `features`. */
 function featureEntry(name) {
   const { imports, features } = FEATURE_SCENARIOS[name];
   const bare = readFileSync(join(root, "tooling/size/bare.tsx"), "utf8");
+  const css = FULL_CSS_FEATURES.has(name) ? "styles.css" : "base.css";
   // Beside the scenarios, so it resolves React as they do; git ignores the folder.
   const dir = join(root, "tooling", "size", ".entries");
   mkdirSync(dir, { recursive: true });
@@ -154,7 +160,7 @@ function featureEntry(name) {
   writeFileSync(
     file,
     bare
-      .replace('import "jali-layout/styles.css";', `${imports}\nimport "jali-layout/styles.css";`)
+      .replace('import "jali-layout/base.css";', `${imports}\nimport "jali-layout/${css}";`)
       .replace(
         "  layout: row(note({ id: 1 }), note({ id: 2 })),\n",
         `  layout: row(note({ id: 1 }), note({ id: 2 })),\n  features: ${features},\n`,
@@ -318,15 +324,7 @@ if (asJson) {
   console.log(JSON.stringify({ ...results, peers }, null, 2));
 } else {
   const cols = ["core", "react", "css", "phosphor", "react_dom", "app"];
-  const head = [
-    "scenario",
-    "jali (core)",
-    "jali (react)",
-    "styles.css",
-    "phosphor",
-    "react-dom",
-    "app",
-  ];
+  const head = ["scenario", "jali (core)", "jali (react)", "css", "phosphor", "react-dom", "app"];
   console.log("Minified / gzipped KB, per package (budget on gzipped, in brackets)\n");
   console.log(head.map((h, i) => (i ? h.padStart(20) : h.padEnd(12))).join(""));
   for (const [name, { parts, budget, over }] of Object.entries(results)) {

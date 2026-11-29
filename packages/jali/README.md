@@ -36,16 +36,16 @@ createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} />);
 
 ## Entries
 
-| Import                                                                                                                                                      | What it holds                                                                  |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `jali-layout`                                                                                                                                               | Kinds, layouts, `createJali`, actions, events, ports, commands. No framework.  |
-| `jali-layout/react`                                                                                                                                         | `<JaliRoot>`, `definePane`, the hooks and the chrome parts                     |
-| `jali-layout/page`                                                                                                                                          | `definePage`: a curated page, opt-in                                           |
-| `jali-layout/features`                                                                                                                                      | `defaultFeatures()`: the address, ⌘K, Settings, the chooser and `data-pressed` |
-| `jali-layout/url`, `jali-layout/palette`, `jali-layout/settings`, `jali-layout/chooser`, `jali-layout/rename`, `jali-layout/pop-out`, `jali-layout/pressed` | One feature each: an app ships only the features it imports                    |
-| `jali-layout/testing`                                                                                                                                       | `createTestJali` and what a rendered pane would report                         |
-| `jali-layout/styles.css`, `jali-layout/theme.css`, `jali-layout/tailwind.css`                                                                               | The styles, in the `jali` cascade layer                                        |
-| `jali-layout/adapter`                                                                                                                                       | For a framework adapter. **May change in any minor version.**                  |
+| Import                                                                                                                                                      | What it holds                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `jali-layout`                                                                                                                                               | Kinds, layouts, `createJali`, actions, events, ports, commands. No framework.                   |
+| `jali-layout/react`                                                                                                                                         | `<JaliRoot>`, `definePane`, the hooks and the chrome parts                                      |
+| `jali-layout/page`                                                                                                                                          | `definePage`: a curated page, opt-in                                                            |
+| `jali-layout/features`                                                                                                                                      | `defaultFeatures()`: the address, ⌘K, Settings, the chooser and `data-pressed`                  |
+| `jali-layout/url`, `jali-layout/palette`, `jali-layout/settings`, `jali-layout/chooser`, `jali-layout/rename`, `jali-layout/pop-out`, `jali-layout/pressed` | One feature each: an app ships only the features it imports                                     |
+| `jali-layout/testing`                                                                                                                                       | `createTestJali` and what a rendered pane would report                                          |
+| `jali-layout/styles.css`, `jali-layout/base.css`, `jali-layout/theme.css`, `jali-layout/tailwind.css`                                                       | The styles, in the `jali` cascade layer (`base.css` omits dialogs, shelf, page and pop-out CSS) |
+| `jali-layout/adapter`                                                                                                                                       | For a framework adapter. **May change in any minor version.**                                   |
 
 ## Docs, here too
 

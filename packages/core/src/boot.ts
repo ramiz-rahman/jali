@@ -8,7 +8,6 @@ import { installKeyboard, type KeyboardScope } from "./commands/keyboard";
 import { applyTheme, resolveTheme, saveSettings, watchSystemTheme } from "./state/settings";
 import type { JaliStore } from "./state/store";
 import { applyTokens } from "./tokens";
-import { savePrefs } from "./state/page-prefs";
 import { ownedPaneState, ownedSelection } from "./state/pane-state";
 import { agreeOnArrival } from "./actions/follow";
 
@@ -83,7 +82,7 @@ export function startUi(
     // A curated page's mode and split layout are the person's: saved on this device, opened panes left out.
     const p = store.env.profile;
     const prefs = p && store.env.page?.prefsToSave(s, prev, store.ctx());
-    if (p && prefs) savePrefs(store.storage, p.id, prefs);
+    if (p && prefs) store.env.page?.savePrefs(store.storage, p.id, prefs);
     if (pageTheme && (s.settings.theme !== prev.settings.theme || s.systemDark !== prev.systemDark))
       applyTheme(resolveTheme(s.settings.theme, s.systemDark));
     prev = s;

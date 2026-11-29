@@ -41,7 +41,7 @@ import type { CommandDef } from "../commands/registry";
 import { isChange, refuse, type Outcome, type Snapshot } from "../state/apply";
 import { messagesOf, say } from "../state/messages";
 import { pageEn } from "../state/page-messages";
-import type { PagePrefs } from "../state/page-prefs";
+import { loadPrefs, savePrefs, type PagePrefs } from "../state/page-prefs";
 import type { PageState, UiState } from "../state/store";
 import { openPaneFor } from "./open";
 import { peekSheet } from "./peek";
@@ -863,6 +863,8 @@ export const pageEngine: PageEngine = {
   opening,
   leaving,
   prefsToSave,
+  loadPrefs,
+  savePrefs,
   besidePreview,
   commands: pageCommands,
   words: pageEn,

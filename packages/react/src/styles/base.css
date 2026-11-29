@@ -1,0 +1,15 @@
+/*
+ * Jali's core styles: the default theme (the --jali-* tokens) and the panes, tabs, dividers and strips, all in the
+ * "jali" cascade layer. Leaves out optional styles for dialogs (palette, settings, chooser, confirm), the shelf,
+ * curated pages and pop-out windows. Apps that use any of those should import `jali-layout/styles.css` instead.
+ */
+@import "./jali-theme.css";
+@import "./workspace.css";
+@import "./pane.css";
+@import "./tabs.css";
+@import "./tab-menu.css";
+@import "./dividers.css";
+@import "./chrome.css";
+@import "./follow.css";
+@import "./strips.css";
+@import "./icons.css";

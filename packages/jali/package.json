@@ -122,6 +122,11 @@
       "style": "./src/styles.css",
       "default": "./dist/styles.css"
     },
+    "./base.css": {
+      "source": "./src/base.css",
+      "style": "./src/base.css",
+      "default": "./dist/base.css"
+    },
     "./theme.css": {
       "source": "./src/theme.css",
       "style": "./src/theme.css",
@@ -203,6 +208,9 @@
       },
       "./styles.css": {
         "default": "./dist/styles.css"
+      },
+      "./base.css": {
+        "default": "./dist/base.css"
       },
       "./theme.css": {
         "default": "./dist/theme.css"

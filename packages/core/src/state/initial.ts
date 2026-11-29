@@ -11,7 +11,6 @@ import type { Env, Preset } from "../env";
 import type { StoragePort } from "../ports";
 import { initialArea } from "../tokens";
 import { pageDirection } from "../dom/direction";
-import { loadPrefs } from "./page-prefs";
 import type { PaneStateSync } from "./pane-state";
 import { loadSettings, systemPrefersDark, type Settings } from "./settings";
 import type { JaliConfig, UiState } from "./store";
@@ -68,7 +67,10 @@ export function initialState(o: {
   const { env, storage, first } = o;
   return {
     page: null,
-    prefs: loadPrefs(storage, env.profile?.id, env.kinds.registry()),
+    prefs:
+      env.profile && env.page
+        ? env.page.loadPrefs(storage, env.profile.id, env.kinds.registry())
+        : { mode: "single", split: null },
     view: { focusHistory: [] },
     // A layout that can't be shown gave way to a preset: the instance is on that preset.
     presetId: (first.preset ?? o.start)?.id,
