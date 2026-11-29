@@ -7,23 +7,23 @@
  */
 import type { ActivityMarkProps } from "jali-layout/react";
 
+/** The shelf's signs, where a lamp alone would be colour alone. */
+const SIGN: Partial<Record<ActivityMarkProps["activity"], string>> = {
+  "needs-you": "!",
+  error: "×",
+};
+
 export function ActivityLamp({ activity, label, shape }: ActivityMarkProps) {
-  if (shape && (activity === "needs-you" || activity === "error"))
+  const sign = shape ? SIGN[activity] : undefined;
+  if (sign)
     return (
       <span className="activity-sign" data-activity={activity} aria-hidden>
-        {activity === "needs-you" ? "!" : "×"}
+        {sign}
       </span>
     );
   // On the shelf the chip says what its pane is doing; elsewhere the lamp is named.
-  return shape ? (
-    <span className="activity-lamp" data-activity={activity} aria-hidden />
-  ) : (
-    <span
-      className="activity-lamp"
-      data-activity={activity}
-      role="img"
-      aria-label={label}
-      title={label}
-    />
-  );
+  const named = shape
+    ? { "aria-hidden": true }
+    : { role: "img", "aria-label": label, title: label };
+  return <span className="activity-lamp" data-activity={activity} {...named} />;
 }
