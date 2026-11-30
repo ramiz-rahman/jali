@@ -46,6 +46,10 @@ describe("a workspace without a curated page", () => {
     expect(storeOf(jali).env.pageEngine).toBeUndefined();
     expect(listCommands(jali).filter((c) => c.id?.startsWith("page."))).toEqual([]);
     expect((jali.messages as { page?: unknown }).page).toBeUndefined();
+    expect(jali.messages.announcements.sentToTabs).toBeUndefined();
+    expect(jali.messages.announcements.singleNoLayout).toBeUndefined();
+    expect(jali.messages.announcements.peekSingle).toBeUndefined();
+    expect(storeOf(jali).get().prefs).toEqual({ mode: "single", split: null });
   });
 
   it("has no page actions, and its engine's page steps are refused as unavailable", () => {
@@ -82,6 +86,9 @@ describe("a workspace with a page from definePage", () => {
     expect(ids).not.toContain("page.leave");
     expect(jali.messages.page).toEqual(en.page);
     expect(jali.messages.announcements.pageOpened).toBe(en.announcements.pageOpened);
+    expect(jali.messages.announcements.sentToTabs).toBe(en.announcements.sentToTabs);
+    expect(jali.messages.announcements.singleNoLayout).toBe(en.announcements.singleNoLayout);
+    expect(jali.messages.announcements.peekSingle).toBe(en.announcements.peekSingle);
   });
 
   it("takes a translation of the page's words over its English", () => {

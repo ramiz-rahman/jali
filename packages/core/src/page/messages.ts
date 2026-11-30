@@ -27,6 +27,10 @@ const announcements = {
   nothingOpened: "Nothing opened beyond the page",
   backToPage: (page: string, count: number) =>
     `Back to ${page} · ${count} opened ${panes(count)} closed · Undo available`,
+  sentToTabs: (views: string[]) => `${views.join(", ")} went back to the tabs: not enough room`,
+  singleNoLayout:
+    "Single view shows one view: choose it from the tabs. Switch to Split view to arrange views",
+  peekSingle: (pane: string) => `Peek: ${pane} · switch to Split view to open links beside`,
 };
 
 /** The page's commands, in ⌘K and the keyboard list. */

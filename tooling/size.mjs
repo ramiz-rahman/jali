@@ -37,19 +37,19 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Each JS budget is again what that package ships plus about 1.2%, rounded up to 0.1 KB; the stylesheet's stays 8.9.
 // docs/DECISIONS.md, "Framework-free code is core's: the budgets re-split", has the table.
 const BUDGETS = {
-  bare: { core: 64.7, react: 27.0, css: 8.9, phosphor: 0 },
-  minimal: { core: 68.1, react: 27.0, css: 8.9, phosphor: 0 },
+  bare: { core: 63.8, react: 27.0, css: 7.0, phosphor: 0 },
+  minimal: { core: 68.1, react: 27.0, css: 7.0, phosphor: 0 },
   full: { core: 76.7, react: 31.9, css: 8.9, phosphor: 1.7 },
   "own-icons": { core: 69.8, react: 30.2, css: 8.9, phosphor: 0 },
-  headless: { core: 58.3 },
+  headless: { core: 57.4 },
   layout: { core: 12.2 },
   "+url": { core: 68.1, react: 27.0 },
-  "+palette": { core: 65.2, react: 28.0 },
-  "+settings": { core: 65.2, react: 27.9 },
-  "+chooser": { core: 64.9, react: 28.3 },
-  "+rename": { core: 64.8, react: 27.5 },
-  "+popOut": { core: 66.0, react: 27.1 },
-  "+pressed": { core: 65.3, react: 27.1 },
+  "+palette": { core: 64.3, react: 28.0 },
+  "+settings": { core: 64.2, react: 27.9 },
+  "+chooser": { core: 64.0, react: 28.3 },
+  "+rename": { core: 63.9, react: 27.5 },
+  "+popOut": { core: 65.1, react: 27.1 },
+  "+pressed": { core: 64.4, react: 27.1 },
   "+defaults": { core: 69.7, react: 29.6 },
   "+page": { core: 70.1, react: 28.0 },
 };
@@ -78,6 +78,7 @@ const FEATURE_FILES = {
     "core/src/page/layouts.ts",
     "core/src/page/state.ts",
     "core/src/page/messages.ts",
+    "core/src/page/prefs.ts",
     "react/src/page/PageBar.tsx",
     "react/src/page/PageTabs.tsx",
     "react/src/page/CuratedPage.tsx",
@@ -91,6 +92,7 @@ const without = (...have) =>
   Object.entries(FEATURE_FILES)
     .filter(([name]) => !have.includes(name))
     .flatMap(([, files]) => files)
+    .concat(have.includes("url") || have.includes("page") ? [] : ["core/src/layout/codec/codec.ts"])
     .concat(DEV_ONLY);
 
 // The per-feature scenarios: the floor (bare.tsx) and one feature, written as they
@@ -141,7 +143,8 @@ const SCENARIOS = {
       "core/src/state/apply.ts",
       "core/src/commands/keyboard.ts",
       "core/src/commands/registry.ts",
-      ...without(),
+      // It encodes and decodes a layout on purpose, so the codec is its to ship.
+      ...without().filter((file) => file !== "core/src/layout/codec/codec.ts"),
     ],
   },
   // Each feature on its own, over the floor: what that feature adds.
@@ -163,10 +166,14 @@ const SCENARIOS = {
   "+page": { entry: "page.tsx", budget: BUDGETS["+page"], mustNotShip: without("page") },
 };
 
+/** Features that draw dialogs or a floating window, and therefore use `styles.css` rather than `base.css`. */
+const FULL_CSS_FEATURES = new Set(["palette", "settings", "chooser", "popOut", "defaults"]);
+
 /** The entry of a generated feature scenario: bare.tsx with the feature's import and `features`. */
 function featureEntry(name) {
   const { imports, features } = FEATURE_SCENARIOS[name];
   const bare = readFileSync(join(root, "tooling/size/bare.tsx"), "utf8");
+  const css = FULL_CSS_FEATURES.has(name) ? "styles.css" : "base.css";
   // Beside the scenarios, so it resolves React as they do; git ignores the folder.
   const dir = join(root, "tooling", "size", ".entries");
   mkdirSync(dir, { recursive: true });
@@ -174,7 +181,7 @@ function featureEntry(name) {
   writeFileSync(
     file,
     bare
-      .replace('import "jali-layout/styles.css";', `${imports}\nimport "jali-layout/styles.css";`)
+      .replace('import "jali-layout/base.css";', `${imports}\nimport "jali-layout/${css}";`)
       .replace(
         "  layout: row(note({ id: 1 }), note({ id: 2 })),\n",
         `  layout: row(note({ id: 1 }), note({ id: 2 })),\n  features: ${features},\n`,
@@ -338,15 +345,7 @@ if (asJson) {
   console.log(JSON.stringify({ ...results, peers }, null, 2));
 } else {
   const cols = ["core", "react", "css", "phosphor", "react_dom", "app"];
-  const head = [
-    "scenario",
-    "jali (core)",
-    "jali (react)",
-    "styles.css",
-    "phosphor",
-    "react-dom",
-    "app",
-  ];
+  const head = ["scenario", "jali (core)", "jali (react)", "css", "phosphor", "react-dom", "app"];
   console.log("Minified / gzipped KB, per package (budget on gzipped, in brackets)\n");
   console.log(head.map((h, i) => (i ? h.padStart(20) : h.padEnd(12))).join(""));
   for (const [name, { parts, budget, over }] of Object.entries(results)) {

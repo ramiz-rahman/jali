@@ -5,7 +5,7 @@ import { JaliRoot, definePane } from "jali-layout/react";
 // The layer order is declared in index.html. Then the app's styles, Jali's, and its faces: Atkinson Hyperlegible
 // Next and Mono.
 import "./app.css";
-import "jali-layout/styles.css";
+import "jali-layout/base.css";
 import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
 import "@fontsource/atkinson-hyperlegible-next/latin-600.css";
 import "@fontsource/atkinson-hyperlegible-mono/latin-400.css";

@@ -153,12 +153,6 @@ const announcements = {
   linkNotCopied: "Couldn't copy the link",
   centreDrop: (mode: "swap" | "tab") => `Centre drop: ${mode === "swap" ? "swap" : "add as tab"}`,
 
-  // inside a curated page: what the layout's own steps say there (the page's own words are in page-messages.ts)
-  sentToTabs: (views: string[]) => `${views.join(", ")} went back to the tabs: not enough room`,
-  singleNoLayout:
-    "Single view shows one view: choose it from the tabs. Switch to Split view to arrange views",
-  peekSingle: (pane: string) => `Peek: ${pane} · switch to Split view to open links beside`,
-
   // what Jali did on its own: one pane at a time on a narrow screen (a phone), and back
   onePaneOn: "One pane at a time: choose one from the switcher at the top",
   onePaneOff: "Panes side by side again: layout restored",

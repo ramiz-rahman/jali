@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { createJali, row } from "jali-layout";
 import { JaliRoot, definePane } from "jali-layout/react";
 import { urlSync } from "jali-layout/url";
-import "jali-layout/styles.css";
+import "jali-layout/base.css";
 
 const note = definePane("note", {
   params: { id: Number },

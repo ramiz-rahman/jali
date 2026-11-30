@@ -11,7 +11,6 @@ import type { Env, Preset } from "../env";
 import type { StoragePort } from "../ports";
 import { initialArea } from "../tokens";
 import { pageDirection } from "../dom/direction";
-import { loadPrefs } from "../page/prefs";
 import type { PaneStateSync } from "./pane-state";
 import { loadSettings, systemPrefersDark, type Settings } from "./settings";
 import type { EnvOptions, StoreOptions } from "./store";
@@ -74,7 +73,11 @@ export function initialState(o: {
   // Nothing focused yet: boot focuses the pane the preset starts in, or the address's layout's first pane on screen.
   return {
     page: null,
-    prefs: loadPrefs(storage, env.page?.id, env.kinds.registry()),
+    // Read through the page's engine, so an app without a page ships neither page/prefs.ts nor the layout codec.
+    prefs:
+      env.page && env.pageEngine
+        ? env.pageEngine.loadPrefs(storage, env.page.id, env.kinds.registry())
+        : { mode: "single", split: null },
     view: { focusHistory: [] },
     // A layout that can't be shown gave way to a preset: the instance is on that preset.
     presetId: (first.preset ?? o.start)?.id,

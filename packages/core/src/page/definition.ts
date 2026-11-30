@@ -11,6 +11,7 @@
  */
 import type {
   Edge,
+  KindRegistry,
   Layout,
   LayoutContext,
   NodeId,
@@ -28,6 +29,7 @@ import type { ClosingOptions, Placed } from "../actions/layout-policy";
 import type { Placement } from "../layout/ops/open";
 import type { UiState } from "../state/types";
 import type { PagePrefs } from "./prefs";
+import type { StoragePort } from "../ports";
 import type { Env } from "../env";
 
 /** One of a curated page's views. Adapters add its icon (@jali/react: PageView). */
@@ -148,6 +150,10 @@ export interface PageEngine {
   /** What the page saves for the person when the state went from `prev` to `s`; undefined when nothing it saves
    *  changed. */
   prefsToSave(s: UiState, prev: UiState, ctx: LayoutContext): PagePrefs | undefined;
+  /** Read and write this device's saved mode and split layout for the page, kept on the engine so an app without a
+   *  page ships neither page/prefs.ts nor the layout codec. */
+  loadPrefs(storage: StoragePort, page: string, kinds: KindRegistry): PagePrefs;
+  savePrefs(storage: StoragePort, page: string, prefs: PagePrefs): void;
   besidePreview(x: Snapshot, view: string): BesidePreview | undefined;
   /** The page's commands, listed after the layout commands. */
   commands(env: Env): CommandDef[];

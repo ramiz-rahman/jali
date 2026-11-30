@@ -14,8 +14,8 @@ const pkg = JSON.parse(readFileSync(join(__dirname, "../package.json"), "utf8"))
 const sheets = Object.keys(pkg.exports).filter((k) => k.endsWith(".css"));
 
 describe("@jali/react's stylesheets", () => {
-  it("are styles.css, theme.css and tailwind.css", () => {
-    expect(sheets).toEqual(["./styles.css", "./theme.css", "./tailwind.css"]);
+  it("are styles.css, base.css, theme.css and tailwind.css", () => {
+    expect(sheets).toEqual(["./styles.css", "./base.css", "./theme.css", "./tailwind.css"]);
   });
 
   it.each(sheets)("%s resolves to its source from CSS here, and to dist when published", (key) => {
@@ -24,5 +24,19 @@ describe("@jali/react's stylesheets", () => {
     expect(Object.keys(here)).toEqual(["source", "style", "default"]);
     expect(pkg.publishConfig.exports[key]).toEqual({ default: here.default });
     expect(here.default).toMatch(/^\.\/dist\/.+\.css$/);
+  });
+});
+
+describe("base.css", () => {
+  const imports = (file: string) =>
+    [
+      ...readFileSync(join(__dirname, "../src/styles", file), "utf8").matchAll(
+        /@import "\.\/(.+?)";/g,
+      ),
+    ].map((m) => m[1]);
+
+  it("is styles.css without the dialogs, the shelf, curated pages and pop-out windows, in the same order", () => {
+    const optional = new Set(["dialogs.css", "shelf.css", "page.css", "popout.css"]);
+    expect(imports("base.css")).toEqual(imports("index.css").filter((f) => !optional.has(f!)));
   });
 });

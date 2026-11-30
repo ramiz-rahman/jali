@@ -27,6 +27,11 @@
       "style": "./src/styles/index.css",
       "default": "./dist/styles.css"
     },
+    "./base.css": {
+      "source": "./src/styles/base.css",
+      "style": "./src/styles/base.css",
+      "default": "./dist/base.css"
+    },
     "./theme.css": {
       "source": "./src/styles/jali-theme.css",
       "style": "./src/styles/jali-theme.css",
@@ -54,6 +59,9 @@
       },
       "./styles.css": {
         "default": "./dist/styles.css"
+      },
+      "./base.css": {
+        "default": "./dist/base.css"
       },
       "./theme.css": {
         "default": "./dist/theme.css"

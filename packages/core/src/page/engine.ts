@@ -13,6 +13,7 @@
 import { UNSAFE_IDS } from "../layout/codec/validate";
 import { PAGE, type PageEngine, type PageBase } from "./definition";
 import { pageEn } from "./messages";
+import { loadPrefs, savePrefs } from "./prefs";
 import { settleViews } from "./layouts";
 import { openPageStep, leavePage, setModeStep, showItem, reset } from "./modes";
 import { showView, besidePreview, placeTab, showViewBeside } from "./views";
@@ -38,6 +39,8 @@ export const pageEngine: PageEngine = {
   opening,
   leaving,
   prefsToSave,
+  loadPrefs,
+  savePrefs,
   besidePreview,
   commands: pageCommands,
   words: pageEn,
