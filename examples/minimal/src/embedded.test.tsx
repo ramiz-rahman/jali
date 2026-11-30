@@ -3,7 +3,7 @@
  * with Jali in two of its own panels has them. The host owns the address (its router), the theme and the reading
  * direction, so each instance is told whose they are.
  */
-import { act } from "react";
+import { act, createContext, useContext, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
@@ -14,7 +14,7 @@ import {
   type UrlState,
   type UrlWriter,
 } from "jali-layout";
-import { JaliRoot, definePane } from "jali-layout/react";
+import { JaliRoot, PaneHeaderActions, definePane } from "jali-layout/react";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -90,5 +90,46 @@ describe("the minimal app's notes, embedded twice in a host page", () => {
     expect(last?.mode).toBe("push");
     expect(JSON.stringify(last?.state.layout)).toContain('"id":3');
     expect(jali.href()).toBe("https://host.example/desk?notes=2");
+  });
+
+  it("portals pane header controls through PaneHeaderActions with local React context intact", () => {
+    const DraftContext = createContext({ dirty: false, save: () => {} });
+    function SaveButton() {
+      const { dirty, save } = useContext(DraftContext);
+      return (
+        <button type="button" disabled={!dirty} onClick={save}>
+          Save
+        </button>
+      );
+    }
+    const editable = definePane("editable", {
+      title: "Draft",
+      Component: () => {
+        const [dirty, setDirty] = useState(true);
+        return (
+          <DraftContext.Provider value={{ dirty, save: () => setDirty(false) }}>
+            <PaneHeaderActions>
+              <SaveButton />
+            </PaneHeaderActions>
+            <p>{dirty ? "unsaved" : "saved"}</p>
+          </DraftContext.Provider>
+        );
+      },
+    });
+    const jali = createJali({
+      panes: [editable],
+      layout: editable({}),
+      pageTheme: false,
+      size: { width: 600, height: 400 },
+    });
+    const panel = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(panel);
+    mounted.push(root);
+    act(() => root.render(<JaliRoot jali={jali} />));
+    const save = panel.querySelector<HTMLButtonElement>(".jali-pane-tools button")!;
+    expect(save.disabled).toBe(false);
+    act(() => save.click());
+    expect(save.disabled).toBe(true);
+    expect(panel.textContent).toContain("saved");
   });
 });

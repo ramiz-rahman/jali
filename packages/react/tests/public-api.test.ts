@@ -45,6 +45,7 @@ describe("public API", () => {
       "KindIcon",
       "Menu",
       "PageBar",
+      "PaneHeaderActions",
       "Shelf",
       "appOnly",
       "definePage",
