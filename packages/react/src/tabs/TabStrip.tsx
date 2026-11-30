@@ -69,11 +69,13 @@ function markShort(bar: HTMLElement) {
   for (const tab of bar.querySelectorAll<HTMLElement>('.jali-tablist [role="tab"]')) {
     const whole = tab.querySelector<HTMLElement>(".jali-tab-title");
     const short = tab.querySelector<HTMLElement>(".jali-tab-short");
-    if (!whole || !short) continue;
-    const on = whole.scrollWidth > whole.clientWidth + 1;
+    if (!whole) continue;
+    // No short title (any more): the whole one shows, even if an earlier short one had hidden it.
+    const on = !!short && whole.scrollWidth > whole.clientWidth + 1;
     tab.toggleAttribute("data-short", on);
-    // Both stay laid out in one place (tabs.css), so the whole title is measured while the short one shows.
     whole.style.visibility = on ? "hidden" : "";
+    if (!short) continue;
+    // Both stay laid out in one place (tabs.css), so the whole title is measured while the short one shows.
     short.style.visibility = on ? "" : "hidden";
     short.textContent = on ? (short.dataset.text ?? "") : "";
   }

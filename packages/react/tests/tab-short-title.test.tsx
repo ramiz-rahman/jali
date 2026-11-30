@@ -4,6 +4,7 @@
  * tab menus and ⌘K. The browser suites see the widths; here the strip's measure is given them.
  */
 import { act, cleanup, render } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, tabs } from "@jali/core";
 import { JaliRoot, definePane, useTitle } from "@jali/react";
@@ -73,6 +74,50 @@ describe("a tab's short title", () => {
     act(() => void tab("b").closest(".jali-tabs")!.dispatchEvent(new Event("scroll")));
     expect(tab("b").hasAttribute("data-short")).toBe(true);
     expect(tab("b").querySelector(".jali-tab-short")!.textContent).toBe("#5");
+  });
+
+  it("gives the whole title back when the pane drops its short one", () => {
+    const dropShort: Record<number, () => void> = {};
+    const doc = definePane("doc", {
+      params: { id: Number },
+      title: ({ id }) => `Document ${id}`,
+      width: { min: 200 },
+      Component: ({ params }) => {
+        const [short, setShort] = useState<string | undefined>(`#${params.id}`);
+        dropShort[params.id] = () => setShort(undefined);
+        useTitle(`Document ${params.id} for Ada Lovelace`, short ? { short } : undefined);
+        return <p>doc {params.id}</p>;
+      },
+    });
+    const jali = createJali({
+      panes: [doc],
+      layout: tabs(pane(doc({ id: 1 }), { id: "d1" }), pane(doc({ id: 2 }), { id: "d2" })),
+      storage: memoryStorage(),
+      size: { width: 1200, height: 800 },
+      moveFocus: false,
+    });
+    render(<JaliRoot jali={jali} />);
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains("jali-tab-title") ? 200 : 0;
+    });
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains("jali-tab-title") ? 40 : 0;
+    });
+    const measure = () =>
+      act(() => void tab("d1").closest(".jali-tabs")!.dispatchEvent(new Event("scroll")));
+    measure();
+    const whole = () => tab("d1").querySelector<HTMLElement>(".jali-tab-title")!;
+    expect(tab("d1").hasAttribute("data-short")).toBe(true);
+    expect(whole().style.visibility).toBe("hidden");
+    act(() => dropShort[1]!());
+    measure();
+    expect(tab("d1").querySelector(".jali-tab-short")).toBeNull();
+    expect(tab("d1").hasAttribute("data-short")).toBe(false);
+    expect(whole().style.visibility).toBe("");
   });
 
   it("is the pane's own: the model's title, the tab menus' and ⌘K's stay whole", () => {
