@@ -147,8 +147,13 @@ export function useListCount(ref: ListRef | undefined) {
 }
 
 /** Every mortgage a borrower has with us, newest first, as their Mortgages view lists them. */
-export const useMortgagesOf = (borrower: number | undefined) =>
-  useList(borrower === undefined ? undefined : mortgagesOf(borrower));
+export const useMortgagesOf = (borrower: number | undefined) => useMortgagesRead(borrower).data;
+
+/** The same, as a read: it fails when a mortgage can't be read, rather than staying undefined as if loading. */
+function useMortgagesRead(borrower: number | undefined) {
+  const ref = borrower === undefined ? undefined : mortgagesOf(borrower);
+  return useBookQuery("mortgages", ref && listQuery(ref.params));
+}
 
 /** A borrower's name by id, for lists that show many: their number until the names load. The queue reads the same
  *  query, so it is usually cached. */
@@ -241,10 +246,20 @@ export function useAssessment(item: number): Read<Assessed | null> {
   const borrower = useBookRecord("borrowers", app?.borrower_id);
   const property = useBookRecord("properties", app?.property_id);
   const officer = useBookRecord("loan_officers", app?.loan_officer_id);
-  const mortgages = useMortgagesOf(app?.borrower_id);
+  const mortgagesRead = useMortgagesRead(app?.borrower_id);
+  const mortgages = mortgagesRead.data;
   const { byMortgage, all: payments } = usePayments(mortgages);
   const theCase = { borrower, property, mortgages, payments };
   if (!app) return { ...read, data: read.data === null ? null : undefined };
+  // A mortgage the review can't read fails the assessment: without it the checks would pass on what is missing.
+  if (mortgagesRead.isError)
+    return {
+      ...read,
+      data: undefined,
+      isError: true,
+      error: mortgagesRead.error,
+      refetch: mortgagesRead.refetch,
+    };
   const assessment = assess({ app, ...theCase });
   const reading: Reading = { stage: "reading", app, ...theCase, officer, byMortgage, assessment };
   const { qualifying } = assessment;
