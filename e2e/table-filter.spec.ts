@@ -13,3 +13,18 @@ test.describe("A table's filter", () => {
     await expect(filter).toHaveValue("Apol");
   });
 });
+
+test.describe("A table's cursor", () => {
+  test("End goes to the last row, past the rows loaded so far, and selects it", async ({ app }) => {
+    await app.open();
+    const grid = app.grid("launches").first();
+    const total = Number(await grid.getAttribute("aria-rowcount")) - 1;
+    expect(total).toBeGreaterThan(200);
+    await grid.getByRole("row").nth(1).click();
+    await app.page.keyboard.press("End");
+    await expect(grid.locator(`[role="row"][aria-rowindex="${total + 1}"]`)).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+});

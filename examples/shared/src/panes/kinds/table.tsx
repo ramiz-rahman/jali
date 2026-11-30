@@ -55,7 +55,21 @@ export function TableGrid({
   const refOf = (row: Row) => (info ? recordRef(table, rowId(info, row)) : null);
   const results = JSON.stringify([where, contains, order]);
   const report = useSelectionAcrossResults(results, w, info ? refOf : null, select);
-  const selected = useCursorAt(node.id, results, w, refOf);
+  const at = useCursorAt(node.id, results, w, refOf);
+  // A move to a row past the loaded rows (End, Page Down): the cursor goes there now, the grid scrolls to it and asks
+  // for its rows, and the row is selected once they are in.
+  const [pending, setPending] = useState<{ results: string; at: number } | null>(null);
+  const waiting = pending?.results === results ? pending.at : null;
+  const waitingRow = waiting === null ? undefined : w.rows[waiting - w.offset];
+  useEffect(() => {
+    if (!waitingRow) return;
+    setPending(null);
+    report(refOf(waitingRow));
+    // refOf is made each render from `info`; the row itself is what changes.
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [waitingRow, report]);
+  const selected = waiting ?? at;
+  const loaded = (i: number) => i >= w.offset && i < w.offset + w.rows.length;
 
   if (isLoading(cat) || cat.isError || !info || w.q.isError) {
     return <PaneGate queries={[cat, w.q]} gone={!info ? `Table "${table}"` : undefined} />;
@@ -95,6 +109,7 @@ export function TableGrid({
           startOffset={w.offset}
           onRange={w.onRange}
           selected={selected}
+          onSelect={(i) => setPending(loaded(i) ? null : { results, at: i })}
           focused={focused}
           empty={w.q.isLoading ? <Loading /> : <NoRows filtered={filtered} />}
           rowRef={refOf}

@@ -173,7 +173,11 @@ export function Grid(p: Props) {
   };
   const selectAt = (i: number) => {
     p.onSelect?.(i);
-    p.select?.(refAt(i));
+    const ref = refAt(i);
+    // A row past the loaded rows has no ref yet: a grid that keeps the index (onSelect) selects it once it loads,
+    // rather than clearing the selection now.
+    if (!ref && p.onSelect && (i < p.startOffset || i >= p.startOffset + p.rows.length)) return;
+    p.select?.(ref);
   };
   // Opening a row selects it first, so the detail it opens follows the list (or the list's detail shows it).
   const openAt = (i: number) => {
