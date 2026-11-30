@@ -54,6 +54,10 @@ jobs:
       # The browser suites don't pass on GitHub's runner yet (#72), so a release runs every other gate here; the browser
       # suites are run on the release's tree before it is tagged. Back to `pnpm verify` once #72 is fixed.
       - run: pnpm verify --quick --jobs=2
+        env:
+          # The tag is master's tip, so fallow's shrink-only check compares the baselines with the commit before it,
+          # not with master (which is the same commit, so nothing could be compared).
+          FALLOW_AUDIT_BASE: HEAD~1
       - run: pnpm verify react18 --jobs=1
       - name: Each failing gate's log
         if: failure()
