@@ -37,6 +37,16 @@ describe("openBeside's focus", () => {
     expect(jali.get().view.focused).toBe("plan");
   });
 
+  it("never folds the pane focus stays in to make room, with focus: false", () => {
+    // Room for two 280px panes, not three: the new pane needs a pane folded, and it must not be the focused one.
+    const jali = open({ size: { width: 700, height: 800 } });
+    jali.actions.focus("plan");
+    const r = jali.actions.openBeside("map", ref(3), { focus: false });
+    expect(r.ok).toBe(true);
+    expect(jali.get().view.focused).toBe("plan");
+    expect(jali.model().panes.find((p) => p.id === "plan")?.where).toBe("shown");
+  });
+
   it("goes to the new pane on a phone, focus: false or not", () => {
     const jali = open({ size: { width: 390, height: 844 } });
     jali.actions.focus("plan");

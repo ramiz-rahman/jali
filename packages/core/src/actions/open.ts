@@ -78,8 +78,9 @@ export interface OpenBesideOptions {
   edge?: Edge;
   /** What happens with no room for it, for this link: the instance's `noRoom` otherwise (default `"show"`). */
   noRoom?: NoRoom;
-  /** `false`: focus stays where it is, for code that opens a link for another pane than the person's. Default: focus
-   *  goes to the source. Either way, a pane that opens in front of its source, or on a phone, is focused. */
+  /** `false`: focus stays where it is, for code that opens a link for another pane than the person's; that pane is
+   *  never folded to make room. Default: focus goes to the source. A pane that opens in front of its source is focused
+   *  when focus was in the source, and on a phone always. */
   focus?: false;
 }
 
@@ -232,11 +233,16 @@ function openNew(o: Opening): Outcome {
   };
 }
 
-const openOptions = ({ page, fromSelection, show }: Opening): core.OpenOptions => ({
-  ...(page ? { yields: false } : {}),
-  ...(fromSelection ? { fromSelection } : {}),
-  ...(show && !page ? { show } : {}),
-});
+const openOptions = ({ x, opts, page, fromSelection, show }: Opening): core.OpenOptions => {
+  // Focus that stays where it is (`focus: false`) stays on a pane on screen: the fit keeps it.
+  const stays = opts.focus === false ? x.s.view.focused : undefined;
+  return {
+    ...(page ? { yields: false } : {}),
+    ...(fromSelection ? { fromSelection } : {}),
+    ...(show && !page ? { show } : {}),
+    ...(stays ? { keep: stays } : {}),
+  };
+};
 
 /** What is said of the opened pane: kept beside a following detail, or opened. */
 function openedSaid(o: Opening, mode: OpenResult["mode"], layout: Layout, opened: NodeId): string {
@@ -248,15 +254,22 @@ function openedSaid(o: Opening, mode: OpenResult["mode"], layout: Layout, opened
     : say(x).openedBeside(mode, x.env.kinds.title(ref), x.m.title(source));
 }
 
+/** Whether focus goes to the opened pane: it covers the pane focus was in (not one `focus: false` keeps), or a phone. */
+function goesForward({ x: { s, m }, opts, source, show, page }: Opening, r: OpenResult) {
+  const elsewhere = opts.focus === false && !!s.view.focused && s.view.focused !== source;
+  const covered = r.view.focused === r.opened && !elsewhere;
+  return show && !page && (covered || m.onePane);
+}
+
 /**
  * Focus stays in the source, so the person can open the next link from it, unless the opened pane is in front of
  * the source (no room beside it) or a phone shows one pane at a time. With `focus: false` it stays where it was
- * (the fit never folds the focused pane), for code opening a link for a pane the person isn't in.
+ * (the fit keeps that pane on screen: openOptions), for code opening a link for a pane the person isn't in; only
+ * when that was the source, now covered, does it go to the opened pane.
  */
 function openedView(o: Opening, r: OpenResult): ViewState {
-  const { s, m, ctx } = o.x;
-  const forward = o.show && !o.page && (r.view.focused === r.opened || m.onePane);
-  if (forward) return core.focus(r.view, r.opened, ctx);
+  const { s, ctx } = o.x;
+  if (goesForward(o, r)) return core.focus(r.view, r.opened, ctx);
   const stay = o.opts.focus === false ? (s.view.focused ?? o.source) : o.source;
   return {
     ...r.view,

@@ -32,6 +32,8 @@ export interface OpenOptions {
   yields?: boolean;
   fromSelection?: boolean;
   show?: boolean;
+  /** A pane the fit must not fold besides the opened one and its source: where focus stays (`focus: false`). */
+  keep?: string;
 }
 export function open(
   layout: Layout,
@@ -133,7 +135,7 @@ function fitOpened(
   let nextView = focus(unzoom(view), linked ? target : opened, ctx);
   let fitted = fitLayout(next, nextView, ctx, {
     fresh: opened,
-    keep: [opened, target],
+    keep: opts.keep ? [opened, target, opts.keep] : [opened, target],
     yields: opts.yields,
     makeRoom: opts.show,
   });
