@@ -471,25 +471,8 @@ function registrationFindings(f: ProbeFacts, now: number): Finding[] {
   return out;
 }
 
-function caaFinding(f: ProbeFacts, now: number): Finding | undefined {
-  const caa = f.records.CAA;
-  if (!caa) {
-    // No answer yet is not "no record".
-    return !f.answered.includes("CAA")
-      ? undefined
-      : {
-          id: "caa",
-          tone: "note",
-          title: "No CAA record",
-          detail: "Any public certificate authority may issue certificates for this name.",
-          sources: ["DNS"],
-        };
-  }
-  const policy = readCaa(caa);
-  if (!f.certificates) return undefined;
-  // A subdomain's certificate answers to that subdomain's own CAA, or its alias target's, not this one's.
-  const own = new Set([f.domain, `*.${f.domain}`]);
-  const certs = inDate(f.certificates, now).filter((c) => c.names.some((n) => own.has(nameKey(n))));
+/** The CAs a name's in-date certificates come from, split by whether its CAA policy allows them. */
+function matchCas(policy: CaaPolicy, certs: readonly Certificate[]) {
   const outside = new Set<string>();
   const unknown = new Set<string>();
   const seen = new Set<string>();
@@ -501,9 +484,46 @@ function caaFinding(f: ProbeFacts, now: number): Finding | undefined {
     }
     seen.add(ca.name);
     const wild = cert.names.some((n) => n.startsWith("*."));
+    // issuewild governs wildcards when present; otherwise issue does. With no rule that applies, any CA may issue.
     const allowed = wild && policy.issuewild.length ? policy.issuewild : policy.issue;
-    if (!allowed.some((d) => ca.caa.includes(d))) outside.add(ca.name);
+    if (allowed.length && !allowed.some((d) => ca.caa.includes(d))) outside.add(ca.name);
   }
+  return { outside, unknown, seen };
+}
+
+/** CAA with no record at all, or with records that set no issuance limit (an iodef alone only says where to report). */
+function caaOpen(f: ProbeFacts): Finding | undefined {
+  const caa = f.records.CAA;
+  // No answer yet is not "no record".
+  if (!caa && !f.answered.includes("CAA")) return undefined;
+  if (!caa)
+    return {
+      id: "caa",
+      tone: "note",
+      title: "No CAA record",
+      detail: "Any public certificate authority may issue certificates for this name.",
+      sources: ["DNS"],
+    };
+  const policy = readCaa(caa);
+  if (policy.issue.length || policy.issuewild.length) return undefined;
+  return {
+    id: "caa",
+    tone: "note",
+    title: "CAA sets no issuance limits",
+    detail:
+      "The record has no issue or issuewild rule, so any public certificate authority may issue certificates for this name.",
+    sources: ["DNS"],
+  };
+}
+
+function caaFinding(f: ProbeFacts, now: number): Finding | undefined {
+  const caa = f.records.CAA;
+  const open = caaOpen(f);
+  if (open || !caa || !f.certificates) return open;
+  // A subdomain's certificate answers to that subdomain's own CAA, or its alias target's, not this one's.
+  const own = new Set([f.domain, `*.${f.domain}`]);
+  const certs = inDate(f.certificates, now).filter((c) => c.names.some((n) => own.has(nameKey(n))));
+  const { outside, unknown, seen } = matchCas(readCaa(caa), certs);
   const sources: Source[] = ["DNS", "CT"];
   const unmatched = unknown.size
     ? ` ${plural(unknown.size, "issuer")} could not be matched to a CA: ${list([...unknown])}.`
@@ -557,7 +577,8 @@ function mailFindings(f: ProbeFacts): Finding[] {
         detail: `The record alone costs ${read.lookups} DNS lookups; receivers stop at 10 and fail the check.`,
         sources: ["DNS"],
       });
-  } else if (mail.kind === "hosts")
+  } else if (mail.kind === "hosts" && f.answered.includes("TXT"))
+    // A TXT query still loading, or failed everywhere, is not proof there is no SPF record.
     out.push({
       id: "spf",
       tone: "note",

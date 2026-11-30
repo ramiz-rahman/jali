@@ -202,6 +202,36 @@ describe("cross-source findings", () => {
     expect(out.find((f) => f.id === "caa")?.tone).toBe("ok");
   });
 
+  it("treats a missing issue rule as unrestricted, but an empty one as nobody", () => {
+    const iodefOnly = findings(
+      facts({
+        records: { CAA: ['0 iodef "mailto:x@example.com"'] },
+        certificates: [cert("O=Let's Encrypt, CN=R11")],
+      }),
+      NOW,
+    );
+    expect(iodefOnly.find((f) => f.id === "caa")).toMatchObject({
+      tone: "note",
+      title: "CAA sets no issuance limits",
+    });
+    const wildOnly = findings(
+      facts({
+        records: { CAA: ['0 issuewild "digicert.com"'] },
+        certificates: [cert("O=Let's Encrypt, CN=R11")],
+      }),
+      NOW,
+    );
+    expect(wildOnly.find((f) => f.id === "caa")?.tone).toBe("ok");
+    const nobody = findings(
+      facts({
+        records: { CAA: ['0 issue ";"'] },
+        certificates: [cert("O=Let's Encrypt, CN=R11")],
+      }),
+      NOW,
+    );
+    expect(nobody.find((f) => f.id === "caa")?.tone).toBe("problem");
+  });
+
   it("says when there is no CAA, but only once the CAA query has answered", () => {
     expect(findings(facts({ answered: [] }), NOW).find((f) => f.id === "caa")).toBeUndefined();
     expect(findings(facts(), NOW).find((f) => f.id === "caa")?.tone).toBe("note");
@@ -255,6 +285,11 @@ describe("cross-source findings", () => {
     expect(open.find((f) => f.id === "spf")?.tone).toBe("problem");
     const none = findings(facts({ records: { MX: ["10 mx.example.com."] } }), NOW);
     expect(none.find((f) => f.id === "spf")?.tone).toBe("note");
+    const unanswered = findings(
+      facts({ records: { MX: ["10 mx.example.com."] }, answered: ["MX"] }),
+      NOW,
+    );
+    expect(unanswered.find((f) => f.id === "spf")).toBeUndefined();
   });
 
   it("notes a prefix with several origins and flags one not announced", () => {
