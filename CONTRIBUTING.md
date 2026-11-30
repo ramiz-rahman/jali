@@ -88,7 +88,8 @@ On their own: `pnpm test`, `pnpm e2e`, `pnpm exec playwright test -c examples/<n
 1. On a branch, set the version in `packages/jali/package.json`, turn CHANGELOG.md's "Unreleased" into `## <version> · <date>` (with an empty "Unreleased" above it), and merge it.
 2. Tag master's commit and push the tag: `git tag v<version> && git push origin v<version>`.
 3. The Release workflow (`.github/workflows/release.yml`) checks that the tag, the package's version, master and the changelog agree, runs every gate, and packs `jali-layout`. It then waits in the `npm` environment for the owner's approval.
-4. Approved, it publishes that tarball to npm by trusted publishing, with provenance (no npm token exists anywhere), and makes the GitHub Release from the changelog's section. A version with a hyphen (`0.2.0-rc.1`) goes to npm's `next` tag.
+4. Approved, it stages that tarball on npm by trusted publishing, with provenance (no npm token exists anywhere), and makes the GitHub Release from the changelog's section. A version with a hyphen (`0.2.0-rc.1`) goes to npm's `next` tag.
+5. The owner approves the staged version on npm (npmjs.com, or `npm stage approve <stage-id>` with 2FA), and only then is it published.
 
 Tags `v*` can't be moved or deleted once pushed: a mistake is fixed by the next version, never by retagging.
 

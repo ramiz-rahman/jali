@@ -102,7 +102,9 @@ jobs:
           node-version: 26
           package-manager-cache: false
           registry-url: https://registry.npmjs.org
-      - name: Publish to npm
+      # Staged, not published: the version goes live on npm only once the owner approves it there (npm stage
+      # approve, with 2FA), so a release has a person's proof of presence on npm's side too.
+      - name: Stage on npm
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
@@ -110,7 +112,7 @@ jobs:
           tag=latest
           case "$VERSION" in *-*) tag=next ;; esac
           # ./ makes it a file: npm reads release/x.tgz as GitHub's user/repo shorthand.
-          npm publish "./release/jali-layout-$VERSION.tgz" --access public --tag "$tag"
+          npm stage publish "./release/jali-layout-$VERSION.tgz" --access public --tag "$tag"
       - name: The GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
