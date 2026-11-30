@@ -19,6 +19,10 @@ const sim = (at: number) => createSimulator({ seed: 7, start: at });
 /** A sample of every class: a large share, a small one, a bill, a long bond, a company's bond, two pairs, indices. */
 const SAMPLE = ["LMNA", "CRMB", "GOV3M", "GOV10Y", "TDLN36", "EURUSD", "USDJPY", "MX40", "MXTEC"];
 
+/** A fraction to 12 significant digits: the market to far more than any price shows, while the last bit or two of a
+ *  float, which can differ from one machine to another, stays out of the snapshot. Whole numbers (times, ids) are exact. */
+const n = (x: number) => (Number.isInteger(x) ? x : Number(x.toPrecision(12)));
+
 const quoteLine = (q: Quote | null) =>
   q
     ? [
@@ -37,14 +41,17 @@ const quoteLine = (q: Quote | null) =>
         q.vwap,
         q.tickDir,
         q.time,
-        q.yield ? `${q.yield.pct}%/${q.yield.changeBp}bp` : "",
-      ].join(" ")
+        q.yield ? `${n(q.yield.pct)}%/${n(q.yield.changeBp)}bp` : "",
+      ]
+        .map((v) => (typeof v === "number" ? n(v) : v))
+        .join(" ")
     : "null";
-const tradeLine = (t: Trade) => [t.id, t.time, t.side, t.price, t.size].join(" ");
-const barLine = (b: Bar) => [b.time, b.open, b.high, b.low, b.close, b.volume].join(" ");
+const tradeLine = (t: Trade) => [t.id, t.time, t.side, n(t.price), n(t.size)].join(" ");
+const barLine = (b: Bar) =>
+  [b.time, n(b.open), n(b.high), n(b.low), n(b.close), n(b.volume)].join(" ");
 const bookLine = (b: Book) =>
   [...b.bids.slice(0, 3), ...b.asks.slice(0, 3)]
-    .map((l) => `${l.price}x${l.size}/${l.orders ?? ""}`)
+    .map((l) => `${n(l.price)}x${n(l.size)}/${l.orders ?? ""}`)
     .join(" ");
 const headlineLine = (h: Headline) =>
   `${h.id} ${h.time} [${h.symbols.join(",")}] ${h.source}: ${h.title} | ${h.body}`;
@@ -57,7 +64,7 @@ function barsOf(m: Simulator, symbol: string, range: Range) {
     `${symbol} ${range} ${bars.length} bars`,
     barLine(bars[0]!),
     barLine(bars.at(-1)!),
-    `sums ${[sum((b) => b.open), sum((b) => b.high), sum((b) => b.low), sum((b) => b.close), sum((b) => b.volume)].join(" ")}`,
+    `sums ${[sum((b) => b.open), sum((b) => b.high), sum((b) => b.low), sum((b) => b.close), sum((b) => b.volume)].map(n).join(" ")}`,
   ];
 }
 
