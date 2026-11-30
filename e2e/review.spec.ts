@@ -381,6 +381,9 @@ test.describe("Loan review: design polish", () => {
     await app.open({ path: at("application"), size: { width: 390, height: 844 } });
     await expect(page.locator(".jali-switcher")).toHaveCount(0);
     await page.getByRole("button", { name: /waiting/ }).click();
+    // The sheet covers the screen, not just the header it opens from.
+    const sheet = await page.getByRole("dialog", { name: "Queue" }).boundingBox();
+    expect(sheet).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
     await page.getByRole("dialog", { name: "Queue" }).getByRole("option").nth(2).click();
     await expect(page.getByRole("dialog", { name: "Queue" })).toHaveCount(0);
     await expect(page).toHaveURL(/item=3/);
