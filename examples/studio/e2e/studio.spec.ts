@@ -463,3 +463,28 @@ test("the segment's note saves with ⌘S or ⌘↵ from its field", async ({ pag
     await expect(note).toBeFocused();
   }
 });
+
+test("Tab in the layout picker closes it and moves on from its key, not to the page", async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 700, height: 800 });
+  await page.goto("/");
+  const key = page.locator(".layout-menu");
+  await expect(key).toBeVisible();
+  // Safari's Tab skips buttons unless the person turns that on, so from the key it may have nowhere to go; there,
+  // only that the list closes is checked.
+  const movedOn = async () => {
+    if (browserName === "webkit") return;
+    expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+    await expect(key).not.toBeFocused();
+  };
+  for (const press of ["Tab", "Shift+Tab"]) {
+    await key.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".picker-list")).toBeVisible();
+    await page.keyboard.press(press);
+    await expect(page.locator(".picker-list")).toHaveCount(0);
+    await movedOn();
+  }
+});

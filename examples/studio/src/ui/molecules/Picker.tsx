@@ -283,8 +283,13 @@ function useListKeys(
     if (to !== undefined) setAt(to);
     else if (e.key === "Enter" || e.key === " ") choose(at);
     else if (e.key === "Escape") close();
-    else if (e.key === "Tab") close(false);
-    else if (isLetter(e)) {
+    else if (e.key === "Tab") {
+      // Back on the button, Tab goes on from there (to the control after it, or with Shift before it): the list,
+      // in <body>, is no place to go on from.
+      close();
+      e.stopPropagation();
+      return;
+    } else if (isLetter(e)) {
       const hit = typeAhead(options, at, typed.current, e.key);
       if (hit !== undefined) setAt(hit);
     } else return;
