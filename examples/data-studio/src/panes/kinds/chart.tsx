@@ -32,12 +32,12 @@ function ChartPane({ params, paused }: PaneProps<typeof chartParams>) {
   const q = w.q;
   const rows = w.rows;
   const columns = useMemo(() => Object.keys(rows[0] ?? {}), [rows]);
-  const auto = useMemo(() => pickChartColumns(rows, columns), [rows, columns]);
   const [xSel, setX] = useState<string | null>(null);
   const [ySel, setY] = useState<string | null>(null);
-  // A choice holds while the result still has that column; a new result without it goes back to the automatic pick.
-  const x = xSel && columns.includes(xSel) ? xSel : auto.x,
-    y = ySel && columns.includes(ySel) ? ySel : auto.y;
+  const { x, y } = useMemo(
+    () => chosenChartColumns(rows, columns, xSel, ySel),
+    [rows, columns, xSel, ySel],
+  );
 
   // A run id whose result is gone: from an earlier visit (a link, a reload), or let go to keep memory in bounds. Say
   // so, and how to get it back, rather than an error.
@@ -250,6 +250,21 @@ export const chartKind = definePane("chart", {
 });
 
 /** Pick a label column (first text) and a value column (first numeric) for charting a result. */
+/** The columns to chart: the person's choices while the result still has them (the value column only while it is
+ *  still a number), else the automatic pick. */
+export function chosenChartColumns(
+  rows: Row[],
+  columns: string[],
+  xSel: string | null,
+  ySel: string | null,
+): { x: string | null; y: string | null } {
+  const auto = pickChartColumns(rows, columns);
+  return {
+    x: xSel && columns.includes(xSel) ? xSel : auto.x,
+    y: ySel && columns.includes(ySel) && typeof rows[0]?.[ySel] === "number" ? ySel : auto.y,
+  };
+}
+
 export function pickChartColumns(
   rows: Row[],
   columns: string[],
