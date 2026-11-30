@@ -133,6 +133,14 @@ const isEncrypted = (p: Packet) =>
     (h) => h.children?.some((f) => f.layer === "crypt" && f.length > 0) || h.layer === "crypt",
   );
 
+/** An endpoint key ("addr|port") as people write it: 10.0.0.2:443, or [2001:db8::1]:443 so the port stands apart; a bare address as it is. */
+export function endpointLabel(key: string): string {
+  const bar = key.lastIndexOf("|");
+  if (bar < 0) return key;
+  const addr = key.slice(0, bar);
+  return `${addr.includes(":") ? `[${addr}]` : addr}:${key.slice(bar + 1)}`;
+}
+
 function endpoints(p: Packet) {
   return p.flow?.sport !== undefined
     ? [`${p.flow.src}|${p.flow.sport}`, `${p.flow.dst}|${p.flow.dport}`]
@@ -235,7 +243,7 @@ function groupOf(capture: Capture): Grouped {
             : "TCP";
       return {
         key,
-        label: `${far.replace("|", ":")} · ${proto} · ${ps.length} packets`,
+        label: `${endpointLabel(far)} · ${proto} · ${ps.length} packets`,
         count: ps.length,
         handshake: ps.some((p) => opening(p)),
       };
@@ -403,7 +411,7 @@ function conversation(capture: Capture, ps: Packet[], key: string): LadderModel 
   );
   const reqArrow = arrows.find((x) => x.n === request);
   const resArrow = arrows.find((x) => x.n === response);
-  let summary = `${ps.length} packets between ${client.replace("|", ":")} and ${server.replace("|", ":")}.`;
+  let summary = `${ps.length} packets between ${endpointLabel(client)} and ${endpointLabel(server)}.`;
   if (reqArrow && rtt && phases.length) {
     const rounds = phases.length;
     summary = `The request leaves after ${rounds} round trip${rounds === 1 ? "" : "s"} (${phases.map((p) => p.label).join(", then ")}), at ${ms(reqArrow.t)}; RTT ${ms(rtt)}.`;
@@ -414,8 +422,8 @@ function conversation(capture: Capture, ps: Packet[], key: string): LadderModel 
   return {
     key,
     hostView: false,
-    left: left.replace("|", ":"),
-    right: right.replace("|", ":"),
+    left: endpointLabel(left),
+    right: endpointLabel(right),
     roles: [role(left), role(right)],
     arrows,
     chapters,

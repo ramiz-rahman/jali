@@ -1,5 +1,5 @@
 /** The ladder: which conversation it draws, and how many round trips the request waited for. */
-import { ladderOf } from "./ladder";
+import { endpointLabel, ladderOf } from "./ladder";
 import { ready } from "./testing";
 
 describe("ladderOf", () => {
@@ -98,5 +98,13 @@ describe("ladderOf", () => {
         "Traceroute · mapping the path",
       ]);
     });
+  });
+});
+
+describe("endpointLabel", () => {
+  it("writes an endpoint as address and port, bracketing IPv6 so the port stands apart", () => {
+    expect(endpointLabel("10.0.0.2|443")).toBe("10.0.0.2:443");
+    expect(endpointLabel("2001:db8::1|443")).toBe("[2001:db8::1]:443");
+    expect(endpointLabel("10.0.0.2")).toBe("10.0.0.2");
   });
 });
