@@ -109,7 +109,8 @@ jobs:
           npm --version
           tag=latest
           case "$VERSION" in *-*) tag=next ;; esac
-          npm publish "release/jali-layout-$VERSION.tgz" --access public --tag "$tag"
+          # ./ makes it a file: npm reads release/x.tgz as GitHub's user/repo shorthand.
+          npm publish "./release/jali-layout-$VERSION.tgz" --access public --tag "$tag"
       - name: The GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
