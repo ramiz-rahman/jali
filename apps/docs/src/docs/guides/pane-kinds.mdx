@@ -201,6 +201,36 @@ function Notes() {
 
 Jali gives the controls no style: they sit in `.jali-pane-tools`, so your CSS sizes them to the header. Pass them on every render, and pass `null` to take them away.
 
+If your controls read a React context created inside the pane (such as a form or editor provider), render `<PaneHeaderActions>` inside that provider instead of calling `useHeaderActions`. It portals its children into the same `.jali-pane-tools` slot without leaving your component's React tree:
+
+```tsx
+import { createContext, useContext, useState } from "react";
+import { PaneHeaderActions } from "jali-layout/react";
+
+const DraftContext = createContext({ dirty: false, save: () => {} });
+
+function SaveButton() {
+  const { dirty, save } = useContext(DraftContext);
+  return (
+    <button type="button" disabled={!dirty} onClick={save}>
+      Save
+    </button>
+  );
+}
+
+function Editor() {
+  const [dirty, setDirty] = useState(false);
+  return (
+    <DraftContext.Provider value={{ dirty, save: () => setDirty(false) }}>
+      <PaneHeaderActions>
+        <SaveButton />
+      </PaneHeaderActions>
+      <textarea onChange={() => setDirty(true)} />
+    </DraftContext.Provider>
+  );
+}
+```
+
 A header has little room, and the title comes first. In a narrow header, Jali's tuck, maximise and full screen buttons move into the pane's menu (⋯) first. If the title is still cut below a few characters, your controls are hidden too, and the menu lists the pane's commands in their place. That is why the example also gives Add as a command: every control should have one, so that a narrow pane, ⌘K and the keyboard all reach it. Keep the header for a few controls that act on the pane. Controls for the selected row belong with the rows. Keep titles short too: a title from `useTitle` that names a long record takes the header's room, and in an ordinary layout of four or five panes the controls move into ⋯. Put the detail in the pane, and keep the title to what tells the panes apart.
 
 ## Failures, loading and titles
@@ -433,7 +463,7 @@ const jali = createJali({ panes: [chart], layout: chart(), buttons: ["maximise",
 
 In a narrow pane, the title comes first. Before it gets shorter than a few characters, Tuck, Maximise, Full screen and Pop out move from the header into the pane's menu, where they keep their names and keys. Close and ⋯ stay. The header takes them back once there is room. `data-narrow` on the header and `data-count` on its buttons let a theme follow this (see [Parts](/reference/parts)).
 
-A header holds, in order: the grip, the title (or tabs), Following / Kept, the pane's own controls, and these buttons. A pane's content puts its own controls there with `useHeaderActions` (see [Controls in the header](/guides/pane-kinds#controls-in-the-header)).
+A header holds, in order: the grip, the title (or tabs), Following / Kept, the pane's own controls, and these buttons. A pane's content puts its own controls there with `useHeaderActions` or `<PaneHeaderActions>` (see [Controls in the header](/guides/pane-kinds#controls-in-the-header)).
 
 ## Next
 

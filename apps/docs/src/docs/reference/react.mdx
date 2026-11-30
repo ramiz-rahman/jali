@@ -217,9 +217,17 @@ Only `data-*` names are kept, and not the ones Jali's own parts use (`data-pane`
 
 Put the pane's own controls in its header. Jali places them in `.jali-pane-tools`, in this order: the grip, the title (or tabs), Following / Kept, your controls, then Jali's buttons. Pass them on every render, like any JSX. `null` takes them away, as does the component unmounting. One set shows per pane, chosen as a title is: of calls mounted together, the innermost call's; after that, the latest mounted call's that has controls. Each call is its own, so a component that unmounts takes only its controls away, and the previous call's show again.
 
-They render inside the pane's context, so the pane's hooks work in them, as do providers above `<JaliRoot>`. A provider inside your own component doesn't reach them.
+They render inside the pane's context, so the pane's hooks work in them, as do providers above `<JaliRoot>`. A provider inside your own component doesn't reach them — render <Ref to="PaneHeaderActions" /> inside that provider when controls need it.
 
 A narrow header gives way before its title gets shorter than a few characters: first Jali's tuck, maximise, full screen and pop out move into the pane's menu, then your controls are hidden too (`data-narrow="tools"`) and the menu lists the pane's commands (`useCommands`) in their place. So give each control a command as well, or it can't be reached in a very narrow pane. The peek sheet has no header, so the controls aren't shown there.
+
+</Entry>
+
+<Entry name="PaneHeaderActions" kind="component" from="jali-layout/react" signature={`<PaneHeaderActions>{children}</PaneHeaderActions>`} compact>
+
+Put the pane's own controls in its header, portalled from where `<PaneHeaderActions>` renders. Because the controls stay in your component's React tree, providers created inside the pane (such as a form, editor or selection context) reach them, as do the pane's hooks and providers above `<JaliRoot>`.
+
+Shares the same `.jali-pane-tools` slot and render-order precedence as <Ref to="useHeaderActions" />: of those mounted together, the innermost wins; after that, the latest mounted with controls. Rendering `null`, `false`, nothing, or unmounting releases only this component's claim and restores the previous one. A narrow header hides them once Jali's buttons have moved (`data-narrow="tools"`) and lists the pane's commands (`useCommands`) in the pane's menu, so give each control a command as well. Renders nothing in the peek sheet (which has no header), and throws outside a pane.
 
 </Entry>
 

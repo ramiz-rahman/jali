@@ -6,6 +6,10 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
+### New
+
+- `<PaneHeaderActions>` (`jali-layout/react`): portal-based alternative to `useHeaderActions` that renders header controls from their call site so React contexts created inside a pane reach them.
+
 ### Fixes
 
 - F6 and ⇧F6 leave content marked `data-pane-keys="content"` even when the content claims them too, as a terminal (xterm.js) does: Jali now takes them before the content sees them, so a keyboard user is never trapped.

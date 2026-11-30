@@ -23,6 +23,7 @@ export {
   useTitle,
   usePaneAttributes,
   useHeaderActions,
+  PaneHeaderActions,
   useLauncher,
   type LauncherSources,
 } from "@jali/react/internal";
