@@ -82,7 +82,9 @@ export function TableGrid({
             : undefined
         }
       />
-      {w.q.isLoading && !w.rows.length ? (
+      {/* Only the table's first read replaces the grid. Under a sort or filter the grid stays, so the filter being
+          typed in keeps its focus, and says it is loading where its rows go. */}
+      {w.q.isLoading && !w.rows.length && !sort && !filtered ? (
         <Loading />
       ) : (
         <Grid
@@ -94,7 +96,7 @@ export function TableGrid({
           onRange={w.onRange}
           selected={selected}
           focused={focused}
-          empty={<NoRows filtered={filtered} />}
+          empty={w.q.isLoading ? <Loading /> : <NoRows filtered={filtered} />}
           rowRef={refOf}
           select={report}
           peek={peek}
