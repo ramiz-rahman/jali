@@ -84,6 +84,24 @@ test.describe("Loan review: Single (default)", () => {
     await queue.getByRole("option", { selected: true }).press("j");
     await expect(page).toHaveURL(/item=8/);
   });
+
+  test("collapsing and expanding the queue keeps its focus, so J keeps moving", async ({
+    app,
+    page,
+  }) => {
+    await app.open({ path: at("borrower"), size: { width: 1440, height: 900 } });
+    const queue = page.getByRole("listbox", { name: "Loan applications" });
+    await queue.getByRole("option", { name: /Kevin O.Brien/ }).click();
+    await expect(page).toHaveURL(/item=7/);
+    await page.keyboard.press("ControlOrMeta+b");
+    await expect(queue.getByRole("option", { selected: true })).toBeFocused();
+    await page.keyboard.press("j");
+    await expect(page).toHaveURL(/item=8/);
+    await page.keyboard.press("ControlOrMeta+b");
+    await expect(queue.getByRole("option", { selected: true })).toBeFocused();
+    await page.keyboard.press("j");
+    await expect(page).not.toHaveURL(/item=8&/);
+  });
 });
 
 test.describe("Loan review: Split view", () => {

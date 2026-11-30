@@ -5,7 +5,7 @@
  *
  * Collapsed (chrome.ts), it is a slim strip: where this application sits in the queue, and the queue as a column of
  * squares, one per application (amber while it waits, the open one in blue), still a listbox that J/K and clicks move:
- * each option is a row (`QueueRow`) or a square (`QueueDot`), and queue.css draws the list or the strip.
+ * each option is a row or a square (`QueueOption`), and queue.css draws the list or the strip.
  */
 import { useEffect, useRef } from "react";
 import { useListKeys } from "@jali-examples/shared/ui/lib/useListKeys";
@@ -44,7 +44,6 @@ export function QueueRail({
     if (list.current?.contains(document.activeElement)) el?.focus({ preventScroll: true });
   }, [at, collapsed]);
 
-  const Option = collapsed ? QueueDot : QueueRow;
   return (
     <aside className="rail" data-collapsed={collapsed ? "" : undefined} aria-label="Queue">
       <div className="rail-head">
@@ -77,8 +76,9 @@ export function QueueRail({
         onKeyDown={onKey}
       >
         {rows.map((r, i) => (
-          <Option
+          <QueueOption
             key={r.id}
+            collapsed={collapsed}
             app={r}
             borrower={name(r.borrower_id)}
             selected={r.id === item}
@@ -109,49 +109,49 @@ const optionAttrs = ({ app, selected, focusable, onChoose }: OptionProps) => ({
   onClick: onChoose,
 });
 
-/** In the list: the applicant's photo, who and how much, then the program and purpose, and when it came in or where it
- * stands. */
-function QueueRow(p: OptionProps) {
-  const { app, borrower } = p;
+/**
+ * One application in the queue: a row in the list (the applicant's photo, who and how much, then the program and
+ * purpose, and when it came in or where it stands), or a square in the strip, named for a screen reader with what the
+ * row says and where it stands. It is the same element in either form, so switching the form (Mod+B) keeps the focus
+ * on it and J/K keep moving through the queue.
+ */
+function QueueOption(p: OptionProps & { collapsed: boolean }) {
+  const { app, borrower, collapsed } = p;
   const { label, short } = APPLICATION_STATUS[app.status];
-  return (
-    <div className="rq-item" {...optionAttrs(p)}>
-      <Portrait name={borrower} className="rq-photo" />
-      <div className="rq-body">
-        <div className="rq-line">
-          <span className="rq-name">{borrower}</span>
-          <span className="rq-amount pk-mono">{usdShort(app.amount_cents)}</span>
-        </div>
-        <div className="rq-line pk-meta">
-          <span className="rq-product">
-            <span className="rq-program" data-program={app.program}>
-              {app.program}
-            </span>{" "}
-            {purposeShort(app.purpose)}
-          </span>
-          {isWaiting(app) ? (
-            <span className="rq-status">{monthDay(app.submitted_at)}</span>
-          ) : (
-            <span className="rq-status" title={label}>
-              {short}
-            </span>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** In the strip: a square, named for a screen reader with what the row says and where it stands. */
-function QueueDot(p: OptionProps) {
-  const { app, borrower } = p;
   const who = `${borrower}, ${usdShort(app.amount_cents)} ${app.program} ${purposeShort(app.purpose)}`;
   return (
     <div
-      className="rq-dot"
-      aria-label={`${who}, ${APPLICATION_STATUS[app.status].label}`}
-      title={who}
+      className={collapsed ? "rq-dot" : "rq-item"}
+      aria-label={collapsed ? `${who}, ${label}` : undefined}
+      title={collapsed ? who : undefined}
       {...optionAttrs(p)}
-    />
+    >
+      {collapsed ? null : (
+        <>
+          <Portrait name={borrower} className="rq-photo" />
+          <div className="rq-body">
+            <div className="rq-line">
+              <span className="rq-name">{borrower}</span>
+              <span className="rq-amount pk-mono">{usdShort(app.amount_cents)}</span>
+            </div>
+            <div className="rq-line pk-meta">
+              <span className="rq-product">
+                <span className="rq-program" data-program={app.program}>
+                  {app.program}
+                </span>{" "}
+                {purposeShort(app.purpose)}
+              </span>
+              {isWaiting(app) ? (
+                <span className="rq-status">{monthDay(app.submitted_at)}</span>
+              ) : (
+                <span className="rq-status" title={label}>
+                  {short}
+                </span>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
