@@ -26,6 +26,12 @@ describe("keeping the plan on this device", () => {
     localStorage.setItem("trips:plan", JSON.stringify({ version: 1, city: "Lisbon", days: [] }));
     expect(createPlanStore().get()).toBe(DEFAULT_PLAN);
   });
+
+  it("reads the plan under trips:plan:v2 when the Lisbon trip is still kept under trips:plan", () => {
+    localStorage.setItem("trips:plan", JSON.stringify({ version: 1, city: "Lisbon", days: [] }));
+    localStorage.setItem("trips:plan:v2", JSON.stringify(moved));
+    expect(createPlanStore().get()).toEqual(moved);
+  });
 });
 
 describe("the plan's store", () => {

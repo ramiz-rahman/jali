@@ -35,7 +35,12 @@ const KEPT: Kept<Plan> = {
   key: "trips:plan",
   version: 2,
   fallback: DEFAULT_PLAN,
-  parse: (value, version) => (version === 2 || version === 0 ? readPlan(value) : undefined),
+  // Undefined for anything readPlan can't read (it gives the bundled plan itself then; a plan it read is a new
+  // object), so a Lisbon value here still lets the plan under trips:plan:v2 through.
+  parse: (value, version) => {
+    const plan = version === 2 || version === 0 ? readPlan(value) : DEFAULT_PLAN;
+    return plan === DEFAULT_PLAN ? undefined : plan;
+  },
 };
 /** Where this trip's plan was kept before, with the version in the key's name: read while nothing is kept under the new one. */
 const BEFORE: Kept<Plan> = { ...KEPT, key: "trips:plan:v2" };
