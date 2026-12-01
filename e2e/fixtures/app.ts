@@ -99,7 +99,10 @@ export class App {
   async open(opts: OpenOpts = {}) {
     if (opts.size) await this.page.setViewportSize(opts.size);
     await this.page.goto(opts.path ?? "/");
-    await expect(this.page.locator("section[data-pane]:visible").first()).toBeVisible();
+    // An app with an in-browser database (Loan review, Data Studio) boots for seconds on a loaded runner (#72).
+    await expect(this.page.locator("section[data-pane]:visible").first()).toBeVisible({
+      timeout: 30_000,
+    });
     if (opts.preset) await this.preset(opts.preset, false);
     await expect(this.ready()).toBeVisible({ timeout: 20_000 });
     await this.stable();

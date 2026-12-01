@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-import { browsers, WORKERS } from "./e2e/fixtures/browsers";
+import { browsers, TRACE, WORKERS } from "./e2e/fixtures/browsers";
 import { devServer } from "./e2e/fixtures/server";
 
 const SCREENS = !!process.env.SCREENS;
@@ -30,6 +30,7 @@ export default defineConfig({
     viewport: { width: 1600, height: 900 },
     // Tests read end positions; reshapes slide (180ms) only when motion is allowed.
     reducedMotion: "reduce",
+    trace: TRACE,
   },
   // Every spec in Chrome and WebKit (e2e/fixtures/browsers.ts); the shots in Chrome only, so they stay one set.
   projects: SCREENS

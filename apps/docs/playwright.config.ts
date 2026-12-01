@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { REUSE_SERVER, portOf } from "../../e2e/fixtures/server";
+import { TRACE } from "../../e2e/fixtures/browsers";
 import type { PlatformOptions } from "./e2e/platform";
 
 // The docs' own browser tests, against the built site: `astro build`, then `astro preview` serves dist/ (what readers
@@ -36,6 +37,7 @@ export default defineConfig<PlatformOptions>({
   use: {
     baseURL: URL,
     viewport: { width: 1440, height: 900 },
+    trace: TRACE,
   },
   projects: [
     { name: "mac", use: { channel: "chrome", ...mac } },
