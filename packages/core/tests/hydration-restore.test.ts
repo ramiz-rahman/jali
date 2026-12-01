@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryStorage, pane, row } from "@jali/core";
-import { flushPaneState, storeOf } from "@jali/core/adapter";
+import { storeOf } from "@jali/core/adapter";
+import { flushPaneState } from "../src/boot";
 import { createHydration, restored } from "../src/state/hydration";
 import type { UiState } from "../src/state/types";
 
