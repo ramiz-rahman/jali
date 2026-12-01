@@ -43,14 +43,15 @@ const fail = (msg) => {
   failures.push(msg);
   console.error(`pack-check: ${msg}`);
 };
-// pnpm is pnpm.cmd on Windows, which only a shell finds.
+// pnpm is pnpm.cmd on Windows, which only a shell finds. Only pnpm goes through one: a shell splits an executable's
+// path at a space (node under C:\Program Files).
 const run = (cmd, args, cwd, env = process.env) =>
   execFileSync(cmd, args, {
     cwd,
     env,
     stdio: ["ignore", "pipe", "pipe"],
     encoding: "utf8",
-    shell: process.platform === "win32",
+    shell: process.platform === "win32" && cmd === "pnpm",
   });
 
 rmSync(work, { recursive: true, force: true });

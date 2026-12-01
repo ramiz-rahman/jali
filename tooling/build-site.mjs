@@ -26,8 +26,8 @@ const run = (cmd, args, label) => {
   const started = Date.now();
   const r = spawnSync(cmd, args, {
     cwd: root,
-    // pnpm is pnpm.cmd on Windows, which only a shell finds.
-    shell: process.platform === "win32",
+    // pnpm is pnpm.cmd on Windows, which only a shell finds; anything else runs without one.
+    shell: process.platform === "win32" && cmd === "pnpm",
     stdio: ["ignore", "pipe", "pipe"],
     encoding: "utf8",
   });
