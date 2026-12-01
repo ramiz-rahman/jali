@@ -795,6 +795,8 @@ An instance, from [`createJali`](../core.md#createjali). It is frozen: these mem
 
 - **`Jali.setLayout`**, `setLayout(layout: LayoutInput): ActionResult`: Show a layout: anything `createJali({ layout })` takes. It is fitted to the room, focus stays on a pane that is still there, and the address gets a new entry, so Back returns to the layout before. A curated page that is open closes. Refused with `"invalid"` for a pane kind the instance doesn't have; held with `"unsaved"` when a pane that would go has unsaved work; asks `beforeClose` like a close. The layout is copied as it is given: editing your object afterwards changes nothing.
 
+- **`Jali.kinds`**, `kinds: JaliKinds<R>`: Its pane kinds, read-only: a kind's definition, a ref's title, what a follower shows. See `JaliKinds`.
+
 - **`Jali.keymap`**, `keymap: Keymap`: This instance's keys: `label(id)` for a tooltip, `sequences(id)`, `platform`.
 
 - **`Jali.messages`**, `messages: Messages`: Every word it shows or says: `en` with `createJali({ messages })` over it. Use it for your own UI in the same language. A curated page's own words (the `page` area, and the announcements, commands and toast only a page uses) are there when the instance has a page.
@@ -1622,6 +1624,22 @@ interface JaliDialogs
 - **`dialogs.openSettings`**, `openSettings()`: Open Settings.
 
 - **`dialogs.closeSettings`**, `closeSettings()`: Close it.
+
+### JaliKinds
+
+*type*, from `jali-layout`
+
+```ts
+interface JaliKinds<R extends ObjectRef = ObjectRef>
+```
+
+`jali.kinds`: the pane kinds the app declared (`createJali({ panes })`), read-only. A kind registered later is read too.
+
+- **`kinds.get`**, `get(kind: string): PaneKindBase | undefined`: The kind's definition, as the app gave it (`selects`, `follow`, its sizes, …); `undefined` for a kind the instance doesn't have.
+
+- **`kinds.title`**, `title(ref: ObjectRef): string`: A ref's title, as its kind gives it; the kind's name for a kind the instance doesn't have.
+
+- **`kinds.follow`**, `follow(kind: string, selected: ObjectRef): R | undefined`: What a following pane of `kind` shows when its list selects `selected`: `selected` itself for its own kind, else what the kind's `follow` gives. `undefined`: the pane keeps what it shows.
 
 ### Ref
 

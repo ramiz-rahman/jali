@@ -480,6 +480,7 @@ An instance, from <Ref to="createJali" page="/reference/core" />. It is frozen: 
 <Member name="Jali.on" signature={`on(event: keyof JaliEvents, handler: (e) => void): () => void`}>Hear one kind of change: `"open"`, `"close"`, `"pin"`, `"focus"`, `"layout"` or `"toast"`. Returns the unsubscribe. A change's events come once it is done, in this order: `close`, `open`, `pin`, `focus`, `layout`, then its toasts. A handler that throws is reported with `console.error` and the others still hear it. See <Ref to="JaliEvents" />.</Member>
 <Member name="Jali.getLayout" signature="getLayout(): DeepReadonly<Layout>">The layout on screen, to save. It is plain JSON, read-only; `structuredClone` gives a copy to edit.</Member>
 <Member name="Jali.setLayout" signature="setLayout(layout: LayoutInput): ActionResult">Show a layout: anything `createJali({ layout })` takes. It is fitted to the room, focus stays on a pane that is still there, and the address gets a new entry, so Back returns to the layout before. A curated page that is open closes. Refused with `"invalid"` for a pane kind the instance doesn't have; held with `"unsaved"` when a pane that would go has unsaved work; asks `beforeClose` like a close. The layout is copied as it is given: editing your object afterwards changes nothing.</Member>
+<Member name="Jali.kinds" signature="kinds: JaliKinds<R>">Its pane kinds, read-only: a kind's definition, a ref's title, what a follower shows. See <Ref to="JaliKinds" />.</Member>
 <Member name="Jali.keymap" signature="keymap: Keymap">This instance's keys: `label(id)` for a tooltip, `sequences(id)`, `platform`.</Member>
 <Member name="Jali.messages" signature="messages: Messages">Every word it shows or says: `en` with `createJali({ messages })` over it. Use it for your own UI in the same language. A curated page's own words (the `page` area, and the announcements, commands and toast only a page uses) are there when the instance has a page.</Member>
 <Member name="Jali.presets" signature="presets: readonly { id: string; label: string }[]">Its presets, in menu order, for your own menu: each one's `id`, which `actions.preset(id)` takes, and its `label`. The preset in use is `get().presetId`.</Member>
@@ -975,6 +976,18 @@ What drags, keys and panes report (dividers, drops, focus keys, `useUnsaved`, `u
 <Member name="dialogs.closePalette" signature="closePalette()">Close it.</Member>
 <Member name="dialogs.openSettings" signature="openSettings()">Open Settings.</Member>
 <Member name="dialogs.closeSettings" signature="closeSettings()">Close it.</Member>
+</Members>
+
+</Entry>
+
+<Entry name="JaliKinds" kind="type" from="jali-layout" signature={`interface JaliKinds<R extends ObjectRef = ObjectRef>`} compact>
+
+`jali.kinds`: the pane kinds the app declared (`createJali({ panes })`), read-only. A kind registered later is read too.
+
+<Members>
+<Member name="kinds.get" signature="get(kind: string): PaneKindBase | undefined">The kind's definition, as the app gave it (`selects`, `follow`, its sizes, …); `undefined` for a kind the instance doesn't have.</Member>
+<Member name="kinds.title" signature="title(ref: ObjectRef): string">A ref's title, as its kind gives it; the kind's name for a kind the instance doesn't have.</Member>
+<Member name="kinds.follow" signature="follow(kind: string, selected: ObjectRef): R | undefined">What a following pane of `kind` shows when its list selects `selected`: `selected` itself for its own kind, else what the kind's `follow` gives. `undefined`: the pane keeps what it shows.</Member>
 </Members>
 
 </Entry>
