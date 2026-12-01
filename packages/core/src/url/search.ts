@@ -107,6 +107,10 @@ const legacyKeys = (k: UrlKeys) => k.layout === "l";
 /** The keys of a curated page's link, when the instance has one (`UrlKeys.pages`). */
 const pageKeys = (k: UrlKeys) => (k.pages === false ? [] : [k.page, k.item, k.tab, k.open]);
 
+/** Whether `q` holds an old lab link's page params (`?app=review`), which only an instance with a page reads. */
+const oldLabLink = (q: URLSearchParams, k: UrlKeys) =>
+  k.pages !== false && legacyKeys(k) && q.get("app") === "review";
+
 /**
  * A curated page's link carries content only: the item, the view in use and the panes opened while investigating.
  * The mode and the split layout are the reader's own, so the same link opens in each person's way of working.
@@ -115,8 +119,7 @@ function pageParams(q: URLSearchParams, s: UrlState, k: UrlKeys) {
   q.delete(k.layout);
   for (const key of [...pageKeys(k), k.preset]) q.delete(key);
   // Only an old lab link's own params go (`app=review` and its `arr`): any other `app` or `arr` is the host's.
-  if (k.pages !== false && legacyKeys(k) && q.get("app") === "review")
-    for (const key of ["app", "arr"]) q.delete(key);
+  if (oldLabLink(q, k)) for (const key of ["app", "arr"]) q.delete(key);
   if (!s.page) return;
   const focused = core.tree.panes(s.layout.root).find((p) => p.id === s.view.focused)?.role;
   setPage(q, k, {
@@ -246,7 +249,7 @@ export function readSearch(
   // opens the page without the panes it names).
   const tooLong = ownText(q, k) > MAX_LINK_TEXT;
   // `?app=review` is the old combined lab app's form from before pages had ids (19 Nov 2026).
-  if (k.pages !== false && (q.get(k.page) || (legacyKeys(k) && q.get("app") === "review")))
+  if ((k.pages !== false && q.get(k.page)) || oldLabLink(q, k))
     return readPage(q, kinds, k, tooLong);
   return readLayoutLink(q, kinds, k, tooLong);
 }
