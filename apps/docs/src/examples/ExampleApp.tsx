@@ -258,8 +258,8 @@ export function ExampleShowcase() {
                 </a>
               </div>
             </div>
-            {/* The laptop, and the phone in front of its right end, on a stage lit in the app's own colour. */}
-            <div className="showcase-devices" data-app={app.id}>
+            {/* The laptop, and the phone in front of its right end. */}
+            <div className="showcase-devices">
               <div className="showcase-stage">
                 <div className="showcase-slot" data-slot="laptop">
                   <Device kind="device-macbook-pro">
