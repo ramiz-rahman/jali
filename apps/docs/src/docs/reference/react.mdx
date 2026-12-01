@@ -267,7 +267,25 @@ How <Ref to="usePaneState" /> reads a stored value. Stored state was written by 
 
 </Entry>
 
+<Entry name="PaneLink" kind="component" from="jali-layout/react" signature={`<PaneLink to={ref} target="beside" | "here" | "peek" options={...} href={...}>…</PaneLink>`} compact>
+
+A link that opens `to` in Jali: beside the current pane by default (`openBeside`), in place (`target="here"`), or in the peek sheet (`target="peek"`). Works inside any pane and anywhere else inside `<JaliRoot>` (where it acts on the focused pane). When `href` is given it renders an `<a href={href}>` so Cmd/Ctrl-click and "Open in new tab" keep working; without `href` it renders a `<button type="button">`. Carries `data-jali-link` for styling, and types `to` from your registered instance (`Register`).
+
+</Entry>
+
+<Entry name="PaneLinkProps" kind="type" from="jali-layout/react" signature={`interface PaneLinkProps extends Omit<HTMLAttributes<HTMLElement>, "onClick"> {\n  to: RefsOf<RegisteredJali>; target?: "beside" | "here" | "peek";\n  options?: OpenBesideOptions; href?: string; disabled?: boolean;\n  onClick?: (event: MouseEvent<HTMLElement>) => void; children?: ReactNode;\n}`} compact>
+
+The props of <Ref to="PaneLink" />.
+
+</Entry>
+
 ## The instance in React
+
+<Entry name="useCreateJali" kind="hook" from="jali-layout/react" signature={`useCreateJali<T extends AnyJali>(create: () => T): T`} compact>
+
+Create one Jali instance per component mount, safe for server rendering and React Strict Mode. Calls `create` once (so server requests never share an instance), keeps the same instance across re-renders and Strict Mode's development remount, and calls `jali.destroy()` when the component really unmounts.
+
+</Entry>
 
 <Entry name="useJali" kind="hook" from="jali-layout/react" signature={`useJali(): Jali`} compact>
 
@@ -478,6 +496,18 @@ The props of <Ref to="IconButton" />.
 <Entry name="JaliRootProps" kind="type" from="jali-layout/react" signature={`interface JaliRootProps extends HTMLAttributes<HTMLDivElement> {\n  jali: Jali; children?: ReactNode; overlays?: ReactNode;\n  settingsExtra?: ReactNode; icons?: Partial<JaliIcons>;\n  onError?: (error: unknown) => void;\n  "aria-label"?: string; "aria-labelledby"?: string;\n}`} compact>
 
 The props of <Ref to="JaliRoot" />.
+
+</Entry>
+
+<Entry name="JaliToasts" kind="component" from="jali-layout/react" signature={`<JaliToasts duration={5000} max={3} undoLabel="Undo" label="Notifications" />`} compact>
+
+Built-in, opt-in toast stack for Jali's `toast` events (such as closing or tucking a pane with an Undo button). Render inside `<JaliRoot overlays={<JaliToasts />}>` when your app doesn't wire its own toast library. Styled with Jali's `--jali-*` theme tokens and exposes `.jali-toasts` and `.jali-toast` for custom CSS.
+
+</Entry>
+
+<Entry name="JaliToastsProps" kind="type" from="jali-layout/react" signature={`interface JaliToastsProps {\n  duration?: number; max?: number; undoLabel?: string;\n  dismissLabel?: string; label?: string; className?: string;\n}`} compact>
+
+The props of <Ref to="JaliToasts" />.
 
 </Entry>
 

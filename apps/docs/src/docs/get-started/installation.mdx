@@ -72,8 +72,8 @@ import "./globals.css"; // starts with @layer base, jali;
 import "jali-layout/styles.css";
 ```
 
-- **One instance per render tree.** `useState(() => createJali(...))` makes one per request on the server and one per page in the browser. A module-level instance in a client file would be shared by every request the server handles.
-- **Leaving the route.** `<JaliRoot>` stops the instance's listeners when it unmounts. Don't call `jali.destroy()` in an effect's cleanup: in development, Strict Mode runs each cleanup once at mount, and a destroyed instance refuses every call after.
+- **One instance per render tree.** `useCreateJali(() => createJali(...))` (from `jali-layout/react`) makes one per request on the server and one per page in the browser, survives React Strict Mode's development remount, and calls `jali.destroy()` when the component really unmounts. A module-level instance in a client file would be shared by every request the server handles.
+- **Leaving the route.** `<JaliRoot>` stops the instance's listeners when it unmounts. If you manage the instance with `useState(() => createJali(...))` yourself, don't call `jali.destroy()` directly in an effect's cleanup: in development, Strict Mode runs each cleanup once at mount, and a destroyed instance refuses every call after.
 
 ## Server rendering (Next, Astro, Remix)
 

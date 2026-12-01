@@ -4,7 +4,6 @@ summary: Put the layout in the address so links reopen it and Back steps through
 ---
 
 import urlSync from "../../samples/guides/url/url-sync.ts?raw";
-import routerLocation from "../../samples/guides/url/router-location.ts?raw";
 
 With the layout in the address, a person can send a link to what they are looking at, reload without losing it, and use Back and Forward to step through their changes. The `urlSync()` feature does this. Without it, Jali leaves the address alone.
 
@@ -90,14 +89,12 @@ interface LocationPort {
 }
 ```
 
-`subscribe` must report only changes Jali did not make: Back, Forward, a router link. Most routers report every navigation, Jali's own included, so a small wrapper skips those. It skips only the one write Jali is waiting for: any other change of the search, including a write the router blocked or replaced, clears it and is reported. It works with any router, and its test covers a blocked write, a later visit to the same address, and Back and Forward:
-
-<Code code={routerLocation} filename="src/router-location.ts" />
+`subscribe` must report only changes Jali did not make: Back, Forward, a router link. Most routers report every navigation, Jali's own included, so `routerLocation()` from `jali-layout/url` wraps your router's `search`, `navigate` and `listen` hooks and skips only the one write Jali is waiting for (clearing that wait on any other navigation so a blocked or replaced write never hides a later visit).
 
 Pass the router's location to `urlSync` when you call `createJali`, so the first render already shows the linked layout.
 
 <Callout type="warning" title="Check these against your router's version">
-The two adapters below are written against each router's public API (React Router 7, TanStack Router 1), but this site doesn't install either router, so their code is not compiled here. Check them against the version you use.
+The adapters below are written against each router's public API (React Router 7, TanStack Router 1, Next.js App Router), but this site doesn't install those routers, so their code is not compiled here. Check them against the version you use.
 </Callout>
 
 ### React Router
@@ -106,7 +103,7 @@ With a data router (`createBrowserRouter`), the router object can read, navigate
 
 ```ts nocheck
 import { createBrowserRouter } from "react-router";
-import { routerLocation } from "./router-location";
+import { routerLocation, urlSync } from "jali-layout/url";
 
 export const router = createBrowserRouter(routes);
 
@@ -122,7 +119,7 @@ const location = routerLocation({
 export const jali = createJali({ panes, presets, features: [urlSync({ location })] });
 ```
 
-`router.subscribe` calls back on every router state change, including loaders finishing. The wrapper only passes on a change of the search string.
+`router.subscribe` calls back on every router state change, including loaders finishing. `routerLocation` only passes on a change of the search string.
 
 ### TanStack Router
 
@@ -130,7 +127,7 @@ TanStack Router keeps its history object public. Writing through it keeps the ro
 
 ```ts nocheck
 import { createRouter } from "@tanstack/react-router";
-import { routerLocation } from "./router-location";
+import { routerLocation, urlSync } from "jali-layout/url";
 
 export const router = createRouter({ routeTree });
 
@@ -149,6 +146,51 @@ export const jali = createJali({ panes, presets, features: [urlSync({ location }
 ```
 
 If a route validates its search params, let unknown keys through: Jali's keys (`l`, `preset`, `zoom`, `scroll`, and the page keys, with `peek` from older links) are not in your schema.
+
+### Next.js App Router
+
+In a client component, bridge `useSearchParams()` and `useRouter()` into `routerLocation()` by keeping a ref to the latest search string and notifying listeners when it changes:
+
+```tsx nocheck
+"use client";
+import { useEffect, useRef } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { createJali } from "jali-layout";
+import { JaliRoot, useCreateJali } from "jali-layout/react";
+import { routerLocation, urlSync } from "jali-layout/url";
+
+export function Workspace() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const search = searchParams.toString() ? `?${searchParams.toString()}` : "";
+  const searchRef = useRef(search);
+  const listeners = useRef(new Set<() => void>());
+
+  useEffect(() => {
+    searchRef.current = search;
+    for (const fn of listeners.current) fn();
+  }, [search]);
+
+  const jali = useCreateJali(() => {
+    const location = routerLocation({
+      search: () => searchRef.current,
+      navigate: (next, replace) => {
+        const to = `${pathname}${next}`;
+        if (replace) router.replace(to, { scroll: false });
+        else router.push(to, { scroll: false });
+      },
+      listen: (fn) => {
+        listeners.current.add(fn);
+        return () => void listeners.current.delete(fn);
+      },
+    });
+    return createJali({ panes, presets, features: [urlSync({ location })] });
+  });
+
+  return <JaliRoot jali={jali} />;
+}
+```
 
 ## In tests and dialogs
 

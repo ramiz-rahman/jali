@@ -205,6 +205,8 @@ export {
   type PopOutWindow,
 } from "./features/pop-out";
 export { urlSync } from "./url/feature";
+export { routerLocation, type RouterHooks } from "./url/router-location";
+export { persistLayout, type PersistLayoutOptions } from "./features/persist-layout";
 export {
   chooserEn,
   paletteEn,
