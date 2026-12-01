@@ -82,7 +82,7 @@ export const ruleContext = (
 ): { presetId?: string; page: { mode: ViewMode; item?: string } | null } => ({
   ...(s.presetId ? { presetId: s.presetId } : {}),
   page: s.page
-    ? { mode: s.page.mode, ...(s.page.item ? { item: String(s.page.item) } : {}) }
+    ? { mode: s.page.mode, ...(s.page.item !== undefined ? { item: String(s.page.item) } : {}) }
     : null,
 });
 

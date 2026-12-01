@@ -5,7 +5,13 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryStorage, pane, row, type JaliOptions, type Layout } from "@jali/core";
-import { definePageEngine as definePage, layout as L, storeOf } from "@jali/core/adapter";
+import {
+  buttonsOf,
+  CHROME,
+  definePageEngine as definePage,
+  layout as L,
+  storeOf,
+} from "@jali/core/adapter";
 
 const free = { kind: "free", title: "Free", params: { id: Number }, width: { min: 400 } };
 const fixed = {
@@ -81,5 +87,47 @@ describe("Back to the page", () => {
     const layout = jali.getLayout();
     expect(jali.page!.back()).toMatchObject({ ok: false, reason: "not-allowed" });
     expect(jali.getLayout()).toBe(layout);
+  });
+});
+
+describe("a rule's page context", () => {
+  it("names item 0, as it names any other item, to a rule and to the pane's buttons", () => {
+    const seen: unknown[] = [];
+    const buttonsSaw: unknown[] = [];
+    const page = definePage({
+      id: "p",
+      name: "Page",
+      itemNoun: "item",
+      home: "main",
+      roles: [{ id: "main", label: "Main", priority: "primary" as const }],
+      firstItem: 0,
+      bind: (item: number) => ({ main: { kind: "free", params: { id: item } } }),
+      build: (item: number) =>
+        pane({ kind: "free", params: { id: item } }, { id: "main", role: "main" }),
+    });
+    const jali = make({
+      page,
+      allow: {
+        when: ({ page }) => {
+          seen.push(page);
+          return undefined;
+        },
+      },
+      buttons: (list, { page }) => {
+        buttonsSaw.push(page);
+        return list;
+      },
+    });
+    buttonsOf(storeOf(jali).snapshot(), "main", {
+      chrome: CHROME.onePane,
+      zoomed: false,
+      full: false,
+      tabs: false,
+    });
+    expect(buttonsSaw.at(-1)).toEqual({ mode: "single", item: "0" });
+    seen.length = 0;
+    jali.actions.toggleZoom("main");
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.at(-1)).toEqual({ mode: "single", item: "0" });
   });
 });
