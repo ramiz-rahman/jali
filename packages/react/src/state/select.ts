@@ -87,6 +87,21 @@ function checkDragOnly(same: () => boolean) {
  * it changes by `same`. It is worked out again when `deps` change or the state does, except when only a drag's pointer
  * moved: a drag writes the state every frame. So `derive` must not read `dnd`; development checks that it doesn't.
  */
+/**
+ * A value read from the store as it is now, and kept, on purpose, until `deps` change: what a menu offered as it opened,
+ * or a dialog's choices when it was asked. It never follows the store; to follow it, use `useUi`, `useModelValue` or
+ * `useDerived`.
+ */
+export function useFrozen<T>(
+  read: (store: ReturnType<typeof useStore>) => T,
+  deps: readonly unknown[],
+): T {
+  const store = useStore();
+  // `read` is the caller's, and `deps` say when to read again.
+  // oxlint-disable-next-line react/exhaustive-deps
+  return useMemo(() => read(store), [store, ...deps]);
+}
+
 export function useDerived<T>(
   derive: () => T,
   same: (a: T, b: T) => boolean,

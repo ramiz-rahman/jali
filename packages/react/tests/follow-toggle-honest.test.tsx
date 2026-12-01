@@ -5,8 +5,9 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { act, cleanup, render } from "@testing-library/react";
+import { useState } from "react";
 import { column, createJali, memoryLocation, memoryStorage, pane, row, tabs } from "@jali/core";
-import { JaliRoot, definePane } from "@jali/react";
+import { JaliRoot, definePane, useTitle } from "@jali/react";
 import { FOLLOW_MS } from "../../core/src/actions/follow";
 import { defaultFeatures, urlSync } from "./features";
 
@@ -23,7 +24,17 @@ afterEach(() => {
 });
 
 const Nothing = () => null;
-const watchlist = definePane("watchlist", { title: "Watchlist", Component: Nothing });
+/** The list's own name for itself (useTitle), as a test sets it: a filter's name, say. */
+let listTitle: { now: string | undefined; set?: (t: string) => void } = { now: undefined };
+const watchlist = definePane("watchlist", {
+  title: "Watchlist",
+  Component: function Watchlist() {
+    const [now, set] = useState(listTitle.now);
+    listTitle.set = set;
+    useTitle(now);
+    return null;
+  },
+});
 const quote = definePane("quote", {
   params: { symbol: String },
   title: ({ symbol }) => `${symbol} quote`,
@@ -105,6 +116,15 @@ describe("the follow toggle and the results note, for followers of every kind", 
     // Not for a selection it can't show: it isn't showing that one.
     select(article({ id: 7 }), false);
     expect(note()).toBeNull();
+  });
+
+  it("names the list as the list names itself now", () => {
+    listTitle = { now: undefined };
+    const { select, note } = mount();
+    select(quote({ symbol: "ORBD" }), false);
+    expect(note()?.textContent).toBe("Not in the current results of Watchlist");
+    act(() => listTitle.set!("Tech stocks"));
+    expect(note()?.textContent).toBe("Not in the current results of Tech stocks");
   });
 });
 

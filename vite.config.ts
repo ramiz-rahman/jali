@@ -33,6 +33,8 @@ export default defineConfig({
   // categories are left out. A rule below is off where it mostly fires on code that is so on purpose.
   lint: {
     plugins: ["eslint", "typescript", "unicorn", "oxc", "react", "jsx-a11y", "import"],
+    // Jali's own rules (tooling/lint/jali.mjs).
+    jsPlugins: ["./tooling/lint/jali.mjs"],
     categories: { correctness: "error", suspicious: "error" },
     options: { typeAware: true },
     // CyberSpec's source is kept as its registry writes it (see fmt above).
@@ -124,6 +126,12 @@ export default defineConfig({
       { files: ["apps/docs/src/samples/**"], rules: { "no-unused-expressions": "off" } },
       // Playwright's fixtures call their `use`, which is no React hook.
       { files: ["**/e2e/**"], rules: { "react/rules-of-hooks": "off" } },
+      // A component reads the store through a subscription; the hooks that make them (state/) read it directly.
+      {
+        files: ["packages/react/src/**/*.{ts,tsx}"],
+        rules: { "jali/no-render-store-read": "error" },
+      },
+      { files: ["packages/react/src/state/**"], rules: { "jali/no-render-store-read": "off" } },
     ],
   },
   // `vp test run` runs every project: each package's own (packages/*/vitest.config.ts) and the examples' unit tests.

@@ -90,11 +90,13 @@ export function FollowControl({ node, compact }: { node: PaneNode; compact?: boo
 export function NotInResults({ node }: { node: PaneNode }) {
   const store = useStore();
   const { shows, inResults } = useFollow(node);
+  // The list's name as it is now: a list that renames itself (useTitle) renames it here too.
+  const list = useModelValue((m) => (node.linkedTo ? m.title(node.linkedTo) : ""));
   const out = !!shows && !inResults && sameRef(shows, node.ref);
   if (!out || !node.linkedTo) return null;
   return (
     <p className="jali-pane-note" role="note">
-      {store.messages.announcements.notInResults(store.model().title(node.linkedTo))}
+      {store.messages.announcements.notInResults(list)}
     </p>
   );
 }

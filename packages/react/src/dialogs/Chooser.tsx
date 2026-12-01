@@ -8,7 +8,7 @@ import {
 } from "@jali/core/adapter";
 import { KindIcon } from "../pane/icons";
 import { bold, Parts } from "../ui/message-parts";
-import { useModel, useUi } from "../state/select";
+import { useFrozen, useModel, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { ListDialog } from "./ListDialog";
 import { closeThen } from "./close";
@@ -92,9 +92,9 @@ function MergeDialog({ chooser }: { chooser: Extract<ChooserState, { kind: "merg
   const store = useStore();
   const m = useModel();
   // The targets as they were when the chooser opened.
-  const all = useMemo(
-    () => mergeTargets(store.snapshot(), chooser.source),
-    [store, chooser.source],
+  const all = useFrozen(
+    (store) => mergeTargets(store.snapshot(), chooser.source),
+    [chooser.source],
   );
   const close = () => void store.run("closeDialog", "chooser");
   const title = m.title(chooser.source);

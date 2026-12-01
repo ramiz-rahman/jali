@@ -13,7 +13,7 @@ import { KindIcon } from "../pane/icons";
 import { PaneBody } from "../pane/PaneBody";
 import { UnsavedMark } from "../pane/Unsaved";
 import { usePaneFaces } from "../pane/face";
-import { useCan, useDerived, useUi } from "../state/select";
+import { shallow, useCan, useDerived, useModelValue, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { ESCAPE, useKeymap } from "../state/ssr";
 import { ICON } from "../icons/sized";
@@ -86,11 +86,8 @@ function usePeekPanes(store: Store, ref: ObjectRef | undefined) {
     [store, ref],
   );
   const faceOf = usePaneFaces(ids);
-  const m = store.model();
-  const faces = ids.flatMap((id) => {
-    const node = m.pane(id);
-    return node ? [faceOf(node)] : [];
-  });
+  const nodes = useModelValue((m) => ids.flatMap((id) => m.pane(id) ?? []), shallow);
+  const faces = nodes.map(faceOf);
   return {
     // It carries the data-* attributes of the first of them that set some;
     marks: faces.find((f) => f.attributes)?.attributes,

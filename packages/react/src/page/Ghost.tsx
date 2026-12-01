@@ -1,6 +1,5 @@
-import { useMemo } from "react";
 import { besidePreview, viewOf } from "@jali/core/adapter";
-import { useModel } from "../state/select";
+import { useDerived, useModel } from "../state/select";
 import { useStore } from "../state/context";
 
 /** ⌥ over a page tab: a dashed outline where ⌥-click would open that view, and a fainter one for each view it moves.
@@ -8,9 +7,8 @@ import { useStore } from "../state/context";
 export function Ghost({ role }: { role: string }) {
   const store = useStore();
   const m = useModel();
-  // The model stands for the layout the preview is made from: a new one makes it again.
-  // oxlint-disable-next-line react/exhaustive-deps
-  const preview = useMemo(() => besidePreview(store.snapshot(), role), [store, role, m]);
+  // Worked out again whenever the instance changes, as the click would place it then.
+  const preview = useDerived(() => besidePreview(store.snapshot(), role), Object.is, [role]);
   if (!preview) return null;
   const p = store.env.page!;
   const name = (id: string) => viewOf(p, id)?.label ?? m.title(id);

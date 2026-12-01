@@ -1,10 +1,9 @@
 import { own as ownOf, chooseMenuItem, type TabMenuItem } from "@jali/core/adapter";
 import type { NodeId } from "@jali/core";
-import { useMemo } from "react";
 import { Menu, type MenuAt } from "../a11y/Menu";
 import { paneMenu } from "./actions";
 import { useJaliIcons } from "../icons/context";
-import { useModelValue } from "../state/select";
+import { useFrozen, useModelValue } from "../state/select";
 import { useStore } from "../state/context";
 import { ICON } from "../icons/sized";
 
@@ -31,23 +30,27 @@ export function PaneMenu({
   const store = useStore();
   const icon = useJaliIcons();
   // Built once as the menu opens: what the tab could do then.
-  const groups = useMemo(() => {
-    const g = paneMenu(store, at.pane);
-    // In place of the app's controls a narrow header hid: the pane's commands, in their own group.
-    const own = commands ? (ownOf(store.get().paneCommands, at.pane) ?? []) : [];
-    if (own.length)
-      g.push(
-        own.map((c) => ({
-          id: `command:${c.id}`,
-          title: c.title,
-          run: c.run,
-          ...(c.keys ? { keys: c.keys } : {}),
-          ...(c.disabled ? { disabled: c.disabled } : {}),
-        })),
-      );
-    return g;
-  }, [store, at.pane, commands]);
-  const node = store.model().pane(at.pane);
+  const groups = useFrozen(
+    (store) => {
+      const g = paneMenu(store, at.pane);
+      // In place of the app's controls a narrow header hid: the pane's commands, in their own group.
+      const own = commands ? (ownOf(store.get().paneCommands, at.pane) ?? []) : [];
+      if (own.length)
+        g.push(
+          own.map((c) => ({
+            id: `command:${c.id}`,
+            title: c.title,
+            run: c.run,
+            ...(c.keys ? { keys: c.keys } : {}),
+            ...(c.disabled ? { disabled: c.disabled } : {}),
+          })),
+        );
+      return g;
+    },
+    [at.pane, commands],
+  );
+  // The menu goes when its tab does.
+  const shown = useModelValue((m) => !!m.pane(at.pane));
   // Its own tab's name only: another pane's title never re-renders an open menu.
   const title = useModelValue((m) => m.title(at.pane));
 
@@ -57,7 +60,7 @@ export function PaneMenu({
     // As an intent, with the pane as it is now (pane/tab-menu.ts).
     chooseMenuItem(store, at.pane, item);
   };
-  if (!node) return null;
+  if (!shown) return null;
   return (
     <Menu
       at={at}
