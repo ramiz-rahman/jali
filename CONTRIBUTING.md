@@ -71,6 +71,7 @@ On their own: `pnpm test`, `pnpm e2e`, `pnpm exec playwright test -c examples/<n
 - **Test first.** A bug is first reproduced by a failing test, beside the code it covers (`packages/*/tests`, an example's `e2e/`, or the docs' tests); then it is fixed, and the test passes. A new behaviour lands with its test.
 - **Small, focused commits**, staged by path (`git add <paths>`, never `-A`), with plain messages that say what changed and why.
 - **Every public name has a consumer.** A value, an option or a type an app can reach is used for real by one of the examples (their tests count; the docs and the packages' own tests don't), or the `consumers` gate fails. A new name lands with its use in the example it belongs to; a name no example would ever use is a proposal to cut it, never an allowlist entry.
+- **Comments say why, not what.** Every export has a doc comment: it is what an editor shows on hover, and the docs' reference tables are checked against it. Inside a function, a comment explains what the code can't (a reason, a constraint, a browser's quirk); one that repeats the next line goes. A comment that names a review finding says what it guards against too, so it reads without the review.
 - **Decisions are written down.** A choice someone would otherwise ask about goes in [docs/DECISIONS.md](docs/DECISIONS.md), dated, with the reason. A change to the public API also updates [docs/MIGRATION.md](docs/MIGRATION.md).
 - **Breaking changes are announced** to the apps that use Jali before they merge.
 
