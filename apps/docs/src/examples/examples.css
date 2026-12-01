@@ -212,8 +212,10 @@
     grid-column: 1 / span 5;
     padding-right: 24px;
   }
+  /* Centred against the words, which run longer than the devices at some widths. */
   .showcase-devices {
     grid-column: 6 / -1;
+    align-self: center;
   }
 
   /* ---------- the context ---------- */
@@ -285,15 +287,16 @@
 
   /* ---------- the devices ---------- */
   /*
-   * The desktop fills the column but for a margin on its right and below, where the tablet and the phone stand over
-   * its corner. Sizes are shares of the column (cqw), so the three keep their proportions at any width.
+   * The same app on three screens. The desktop takes the column's top left (78% of it); the tablet (34%) and the phone
+   * (17%) stand over its lower right, inside the column: its padding is their room. Sizes are shares of the column
+   * (cqw), so the three keep their proportions at any width.
    */
   .showcase-devices {
     --bezel: #1c1b18;
     --bezel-edge: rgb(0 0 0 / 0.5);
     position: relative;
     container-type: inline-size;
-    padding: 0 10% 15% 0;
+    padding: 0 22% 20% 0;
   }
   :root[data-theme="dark"] .showcase-devices {
     --bezel: #2c2a26;
@@ -359,28 +362,31 @@
     background: var(--bezel);
     box-shadow:
       0 0 0 1px var(--bezel-edge),
-      0 24px 48px -20px rgb(0 0 0 / 0.4);
+      0 2px 6px rgb(0 0 0 / 0.12),
+      0 24px 40px -16px rgb(0 0 0 / 0.35);
   }
   .device-tablet {
     right: 0;
-    width: 25%;
-    padding: 1cqw;
-    border-radius: 2.8cqw;
+    width: 34%;
+    padding: 1.2cqw;
+    border-radius: 3.2cqw;
   }
   .device-tablet .device-screen {
-    border-radius: 1.8cqw;
+    border-radius: 2cqw;
   }
   .device-tablet img {
     aspect-ratio: 820 / 1180;
   }
+  /* In front of the tablet's left edge. */
   .device-phone {
-    right: 27.5%;
-    width: 12.5%;
-    padding: 0.7cqw;
-    border-radius: 2.4cqw;
+    z-index: 1;
+    right: 30%;
+    width: 17%;
+    padding: 0.9cqw;
+    border-radius: 3cqw;
   }
   .device-phone .device-screen {
-    border-radius: 1.7cqw;
+    border-radius: 2.1cqw;
   }
   .device-phone img {
     aspect-ratio: 390 / 844;
@@ -409,11 +415,18 @@
   }
   /* A phone's width: the desktop and the phone, larger, and no tablet. */
   @media (max-width: 600px) {
+    /* Six names on two lines rather than a strip to scroll: every app in sight, none cut. */
     .showcase-tabs {
+      flex-wrap: wrap;
+      justify-content: flex-start;
       margin-bottom: 32px;
+      overflow: visible;
+      -webkit-mask-image: none;
+      mask-image: none;
+      animation: none;
     }
     .showcase-devices {
-      padding: 0 6% 22% 0;
+      padding: 0 18% 24% 0;
     }
     .device-tablet {
       display: none;

@@ -164,7 +164,7 @@ function DeviceShot({ id, size, alt }: { id: string; size: "tablet" | "phone"; a
 export function ExampleShowcase() {
   return (
     <div className="showcase" data-showcase>
-      <div className="showcase-tabs" role="tablist" aria-label="Example apps">
+      <div className="showcase-tabs tab-strip" role="tablist" aria-label="Example apps">
         {EXAMPLES.map((app, i) => (
           <button
             key={app.id}
