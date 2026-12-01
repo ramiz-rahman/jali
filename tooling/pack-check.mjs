@@ -43,15 +43,17 @@ const fail = (msg) => {
   failures.push(msg);
   console.error(`pack-check: ${msg}`);
 };
-// pnpm is pnpm.cmd on Windows, which only a shell finds. Only pnpm goes through one: a shell splits an executable's
-// path at a space (node under C:\Program Files).
+// On Windows, pnpm and node_modules/.bin's launchers are .cmd files, which Node runs only through a shell. Only they
+// go through one, quoted, since a shell splits a path at a space (C:\Program Files); node and tar run without one.
+const shim = (cmd) =>
+  process.platform === "win32" && (cmd === "pnpm" || /node_modules[\\/]\.bin[\\/]/.test(cmd));
 const run = (cmd, args, cwd, env = process.env) =>
-  execFileSync(cmd, args, {
+  execFileSync(shim(cmd) && cmd.includes(" ") ? `"${cmd}"` : cmd, args, {
     cwd,
     env,
     stdio: ["ignore", "pipe", "pipe"],
     encoding: "utf8",
-    shell: process.platform === "win32" && cmd === "pnpm",
+    shell: shim(cmd),
   });
 
 rmSync(work, { recursive: true, force: true });
