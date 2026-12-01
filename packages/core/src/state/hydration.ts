@@ -15,6 +15,8 @@ export interface Hydration {
   end(now: UiState): Partial<UiState> | null;
   /** While hydrating, the state the device kept; null otherwise. */
   kept(): UiState | null;
+  /** While hydrating, the change `end` would make now, without ending; null otherwise. What saving writes meanwhile. */
+  preview(now: UiState): Partial<UiState> | null;
 }
 
 export function createHydration(serverState: () => (() => UiState) | undefined): Hydration {
@@ -35,6 +37,7 @@ export function createHydration(serverState: () => (() => UiState) | undefined):
       return restored(now, server, device);
     },
     kept: () => held?.device ?? null,
+    preview: (now) => (held ? restored(now, held.server, held.device) : null),
   };
 }
 
@@ -45,8 +48,15 @@ export function createHydration(serverState: () => (() => UiState) | undefined):
  */
 export function restored(now: UiState, server: UiState, device: UiState): Partial<UiState> {
   const untouched = <K extends keyof UiState>(k: K) => now[k] === server[k];
-  const merged = <K extends "paneState" | "paneStateOf">(k: K): UiState[K] =>
-    untouched(k) ? device[k] : { ...device[k], ...now[k] };
+  // Pane by pane, and key by key within a pane: a pane that wrote one key while hydrating (its scroll) keeps the others
+  // the device kept for it (its draft).
+  const paneState = (): UiState["paneState"] => {
+    if (untouched("paneState")) return device.paneState;
+    const out = { ...device.paneState };
+    for (const [id, own] of Object.entries(now.paneState))
+      if (own !== server.paneState[id]) out[id] = { ...device.paneState[id], ...own };
+    return out;
+  };
   const still =
     untouched("layout") && untouched("view") && untouched("page") && untouched("presetId");
   return {
@@ -54,8 +64,10 @@ export function restored(now: UiState, server: UiState, device: UiState): Partia
     systemDark: device.systemDark,
     dir: device.dir,
     prefs: untouched("prefs") ? device.prefs : now.prefs,
-    paneState: merged("paneState"),
-    paneStateOf: merged("paneStateOf"),
+    paneState: paneState(),
+    paneStateOf: untouched("paneStateOf")
+      ? device.paneStateOf
+      : { ...device.paneStateOf, ...now.paneStateOf },
     ...(still
       ? {
           layout: device.layout,

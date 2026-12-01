@@ -194,8 +194,9 @@ export interface JaliStore {
   /** Hydration is done: what this device kept (settings, a page's mode and layout, pane state, the system's theme and
    *  the page's direction) comes back, in one change. A layout changed meanwhile is kept; the rest comes back still. */
   endHydration(): void;
-  /** While hydrating, the state this device kept, which `endHydration` puts back; null otherwise. */
-  kept(): UiState | null;
+  /** The state as it is once hydration ends: what the device kept, with what changed meanwhile over it. The state
+   *  itself when not hydrating. What saving writes and the page's theme reads, so nothing kept is lost meanwhile. */
+  settled(): UiState;
 }
 
 /** The env: the options it takes as they were given, and what only the store can work out from them. */
@@ -432,7 +433,10 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
       const patch = hydration.end(state);
       if (patch) store.set(patch);
     },
-    kept: () => hydration.kept(),
+    settled: () => {
+      const patch = hydration.preview(state);
+      return patch ? { ...state, ...patch } : state;
+    },
     apply: (o, action) => commit(o, action),
     // Two things said in one action ("1 change discarded", then "Order 1 closed") are one announcement: subscribers
     // hear an action once it is done, so the live region reads both.

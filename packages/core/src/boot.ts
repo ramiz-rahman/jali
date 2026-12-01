@@ -50,9 +50,9 @@ export function boot(store: JaliStore) {
 /** Save pane state (and the objects it belongs to) now: what changed since the last save, over what other tabs saved
  *  meanwhile. Nothing is written when nothing changed. */
 export function flushPaneState(store: JaliStore) {
-  // While hydrating, the state is the server's, without what this device kept: never written over storage.
-  if (store.kept()) return;
-  store.paneStates.flush(store.get());
+  // While hydrating, the state is the server's: what is written is the state as it will be once the device's comes
+  // back, so what the device kept stays and what changed meanwhile is saved too.
+  store.paneStates.flush(store.settled());
 }
 
 /** What `startUi` takes over: keys (all of the page's, or only the instance's), and the page's theme. */
@@ -86,7 +86,7 @@ export function startUi(
   };
   // The person's theme from the start, even while hydrating (the server's state has neither their setting nor the
   // system's): `<html>` is not part of what hydrates.
-  const theme = store.kept() ?? prev;
+  const theme = store.settled();
   if (pageTheme) applyTheme(resolveTheme(theme.settings.theme, theme.systemDark));
   const offStore = store.subscribe(() => {
     const s = store.get();

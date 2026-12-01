@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryStorage, pane, row } from "@jali/core";
-import { storeOf } from "@jali/core/adapter";
+import { flushPaneState, storeOf } from "@jali/core/adapter";
 import { createHydration, restored } from "../src/state/hydration";
 import type { UiState } from "../src/state/types";
 
@@ -67,5 +67,40 @@ describe("what the device kept, once hydrated", () => {
     expect(h.end(server)).not.toBeNull();
     expect(h.kept()).toBeNull();
     expect(h.end(server)).toBeNull();
+  });
+});
+
+describe("what a pane writes while the browser hydrates", () => {
+  it("keeps the other keys the device kept for the pane", () => {
+    const server = state();
+    const device: UiState = { ...server, paneState: { a: { draft: "unsent reply", scroll: 20 } } };
+    const now: UiState = { ...server, paneState: { a: { scroll: 0 } } };
+    expect(restored(now, server, device).paneState).toEqual({
+      a: { draft: "unsent reply", scroll: 0 },
+    });
+  });
+
+  it("is saved with what the device kept, even before the panes have all hydrated", () => {
+    const storage = memoryStorage();
+    const make = () =>
+      createJali({
+        panes: [card],
+        layout: row(
+          pane({ kind: "card", params: { id: 1 } }, { id: "a" }),
+          pane({ kind: "card", params: { id: 2 } }, { id: "b" }),
+        ),
+        storage,
+        size: { width: 1200, height: 800 },
+      });
+    const before = storeOf(make());
+    before.actions.setPaneState("a", "draft", "kept");
+    flushPaneState(before);
+    const hydrating = storeOf(make());
+    hydrating.beginHydration();
+    hydrating.actions.setPaneState("b", "draft", "typed while hydrating");
+    flushPaneState(hydrating);
+    const after = storeOf(make()).get().paneState;
+    expect(after.a).toEqual({ draft: "kept" });
+    expect(after.b).toEqual({ draft: "typed while hydrating" });
   });
 });
