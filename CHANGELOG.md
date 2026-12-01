@@ -6,9 +6,13 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
+## 0.3.0 · 1 Dec 2026
+
+The fixes from an outside review of 0.2.0, and a smaller, explicit contract for framework adapters. For most apps, upgrading is changing the version.
+
 ### Upgrading
 
-- **`jali-layout/adapter`** lists only what a framework adapter uses: 119 names, down from 349. The rest were the core's internals, there only for its own tests. An app that imports `jali-layout`, `jali-layout/react` and the feature entries changes nothing. An adapter that used a name now gone: see [docs/MIGRATION.md](docs/MIGRATION.md#migrating-to-the-next-release).
+- **`jali-layout/adapter`** lists only what a framework adapter uses: 119 names, down from 349. The rest were the core's internals, there only for its own tests. An app that imports `jali-layout`, `jali-layout/react` and the feature entries changes nothing. An adapter that used a name now gone: see [docs/MIGRATION.md](docs/MIGRATION.md#migrating-to-030).
 - **The store** (`jali-layout/adapter`): `store.guard` is gone (`createJali({ beforeClose })` is unchanged; the store asks it once its first layout is in place), and `store.focusHeld = true` is `store.holdFocus(true)`, read with `store.focusHeld()`.
 
 ### What people will notice

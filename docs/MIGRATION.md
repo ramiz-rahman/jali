@@ -1,4 +1,4 @@
-# Migrating to the next release
+# Migrating to 0.3.0
 
 From 0.2.0. Nothing changes for an app that imports `jali-layout`, `jali-layout/react` and the feature entries.
 
