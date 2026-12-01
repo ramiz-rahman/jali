@@ -1,7 +1,0 @@
-import { defineConfig, defaultClientConditions } from "node_modules/vite-plus/dist/index.js";
-export default defineConfig({
-  root: "<repo>",
-  resolve: { conditions: ["source", ...defaultClientConditions] },
-  server: { fs: { allow: ["<repo>", "<scratch>"] } },
-  test: { globals: true, include: ["<scratch>"], environment: "jsdom" },
-} as any);

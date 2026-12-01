@@ -23,7 +23,7 @@ The repo is a pnpm workspace:
 | `e2e/`           | Jali's browser tests, against Data Studio and Loan review.                                                                                              |
 | `tooling/`       | The checks and generators: `verify`, `size`, `docs-check`, `agent-docs`, `pack-check`, `public-types`, `consumers`, `icons`, the React 18 check.        |
 | `skills/jali`    | The skill a coding agent loads to build with Jali.                                                                                                      |
-| `docs/`          | The product brief, the decisions, the API review, the migration notes, and dated reviews.                                                               |
+| `docs/`          | The product brief, the decisions and the migration notes. Past reviews are archived out of the tree: `git show 402d6410:docs/reviews/<file>`.           |
 
 | App             | Start it           | Port |
 | --------------- | ------------------ | ---- |

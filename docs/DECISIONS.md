@@ -2733,3 +2733,5 @@ who has read one example finds their way in another, and can tell what a part ma
   without it). Deriving them where the state is written gives the same guarantee with no read changed.
 - **Tests:** `packages/core/tests/pane-reports.test.ts` (a write of the reports alone makes the maps), and the
   render-count tests as they were.
+
+2026-12-01 · Claude, for the owner · The review documents (`docs/reviews/`, `docs/API-REVIEW.md`) and the review screenshots (`docs/review-shots/`, never tracked) left the source tree, to keep it small and current: they described code that has moved on. Comments and tests still name them (`QUALITY-REVIEW.md C8`); read one with `git show 402d6410:docs/reviews/QUALITY-REVIEW.md`. The owner keeps a copy outside the repo.
