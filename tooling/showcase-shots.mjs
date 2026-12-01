@@ -1,5 +1,5 @@
 /**
- * The Examples page's screenshots: each hosted app at its first showcase link (apps/docs/src/examples/data.ts), in
+ * The Examples page's screenshots: each hosted app at its first showcase link or its `shot` (apps/docs/src/examples/data.ts), in
  * light and in dark, without the app's status line (the panes take its room), saved as WebP in
  * apps/docs/public/media/examples. Three sizes, each the shape of its frame's screen on the home page (devices.css):
  *
@@ -13,6 +13,7 @@
  *
  *   node tooling/showcase-shots.mjs     (builds the site first; SITE_BUILT=1 uses the site/ already there)
  *   SIZES=phone node tooling/showcase-shots.mjs     (only that size)
+ *   APPS=netrunner node tooling/showcase-shots.mjs     (only those apps)
  *
  * Needs `cwebp` (brew install webp).
  */
@@ -61,9 +62,11 @@ async function shoot(app, theme, size) {
   });
   const page = await context.newPage();
   await page.clock.setFixedTime(MOMENT);
-  await page.goto(`${base}/apps/${app.id}/${app.shows[0].link}`);
+  await page.goto(`${base}/apps/${app.id}/${app.shot?.link ?? app.shows[0].link}`);
   // The first pane on screen: on a phone the layout's first pane may be folded.
   await page.locator("section[data-pane]:visible").first().waitFor({ timeout: 30_000 });
+  if (size.name === "phone" && app.shot?.phoneTab)
+    await page.locator('[role="tab"]', { hasText: app.shot.phoneTab }).first().click();
   await page.waitForLoadState("networkidle").catch(() => {});
   // Fonts, map tiles and charts settle after the panes are there.
   await page.waitForTimeout(2500);
@@ -91,7 +94,9 @@ async function shoot(app, theme, size) {
 }
 
 try {
-  for (const app of EXAMPLES)
+  for (const app of EXAMPLES.filter(
+    (a) => !process.env.APPS || process.env.APPS.split(",").includes(a.id),
+  ))
     for (const theme of ["light", "dark"]) {
       if (theme === "dark" && app.opens === "dark") continue;
       await Promise.all(SIZES.map((size) => shoot(app, theme, size)));

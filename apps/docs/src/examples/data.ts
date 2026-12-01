@@ -37,6 +37,11 @@ export interface ExampleApp {
   restyled: string;
   /** "dark" when the app opens dark whatever the system says: it has one screenshot, not one per theme. */
   opens?: "dark";
+  /**
+   * Where the screenshots are taken, when not at the first of `shows` (tooling/showcase-shots.mjs): another of its
+   * links, and the tab chosen on the phone, where the panes fold into tabs and the first may not be the one to show.
+   */
+  shot?: { link?: string; phoneTab?: string };
 }
 
 export const EXAMPLES: ExampleApp[] = [
@@ -213,6 +218,8 @@ export const EXAMPLES: ExampleApp[] = [
       "A network lab with the course beside the tools: read packets layer by layer, measure your connection, and learn how it all works.",
     port: 5360,
     opens: "dark",
+    // The packet lab, four panes on one packet, and its bytes on the phone: the app at its most itself.
+    shot: { link: "?preset=lab", phoneTab: "Bytes" },
     category: "Network forensics & learning",
     problem:
       "Reading network traffic takes several views of one packet at once: its layers, its bytes, its place in the conversation. Learning it takes the lesson beside the tools, driving them.",
