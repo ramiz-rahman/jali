@@ -113,7 +113,7 @@ Jali's keys, in one place. See [`KeyboardOptions`](core/types.md#keyboardoptions
 
 - **`keyboard.platform`** (`"mac" | "other"`): The keymap's platform, for tests and the server. Default: the running one.
 
-- **`keyboard.onInvalid`** (`(id, binding, reason) => void`): Hears each binding refused.
+- **`keyboard.onInvalid`** (`(id, binding, reason) => void`): Hears each binding refused. Without one, each is a development warning (J013), and production says nothing.
 
 - **`keyboard.words`** (`KeyWords`): The words printed keys use ("Ctrl", "Esc"). Default: the instance's `messages.keys`, English unless you translate them.
 

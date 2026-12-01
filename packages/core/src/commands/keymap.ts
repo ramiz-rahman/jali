@@ -25,6 +25,9 @@ import {
 } from "./format";
 import { devMessage } from "../dev-message";
 
+// Development checks test the literal, so a production build drops them and their messages (dev.ts).
+declare const process: { env: { NODE_ENV?: string } };
+
 /** Binding text: "Mod+\\", "F6", "Mod+K Mod+ArrowLeft". */
 export type KeyString = string;
 
@@ -315,8 +318,16 @@ export function createKeymap(overrides: KeymapOverrides = {}, opts: KeymapOption
   const platform = opts.platform ?? detectPlatform();
   const warn =
     opts.onInvalid ??
-    ((id, b, why) =>
-      console.warn(devMessage("J013", `the key "${b}" for ${id} is ignored: ${why}`)));
+    ((id, b, why) => {
+      // Development only, behind the literal test a production build drops (dev.ts): an app that wants to hear about
+      // a binding it can't use in production passes `onInvalid`.
+      try {
+        if (process.env.NODE_ENV !== "production")
+          console.warn(devMessage("J013", `the key "${b}" for ${id} is ignored: ${why}`));
+      } catch {
+        /* no `process`: production */
+      }
+    });
   const reserved = reservedOf(opts.reserved ?? [], warn);
   const merged = mergedOf(overrides, opts.prefix ?? DEFAULT_PREFIX);
   const entries = bindAll(merged, overrides, { platform, warn, reserved });

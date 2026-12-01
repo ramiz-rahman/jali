@@ -60,7 +60,7 @@ Jali's keys, in one place. See <Ref to="KeyboardOptions" page="/reference/core/t
 <Param name="keyboard.prefix" type="KeyString" default={`"Mod+K"`}>The first step of every default two-step binding, and the palette's key. Move it when your app owns ⌘K: `"Mod+J"` makes "Restore last closed pane" ⌘J ⌘Z. Bindings in `keymap` are used as written.</Param>
 <Param name="keyboard.reserved" type="readonly KeyString[]">Keys your app uses for itself. Any of Jali's bindings that is one of them, or starts with one, is dropped and reported to `onInvalid` when the instance is made.</Param>
 <Param name="keyboard.platform" type={`"mac" | "other"`}>The keymap's platform, for tests and the server. Default: the running one.</Param>
-<Param name="keyboard.onInvalid" type="(id, binding, reason) => void" default="console.warn">Hears each binding refused.</Param>
+<Param name="keyboard.onInvalid" type="(id, binding, reason) => void" default="a development warning">Hears each binding refused. Without one, each is a development warning (J013), and production says nothing.</Param>
 <Param name="keyboard.words" type="KeyWords" default="messages.keys">The words printed keys use ("Ctrl", "Esc"). Default: the instance's `messages.keys`, English unless you translate them.</Param>
 </ChildParams>
 
