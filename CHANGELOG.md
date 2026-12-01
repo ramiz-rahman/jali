@@ -6,7 +6,7 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
-## 0.3.0 · 1 Dec 2026
+## 0.3.0 · 2 Dec 2026
 
 The fixes from an outside review of 0.2.0, and a smaller, explicit contract for framework adapters. For most apps, upgrading is changing the version.
 
