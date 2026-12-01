@@ -29,6 +29,14 @@ export interface ExampleApp {
   data: string;
   /** Three things it shows about Jali. */
   shows: [Shows, Shows, Shows];
+  /** The kind of app it stands for, as the home page's showcase heads it ("Trading & market data"). */
+  category: string;
+  /** The layout problem that kind of app has, in two sentences. */
+  problem: string;
+  /** How Jali solves it: one short point for each of `shows`, in its order, each linking to that one's `learn`. */
+  solves: [string, string, string];
+  /** How its look departs from Jali's default, in one line: its type, its components, the tokens it sets. */
+  restyled: string;
   /** "dark" when the app opens dark whatever the system says: it has one screenshot, not one per theme. */
   opens?: "dark";
 }
@@ -40,6 +48,16 @@ export const EXAMPLES: ExampleApp[] = [
     summary:
       "A database browser where the person builds the layout: tables, records, related records, SQL queries and charts, each in a pane.",
     port: 5300,
+    category: "Data exploration",
+    problem:
+      "Exploring a database means a table, a record, what it links to and a query open together, and a different set for every question. A fixed layout fits one question at a time.",
+    solves: [
+      "The record beside a list follows the selection, and what it links to follows the record.",
+      "A query's draft is kept with its pane, and one that hasn't run is unsaved work Jali asks about.",
+      "Ten panes fit one screen: as it narrows they fold into tabs one at a time, never squeezed.",
+    ],
+    restyled:
+      "Jali's own theme, as it ships, with Atkinson Hyperlegible type and Radix menus beside it.",
     data: "Every orbital launch attempt since Sputnik, the satellites they carried, and the rockets, launch sites and organisations behind them: real data from Jonathan McDowell's GCAT (CC BY 4.0), running in the browser (PGlite), with no backend.",
     shows: [
       {
@@ -68,6 +86,16 @@ export const EXAMPLES: ExampleApp[] = [
     summary:
       "An underwriter works through a queue of mortgage applications, one curated page per application.",
     port: 5350,
+    category: "Lending & underwriting",
+    problem:
+      "An underwriter works one application at a time through the same few views: the applicant, the property, the numbers. Each person arranges those views their own way, and a link to a case shouldn't impose the sender's.",
+    solves: [
+      "A curated page: the queue, the case's header and its views, as tabs or side by side.",
+      "A link names the application and the view; how it's laid out stays the reader's own.",
+      "What each role may do is a rule: a processor's links open as a peek, never beside.",
+    ],
+    restyled:
+      "A light, modern SaaS look: Be Vietnam Pro, content in white cards on a grey ground, Jali's tokens set to match.",
     data: "A made-up US home lender's borrowers, properties, mortgages and applications, in a database that runs in the browser (PGlite), with no backend. Rates and limits follow the US market of November 2026, and the applicants' photos are AI-generated, of people who don't exist.",
     shows: [
       {
@@ -97,6 +125,16 @@ export const EXAMPLES: ExampleApp[] = [
       "A market terminal for shares, bonds, currencies, indices and crypto, laid out as desks.",
     port: 5320,
     opens: "dark",
+    category: "Trading & market data",
+    problem:
+      "A trader watches a list, a chart, the order book, the trades and the news at once, and each should switch when they pick another instrument. On a laptop there's half the room.",
+    solves: [
+      "The chart, quote, book, trades and news all follow the watchlist, each in its own way.",
+      "Keep one chart and let another follow: comparing two instruments is one click.",
+      "A live pane folded into a tab pauses its feed, and picks up when it shows again.",
+    ],
+    restyled:
+      "A dark trading-desk palette over Jali's tokens, Atkinson Hyperlegible Next and Mono, and Radix menus.",
     data: "Crypto prices stream live from Kraken's public API. Everything else runs on a simulated market: every company, ticker and price outside crypto is made up.",
     shows: [
       {
@@ -125,6 +163,16 @@ export const EXAMPLES: ExampleApp[] = [
     summary:
       "An audio session editor: a transcript that lights up word by word, a timeline, a mixer and markers, all following one playhead.",
     port: 5330,
+    category: "Audio production",
+    problem:
+      "Editing a recording means the transcript, the timeline, the mixer and the markers stay on one moment. When one drifts from the others, the edit goes wrong.",
+    solves: [
+      "Every pane follows one playhead: the transcript lights each word as it's spoken.",
+      "A correction in progress is unsaved work: a layout without the transcript asks first.",
+      "One segment kept and another following, so two moments read side by side.",
+    ],
+    restyled:
+      "A studio-hardware look: Chakra Petch, IBM Plex Mono readouts, and Jali's frames and tabs in its colours.",
     data: "Three real recordings: radio traffic from the Apollo 11 landing, a song from its multitrack masters, and a dinner-party conversation from a research corpus.",
     shows: [
       {
@@ -153,6 +201,16 @@ export const EXAMPLES: ExampleApp[] = [
     summary:
       "A map-first planner for a week in Thailand: the days, each day's stops and travel, hotels to compare, and the budget, around a big map.",
     port: 5340,
+    category: "Travel planning",
+    problem:
+      "A trip is a map, a week of days, places to compare and a budget, and the map has to stay big. Everything else has to fit around it.",
+    solves: [
+      "The map is the hub: pick a pin and the place and its day both show it.",
+      "The week in a row that scrolls sideways, each day at a comfortable width, never folded.",
+      "Two hotels side by side: one kept, the other showing whatever you pick.",
+    ],
+    restyled:
+      "A warm travel look: Bricolage Grotesque headings, Figtree text, and a MapLibre map at its centre.",
     data: "Real sights, beaches and airports at their real places. Every hotel, restaurant and price is made up, and says so.",
     shows: [
       {
@@ -182,6 +240,16 @@ export const EXAMPLES: ExampleApp[] = [
       "A network lab with the course beside the tools: read packets layer by layer, measure your connection, and learn how it all works.",
     port: 5360,
     opens: "dark",
+    category: "Network forensics & learning",
+    problem:
+      "Reading network traffic takes several views of one packet at once: its layers, its bytes, its place in the conversation. Learning it takes the lesson beside the tools, driving them.",
+    solves: [
+      "A lesson drives the tools: each step selects a packet, and the tools beside it follow.",
+      "Pick a packet and four panes show it, each in its own way.",
+      "Built on another design system: Jali's frames, tabs and ⌘K take CyberSpec's tokens.",
+    ],
+    restyled:
+      "CyberSpec's components and tokens throughout: Rajdhani display type, Atkinson Hyperlegible to read, Lucide icons.",
     data: "Bundled captures are generated, and say so. Your own .pcap files are read in the tab and never uploaded. Live measurements come from public endpoints, each named.",
     shows: [
       {
