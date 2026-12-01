@@ -48,7 +48,8 @@ const project = api
 const { checker, program } = project;
 
 // ---------- where things are ----------
-const lower = (p) => p.toLowerCase();
+// Lowercased, with forward slashes: the compiler names files that way on every platform, `join` with `\\` on Windows.
+const lower = (p) => p.replaceAll("\\", "/").toLowerCase();
 const rel = (p) => relative(lower(root), lower(p)).split(sep).join("/");
 const files = new Map(); // lowercased path → source file
 for (const name of program.getSourceFileNames()) {

@@ -268,6 +268,8 @@ function bytesPerSource(code, map) {
 function build(name, entry, peer = false) {
   execFileSync("pnpm", ["exec", "vp", "build", "--config", "tooling/size/vite.config.ts"], {
     cwd: root,
+    // pnpm is pnpm.cmd on Windows, which only a shell finds.
+    shell: process.platform === "win32",
     env: {
       ...process.env,
       SIZE_SCENARIO: name.replace("+", "plus-"),

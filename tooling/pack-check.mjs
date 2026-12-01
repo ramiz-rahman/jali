@@ -43,8 +43,15 @@ const fail = (msg) => {
   failures.push(msg);
   console.error(`pack-check: ${msg}`);
 };
+// pnpm is pnpm.cmd on Windows, which only a shell finds.
 const run = (cmd, args, cwd, env = process.env) =>
-  execFileSync(cmd, args, { cwd, env, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" });
+  execFileSync(cmd, args, {
+    cwd,
+    env,
+    stdio: ["ignore", "pipe", "pipe"],
+    encoding: "utf8",
+    shell: process.platform === "win32",
+  });
 
 rmSync(work, { recursive: true, force: true });
 mkdirSync(join(app, "node_modules"), { recursive: true });
