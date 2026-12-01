@@ -248,4 +248,26 @@
       outline-offset: -2px;
     }
   }
+
+  /*
+   * Keyboard focus on Jali's controls: the theme's ring, drawn inside the control (as on a key), so a strip that clips
+   * its overflow (the tab strip) never cuts it. Under forced colours the system draws it in its own colour. `:where`
+   * keeps it to `:focus-visible`'s specificity alone, so an app's own focus style for a control wins.
+   */
+  :where(
+    .jali-tab,
+    .jali-icon-btn,
+    .jali-text-btn,
+    .jali-page-tab,
+    .jali-switch-item,
+    .jali-seg-btn,
+    .jali-tab-menu-item,
+    .jali-tab-folded,
+    .jali-tab-more,
+    .jali-shelf-chip-main,
+    .jali-follow-toggle
+  ):focus-visible {
+    outline: 2px solid var(--jali-focus-ring);
+    outline-offset: -2px;
+  }
 }

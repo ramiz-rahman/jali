@@ -105,6 +105,37 @@ test.describe("Accessibility", () => {
     await page.screenshot({ path: test.info().outputPath("forced-colors.png") });
   });
 
+  test("a tab and a header button focused from the keyboard show the theme's ring, inside them (#21)", async ({
+    app,
+    page,
+  }) => {
+    // WebKit never counts focus a script gives as :focus-visible, whatever key follows; the rule is the same CSS there.
+    test.skip(
+      test.info().project.name === "webkit",
+      "WebKit's :focus-visible ignores focus a script gives",
+    );
+    await app.open();
+    // A tucked pane leaves a tab behind it.
+    await app.tuck("rocket").click();
+    const ring = await page.evaluate(() =>
+      getComputedStyle(document.querySelector("[data-jali]")!)
+        .getPropertyValue("--jali-focus-ring")
+        .trim(),
+    );
+    expect(ring).not.toBe("");
+    for (const control of [
+      page.locator('[role="tab"]:visible').first(),
+      page.locator(".jali-icon-btn:visible").first(),
+    ]) {
+      // A key pressed while a control has focus makes it keyboard focus (:focus-visible).
+      await control.focus();
+      await page.keyboard.press("Shift");
+      await expect(control).toHaveCSS("outline-style", "solid");
+      await expect(control).toHaveCSS("outline-width", "2px");
+      await expect(control).toHaveCSS("outline-offset", "-2px");
+    }
+  });
+
   test("forced colours mark the palette's active result", async ({ app, page }) => {
     await page.emulateMedia({ forcedColors: "active" });
     await app.open();

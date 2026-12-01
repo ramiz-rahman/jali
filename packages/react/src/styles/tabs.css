@@ -448,10 +448,6 @@
     background: color-mix(in srgb, var(--jali-text) 11%, transparent);
     color: var(--jali-text);
   }
-  .jali-tab-folded:focus-visible {
-    outline: 2px solid var(--jali-focus-ring);
-    outline-offset: 1px;
-  }
   /*
    * The folded menu: one left edge for its heading, its panes and its foot. A quiet heading names what they are; each
    * pane says "Show here" while it is the one under the pointer or focus; the foot says nothing needs doing.
@@ -505,11 +501,6 @@
     background: var(--jali-hover);
     color: var(--jali-text);
   }
-  .jali-tab-more:focus-visible,
-  .jali-tab-menu-item:focus-visible {
-    outline: 2px solid var(--jali-focus-ring);
-    outline-offset: 1px;
-  }
   .jali-tab-menu {
     position: fixed;
     z-index: var(--jali-z-menu);
@@ -541,10 +532,6 @@
   .jali-tab-menu-item:hover,
   .jali-tab-menu-item:focus-visible {
     background: var(--jali-hover);
-  }
-  .jali-tab-menu-item:focus-visible {
-    outline: 2px solid var(--jali-focus-ring);
-    outline-offset: -2px;
   }
   .jali-tab-menu-check {
     display: grid;

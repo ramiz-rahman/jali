@@ -100,10 +100,6 @@
     inset-block: -0.125rem;
     inset-inline: 0;
   }
-  .jali-shelf-chip-main:focus-visible {
-    outline: 2px solid var(--jali-focus-ring);
-    outline-offset: 1px;
-  }
   .jali-shelf-chip-title {
     overflow: hidden;
     text-overflow: ellipsis;

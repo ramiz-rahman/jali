@@ -36,10 +36,6 @@
     color: var(--jali-text);
     background: var(--jali-hover);
   }
-  .jali-follow-toggle:focus-visible {
-    outline: 2px solid var(--jali-focus-ring);
-    outline-offset: 1px;
-  }
   /* Kept: the pane won't change by itself, so it says so in the accent. */
   .jali-follow-toggle[data-follow="kept"] {
     color: var(--jali-accent);
