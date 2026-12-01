@@ -45,6 +45,8 @@ export function boot(store: JaliStore) {
   // (another tab's panes), and is never written over by this one.
   store.paneStates.adopt(store.get());
   store.writeUrl("replace");
+  // From here on, a change that removes or replaces a pane asks the host's beforeClose.
+  store.ready();
 }
 
 /** Save pane state (and the objects it belongs to) now: what changed since the last save, over what other tabs saved

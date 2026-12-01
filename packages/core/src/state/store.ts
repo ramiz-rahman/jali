@@ -133,8 +133,10 @@ export interface JaliStore {
   /** On a preset's own first layout, the pane it starts in (`PresetOptions.focus`): boot focuses and reveals it,
    *  unless the address brought a layout of its own. */
   startsIn: NodeId | undefined;
-  /** The host's close guard in use (`StoreOptions.beforeClose`). `createJali` sets it once the first layout is in place. */
-  guard: BeforeClose | undefined;
+  /** The first layout is in place (`boot`): from here on, the host's `beforeClose` (`StoreOptions.beforeClose`) is
+   *  asked before a change removes or replaces a pane. Putting the first layout in place closes nothing the person
+   *  had. */
+  ready(): void;
   announce(text: string): void;
   writeUrl(mode: HistoryMode): void;
   /** A toast, for whoever listens to `on("toast")`; toasts sent before anyone listens are kept until someone does. */
@@ -163,12 +165,14 @@ export interface JaliStore {
   /** The `urlSync()` feature's address, when it has one: it reads links, and Back and Forward. */
   sync: UrlSync | undefined;
   /**
-   * While true, the instance moves no DOM focus of its own: not into a pane after a change, not into a dialog's
-   * field when it opens, not back when the dialog closes. For something that drives the instance while the person
-   * watches (a scripted tour, a remote presenter), so their keyboard focus stays where they left it. Keys the person
-   * presses still move focus as usual. Default false.
+   * Hold focus (`true`) and the instance moves no DOM focus of its own: not into a pane after a change, not into a
+   * dialog's field when it opens, not back when the dialog closes. For something that drives the instance while the
+   * person watches (a scripted tour, a remote presenter), so their keyboard focus stays where they left it. Keys the
+   * person presses still move focus as usual. Not held to start with.
    */
-  focusHeld: boolean;
+  holdFocus(on: boolean): void;
+  /** Whether focus is held (`holdFocus`). */
+  focusHeld(): boolean;
   /** Start the page-lifetime listeners: keys, Back and Forward, theme and saving. Returns their stop. `<JaliRoot>` calls
    *  it on mount; calling it while started does nothing. */
   start(): () => void;
@@ -404,8 +408,9 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
     set: (patch) => (life.ended() ? undefined : batch(() => write(patch))),
     jali: undefined as unknown as Jali,
     startsIn: first.startsIn,
-    guard: beforeClose,
-    focusHeld: false,
+    ready: () => void (guarded = true),
+    holdFocus: (on) => void (focusHeld = on),
+    focusHeld: () => focusHeld,
     on: events.on,
     subscribe: events.subscribe,
     model: () => modelOf(state),
@@ -524,6 +529,9 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
     },
   };
   let stop: (() => void) | null = null;
+  /** Whether the host's `beforeClose` is asked yet (`ready`), and whether DOM focus is held (`holdFocus`). */
+  let guarded = false,
+    focusHeld = false;
   const hydration = createHydration(() => store.serverState);
   /** What a step reads of `s`. The model is built when a step reads it: `apply` takes snapshots to read the kinds or
    *  the words, and resolving a layout nobody reads is work wasted. */
@@ -549,7 +557,7 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
     publish: (next, effects) => batch(() => (put(next), effects())),
     committed: events.committed,
     get beforeClose() {
-      return store.guard;
+      return guarded ? beforeClose : undefined;
     },
     // As the address would carry it, through the writer's own encoder (`urlSync()`'s): a writer of the host's own
     // writes its own text, which no limit of Jali's measures.
@@ -560,7 +568,7 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
     announce: store.announce,
     toast: store.toast,
     focus: (id: NodeId) =>
-      store.focusHeld || life.ended() ? undefined : focusOf?.(dom, id, life.signal),
+      focusHeld || life.ended() ? undefined : focusOf?.(dom, id, life.signal),
     discarded: (panes) => paneStates.discard(panes),
     defer,
     unstable: unstable ?? devUnstable,

@@ -87,7 +87,7 @@ export function ModalDialog({
   );
   useEffect(() => {
     const el = ref.current!;
-    if (store.focusHeld) return undefined;
+    if (store.focusHeld()) return undefined;
     const doc = el.ownerDocument;
     const was = back.current as HTMLElement | null;
     const first = () =>

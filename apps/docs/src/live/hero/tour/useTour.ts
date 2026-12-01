@@ -95,7 +95,7 @@ export function useTour(o: TourOptions): Tour {
     l.clock?.stop();
     l.clock = null;
     settle(opts.current.store, opts.current.cursor.current);
-    if (l.focus) l.focus.focusHeld = false;
+    if (l.focus) l.focus.holdFocus(false);
     l.focus = null;
     l.unquiet?.();
     l.unquiet = null;
@@ -117,9 +117,9 @@ export function useTour(o: TourOptions): Tour {
     const clock = createClock();
     l.clock = clock;
     // Jali moves no focus of its own while the tour drives it, so the reader's keyboard focus stays where it was.
-    if (l.focus) l.focus.focusHeld = false;
+    if (l.focus) l.focus.holdFocus(false);
     l.focus = opts.current.store;
-    l.focus.focusHeld = true;
+    l.focus.holdFocus(true);
     l.unquiet ??= quietAnnouncer(ws);
     const reduced = media("(prefers-reduced-motion: reduce)");
     setCut(reduced);

@@ -233,12 +233,12 @@ export function resolveOptions(options: JaliOptions): { env: EnvOptions; store: 
     label,
     confirmDiscard,
     pageTheme,
-    // The store's own. The host's guard is set on the store once the first layout is in place (`createJali`).
+    // The store's own. The host's guard is asked once the first layout is in place (`boot` marks the store ready).
     preset,
     id,
     keyboard,
     settings,
-    beforeClose: _guard,
+    beforeClose,
     ...same
   } = options;
   // One of each: a later one of the same id takes the earlier's place.
@@ -271,6 +271,7 @@ export function resolveOptions(options: JaliOptions): { env: EnvOptions; store: 
       id,
       keyboard,
       settings,
+      beforeClose,
       storage,
       // A writer of the app's own, else the address feature's.
       ...(url && typeof url === "object" && "write" in url
@@ -336,7 +337,5 @@ export function createJali<
   boot(store);
   // Lazy: worked out only if a server's HTML hydrates (`<JaliRoot>` asks then).
   store.serverState = serverStateOf(env, own);
-  // Only now: putting the first layout in place closes nothing the person had.
-  store.guard = options.beforeClose;
   return store.jali as unknown as Jali<RefOf<D | L>, PageOf<P>>;
 }

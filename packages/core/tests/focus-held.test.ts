@@ -21,19 +21,19 @@ const make = () => {
 describe("focusHeld", () => {
   it("is off by default: a tuck moves focus into the pane's home", () => {
     const { store, focusPane } = make();
-    expect(store.focusHeld).toBe(false);
+    expect(store.focusHeld()).toBe(false);
     store.actions.tuck("customer");
     expect(focusPane).toHaveBeenCalled();
   });
 
   it("while on, the same change moves no focus; turned off, focus moves again", () => {
     const { store, focusPane } = make();
-    store.focusHeld = true;
+    store.holdFocus(true);
     store.actions.tuck("customer");
     store.actions.putBack("customer");
     expect(focusPane).not.toHaveBeenCalled();
 
-    store.focusHeld = false;
+    store.holdFocus(false);
     store.actions.tuck("customer");
     expect(focusPane).toHaveBeenCalled();
   });
