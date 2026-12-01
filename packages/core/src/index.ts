@@ -83,6 +83,7 @@ export type {
   JaliEvent,
   JaliEventBase,
   JaliEvents,
+  JaliKinds,
   JaliState,
   PageOf,
   RefsOf,

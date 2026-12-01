@@ -1,6 +1,9 @@
 /** Starts an app on the shared database and shell: Data Studio and Loan review differ in their workspace and data. */
 import { createRoot } from "react-dom/client";
 import type { Jali } from "jali-layout";
+// The e2e handle below drives a pane's activity, which only the pane's own content reports (useActivity): test
+// plumbing, not an app's need.
+// oxlint-disable-next-line eslint/no-restricted-imports
 import { storeOf } from "jali-layout/adapter";
 import type { DataLayer } from "./data/types";
 import { App, type AppChrome } from "./shell/App";

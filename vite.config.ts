@@ -132,6 +132,23 @@ export default defineConfig({
         rules: { "jali/no-render-store-read": "error" },
       },
       { files: ["packages/react/src/state/**"], rules: { "jali/no-render-store-read": "off" } },
+      // An example is an app: it uses the public API, never the adapter's (a gap there is the public API's to fill).
+      {
+        files: ["examples/**"],
+        rules: {
+          "eslint/no-restricted-imports": [
+            "error",
+            {
+              paths: [
+                {
+                  name: "jali-layout/adapter",
+                  message: "An example uses the public API; add what it needs there instead.",
+                },
+              ],
+            },
+          ],
+        },
+      },
     ],
   },
   // `vp test run` runs every project: each package's own (packages/*/vitest.config.ts) and the examples' unit tests.

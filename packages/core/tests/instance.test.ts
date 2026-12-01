@@ -71,6 +71,7 @@ describe("the instance", () => {
       "getLayout",
       "href",
       "keymap",
+      "kinds",
       "messages",
       "model",
       "on",

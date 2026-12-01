@@ -89,6 +89,7 @@ describe("public API", () => {
       "getLayout",
       "href",
       "keymap",
+      "kinds",
       "messages",
       "model",
       "on",

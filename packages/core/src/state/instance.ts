@@ -13,7 +13,7 @@ import type { ActionName, JaliActions, JaliDialogs, JaliPage } from "../actions/
 import { bindSteps, isPublicStep } from "../actions";
 import type { ActionResult, Toast } from "./commit/outcome";
 import { publicModel, type JaliModel } from "./model";
-import type { PaneActivity } from "../kinds/define";
+import type { PaneActivity, PaneKindBase } from "../kinds/define";
 import type { Settings } from "./settings";
 import type { JaliInput } from "../dom/input";
 import type { PageBase } from "../page/definition";
@@ -137,6 +137,18 @@ function publicState() {
 /** The page's actions an instance has: `JaliPage` for the page's item type, or none. */
 export type PageOf<P> = P extends PageBase<any, infer I> ? JaliPage<I> : undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
 
+/** The instance's pane kinds, read-only: what each kind the app declared says about its objects. */
+export interface JaliKinds<R extends ObjectRef = ObjectRef> {
+  /** The kind's definition, as the app gave it (`selects`, `follow`, its sizes, …); undefined for a kind it doesn't
+   *  have. */
+  get(kind: string): PaneKindBase | undefined;
+  /** A ref's title, as its kind gives it; the kind's name for a kind the instance doesn't have. */
+  title(ref: ObjectRef): string;
+  /** What a following pane of `kind` shows when its list selects `selected`: `selected` itself for its own kind, else
+   *  what the kind's `follow` gives. Undefined: the pane keeps what it shows. */
+  follow(kind: string, selected: ObjectRef): R | undefined;
+}
+
 /**
  * An instance: `createJali(...)` returns one, `<JaliRoot jali>` renders it. `R` is the refs of its kinds, which
  * `createJali` infers from `panes` (a ref of a kind it doesn't have is a type error); `P` is its curated page's
@@ -168,6 +180,8 @@ export interface Jali<
   /** Show a layout (anything `createJali({ layout })` takes), fitted to the room. Asks before losing work, as a
    *  close does. Back returns to the layout before. */
   setLayout(layout: LayoutInput): ActionResult;
+  /** Its pane kinds (`createJali({ panes })`): a kind's definition, a ref's title, what a follower shows. Read-only. */
+  readonly kinds: JaliKinds<R>;
   /** Keys and the commands they run. Read-only. */
   readonly keymap: Keymap;
   /** Its presets (`createJali({ presets })`) in menu order, for the app's own menu: each one's `id`, which
@@ -247,6 +261,11 @@ export function createInstance(store: JaliStore): Jali {
     on: store.on,
     getLayout: () => store.get().layout,
     setLayout: (layout) => store.run("setLayout", layout),
+    kinds: Object.freeze({
+      get: (kind: string) => store.env.kinds.get(kind),
+      title: (ref: ObjectRef) => store.env.kinds.title(ref),
+      follow: (kind: string, selected: ObjectRef) => store.env.kinds.follow(kind, selected),
+    }),
     keymap: store.keymap,
     presets: Object.freeze(store.env.presets.map(({ id, label }) => Object.freeze({ id, label }))),
     messages: store.messages,

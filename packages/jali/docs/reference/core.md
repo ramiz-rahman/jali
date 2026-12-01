@@ -147,7 +147,7 @@ Jali's keys, in one place. See [`KeyboardOptions`](core/types.md#keyboardoptions
 
 - **`messages`** (`MessageOverrides`): Words to use instead of Jali's English ones, by area: `{ commands: { close: "Fermer le volet" } }`. Keys you leave out stay English. See `en` and [Translate Jali](../guides/theming.md#translate-jali).
 
-**Returns** `Jali`: The instance. Its members are listed under [`Jali`](core/types.md#jali): `actions`, `page` (with a page), `dialogs`, `get()`, `subscribe()`, `on()`, `model()`, `getLayout()`, `setLayout()`, `keymap`, `env`, `messages`, `href()`, `start()` and `destroy()`.
+**Returns** `Jali`: The instance. Its members are listed under [`Jali`](core/types.md#jali): `actions`, `page` (with a page), `dialogs`, `get()`, `subscribe()`, `on()`, `model()`, `getLayout()`, `setLayout()`, `kinds` (a kind's definition, a ref's title, what a follower shows), `keymap`, `presets`, `messages`, `href()`, `start()` and `destroy()`.
 
 ### actions
 
