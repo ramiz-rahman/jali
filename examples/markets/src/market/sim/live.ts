@@ -79,6 +79,25 @@ export interface Live {
 
 export const round = (x: number, decimals: number) => Number(x.toFixed(decimals));
 
+/** Slot `k`'s volume in whole lots: what its prints add up to (slot.ts) and what the day's totals count (today.ts). */
+export const slotLots = (l: Live, k: number) => Math.round(l.path.volume[k]! / l.lot);
+
+/** `total` shared out by `weights`, in whole parts that add up to it: each its floor, then the largest remainders. */
+export function shareOut(total: number, weights: readonly number[]): number[] {
+  const sum = weights.reduce((s, w) => s + w, 0);
+  const exact = weights.map((w) => (total * w) / sum);
+  const parts = exact.map(Math.floor);
+  let left = total - parts.reduce((s, p) => s + p, 0);
+  const byRemainder = exact
+    .map((x, i) => [x - Math.floor(x), i] as const)
+    .sort((a, b) => b[0] - a[0]);
+  for (const [, i] of byRemainder) {
+    if (left-- <= 0) break;
+    parts[i]!++;
+  }
+  return parts;
+}
+
 /** How it trades, and its mean trade's size; an index doesn't trade. */
 function tradingOf(inst: SimInstrument, h: number): Trading & { size: number } {
   if (inst.assetClass === "index") return { spread: 0, rate: 0, lot: 1, size: 0 };

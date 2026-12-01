@@ -5,7 +5,7 @@
  */
 import type { Trade } from "../types";
 import { dayStart, SLOT_MS, SLOTS } from "./clock";
-import { round, type Live, type Print } from "./live";
+import { round, shareOut, slotLots, type Live, type Print } from "./live";
 import { SHAPE, type Model } from "./model";
 import { createRandom, seedOf, STREAM } from "./random";
 
@@ -45,10 +45,13 @@ export function microOf(ctx: SlotContext, l: Live, k: number): Float64Array {
 export function printsOf(ctx: SlotContext, l: Live, k: number): Print[] {
   if (!l.rate) return [];
   const r = createRandom(seedOf(ctx.seed, STREAM.prints, l.h, ctx.day, k));
-  const n = Math.min(80, r.poisson(l.rate * SHAPE[k]! * (SLOT_MS / 1000)));
+  // Every print at least one lot, and the slot's prints adding up to its volume in whole lots (#68): at most one
+  // print per lot, and the lots past one each shared out by the prints' weights.
+  const lots = slotLots(l, k);
+  const n = Math.min(80, lots, r.poisson(l.rate * SHAPE[k]! * (SLOT_MS / 1000)));
   if (!n) return [];
   const weights = Array.from({ length: n }, () => Math.exp(0.9 * r.gauss() - 0.4));
-  const sum = weights.reduce((s, w) => s + w, 0);
+  const extra = shareOut(lots - n, weights);
   const { at } = l.path;
   const rise = priceOf(ctx, l, at[k + 1]!) - priceOf(ctx, l, at[k]!);
   const lean = Math.max(-0.3, Math.min(0.3, rise / (priceOf(ctx, l, at[k]!) * 0.0004 + 1e-12)));
@@ -56,7 +59,7 @@ export function printsOf(ctx: SlotContext, l: Live, k: number): Print[] {
   return ticks.map((tick, i) => ({
     tick,
     side: r.next() < 0.5 + lean ? "buy" : "sell",
-    size: Math.max(l.lot, Math.round((l.path.volume[k]! * weights[i]!) / sum / l.lot) * l.lot),
+    size: (1 + extra[i]!) * l.lot,
   }));
 }
 

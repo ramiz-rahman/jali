@@ -5,7 +5,7 @@
 import type { Headline } from "../types";
 import type { SimInstrument } from "./instruments";
 import type { Model } from "./model";
-import { newsOf, type Dated } from "./news";
+import { newsOf, SECTION, type Dated } from "./news";
 
 /** Headlines kept, newest first. */
 const MAX_NEWS = 300;
@@ -31,9 +31,10 @@ export function createNewsFeed(model: Model, instruments: readonly SimInstrument
 
   return {
     setDay(day, now) {
-      // Yesterday's news and today's, each numbered by its day so a headline keeps its id.
+      // Yesterday's news and today's, numbered by day and section (news.ts), so a headline keeps its id whether or not
+      // its day is worked out with the market reports.
       const numbered = (items: Dated[], of: number): Headline[] =>
-        items.map(({ time, draft }, i) => ({ id: of * 1000 + i, time, ...draft }));
+        items.map(({ time, draft, key }) => ({ id: of * 10 * SECTION + key, time, ...draft }));
       const items = [
         ...numbered(newsOf({ model, instruments }, day - 1, false), day - 1),
         ...numbered(newsOf({ model, instruments }, day, true), day),

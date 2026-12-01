@@ -6,13 +6,20 @@ import { aggregate, MINUTE } from "../bars";
 import type { Bar, Quote, Range } from "../types";
 import { dayStart, SLOT_MS, SLOTS, SLOTS_PER_MINUTE } from "./clock";
 import { createDailyBars, daysShown, pathBars, SLOTTED_DAYS } from "./history";
-import type { Live } from "./live";
+import { round, slotLots, type Live } from "./live";
 import type { Model } from "./model";
 
 /** Before each slot of today: the day's volume, turnover, and highest and lowest price so far. */
 export function totalsOf(model: Model, l: Live): Live["cum"] {
-  const { at, hi, lo, volume } = l.path;
+  const { at, hi, lo } = l.path;
   const price = (level: number) => model.priceOf(l.inst, level);
+  // A trade prints at the touch, which can sit past the slot's mid range (#68): its range is the touch at its highest
+  // and lowest mid (slot.ts touchAt), so a finished slot keeps the trades the tape showed.
+  const { tick, decimals } = l.inst;
+  const half = l.rate ? (l.spreadTicks * tick) / 2 : 0;
+  const bidAt = (p: number) => Math.floor((p - half) / tick + 1e-6) * tick;
+  const touched = (low: number, high: number): [number, number] =>
+    half ? [round(bidAt(low), decimals), round(bidAt(high) + 2 * half, decimals)] : [low, high];
   const cum = {
     volume: new Float64Array(SLOTS + 1),
     turnover: new Float64Array(SLOTS + 1),
@@ -23,9 +30,11 @@ export function totalsOf(model: Model, l: Live): Live["cum"] {
   cum.high[0] = open;
   cum.low[0] = open;
   for (let k = 0; k < SLOTS; k++) {
-    const [low, high] = model.priceRange(l.inst, lo[k]!, hi[k]!);
-    cum.volume[k + 1] = cum.volume[k]! + volume[k]!;
-    cum.turnover[k + 1] = cum.turnover[k]! + volume[k]! * price((at[k]! + at[k + 1]!) / 2);
+    const [low, high] = touched(...model.priceRange(l.inst, lo[k]!, hi[k]!));
+    // In whole lots, as the slot's prints add up (slot.ts).
+    const volume = slotLots(l, k) * l.lot;
+    cum.volume[k + 1] = cum.volume[k]! + volume;
+    cum.turnover[k + 1] = cum.turnover[k]! + volume * price((at[k]! + at[k + 1]!) / 2);
     cum.high[k + 1] = Math.max(cum.high[k]!, high);
     cum.low[k + 1] = Math.min(cum.low[k]!, low);
   }

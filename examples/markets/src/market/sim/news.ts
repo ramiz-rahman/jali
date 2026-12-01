@@ -25,9 +25,14 @@ export type HeadlineDraft = Omit<Headline, "id" | "time">;
 export interface Dated {
   time: number;
   draft: HeadlineDraft;
+  /** Its number within the day: its section's, then its place there, the same whichever sections the day has. */
+  key: number;
 }
 
 const SOURCES = ["Meridian Wire", "Desk Notes", "Ledger Daily", "Market Brief"];
+
+/** Headlines a section can number: more than any section makes in a day. */
+export const SECTION = 1000;
 
 /** How a sector is named in a sentence. */
 const SECTOR_WORDS: Record<string, string> = {
@@ -113,7 +118,7 @@ interface Desk {
   instruments: readonly SimInstrument[];
   equities: Equity[];
   bySymbol: Map<string, SimInstrument>;
-  /** A headline at `time`; its source is the day's next draw. */
+  /** A headline at `time`; its source is the section's next draw. */
   dated(time: number, title: string, body: string, symbols: string[]): Dated;
   /** `inst`'s price at `slot` of the day, and its change since yesterday's close, in %. */
   price(inst: SimInstrument, slot: number): number;
@@ -125,37 +130,44 @@ type Move = NewsDay & { inst: Equity };
 
 /** `day`'s headlines, oldest first. `wraps`: the day's market reports too, which need its slots (model.pathOf). */
 export function newsOf({ model, instruments }: NewsSource, day: number, wraps: boolean): Dated[] {
-  const r = createRandom(seedOf(model.seed, STREAM.headlines, day));
   const price = (inst: SimInstrument, slot: number) =>
     model.priceOf(inst, model.pathOf(inst, day).at[slot]!);
   const prev = (inst: SimInstrument) => model.priceOf(inst, model.closeOf(inst, day - 1));
-  const desk: Desk = {
-    model,
-    day,
-    r,
-    instruments,
-    equities: instruments.filter((i): i is Equity => i.assetClass === "equity"),
-    bySymbol: new Map(instruments.map((i) => [i.symbol, i])),
-    dated: (time, title, body, symbols) => ({
-      time,
-      draft: { title, body, source: r.pick(SOURCES), symbols },
-    }),
-    price,
-    change: (inst, slot) => (price(inst, slot) / prev(inst) - 1) * 100,
+  const equities = instruments.filter((i): i is Equity => i.assetClass === "equity");
+  const bySymbol = new Map(instruments.map((i) => [i.symbol, i]));
+  /** Section `section`'s desk: its own stream and its own numbering, so a section left out (yesterday's market
+   *  reports) moves no other section's headlines, their ids or their sources. */
+  const deskOf = (section: number): Desk => {
+    const r = createRandom(seedOf(model.seed, STREAM.headlines, day, section));
+    let n = 0;
+    return {
+      model,
+      day,
+      r,
+      instruments,
+      equities,
+      bySymbol,
+      dated: (time, title, body, symbols) => ({
+        time,
+        draft: { title, body, source: r.pick(SOURCES), symbols },
+        key: section * SECTION + n++,
+      }),
+      price,
+      change: (inst, slot) => (price(inst, slot) / prev(inst) - 1) * 100,
+    };
   };
-  const moves = desk.equities
+  const moves = equities
     .flatMap((inst) => {
       const n = model.newsDayOf(inst, day);
       return n ? [{ inst, ...n }] : [];
     })
     .sort((a, b) => a.slot - b.slot);
-  // In this order: each section takes the day's next draws.
   return [
-    ...newsDayHeadlines(desk, moves),
-    ...announcements(desk, moves),
-    ...releaseHeadlines(desk),
-    ...(wraps ? marketWraps(desk) : []),
-    ...closingReport(desk),
+    ...newsDayHeadlines(deskOf(0), moves),
+    ...announcements(deskOf(1), moves),
+    ...releaseHeadlines(deskOf(2)),
+    ...(wraps ? marketWraps(deskOf(3)) : []),
+    ...closingReport(deskOf(4)),
   ]
     .filter((d) => d.time < dayStart(day) + SLOTS * SLOT_MS)
     .sort((a, b) => a.time - b.time);
