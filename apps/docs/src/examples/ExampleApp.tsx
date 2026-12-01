@@ -217,14 +217,15 @@ export function ExampleShowcase() {
               </div>
             </div>
             <div className="showcase-devices">
-              <a className="device device-desktop" href={open} aria-label={`Open ${app.name}`}>
+              {/* The link is the screen alone, named by its picture: the address above it is the window's. */}
+              <span className="device device-desktop">
                 <span className="device-bar" aria-hidden>
                   jali.ramizrahman.com{appPath(app.id)}
                 </span>
-                <span className="device-screen">
-                  <Shot id={app.id} alt={`${app.name} on a desktop`} />
-                </span>
-              </a>
+                <a className="device-screen" href={open}>
+                  <Shot id={app.id} alt={`Open ${app.name}`} />
+                </a>
+              </span>
               <span className="device device-tablet">
                 <span className="device-screen">
                   <DeviceShot id={app.id} size="tablet" alt={`${app.name} on a tablet`} />

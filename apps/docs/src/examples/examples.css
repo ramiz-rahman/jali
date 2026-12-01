@@ -342,13 +342,13 @@
     aspect-ratio: 1440 / 900;
   }
   @media (hover: hover) and (pointer: fine) {
-    .device-desktop:hover {
+    .device-desktop:has(.device-screen:hover) {
       border-color: var(--jali-accent);
     }
   }
-  .device-desktop:focus-visible {
+  .device-desktop .device-screen:focus-visible {
     outline: 2px solid var(--jali-accent);
-    outline-offset: 3px;
+    outline-offset: -2px;
   }
 
   /* A tablet held upright and a phone: a bezel around the screen, its corners following the device's. */
