@@ -5,13 +5,7 @@
  * (`<ExampleData>`) and how to run it (`<ExampleRun>`), each under the page's own heading. The home page has the
  * showcase (`<ExampleShowcase />`). Rendered at build time; the Markdown copies get the same from ./markdown.ts.
  */
-import {
-  ArrowRightIcon,
-  ArrowUpRightIcon,
-  GithubLogoIcon,
-  PauseIcon,
-  PlayIcon,
-} from "@phosphor-icons/react";
+import { ArrowRightIcon, ArrowUpRightIcon, GithubLogoIcon } from "@phosphor-icons/react";
 import { publicFile } from "../ui/lib/public-files";
 import { withCode } from "../ui/lib/with-code";
 import { EXAMPLES, appPage, appPath, appOf, sourceUrl } from "./data";
@@ -136,94 +130,115 @@ export function ExampleRun({ id }: { id: string }) {
   );
 }
 
+/** A device's screenshot of the app: the tablet's or the phone's, in the site's theme where the app has both. */
+function DeviceShot({ id, size, alt }: { id: string; size: "tablet" | "phone"; alt: string }) {
+  const app = appOf(id);
+  const file = (theme: "light" | "dark") => `/media/examples/${id}-${theme}-${size}.webp`;
+  const both = app.opens !== "dark" && !!publicFile(file("dark"));
+  const [width, height] = size === "tablet" ? [820, 1180] : [390, 844];
+  const img = (theme: "light" | "dark") => (
+    <img
+      src={file(theme)}
+      alt={alt}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      data-shot={both ? theme : undefined}
+    />
+  );
+  return (
+    <>
+      {img("light")}
+      {both ? img("dark") : null}
+    </>
+  );
+}
+
 /**
- * The home page's showcase: the six apps side by side as leaves, one open and five folded to a spine, the way a pane
- * folds when its row runs out of room. A spine opens its app and folds the one that was open. The page tool beside it
- * (./showcase.client.ts) does the opening, the arrows and 1 to 6, and a tour that opens each in turn until the reader
- * takes over.
+ * The home page's showcase: the six apps as tabs, and for the one chosen, what kind of app it is, the layout problem
+ * that kind of app has, how Jali solves it and how the app restyles it, beside the app itself on a desktop, a tablet
+ * and a phone at the same moment. The reader chooses; nothing moves on its own. The page tool beside it
+ * (./showcase.client.ts) switches the tabs, with the arrows while on them and 1 to 6 anywhere in the showcase.
  */
 export function ExampleShowcase() {
   return (
-    <div className="shelf" data-shelf data-auto="off">
-      <div className="shelf-row">
-        {EXAMPLES.map((app, i) => {
-          const open = appPath(app.id, app.shows[0].link);
-          return (
-            <div
-              key={app.id}
-              className="leaf"
-              data-leaf={app.id}
-              data-open={i === 0 ? "" : undefined}
-            >
-              <a
-                className="leaf-shot"
-                href={open}
-                tabIndex={i === 0 ? 0 : -1}
-                aria-label={`Open ${app.name}`}
-              >
-                <Shot id={app.id} alt={`${app.name}, running`} />
-              </a>
-              <button
-                type="button"
-                className="leaf-spine"
-                aria-expanded={i === 0}
-                aria-controls={`shelf-${app.id}`}
-                tabIndex={i === 0 ? 0 : -1}
-                data-key={i + 1}
-              >
-                <span className="leaf-number" aria-hidden>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                {/* The name is the spine's name too: what it says is what a screen reader reads. */}
-                <span className="leaf-name">{app.name}</span>
-              </button>
-              <span className="leaf-progress" aria-hidden />
-            </div>
-          );
-        })}
+    <div className="showcase" data-showcase>
+      <div className="showcase-tabs" role="tablist" aria-label="Example apps">
+        {EXAMPLES.map((app, i) => (
+          <button
+            key={app.id}
+            type="button"
+            role="tab"
+            className="tab"
+            id={`showcase-tab-${app.id}`}
+            aria-selected={i === 0}
+            aria-controls={`showcase-${app.id}`}
+            tabIndex={i === 0 ? 0 : -1}
+          >
+            {app.name}
+          </button>
+        ))}
       </div>
       {EXAMPLES.map((app, i) => {
         const open = appPath(app.id, app.shows[0].link);
         return (
           <div
             key={app.id}
-            id={`shelf-${app.id}`}
-            className="shelf-caption"
+            id={`showcase-${app.id}`}
+            className="showcase-panel"
+            role="tabpanel"
+            aria-labelledby={`showcase-tab-${app.id}`}
             hidden={i !== 0}
-            data-caption={app.id}
           >
-            <div className="shelf-text">
-              <p className="shelf-name">
-                <span className="shelf-count">
-                  {String(i + 1).padStart(2, "0")} / {String(EXAMPLES.length).padStart(2, "0")}
-                </span>
-                {app.name}
-              </p>
-              <p className="shelf-summary">{app.summary}</p>
+            <div className="showcase-text">
+              <p className="showcase-category">{app.category}</p>
+              <p className="showcase-summary">{app.summary}</p>
+              <h3 className="showcase-heading">The problem</h3>
+              <p className="showcase-body">{app.problem}</p>
+              <h3 className="showcase-heading">How Jali solves it</h3>
+              <ul className="showcase-solves">
+                {app.solves.map((point, j) => (
+                  <li key={j}>
+                    <a href={app.shows[j]?.learn ?? appPage(app.id)}>{point}</a>
+                  </li>
+                ))}
+              </ul>
+              <h3 className="showcase-heading">Restyled</h3>
+              <p className="showcase-body">{app.restyled}</p>
+              <div className="showcase-actions">
+                <a className="button button-primary" href={open}>
+                  Open {app.name}
+                  <ArrowRightIcon aria-hidden size={16} weight="bold" />
+                </a>
+                <a className="button button-quiet" href={appPage(app.id)}>
+                  What it shows
+                </a>
+              </div>
             </div>
-            <div className="showcase-actions">
-              <a className="button button-primary" href={open}>
-                Open {app.name}
-                <ArrowRightIcon aria-hidden size={16} weight="bold" />
+            <div className="showcase-devices">
+              <a className="device device-desktop" href={open} aria-label={`Open ${app.name}`}>
+                <span className="device-bar" aria-hidden>
+                  jali.ramizrahman.com{appPath(app.id)}
+                </span>
+                <span className="device-screen">
+                  <Shot id={app.id} alt={`${app.name} on a desktop`} />
+                </span>
               </a>
-              <a className="button button-quiet" href={appPage(app.id)}>
-                What it shows
-              </a>
+              <span className="device device-tablet">
+                <span className="device-screen">
+                  <DeviceShot id={app.id} size="tablet" alt={`${app.name} on a tablet`} />
+                </span>
+              </span>
+              <span className="device device-phone">
+                <span className="device-screen">
+                  <DeviceShot id={app.id} size="phone" alt={`${app.name} on a phone`} />
+                </span>
+              </span>
             </div>
           </div>
         );
       })}
-      <p className="shelf-keys">
-        <span>
-          <kbd>←</kbd> <kbd>→</kbd> or <kbd>1</kbd>–<kbd>6</kbd> to switch
-        </span>
-        <button type="button" className="shelf-tour" data-shelf-tour hidden>
-          <PauseIcon aria-hidden size={13} weight="fill" data-when="on" />
-          <PlayIcon aria-hidden size={13} weight="fill" data-when="off" />
-          <span data-when="on">Pause the tour</span>
-          <span data-when="off">Play the tour</span>
-        </button>
-      </p>
     </div>
   );
 }
