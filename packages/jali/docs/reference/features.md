@@ -45,6 +45,30 @@ The layout lives in the address: a link reopens it, Back and Forward step throug
 
 - **`sizes`** (`"local" | "link"`): What a link says about sizes: the layout as designed, with dragged sizes kept on this device, or every size.
 
+### routerLocation
+
+*function*, from `jali-layout/url`
+
+```ts
+routerLocation(router: RouterHooks): LocationPort
+```
+
+Wrap a client-side router's `search`, `navigate` and `listen` hooks as a [`LocationPort`](core/types.md#locationport) for `urlSync({ location })`. Skips only Jali's own pending write coming back through the router, while clearing that wait on any other navigation so a blocked or replaced write never hides a later visit. Framework-free.
+
+### persistLayout
+
+*function*, from `jali-layout/persist`
+
+```ts
+persistLayout(options?: PersistLayoutOptions): Feature
+```
+
+Keep the layout on this device in the instance's `storage` across reloads and preset switches, without putting the layout in the address. For preset-based apps, each preset remembers how the person left it and **Reset layout** restores its design. When `urlSync()` is also enabled and the address carries a layout, the address wins on load. Framework-free.
+
+**Parameters**
+
+- **`key`** (`string`): Storage key under the instance's `storage` prefix.
+
 ### palette
 
 *function*, from `jali-layout/palette`
@@ -126,7 +150,34 @@ A feature, made by its entry's function. Pass it in `createJali({ features })`; 
 *type*, from `jali-layout`
 
 ```ts
-type FeatureId = "urlSync" | "palette" | "settings" | "chooser" | "rename" | "popOut" | "pressed"
+type FeatureId = "urlSync" | "persistLayout" | "palette" | "settings" | "chooser" | "rename" | "popOut" | "pressed"
 ```
 
 Which feature it is. One of each id is kept: a later one takes an earlier one's place.
+
+### PersistLayoutOptions
+
+*type*, from `jali-layout/persist`
+
+```ts
+interface PersistLayoutOptions {
+  key?: string;
+}
+```
+
+Options of `persistLayout`.
+
+### RouterHooks
+
+*type*, from `jali-layout/url`
+
+```ts
+interface RouterHooks {
+  search(): string;
+  navigate(search: string, replace: boolean): void;
+  listen(onChange: () => void): () => void;
+  href?: () => string;
+}
+```
+
+The router hooks `routerLocation` wraps as a [`LocationPort`](core/types.md#locationport).

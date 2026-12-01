@@ -8,13 +8,23 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import {
   createJali,
+  memoryStorage,
   row,
   type HistoryMode,
   type JaliOptions,
   type UrlState,
   type UrlWriter,
 } from "jali-layout";
-import { JaliRoot, PaneHeaderActions, definePane } from "jali-layout/react";
+import { persistLayout } from "jali-layout/persist";
+import {
+  JaliRoot,
+  JaliToasts,
+  PaneHeaderActions,
+  PaneLink,
+  definePane,
+  useCreateJali,
+} from "jali-layout/react";
+import { routerLocation, urlSync } from "jali-layout/url";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -131,5 +141,52 @@ describe("the minimal app's notes, embedded twice in a host page", () => {
     act(() => save.click());
     expect(save.disabled).toBe(true);
     expect(panel.textContent).toContain("saved");
+  });
+
+  it("persists layouts, connects routerLocation, and renders JaliToasts, PaneLink and useCreateJali", () => {
+    const storage = memoryStorage();
+    let search = "";
+    const listeners = new Set<() => void>();
+    const location = routerLocation({
+      search: () => search,
+      href: () => `https://host.example/${search}`,
+      navigate: (next) => {
+        search = next;
+        for (const fn of listeners) fn();
+      },
+      listen: (fn) => {
+        listeners.add(fn);
+        return () => void listeners.delete(fn);
+      },
+    });
+    const linked = definePane("linked", {
+      params: { id: Number },
+      title: ({ id }) => `Note ${id}`,
+      Component: ({ params }) => <PaneLink to={linked({ id: params.id + 1 })}>Next</PaneLink>,
+    });
+
+    function EmbeddedApp() {
+      const jali = useCreateJali(() =>
+        createJali({
+          panes: [linked],
+          layout: row(linked({ id: 1 }), linked({ id: 2 })),
+          features: [persistLayout(), urlSync({ location })],
+          storage,
+          pageTheme: false,
+          size: { width: 900, height: 600 },
+        }),
+      );
+      return <JaliRoot jali={jali} overlays={<JaliToasts />} />;
+    }
+
+    const panel = document.body.appendChild(document.createElement("div"));
+    const root = createRoot(panel);
+    mounted.push(root);
+    act(() => root.render(<EmbeddedApp />));
+
+    const next = panel.querySelector<HTMLButtonElement>("[data-jali-link]")!;
+    act(() => next.click());
+    expect(panel.querySelectorAll("[data-pane]").length).toBeGreaterThanOrEqual(2);
+    expect(storage.get("layout")).toContain('"v":1');
   });
 });

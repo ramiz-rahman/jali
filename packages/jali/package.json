@@ -75,6 +75,12 @@
       "import": "./dist/url.js",
       "default": "./dist/url.js"
     },
+    "./persist": {
+      "source": "./src/persist.ts",
+      "types": "./dist/persist.d.ts",
+      "import": "./dist/persist.js",
+      "default": "./dist/persist.js"
+    },
     "./palette": {
       "source": "./src/palette.ts",
       "types": "./dist/palette.d.ts",
@@ -170,6 +176,11 @@
         "types": "./dist/url.d.ts",
         "import": "./dist/url.js",
         "default": "./dist/url.js"
+      },
+      "./persist": {
+        "types": "./dist/persist.d.ts",
+        "import": "./dist/persist.js",
+        "default": "./dist/persist.js"
       },
       "./palette": {
         "types": "./dist/palette.d.ts",
