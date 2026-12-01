@@ -33,7 +33,7 @@ Jali writes only its own search params. Your own params, the path and the hash a
 | `preset` | The preset the layout came from. A link opens with that preset marked, and Reset layout rebuilds it. |
 | `zoom` | The maximised pane, if any. |
 | `scroll` | Where each [row that scrolls sideways](/guides/layouts#rows-that-scroll-sideways) came to rest, when it isn't at its start. |
-| `page`, `item`, `tab`, `open` | A curated page: which one, its item, the view in use, and the panes opened from it. |
+| `page`, `item`, `tab`, `open` | A curated page: which one, its item, the view in use, and the panes opened from it. Only an instance with a [curated page](/learn/curated-pages) reads or writes these; without one, they stay your app's (its pagination, its selected tab). |
 
 The peek is never in the address: a reload, or a link someone opens, shows no peek. A `peek` param from an older link is ignored, and gone from the address at the next change.
 

@@ -44,8 +44,9 @@ export interface UrlSync extends UrlWriter {
    *  included): the instance refuses an action past `MAX_LINK_TEXT` by it. */
   measure(s: UrlState): number;
   /** The instance's kinds, read when it writes: an address is written only once the reader would read it back whole
-   *  with them (a param its kind can't read makes a layout link unreadable). The instance calls this once. */
-  readWith(kinds: () => KindRegistry): void;
+   *  with them (a param its kind can't read makes a layout link unreadable). `pages`: whether the instance has a
+   *  curated page; without one, `page`, `item`, `tab` and `open` are left to the host. The instance calls this once. */
+  readWith(kinds: () => KindRegistry, pages?: boolean): void;
 }
 
 export interface UrlSyncOptions {
@@ -66,7 +67,8 @@ export function createUrlSync({
   prefix,
   sizes = "local",
 }: UrlSyncOptions = {}): UrlSync {
-  const keys = urlKeys(prefix);
+  /** Told by the instance (`readWith`) whether it has a curated page: without one, the page's keys are the host's. */
+  let keys = urlKeys(prefix);
   const sizesKey = `${prefix ?? ""}sizes`;
   /** The replace waiting for its slot: this instance's share of the address as it was asked for, merged into the
    *  address as it is when written, so what another instance wrote meanwhile stays. */
@@ -207,7 +209,10 @@ export function createUrlSync({
     },
     // The address as `write` puts it: sizes kept on the device ("local") are left out of it.
     measure: (s) => linkText(project(s)[0], keys, encode),
-    readWith: (kinds) => void (kindsNow = kinds),
+    readWith(kinds, pages = true) {
+      kindsNow = kinds;
+      keys = { ...urlKeys(prefix), pages };
+    },
     cancel() {
       closed = true;
       drop();

@@ -465,3 +465,29 @@ describe("the writer", () => {
     warn.mockRestore();
   });
 });
+describe("an instance without a curated page", () => {
+  it("leaves the host's page, item, tab and open params alone, and reads its layout beside them", () => {
+    const { port } = history("?page=7&tab=invoices&filter=paid&item=3&open=x");
+    const jali = make(port, {
+      layout: row(pane(c(1), { id: "a" }), pane(c(2), { id: "b" })),
+    });
+    const q = new URLSearchParams(port.search());
+    expect(q.get("page")).toBe("7");
+    expect(q.get("tab")).toBe("invoices");
+    expect(q.get("item")).toBe("3");
+    expect(q.get("open")).toBe("x");
+    expect(q.get("filter")).toBe("paid");
+    expect(q.get("l")).toBeTruthy();
+    jali.destroy();
+    // A reload: the layout in the address opens, whatever the host's params say.
+    const back = createJali({
+      panes: [list, card],
+      layout: row(pane({ kind: "list", params: {} }, { id: "only" })),
+      features: [urlSync({ location: port })],
+      storage: memoryStorage(),
+      size: { width: 1600, height: 800 },
+    });
+    expect(back.model().panes.map((p) => p.id)).toEqual(["a", "b"]);
+    back.destroy();
+  });
+});

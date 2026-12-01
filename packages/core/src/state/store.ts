@@ -328,8 +328,9 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
   const urlState = () => urlStateOf(state);
   // A writer of the host's own writes its own text, which no limit of Jali's measures.
   const measure = url === sync ? sync?.measure : undefined;
-  // urlSync writes only what its reader reads back, with these kinds.
-  sync?.readWith(() => env.kinds.registry());
+  // urlSync writes only what its reader reads back, with these kinds. Without a curated page, `page`, `tab` and the
+  // rest are the host's own params.
+  sync?.readWith(() => env.kinds.registry(), !!env.page);
   const models = modelCache();
   const defer = (d: Deferred) => {
     const run = d.run;

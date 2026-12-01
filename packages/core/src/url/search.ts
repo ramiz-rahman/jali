@@ -69,6 +69,9 @@ const readable = (kinds: KindRegistry, ref: ObjectRef) =>
  * names them apart when two instances share one address (`{ prefix: "w2." }` writes `w2.l`, `w2.zoom`, ...).
  */
 export interface UrlKeys {
+  /** `false`: the instance has no curated page, so `page`, `item`, `tab` and `open` are the host's (its pagination,
+   *  its selected tab), neither read nor removed. */
+  pages?: boolean;
   layout: string;
   zoom: string;
   /** Only removed: an older link's peek is ignored, and gone from the address at the next write. */
@@ -101,15 +104,19 @@ export function urlKeys(prefix = ""): UrlKeys {
  */
 const legacyKeys = (k: UrlKeys) => k.layout === "l";
 
+/** The keys of a curated page's link, when the instance has one (`UrlKeys.pages`). */
+const pageKeys = (k: UrlKeys) => (k.pages === false ? [] : [k.page, k.item, k.tab, k.open]);
+
 /**
  * A curated page's link carries content only: the item, the view in use and the panes opened while investigating.
  * The mode and the split layout are the reader's own, so the same link opens in each person's way of working.
  */
 function pageParams(q: URLSearchParams, s: UrlState, k: UrlKeys) {
   q.delete(k.layout);
-  for (const key of [k.page, k.item, k.tab, k.open, k.preset]) q.delete(key);
+  for (const key of [...pageKeys(k), k.preset]) q.delete(key);
   // Only an old lab link's own params go (`app=review` and its `arr`): any other `app` or `arr` is the host's.
-  if (legacyKeys(k) && q.get("app") === "review") for (const key of ["app", "arr"]) q.delete(key);
+  if (k.pages !== false && legacyKeys(k) && q.get("app") === "review")
+    for (const key of ["app", "arr"]) q.delete(key);
   if (!s.page) return;
   const focused = core.tree.panes(s.layout.root).find((p) => p.id === s.view.focused)?.role;
   setPage(q, k, {
@@ -223,7 +230,7 @@ export type UrlRead =
 /** The instance's own params in `q` (never the host's, nor an older link's peek), as the address has them: what a link's
  *  text limit measures, the same way for the writer and the reader. */
 function ownText(q: URLSearchParams, k: UrlKeys): number {
-  const own = new Set([k.layout, k.zoom, k.page, k.item, k.tab, k.open, k.preset, k.scroll]);
+  const own = new Set([k.layout, k.zoom, ...pageKeys(k), k.preset, k.scroll]);
   const out = new URLSearchParams();
   for (const [key, value] of q) if (own.has(key)) out.append(key, value);
   return out.toString().length;
@@ -239,7 +246,7 @@ export function readSearch(
   // opens the page without the panes it names).
   const tooLong = ownText(q, k) > MAX_LINK_TEXT;
   // `?app=review` is the old combined lab app's form from before pages had ids (19 Nov 2026).
-  if (q.get(k.page) || (legacyKeys(k) && q.get("app") === "review"))
+  if (k.pages !== false && (q.get(k.page) || (legacyKeys(k) && q.get("app") === "review")))
     return readPage(q, kinds, k, tooLong);
   return readLayoutLink(q, kinds, k, tooLong);
 }
