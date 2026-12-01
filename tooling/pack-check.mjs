@@ -11,6 +11,7 @@
  *   - checks every type a public signature names is exported from an app's entry (tooling/public-types.mjs);
  *   - typechecks a consumer against the packed .d.ts: examples/minimal, `Register` declared on "jali-layout", and a test on
  *     jali-layout/testing;
+ *   - typechecks a Node program on the framework-free entries without the DOM library (lib: ES2023, no @types);
  *   - builds examples/minimal against the tarball with Vite (no "source" condition, so no workspace source);
  *   - renders a workspace on the server with the packed package and hydrates it in jsdom, with no recoverable error.
  *
@@ -181,6 +182,54 @@ void loc;
     run(join(root, "node_modules", ".bin", "tsc"), ["-p", "tsconfig.json"], app);
   } catch (e) {
     fail(`the app doesn't typecheck against the packed types:\n${e.stdout ?? ""}${e.stderr ?? ""}`);
+  }
+
+  // ---------- types, without a browser ----------
+  // A Node program that uses only the framework-free entries typechecks with no DOM library of its own: no `lib: DOM`,
+  // no @types, and every declaration checked (skipLibCheck: false).
+  const headless = join(app, "headless");
+  mkdirSync(headless, { recursive: true });
+  writeFileSync(
+    join(headless, "main.ts"),
+    `import { createJali, memoryLocation, memoryStorage, row, pane } from "jali-layout";
+import { urlSync } from "jali-layout/url";
+const note = { kind: "note", title: "Note", params: { id: Number } };
+const jali = createJali({
+  panes: [note],
+  layout: row(pane({ kind: "note", params: { id: 1 } }), pane({ kind: "note", params: { id: 2 } })),
+  features: [urlSync({ location: memoryLocation() })],
+  storage: memoryStorage(),
+  size: { width: 1200, height: 800 },
+});
+const ids: string[] = jali.model().panes.map((p) => p.id);
+void ids;
+jali.destroy();
+`,
+  );
+  writeFileSync(
+    join(headless, "tsconfig.json"),
+    JSON.stringify({
+      compilerOptions: {
+        target: "es2023",
+        lib: ["ES2023"],
+        module: "nodenext",
+        moduleResolution: "nodenext",
+        strict: true,
+        noEmit: true,
+        skipLibCheck: false,
+        types: [],
+      },
+      include: ["main.ts"],
+    }),
+  );
+  try {
+    run(join(root, "node_modules", ".bin", "tsc"), ["-p", "tsconfig.json"], headless);
+  } catch (e) {
+    const out = `${e.stdout ?? ""}${e.stderr ?? ""}`;
+    const count = (out.match(/error TS/g) ?? []).length;
+    fail(
+      `a Node program (lib: ES2023, no DOM) doesn't typecheck against the packed types (${count} errors):\n${out.split("\n").slice(0, 20).join("\n")}`,
+    );
   }
 
   // ---------- the build ----------

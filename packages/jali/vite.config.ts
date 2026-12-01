@@ -58,6 +58,19 @@ const useClient = {
   },
 };
 
+/**
+ * Every declaration file names the DOM library it needs (`Window`, `KeyboardEvent`, `HTMLElement` in the ports and the
+ * adapter's types), so an app that compiles without `lib: ["DOM"]` (a Node program on the framework-free entries)
+ * typechecks as it runs. pack-check typechecks one.
+ */
+const domLib = {
+  name: "jali:dom-lib",
+  renderChunk(code: string, chunk: { fileName: string }) {
+    if (chunk.fileName.endsWith(".d.ts"))
+      return { code: `/// <reference lib="dom" />\n${code}`, map: null };
+  },
+};
+
 export default defineConfig({
   pack: {
     entry: {
@@ -87,7 +100,7 @@ export default defineConfig({
       neverBundle: [/^react/],
       dts: { alwaysBundle: [/^@jali\//] },
     },
-    plugins: [layoutNamespace, useClient],
+    plugins: [layoutNamespace, useClient, domLib],
     onSuccess: "node scripts/build-css.mjs",
   },
 });
