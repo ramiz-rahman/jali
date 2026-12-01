@@ -26,6 +26,19 @@ function initTabs(showcase: HTMLElement) {
       panels[j]!.hidden = !on;
     });
     if (focus) tabs[i]!.focus();
+    reveal(tabs[i]!);
+  }
+  // Where the tabs scroll (a phone), the chosen one is brought to the strip's middle, without moving the page.
+  function reveal(tab: HTMLElement) {
+    const strip = tab.parentElement!;
+    if (strip.scrollWidth <= strip.clientWidth) return;
+    const left =
+      tab.getBoundingClientRect().left - strip.getBoundingClientRect().left + strip.scrollLeft;
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    strip.scrollTo({
+      left: left - (strip.clientWidth - tab.offsetWidth) / 2,
+      behavior: smooth ? "smooth" : "auto",
+    });
   }
 
   // Why it is held still now: "offscreen", "hidden", "pointer", "focus", "paused" (the button).

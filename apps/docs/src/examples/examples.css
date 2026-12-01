@@ -376,7 +376,7 @@
    */
   .showcase-stage {
     --w: 1000px;
-    --h: 703px;
+    --h: 656px;
     --s: tan(atan2(100cqw, var(--w)));
     position: relative;
     width: 100%;
@@ -407,7 +407,7 @@
   :root[data-theme="dark"] .showcase-slot {
     filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.5));
   }
-  /* 740 × 434 drawn: 1199 × 703, from 0, its right sixth past the card's edge. */
+  /* 740 × 405 drawn (the slimmer lid below): 1199 × 656, from 0, its right sixth past the card's edge. */
   .showcase-slot[data-slot="laptop"] {
     --x: 0px;
     --k: 1.62;
@@ -418,6 +418,34 @@
     --x: 690px;
     --k: 0.6;
     --z: 2;
+  }
+  /*
+   * A current MacBook Pro's lid: devices.css draws an older one, with a wide bezel and a deep chin under the screen.
+   * The same screen (600 × 375) in a 5 px bezel and a 9 px chin; the device is 29 px shorter for it.
+   */
+  .showcase .device-macbook-pro {
+    height: 405px;
+  }
+  .showcase .device-macbook-pro .device-frame {
+    width: 610px;
+    height: 389px;
+    padding: 5px 5px 9px;
+    border-radius: 16px;
+  }
+  .showcase .device-macbook-pro .device-frame::after {
+    width: 606px;
+    height: 10px;
+    border-radius: 0 0 16px 16px;
+  }
+  .showcase .device-macbook-pro .device-header {
+    top: 7px;
+    height: 10px;
+    width: 56px;
+    margin-left: -28px;
+  }
+  .showcase .device-macbook-pro .device-screen {
+    border-width: 1px;
+    border-radius: 11px 11px 0 0;
   }
   :root[data-theme="dark"] .device img[data-shot="light"],
   :root:not([data-theme="dark"]) .device img[data-shot="dark"] {
@@ -431,61 +459,101 @@
   }
 
   /* Narrower still: the context above the devices. */
+  /* Narrower: one column, the devices first (the picture is what draws the eye), the words under them. */
   @media (max-width: 860px) {
     .showcase-panel {
       grid-template-columns: minmax(0, 1fr);
-      row-gap: 40px;
+      row-gap: 36px;
     }
     .showcase-text,
     .showcase-devices {
       grid-column: 1;
     }
+    .showcase-devices {
+      order: -1;
+    }
     .showcase-text {
       max-width: 40rem;
     }
   }
-  /* A phone's width: the tabs on two lines, a smaller stage. */
+  /* A phone: the tabs on one line that scrolls, Pause as its icon, a smaller card and the phone's type sizes. */
   @media (max-width: 600px) {
-    /* Six names on two lines rather than a strip to scroll: every app in sight, none cut. */
     .showcase-bar {
-      position: relative;
-      grid-template-columns: minmax(0, 1fr);
-      margin-bottom: 32px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 8px;
+      margin-bottom: 24px;
     }
     .showcase-tabs {
       grid-column: 1;
-      flex-wrap: wrap;
-      overflow: visible;
-      -webkit-mask-image: none;
-      mask-image: none;
-      animation: none;
-    }
-    .showcase-tabs {
       gap: 0;
     }
     .showcase-tabs .tab {
-      padding: 0 10px;
+      flex: none;
+      padding: 0 12px;
     }
     .showcase-tabs .tab[aria-selected="true"]::before,
     .showcase-tabs .tab[aria-selected="true"]::after {
-      left: 10px;
-      right: 10px;
+      left: 12px;
+      right: 12px;
     }
-    /* At the end of the tabs' second line. */
     .showcase-play {
-      position: absolute;
-      right: 0;
-      bottom: 7px;
+      position: relative;
+      grid-column: 2;
+      width: 40px;
+      padding: 0;
+      justify-content: center;
     }
-    /* The laptop behind and the phone in front of its right side; no tablet. */
+    /* The name stays for screen readers. */
+    .showcase-play span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .showcase-panel {
+      row-gap: 28px;
+    }
     .showcase-devices {
-      min-height: 0;
-      padding: 40px 20px 36px;
-      border-radius: 18px;
+      padding: 28px 0 32px 20px;
+      border-radius: 16px;
+    }
+    /* Closer in: the laptop runs further off the card, and the phone, the size a phone reader knows, is larger. */
+    .showcase-stage {
+      --h: 770px;
+    }
+    /* 1406 × 770 drawn. */
+    .showcase-slot[data-slot="laptop"] {
+      --k: 1.9;
+    }
+    /* 321 × 651 drawn, from 630 to 951. */
+    .showcase-slot[data-slot="phone"] {
+      --x: 630px;
+      --k: 0.75;
+    }
+    .prose .showcase-category {
+      margin-bottom: 8px;
     }
     .prose .showcase-name {
-      font-size: 32px;
-      line-height: 38px;
+      font-size: 30px;
+      line-height: 36px;
+    }
+    .prose .showcase-summary {
+      margin-top: 10px;
+      font-size: 17px;
+      line-height: 28px;
+    }
+    .showcase-block {
+      margin-top: 20px;
+      padding-top: 18px;
+    }
+    .showcase-actions {
+      margin-top: 24px;
+    }
+    .showcase-actions .button {
+      flex: 1 1 auto;
+      justify-content: center;
     }
   }
 }
