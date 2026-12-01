@@ -6,6 +6,20 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
+### Upgrading
+
+- **`jali-layout/adapter`** lists only what a framework adapter uses: 119 names, down from 349. The rest were the core's internals, there only for its own tests. An app that imports `jali-layout`, `jali-layout/react` and the feature entries changes nothing. An adapter that used a name now gone: see [docs/MIGRATION.md](docs/MIGRATION.md#migrating-to-the-next-release).
+- **The store** (`jali-layout/adapter`): `store.guard` is gone (`createJali({ beforeClose })` is unchanged; the store asks it once its first layout is in place), and `store.focusHeld = true` is `store.holdFocus(true)`, read with `store.focusHeld()`.
+
+### What people will notice
+
+- "Not in the current results of …" names the list as the list names itself now (`useTitle`).
+- Development messages start with a code and link to its entry in [Troubleshooting](https://jali.ramizrahman.com/guides/troubleshooting#development-warnings): `Jali J103: the panes measure 0 pixels high, …`.
+
+### New
+
+- `jali.kinds`: a kind's definition (`get`), a ref's title (`title`) and what a follower shows (`follow`), with its type `JaliKinds`.
+
 ### Fixes
 
 - An instance without a curated page leaves `page`, `item`, `tab` and `open` in the address to your app: its pagination and selected tab survive mounting Jali.

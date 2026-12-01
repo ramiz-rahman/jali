@@ -1,3 +1,26 @@
+# Migrating to the next release
+
+From 0.2.0. Nothing changes for an app that imports `jali-layout`, `jali-layout/react` and the feature entries.
+
+## `jali-layout/adapter` lists what an adapter uses
+
+The entry kept every name of the core's that its own tests imported. It now lists the public API and what the React
+adapter, the package's entries, the docs site, the examples and the size gate use: 119 names. A test in the repo
+reaches an internal from its own module (`../src/…`); `packages/react/tests/public-api.test.ts` fails on a name in the
+entry that nothing outside the core uses. Names that only the old list used are no longer exported from their module
+either, and five that nothing used are gone (`PANE_CONTROLS`, `isEditable`, `paneTitleId`, `readParams`, `asItem`).
+
+An adapter that used a name that is gone: open an issue saying what for, and it comes back as part of the contract.
+
+## The store
+
+| Before                                          | After                                                                                                                       |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `store.guard = beforeClose`, after `boot`       | `StoreOptions.beforeClose`, asked once `boot` marks the store ready (`store.ready()`)                                       |
+| `store.focusHeld = true`                        | `store.holdFocus(true)`; `store.focusHeld()` reads it                                                                       |
+| `UrlWriter`: `write`, `href`, `cancel`, `flush` | also `drop()`: the instance stopped (`<JaliRoot>` unmounted), so a write still waiting is dropped                           |
+| —                                               | `store.beginHydration()`, `endHydration()`, `kept()` and `serverState`: hydrating a server's HTML (`<JaliRoot>` calls them) |
+
 # Migrating to 0.2.0
 
 From 0.1.0, the release on npm before it. 0.1.1 was never published; its notes are part of these. The docs site's
