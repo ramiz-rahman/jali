@@ -8,9 +8,9 @@ A market terminal for shares, bonds, currencies, indices and crypto, laid out as
 
 Each link opens Markets in the state that shows it, so you can try it at once.
 
-- **[Followers of many kinds](https://jali.ramizrahman.com/apps/markets/?preset=equities)**: Move through the watchlist with J and K. The chart, quote, order book, trades and news all follow it, each in its own way. ([how it works](https://jali.ramizrahman.com/learn/following))
-- **[Keep one, compare with another](https://jali.ramizrahman.com/apps/markets/?preset=compare)**: One chart is kept, the other follows the watchlist. Press Following on any pane to keep what it shows. ([how it works](https://jali.ramizrahman.com/learn/following))
-- **[Live data that pauses out of sight](https://jali.ramizrahman.com/apps/markets/?preset=crypto)**: The Crypto desk's panes are live. Fold one into a tab and it stops its subscription; show it again and it picks up. ([how it works](https://jali.ramizrahman.com/guides/pane-kinds))
+- **[Panes follow the watchlist](https://jali.ramizrahman.com/apps/markets/?preset=equities)**: Move through the watchlist with J and K. The chart, quote, order book, trades and news all follow it, each in its own way. ([how it works](https://jali.ramizrahman.com/learn/following))
+- **[Keep one chart, follow with another](https://jali.ramizrahman.com/apps/markets/?preset=compare)**: One chart is kept, the other follows the watchlist. Press Following on any pane to keep what it shows. ([how it works](https://jali.ramizrahman.com/learn/following))
+- **[Hidden panes stop streaming](https://jali.ramizrahman.com/apps/markets/?preset=crypto)**: The Crypto desk's panes are live. Fold one into a tab and it stops its subscription; show it again and it picks up. ([how it works](https://jali.ramizrahman.com/guides/pane-kinds))
 
 ## Its data
 

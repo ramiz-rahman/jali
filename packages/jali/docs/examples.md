@@ -4,12 +4,12 @@ Six real apps built on Jali, each running here: a database browser, a loan revie
 
 Each one is a whole app, not a demo of one feature, and each runs here in your browser with nothing to install. Each has a page with three things it shows about Jali, every one a link that opens the app in the state that shows it. The source of every app is in [Jali's repository](https://github.com/ramiz-rahman/jali/tree/master/examples), built on the public API alone.
 
-- [Data Studio](https://jali.ramizrahman.com/examples/data-studio): A database browser where the person builds the layout: tables, records, related records, SQL queries and charts, each in a pane.
-- [Loan review](https://jali.ramizrahman.com/examples/loan-review): An underwriter works through a queue of mortgage applications, one curated page per application.
-- [Markets](https://jali.ramizrahman.com/examples/markets): A market terminal for shares, bonds, currencies, indices and crypto, laid out as desks.
-- [Studio](https://jali.ramizrahman.com/examples/studio): An audio session editor: a transcript that lights up word by word, a timeline, a mixer and markers, all following one playhead.
-- [Trips](https://jali.ramizrahman.com/examples/trips): A map-first planner for a week in Thailand: the days, each day's stops and travel, hotels to compare, and the budget, around a big map.
-- [Netrunner](https://jali.ramizrahman.com/examples/netrunner): A network lab with the course beside the tools: read packets layer by layer, measure your connection, and learn how it all works.
+- [Data Studio](https://jali.ramizrahman.com/examples/data-studio): Browse every orbital launch attempt since Sputnik, following links between records or opening SQL queries in panes you arrange yourself.
+- [Loan review](https://jali.ramizrahman.com/examples/loan-review): Work through a queue of US mortgage applications, each with its own page and views you can arrange side by side.
+- [Markets](https://jali.ramizrahman.com/examples/markets): A trading terminal with live crypto prices from Kraken and simulated markets for other assets, arranged across several desks.
+- [Studio](https://jali.ramizrahman.com/examples/studio): Edit recorded sessions with a transcript that lights up word by word and panes that follow the same playhead.
+- [Trips](https://jali.ramizrahman.com/examples/trips): Plan a week in Thailand around a large map, with each day's stops in view and hotels open beside it for comparison.
+- [Netrunner](https://jali.ramizrahman.com/examples/netrunner): A network lab where you can inspect your own packet captures and measure your connection, with lessons beside the tools.
 
 ## The smallest app
 

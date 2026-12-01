@@ -245,7 +245,7 @@ export function ExampleShowcase() {
                 </ul>
               </div>
               <div className="showcase-block">
-                <h4 className="showcase-heading">Restyled</h4>
+                <h4 className="showcase-heading">Design</h4>
                 <p className="showcase-body">{app.restyled}</p>
               </div>
               <div className="showcase-actions">
