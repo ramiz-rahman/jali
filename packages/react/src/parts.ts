@@ -189,7 +189,7 @@ export const parts = {
     selector: ".jali-pane-tools",
     element: "div",
     area: "Pane",
-    what: "The pane's own controls in its header (`useHeaderActions`), after the title and before Jali's buttons. Rendered only while the content gives some; a narrow header drops it before its title gets short (`data-narrow=\"tools\"`).",
+    what: "The pane's own controls in its header (`useHeaderActions` or `<PaneHeaderActions>`), after the title and before Jali's buttons. Rendered only while the content gives some; a narrow header drops it before its title gets short (`data-narrow=\"tools\"`).",
     attributes: [],
   },
   paneAction: {

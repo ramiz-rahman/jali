@@ -8,7 +8,13 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row } from "@jali/core";
-import { JaliRoot, definePane, useCommands, useHeaderActions } from "@jali/react";
+import {
+  JaliRoot,
+  PaneHeaderActions,
+  definePane,
+  useCommands,
+  useHeaderActions,
+} from "@jali/react";
 import { useState } from "react";
 import { defaultFeatures, urlSync } from "./features";
 
@@ -208,5 +214,43 @@ describe("useHeaderActions", () => {
     resize();
     expect(headerOf("m").dataset.narrow).toBeUndefined();
     expect(headerOf("m").querySelector(".jali-pane-tools button")).not.toBeNull();
+  });
+
+  it("hides <PaneHeaderActions> controls when too narrow and restores them when wide again", () => {
+    const portalMarkers = definePane("portal-markers", {
+      title: () => "Markers of the long session",
+      Component: () => {
+        useCommands([{ id: "add", title: "Add a marker", keys: "M", run: added }]);
+        return (
+          <PaneHeaderActions>
+            <button type="button" onClick={added}>
+              Add
+            </button>
+          </PaneHeaderActions>
+        );
+      },
+    });
+    const jali = createJali({
+      panes: [portalMarkers],
+      layout: pane(portalMarkers(), { id: "pm" }),
+      features: [...defaultFeatures(), urlSync({ location: memoryLocation() })],
+      storage: memoryStorage(),
+      size: { width: 1200, height: 600 },
+      moveFocus: false,
+      phone: { below: 0 },
+    });
+    render(<JaliRoot jali={jali} />);
+    expect(headerOf("pm").querySelector(".jali-pane-tools button")?.textContent).toBe("Add");
+    room = { header: 200, title: 20, wants: 120 };
+    roomActionsMoved = 20;
+    resize();
+    expect(headerOf("pm").dataset.narrow).toBe("tools");
+    expect(headerOf("pm").querySelector(".jali-pane-tools")).toBeNull();
+    room = { header: 900, title: 300, wants: 120 };
+    roomActionsMoved = null;
+    resize();
+    resize();
+    expect(headerOf("pm").dataset.narrow).toBeUndefined();
+    expect(headerOf("pm").querySelector(".jali-pane-tools button")?.textContent).toBe("Add");
   });
 });
