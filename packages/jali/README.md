@@ -34,6 +34,19 @@ const jali = createJali({
 createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} />);
 ```
 
+Jali fills the box you give it, so that box needs a height. Here the box is the whole window:
+
+```css
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+```
+
+Without a height the panes have none either; in development a console warning says so. The [quickstart](https://jali.ramizrahman.com/get-started/quickstart) goes further: your own top bar, theming, and the CSS layers.
+
 ## Entries
 
 | Import                                                                                                                                                      | What it holds                                                                                   |
