@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vite-plus/test";
+import { routerLocation } from "@jali/core/adapter";
+
+function fakeRouter(initial = "") {
+  let current = initial;
+  const listeners = new Set<() => void>();
+  const notify = () => {
+    for (const fn of listeners) fn();
+  };
+  const router = {
+    blockNext: false,
+    search: () => current,
+    href: () => `https://app.example/desk${current}`,
+    navigate(next: string, _replace: boolean) {
+      if (router.blockNext) {
+        router.blockNext = false;
+        return;
+      }
+      current = next;
+      notify();
+    },
+    listen(fn: () => void) {
+      listeners.add(fn);
+      return () => void listeners.delete(fn);
+    },
+    visit(next: string) {
+      current = next;
+      notify();
+    },
+    ping: notify,
+  };
+  return router;
+}
+
+describe("routerLocation()", () => {
+  it("skips Jali's own write and reports external navigations", () => {
+    const router = fakeRouter("?a=1");
+    const loc = routerLocation(router);
+    const seen: string[] = [];
+    const off = loc.subscribe(() => seen.push(loc.search()));
+
+    loc.navigate("?a=2", "push");
+    expect(seen).toEqual([]);
+    expect(loc.href()).toBe("https://app.example/desk?a=2");
+
+    // Unrelated router notification with same search is ignored.
+    router.ping();
+    expect(seen).toEqual([]);
+
+    // External navigation (Back, Forward, link) is reported.
+    router.visit("?a=3");
+    expect(seen).toEqual(["?a=3"]);
+
+    off();
+    router.visit("?a=4");
+    expect(seen).toEqual(["?a=3"]);
+  });
+
+  it("clears a blocked write so a later visit to the same address is not swallowed", () => {
+    const router = fakeRouter("?a=1");
+    const loc = routerLocation(router);
+    const seen: string[] = [];
+    loc.subscribe(() => seen.push(loc.search()));
+
+    router.blockNext = true;
+    loc.navigate("?a=2", "push");
+    // User navigates elsewhere, then later visits ?a=2.
+    router.visit("?a=3");
+    router.visit("?a=2");
+    expect(seen).toEqual(["?a=3", "?a=2"]);
+  });
+});

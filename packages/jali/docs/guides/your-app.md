@@ -208,7 +208,7 @@ Give the root a size and lay the chrome out with your own CSS:
 
 - **`data-jali-chrome`** marks your bars. After a layout change, Jali moves keyboard focus back to the focused pane, but never out of an element marked this way, so a person using your top bar stays there.
 - **The shelf**, `<Shelf />`, lists tucked panes as chips, so they can come back with a click. Without it, tucked panes come back only through their tab's **Put back**, the keys, or ⌘K "Show a pane from the shelf". Put it somewhere always visible, such as the status line.
-- **Toasts** arrive as the `toast` event, and Jali draws none, so they look like the rest of your app. `useJaliEvent("toast", show)` hears them. A toast with `undo: true` offers Undo, which runs `jali.actions.undo()` (⌘K ⌘Z does the same). Render your toaster in `overlays`: it sits outside the panes, and while one of Jali's dialogs is open it is inert, as the panes are.
+- **Toasts** arrive as the `toast` event, so you can render them with your own toast library via `useJaliEvent("toast", show)`, or drop in Jali's built-in `<JaliToasts />` from `jali-layout/react`. A toast with `undo: true` offers Undo, which runs `jali.actions.undo()` (⌘K ⌘Z does the same). Render your toaster (or `<JaliToasts />`) in `overlays`: it sits outside the panes, and while one of Jali's dialogs is open it is inert, as the panes are.
 - **Keys in tooltips:** `useJaliShortcut(id)` returns a command's keys as this person's keymap and platform print them ("⌘K ⌘M", "Ctrl+K Ctrl+M"), or `""` when the command has none.
 - **`IconButton`** draws a button as Jali's header buttons are drawn, so it matches in every theme.
 

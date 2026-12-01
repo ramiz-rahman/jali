@@ -6,6 +6,8 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
+- Opt-in first-party DX helpers (#37): `persistLayout()` (`jali-layout/persist`), `routerLocation()` (`jali-layout/url`), and `<JaliToasts />`, `useCreateJali()`, and `<PaneLink>` (`jali-layout/react`).
+
 ## 0.2.0 · 30 Nov 2026
 
 The first release after 0.1.0 (0.1.1 was never published; its changes are here). For most apps, upgrading is changing the version: nothing an app writes with `createJali`, `definePane` and `<JaliRoot>` was removed. [Upgrading to 0.2.0](https://jali.ramizrahman.com/get-started/upgrading) goes through it in order; [docs/MIGRATION.md](https://github.com/ramiz-rahman/jali/blob/master/docs/MIGRATION.md#migrating-to-020) has every change with the code before and after.

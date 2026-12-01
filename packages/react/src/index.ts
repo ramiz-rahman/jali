@@ -34,8 +34,10 @@ export {
 // Declaring a kind's params: `params: { id: Number, tab: optional(String), autorun: appOnly(Boolean) }` (from @jali/core).
 export { optional, oneOf, appOnly } from "@jali/core/adapter";
 export { usePaneState, type PaneStateOptions } from "./pane/usePaneState";
+export { PaneLink, type PaneLinkProps } from "./pane/PaneLink";
 
 // ---------- the instance in React ----------
+export { useCreateJali } from "./state/useCreateJali";
 export {
   useJali,
   useJaliState,
@@ -60,6 +62,7 @@ export { KindIcon } from "./pane/icons";
 export { Activity } from "./pane/Activity";
 export { IconButton, type IconButtonProps } from "./ui/IconButton";
 export { Menu, type MenuProps, type MenuAt } from "./a11y/Menu";
+export { JaliToasts, type JaliToastsProps } from "./ui/JaliToasts";
 
 // ---------- icons ----------
 export type { JaliIcon, JaliIconName, JaliIconProps, JaliIcons } from "./icons/types";

@@ -626,7 +626,41 @@ interface PaneStateOptions<T> {
 
 How `usePaneState` reads a stored value. Stored state was written by an earlier version of the app, or edited by hand, so it isn't trusted as `T`: `parse` gets what storage held and returns the value to use, or `undefined` to use `initial`. A parse that throws counts as `undefined`. A rejected value stays stored until the pane sets its own. Each stored value is parsed once, so a parse that builds a new object still gives the same value on every render.
 
+### PaneLink
+
+*component*, from `jali-layout/react`
+
+```ts
+<PaneLink to={ref} target="beside" | "here" | "peek" options={...} href={...}>…</PaneLink>
+```
+
+A link that opens `to` in Jali: beside the current pane by default (`openBeside`), in place (`target="here"`), or in the peek sheet (`target="peek"`). Works inside any pane and anywhere else inside `<JaliRoot>` (where it acts on the focused pane). When `href` is given it renders an `<a href={href}>` so Cmd/Ctrl-click and "Open in new tab" keep working; without `href` it renders a `<button type="button">`. Carries `data-jali-link` for styling, and types `to` from your registered instance (`Register`).
+
+### PaneLinkProps
+
+*type*, from `jali-layout/react`
+
+```ts
+interface PaneLinkProps extends Omit<HTMLAttributes<HTMLElement>, "onClick"> {
+  to: RefsOf<RegisteredJali>; target?: "beside" | "here" | "peek";
+  options?: OpenBesideOptions; href?: string; disabled?: boolean;
+  onClick?: (event: MouseEvent<HTMLElement>) => void; children?: ReactNode;
+}
+```
+
+The props of `PaneLink`.
+
 ## The instance in React
+
+### useCreateJali
+
+*hook*, from `jali-layout/react`
+
+```ts
+useCreateJali<T extends AnyJali>(create: () => T): T
+```
+
+Create one Jali instance per component mount, safe for server rendering and React Strict Mode. Calls `create` once (so server requests never share an instance), keeps the same instance across re-renders and Strict Mode's development remount, and calls `jali.destroy()` when the component really unmounts.
 
 ### useJali
 
@@ -1016,6 +1050,29 @@ interface JaliRootProps extends HTMLAttributes<HTMLDivElement> {
 ```
 
 The props of `JaliRoot`.
+
+### JaliToasts
+
+*component*, from `jali-layout/react`
+
+```ts
+<JaliToasts duration={5000} max={3} undoLabel="Undo" label="Notifications" />
+```
+
+Built-in, opt-in toast stack for Jali's `toast` events (such as closing or tucking a pane with an Undo button). Render inside `<JaliRoot overlays={<JaliToasts />}>` when your app doesn't wire its own toast library. Styled with Jali's `--jali-*` theme tokens and exposes `.jali-toasts` and `.jali-toast` for custom CSS.
+
+### JaliToastsProps
+
+*type*, from `jali-layout/react`
+
+```ts
+interface JaliToastsProps {
+  duration?: number; max?: number; undoLabel?: string;
+  dismissLabel?: string; label?: string; className?: string;
+}
+```
+
+The props of `JaliToasts`.
 
 ## Icons
 

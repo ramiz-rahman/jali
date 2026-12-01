@@ -9,7 +9,7 @@ import { definePane, type PaneProps } from "jali-layout/react";
 import { presets as orderPresets } from "./guides/presets/layouts";
 import { orderKinds as kinds } from "./guides/pane-kinds/orders";
 
-export { routerLocation } from "./guides/url/router-location";
+export { routerLocation } from "jali-layout/url";
 
 const view = (): null => null;
 /** The app's components, as a pane's `Component` takes them. */

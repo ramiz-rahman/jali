@@ -39,6 +39,22 @@ The layout lives in the address: a link reopens it, Back and Forward step throug
 
 </Entry>
 
+<Entry name="routerLocation" kind="function" from="jali-layout/url" signature={`routerLocation(router: RouterHooks): LocationPort`} compact>
+
+Wrap a client-side router's `search`, `navigate` and `listen` hooks as a <Ref to="LocationPort" page="/reference/core/types" /> for `urlSync({ location })`. Skips only Jali's own pending write coming back through the router, while clearing that wait on any other navigation so a blocked or replaced write never hides a later visit. Framework-free.
+
+</Entry>
+
+<Entry name="persistLayout" kind="function" from="jali-layout/persist" signature={`persistLayout(options?: PersistLayoutOptions): Feature`}>
+
+Keep the layout on this device in the instance's `storage` across reloads and preset switches, without putting the layout in the address. For preset-based apps, each preset remembers how the person left it and **Reset layout** restores its design. When `urlSync()` is also enabled and the address carries a layout, the address wins on load. Framework-free.
+
+<Params>
+<Param name="key" type="string" default={`"layout"`}>Storage key under the instance's `storage` prefix.</Param>
+</Params>
+
+</Entry>
+
 <Entry name="palette" kind="function" from="jali-layout/palette" signature={`palette(): Feature`}>
 
 Jali's command palette, on ⌘K (`keyboard.prefix`). Leave it out when your app's own command menu lists Jali's commands (<Ref to="listCommands" page="/reference/core" />): the key is then yours, unless `keyboard.keymap` binds `"palette.toggle"`, and `jali.dialogs.openPalette()` is refused as `"unavailable"`.
@@ -87,8 +103,20 @@ A feature, made by its entry's function. Pass it in `createJali({ features })`; 
 
 </Entry>
 
-<Entry name="FeatureId" kind="type" from="jali-layout" signature={`type FeatureId = "urlSync" | "palette" | "settings" | "chooser" | "rename" | "popOut" | "pressed"`} compact>
+<Entry name="FeatureId" kind="type" from="jali-layout" signature={`type FeatureId = "urlSync" | "persistLayout" | "palette" | "settings" | "chooser" | "rename" | "popOut" | "pressed"`} compact>
 
 Which feature it is. One of each id is kept: a later one takes an earlier one's place.
+
+</Entry>
+
+<Entry name="PersistLayoutOptions" kind="type" from="jali-layout/persist" signature={`interface PersistLayoutOptions {\n  key?: string;\n}`} compact>
+
+Options of <Ref to="persistLayout" />.
+
+</Entry>
+
+<Entry name="RouterHooks" kind="type" from="jali-layout/url" signature={`interface RouterHooks {\n  search(): string;\n  navigate(search: string, replace: boolean): void;\n  listen(onChange: () => void): () => void;\n  href?: () => string;\n}`} compact>
+
+The router hooks <Ref to="routerLocation" /> wraps as a <Ref to="LocationPort" page="/reference/core/types" />.
 
 </Entry>

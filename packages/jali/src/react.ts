@@ -27,8 +27,10 @@ export {
   type LauncherSources,
 } from "@jali/react/internal";
 export { usePaneState, type PaneStateOptions } from "@jali/react/internal";
+export { PaneLink, type PaneLinkProps } from "@jali/react/internal";
 
 // ---------- the instance in React ----------
+export { useCreateJali } from "@jali/react/internal";
 export {
   useJali,
   useJaliState,
@@ -48,6 +50,7 @@ export { KindIcon } from "@jali/react/internal";
 export { Activity } from "@jali/react/internal";
 export { IconButton, type IconButtonProps } from "@jali/react/internal";
 export { Menu, type MenuProps, type MenuAt } from "@jali/react/internal";
+export { JaliToasts, type JaliToastsProps } from "@jali/react/internal";
 
 // ---------- icons ----------
 export type { JaliIcon, JaliIconName, JaliIconProps, JaliIcons } from "@jali/react/internal";

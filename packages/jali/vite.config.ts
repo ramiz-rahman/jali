@@ -21,6 +21,7 @@ const ENTRIES = [
   "testing",
   "adapter",
   "url",
+  "persist",
   "palette",
   "settings",
   "chooser",
@@ -29,7 +30,7 @@ const ENTRIES = [
   "pressed",
   "features",
 ];
-const FRAMEWORK_FREE = new Set(["index", "testing", "adapter", "url", "layout"]);
+const FRAMEWORK_FREE = new Set(["index", "testing", "adapter", "url", "persist", "layout"]);
 const fromReact = (id: string) => /[\\/]packages[\\/]react[\\/]src[\\/]/.test(id);
 
 const layoutNamespace = {
