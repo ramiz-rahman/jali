@@ -7,11 +7,13 @@
  */
 import {
   ArrowRightIcon,
+  CheckIcon,
   ArrowUpRightIcon,
   GithubLogoIcon,
   PauseIcon,
   PlayIcon,
 } from "@phosphor-icons/react";
+import type { ReactNode } from "react";
 import { publicFile } from "../ui/lib/public-files";
 import { withCode } from "../ui/lib/with-code";
 import { EXAMPLES, appPage, appPath, appOf, sourceUrl } from "./data";
@@ -81,7 +83,7 @@ export function ExampleShot({ id }: { id: string }) {
         <Shot id={id} alt="" />
       </a>
       <div className="example-actions">
-        <a className="button button-primary" href={open}>
+        <a className="button button-primary" href={appPath(app.id, app.shows[0].link)}>
           Open {app.name}
           <ArrowRightIcon aria-hidden size={16} weight="bold" />
         </a>
@@ -136,14 +138,16 @@ export function ExampleRun({ id }: { id: string }) {
   );
 }
 
-/** A device's screenshot of the app: the tablet's or the phone's, in the site's theme where the app has both. */
-function DeviceShot({ id, size, alt }: { id: string; size: "tablet" | "phone"; alt: string }) {
+/** A frame's screen: the app's screenshot the shape of that screen, light and (where the app has one) dark. */
+function Screen({ id, size, alt }: { id: string; size: keyof typeof SCREENS; alt: string }) {
   const app = appOf(id);
-  const file = (theme: "light" | "dark") => `/media/examples/${id}-${theme}-${size}.webp`;
+  const file = (theme: "light" | "dark") =>
+    `/media/examples/${id}-${theme}${size === "laptop" ? "" : `-${size}`}.webp`;
   const both = app.opens !== "dark" && !!publicFile(file("dark"));
-  const [width, height] = size === "tablet" ? [820, 1180] : [390, 844];
+  const [width, height] = SCREENS[size];
   const img = (theme: "light" | "dark") => (
     <img
+      className="device-screen"
       src={file(theme)}
       alt={alt}
       width={width}
@@ -160,11 +164,27 @@ function DeviceShot({ id, size, alt }: { id: string; size: "tablet" | "phone"; a
     </>
   );
 }
+/** The screenshots' sizes (tooling/showcase-shots.mjs), each the shape of its frame's screen in devices.css. */
+const SCREENS = { laptop: [1440, 900], phone: [390, 830] } as const;
+
+/** A devices.css frame, in its own markup: the frame holding the screen, then the parts drawn around it. */
+function Device({ kind, children }: { kind: string; children: ReactNode }) {
+  return (
+    <div className={`device ${kind}`}>
+      <div className="device-frame">{children}</div>
+      <div className="device-stripe" />
+      <div className="device-header" />
+      <div className="device-sensors" />
+      <div className="device-btns" />
+      <div className="device-power" />
+    </div>
+  );
+}
 
 /**
  * The home page's showcase: the six apps as tabs, and for the one chosen, what kind of app it is, the layout problem
- * that kind of app has, how Jali solves it and how the app restyles it, beside the app itself on a desktop, a tablet
- * and a phone at the same moment. The page tool beside it (./showcase.client.ts) switches the tabs, and moves on to
+ * that kind of app has, how Jali solves it and how the app restyles it, beside the app itself on a laptop and a phone
+ * at the same moment. The page tool beside it (./showcase.client.ts) switches the tabs, and moves on to
  * the next app every few seconds until the reader takes over.
  */
 export function ExampleShowcase() {
@@ -196,7 +216,6 @@ export function ExampleShowcase() {
         </button>
       </div>
       {EXAMPLES.map((app, i) => {
-        const open = appPath(app.id, app.shows[0].link);
         return (
           <div
             key={app.id}
@@ -208,21 +227,29 @@ export function ExampleShowcase() {
           >
             <div className="showcase-text">
               <p className="showcase-category">{app.category}</p>
+              <h3 className="showcase-name">{app.name}</h3>
               <p className="showcase-summary">{app.summary}</p>
-              <h3 className="showcase-heading">The problem</h3>
-              <p className="showcase-body">{app.problem}</p>
-              <h3 className="showcase-heading">How Jali solves it</h3>
-              <ul className="showcase-solves">
-                {app.solves.map((point, j) => (
-                  <li key={j}>
-                    <a href={app.shows[j]?.learn ?? appPage(app.id)}>{point}</a>
-                  </li>
-                ))}
-              </ul>
-              <h3 className="showcase-heading">Restyled</h3>
-              <p className="showcase-body">{app.restyled}</p>
+              <div className="showcase-block">
+                <h4 className="showcase-heading">The problem</h4>
+                <p className="showcase-body">{app.problem}</p>
+              </div>
+              <div className="showcase-block">
+                <h4 className="showcase-heading">How Jali solves it</h4>
+                <ul className="showcase-solves">
+                  {app.shows.map((point) => (
+                    <li key={point.title}>
+                      <CheckIcon aria-hidden size={16} weight="bold" />
+                      <a href={point.learn ?? appPage(app.id)}>{point.title}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="showcase-block">
+                <h4 className="showcase-heading">Restyled</h4>
+                <p className="showcase-body">{app.restyled}</p>
+              </div>
               <div className="showcase-actions">
-                <a className="button button-primary" href={open}>
+                <a className="button button-primary" href={appPath(app.id, app.shows[0].link)}>
                   Open {app.name}
                   <ArrowRightIcon aria-hidden size={16} weight="bold" />
                 </a>
@@ -231,26 +258,20 @@ export function ExampleShowcase() {
                 </a>
               </div>
             </div>
-            <div className="showcase-devices">
-              {/* The link is the screen alone, named by its picture: the address above it is the window's. */}
-              <span className="device device-desktop">
-                <span className="device-bar" aria-hidden>
-                  jali.ramizrahman.com{appPath(app.id)}
-                </span>
-                <a className="device-screen" href={open}>
-                  <Shot id={app.id} alt={`Open ${app.name}`} />
-                </a>
-              </span>
-              <span className="device device-tablet">
-                <span className="device-screen">
-                  <DeviceShot id={app.id} size="tablet" alt={`${app.name} on a tablet`} />
-                </span>
-              </span>
-              <span className="device device-phone">
-                <span className="device-screen">
-                  <DeviceShot id={app.id} size="phone" alt={`${app.name} on a phone`} />
-                </span>
-              </span>
+            {/* The laptop, and the phone in front of its right end, on a stage lit in the app's own colour. */}
+            <div className="showcase-devices" data-app={app.id}>
+              <div className="showcase-stage">
+                <div className="showcase-slot" data-slot="laptop">
+                  <Device kind="device-macbook-pro">
+                    <Screen id={app.id} size="laptop" alt={`${app.name} on a laptop`} />
+                  </Device>
+                </div>
+                <div className="showcase-slot" data-slot="phone">
+                  <Device kind="device-iphone-14-pro device-silver">
+                    <Screen id={app.id} size="phone" alt={`${app.name} on a phone`} />
+                  </Device>
+                </div>
+              </div>
             </div>
           </div>
         );

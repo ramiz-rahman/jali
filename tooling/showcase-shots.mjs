@@ -1,17 +1,18 @@
 /**
  * The Examples page's screenshots: each hosted app at its first showcase link (apps/docs/src/examples/data.ts), in
  * light and in dark, without the app's status line (the panes take its room), saved as WebP in
- * apps/docs/public/media/examples. Three sizes of the same moment, for the home page's device frames:
+ * apps/docs/public/media/examples. Three sizes, each the shape of its frame's screen on the home page (devices.css):
  *
- *   - desktop: 1440 × 900 with twice the pixels (sharp on a high-density screen), <id>-<theme>.webp
- *   - tablet: 820 × 1180 (an iPad held upright), <id>-<theme>-tablet.webp
- *   - phone: 390 × 844, <id>-<theme>-phone.webp
+ *   - desktop: 1440 × 900 with twice the pixels (sharp on a high-density screen), <id>-<theme>.webp (MacBook Pro)
+ *   - phone: 390 × 830, <id>-<theme>-phone.webp (iPhone 14 Pro)
  *
- * The tablet and the phone are shown small, so their own pixels are sharp enough. An app that opens dark whatever the
- * system says (`opens: "dark"`) has light ones only. Run it again when an app's look changes; the files are committed.
+ * The three of an app are taken together with the clock held at one moment, so a live app (Markets' simulated
+ * market) shows the same prices on both. The phone is shown small, so their own pixels are
+ * sharp enough. An app that opens dark whatever the system says (`opens: "dark"`) has light ones only. Run it again
+ * when an app's look changes; the files are committed.
  *
  *   node tooling/showcase-shots.mjs     (builds the site first; SITE_BUILT=1 uses the site/ already there)
- *   SIZES=tablet,phone node tooling/showcase-shots.mjs     (only those sizes)
+ *   SIZES=phone node tooling/showcase-shots.mjs     (only that size)
  *
  * Needs `cwebp` (brew install webp).
  */
@@ -36,66 +37,64 @@ mkdirSync(out, { recursive: true });
 const SIZES = [
   { name: "desktop", suffix: "", viewport: { width: 1440, height: 900 }, scale: 2, mobile: false },
   {
-    name: "tablet",
-    suffix: "-tablet",
-    viewport: { width: 820, height: 1180 },
-    scale: 1,
-    mobile: true,
-  },
-  {
     name: "phone",
     suffix: "-phone",
-    viewport: { width: 390, height: 844 },
+    viewport: { width: 390, height: 830 },
     scale: 1,
     mobile: true,
   },
 ].filter((s) => !process.env.SIZES || process.env.SIZES.split(",").includes(s.name));
 
+// A weekday's afternoon, markets open.
+const MOMENT = new Date("2026-11-25T14:30:00Z");
+
 const browser = await chromium.launch({ channel: "chrome" });
+
+async function shoot(app, theme, size) {
+  const context = await browser.newContext({
+    viewport: size.viewport,
+    deviceScaleFactor: size.scale,
+    isMobile: size.mobile,
+    hasTouch: size.mobile,
+    colorScheme: theme,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(MOMENT);
+  await page.goto(`${base}/apps/${app.id}/${app.shows[0].link}`);
+  // The first pane on screen: on a phone the layout's first pane may be folded.
+  await page.locator("section[data-pane]:visible").first().waitFor({ timeout: 30_000 });
+  await page.waitForLoadState("networkidle").catch(() => {});
+  // Fonts, map tiles and charts settle after the panes are there.
+  await page.waitForTimeout(2500);
+  // The status line (the full-width bar that holds the maker's mark) says who made the app, not what it does:
+  // collapsed, so the panes take its room.
+  const hid = await page.evaluate(() => {
+    let el = document.querySelector(".maker");
+    while (el && el.getBoundingClientRect().width < innerWidth * 0.9) el = el.parentElement;
+    if (!el || el === document.body || el.getBoundingClientRect().height > 64) return false;
+    // Collapsed rather than removed, so it keeps its place in the app's grid (Studio's rows go by order).
+    el.style.cssText += ";height:0;min-height:0;padding:0;border:0;overflow:hidden;box-shadow:none";
+    // The shared shell gives it a fixed row (--status-h).
+    for (const at of [document.documentElement, el.parentElement])
+      at?.style.setProperty("--status-h", "0px");
+    return true;
+  });
+  if (!hid) console.warn(`showcase-shots: ${app.id} has no status line to hide`);
+  await page.waitForTimeout(800);
+  const png = join(out, `${app.id}-${theme}${size.suffix}.png`);
+  await page.screenshot({ path: png });
+  execFileSync("cwebp", ["-quiet", "-q", "78", png, "-o", png.replace(/\.png$/, ".webp")]);
+  rmSync(png);
+  console.log(`showcase-shots: ${app.id} (${theme}, ${size.name})`);
+  await context.close();
+}
+
 try {
-  for (const size of SIZES)
+  for (const app of EXAMPLES)
     for (const theme of ["light", "dark"]) {
-      const context = await browser.newContext({
-        viewport: size.viewport,
-        deviceScaleFactor: size.scale,
-        isMobile: size.mobile,
-        hasTouch: size.mobile,
-        colorScheme: theme,
-        reducedMotion: "reduce",
-      });
-      for (const app of EXAMPLES) {
-        if (theme === "dark" && app.opens === "dark") continue;
-        const page = await context.newPage();
-        await page.goto(`${base}/apps/${app.id}/${app.shows[0].link}`);
-        // The first pane on screen: on a tablet or a phone the layout's first pane may be folded.
-      await page.locator("section[data-pane]:visible").first().waitFor({ timeout: 30_000 });
-        await page.waitForLoadState("networkidle").catch(() => {});
-        // Fonts, map tiles and charts settle after the panes are there.
-        await page.waitForTimeout(2500);
-        // The status line (the full-width bar that holds the maker's mark) says who made the app, not what it does:
-        // collapsed, so the panes take its room.
-        const hid = await page.evaluate(() => {
-          let el = document.querySelector(".maker");
-          while (el && el.getBoundingClientRect().width < innerWidth * 0.9) el = el.parentElement;
-          if (!el || el === document.body || el.getBoundingClientRect().height > 64) return false;
-          // Collapsed rather than removed, so it keeps its place in the app's grid (Studio's rows go by order).
-          el.style.cssText +=
-            ";height:0;min-height:0;padding:0;border:0;overflow:hidden;box-shadow:none";
-          // The shared shell gives it a fixed row (--status-h).
-          for (const at of [document.documentElement, el.parentElement])
-            at?.style.setProperty("--status-h", "0px");
-          return true;
-        });
-        if (!hid) console.warn(`showcase-shots: ${app.id} has no status line to hide`);
-        await page.waitForTimeout(800);
-        const png = join(out, `${app.id}-${theme}${size.suffix}.png`);
-        await page.screenshot({ path: png });
-        execFileSync("cwebp", ["-quiet", "-q", "78", png, "-o", png.replace(/\.png$/, ".webp")]);
-        rmSync(png);
-        console.log(`showcase-shots: ${app.id} (${theme}, ${size.name})`);
-        await page.close();
-      }
-      await context.close();
+      if (theme === "dark" && app.opens === "dark") continue;
+      await Promise.all(SIZES.map((size) => shoot(app, theme, size)));
     }
 } finally {
   await browser.close();
