@@ -16,6 +16,7 @@ import * as page from "jali-layout/page";
 import * as testing from "jali-layout/testing";
 import * as features from "jali-layout/features";
 import * as url from "jali-layout/url";
+import * as persist from "jali-layout/persist";
 import * as palette from "jali-layout/palette";
 import * as settings from "jali-layout/settings";
 import * as chooser from "jali-layout/chooser";
@@ -87,7 +88,7 @@ describe("the reference covers the public API", () => {
   });
 
   it("every feature has an entry", () => {
-    const all = [features, url, palette, settings, chooser, rename, popOut, pressed];
+    const all = [features, url, persist, palette, settings, chooser, rename, popOut, pressed];
     expect(missing(all.flatMap((entry) => Object.keys(entry)))).toEqual([]);
   });
 
@@ -98,7 +99,7 @@ describe("the reference covers the public API", () => {
   it("every type an app's entries export has an entry", () => {
     const types = [
       ...typeExports(join(packages, "core/src/index.ts")),
-      ...["react", "page", "testing", "url"].flatMap((e) =>
+      ...["react", "page", "testing", "url", "persist"].flatMap((e) =>
         typeExports(join(packages, `jali/src/${e}.ts`)),
       ),
     ];

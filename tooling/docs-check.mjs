@@ -126,6 +126,7 @@ const MODULES = [
   "jali-layout/testing",
   "jali-layout/features",
   "jali-layout/url",
+  "jali-layout/persist",
   "jali-layout/palette",
   "jali-layout/settings",
   "jali-layout/chooser",

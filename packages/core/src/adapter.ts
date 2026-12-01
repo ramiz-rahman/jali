@@ -66,6 +66,8 @@ export { chooserFeature, paletteFeature, settingsFeature } from "./features/dial
 export { renameFeature } from "./features/rename";
 export { createPopOutWindow, popOutFeature, type FloatingWindow } from "./features/pop-out";
 export { urlSync } from "./url/feature";
+export { routerLocation, type RouterHooks } from "./url/router-location";
+export { persistLayout, type PersistLayoutOptions } from "./features/persist-layout";
 export { DEFAULT_KEYMAP, PALETTE_ID, createKeymap } from "./commands/keymap";
 export { formatKeys } from "./commands/format";
 export { toLayout } from "./layout/build";

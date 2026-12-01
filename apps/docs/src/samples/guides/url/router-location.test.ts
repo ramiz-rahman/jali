@@ -1,6 +1,6 @@
 /** The router adapter the URL guide shows, against a router that can block a write. Not shown on the site. */
 import { describe, expect, it, vi } from "vitest";
-import { routerLocation } from "./router-location";
+import { routerLocation } from "jali-layout/url";
 
 /** A router's address: navigations it may block, and listeners it calls on every change. */
 function fakeRouter() {

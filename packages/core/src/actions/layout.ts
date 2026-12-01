@@ -10,7 +10,7 @@ import { messagesOf, say } from "../state/messages";
 import { settingsWith, type Settings } from "../state/settings";
 import { withRecent } from "./open";
 import { policyOf } from "./layout-policy";
-import { hasFeature } from "../features/feature";
+import { hasFeature, serviceOf } from "../features/feature";
 import { agreeWithSelection, agreeOnArrival } from "./follow";
 
 /**
@@ -64,7 +64,7 @@ export function preset(x: Snapshot, id: string | undefined, own = false): Outcom
   const { s, ctx, env } = x;
   const p = presetById(env, id);
   if (!p) return null;
-  const saved = own ? undefined : p.saved?.();
+  const saved = own ? undefined : (p.saved?.() ?? serviceOf(env, "savedLayout")?.(env, p.id));
   // A preset's own layout is checked too: one that names a kind this instance no longer has can't be shown.
   const built = (saved && showableLayout(saved, env)) || showableLayout(p.build, env);
   if (!built) return refuse("invalid");

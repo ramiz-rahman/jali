@@ -18,6 +18,7 @@
  * are refused as `"unavailable"` without their feature, and its commands are listed only with it.
  */
 import type { Env } from "../env";
+import type { LayoutInput } from "../layout/build";
 import type { StoragePort } from "../ports";
 import type { MessageOverrides } from "../state/messages";
 import type { JaliStore } from "../state/store";
@@ -28,6 +29,7 @@ import type { PopOutWindow } from "./pop-out";
 /** The features Jali ships, by id. */
 export type FeatureId =
   | "urlSync"
+  | "persistLayout"
   | "palette"
   | "settings"
   | "chooser"
@@ -52,6 +54,8 @@ export interface Feature {
 export interface FeatureServices {
   /** Pop out's window (`popOut()`): "Pop out pane" asks it whether it can, and opens and closes it. */
   readonly popOutWindow?: PopOutWindow;
+  /** Local layout persistence (`persistLayout()`): the saved layout for a preset, if any. */
+  readonly savedLayout?: (env: Env, presetId: string) => LayoutInput | undefined;
 }
 
 /** What a feature's adapter renders for it, by name. Opaque to the core; an adapter reads its own through

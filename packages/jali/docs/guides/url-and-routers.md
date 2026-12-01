@@ -107,53 +107,11 @@ interface LocationPort {
 }
 ```
 
-`subscribe` must report only changes Jali did not make: Back, Forward, a router link. Most routers report every navigation, Jali's own included, so a small wrapper skips those. It skips only the one write Jali is waiting for: any other change of the search, including a write the router blocked or replaced, clears it and is reported. It works with any router, and its test covers a blocked write, a later visit to the same address, and Back and Forward:
-
-`src/router-location.ts`
-
-```tsx
-import type { LocationPort } from "jali-layout";
-
-/** What a router gives you: read the search string, go to a new one, and hear about changes. */
-export interface RouterHooks {
-  search(): string;
-  navigate(search: string, replace: boolean): void;
-  listen(onChange: () => void): () => void;
-}
-
-/**
- * A location port over a router. Jali expects `subscribe` to hear only changes it did not make (Back, Forward, a
- * router link). Most routers tell you about every navigation, Jali's own included, so this skips the one write Jali
- * is waiting for. Any other change of the search clears that wait: a write the router blocked or replaced never
- * swallows a later navigation, even one to the same address.
- */
-export function routerLocation(router: RouterHooks): LocationPort {
-  let mine: string | null = null; // the search Jali last asked for
-  let last = router.search();
-  return {
-    search: () => router.search(),
-    href: () => window.location.href,
-    navigate(search, mode) {
-      mine = search;
-      router.navigate(search, mode === "replace");
-    },
-    subscribe(fn) {
-      return router.listen(() => {
-        const now = router.search();
-        if (now === last) return; // something else changed (a loader finished), not the address
-        last = now;
-        const own = now === mine; // Jali's own write coming back
-        mine = null; // either way, stop waiting: a blocked write must not hide a later visit
-        if (!own) fn();
-      });
-    },
-  };
-}
-```
+`subscribe` must report only changes Jali did not make: Back, Forward, a router link. Most routers report every navigation, Jali's own included, so `routerLocation()` from `jali-layout/url` wraps your router's `search`, `navigate` and `listen` hooks and skips only the one write Jali is waiting for (clearing that wait on any other navigation so a blocked or replaced write never hides a later visit).
 
 Pass the router's location to `urlSync` when you call `createJali`, so the first render already shows the linked layout.
 
-> **Warning: Check these against your router's version.** The two adapters below are written against each router's public API (React Router 7, TanStack Router 1), but this site doesn't install either router, so their code is not compiled here. Check them against the version you use.
+> **Warning: Check these against your router's version.** The adapters below are written against each router's public API (React Router 7, TanStack Router 1, Next.js App Router), but this site doesn't install those routers, so their code is not compiled here. Check them against the version you use.
 
 ### React Router
 
@@ -161,7 +119,7 @@ With a data router (`createBrowserRouter`), the router object can read, navigate
 
 ```ts nocheck
 import { createBrowserRouter } from "react-router";
-import { routerLocation } from "./router-location";
+import { routerLocation, urlSync } from "jali-layout/url";
 
 export const router = createBrowserRouter(routes);
 
@@ -177,7 +135,7 @@ const location = routerLocation({
 export const jali = createJali({ panes, presets, features: [urlSync({ location })] });
 ```
 
-`router.subscribe` calls back on every router state change, including loaders finishing. The wrapper only passes on a change of the search string.
+`router.subscribe` calls back on every router state change, including loaders finishing. `routerLocation` only passes on a change of the search string.
 
 ### TanStack Router
 
@@ -185,7 +143,7 @@ TanStack Router keeps its history object public. Writing through it keeps the ro
 
 ```ts nocheck
 import { createRouter } from "@tanstack/react-router";
-import { routerLocation } from "./router-location";
+import { routerLocation, urlSync } from "jali-layout/url";
 
 export const router = createRouter({ routeTree });
 
@@ -204,6 +162,51 @@ export const jali = createJali({ panes, presets, features: [urlSync({ location }
 ```
 
 If a route validates its search params, let unknown keys through: Jali's keys (`l`, `preset`, `zoom`, `scroll`, and the page keys, with `peek` from older links) are not in your schema.
+
+### Next.js App Router
+
+In a client component, bridge `useSearchParams()` and `useRouter()` into `routerLocation()` by keeping a ref to the latest search string and notifying listeners when it changes:
+
+```tsx nocheck
+"use client";
+import { useEffect, useRef } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { createJali } from "jali-layout";
+import { JaliRoot, useCreateJali } from "jali-layout/react";
+import { routerLocation, urlSync } from "jali-layout/url";
+
+export function Workspace() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const search = searchParams.toString() ? `?${searchParams.toString()}` : "";
+  const searchRef = useRef(search);
+  const listeners = useRef(new Set<() => void>());
+
+  useEffect(() => {
+    searchRef.current = search;
+    for (const fn of listeners.current) fn();
+  }, [search]);
+
+  const jali = useCreateJali(() => {
+    const location = routerLocation({
+      search: () => searchRef.current,
+      navigate: (next, replace) => {
+        const to = `${pathname}${next}`;
+        if (replace) router.replace(to, { scroll: false });
+        else router.push(to, { scroll: false });
+      },
+      listen: (fn) => {
+        listeners.current.add(fn);
+        return () => void listeners.current.delete(fn);
+      },
+    });
+    return createJali({ panes, presets, features: [urlSync({ location })] });
+  });
+
+  return <JaliRoot jali={jali} />;
+}
+```
 
 ## In tests and dialogs
 
