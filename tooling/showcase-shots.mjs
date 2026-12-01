@@ -51,6 +51,18 @@ const MOMENT = new Date("2026-11-25T14:30:00Z");
 
 const browser = await chromium.launch({ channel: "chrome" });
 
+// Where an app's shots are taken: its `shot` link, or its first showcase link; and on the phone, its `shot` tab.
+const shotLink = (app) => app.shot?.link ?? app.shows[0].link;
+const phoneTab = (app, size) => (size.name === "phone" ? app.shot?.phoneTab : undefined);
+
+async function openAt(page, app, size) {
+  await page.goto(`${base}/apps/${app.id}/${shotLink(app)}`);
+  // The first pane on screen: on a phone the layout's first pane may be folded.
+  await page.locator("section[data-pane]:visible").first().waitFor({ timeout: 30_000 });
+  const tab = phoneTab(app, size);
+  if (tab) await page.locator('[role="tab"]', { hasText: tab }).first().click();
+}
+
 async function shoot(app, theme, size) {
   const context = await browser.newContext({
     viewport: size.viewport,
@@ -62,11 +74,7 @@ async function shoot(app, theme, size) {
   });
   const page = await context.newPage();
   await page.clock.setFixedTime(MOMENT);
-  await page.goto(`${base}/apps/${app.id}/${app.shot?.link ?? app.shows[0].link}`);
-  // The first pane on screen: on a phone the layout's first pane may be folded.
-  await page.locator("section[data-pane]:visible").first().waitFor({ timeout: 30_000 });
-  if (size.name === "phone" && app.shot?.phoneTab)
-    await page.locator('[role="tab"]', { hasText: app.shot.phoneTab }).first().click();
+  await openAt(page, app, size);
   await page.waitForLoadState("networkidle").catch(() => {});
   // Fonts, map tiles and charts settle after the panes are there.
   await page.waitForTimeout(2500);
@@ -94,9 +102,8 @@ async function shoot(app, theme, size) {
 }
 
 try {
-  for (const app of EXAMPLES.filter(
-    (a) => !process.env.APPS || process.env.APPS.split(",").includes(a.id),
-  ))
+  const only = process.env.APPS?.split(",");
+  for (const app of only ? EXAMPLES.filter((a) => only.includes(a.id)) : EXAMPLES)
     for (const theme of ["light", "dark"]) {
       if (theme === "dark" && app.opens === "dark") continue;
       await Promise.all(SIZES.map((size) => shoot(app, theme, size)));
