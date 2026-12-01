@@ -139,10 +139,20 @@ jobs:
           cache: pnpm
       - if: steps.core.outputs.changed == 'true'
         run: pnpm install --frozen-lockfile
+      # fallow 3.47's mutation report is text or JSON, not Markdown: the text goes in a code block, and its exit status
+      # stays the step's.
       - if: steps.core.outputs.changed == 'true'
         env:
           BASE: ${{ github.base_ref }}
-        run: pnpm mutation:core "origin/$BASE" --time-budget 30m --format markdown >> "$GITHUB_STEP_SUMMARY"
+          NO_COLOR: "1"
+        run: |
+          status=0
+          {
+            echo '```'
+            pnpm -s mutation:core "origin/$BASE" --time-budget 30m || status=$?
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
   # The workflows themselves: actionlint for mistakes, zizmor for the security ones (a script built from a PR's title,
   # a token left in the checkout, an action not pinned to a commit).
