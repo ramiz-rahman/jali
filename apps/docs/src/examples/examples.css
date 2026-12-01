@@ -164,13 +164,19 @@
  * window with its address, and two bezels.
  */
 @layer docs {
-  .showcase-tabs {
-    display: flex;
-    justify-content: safe center;
-    gap: 4px;
+  /* The tabs centred on the line, and on its right, while the apps advance on their own, the button that pauses them. */
+  .showcase-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
     margin-bottom: 48px;
-    overflow-x: auto;
     border-bottom: 1px solid var(--jali-border);
+  }
+  .showcase-tabs {
+    grid-column: 2;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
     scrollbar-width: none;
   }
   .showcase-tabs::-webkit-scrollbar {
@@ -188,6 +194,60 @@
   .showcase-tabs .tab[aria-selected="true"]::after {
     left: 14px;
     right: 14px;
+  }
+  /*
+   * While the apps advance, the active tab's underline fills across as its time runs, over a quiet track; the fill's
+   * end moves to the next app (./showcase.client.ts). Held (pointer, focus, off screen, paused), it stops where it is.
+   */
+  .showcase[data-auto] .tab[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: var(--jali-border-strong);
+  }
+  .showcase[data-auto] .tab[aria-selected="true"]::after {
+    transform-origin: left;
+    animation: showcase-fill 9s linear;
+  }
+  .showcase[data-auto="held"] .tab[aria-selected="true"]::after {
+    animation-play-state: paused;
+  }
+  @keyframes showcase-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  .showcase-play {
+    grid-column: 3;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--jali-text-subtle);
+    font: 500 13px/1 var(--d-font);
+    cursor: pointer;
+  }
+  .showcase-play[hidden],
+  .showcase-play[data-state="on"] [data-when="off"],
+  .showcase-play[data-state="off"] [data-when="on"] {
+    display: none;
+  }
+  .showcase-play:hover {
+    color: var(--jali-text);
+    background: color-mix(in srgb, var(--jali-text) 6%, transparent);
+  }
+  .showcase-play:focus-visible {
+    outline: 2px solid var(--jali-accent);
+    outline-offset: 0;
   }
 
   .showcase-panel {
@@ -416,14 +476,35 @@
   /* A phone's width: the desktop and the phone, larger, and no tablet. */
   @media (max-width: 600px) {
     /* Six names on two lines rather than a strip to scroll: every app in sight, none cut. */
-    .showcase-tabs {
-      flex-wrap: wrap;
-      justify-content: flex-start;
+    .showcase-bar {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
       margin-bottom: 32px;
+    }
+    .showcase-tabs {
+      grid-column: 1;
+      flex-wrap: wrap;
       overflow: visible;
       -webkit-mask-image: none;
       mask-image: none;
       animation: none;
+    }
+    .showcase-tabs {
+      gap: 0;
+    }
+    .showcase-tabs .tab {
+      padding: 0 10px;
+    }
+    .showcase-tabs .tab[aria-selected="true"]::before,
+    .showcase-tabs .tab[aria-selected="true"]::after {
+      left: 10px;
+      right: 10px;
+    }
+    /* At the end of the tabs' second line. */
+    .showcase-play {
+      position: absolute;
+      right: 0;
+      bottom: 7px;
     }
     .showcase-devices {
       padding: 0 18% 24% 0;

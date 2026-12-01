@@ -5,7 +5,13 @@
  * (`<ExampleData>`) and how to run it (`<ExampleRun>`), each under the page's own heading. The home page has the
  * showcase (`<ExampleShowcase />`). Rendered at build time; the Markdown copies get the same from ./markdown.ts.
  */
-import { ArrowRightIcon, ArrowUpRightIcon, GithubLogoIcon } from "@phosphor-icons/react";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  GithubLogoIcon,
+  PauseIcon,
+  PlayIcon,
+} from "@phosphor-icons/react";
 import { publicFile } from "../ui/lib/public-files";
 import { withCode } from "../ui/lib/with-code";
 import { EXAMPLES, appPage, appPath, appOf, sourceUrl } from "./data";
@@ -158,27 +164,36 @@ function DeviceShot({ id, size, alt }: { id: string; size: "tablet" | "phone"; a
 /**
  * The home page's showcase: the six apps as tabs, and for the one chosen, what kind of app it is, the layout problem
  * that kind of app has, how Jali solves it and how the app restyles it, beside the app itself on a desktop, a tablet
- * and a phone at the same moment. The reader chooses; nothing moves on its own. The page tool beside it
- * (./showcase.client.ts) switches the tabs, with the arrows while on them and 1 to 6 anywhere in the showcase.
+ * and a phone at the same moment. The page tool beside it (./showcase.client.ts) switches the tabs, and moves on to
+ * the next app every few seconds until the reader takes over.
  */
 export function ExampleShowcase() {
   return (
     <div className="showcase" data-showcase>
-      <div className="showcase-tabs tab-strip" role="tablist" aria-label="Example apps">
-        {EXAMPLES.map((app, i) => (
-          <button
-            key={app.id}
-            type="button"
-            role="tab"
-            className="tab"
-            id={`showcase-tab-${app.id}`}
-            aria-selected={i === 0}
-            aria-controls={`showcase-${app.id}`}
-            tabIndex={i === 0 ? 0 : -1}
-          >
-            {app.name}
-          </button>
-        ))}
+      <div className="showcase-bar">
+        <div className="showcase-tabs tab-strip" role="tablist" aria-label="Example apps">
+          {EXAMPLES.map((app, i) => (
+            <button
+              key={app.id}
+              type="button"
+              role="tab"
+              className="tab"
+              id={`showcase-tab-${app.id}`}
+              aria-selected={i === 0}
+              aria-controls={`showcase-${app.id}`}
+              tabIndex={i === 0 ? 0 : -1}
+            >
+              {app.name}
+            </button>
+          ))}
+        </div>
+        {/* Shown by the page tool only while the apps advance on their own. */}
+        <button type="button" className="showcase-play" data-showcase-play hidden>
+          <PauseIcon aria-hidden size={13} weight="fill" data-when="on" />
+          <PlayIcon aria-hidden size={13} weight="fill" data-when="off" />
+          <span data-when="on">Pause</span>
+          <span data-when="off">Play</span>
+        </button>
       </div>
       {EXAMPLES.map((app, i) => {
         const open = appPath(app.id, app.shows[0].link);
