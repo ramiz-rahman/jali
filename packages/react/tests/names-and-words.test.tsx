@@ -1,5 +1,5 @@
 /**
- * API phase 3c: the last names and words. The phone fallback is "one pane at a time", never "Single view" (that is a
+ * Names and words. The phone fallback is "one pane at a time", never "Single view" (that is a
  * curated page's mode, and the page always says "Single view" in full); "workspace" is in no public name or word.
  * Each old name an options object could still pass warns in development, naming the new one.
  */

@@ -1,6 +1,7 @@
 /**
- * The stabilisation round's final review (Codex and Opus, 23 Nov 2026, at 65043990). Each test follows the action to
- * its next consequence: the view closed, then asked for again; the address written, then opened in a fresh instance.
+ * A curated page's views, Undo and held questions, each followed to its next consequence: a view closed, then asked
+ * for again; an undo after the page hid a view; the address written, then opened in a fresh instance. (From the
+ * stabilisation review of 23 Nov 2026.)
  */
 import { describe, expect, it, vi } from "vite-plus/test";
 import {
@@ -77,7 +78,7 @@ const split = (o: Partial<JaliOptions> = {}) => {
 };
 const where = (jali: ReturnType<typeof make>["jali"], id: string) => jali.model().pane(id)?.where;
 
-describe("1. a view closed with others is sent back to the page tabs, never deleted", () => {
+describe("a view closed with others is sent back to the page tabs, never deleted", () => {
   it("Close other tabs: the merged view goes back to the tabs, and asking for it shows it", () => {
     const { jali } = split();
     expect(jali.actions.mergeInto("borrower", "application").ok).toBe(true);
@@ -103,7 +104,7 @@ describe("1. a view closed with others is sent back to the page tabs, never dele
   });
 });
 
-describe("1, after: Undo never puts a pane back beside a view the page hid since", () => {
+describe("Undo never puts a pane back beside a view the page hid since", () => {
   it("close the opened tab, then its neighbour view: Undo brings the opened pane back, the view stays hidden", () => {
     const { jali } = split();
     expect(jali.actions.openBeside("application", r(9)).ok).toBe(true);
@@ -118,7 +119,7 @@ describe("1, after: Undo never puts a pane back beside a view the page hid since
   });
 });
 
-describe("2. the last view on screen stays, whatever opened panes are beside it", () => {
+describe("the last view on screen stays, whatever opened panes are beside it", () => {
   it("closing every view one by one stops at the last, and a tab click then still works", () => {
     const { jali } = split();
     expect(jali.actions.openBeside("application", r(9)).ok).toBe(true);
@@ -145,7 +146,7 @@ describe("2. the last view on screen stays, whatever opened panes are beside it"
   });
 });
 
-describe("5. Single view has no layout to add a tab to", () => {
+describe("Single view has no layout to add a tab to", () => {
   it("New tab here is refused in Single view, and the page stays one view", () => {
     const { jali } = make();
     expect(jali.get().page).toBeTruthy();
@@ -155,7 +156,7 @@ describe("5. Single view has no layout to add a tab to", () => {
   });
 });
 
-describe("4. a page link keeps its maximised pane", () => {
+describe("a page link keeps its maximised pane", () => {
   it("maximise a view in Split view: a reload opens the address maximised", () => {
     vi.useFakeTimers();
     // The same person's reload: Split view is their mode (a link opens in the reader's own mode).
@@ -177,7 +178,7 @@ describe("4. a page link keeps its maximised pane", () => {
   });
 });
 
-describe("3. a focus move queued for the next frame ends with its instance", () => {
+describe("a focus move queued for the next frame ends with its instance", () => {
   it("destroyed before the frame, a replacement with the same id keeps the host's focus", () => {
     const frames: FrameRequestCallback[] = [];
     vi.stubGlobal("requestAnimationFrame", (f: FrameRequestCallback) => frames.push(f));
@@ -215,7 +216,7 @@ describe("3. a focus move queued for the next frame ends with its instance", () 
   });
 });
 
-describe("6. a pane undo puts back under a new id never takes a container's", () => {
+describe("a pane undo puts back under a new id never takes a container's", () => {
   it("a row named pane-1: the restored pane gets an id no node has, and the layout stays valid", () => {
     const { jali } = make({
       page: undefined,
@@ -237,7 +238,7 @@ describe("6. a pane undo puts back under a new id never takes a container's", ()
   });
 });
 
-describe("7. a close answered through the discard question keeps the input that asked for it", () => {
+describe("a close answered through the discard question keeps the input that asked for it", () => {
   it("a keyboard close of a dirty pane, Discard clicked: the close event says keyboard", () => {
     const { jali } = make({
       page: undefined,
@@ -253,7 +254,7 @@ describe("7. a close answered through the discard question keeps the input that 
   });
 });
 
-describe("11. a close the host's beforeClose made itself", () => {
+describe("a close the host's beforeClose made itself", () => {
   it("is done, not refused: the pane is gone and the close is heard once", () => {
     let jali!: ReturnType<typeof make>["jali"];
     let asked = 0;
@@ -274,7 +275,7 @@ describe("11. a close the host's beforeClose made itself", () => {
   });
 });
 
-describe("9. a tab never erases a draft another tab saved", () => {
+describe("a tab never erases a draft another tab saved", () => {
   const layout = row(pane(r(1), { id: "a" }), pane(r(2), { id: "b" }));
   const mk = (storage: ReturnType<typeof memoryStorage>) =>
     createJali({
@@ -329,7 +330,7 @@ describe("9. a tab never erases a draft another tab saved", () => {
   });
 });
 
-describe("10. a menu's Maximise and Full screen set what the menu showed", () => {
+describe("a menu's Maximise and Full screen set what the menu showed", () => {
   const two = () =>
     make({ page: undefined, layout: row(pane(r(1), { id: "a" }), pane(r(2), { id: "b" })) }).jali;
   const item = (j: ReturnType<typeof two>, id: string) =>
@@ -363,7 +364,7 @@ describe("10. a menu's Maximise and Full screen set what the menu showed", () =>
   });
 });
 
-describe("12. a pane id that names something on every object", () => {
+describe("a pane id that names something on every object", () => {
   it('"toString" in stacked phone view is a pane like any other: not one of the two, so not shown', () => {
     const { jali } = make({
       page: undefined,
@@ -381,7 +382,7 @@ describe("12. a pane id that names something on every object", () => {
   });
 });
 
-describe("14. the step table and undo's gate", () => {
+describe("the step table and undo's gate", () => {
   it("a step name the instance doesn't have is refused as invalid, never thrown", () => {
     const { jali } = make({ page: undefined, layout: row(pane(r(1), { id: "a" })) });
     for (const name of ["nope", "toString", "constructor"])
@@ -614,6 +615,59 @@ const VIEWS = ["application", "borrower", "history"];
 const viewShown = (jali: ReturnType<typeof make>["jali"]) =>
   jali.model().panes.some((p) => VIEWS.includes(p.id) && p.where === "shown");
 
+/** A seeded random number in [0, 1): the same seed gives the same sequence. */
+const seeded = (seed: number) => {
+  let n = seed;
+  return () => (n = (n * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
+};
+const pick = <T>(rand: () => number, list: readonly T[]): T =>
+  list[Math.floor(rand() * list.length)]!;
+
+/** One action on a random pane (and a random second pane or view), named for the log. */
+function randomStep(jali: ReturnType<typeof make>["jali"], rand: () => number) {
+  const ids = jali.model().panes.map((p) => p.id);
+  const p = pick(rand, ids),
+    q = pick(rand, ids),
+    v = pick(rand, VIEWS);
+  const a = jali.actions;
+  const steps: [string, boolean, () => { ok: boolean }][] = [
+    ["openBeside", false, () => a.openBeside(p, r(9 + Math.floor(rand() * 6)))],
+    ["addTab", false, () => a.addTab(p, r(20 + Math.floor(rand() * 6)))],
+    ["mergeInto", false, () => a.mergeInto(p, q)],
+    ["setPinned", false, () => a.setPinned(p, rand() < 0.5)],
+    ["focus", false, () => a.focus(p)],
+    ["showView", false, () => jali.page!.showView(v)],
+    ["close", true, () => a.close(p)],
+    ["closeOthers", true, () => a.closeOthers(p)],
+    ["closeTabs others", true, () => a.closeTabs(p, "others")],
+    ["closeTabs after", true, () => a.closeTabs(p, "after")],
+    ["back", true, () => jali.page!.back()],
+    ["undo", false, () => a.undo()],
+  ];
+  const [name, closes, run] = pick(rand, steps);
+  const arg = { showView: v, mergeInto: `${p}, ${q}` }[name] ?? p;
+  return { label: `${name}(${arg})`, closes, run };
+}
+
+/** Thirty random actions on a page in Split view: what went wrong (no view shown after a close), if anything. */
+function randomSequence(seed: number): string | undefined {
+  const rand = seeded(seed);
+  const { jali } = split();
+  const log: string[] = [];
+  try {
+    for (let i = 0; i < 30; i++) {
+      const step = randomStep(jali, rand);
+      const res = step.run();
+      log.push(`${step.label} ${res.ok ? "ok" : "no"}`);
+      if (step.closes && res.ok && !viewShown(jali))
+        return `seed ${seed}: no view shown after ${log.slice(-8).join(" · ")}`;
+    }
+    return undefined;
+  } finally {
+    jali.destroy();
+  }
+}
+
 describe("D1. every close on a page leaves a view shown", () => {
   it("Codex's sequence: closing an opened pane never leaves only opened panes in front", () => {
     const { jali } = split();
@@ -635,40 +689,8 @@ describe("D1. every close on a page leaves a view shown", () => {
   it("random page sequences: after every close of any shape, a view is shown", () => {
     const problems: string[] = [];
     for (let seed = 1; seed <= 150 && problems.length < 3; seed++) {
-      let n = seed;
-      const rand = () => (n = (n * 1103515245 + 12345) % 2 ** 31) / 2 ** 31;
-      const { jali } = split();
-      const log: string[] = [];
-      for (let i = 0; i < 30; i++) {
-        const ids = jali.model().panes.map((p) => p.id);
-        const p = ids[Math.floor(rand() * ids.length)]!,
-          q = ids[Math.floor(rand() * ids.length)]!,
-          v = VIEWS[Math.floor(rand() * 3)]!;
-        const a = jali.actions;
-        const steps: [string, boolean, () => { ok: boolean }][] = [
-          ["openBeside", false, () => a.openBeside(p, r(9 + Math.floor(rand() * 6)))],
-          ["addTab", false, () => a.addTab(p, r(20 + Math.floor(rand() * 6)))],
-          ["mergeInto", false, () => a.mergeInto(p, q)],
-          ["setPinned", false, () => a.setPinned(p, rand() < 0.5)],
-          ["focus", false, () => a.focus(p)],
-          ["showView", false, () => jali.page!.showView(v)],
-          ["close", true, () => a.close(p)],
-          ["closeOthers", true, () => a.closeOthers(p)],
-          ["closeTabs others", true, () => a.closeTabs(p, "others")],
-          ["closeTabs after", true, () => a.closeTabs(p, "after")],
-          ["back", true, () => jali.page!.back()],
-          ["undo", false, () => a.undo()],
-        ];
-        const [name, isClose, run] = steps[Math.floor(rand() * steps.length)]!;
-        const res = run();
-        const arg = name === "showView" ? v : name === "mergeInto" ? `${p}, ${q}` : p;
-        log.push(`${name}(${arg}) ${res.ok ? "ok" : "no"}`);
-        if (isClose && res.ok && !viewShown(jali)) {
-          problems.push(`seed ${seed}: no view shown after ${log.slice(-8).join(" · ")}`);
-          break;
-        }
-      }
-      jali.destroy();
+      const problem = randomSequence(seed);
+      if (problem) problems.push(problem);
     }
     expect(problems.join("\n")).toBe("");
   });

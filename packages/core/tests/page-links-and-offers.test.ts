@@ -1,6 +1,7 @@
 /**
- * The step 4 review (Codex, 23 Nov 2026): seven places where an offer, a refusal or an address still disagreed with
- * what the action or the reader does. Each follows the action to its next consequence: the address reopened, the
+ * Where what is offered, refused or written to the address agrees with what the action and the reader do: start-up,
+ * page links, the text limit, placing a view, the last view, Back to the page, a target that isn't there. (From the
+ * step 4 review of 23 Nov 2026.) Each follows the action to its next consequence: the address reopened, the
  * menu item chosen, the target that isn't there.
  */
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -54,7 +55,7 @@ const settle = () => {
   vi.useRealTimers();
 };
 
-describe("1. start-up writes only an address the reader reads", () => {
+describe("start-up writes only an address the reader reads", () => {
   it("a pane whose params its kind can't read opens, and its address isn't written", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { jali, location } = make({
@@ -74,7 +75,7 @@ describe("1. start-up writes only an address the reader reads", () => {
   });
 });
 
-describe("2. a page link keeps each scratch pane it opened", () => {
+describe("a page link keeps each scratch pane it opened", () => {
   it("two scratch panes opened reopen as two", () => {
     const { jali, location } = make({ page });
     jali.page!.open();
@@ -92,7 +93,7 @@ describe("2. a page link keeps each scratch pane it opened", () => {
   });
 });
 
-describe("3. a view change meets the address's text limit too", () => {
+describe("a view change meets the address's text limit too", () => {
   it("at the limit, maximising (which the address holds) is refused, and a reload keeps what is on screen", () => {
     const note = { kind: "note", title: "Note", params: { text: String }, width: { min: 200 } };
     const location = memoryLocation();
@@ -136,7 +137,7 @@ describe("3. a view change meets the address's text limit too", () => {
   });
 });
 
-describe("4. placing the view on screen beside itself", () => {
+describe("placing the view on screen beside itself", () => {
   it("from Single view, ⌥-click on the view shown is nothing to do, and stays in Single view", () => {
     const { jali } = make({ page, allow: { open: false } });
     jali.page!.open();
@@ -154,7 +155,7 @@ describe("4. placing the view on screen beside itself", () => {
   });
 });
 
-describe("5. the last view on screen", () => {
+describe("the last view on screen", () => {
   it("is offered no Close: its step refuses, and the menu greys it out", () => {
     const { jali } = make({ page });
     jali.page!.open();
@@ -169,7 +170,7 @@ describe("5. the last view on screen", () => {
   });
 });
 
-describe("6. Back to the page with an opened pane the app keeps", () => {
+describe("Back to the page with an opened pane the app keeps", () => {
   it("its step refuses, so every surface (the page bar too) can grey it out", () => {
     const kept = { kind: "kept", title: "Kept", width: { min: 200 }, allow: { close: false } };
     const location = memoryLocation();
@@ -188,7 +189,7 @@ describe("6. Back to the page with an opened pane the app keeps", () => {
   });
 });
 
-describe("7. a target that isn't there", () => {
+describe("a target that isn't there", () => {
   it("is not-found, whatever the focused pane allows", () => {
     const { jali } = make({
       layout: row(pane(c(1), { id: "a" }), pane(c(2), { id: "b" })),

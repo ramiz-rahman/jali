@@ -1187,14 +1187,6 @@
         "count": 2
       }
     },
-    "packages/core/tests/final-review.test.ts": {
-      "complexity_moderate": {
-        "count": 1
-      },
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "packages/core/tests/fuzz.test.ts": {
       "complexity_critical": {
         "count": 1

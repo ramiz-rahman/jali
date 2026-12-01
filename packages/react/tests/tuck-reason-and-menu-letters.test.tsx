@@ -1,6 +1,5 @@
 /**
- * Small accessibility polish (react-opus REACT-22): a tuck button that can't tuck stays reachable with its reason, and
- * a menu moves to an item by its first letter.
+ * A tuck button that can't tuck stays reachable with its reason, and a menu moves to an item by its first letter.
  */
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
@@ -34,7 +33,7 @@ const make = () =>
     moveFocus: false,
   });
 
-describe("small accessibility polish", () => {
+describe("a tuck that can't happen, and menus by letter", () => {
   it("a tuck that can't happen is aria-disabled, focusable, and does nothing", () => {
     const jali = createJali({
       panes: [note],

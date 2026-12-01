@@ -2249,7 +2249,7 @@ its budget since step 3; a budget everything is over guards nothing.
 ## 23 Nov 2026 · Stabilisation: the final review's findings
 
 The round's final review, by Codex and by Opus, read `stabilise` at 65043990. Each finding was reproduced by a test that
-follows the action to its next consequence (packages/core/tests/final-review.test.ts unless named), then fixed.
+follows the action to its next consequence (packages/core/tests/page-views-and-undo.test.ts unless named), then fixed.
 
 - **One close planner on a curated page** (Codex, P1 ×2). Close other tabs closed views for good (a view merged into
   another's tabs was gone, and `page.showView` then reported success focusing nothing); and hiding a view counted
@@ -2281,7 +2281,7 @@ follows the action to its next consequence (packages/core/tests/final-review.tes
 - **Code quality** (Opus, P2): an unknown step name is refused `invalid`; undo puts a tuck back through put back's
   gate; restore's side effects are plain statements; the store's stale comments are fixed.
 - **Confirming pass** (Codex, at 23595a98): eight cases the fixes above missed, each a test of the rule, not only the
-  case (final-review.test.ts, C1–C8). All eight were real.
+  case (page-views-and-undo.test.ts, C1–C8). All eight were real.
   - Pane state: each record names its writer (`by`, a token per instance); an instance removes only a record still
     carrying its token and its `at`. Identical drafts written in one millisecond no longer pass for each other.
   - Undo: one reservation set for every id it gives, so a container made again never takes a restored pane's id. The
