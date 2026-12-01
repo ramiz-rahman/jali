@@ -34,7 +34,22 @@ The repo is a pnpm workspace:
 | Trips           | `pnpm trips`       | 5340 |
 | The minimal app | `pnpm minimal`     | 5310 |
 
-## Before you commit: `pnpm verify`
+## While you work: `pnpm check`
+
+`pnpm check` is the loop to run after each change, in well under a minute: the typecheck, lint, and the unit tests that
+import what you changed (uncommitted files; `vp test run --changed origin/master` covers a whole branch). The rest is
+CI's: every pull request runs `verify --quick` on Linux, macOS and Windows, and the browser suites and React 18 on top
+(`.github/workflows/ci.yml`), so a full local run is only for a change CI can't judge until it is pushed, such as one
+to the gates themselves, or before cutting a release.
+
+| Run                   | Takes     | When                                                                  |
+| --------------------- | --------- | --------------------------------------------------------------------- |
+| `pnpm check`          | 10–40 s   | After each change                                                     |
+| `pnpm verify --quick` | a few min | Optional, before opening a pull request: every gate without a browser |
+| `pnpm verify <gate>…` | varies    | One gate you touched: `pnpm verify size`, `pnpm verify e2e-docs`      |
+| `pnpm verify`         | ~30 min   | Rarely: CI runs all of it on every pull request                       |
+
+## Every gate: `pnpm verify`
 
 `pnpm verify` runs every gate, carries on past a failure, and ends with one line per gate. Any failure exits 1, and each gate's full output is in `node_modules/.verify/<gate>.log`. Every gate must pass before a change merges. The gates without a browser run four at a time (`--jobs=N` to change it), except where one rebuilds what another reads: `size` waits for `unit`, and `pack` for `size`. The browser suites follow, one suite at a time, each running four tests at once (`WORKERS` in `e2e/fixtures/browsers.ts`; `--workers=1` runs a suite one test at a time).
 

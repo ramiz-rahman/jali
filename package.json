@@ -11,6 +11,7 @@
     "build:site": "node tooling/build-site.mjs",
     "preview:site": "node tooling/serve-site.mjs",
     "typecheck": "tsc -b --noEmit && tsc --noEmit -p apps/docs && tsc --noEmit -p packages/react/type-tests && tsc --noEmit -p packages/jali/type-tests && tsc --noEmit -p examples/netrunner",
+    "check": "pnpm -s typecheck && vp lint && vp test run --changed",
     "verify": "node tooling/verify.mjs",
     "test": "vp test run && vp test run --config apps/docs/vitest.config.ts && node tooling/docs-check.mjs && node tooling/agent-docs.mjs --check",
     "e2e": "playwright test",
