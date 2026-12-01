@@ -164,6 +164,39 @@ describe("a replace still waiting when the page goes away", () => {
   });
 });
 
+describe("a replace still waiting when the instance stops", () => {
+  it("is dropped, so it never lands on the next route's address, and a later start writes again", () => {
+    vi.useFakeTimers();
+    const { port } = history();
+    const jali = createJali({
+      panes: [card],
+      layout: row(pane(c(1), { id: "a" }), pane(c(2), { id: "b" })),
+      features: [urlSync({ location: port })],
+      storage: memoryStorage(),
+      size: { width: 1600, height: 800 },
+      moveFocus: false,
+    });
+    // The handle `<JaliRoot>` keeps and calls when it unmounts.
+    const stop = jali.start();
+    vi.advanceTimersByTime(1000);
+    // Two quick changes: the second waits for its slot.
+    expect(jali.actions.toggleZoom("a").ok).toBe(true);
+    expect(jali.actions.toggleZoom("b").ok).toBe(true);
+    expect(port.search()).toContain("zoom=a");
+    stop();
+    // The host's router goes elsewhere.
+    port.visit("?page=7&tab=paid&filter=open");
+    vi.advanceTimersByTime(1000);
+    expect(port.search()).toBe("?page=7&tab=paid&filter=open");
+    // Stopped is not destroyed: started again (Strict Mode's remount), it writes the address again.
+    jali.start();
+    jali.actions.toggleZoom("a");
+    vi.advanceTimersByTime(1000);
+    expect(port.search()).toContain("zoom=a");
+    jali.destroy();
+  });
+});
+
 describe("a gesture writes the address once, when it ends (SAFARI-3)", () => {
   const day = {
     kind: "day",

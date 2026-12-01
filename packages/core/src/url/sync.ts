@@ -212,6 +212,7 @@ export function createUrlSync({
       closed = true;
       drop();
     },
+    drop: () => void drop(),
     // The page is leaving: a replace still waiting (up to 250 ms) is written now, so a reload reopens what was on screen.
     flush() {
       if (!closed) flush();

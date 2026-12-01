@@ -467,6 +467,8 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
         life.cancelGestures();
         off();
         offInput();
+        // A replace still waiting (up to 250 ms) would land on the address of whatever the host shows next.
+        url?.drop?.();
       };
       stop = mine;
       return mine;

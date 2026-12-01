@@ -160,6 +160,9 @@ export interface UrlWriter {
   /** The instance is going away (`jali.destroy()`): drop a write still waiting (a debounced one), and every later
    *  one. */
   cancel?(): void;
+  /** The instance stopped (`<JaliRoot>` unmounted) and may start again: drop a write still waiting, which would land
+   *  on the next route's address, but keep writing after. */
+  drop?(): void;
   /** The page is leaving (a reload, a closed tab, a hidden page): write a replace still waiting, now. */
   flush?(): void;
 }
