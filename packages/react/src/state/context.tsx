@@ -16,6 +16,7 @@ import type { JaliStore } from "@jali/core/adapter";
 import type { ReactEnv } from "../define";
 import { reactDom } from "../dom/port";
 import { paneHydration } from "./pane-hydration";
+import { devMessage } from "@jali/core/adapter";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
 declare const process: { env: { NODE_ENV?: string } };
@@ -50,8 +51,11 @@ function useDomScope(store: JaliStore) {
     try {
       if (process.env.NODE_ENV !== "production" && n)
         console.error(
-          `Jali: two Jali roots on this page share the id "${id}", so their elements' ids repeat. Give each its own ` +
-            "createJali({ id, label }).",
+          devMessage(
+            "J104",
+            `two Jali roots on this page share the id "${id}", so their elements' ids repeat. Give each its own ` +
+              "createJali({ id, label })",
+          ),
         );
     } catch {
       /* no `process`: production */

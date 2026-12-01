@@ -34,6 +34,7 @@ export type {
 // ---------- the instance and start-up ----------
 export { isDev } from "./dev";
 export { warnUnknown } from "./dev-options";
+export { devMessage } from "./dev-message";
 export { createInstance, storeOf } from "./state/instance";
 export { boot, flushPaneState, startUi, type StartOptions } from "./boot";
 

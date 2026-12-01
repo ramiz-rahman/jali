@@ -15,6 +15,7 @@ import type { PaneStateSync } from "./pane-state";
 import { loadSettings, systemPrefersDark, type Settings } from "./settings";
 import type { EnvOptions, StoreOptions } from "./store";
 import type { UiState } from "./types";
+import { devMessage } from "../dev-message";
 
 declare const process: { env: { NODE_ENV?: string } };
 
@@ -36,18 +37,25 @@ export function developmentChecks(
       const presets = given.presets ?? [];
       const scope = options.keyboard?.scope;
       if (scope !== undefined && scope !== "page" && scope !== "local")
-        console.error(`Jali: keyboard.scope is "page" or "local", not ${JSON.stringify(scope)}`);
+        console.error(
+          devMessage("J005", `keyboard.scope is "page" or "local", not ${JSON.stringify(scope)}`),
+        );
       for (const [i, p] of presets.entries())
         if (presets.findIndex((q) => q.id === p.id) !== i)
-          console.error(`Jali: two presets have the id "${p.id}"`);
+          console.error(devMessage("J006", `two presets have the id "${p.id}"`));
       if (options.preset !== undefined && !presets.some((p) => p.id === options.preset))
-        console.error(`Jali: there is no preset "${options.preset}"`);
+        console.error(devMessage("J007", `there is no preset "${options.preset}"`));
       return {
         dev: true,
         paneError: (error, { pane, ref }) =>
-          console.error(`Jali: pane ${pane ?? "peek"} (${ref.kind}) failed`, error),
+          console.error(devMessage("J008", `pane ${pane ?? "peek"} (${ref.kind}) failed`), error),
         unstable: (op) =>
-          console.error(`Layout stability: "${op}" never moves anything, but moved panes`),
+          console.error(
+            devMessage(
+              "J009",
+              `"${op}" never moves anything, but moved panes: a bug in Jali, please report it`,
+            ),
+          ),
       };
     }
   } catch {
@@ -149,7 +157,7 @@ export function firstLayout(
   const done = (r: { layout: Layout; preset?: Preset; page?: true }) => {
     try {
       if (process.env.NODE_ENV !== "production" && dev && given)
-        console.error("Jali: the layout given can't be shown", why());
+        console.error(devMessage("J010", "the layout given can't be shown"), why());
     } catch {
       /* no `process`: production */
     }

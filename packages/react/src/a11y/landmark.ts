@@ -5,6 +5,7 @@
  */
 import { createContext, useContext, useEffect } from "react";
 import { useStore } from "../state/context";
+import { devMessage } from "@jali/core/adapter";
 
 /** The name `<JaliRoot>` was given at render: `label` from `aria-label` (or the text of what `by`, its
  *  `aria-labelledby`, points at, once mounted). */
@@ -42,8 +43,11 @@ export function useUniqueName(name: string) {
     try {
       if (process.env.NODE_ENV !== "production" && n)
         console.warn(
-          `Jali: two instances on this page are both named "${name}", so their landmarks repeat. Name each with ` +
-            "<JaliRoot aria-label> (or aria-labelledby), or createJali({ label }).",
+          devMessage(
+            "J106",
+            `two instances on this page are both named "${name}", so their landmarks repeat. Name each with ` +
+              "<JaliRoot aria-label> (or aria-labelledby), or createJali({ label })",
+          ),
         );
     } catch {
       /* no `process`: production */

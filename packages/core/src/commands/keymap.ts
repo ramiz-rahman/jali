@@ -23,6 +23,7 @@ import {
   type KeyWords,
   type Platform,
 } from "./format";
+import { devMessage } from "../dev-message";
 
 /** Binding text: "Mod+\\", "F6", "Mod+K Mod+ArrowLeft". */
 export type KeyString = string;
@@ -314,7 +315,8 @@ export function createKeymap(overrides: KeymapOverrides = {}, opts: KeymapOption
   const platform = opts.platform ?? detectPlatform();
   const warn =
     opts.onInvalid ??
-    ((id, b, why) => console.warn(`[pane keymap] ${id}: "${b}" ignored (${why})`));
+    ((id, b, why) =>
+      console.warn(devMessage("J013", `the key "${b}" for ${id} is ignored: ${why}`)));
   const reserved = reservedOf(opts.reserved ?? [], warn);
   const merged = mergedOf(overrides, opts.prefix ?? DEFAULT_PREFIX);
   const entries = bindAll(merged, overrides, { platform, warn, reserved });

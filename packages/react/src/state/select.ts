@@ -12,6 +12,7 @@ import {
   type StepArgs,
   type StepName,
   type UiState,
+  devMessage,
 } from "@jali/core/adapter";
 import { useStore } from "./context";
 
@@ -75,7 +76,10 @@ function checkDragOnly(same: () => boolean) {
   try {
     if (process.env.NODE_ENV !== "production" && !same())
       console.error(
-        "Jali: a useDerived value changed when only a drag's pointer moved; its derive must not read `dnd`.",
+        devMessage(
+          "J105",
+          "a useDerived value changed when only a drag's pointer moved; its derive must not read `dnd`",
+        ),
       );
   } catch {
     /* no `process`: production */

@@ -26,7 +26,13 @@ import {
   type ReactNode,
 } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { openPaneFor, sameRef, type PaneHost, type PaneReportPatch } from "@jali/core/adapter";
+import {
+  openPaneFor,
+  sameRef,
+  type PaneHost,
+  type PaneReportPatch,
+  devMessage,
+} from "@jali/core/adapter";
 import type { Pane, PaneProps, ParamsOfPane } from "../define";
 import { shallow, useKept, useModel, useUi } from "../state/select";
 import { PaneContext, usePaneContext } from "./context";
@@ -46,7 +52,10 @@ export function usePane(kind?: Pane): PaneProps<Params> {
   try {
     if (process.env.NODE_ENV !== "production" && kind && props.node.ref.kind !== kind.kind)
       console.error(
-        `Jali: usePane(${kind.kind}) is called in a pane of kind "${props.node.ref.kind}", so its params are not a ${kind.kind}'s`,
+        devMessage(
+          "J102",
+          `usePane(${kind.kind}) is called in a pane of kind "${props.node.ref.kind}", so its params are not a ${kind.kind}'s`,
+        ),
       );
   } catch {
     /* no `process`: production */

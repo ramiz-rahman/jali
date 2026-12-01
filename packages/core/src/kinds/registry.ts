@@ -17,6 +17,7 @@ import {
   type ParamValue,
 } from "./params";
 import { DEFAULT_MIN_HEIGHT, DEFAULT_MIN_WIDTH, type PaneKindBase, type PaneWidth } from "./define";
+import { devMessage } from "../dev-message";
 
 declare const process: { env: { NODE_ENV?: string } };
 
@@ -92,7 +93,7 @@ function sizesOf(
   const bad = (what: string, value: unknown) => {
     try {
       if (process.env.NODE_ENV !== "production" && dev)
-        console.error(`Jali: kind "${kind}": ${axis}.${what} ${value} is left out`);
+        console.error(devMessage("J003", `kind "${kind}": ${axis}.${what} ${value} is left out`));
     } catch {
       /* no `process`: production */
     }
@@ -152,7 +153,8 @@ export function createPaneKinds<D extends PaneKindBase = PaneKindBase>(
       dev = true;
       const seen = new Set<string>();
       for (const d of defs) {
-        if (seen.has(d.kind)) console.error(`Jali: kind "${d.kind}" is defined twice`);
+        if (seen.has(d.kind))
+          console.error(devMessage("J004", `kind "${d.kind}" is defined twice`));
         seen.add(d.kind);
       }
     }

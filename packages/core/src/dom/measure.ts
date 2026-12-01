@@ -7,6 +7,7 @@ import type { JaliStore } from "../state/store";
 import { hingeOf } from "../present/stack";
 import { directionOf, watchDirection } from "./direction";
 import { observeResize } from "./resize";
+import { devMessage } from "../dev-message";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
 declare const process: { env: { NODE_ENV?: string } };
@@ -44,8 +45,11 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
   try {
     if (process.env.NODE_ENV !== "production" && el.clientWidth > 0 && el.clientHeight === 0)
       console.warn(
-        "Jali: the panes measure 0 pixels high, so every pane is collapsed. Give <JaliRoot> (or the element " +
-          "around <JaliView />) a height, or make it a flex or grid cell that has one.",
+        devMessage(
+          "J103",
+          "the panes measure 0 pixels high, so every pane is collapsed. Give <JaliRoot> (or the element around " +
+            "<JaliView />) a height, or make it a flex or grid cell that has one",
+        ),
         el,
       );
   } catch {

@@ -28,6 +28,7 @@ import {
   type LinkSizes,
   type PersonalSizes,
 } from "./sizes";
+import { devMessage } from "../dev-message";
 
 declare const process: { env: { NODE_ENV?: string } };
 
@@ -135,7 +136,10 @@ export function createUrlSync({
       try {
         if (process.env.NODE_ENV !== "production" && !warned)
           console.warn(
-            "Jali: the layout is one a link can't reopen; the address is left as it was",
+            devMessage(
+              "J011",
+              "the layout is one a link can't reopen; the address is left as it was",
+            ),
           );
       } catch {
         /* no `process`: production */

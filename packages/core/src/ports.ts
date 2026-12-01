@@ -20,6 +20,7 @@
  * TanStack Router: `router.navigate({ search: Object.fromEntries(new URLSearchParams(search)), replace })` and
  * `router.subscribe("onResolved", fn)`.
  */
+import { devMessage } from "./dev-message";
 
 declare const process: { env: { NODE_ENV?: string } };
 
@@ -61,7 +62,10 @@ export function browserLocation(win: Window = window): LocationPort {
         try {
           if (process.env.NODE_ENV !== "production" && !warned)
             console.warn(
-              "Jali: the browser refused a history write; the address lags until the next one.",
+              devMessage(
+                "J012",
+                "the browser refused a history write; the address lags until the next one",
+              ),
               err,
             );
         } catch {

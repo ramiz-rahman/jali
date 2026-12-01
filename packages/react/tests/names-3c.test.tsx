@@ -7,7 +7,7 @@ import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, en, memoryStorage, row } from "@jali/core";
 import { Activity, JaliRoot, JaliView, definePane } from "@jali/react";
-import { storeOf } from "@jali/core/adapter";
+import { storeOf, devMessage } from "@jali/core/adapter";
 
 const note = definePane("note", { params: { id: Number }, title: "Note", Component: () => null });
 const warned = () => vi.mocked(console.warn).mock.calls.map((c) => String(c[0]));
@@ -58,12 +58,27 @@ describe("old message names", () => {
       },
     });
     expect(warned()).toEqual([
-      'Jali: createJali has no option "messages.announcements.singleOn": moved to messages.announcements.onePaneOn',
-      'Jali: createJali has no option "messages.announcements.singleOff": moved to messages.announcements.onePaneOff',
-      'Jali: createJali has no option "messages.announcements.notInvestigating": moved to messages.announcements.nothingOpened',
-      'Jali: createJali has no option "messages.page.investigation": moved to messages.page.openedLabel',
-      'Jali: createJali has no option "messages.page.investigating": moved to messages.page.openedCount',
-      'Jali: createJali has no option "messages.workspace": moved to messages.panes',
+      devMessage(
+        "J002",
+        'createJali has no option "messages.announcements.singleOn": moved to messages.announcements.onePaneOn',
+      ),
+      devMessage(
+        "J002",
+        'createJali has no option "messages.announcements.singleOff": moved to messages.announcements.onePaneOff',
+      ),
+      devMessage(
+        "J002",
+        'createJali has no option "messages.announcements.notInvestigating": moved to messages.announcements.nothingOpened',
+      ),
+      devMessage(
+        "J002",
+        'createJali has no option "messages.page.investigation": moved to messages.page.openedLabel',
+      ),
+      devMessage(
+        "J002",
+        'createJali has no option "messages.page.investigating": moved to messages.page.openedCount',
+      ),
+      devMessage("J002", 'createJali has no option "messages.workspace": moved to messages.panes'),
     ]);
   });
 });
@@ -84,8 +99,11 @@ describe("two instances with one name", () => {
       </>,
     );
     expect(warned()).toEqual([
-      'Jali: two instances on this page are both named "Sales", so their landmarks repeat. Name each with ' +
-        "<JaliRoot aria-label> (or aria-labelledby), or createJali({ label }).",
+      devMessage(
+        "J106",
+        'two instances on this page are both named "Sales", so their landmarks repeat. Name each with ' +
+          "<JaliRoot aria-label> (or aria-labelledby), or createJali({ label })",
+      ),
     ]);
   });
 });
@@ -133,7 +151,7 @@ describe("<Activity>", () => {
     );
     expect(container.querySelector("[data-activity=working]")).not.toBeNull();
     expect(warned()).toEqual([
-      'Jali: Activity has no prop "a": a is activity (<Activity activity={…} />)',
+      devMessage("J001", 'Activity has no prop "a": a is activity (<Activity activity={…} />)'),
     ]);
   });
 });

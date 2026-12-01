@@ -26,7 +26,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { spacingVars, storeOf } from "@jali/core/adapter";
+import { spacingVars, storeOf, devMessage } from "@jali/core/adapter";
 import { Announcer } from "./root/Announcer";
 import { Dialogs } from "./root/Dialogs";
 import { useHeadingLabel } from "./root/useHeadingLabel";
@@ -255,8 +255,10 @@ export function JaliView() {
     try {
       if (process.env.NODE_ENV !== "production" && definition && !Page)
         console.error(
-          "Jali: this page has no parts to render it, so <JaliView> shows bare panes. Make it with definePage from " +
-            "jali-layout/page.",
+          devMessage(
+            "J101",
+            "this page has no parts to render it, so <JaliView> shows bare panes. Make it with definePage from jali-layout/page",
+          ),
         );
     } catch {
       /* no `process`: production */

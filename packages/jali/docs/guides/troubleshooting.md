@@ -6,7 +6,7 @@ Each problem below starts with what you see, then says why and how to fix it. Qu
 
 ## Nothing shows, or every pane is collapsed
 
-**You see:** an empty area, and in development `Jali: the panes measure 0 pixels high, so every pane is collapsed`.
+**You see:** an empty area, and in development `Jali J103: the panes measure 0 pixels high, so every pane is collapsed`.
 
 **Why:** Jali fills the box you give it, and the box has no height.
 
@@ -85,9 +85,11 @@ Each problem below starts with what you see, then says why and how to fix it. Qu
 
 In development, Jali warns once for each mistake it can catch early. A production build (`NODE_ENV=production`) drops these checks and their words.
 
+Each message starts with a code and ends with a link to it here: `Jali J103: the panes measure 0 pixels high, … (…/guides/troubleshooting#j103)`. A code never changes meaning, so you can search for it.
+
 ### Options Jali doesn't know
 
-`createJali`, `definePane`, `definePage` and `<Activity>` warn for each option they don't know (and `createJali` for each renamed message), so an options object built at run time can't silently fall back to defaults. Each starts `Jali: <function> has no option "<name>"`, and ends with where the option went, or `, and ignores it` for any other unknown option:
+`createJali`, `definePane`, `definePage` and `<Activity>` warn for each option they don't know (and `createJali` for each renamed message), so an options object built at run time can't silently fall back to defaults. Each starts `Jali J001: <function> has no option "<name>"` (<span id="j001">J001</span>; a renamed message is <span id="j002">J002</span>), and ends with where the option went, or `, and ignores it` for any other unknown option:
 
 | Option given | Warning ends with |
 |---|---|
@@ -104,17 +106,26 @@ In development, Jali warns once for each mistake it can catch early. A productio
 | `createJali({ messages: { workspace } })` | `moved to messages.panes` |
 | `createJali({ messages: { announcements: { singleOn } } })`, `singleOff`, `notInvestigating` | `moved to messages.announcements.onePaneOn` (and `onePaneOff`, `nothingOpened`) |
 | `createJali({ messages: { page: { investigation } } })`, `investigating` | `moved to messages.page.openedLabel` (and `openedCount`) |
-| `<Activity a>` (a prop: `Jali: Activity has no prop "a"`) | `a is activity (<Activity activity={…} />)` |
+| `<Activity a>` (a prop: `Jali J001: Activity has no prop "a"`) | `a is activity (<Activity activity={…} />)` |
 
 ### Other warnings
 
-| Message starts with | What to do |
-|---|---|
-| `Jali: two Jali roots on this page share the id` | Give each instance its own `createJali({ id })` |
-| `Jali: two instances on this page are both named` | Give each its own `label` (or `aria-label`) |
-| `Jali: kind "…" is defined twice` | Each kind name once in `panes` |
-| `Jali: two presets have the id` | Give each preset its own `id` |
-| `Jali: there is no preset` | `preset` must name one of `presets` |
-| `Jali: usePane(…) is called in a pane of kind` | Call `usePane(kind)` with the kind of the pane it renders in, or `usePane()` |
-| `Jali: this page has no parts to render it` | Make the page with `definePage` from `jali-layout/page` |
-| `Jali: pane … failed` | A pane's component threw; pass `onPaneError` to report it |
+| Code | Says | What to do |
+|---|---|---|
+| <span id="j003">J003</span> | `kind "…": width.min … is left out` | A kind's sizes contradict each other (a `min` above its `max`): fix the kind's `width` or `height` |
+| <span id="j004">J004</span> | `kind "…" is defined twice` | Each kind name once in `panes` |
+| <span id="j005">J005</span> | `keyboard.scope is "page" or "local"` | Pass one of the two |
+| <span id="j006">J006</span> | `two presets have the id` | Give each preset its own `id` |
+| <span id="j007">J007</span> | `there is no preset` | `preset` must name one of `presets` |
+| <span id="j008">J008</span> | `pane … failed` | A pane's component threw; pass `onPaneError` to report it |
+| <span id="j009">J009</span> | `"…" never moves anything, but moved panes` | A bug in Jali: report it, with the layout and the action |
+| <span id="j010">J010</span> | `the layout given can't be shown` | The reason follows it; the instance opens on a preset or its page instead |
+| <span id="j011">J011</span> | `the layout is one a link can't reopen` | The starting layout is past a link's limits (see [URL and routers](url-and-routers.md)); the address is left as it was |
+| <span id="j012">J012</span> | `the browser refused a history write` | Too many writes too fast; the address catches up at the next one |
+| <span id="j013">J013</span> | `the key "…" for … is ignored` | A binding in `keyboard.keymap` that can't be parsed or is taken; pass `keyboard.onInvalid` to handle these yourself |
+| <span id="j101">J101</span> | `this page has no parts to render it` | Make the page with `definePage` from `jali-layout/page` |
+| <span id="j102">J102</span> | `usePane(…) is called in a pane of kind` | Call `usePane(kind)` with the kind of the pane it renders in, or `usePane()` |
+| <span id="j103">J103</span> | `the panes measure 0 pixels high` | Give `<JaliRoot>` (or what holds `<JaliView />`) a height; see [Nothing shows](#nothing-shows-or-every-pane-is-collapsed) |
+| <span id="j104">J104</span> | `two Jali roots on this page share the id` | Give each instance its own `createJali({ id })` |
+| <span id="j105">J105</span> | `a useDerived value changed when only a drag's pointer moved` | For adapter code: a `useDerived` must not read `dnd` |
+| <span id="j106">J106</span> | `two instances on this page are both named` | Give each its own `label` (or `aria-label`) |

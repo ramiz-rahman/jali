@@ -4,6 +4,7 @@
  * `createJali`, `definePane` and `definePage` call `warnUnknown` inside their `process.env.NODE_ENV` test, so a
  * production build drops the call, these lists and their words (`tooling/size.mjs` checks this file never ships).
  */
+import { devMessage } from "./dev-message";
 
 /** Options removed or renamed since 3a, and where each went. */
 const MOVED: Record<string, Record<string, string>> = {
@@ -134,7 +135,10 @@ export function warnUnknown(
     if (said.has(id)) continue;
     said.add(id);
     console.warn(
-      `Jali: ${what} has no ${what === "Activity" ? "prop" : "option"} "${key}"${moved ? `: ${moved}` : ", and ignores it"}`,
+      devMessage(
+        "J001",
+        `${what} has no ${what === "Activity" ? "prop" : "option"} "${key}"${moved ? `: ${moved}` : ", and ignores it"}`,
+      ),
     );
   }
 }
@@ -150,6 +154,8 @@ function warnMessages(messages: Record<string, unknown>): void {
     const id = `createJali.messages.${name}`;
     if (!to || said.has(id)) continue;
     said.add(id);
-    console.warn(`Jali: createJali has no option "messages.${name}": moved to messages.${to}`);
+    console.warn(
+      devMessage("J002", `createJali has no option "messages.${name}": moved to messages.${to}`),
+    );
   }
 }
