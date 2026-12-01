@@ -110,8 +110,9 @@ export function startUi(
   window.addEventListener("beforeunload", onUnload);
   // A save still waiting when the page goes away (a reload, a closed tab, a phone switching apps) is made now, so a
   // draft typed just before is kept. `pagehide` is the page leaving; a hidden page may never come back to run a timer.
+  // Whether or not a save is waiting: pane state set before this start (a pane's own mount effect runs before the
+  // instance's) has no timer, and the flush writes only what changed since the last save, so it costs nothing else.
   const saveNow = () => {
-    if (saveTimer === undefined) return;
     clearTimeout(saveTimer);
     saveTimer = undefined;
     flushPaneState(store);

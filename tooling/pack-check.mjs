@@ -267,18 +267,30 @@ jali.destroy();
 import { createElement as h } from "react";
 import { renderToString } from "react-dom/server";
 import { JSDOM } from "jsdom";
-import { createJali, memoryLocation, memoryStorage, row } from "jali-layout";
-import { JaliRoot, definePane } from "jali-layout/react";
+import { useEffect } from "react";
+import { createJali, memoryLocation, memoryStorage, pane, row } from "jali-layout";
+import { JaliRoot, definePane, usePaneState } from "jali-layout/react";
 import { urlSync } from "jali-layout/url";
 import { defaultFeatures } from "jali-layout/features";
 
 const note = definePane("note", { params: { id: Number }, title: ({ id }) => "Note " + id,
   Component: ({ params }) => h("p", null, "Note body " + params.id) });
-const make = () => createJali({ panes: [note], layout: row(note({ id: 1 }), note({ id: 2 })),
-  features: [...defaultFeatures(), urlSync({ location: memoryLocation() })], storage: memoryStorage(),
+// A draft the browser keeps (usePaneState): a returning reader's, which the server can't know.
+let typing = false;
+const draft = definePane("draft", { params: { id: Number }, title: "Draft",
+  Component: () => {
+    const [text, setText] = usePaneState("draft", "");
+    // Typed as it mounts: before the instance starts, so no save is waiting for it when it unmounts.
+    useEffect(() => { if (typing) setText("kept draft"); }, []);
+    return h("p", null, "Draft: " + (text || "(empty)"));
+  } });
+const make = (storage = memoryStorage()) => createJali({ panes: [note, draft],
+  layout: row(pane(draft({ id: 1 }), { id: "d" }), note({ id: 2 })),
+  features: [...defaultFeatures(), urlSync({ location: memoryLocation() })], storage,
   size: { width: 1200, height: 800 },
   moveFocus: false });
 const html = renderToString(h(JaliRoot, { jali: make() }));
+if (!html.includes("Draft: (empty)")) throw new Error("the server render lacks the draft pane");
 if (!html.includes("Note body 2")) throw new Error("the server render lacks the panes");
 const dom = new JSDOM("<!doctype html><div id=root>" + html + "</div>", { pretendToBeVisual: true });
 const quiet = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
@@ -286,19 +298,37 @@ for (const k of ["window", "document", "HTMLElement", "Element", "Node", "Mutati
   "requestAnimationFrame", "cancelAnimationFrame"])
   Object.defineProperty(globalThis, k, { value: dom.window[k], configurable: true, writable: true });
 dom.window.matchMedia ??= quiet;
+// jsdom lays nothing out: every element is the window's size, so the panes have room to show their content.
+for (const [k, v] of [["clientWidth", 1212], ["clientHeight", 812]])
+  Object.defineProperty(dom.window.HTMLElement.prototype, k, { get: () => v, configurable: true });
 globalThis.matchMedia = dom.window.matchMedia;
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
-const { hydrateRoot } = await import("react-dom/client");
+const { createRoot, hydrateRoot } = await import("react-dom/client");
 const { act } = (await import("react")).default;
+// An earlier visit: the reader typed a draft, which is kept when the workspace goes away.
+const kept = memoryStorage();
+const earlier = document.createElement("div");
+earlier.style.height = "800px";
+document.body.append(earlier);
+const visit = make(kept);
+const first = createRoot(earlier);
+typing = true;
+await act(async () => first.render(h(JaliRoot, { jali: visit })));
+typing = false;
+await act(async () => first.unmount());
+visit.destroy();
+earlier.remove();
 const errors = [];
 await act(async () => {
-  hydrateRoot(document.getElementById("root"), h(JaliRoot, { jali: make() }), {
+  hydrateRoot(document.getElementById("root"), h(JaliRoot, { jali: make(kept) }), {
     onRecoverableError: (e) => errors.push(String(e)),
   });
 });
 if (errors.length) throw new Error("hydration recovered from: " + errors.join("; "));
-if (!document.body.textContent.includes("Note body 1")) throw new Error("hydration lost the panes");
-console.log("pack-check: rendered on the server and hydrated, with no mismatch");
+if (!document.body.textContent.includes("Note body 2")) throw new Error("hydration lost the panes");
+if (!document.body.textContent.includes("Draft: kept draft"))
+  throw new Error("hydration lost the draft the browser kept");
+console.log("pack-check: rendered on the server and hydrated a returning reader's draft, with no mismatch");
 `,
   );
   try {

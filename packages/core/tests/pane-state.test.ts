@@ -307,3 +307,21 @@ describe("a write meant for the object a pane showed", () => {
     expect(stateOf(t, "a")).toEqual({ draft: "for order 5" });
   });
 });
+
+describe("pane state set before the instance starts", () => {
+  // A pane's own mount effect runs before `<JaliRoot>`'s, which starts the instance: no save was waiting for it.
+  it("is saved when the instance stops, and when the page goes away", () => {
+    for (const leave of [
+      (stop: () => void) => stop(),
+      () => void window.dispatchEvent(new Event("pagehide")),
+    ]) {
+      const storage = shared().port;
+      const a = tab(two, storage);
+      a.actions.setPaneState("a", "draft", "typed as it mounted");
+      const stop = a.jali.start();
+      leave(stop);
+      expect(stateOf(tab(two, storage), "a")).toEqual({ draft: "typed as it mounted" });
+      a.jali.destroy();
+    }
+  });
+});
