@@ -376,7 +376,7 @@
    */
   .showcase-stage {
     --w: 1000px;
-    --h: 656px;
+    --h: 646px;
     --s: tan(atan2(100cqw, var(--w)));
     position: relative;
     width: 100%;
@@ -407,7 +407,7 @@
   :root[data-theme="dark"] .showcase-slot {
     filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.5));
   }
-  /* 740 × 405 drawn (the slimmer lid below): 1199 × 656, from 0, its right sixth past the card's edge. */
+  /* 740 × 399 drawn (the Air below): 1199 × 646, from 0, its right sixth past the card's edge. */
   .showcase-slot[data-slot="laptop"] {
     --x: 0px;
     --k: 1.62;
@@ -420,17 +420,42 @@
     --z: 2;
   }
   /*
-   * A current MacBook Pro's lid: devices.css draws an older one, with a wide bezel and a deep chin under the screen.
-   * The same screen (600 × 375) in a 5 px bezel and a 9 px chin; the device is 29 px shorter for it.
+   * A MacBook Air: devices.css draws an older MacBook Pro, with a wide bezel, a deep chin under the screen and a thick
+   * base on feet. The same screen (600 × 375) in a 5 px bezel, a 9 px chin and a hairline edge, on a base about half as
+   * thick, with a shallower notch and no feet.
    */
   .showcase .device-macbook-pro {
-    height: 405px;
+    height: 399px;
   }
   .showcase .device-macbook-pro .device-frame {
     width: 610px;
     height: 389px;
     padding: 5px 5px 9px;
     border-radius: 16px;
+    box-shadow: inset 0 0 0 1px #c8cacb;
+  }
+  :root[data-theme="dark"] .showcase .device-macbook-pro .device-frame {
+    box-shadow: inset 0 0 0 1px #767a7d;
+  }
+  .showcase .device-macbook-pro .device-power {
+    height: 13px;
+    margin-top: -6px;
+    border-width: 1px 1px 0;
+    border-radius: 2px 2px 9px 9px;
+    box-shadow: inset 0 -2px 5px 0 #a4a8ac;
+  }
+  :root[data-theme="dark"] .showcase .device-macbook-pro .device-power {
+    box-shadow: inset 0 -2px 5px 0 #3a3c3e;
+  }
+  .showcase .device-macbook-pro .device-power::after {
+    height: 5px;
+    width: 96px;
+    margin-left: -48px;
+    border-radius: 0 0 6px 6px;
+    box-shadow: inset 0 0 3px 1px #babdbf;
+  }
+  .showcase .device-macbook-pro .device-power::before {
+    display: none;
   }
   .showcase .device-macbook-pro .device-frame::after {
     width: 606px;
@@ -521,9 +546,9 @@
     }
     /* Closer in: the laptop runs further off the card, and the phone, the size a phone reader knows, is larger. */
     .showcase-stage {
-      --h: 770px;
+      --h: 758px;
     }
-    /* 1406 × 770 drawn. */
+    /* 1406 × 758 drawn. */
     .showcase-slot[data-slot="laptop"] {
       --k: 1.9;
     }
