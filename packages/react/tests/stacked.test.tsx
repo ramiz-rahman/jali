@@ -5,7 +5,8 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, type PhoneOptions } from "@jali/core";
-import { STACK_GAP, frames, storeOf } from "@jali/core/adapter";
+import { storeOf } from "@jali/core/adapter";
+import { STACK_GAP, frames } from "../../core/src/present/frames";
 import { JaliRoot, definePane } from "@jali/react";
 import { defaultFeatures, urlSync } from "./features";
 

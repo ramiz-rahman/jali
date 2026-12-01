@@ -27,7 +27,7 @@ import {
 export type ScreenDirection = "left" | "right" | "up" | "down";
 
 /** Direction as a word: "up", "down", "left", "right", "into the centre". */
-export const dirWord = (d: Edge | "centre") =>
+const dirWord = (d: Edge | "centre") =>
   d === "top" ? "up" : d === "bottom" ? "down" : d === "centre" ? "into the centre" : d;
 
 const panes = (n: number) => (n === 1 ? "pane" : "panes");
@@ -489,7 +489,7 @@ const panesArea = {
 
 /** English for every instance, without a curated page's words (those come with `definePage`; page-messages.ts) or a
  *  feature's (each feature brings its own; feature-messages.ts). */
-export const baseEn = {
+const baseEn = {
   announcements,
   toasts,
   drop,

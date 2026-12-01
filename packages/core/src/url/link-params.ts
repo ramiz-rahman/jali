@@ -32,7 +32,7 @@ function mapRefs(layout: Layout, fn: (ref: ObjectRef, id: string) => ObjectRef):
 const written = (k: PaneKind) => (k.unlinked ? [...(k.appOnly ?? []), ...k.unlinked] : k.appOnly);
 
 /** `ref` as a link carries it: without its kind's app-only and `link: false` params. The same ref when it has none. */
-export function linkRef(kinds: KindRegistry, ref: ObjectRef): ObjectRef {
+function linkRef(kinds: KindRegistry, ref: ObjectRef): ObjectRef {
   return dropParams(kinds, ref, written);
 }
 

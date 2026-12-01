@@ -13,7 +13,8 @@ import {
   type PaneButtons,
   type Allow,
 } from "@jali/core";
-import { CHROME, buttonsOf, storeOf } from "@jali/core/adapter";
+import { buttonsOf, storeOf } from "@jali/core/adapter";
+import { CHROME } from "../../core/src/present/chrome";
 import { JaliRoot, definePane } from "@jali/react";
 import { defaultFeatures, popOut, urlSync } from "./features";
 

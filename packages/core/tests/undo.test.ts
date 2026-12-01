@@ -15,7 +15,8 @@ import {
   type LayoutInput,
   type ObjectRef,
 } from "@jali/core";
-import { paneStateFor, storeOf, layout as L } from "@jali/core/adapter";
+import { storeOf, layout as L } from "@jali/core/adapter";
+import { paneStateFor } from "../src/state/pane-state";
 import { createTestStore } from "./fixtures/workspace";
 import type { JaliStore } from "../src/state/store";
 

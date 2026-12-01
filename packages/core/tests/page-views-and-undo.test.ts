@@ -18,9 +18,9 @@ import {
   layout as L,
   paneDomId,
   paneMenuOf,
-  paneStateFor,
   storeOf,
 } from "@jali/core/adapter";
+import { paneStateFor } from "../src/state/pane-state";
 import { answerDiscard, discardQuestion, reportUnsaved } from "@jali/core/testing";
 import { urlSync } from "../src/url/feature";
 import { withInput } from "../src/dom/input";

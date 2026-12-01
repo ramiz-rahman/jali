@@ -84,7 +84,7 @@ function acrossFold(
  *  never covers a row or a control of either pane, and is still 24px tall (WCAG 2.5.8). */
 export const STACK_GAP = 24;
 /** The room between stacked view's two panes in an instance with this gap: the gap, or STACK_GAP if that is more. */
-export const stackGap = (gap: number) => Math.max(gap, STACK_GAP);
+const stackGap = (gap: number) => Math.max(gap, STACK_GAP);
 
 /**
  * Stacked view's split of a height (no fold): the band between the two panes, which the divider fills. The top pane

@@ -4,7 +4,8 @@
  */
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryStorage, row } from "@jali/core";
-import { isDev, storeOf } from "@jali/core/adapter";
+import { storeOf } from "@jali/core/adapter";
+import { isDev } from "../src/dev";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };
 const make = () =>

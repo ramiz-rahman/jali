@@ -6,7 +6,8 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, listCommands, memoryStorage, pane, row } from "@jali/core";
-import { definePageEngine as definePage, storeOf, tabMenuOf } from "@jali/core/adapter";
+import { definePageEngine as definePage, storeOf } from "@jali/core/adapter";
+import { tabMenuOf } from "../src/commands/tab-menu";
 
 const ticket = { kind: "ticket", title: "Ticket", params: { id: String }, width: { min: 200 } };
 const launcher = { kind: "launcher", title: "New", scratch: true, width: { min: 200 } };

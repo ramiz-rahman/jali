@@ -21,7 +21,7 @@ export type HeldStates = Record<NodeId, Record<string, Record<string, unknown>>>
  * for keeping the newest when there are more than the cap. A new key name, not only a new shape: a tab of a build from before 22 Nov
  * 2026 writes the old keys, which this one never reads, so an old tab can't attach its values to a newer tab's objects.
  */
-export const PANE_STATE_KEY = "pane-state@2";
+const PANE_STATE_KEY = "pane-state@2";
 /** The two keys before 22 Nov 2026 (values, and the objects they belonged to): dropped, never read. */
 const OLD_KEYS = ["pane-state", "pane-state-of"];
 /** The most records kept: past it the oldest go, so a person's storage never fills with closed panes' state. */

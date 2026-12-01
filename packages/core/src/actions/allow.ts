@@ -27,18 +27,6 @@ export type PaneControl =
   | "pin"
   | "popOut";
 
-export const PANE_CONTROLS: readonly PaneControl[] = [
-  "open",
-  "close",
-  "tuck",
-  "maximise",
-  "fullScreen",
-  "move",
-  "resize",
-  "pin",
-  "popOut",
-];
-
 /** `false` turns a control off; `true` (or leaving it out) leaves it to the other levels. */
 export type PaneAllow = Partial<Record<PaneControl, boolean>>;
 

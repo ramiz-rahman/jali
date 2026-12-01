@@ -17,11 +17,11 @@ import {
 import {
   createPaneKinds,
   defineKind,
-  parseParams,
   toLayout,
   type PaneKindBase,
   layout,
 } from "@jali/core/adapter";
+import { parseParams } from "../src/kinds/params";
 import { urlSync } from "../src/url/feature";
 
 type Schema<O> = StandardSchemaV1<unknown, O>;

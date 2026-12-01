@@ -8,17 +8,9 @@ import { join, relative } from "node:path";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row, type JaliOptions } from "@jali/core";
-import {
-  activeTabId,
-  flashTab,
-  focusShelfChip,
-  isDividerDragging,
-  noDom,
-  shownShelf,
-  storeOf,
-  tabDropAt,
-  type DomPort,
-} from "@jali/core/adapter";
+import { flashTab, isDividerDragging, storeOf, tabDropAt, type DomPort } from "@jali/core/adapter";
+import { activeTabId, focusShelfChip, shownShelf } from "../../core/src/dom/focus";
+import { noDom } from "../../core/src/dom/port";
 import { JaliRoot, definePane } from "@jali/react";
 import { reactDom } from "../src/dom/port";
 import { defaultFeatures, urlSync } from "./features";

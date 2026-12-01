@@ -4,19 +4,10 @@
  * made before the change still opening as they did.
  */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import {
-  storeOf,
-  toLayout,
-  layout,
-  buildSearch,
-  createPaneKinds,
-  decodeRef,
-  encodeRef,
-  loadPrefs,
-  parseParams,
-  readSearch,
-  savePrefs,
-} from "@jali/core/adapter";
+import { storeOf, toLayout, layout, buildSearch, createPaneKinds } from "@jali/core/adapter";
+import { decodeRef, encodeRef, readSearch } from "../../core/src/url/search";
+import { loadPrefs, savePrefs } from "../../core/src/page/prefs";
+import { parseParams } from "../../core/src/kinds/params";
 import { afterEach, beforeAll, describe, expect, expectTypeOf, it } from "vite-plus/test";
 import {
   createJali,

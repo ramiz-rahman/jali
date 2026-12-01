@@ -218,12 +218,6 @@ export const isCharacterKey = (c: Chord) =>
   !c.alt &&
   (/^(Key|Digit)/.test(c.key) || !!PUNCT_LABEL[c.key] || c.key === " ");
 
-/** Text fields, editable regions and selects: native typing and editing keys live here. */
-export function isEditable(t: EventTarget | null) {
-  const el = t as HTMLElement | null;
-  return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName ?? ""));
-}
-
 /** Modifier keys pressed on their own (they start a chord; they are never one). */
 export const isModifierKey = (e: KeyboardEvent) =>
   /^(Meta|Control|Alt|Shift|AltGraph|OS|CapsLock|Fn)$/.test(e.key);

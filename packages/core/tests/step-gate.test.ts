@@ -25,10 +25,10 @@ import {
   commandDefsOf,
   definePageEngine as definePage,
   paneMenuOf,
-  STEPS,
   storeOf,
-  tabMenuOf,
 } from "@jali/core/adapter";
+import { STEPS } from "../src/actions";
+import { tabMenuOf } from "../src/commands/tab-menu";
 import { urlSync } from "../src/url/feature";
 
 const card = { kind: "card", title: "Card", params: { id: Number }, width: { min: 280 } };

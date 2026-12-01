@@ -59,7 +59,7 @@ export interface FeatureServices {
 export type AdapterParts = Readonly<Record<string, unknown>>;
 
 /** The feature `id` of an instance, if it has it. */
-export const featureOf = (env: Pick<Env, "features">, id: FeatureId): Feature | undefined =>
+const featureOf = (env: Pick<Env, "features">, id: FeatureId): Feature | undefined =>
   env.features?.find((f) => f.id === id);
 
 /** Whether the instance has the feature `id`: a step or a command of a feature is there only with it. */

@@ -3,7 +3,7 @@
  * on purpose: update the list, and the docs and changelog with it. "@jali/core/adapter" is for adapters: only its
  * shape is checked here (an explicit list of names).
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, expectTypeOf, it } from "vite-plus/test";
 import * as core from "@jali/core";
@@ -158,6 +158,48 @@ describe("public API", () => {
       'export * from "./index";',
       'export * as layout from "./layout";',
     ]);
+  });
+
+  // The adapter entry is a contract for framework adapters, not a way into the core for tests: a name in it beyond the
+  // public API is one an adapter, an entry of the package, the docs site, an example or the tooling (the size gate)
+  // uses. A test reaches an
+  // internal from its own module (../src/…), so the entry never grows for one.
+  it("@jali/core/adapter lists only what something outside the core uses", () => {
+    const root = join(import.meta.dirname, "../../..");
+    const source = readFileSync(join(root, "packages/core/src/adapter.ts"), "utf8");
+    const listed = [...source.matchAll(/export\s*(?:type\s*)?\{([^}]*)\}/g)].flatMap((m) =>
+      m[1]!
+        .split(",")
+        .map((s) =>
+          s
+            .trim()
+            .replace(/^type /, "")
+            .split(/\s+as\s+/)
+            .at(-1)!
+            .trim(),
+        )
+        .filter(Boolean),
+    );
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        const p = join(dir, e.name);
+        if (e.isDirectory()) return e.name === "node_modules" || e.name === "dist" ? [] : files(p);
+        return /\.(tsx?|mdx)$/.test(e.name) && !/\.test\./.test(e.name) ? [p] : [];
+      });
+    const users = [
+      "packages/react/src",
+      "packages/jali/src",
+      "apps/docs/src",
+      "tooling",
+      ...readdirSync(join(root, "examples")).map((e) => `examples/${e}/src`),
+    ]
+      .map((d) => join(root, d))
+      .filter((d) => existsSync(d))
+      .flatMap(files)
+      .map((f) => readFileSync(f, "utf8"))
+      .join("\n");
+    const unused = listed.filter((name) => !new RegExp(`\\b${name}\\b`).test(users));
+    expect(unused).toEqual([]);
   });
 
   it("a URL writer reads the address's share of the state, not the workspace's whole state", () => {

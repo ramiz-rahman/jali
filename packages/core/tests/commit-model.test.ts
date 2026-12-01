@@ -18,7 +18,8 @@ import {
   type ActionResult,
   type JaliOptions,
 } from "@jali/core";
-import { paneStateFor, storeOf } from "@jali/core/adapter";
+import { storeOf } from "@jali/core/adapter";
+import { paneStateFor } from "../src/state/pane-state";
 import { urlSync } from "../src/url/feature";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };

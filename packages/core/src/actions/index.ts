@@ -106,7 +106,7 @@ export type { PaneReport, PaneReportPatch } from "./content";
 export { mergeReports } from "./content";
 
 /** The curated page's steps (page/engine.ts), which the instance reaches through its page's engine. */
-export type PageSteps = Pick<
+type PageSteps = Pick<
   PageEngine,
   | "open"
   | "leave"

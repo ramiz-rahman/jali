@@ -12,9 +12,9 @@ import { SWITCHER_H } from "../tokens";
 import { shares } from "../layout/geometry/shares";
 
 /** Below this height, never stacked (Android's compact height: a phone held sideways). */
-export const STACK_MIN_HEIGHT = 480;
+const STACK_MIN_HEIGHT = 480;
 /** The shortest a stacked pane may be, unless its kind asks for more. */
-export const STACK_FLOOR = 200;
+const STACK_FLOOR = 200;
 
 export interface StackPair {
   /** Above, or (side by side, `axis: "row"`) at the start. */

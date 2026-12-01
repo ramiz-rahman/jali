@@ -7,7 +7,7 @@ import type { Layout, NodeId, PaneNode, UndoEntry } from "../layout/types";
 import { panes } from "../layout/tree/tree";
 import type { PaneKinds } from "../kinds/registry";
 
-export const UNDO_MAX = 20;
+const UNDO_MAX = 20;
 
 export const pushUndo = (stack: UndoEntry[], entry: UndoEntry) =>
   [...stack, entry].slice(-UNDO_MAX);

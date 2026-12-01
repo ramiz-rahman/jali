@@ -7,11 +7,11 @@ import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryStorage, pane, row, type JaliOptions, type Layout } from "@jali/core";
 import {
   buttonsOf,
-  CHROME,
   definePageEngine as definePage,
   layout as L,
   storeOf,
 } from "@jali/core/adapter";
+import { CHROME } from "../src/present/chrome";
 
 const free = { kind: "free", title: "Free", params: { id: Number }, width: { min: 400 } };
 const fixed = {

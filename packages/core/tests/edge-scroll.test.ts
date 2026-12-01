@@ -5,7 +5,8 @@
  */
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { column, createJali, memoryStorage, pane, row } from "@jali/core";
-import { edgeScroll, noDom, storeOf } from "@jali/core/adapter";
+import { edgeScroll, storeOf } from "@jali/core/adapter";
+import { noDom } from "../src/dom/port";
 
 const day = { kind: "day", title: "Day", params: { n: Number }, width: { min: 400 } };
 const days = (from: number, to: number) =>

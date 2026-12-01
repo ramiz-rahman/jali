@@ -15,18 +15,17 @@ import {
   type LayoutInput,
   type StoragePort,
 } from "@jali/core";
+import { objectKey, storeOf } from "@jali/core/adapter";
+import { browserStorage } from "../src/ports";
+import { flushPaneState } from "../src/boot";
 import {
-  browserStorage,
-  flushPaneState,
   loadPaneState,
   loadPaneStateOwners,
-  objectKey,
   paneStateFor,
   paneStateSync,
   savePaneState,
-  storeOf,
   PANE_STATE_MAX,
-} from "@jali/core/adapter";
+} from "../src/state/pane-state";
 import { urlSync } from "../src/url/feature";
 
 const order = { kind: "order", title: "Order", params: { id: Number }, width: { min: 200 } };

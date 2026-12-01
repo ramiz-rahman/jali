@@ -1,6 +1,5 @@
 /** DOM ids for a pane, prefixed with the instance's id so two instances on one page never share an id. */
 export const paneDomId = (scope: string, id: string) => `${scope}-pane-${id}`;
-export const paneTitleId = (scope: string, id: string) => `${scope}-pane-${id}-title`;
 
 /**
  * `value` as a quoted CSS string, for an attribute selector: `[data-tab=${cssString(id)}]`. Any text is safe in it (a

@@ -29,7 +29,7 @@ export type PaneActivity = "idle" | "loading" | "working" | "live" | "needs-you"
 
 /** Activities, most pressing first; `"idle"` is none of them. Live work is healthy and meant to go on, so it is the
  *  least pressing: a pane that is working or waiting for the person says so first. */
-export const ACTIVITY_URGENCY: readonly PaneActivity[] = [
+const ACTIVITY_URGENCY: readonly PaneActivity[] = [
   "error",
   "needs-you",
   "working",

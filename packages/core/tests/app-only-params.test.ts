@@ -14,7 +14,8 @@ import {
   type ParamsOf,
   type UrlState,
 } from "@jali/core";
-import { definePageEngine as definePage, layout, encodeRef, storeOf } from "@jali/core/adapter";
+import { definePageEngine as definePage, layout, storeOf } from "@jali/core/adapter";
+import { encodeRef } from "../src/url/search";
 import { definePane } from "./fixtures/kinds";
 import { defaultFeatures, urlSync } from "./fixtures/features";
 

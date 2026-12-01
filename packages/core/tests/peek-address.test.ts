@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row } from "@jali/core";
-import { definePageEngine as definePage, encodeRef, storeOf } from "@jali/core/adapter";
+import { definePageEngine as definePage, storeOf } from "@jali/core/adapter";
+import { encodeRef } from "../src/url/search";
 import { urlSync } from "../src/url/feature";
 
 const list = { kind: "list", title: "List", width: { min: 300 } };

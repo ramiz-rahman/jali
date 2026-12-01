@@ -1,7 +1,9 @@
 /** Folding screens: the hinge from viewport segments, and a pane each side of it. */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row } from "@jali/core";
-import { frames, hingeOf, storeOf } from "@jali/core/adapter";
+import { storeOf } from "@jali/core/adapter";
+import { frames } from "../src/present/frames";
+import { hingeOf } from "../src/present/stack";
 import { definePane } from "./fixtures/kinds";
 import { defaultFeatures, urlSync } from "./fixtures/features";
 

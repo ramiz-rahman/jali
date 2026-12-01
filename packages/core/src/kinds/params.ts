@@ -255,11 +255,6 @@ export function parseParams(
   return { params: out, problems };
 }
 
-/** `params` read with `types` (see `parseParams`). */
-export function readParams(types: ParamsDeclaration | undefined, params: Params): Params {
-  return parseParams(types, params).params;
-}
-
 /** What is wrong with a ref's params, in a sentence for logs and the layout validator; undefined when nothing is. */
 export function describeProblems(problems: readonly ParamProblem[]): string | undefined {
   if (!problems.length) return undefined;

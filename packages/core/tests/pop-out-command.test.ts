@@ -5,7 +5,8 @@
  */
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { createJali, listCommands, memoryStorage, pane, row, runCommand } from "@jali/core";
-import { commandDefsOf, popOutFeature, storeOf, type PopOutWindow } from "@jali/core/adapter";
+import { commandDefsOf, popOutFeature, storeOf } from "@jali/core/adapter";
+import { type PopOutWindow } from "../src/features/pop-out";
 
 const note = { kind: "note", title: "Note" };
 const fixed = { kind: "fixed", title: "Fixed", allow: { popOut: false } };

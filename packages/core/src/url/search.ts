@@ -16,7 +16,6 @@ export const PERSIST_MS = 120;
 /** The least time between two replaces: more in between wait, and only the latest is written. */
 export const REPLACE_MS = 250;
 export const BROKEN_KEY = "broken-layout";
-export { OPEN_MAX };
 
 /** The characters the ref text gives a meaning to, written `%XX` inside a kind, a key or a text value. */
 const escape = (text: string) =>

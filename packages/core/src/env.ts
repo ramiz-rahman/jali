@@ -21,7 +21,7 @@ export function titleOf(env: Env, node: PaneNode, titles?: Record<NodeId, string
 }
 
 /** What a pane shows, by name: the title its content set (useTitle), else its kind's title. Ignores views. */
-export const shownTitle = (env: Env, node: PaneNode, titles?: Record<NodeId, string>): string =>
+const shownTitle = (env: Env, node: PaneNode, titles?: Record<NodeId, string>): string =>
   own(titles, node.id) ?? env.kinds.title(node.ref);
 
 /** A layout the person can switch to from the bar or ⌘K ("Layout: One table"). `build` returns a fresh layout. */

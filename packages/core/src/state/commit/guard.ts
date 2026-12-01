@@ -61,7 +61,7 @@ export interface ConfirmState {
  * Panes with unsaved work that `next` would remove or point at another object: their content would unmount and the
  * work would be lost. A pane moved, tabbed, folded, tucked or hidden stays mounted, so it keeps its work.
  */
-export function wouldLoseWork(s: UiState, next: Layout): NodeId[] {
+function wouldLoseWork(s: UiState, next: Layout): NodeId[] {
   const dirty = Object.keys(s.unsaved);
   if (!dirty.length || next === s.layout) return [];
   const d = paneDiff(s.layout, next);
@@ -69,7 +69,7 @@ export function wouldLoseWork(s: UiState, next: Layout): NodeId[] {
 }
 
 /** Every pane `next` would remove or point at another object, with what it shows now (`beforeClose` is asked). */
-export function leavingPanes(s: UiState, next: Layout): CloseRequest["panes"] {
+function leavingPanes(s: UiState, next: Layout): CloseRequest["panes"] {
   if (next === s.layout) return [];
   return paneDiff(s.layout, next).leaving.map((p) => ({ pane: p.id, ref: p.ref }));
 }

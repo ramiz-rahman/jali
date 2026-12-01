@@ -1,7 +1,7 @@
 /** The reading direction an element is laid out in: its computed `direction` (an ancestor's `dir="rtl"`). */
 import type { Direction } from "../layout/types";
 
-export function readDirection(el: Element | null | undefined): Direction {
+function readDirection(el: Element | null | undefined): Direction {
   if (!el || typeof getComputedStyle === "undefined") return "ltr";
   return getComputedStyle(el).direction === "rtl" ? "rtl" : "ltr";
 }
@@ -27,7 +27,7 @@ export const directionOf = (fixed: Direction | undefined, el: Element | null | u
   fixed ?? readDirection(el);
 
 /** The arrow that moves forward in reading order along a row: → left to right, ← right to left. */
-export const forwardArrow = (dir: Direction) => (dir === "rtl" ? "ArrowLeft" : "ArrowRight");
+const forwardArrow = (dir: Direction) => (dir === "rtl" ? "ArrowLeft" : "ArrowRight");
 /** +1 for the arrow that moves forward along a row in `dir`, -1 for the one back, 0 for any other key. */
 export const inlineStep = (key: string, dir: Direction) =>
   key === forwardArrow(dir) ? 1 : key === "ArrowLeft" || key === "ArrowRight" ? -1 : 0;

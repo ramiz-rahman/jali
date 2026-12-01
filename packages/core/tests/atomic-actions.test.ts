@@ -8,7 +8,8 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, type JaliOptions } from "@jali/core";
-import { each, refuse, storeOf, toLayout } from "@jali/core/adapter";
+import { storeOf, toLayout } from "@jali/core/adapter";
+import { each, refuse } from "../src/state/commit/outcome";
 import { urlSync } from "../src/url/feature";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };

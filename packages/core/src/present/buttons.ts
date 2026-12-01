@@ -33,7 +33,7 @@ export type PaneButtons =
   | ((defaults: readonly PaneButton[], ctx: ButtonsContext) => readonly PaneButton[]);
 
 /** Jali's choice, where maximise is possible. Pop out is filtered out unless `allow.popOut` turns it on. */
-export const DEFAULT_BUTTONS: readonly PaneButton[] = ["tuck", "maximise", "popOut", "close"];
+const DEFAULT_BUTTONS: readonly PaneButton[] = ["tuck", "maximise", "popOut", "close"];
 
 /** What the pane is doing, as the header sees it. */
 export interface ButtonsState {

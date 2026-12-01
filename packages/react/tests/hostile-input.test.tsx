@@ -18,20 +18,17 @@ import {
   type ObjectRef,
 } from "@jali/core";
 import {
-  browserLocation,
   buildSearch,
   createPaneKinds,
-  createUrlSync,
-  decodeRef,
-  encodeRef,
   listCommands,
-  readSearch,
   storeOf,
-  structureKey,
-  urlKeys,
   toLayout,
   layout,
 } from "@jali/core/adapter";
+import { browserLocation } from "../../core/src/ports";
+import { createUrlSync } from "../../core/src/url/sync";
+import { decodeRef, encodeRef, readSearch, urlKeys } from "../../core/src/url/search";
+import { structureKey } from "../../core/src/url/sizes";
 import { JaliRoot, definePane, usePaneState } from "@jali/react";
 import { follow } from "../../core/src/actions/follow";
 import { defaultFeatures, noUrl, urlSync } from "./features";

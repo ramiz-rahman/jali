@@ -57,12 +57,6 @@ export function readItem(id: unknown, first: ItemId): ItemId | undefined {
   return id.trim() !== "" && Number.isFinite(n) ? n : undefined;
 }
 
-export function asItem(id: ItemId, first: ItemId): ItemId {
-  if (typeof first !== "number" || typeof id === "number") return id;
-  const n = Number(id);
-  return id.trim() !== "" && Number.isFinite(n) ? n : id;
-}
-
 /**
  * Where a page from `definePage` keeps its engine: the code that runs a curated page. It is on the page, not in the
  * instance, so an app without a page never ships it.

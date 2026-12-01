@@ -15,7 +15,8 @@ import {
   type Allow,
   type Feature,
 } from "@jali/core";
-import { can, storeOf, tabMenuOf } from "@jali/core/adapter";
+import { can, storeOf } from "@jali/core/adapter";
+import { tabMenuOf } from "../../core/src/commands/tab-menu";
 import { JaliRoot, definePane } from "@jali/react";
 import { defaultFeatures, popOut, urlSync } from "./features";
 

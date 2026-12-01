@@ -10,7 +10,7 @@ import type { Edge, PaneBox, Rect } from "../layout/types";
 import type { JaliStore } from "../state/store";
 import type { DndState } from "../state/types";
 
-export const DRAG_THRESHOLD = 4;
+const DRAG_THRESHOLD = 4;
 
 /** A tab dropped between its group's tabs: next to `tab`, on its `side` in reading order, ending at `index`. */
 export interface TabDrop {

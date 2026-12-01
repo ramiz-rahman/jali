@@ -7,7 +7,6 @@
  */
 import { column, optional, appOnly, pane, row, type ObjectRef, type ParamValue } from "@jali/core";
 import {
-  browserStorage,
   chooserFeature,
   createJaliStore,
   createPaneKinds,
@@ -15,10 +14,10 @@ import {
   paletteFeature,
   settingsFeature,
   toLayout,
-  type EnvOptions,
-  type StoreOptions,
   type JaliStore,
 } from "@jali/core/adapter";
+import { browserStorage } from "../../src/ports";
+import { type EnvOptions, type StoreOptions } from "../../src/state/store";
 
 type Kind = Parameters<ReturnType<typeof createPaneKinds>["register"]>[0];
 

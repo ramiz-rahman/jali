@@ -5,7 +5,8 @@
  */
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, type JaliOptions } from "@jali/core";
-import { loadPaneState, storeOf } from "@jali/core/adapter";
+import { storeOf } from "@jali/core/adapter";
+import { loadPaneState } from "../src/state/pane-state";
 import { FOLLOW_MS } from "../src/actions/follow";
 import { definePane } from "./fixtures/kinds";
 import { defaultFeatures, noUrl, urlSync } from "./fixtures/features";

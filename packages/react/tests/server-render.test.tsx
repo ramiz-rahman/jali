@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { createJali, memoryLocation, memoryStorage, pane, row, type JaliOptions } from "@jali/core";
-import { flushPaneState, saveSettings, storeOf } from "@jali/core/adapter";
+import { storeOf } from "@jali/core/adapter";
+import { flushPaneState } from "../../core/src/boot";
+import { saveSettings } from "../../core/src/state/settings";
 import { JaliRoot, definePane, useJaliShortcut, usePaneState } from "@jali/react";
 import { defaultFeatures, popOut, urlSync } from "./features";
 

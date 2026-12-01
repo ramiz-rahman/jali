@@ -5,7 +5,8 @@
  */
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row } from "@jali/core";
-import { browserLocation, buildSearch, storeOf } from "@jali/core/adapter";
+import { buildSearch, storeOf } from "@jali/core/adapter";
+import { browserLocation } from "../src/ports";
 import { urlSync } from "../src/url/feature";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };

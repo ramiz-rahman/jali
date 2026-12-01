@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryStorage, row, type Layout } from "@jali/core";
-import { structureKey, storeOf } from "@jali/core/adapter";
+import { storeOf } from "@jali/core/adapter";
+import { structureKey } from "../src/url/sizes";
 
 describe("host callbacks and ref equality", () => {
   it("a kind's identity that throws doesn't break open", () => {

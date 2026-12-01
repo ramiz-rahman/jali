@@ -174,7 +174,7 @@ const sameChord = (a: Chord, b: Chord) =>
   !!a.shift === !!b.shift;
 
 /** The default prefix every two-step default binding starts with. */
-export const DEFAULT_PREFIX = "Mod+K";
+const DEFAULT_PREFIX = "Mod+K";
 
 /** `binding` with its first step moved from the default prefix to `prefix`. */
 const withPrefix = (binding: KeyString, prefix: KeyString): KeyString =>

@@ -321,7 +321,7 @@ export function copyLink(jali: AnyJali): Promise<boolean> {
 }
 
 /** One pane off screen: show it. Several: move focus to the shelf toolbar (arrows choose, Enter shows). */
-export function revealFromShelf(store: JaliStore) {
+function revealFromShelf(store: JaliStore) {
   const items = store.model().resolved.shelf;
   if (items.length > 1 && focusShelfChip(store.dom))
     return store.announce(store.messages.announcements.shelfChoose(items.length));

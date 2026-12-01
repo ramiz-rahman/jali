@@ -6,13 +6,9 @@
  */
 import { describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, type JaliOptions } from "@jali/core";
-import {
-  can,
-  definePageEngine as definePage,
-  readSearch,
-  storeOf,
-  tabMenuOf,
-} from "@jali/core/adapter";
+import { can, definePageEngine as definePage, storeOf } from "@jali/core/adapter";
+import { readSearch } from "../src/url/search";
+import { tabMenuOf } from "../src/commands/tab-menu";
 import { urlSync } from "../src/url/feature";
 
 const card = { kind: "card", title: "Card", params: { id: Number }, width: { min: 260 } };

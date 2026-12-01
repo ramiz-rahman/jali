@@ -8,13 +8,10 @@ import { act, cleanup, render } from "@testing-library/react";
 import shelfCss from "../src/styles/shelf.css?raw";
 import chromeCss from "../src/styles/chrome.css?raw";
 import * as core from "@jali/core/adapter";
-import {
-  createUrlSync,
-  installKeyboard,
-  memoryLocation,
-  startUi,
-  type JaliStore,
-} from "@jali/core/adapter";
+import { memoryLocation, type JaliStore } from "@jali/core/adapter";
+import { createUrlSync } from "../../core/src/url/sync";
+import { installKeyboard } from "../../core/src/commands/keyboard";
+import { startUi } from "../../core/src/boot";
 import { createJali, row } from "@jali/core";
 import { JaliRoot, definePane } from "@jali/react";
 import { parseKeys } from "../../core/src/commands/format";

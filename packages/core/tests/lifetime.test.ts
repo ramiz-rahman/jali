@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row, type JaliOptions } from "@jali/core";
-import { createUrlSync, storeOf } from "@jali/core/adapter";
+import { storeOf } from "@jali/core/adapter";
+import { createUrlSync } from "../src/url/sync";
 import { urlSync } from "../src/url/feature";
 
 const item = { kind: "item", title: "Item", params: { id: Number }, width: { min: 200 } };

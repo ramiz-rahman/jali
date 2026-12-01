@@ -4,7 +4,8 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row, type LayoutInput } from "@jali/core";
-import { paneStateFor, savePaneState, storeOf } from "@jali/core/adapter";
+import { storeOf } from "@jali/core/adapter";
+import { paneStateFor, savePaneState } from "../src/state/pane-state";
 import { definePane } from "./fixtures/kinds";
 import { defaultFeatures, urlSync } from "./fixtures/features";
 

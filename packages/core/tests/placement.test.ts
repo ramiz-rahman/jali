@@ -4,17 +4,11 @@
  */
 import { describe, expect, it } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row } from "@jali/core";
-import {
-  CHROME,
-  STACK_GAP,
-  chromeOf,
-  SWITCHER_H,
-  defaultStackShare,
-  frames,
-  placement,
-  stackShare,
-  storeOf,
-} from "@jali/core/adapter";
+import { chromeOf, placement, storeOf } from "@jali/core/adapter";
+import { CHROME } from "../src/present/chrome";
+import { STACK_GAP, defaultStackShare, frames } from "../src/present/frames";
+import { SWITCHER_H } from "../src/tokens";
+import { stackShare } from "../src/present/stack";
 import { definePane } from "./fixtures/kinds";
 import { defaultFeatures, urlSync } from "./fixtures/features";
 

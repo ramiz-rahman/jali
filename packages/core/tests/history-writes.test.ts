@@ -18,14 +18,10 @@ import {
   type JaliOptions,
   type LocationPort,
 } from "@jali/core";
-import {
-  browserLocation,
-  createUrlSync,
-  edgeScroll,
-  noDom,
-  startDividerDrag,
-  storeOf,
-} from "@jali/core/adapter";
+import { edgeScroll, startDividerDrag, storeOf } from "@jali/core/adapter";
+import { browserLocation } from "../src/ports";
+import { createUrlSync } from "../src/url/sync";
+import { noDom } from "../src/dom/port";
 import { urlSync } from "../src/url/feature";
 
 afterEach(() => vi.useRealTimers());

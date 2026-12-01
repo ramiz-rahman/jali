@@ -6,7 +6,8 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { memo, useEffect, useState } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { lastPressedControl, trackInput, storeOf } from "@jali/core/adapter";
+import { lastPressedControl, storeOf } from "@jali/core/adapter";
+import { trackInput } from "../../core/src/dom/input";
 import { createJali, memoryLocation, memoryStorage, pane, row, type AnyJali } from "@jali/core";
 import { JaliRoot, definePane, useCommands, useHeaderActions, useUnsaved } from "@jali/react";
 import { defaultFeatures, urlSync } from "./features";
