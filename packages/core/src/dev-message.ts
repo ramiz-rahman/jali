@@ -46,7 +46,7 @@ export type DevCode =
   | "J106";
 
 /** Where each code is explained. */
-export const TROUBLESHOOTING = "https://jali.ramizrahman.com/guides/troubleshooting";
+const TROUBLESHOOTING = "https://jali.ramizrahman.com/guides/troubleshooting";
 
 /** A development message: its code, what happened and what to do, and where the code is explained. */
 export const devMessage = (code: DevCode, text: string): string =>
