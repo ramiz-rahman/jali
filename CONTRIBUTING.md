@@ -111,6 +111,14 @@ Tags `v*` can't be moved or deleted once pushed: a mistake is fixed by the next 
 - **Mutation testing on core:** `pnpm mutation:core` changes each line of `packages/core/src` that differs from origin/master in small ways and runs core's tests on each; a change no test fails on survives, and shows what the tests don't check. CI runs it on pull requests that change core and reports the score (no floor yet). It is slow: give it `--time-budget 10m` locally.
 - To see why something is flagged: `pnpm exec fallow dead-code --trace <file>:<export>`, `pnpm exec fallow explain <issue-type>`, `pnpm exec fallow health --targets` for what to refactor first.
 
+## Speed budgets
+
+Two tests hold Jali's speed, each judged against a reference job timed in the same run, so a busy machine doesn't fail
+them: fitting (`packages/core/src/layout/test/fit-scale.test.ts`: 200 panes, and how the cost grows) and an action
+(`packages/core/tests/action-cost.test.ts`: the mix a person makes all day, on 40 panes, from the call to its events).
+How often parts re-render is held by `packages/react/tests/render-counts.test.tsx`. Raising a speed budget needs the
+owner's approval, as a size budget does.
+
 ## Size budgets
 
 `tooling/size.mjs` holds a gzipped budget for every scenario (the floor, each feature on its own, the full app) and a list of files each must not ship. Budgets sit about 5% above what ships.
