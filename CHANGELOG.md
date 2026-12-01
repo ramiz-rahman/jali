@@ -6,6 +6,16 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
+### Fixes
+
+- An instance without a curated page leaves `page`, `item`, `tab` and `open` in the address to your app: its pagination and selected tab survive mounting Jali.
+- Unmounting `<JaliRoot>` (a route change) no longer rewrites the next route's address a moment later.
+- A page rendered on the server hydrates a returning visitor without a mismatch: settings, drafts and other pane state, a curated page's mode and dragged sizes come back once the panes have hydrated.
+- Pane state a pane sets as it mounts is kept when the workspace unmounts.
+- A curated page's item `0` reaches `allow.when` and `buttons`, as any other item does.
+- The type declarations name the DOM library they use, so a Node program on `jali-layout` typechecks without `lib: ["DOM"]`.
+- The npm README's first example gives its root a height, so its panes show.
+
 ## 0.2.0 · 30 Nov 2026
 
 The first release after 0.1.0 (0.1.1 was never published; its changes are here). For most apps, upgrading is changing the version: nothing an app writes with `createJali`, `definePane` and `<JaliRoot>` was removed. [Upgrading to 0.2.0](https://jali.ramizrahman.com/get-started/upgrading) goes through it in order; [docs/MIGRATION.md](https://github.com/ramiz-rahman/jali/blob/master/docs/MIGRATION.md#migrating-to-020) has every change with the code before and after.
