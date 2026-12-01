@@ -14,6 +14,7 @@
     "verify": "node tooling/verify.mjs",
     "test": "vp test run && vp test run --config apps/docs/vitest.config.ts && node tooling/docs-check.mjs && node tooling/agent-docs.mjs --check",
     "e2e": "playwright test",
+    "coverage": "cd packages/core && vp test run --coverage && cd ../react && vp test run --coverage",
     "test:e2e": "playwright test",
     "test:react18": "node tooling/test-react18.mjs",
     "screens": "SCREENS=1 playwright test",
@@ -36,11 +37,12 @@
     "netrunner": "vp dev examples/netrunner"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "5.1.0",
     "fallow": "3.47.0",
     "jsdom": "^31.0.1",
     "typescript": "^7.0.2",

@@ -25,6 +25,16 @@ export default defineConfig({
     testTimeout: 60_000,
     hookTimeout: 60_000,
     environment: "jsdom",
+    // `pnpm coverage`: what this package's own tests reach of its source (node_modules/.coverage/react/index.html).
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["**/*.test.*", "src/layout/test/**", "**/*.d.ts"],
+      reporter: ["text-summary", "html"],
+      // A floor just under today's: a change that leaves more of the source untested fails here.
+      thresholds: { statements: 89, branches: 84, functions: 87, lines: 90 },
+      reportsDirectory: "../../node_modules/.coverage/react",
+    },
     include: ["tests/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
   },
 } as any);
