@@ -376,7 +376,7 @@
    */
   .showcase-stage {
     --w: 1000px;
-    --h: 646px;
+    --h: 650px;
     --s: tan(atan2(100cqw, var(--w)));
     position: relative;
     width: 100%;
@@ -407,7 +407,7 @@
   :root[data-theme="dark"] .showcase-slot {
     filter: drop-shadow(0 14px 22px rgb(0 0 0 / 0.5));
   }
-  /* 740 × 399 drawn (the Air below): 1199 × 646, from 0, its right sixth past the card's edge. */
+  /* 740 × 401 drawn (the Air below): 1199 × 650, from 0, its right sixth past the card's edge. */
   .showcase-slot[data-slot="laptop"] {
     --x: 0px;
     --k: 1.62;
@@ -421,17 +421,17 @@
   }
   /*
    * A MacBook Air: devices.css draws an older MacBook Pro, with a wide bezel, a deep chin under the screen and a thick
-   * base on feet. The same screen (600 × 375) in a 5 px bezel, a 9 px chin and a hairline edge, on a base about half as
-   * thick, with a shallower notch and no feet.
+   * base on feet. The same screen (600 × 375) in a 7 px bezel and a 9 px chin, its top corners following the lid's
+   * (12 − 7 = 5 px), with a hairline edge, on a base about half as thick, with a shallower notch and no feet.
    */
   .showcase .device-macbook-pro {
-    height: 399px;
+    height: 401px;
   }
   .showcase .device-macbook-pro .device-frame {
-    width: 610px;
-    height: 389px;
-    padding: 5px 5px 9px;
-    border-radius: 16px;
+    width: 614px;
+    height: 391px;
+    padding: 7px 7px 9px;
+    border-radius: 12px;
     box-shadow: inset 0 0 0 1px #c8cacb;
   }
   :root[data-theme="dark"] .showcase .device-macbook-pro .device-frame {
@@ -458,19 +458,19 @@
     display: none;
   }
   .showcase .device-macbook-pro .device-frame::after {
-    width: 606px;
+    width: 610px;
     height: 10px;
-    border-radius: 0 0 16px 16px;
+    border-radius: 0 0 12px 12px;
   }
   .showcase .device-macbook-pro .device-header {
-    top: 7px;
+    top: 8px;
     height: 10px;
     width: 56px;
     margin-left: -28px;
   }
   .showcase .device-macbook-pro .device-screen {
     border-width: 1px;
-    border-radius: 11px 11px 0 0;
+    border-radius: 5px 5px 0 0;
   }
   :root[data-theme="dark"] .device img[data-shot="light"],
   :root:not([data-theme="dark"]) .device img[data-shot="dark"] {
@@ -546,9 +546,9 @@
     }
     /* Closer in: the laptop runs further off the card, and the phone, the size a phone reader knows, is larger. */
     .showcase-stage {
-      --h: 758px;
+      --h: 762px;
     }
-    /* 1406 × 758 drawn. */
+    /* 1406 × 762 drawn. */
     .showcase-slot[data-slot="laptop"] {
       --k: 1.9;
     }
