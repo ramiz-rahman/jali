@@ -52,6 +52,7 @@ import { startUi } from "../boot";
 import { createKeymap, PALETTE_ID, type Keymap, type KeyboardOptions } from "../commands/keymap";
 import { commandKeys } from "../commands/registry";
 import { resolveMessages, type MessageOverrides, type Messages } from "./messages";
+import { createHydration } from "./hydration";
 
 declare const process: { env: { NODE_ENV?: string } };
 
@@ -184,6 +185,17 @@ export interface JaliStore {
   destroy(): void;
   /** Whether `destroy()` has run: nothing it is asked to do lands any more. */
   ended(): boolean;
+  /** The state a server renders for this instance: the same options, with nothing this device kept (storage, the
+   *  system's theme, the page's direction). Set by `createJali`; worked out when first asked for. */
+  serverState?: () => UiState;
+  /** Hydrating a server's HTML: the store holds what the server rendered (`serverState`), so the first render agrees
+   *  with it, until `endHydration()`. Only once per instance (state/hydration.ts). */
+  beginHydration(): void;
+  /** Hydration is done: what this device kept (settings, a page's mode and layout, pane state, the system's theme and
+   *  the page's direction) comes back, in one change. A layout changed meanwhile is kept; the rest comes back still. */
+  endHydration(): void;
+  /** While hydrating, the state this device kept, which `endHydration` puts back; null otherwise. */
+  kept(): UiState | null;
 }
 
 /** The env: the options it takes as they were given, and what only the store can work out from them. */
@@ -410,6 +422,17 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
     },
     ctx,
     snapshot: () => snapshotOf(state),
+    beginHydration() {
+      if (life.ended()) return;
+      const server = hydration.begin(state);
+      // Not told: this runs as the first render starts, and every part reads the server's state from there.
+      if (server) state = server;
+    },
+    endHydration() {
+      const patch = hydration.end(state);
+      if (patch) store.set(patch);
+    },
+    kept: () => hydration.kept(),
     apply: (o, action) => commit(o, action),
     // Two things said in one action ("1 change discarded", then "Order 1 closed") are one announcement: subscribers
     // hear an action once it is done, so the live region reads both.
@@ -497,6 +520,7 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
     },
   };
   let stop: (() => void) | null = null;
+  const hydration = createHydration(() => store.serverState);
   /** What a step reads of `s`. The model is built when a step reads it: `apply` takes snapshots to read the kinds or
    *  the words, and resolving a layout nobody reads is work wasted. */
   function snapshotOf(s: UiState): Snapshot {

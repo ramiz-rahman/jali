@@ -4,9 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 // From Testing Library, as the other tests do: React exports `act` itself only from 18.3, and Jali supports 18.2.
 import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { createJali, memoryLocation, memoryStorage, row, type JaliOptions } from "@jali/core";
-import { storeOf } from "@jali/core/adapter";
-import { JaliRoot, definePane, useJaliShortcut } from "@jali/react";
+import { createJali, memoryLocation, memoryStorage, pane, row, type JaliOptions } from "@jali/core";
+import { flushPaneState, saveSettings, storeOf } from "@jali/core/adapter";
+import { JaliRoot, definePane, useJaliShortcut, usePaneState } from "@jali/react";
 import { defaultFeatures, popOut, urlSync } from "./features";
 
 const note = definePane("note", {
@@ -47,9 +47,19 @@ const slow = (() => {
   };
 })();
 
+/** A pane with a draft kept on the device (usePaneState). */
+const draft = definePane("draft", {
+  params: { id: Number },
+  title: ({ id }) => `Draft ${id}`,
+  Component: () => {
+    const [text] = usePaneState("draft", "");
+    return <p data-testid="draft">{`Draft: ${text || "(empty)"}`}</p>;
+  },
+});
+
 const make = (options: Partial<JaliOptions> = {}) =>
   createJali({
-    panes: [note, slow.kind],
+    panes: [note, slow.kind, draft],
     layout: row(note({ id: 1 }), note({ id: 2 })),
     features: [...defaultFeatures(), urlSync({ location: memoryLocation() })],
     storage: memoryStorage(),
@@ -166,6 +176,47 @@ describe("server rendering", () => {
       // And the workspace measured itself: jsdom lays nothing out, so it has no room. Its second pane pauses, which
       // is the update React 18 would have taken out on the pane's server markup.
       expect(storeOf(client).get().area).toEqual({ width: 0, height: 0 });
+    } finally {
+      restore();
+    }
+  });
+
+  // A returning reader: the browser kept a draft and a setting the server can't know. The first render is the
+  // server's, then what the browser kept comes back, with no mismatch and nothing erased.
+  it("hydrates a returning reader's saved draft and settings without a mismatch, then shows them", async () => {
+    const options: Partial<JaliOptions> = {
+      layout: row(pane(draft({ id: 1 }), { id: "d" }), note({ id: 2 })),
+    };
+    const kept = memoryStorage();
+    const before = make({ ...options, storage: kept });
+    storeOf(before).actions.setPaneState("d", "draft", "reply to customer 1");
+    flushPaneState(storeOf(before));
+    saveSettings(kept, { ...before.get().settings, boundary: "none" });
+    before.destroy();
+
+    const html = renderToString(<JaliRoot jali={make(options)} />);
+    expect(html).toContain("Draft: (empty)");
+
+    const { root, restore } = await browser(html);
+    try {
+      const { hydrateRoot } = await import("react-dom/client");
+      const recoverable = vi.fn();
+      const client = make({ ...options, storage: kept });
+      // Before it renders, the instance is the device's, as for a page rendered in the browser alone.
+      expect(client.get().settings.boundary).toBe("none");
+      const serverDraft = root.querySelector('[data-testid="draft"]');
+      await act(async () => {
+        hydrateRoot(root, <JaliRoot jali={client} />, { onRecoverableError: recoverable });
+      });
+      expect(recoverable).not.toHaveBeenCalled();
+      expect(root.querySelector('[data-testid="draft"]')).toBe(serverDraft);
+      expect(serverDraft?.textContent).toBe("Draft: reply to customer 1");
+      expect(client.get().settings.boundary).toBe("none");
+      // Nothing kept was written over while the server's state was on screen.
+      const again = make({ ...options, storage: kept });
+      expect(storeOf(again).get().paneState.d).toEqual({ draft: "reply to customer 1" });
+      again.destroy();
+      client.destroy();
     } finally {
       restore();
     }

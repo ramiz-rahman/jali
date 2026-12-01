@@ -8,12 +8,14 @@ import {
   useContext,
   useEffect,
   useId,
+  useSyncExternalStore,
   type ComponentType,
   type ReactNode,
 } from "react";
 import type { JaliStore } from "@jali/core/adapter";
 import type { ReactEnv } from "../define";
 import { reactDom } from "../dom/port";
+import { paneHydration } from "./pane-hydration";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
 declare const process: { env: { NODE_ENV?: string } };
@@ -64,11 +66,21 @@ function useDomScope(store: JaliStore) {
   }, [store, uid]);
 }
 
+const noSubscribe = () => () => {};
+const isClient = () => true;
+const isServer = () => false;
+
 export function StoreProvider({ store, children }: { store: JaliStore; children?: ReactNode }) {
   // The core finds React's elements through this port (dom/port.ts). Giving it is idempotent, so it is safe in render, and
   // it is in place before any effect or event of the instance runs. So is the DOM scope.
   store.dom.use(reactDom);
   useDomScope(store);
+  // Hydrating a server's HTML (React reads the server's snapshot only then, and on a server): every part renders the
+  // server's state, then what this device kept comes back once the panes have hydrated (workspace/element.ts; here
+  // too, for a provider with no view). Idempotent, so safe in render; a page rendered in the browser never holds.
+  const hydrating = !useSyncExternalStore(noSubscribe, isClient, isServer);
+  if (hydrating && typeof window !== "undefined") store.beginHydration();
+  useEffect(() => paneHydration(store).whenSettled(() => store.endHydration()), [store]);
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }
 

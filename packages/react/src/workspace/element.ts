@@ -16,12 +16,14 @@ export function useMeasure(store: JaliStore, hydrating: boolean) {
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // A paneHydration's `whenSettled` is the hold's `whenReady`.
-    return watchMeasure(
-      store,
-      el,
-      hydrating ? { held: { whenReady: paneHydration(store).whenSettled } } : {},
-    );
+    // A paneHydration's `whenSettled` is the hold's `whenReady`. What this device kept comes back first, before the
+    // first measure fits the layout to the window (state/hydration.ts).
+    const whenReady = (then: () => void) =>
+      paneHydration(store).whenSettled(() => {
+        store.endHydration();
+        then();
+      });
+    return watchMeasure(store, el, hydrating ? { held: { whenReady } } : {});
     // Once per store: whether it was hydrating is read when the element attaches.
     // oxlint-disable-next-line react/exhaustive-deps
   }, [store]);

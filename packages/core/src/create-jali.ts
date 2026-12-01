@@ -26,7 +26,7 @@ import type { PageBase } from "./page/definition";
 import type { BeforeClose } from "./state/commit/outcome";
 import type { Jali, PageOf } from "./state/instance";
 import { createJaliStore, type EnvOptions, type StoreOptions } from "./state/store";
-import { type UrlWriter } from "./state/types";
+import { type UiState, type UrlWriter } from "./state/types";
 import type { Feature } from "./features/feature";
 import { warnUnknown } from "./dev-options";
 import type { MessageOverrides } from "./state/messages";
@@ -286,6 +286,33 @@ export function resolveOptions(options: JaliOptions): { env: EnvOptions; store: 
 }
 
 /**
+ * The state a server renders for these options, for hydrating its HTML (`store.beginHydration`): the same options
+ * booted as a server boots them, with storage in memory (nothing this device kept), the address read but never
+ * written, no system dark theme and the direction given or left to right. Worked out once, when first asked for.
+ */
+function serverStateOf(env: EnvOptions, own: StoreOptions): () => UiState {
+  let state: UiState | undefined;
+  return () => {
+    if (state) return state;
+    const storage = memoryStorage();
+    // urlSync's reader, over storage in memory (a layout's sizes kept on this device are the device's); a writer of the
+    // host's own has nothing to read. Either way it writes nothing: the address is the instance's.
+    const reader = own.sync ? env.features?.find((f) => f.address)?.address?.(storage) : undefined;
+    const quiet = { write() {}, flush() {}, cancel() {}, drop() {} };
+    const server = createJaliStore(env, {
+      ...own,
+      storage,
+      url: undefined,
+      sync: reader ? { ...reader, ...quiet } : undefined,
+    });
+    boot(server);
+    state = { ...server.get(), systemDark: false, dir: env.dir ?? "ltr" };
+    server.destroy();
+    return state;
+  };
+}
+
+/**
  * An instance from its kinds and a layout. Its type comes from them: `jali.actions` takes refs of these kinds only,
  * events and the model say which kind, and `jali.page` is there only with a page.
  */
@@ -307,6 +334,8 @@ export function createJali<
   const { env, store: own } = resolveOptions(options);
   const store = createJaliStore(env, own);
   boot(store);
+  // Lazy: worked out only if a server's HTML hydrates (`<JaliRoot>` asks then).
+  store.serverState = serverStateOf(env, own);
   // Only now: putting the first layout in place closes nothing the person had.
   store.guard = options.beforeClose;
   return store.jali as unknown as Jali<RefOf<D | L>, PageOf<P>>;

@@ -50,6 +50,8 @@ export function boot(store: JaliStore) {
 /** Save pane state (and the objects it belongs to) now: what changed since the last save, over what other tabs saved
  *  meanwhile. Nothing is written when nothing changed. */
 export function flushPaneState(store: JaliStore) {
+  // While hydrating, the state is the server's, without what this device kept: never written over storage.
+  if (store.kept()) return;
   store.paneStates.flush(store.get());
 }
 
@@ -82,7 +84,10 @@ export function startUi(
       flushPaneState(store);
     }, 400);
   };
-  if (pageTheme) applyTheme(resolveTheme(prev.settings.theme, prev.systemDark));
+  // The person's theme from the start, even while hydrating (the server's state has neither their setting nor the
+  // system's): `<html>` is not part of what hydrates.
+  const theme = store.kept() ?? prev;
+  if (pageTheme) applyTheme(resolveTheme(theme.settings.theme, theme.systemDark));
   const offStore = store.subscribe(() => {
     const s = store.get();
     if (s.settings !== prev.settings) saveSettings(store.storage, s.settings);

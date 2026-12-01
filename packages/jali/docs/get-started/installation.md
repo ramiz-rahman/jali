@@ -160,6 +160,8 @@ Jali can also render on the server with `renderToString` or a streaming renderer
 
 On the server, storage is in memory, and the keys, Back and Forward, theme and saving don't start: `<JaliRoot>` starts them in the browser. A pane's own content renders on the server like any React component, so data it reads must be ready there too.
 
+What the browser kept from an earlier visit is not something the server can know: settings, drafts and other pane state, a curated page's mode, the sizes the person dragged, and the system's dark theme. While it hydrates, `<JaliRoot>` renders what the server rendered, then brings these back as soon as the panes have hydrated. A returning visitor gets no hydration mismatch, and nothing they kept is lost. A page rendered only in the browser (`createRoot`) has them from its first render.
+
 Other frameworks follow the same rules: React Router's framework mode, Remix and Astro's React islands all render a client component that makes the instance.
 
 ## TypeScript: register your instance
