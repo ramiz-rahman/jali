@@ -324,7 +324,7 @@ Keys: content first. Claim the keys you use with `event.preventDefault()` (J and
 
 - **`node`** (`PaneNode`, required): The layout node, with the full ref (`node.ref`). In the peek sheet, a node that is not in the layout.
 
-- **`paused`** (`boolean`, required): The pane is hidden: tabbed away, tucked, folded, or behind a maximised pane. Pause subscriptions and timers; keep state.
+- **`paused`** (`boolean`, required): The pane is out of sight: behind a tab, tucked, folded, behind a maximised pane, or scrolled out of its row. Pause subscriptions and timers; keep state.
 
 - **`focused`** (`boolean`, required): The pane has focus.
 
