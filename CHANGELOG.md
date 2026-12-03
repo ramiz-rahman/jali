@@ -6,6 +6,10 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
+### Fixes
+
+- F6 and ⇧F6 leave content marked `data-pane-keys="content"` even when the content claims them too, as a terminal (xterm.js) does: Jali now takes them before the content sees them, so a keyboard user is never trapped.
+
 ## 0.3.0 · 2 Dec 2026
 
 The fixes from an outside review of 0.2.0, and a smaller, explicit contract for framework adapters. For most apps, upgrading is changing the version.

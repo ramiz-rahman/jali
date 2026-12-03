@@ -109,6 +109,87 @@ describe("content first", () => {
   });
 });
 
+describe("content that owns its keys and claims F6 too", () => {
+  // A terminal (xterm.js) sends F6 to its program: it calls preventDefault() and stopPropagation(). The keys that
+  // move focus must still leave it, or a keyboard user is trapped (WCAG 2.1.2).
+  const claims = (stop: boolean) => {
+    const seen: string[] = [];
+    content.dataset.paneKeys = "content";
+    content.addEventListener("keydown", (e) => {
+      seen.push(e.key);
+      e.preventDefault();
+      if (stop) e.stopPropagation();
+    });
+    return seen;
+  };
+
+  it("F6 leaves it when the content calls preventDefault()", () => {
+    const seen = claims(false);
+    const focused = store.get().view.focused;
+    expect(keydown(content, { key: "F6" }).defaultPrevented).toBe(true);
+    expect(store.get().view.focused).not.toBe(focused);
+    expect(seen).toEqual([]); // taken before the content, so the program never gets it too
+  });
+
+  it("F6 leaves it when the content calls preventDefault() and stopPropagation()", () => {
+    const seen = claims(true);
+    const focused = store.get().view.focused;
+    keydown(content, { key: "F6" });
+    expect(store.get().view.focused).not.toBe(focused);
+    expect(seen).toEqual([]);
+  });
+
+  it("⇧F6 leaves it the other way", () => {
+    const seen = claims(true);
+    const focused = store.get().view.focused;
+    keydown(content, { key: "F6", shiftKey: true });
+    const back = store.get().view.focused;
+    expect(back).not.toBe(focused);
+    keydown(content, { key: "F6" });
+    expect(store.get().view.focused).toBe(focused);
+    expect(seen).toEqual([]);
+  });
+
+  it("follows the keymap: a rebound focus key leaves it, and F6 unbound is the content's", () => {
+    off();
+    setup({ keyboard: { keymap: { "pane.focus.next": "F8", "pane.focus.previous": null } } });
+    const seen = claims(true);
+    const focused = store.get().view.focused;
+    keydown(content, { key: "F6" });
+    expect(store.get().view.focused).toBe(focused);
+    keydown(content, { key: "F8" });
+    expect(store.get().view.focused).not.toBe(focused);
+    expect(seen).toEqual(["F6"]);
+  });
+
+  it("every other key is still the content's: ⌘K never opens the palette", () => {
+    const seen = claims(true);
+    chord(content, "Mod+K");
+    expect(store.get().paletteOpen).toBe(false);
+    expect(seen).toEqual(["k"]);
+  });
+
+  it("content that does not own its keys and claims F6 still keeps it", () => {
+    content.addEventListener("keydown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    const focused = store.get().view.focused;
+    keydown(content, { key: "F6" });
+    expect(store.get().view.focused).toBe(focused);
+  });
+
+  it("an input method composing text keeps F6, and an open dialog owns it", () => {
+    const seen = claims(true);
+    const focused = store.get().view.focused;
+    keydown(content, { key: "F6", isComposing: true });
+    store.set({ settingsOpen: true });
+    keydown(content, { key: "F6" });
+    expect(store.get().view.focused).toBe(focused);
+    expect(seen).toEqual(["F6", "F6"]);
+  });
+});
+
 describe("the Esc ladder", () => {
   const peekRef = { kind: "record", params: { table: "customers", id: 1 } };
   it("content's Esc first; then the peek; then maximise; then nothing", () => {

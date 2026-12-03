@@ -94,7 +94,7 @@ If a list in your app should keep peek, move the app's key to another one, as St
 
 ## Content that needs every key
 
-An editor or a terminal needs every key, ⌘K included. Mark it `data-pane-keys="content"`. Inside it, Jali takes only F6 and ⇧F6, so a keyboard user can always move focus out.
+An editor or a terminal needs every key, ⌘K included. Mark it `data-pane-keys="content"`. Inside it, Jali takes only F6 and ⇧F6 (or the keys your keymap gives to moving focus between panes), so a keyboard user can always move focus out. Jali takes them before your content sees them, so they leave even if the content would claim them, as a terminal does.
 
 <Code code={editor} filename="src/panes/reply.tsx" />
 
@@ -179,7 +179,7 @@ Jali's two-step keys all start with one prefix, ⌘K by default. `keyboard: { pr
 
 ### Who gets a key
 
-1. **Whoever handles the key first and calls `event.preventDefault()` keeps it.** Jali listens on `window`, so a handler on your document, your chrome or an element runs first. Jali leaves alone any key it finds handled. That is the same rule your pane content follows.
+1. **Whoever handles the key first and calls `event.preventDefault()` keeps it.** Jali listens on `window`, so a handler on your document, your chrome or an element runs first. Jali leaves alone any key it finds handled. That is the same rule your pane content follows, with one exception: inside content marked `data-pane-keys="content"`, F6 and ⇧F6 are Jali's first (see [Content that needs every key](#content-that-needs-every-key)).
 2. **The second step of a chord is Jali's.** Once someone has pressed the prefix, Jali takes the next key before anything else (in the capture phase), so ⌘K ⌘Z never also runs your app's ⌘Z.
 3. **With `keyboard: { scope: "local" }`, keys pressed outside the panes are never Jali's**, apart from keys pressed with nothing focused right after using the panes. In an app where the panes are one region among many, use it.
 

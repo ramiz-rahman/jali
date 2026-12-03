@@ -1,13 +1,15 @@
 /**
  * Keyboard layer. Content first:
  *
- * 1. Modal states claim keys before anyone (capture phase, only while active): the second step of a chord the
- *    person started (⌘K, then ⌘M); resize mode takes the arrows, Enter and Esc; a pointer drag in progress
- *    (gestures/dnd.ts, gestures/divider-drag.ts) takes Esc to cancel itself.
+ * 1. Some keys are taken before anyone (capture phase): the second step of a chord the person started (⌘K, then
+ *    ⌘M); while resize mode is on, the arrows, Enter and Esc; while a pointer drag is in progress (gestures/dnd.ts,
+ *    gestures/divider-drag.ts), Esc to cancel it; and in content marked `data-pane-keys="content"`, the keys that
+ *    move focus between panes (F6 / ⇧F6 by default).
  * 2. The focused content sees the key next. It claims a key with `event.preventDefault()` (or stops propagation),
  *    and the pane layer then leaves it alone. Single character keys, ⌘Z/Ctrl+Z, Enter, Space and the first Esc
- *    are the content's. Content that wants every key (an editor, a terminal) marks itself `data-pane-keys="content"`;
- *    only F6 / ⇧F6 still leave it, so focus is never trapped (WCAG 2.1.2).
+ *    are the content's. Content that wants every key (an editor, a terminal) marks itself `data-pane-keys="content"`
+ *    and keeps every key but those focus moves. Step 1 takes them before the content can claim them, so focus is
+ *    never trapped (WCAG 2.1.2).
  * 3. The pane layer (bubble phase, on window) acts on what is left: the keymap's bindings, then the Esc ladder
  *    (peek, then full screen, then maximise). ⌘K opens the palette and starts a two-step chord (⌘K ⌘M); the second step keeps Mod
  *    held, so it never types into the palette. A key typed while an input method composes text is the input
@@ -62,6 +64,18 @@ const dialogOpen = (store: JaliStore) => !!topDialog(store.get());
 const contentOwnsKeys = (t: EventTarget | null) =>
   !!(t as Element | null)?.closest?.('[data-pane-keys="content"]');
 
+/**
+ * A key that moves focus between panes, pressed in content that owns its keys: run before the content sees it.
+ * Such content may claim F6 too (a terminal sends it to its program, and stops it), and focus must always be able to
+ * leave (WCAG 2.1.2).
+ */
+function focusOut(store: JaliStore, e: KeyboardEvent): boolean {
+  if (!contentOwnsKeys(e.target)) return false;
+  const km = store.keymap;
+  const id = km.find((c) => matchChord(c, e, km.platform));
+  return FOCUS_MOVES.has(id) && run(store, id!);
+}
+
 function run(store: JaliStore, id: string): boolean {
   if (id === PALETTE_ID) {
     // Through its steps, refused without the `palette()` feature: a key the host bound never opens a dialog that isn't there.
@@ -77,7 +91,8 @@ function run(store: JaliStore, id: string): boolean {
 }
 
 export interface KeyHandler {
-  /** Step 1: a chord's second step and modal states, before content (capture phase). Returns whether the key was taken. */
+  /** Step 1: a chord's second step, modal states and the focus moves out of content that owns its keys, before content
+   *  (capture phase). Returns whether the key was taken. */
   capture(e: KeyboardEvent): boolean;
   /** Step 3: what content left (bubble phase). Returns whether the key was taken. */
   bubble(e: KeyboardEvent): boolean;
@@ -149,14 +164,15 @@ export function createKeyHandler(store: JaliStore): KeyHandler {
       }
       if (dialogOpen(store)) return false;
       const s = store.get();
-      return !!s.resizeMode && resizeMode(store, s.resizeMode, e);
+      if (s.resizeMode && resizeMode(store, s.resizeMode, e)) return true;
+      return focusOut(store, e);
     },
     bubble(e) {
       if (notShortcut(e)) return false;
+      // Content that owns its keys keeps every one that reaches here: the keys that move focus were taken in capture.
+      if (contentOwnsKeys(e.target)) return false;
       const m = matches(e);
       const id = km().find(m);
-      // Content that owns its keys leaves Jali only the keys that move focus out of it.
-      if (contentOwnsKeys(e.target)) return FOCUS_MOVES.has(id) && run(store, id!);
       // The palette chord works everywhere, dialogs included, but the discard question: it is answered first, and the
       // palette would open behind it. Otherwise an open dialog owns the keyboard.
       if (id === PALETTE_ID && !store.get().confirm) return palette(m);

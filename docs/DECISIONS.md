@@ -2735,3 +2735,18 @@ who has read one example finds their way in another, and can tell what a part ma
   render-count tests as they were.
 
 2026-12-01 · Claude, for the owner · The review documents (`docs/reviews/`, `docs/API-REVIEW.md`) and the review screenshots (`docs/review-shots/`, never tracked) left the source tree, to keep it small and current: they described code that has moved on. Comments and tests still name them (`QUALITY-REVIEW.md C8`); read one with `git show 402d6410:docs/reviews/QUALITY-REVIEW.md`. The owner keeps a copy outside the repo.
+
+## 4 Dec 2026 · The focus moves leave content that owns its keys before it sees them
+
+- **Why:** content marked `data-pane-keys="content"` was promised every key but F6 and ⇧F6, but Jali took those in the
+  bubble phase on `window`, like every other key. A key the content had claimed was left alone there
+  (`e.defaultPrevented`), and one it had stopped never got there. A terminal (xterm.js) does both, since it sends F6
+  to its program, so a pane set up as the docs say trapped keyboard users (WCAG 2.1.2). Found by an outside app.
+- **Now:** in content that owns its keys, the keys the keymap binds to `pane.focus.next` and `pane.focus.previous`
+  (F6 and ⇧F6 by default) are taken in the capture phase, with the chord's second step and the modal states, before
+  the content sees them. The content never gets them, so a terminal's program does not get F6 as well.
+- **Unchanged:** everywhere else, whoever handles a key first and calls `preventDefault()` keeps it, F6 included.
+  Inside such content every other key is the content's, ⌘K included. A key an input method is composing with is its
+  own, and an open dialog still owns the keyboard.
+- **Tests:** `packages/core/tests/keyboard.test.ts` ("content that owns its keys and claims F6 too"), and
+  `e2e/keyboard.spec.ts` (a textarea that claims and stops every key).
