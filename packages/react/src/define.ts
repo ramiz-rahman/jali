@@ -51,7 +51,10 @@ export interface PaneProps<P = Params> {
   params: ParamsFrom<P>;
   /** The pane's node in the layout. In the peek sheet this is a node that is not in the layout. */
   node: PaneNode;
-  /** Hidden (behind a tab, tucked, folded, behind a maximised pane): pause live work, keep state. */
+  /**
+   * Out of sight (behind a tab, tucked, folded, behind a maximised pane, or scrolled out of its row): pause live
+   * work, keep state.
+   */
   paused: boolean;
   /** This pane holds the instance's focus. */
   focused: boolean;
