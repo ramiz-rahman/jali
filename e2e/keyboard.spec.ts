@@ -77,6 +77,29 @@ test.describe("Keyboard ladder", () => {
     );
   });
 
+  test("F6 leaves content that takes every key, even when it claims F6 too (a terminal)", async ({
+    app,
+    page,
+  }) => {
+    await app.open({ preset: "Query + chart + inspector" });
+    const editor = page.locator("section[data-pane] textarea").first();
+    // As xterm.js does: the content owns its keys, and claims and stops every one, F6 included.
+    await editor.evaluate((t) => {
+      t.parentElement!.dataset.paneKeys = "content";
+      t.addEventListener("keydown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+    });
+    await editor.click();
+    const focused = await app.focusedId();
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(page.getByRole("dialog", { name: "Commands" })).toHaveCount(0);
+    await page.keyboard.press("F6");
+    await expect.poll(() => app.focusedId()).not.toBe(focused);
+    await expect(editor).not.toBeFocused();
+  });
+
   test("F6 reaches the review queue, where J/K move through applications", async ({
     app,
     page,
