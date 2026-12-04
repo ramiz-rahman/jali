@@ -44,6 +44,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify --quick --jobs=2
+        env:
+          # fallow's shrink-only check compares the baselines with the merge-base with master, which on a push to master
+          # is the pushed commit itself, so nothing could be compared. A push compares with master's tip before it
+          # instead, which covers every commit a rebase-merged pull request lands. A pull request's event has a
+          # `before` too (its previous head), so only a push uses it; left empty, fallow keeps the merge-base.
+          FALLOW_AUDIT_BASE: ${{ github.event_name == 'push' && github.event.before || '' }}
       - name: Each failing gate's log
         if: failure()
         shell: bash
