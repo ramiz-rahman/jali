@@ -5,8 +5,8 @@ packages:
   - "tooling"
 catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8000
-  vitest: 5.1.1
-  vite-plus: 1.7.0
+  vitest: 5.1.2
+  vite-plus: 1.8.0
 overrides:
   vite@*: "catalog:"
   vitest@*: "catalog:"
