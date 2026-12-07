@@ -15,7 +15,7 @@
     "@jali-examples/shared": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
     "jali-layout": "workspace:*",
-    "maplibre-gl": "^6.19.0",
+    "maplibre-gl": "^6.20.0",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
