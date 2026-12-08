@@ -3,9 +3,11 @@ import { createJali, type Jali, type JaliOptions, type TabMenu } from "jali-layo
 import { makerCommand } from "@jali-examples/shared/maker/maker";
 import { reportPaneError } from "@jali-examples/shared/shell/report";
 import { DEFAULT_PRESET, dataStudioKinds, dataStudioLauncher, dataStudioPresets } from "./kinds";
+import { erKind } from "../panes/kinds/er";
 import { queryKind } from "../panes/kinds/query";
 import { structureKind } from "../panes/kinds/structure";
 import { defaultFeatures } from "jali-layout/features";
+import { dock, docks } from "jali-layout/docks";
 import { popOut } from "jali-layout/pop-out";
 import { urlSync } from "jali-layout/url";
 
@@ -17,6 +19,8 @@ export const dataStudioOptions = {
   preset: DEFAULT_PRESET,
   name: "Data Studio",
   storage: "data-studio",
+  // Explicit inset matching the default gap, so the workspace frame stays flush with the grid.
+  inset: 6,
   // The app is the whole page and has no <main> of its own: the panes are it.
   landmark: "main",
   // In Data Studio, the only unsaved work is a query's edit that hasn't run (query.tsx): Jali's question says so.
@@ -66,6 +70,20 @@ export const createDataStudio = (options: Options = {}): Jali => {
       ...defaultFeatures(),
       urlSync({ sizes: "link" }),
       popOut(),
+      docks([
+        dock("scratchpad", queryKind({ sql: "SELECT * FROM objects LIMIT 25" }), {
+          at: "right",
+          places: ["left", "right", "bottom", "float", "out"],
+          size: { min: 280, default: 360, max: 0.5 },
+          label: "Scratchpad",
+        }),
+        dock("diagram", erKind({ table: "launches" }), {
+          at: "right",
+          places: ["left", "right", "bottom", "top", "float"],
+          size: { min: 280, default: 360, max: 0.5 },
+          label: "Diagram",
+        }),
+      ]),
       ...(options.features ?? []),
     ],
     commands: [makerCommand],

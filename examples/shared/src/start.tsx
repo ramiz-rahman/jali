@@ -15,6 +15,7 @@ import "@fontsource/atkinson-hyperlegible-mono/latin-400.css";
 import "@fontsource/atkinson-hyperlegible-mono/latin-500.css";
 import "./shell/styles/index.css";
 import "jali-layout/styles.css";
+import "jali-layout/docks.css";
 
 /**
  * Mounts the app. `chrome` is what its bar says (its name; on a curated page, what one item is called). `data` is its

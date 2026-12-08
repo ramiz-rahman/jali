@@ -3,6 +3,7 @@ import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { GearSixIcon } from "@phosphor-icons/react/dist/csr/GearSix";
 import { LinkSimpleHorizontalIcon } from "@phosphor-icons/react/dist/csr/LinkSimpleHorizontal";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { SidebarSimpleIcon } from "@phosphor-icons/react/dist/csr/SidebarSimple";
 import { SquaresFourIcon } from "@phosphor-icons/react/dist/csr/SquaresFour";
 import { IconButton, useJaliShortcut, useJali, useJaliState, PageBar } from "jali-layout/react";
 import { useShellMode } from "./mode";
@@ -78,6 +79,32 @@ function LayoutsMenu() {
   );
 }
 
+/** Toggles the workspace's first declared dock (e.g. Data Studio's SQL Scratchpad). */
+function DockToggle() {
+  const store = useJali();
+  const first = store.docks.list()[0];
+  const id = first?.id;
+  const [open, setOpen] = useState(() => !!first?.open);
+  useEffect(() => {
+    if (!id) return;
+    setOpen(!!store.docks.get(id)?.open);
+    return store.on("dock", (e) => {
+      if (e.id === id) setOpen(e.open);
+    });
+  }, [store, id]);
+  if (!id) return null;
+  return (
+    <IconButton
+      onClick={() => store.docks.toggle(id)}
+      label="Toggle Scratchpad dock"
+      title="Scratchpad dock"
+      aria-pressed={open}
+    >
+      <SidebarSimpleIcon size={16} aria-hidden />
+    </IconButton>
+  );
+}
+
 export function TopBar({ name, itemNoun = "item", credit }: AppChrome) {
   const store = useJali();
   const paletteKeys = useJaliShortcut("palette.toggle");
@@ -119,6 +146,7 @@ export function TopBar({ name, itemNoun = "item", credit }: AppChrome) {
         </>
       )}
       <div className="topbar-right">
+        <DockToggle />
         <IconButton
           onClick={() => void copyLink(store)}
           label={`Copy link to this ${mode.linkTo === "item" ? itemNoun : "layout"}`}
