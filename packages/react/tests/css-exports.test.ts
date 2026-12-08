@@ -14,8 +14,17 @@ const pkg = JSON.parse(readFileSync(join(__dirname, "../package.json"), "utf8"))
 const sheets = Object.keys(pkg.exports).filter((k) => k.endsWith(".css"));
 
 describe("@jali/react's stylesheets", () => {
-  it("are styles.css, base.css, theme.css and tailwind.css", () => {
-    expect(sheets).toEqual(["./styles.css", "./base.css", "./theme.css", "./tailwind.css"]);
+  it("are styles.css, base.css, the optional per-feature sheets, theme.css and tailwind.css", () => {
+    expect(sheets).toEqual([
+      "./styles.css",
+      "./base.css",
+      "./dialogs.css",
+      "./shelf.css",
+      "./page.css",
+      "./popout.css",
+      "./theme.css",
+      "./tailwind.css",
+    ]);
   });
 
   it.each(sheets)("%s resolves to its source from CSS here, and to dist when published", (key) => {

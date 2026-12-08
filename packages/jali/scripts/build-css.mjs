@@ -1,4 +1,5 @@
-// Writes dist/styles.css, dist/base.css, dist/theme.css and dist/tailwind.css from packages/react's styles (its own build script).
+// Writes dist/styles.css, dist/base.css, the optional per-feature sheets (dialogs.css, shelf.css, page.css, popout.css),
+// dist/theme.css and dist/tailwind.css from packages/react's styles (its own build script).
 import { execFileSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
