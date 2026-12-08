@@ -111,10 +111,16 @@ export const STABLE: ReadonlySet<Op> = /* @__PURE__ */ new Set<Op>([
   "keep",
 ]);
 
-/** The geometry on screen: the set of rects, whoever fills them. Equal before and after a focus or swap op. */
-export const geometryOf = (m: Model) =>
-  m.resolved.panes
-    .filter((b) => !b.hidden)
-    .map((b) => `${b.rect.x},${b.rect.y},${b.rect.width},${b.rect.height}`)
+/** The geometry on screen: the set of slot rects, whoever fills them. A row that scrolls occupies one slot
+ *  (`scrollers`), so switching a stack tab between a scrollable row and a pane keeps the same slot rect (#106). */
+export function geometryOf(m: Model): string {
+  const vis = m.resolved.panes.filter((b) => !b.hidden);
+  const strips = m.resolved.scrollers.filter((s) =>
+    s.paneIds.some((id) => vis.some((b) => b.id === id)),
+  );
+  const clipped = new Set(strips.flatMap((s) => s.paneIds));
+  return [...strips.map((s) => s.rect), ...vis.filter((b) => !clipped.has(b.id)).map((b) => b.rect)]
+    .map((r) => `${r.x},${r.y},${r.width},${r.height}`)
     .sort()
     .join(" ");
+}
