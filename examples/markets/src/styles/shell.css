@@ -260,6 +260,66 @@
     }
   }
 
+  /* ---------- the page while Kraken's first prices are on their way (shell/Loading.tsx) ---------- */
+  /* Past a moment only: a quick answer opens the desk with nothing in between. */
+  .loading {
+    grid-template-rows: auto minmax(0, 1fr);
+    animation: loading-in 160ms ease-out 400ms both;
+  }
+  .loading-main {
+    display: grid;
+    place-items: center;
+  }
+  .loading-wait {
+    width: min(320px, calc(100% - 48px));
+    display: grid;
+    gap: 4px;
+  }
+  .loading-wait > * {
+    margin: 0;
+  }
+  .loading-what {
+    font-size: var(--mk-type-body);
+    font-weight: 500;
+  }
+  .loading-then {
+    color: var(--jali-text-muted);
+  }
+  /* The longest the page waits, filling: a quick answer opens the desk before the bar is full. */
+  .loading-bar {
+    height: 2px;
+    margin-top: 12px;
+    border-radius: 1px;
+    background: var(--jali-border);
+    overflow: hidden;
+  }
+  .loading-bar::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: var(--jali-accent);
+    transform-origin: left;
+    animation: loading-fill var(--wait) linear both;
+  }
+  :dir(rtl) .loading-bar::before {
+    transform-origin: right;
+  }
+  @keyframes loading-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes loading-fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loading-bar {
+      display: none;
+    }
+  }
+
   /* ---------- status line ---------- */
   .status {
     display: flex;

@@ -61,3 +61,13 @@ Markets is built on the public API alone (`@jali/core`, `@jali/react`). Each fin
 **Workaround.** The ticket waits `FOCUS_AFTER_REVEAL_MS` (150 ms) after taking a request, then focuses the quantity (`src/panes/blotter/Ticket.tsx`). It works, but the number is a guess at Jali's timing.
 
 **Suggested change.** Let an action say where focus should land inside the pane it reveals (`focus(id, { within: "[name=qty]" })`), or give a pane an event when it has been focused by an action, so it can move focus inside itself.
+
+## 7. The page's theme waits for `<JaliRoot>`
+
+**Wanted.** While Kraken sends its first prices (a few seconds at most, before the desk opens), the page says what it is waiting for, in the person's theme.
+
+**What happened.** `createJali` reads the person's settings, but Jali writes their theme on `<html>` only once `<JaliRoot>` mounts. Anything the app shows before then is in the page's own theme: index.html's dark, for someone who chose light.
+
+**Workaround.** `main.tsx` puts the theme the setting shows (`shownTheme`, from `jali.get().settings`) on `<html>` before it shows the wait; Jali writes the same value when the desk mounts.
+
+**Suggested change.** Write the page's theme when the instance is made, as its settings are read then, and keep it in step from mount as now.
