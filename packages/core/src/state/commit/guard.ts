@@ -9,6 +9,7 @@ import type { Layout, NodeId } from "../../layout/types";
 import { sameRef } from "../../layout/ops/ref";
 import type { ActionName } from "../../actions/public";
 import type { JaliInput } from "../../dom/input";
+import type { Env } from "../../env";
 import { say } from "../messages";
 import type { UiState } from "../types";
 import {
@@ -57,21 +58,19 @@ export interface ConfirmState {
   input: JaliInput;
 }
 
-/**
- * Panes with unsaved work that `next` would remove or point at another object: their content would unmount and the
- * work would be lost. A pane moved, tabbed, folded, tucked or hidden stays mounted, so it keeps its work.
- */
-function wouldLoseWork(s: UiState, next: Layout): NodeId[] {
-  const dirty = Object.keys(s.unsaved);
-  if (!dirty.length || next === s.layout) return [];
-  const d = paneDiff(s.layout, next);
-  return dirty.filter((id) => d.before.has(id) && (!d.after.has(id) || d.replaced.has(id)));
-}
-
 /** Every pane `next` would remove or point at another object, with what it shows now (`beforeClose` is asked). */
-function leavingPanes(s: UiState, next: Layout): CloseRequest["panes"] {
-  if (next === s.layout) return [];
-  return paneDiff(s.layout, next).leaving.map((p) => ({ pane: p.id, ref: p.ref }));
+function leavingPanes(
+  s: UiState,
+  next: Layout,
+  env: Env,
+  docks?: UiState["docks"],
+): CloseRequest["panes"] {
+  const out =
+    next === s.layout
+      ? []
+      : paneDiff(s.layout, next).leaving.map((p) => ({ pane: p.id, ref: p.ref }));
+  const dc = docks && env.docks?.close(s, docks);
+  return dc?.length ? [...out, ...dc] : out;
 }
 
 /** Ask the host. An answer that throws or rejects keeps the panes. */
@@ -136,7 +135,9 @@ export const resumed = (
         const out = intent(x);
         return isRefusal(out) &&
           (out.reason === "not-found" || out.reason === "nothing-to-do") &&
-          named.every((p) => !core.tree.find(x.s.layout.root, p.pane))
+          named.every(
+            (p) => !core.tree.find(x.s.layout.root, p.pane) && !x.env.docks?.open(x.s, p.pane),
+          )
           ? null
           : out;
       }
@@ -145,7 +146,7 @@ export const resumed = (
 /** The panes the change would remove or point elsewhere that the host hasn't let go yet; none when it isn't asked. */
 function toAskHost(c: Run, { o, s, next }: Making): Asked {
   if (!c.io.beforeClose || o.allowed) return [];
-  const leaving = leavingPanes(s, next.layout);
+  const leaving = leavingPanes(s, next.layout, snap(c).env, o.patch?.docks);
   return covered(leaving, hostAgreed(c)) ? [] : leaving;
 }
 
@@ -191,13 +192,18 @@ export function unsavedWork(
   { o, s, next }: Making,
   layoutChanged: boolean,
 ): NodeId[] | Res {
-  const losing = layoutChanged && o.unsaved !== "ignore" ? wouldLoseWork(s, next.layout) : [];
-  if (!losing.length) return [];
+  const env = snap(c).env;
+  const asked =
+    (layoutChanged || !!o.patch?.docks) && o.unsaved !== "ignore" && Object.keys(s.unsaved).length
+      ? leavingPanes(s, next.layout, env, o.patch?.docks).filter((p) =>
+          Object.hasOwn(s.unsaved, p.pane),
+        )
+      : [];
+  if (!asked.length) return [];
+  const losing = asked.map((p) => p.pane);
   if (o.unsaved === "keep")
     return ok(refused("unsaved", say(snap(c)).keptUnsaved(s.unsaved[losing[0]!]!)));
-  if (snap(c).env.confirmDiscard === false) return [];
-  const refs = new Map(core.tree.panes(s.layout.root).map((n) => [n.id, n.ref]));
-  const asked = losing.map((pane) => ({ pane, ref: refs.get(pane)! }));
+  if (env.confirmDiscard === false) return [];
   return covered(asked, c.agreed.discard) ? losing : askDiscard(c, losing, asked);
 }
 

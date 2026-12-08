@@ -21,9 +21,11 @@ function paneCapOf(s: Pick<UiState, "settings" | "presetPanes" | "layout">): num
   return Math.max(s.settings.paneCap, ids.filter((id) => live.has(id)).length);
 }
 
+const areaOf = (env: Env, s: UiState) => env.docks?.area(s, env) ?? s.area;
+
 /** The fitter's context for `s`. */
 export const contextOf = (env: Env, s: UiState): LayoutContext => ({
-  fit: { ...s.area, gap: env.spacing.gap, kinds: env.kinds.registry() },
+  fit: { ...areaOf(env, s), gap: env.spacing.gap, kinds: env.kinds.registry() },
   paneCap: paneCapOf(s),
   ...(s.dir === "rtl" ? { dir: s.dir } : {}),
 });
@@ -46,10 +48,14 @@ function keptResizeMode(_env: Env, prev: UiState, next: UiState): UiState {
 }
 
 /** Full screen is a pane maximised on the whole screen: the pane gone, or no longer maximised, ends it. */
-function keptFullScreen(_env: Env, prev: UiState, next: UiState): UiState {
+function keptFullScreen(env: Env, prev: UiState, next: UiState): UiState {
   const { fullScreen } = next;
-  if (!fullScreen || (next.layout === prev.layout && next.view === prev.view)) return next;
-  const gone = !core.tree.find(next.layout.root, fullScreen);
+  if (
+    !fullScreen ||
+    (next.layout === prev.layout && next.view === prev.view && next.docks === prev.docks)
+  )
+    return next;
+  const gone = !core.tree.find(next.layout.root, fullScreen) && !env.docks?.open(next, fullScreen);
   const unzoomed = prev.view.zoomed === fullScreen && next.view.zoomed !== fullScreen;
   return gone || unzoomed ? { ...next, fullScreen: undefined } : next;
 }
@@ -90,7 +96,9 @@ const pastPhone = (env: Env, s: UiState) => s.area.width >= (env.phone?.below ??
  * history entry and no `layout` event: it is no change the person made.
  */
 function refitted(env: Env, prev: UiState, next: UiState, patch: Partial<UiState>) {
-  const resized = prev.area.width !== next.area.width || prev.area.height !== next.area.height;
+  const pa = areaOf(env, prev);
+  const na = areaOf(env, next);
+  const resized = pa.width !== na.width || pa.height !== na.height;
   if (!resized && paneCapOf(prev) === paneCapOf(next)) return { state: next, refit: false };
   const state = refitLayout(env, next);
   const refit =

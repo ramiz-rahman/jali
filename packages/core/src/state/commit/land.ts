@@ -3,7 +3,7 @@
  * agree to what it removes (state/commit/guard.ts), with what goes with the panes it changed (undo, pane records, the
  * work discarded) and what is said of it.
  */
-import type { Layout, NodeId, UndoEntry, ViewState } from "../../layout/types";
+import type { Layout, NodeId, PaneNode, UndoEntry, ViewState } from "../../layout/types";
 import { linkUsage, MAX_LINK_TEXT, pastLimits } from "../../layout/codec/limits";
 import type { PaneKinds } from "../../kinds/registry";
 import { own } from "../../own";
@@ -50,14 +50,18 @@ function prunePanes(
   undo: UndoEntry[],
   kinds: PaneKinds,
   prior: UiState,
+  dockPanes: readonly PaneNode[] = [],
 ): Partial<UiState> {
   // What panes reported goes with the pane, and what described its object goes when it shows another
   // (state/reports.ts); the maps made from the reports follow them (state/invariants.ts).
   const d = paneDiff(s.layout, layout);
-  const paneReports = prunedReports(s.paneReports, d.after, d.replaced);
+  const keptAfter = dockPanes.length
+    ? new Map([...d.after, ...dockPanes.map((p) => [p.id, p] as const)])
+    : d.after;
+  const paneReports = prunedReports(s.paneReports, keptAfter, d.replaced);
   // A pane's own state stays while a pane with its id shows its object, here or in the undo stack; a list's selection
   // stays with the list it was made in (state/pane-state.ts).
-  const owned = ownedPaneState(s, kinds, layout, closedPanes(undo));
+  const owned = ownedPaneState(s, kinds, layout, [...closedPanes(undo), ...dockPanes]);
   const selected = ownedSelection(prior, s.selection, kinds, layout);
   return {
     ...(owned.paneState !== s.paneState || owned.paneStateHeld !== s.paneStateHeld ? owned : {}),
@@ -146,7 +150,7 @@ function layoutChange(c: Run, m: Making): Res | undefined {
   // Unsaved work is never lost without asking. A following detail keeps its object instead (it moves on its own
   // while the person browses the list: a question each time would be worse).
   // The host is asked first (beforeClose); its yes still meets Jali's own question about unsaved work.
-  const asked = layoutChanged ? askHost(c, m) : undefined;
+  const asked = layoutChanged || m.o.patch?.docks ? askHost(c, m) : undefined;
   if (asked) return asked;
   const discarding = unsavedWork(c, m, layoutChanged);
   if (!Array.isArray(discarding)) return discarding;
@@ -179,7 +183,7 @@ function commit(c: Run, m: Making, d: Changed): void {
 
 /** A layout op's message is said when the layout changed, or the focus for an op that says so. */
 const announced = ({ p }: Making, d: Changed) =>
-  d.layoutChanged || (p.announceWhen === "change" && d.viewChanged);
+  p.announceWhen === "always" || d.layoutChanged || (p.announceWhen === "change" && d.viewChanged);
 
 /** A focus or swap op's geometry is measured: what it shows can change rects. Only then is the model built for it. */
 const measuredBefore = (c: Run, geometry: Geometry) =>
@@ -197,7 +201,14 @@ function landing(
   // A pane's state goes with the last way back to it: the layout changing, or an undo entry dropped.
   const pruned =
     d.layoutChanged || undoStack !== s.undoStack
-      ? prunePanes({ ...s, ...kept, ...o.patch }, next.layout, undoStack, snap(c).env.kinds, s)
+      ? prunePanes(
+          { ...s, ...kept, ...o.patch },
+          next.layout,
+          undoStack,
+          snap(c).env.kinds,
+          s,
+          snap(c).env.docks?.panes(),
+        )
       : {};
   return {
     layout: next.layout,

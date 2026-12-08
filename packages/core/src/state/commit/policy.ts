@@ -21,6 +21,7 @@ export const CLOSE_REASON: Partial<Record<Op, CloseReason>> = {
   page: "show",
   activate: "show",
   arrive: "address",
+  dock: "close",
 };
 
 export interface Policy {
@@ -42,56 +43,64 @@ const view = (history: HistoryMode, geometry: Geometry = "focus"): Policy => ({
 const layout = (
   history: HistoryMode,
   geometry: Geometry,
-  announceWhen: "layout" | "change" = "layout",
+  announceWhen: "layout" | "change" | "always" = "layout",
 ): Policy => ({ writes: "layout", history, announceWhen, geometry });
 
+const viewNone = view("none");
+const viewReplace = view("replace");
+const pushSwap = layout("push", "swap");
+const replaceSwap = layout("replace", "swap");
+const pushReshape = layout("push", "reshape");
+const replaceReshape = layout("replace", "reshape");
+
 export const POLICY: Record<Op, Policy> = {
-  focus: view("none"),
-  patch: view("none"),
+  focus: viewNone,
+  patch: viewNone,
+  dock: layout("none", "direct", "always"),
   zoom: view("replace", "reshape"),
   // Where a row that scrolls sideways came to rest: in the link, but Back doesn't step through every swipe.
-  scroll: view("replace"),
+  scroll: viewReplace,
   // The peek is never in the address (a reload closes it): nothing to write.
-  peek: view("none"),
-  select: view("replace"),
+  peek: viewNone,
+  select: viewReplace,
   // swap: content changes in place
-  openHere: layout("push", "swap"),
+  openHere: pushSwap,
   focusExisting: layout("push", "swap", "change"),
-  reveal: layout("replace", "swap"),
-  tab: layout("replace", "swap"),
+  reveal: replaceSwap,
+  tab: replaceSwap,
   // A tab's place in its strip: the group keeps its rect.
-  moveTab: layout("push", "swap"),
-  pinTab: layout("push", "swap"),
-  swap: layout("push", "swap"),
-  activate: layout("push", "swap"),
+  moveTab: pushSwap,
+  pinTab: pushSwap,
+  swap: pushSwap,
+  activate: pushSwap,
   page: layout("push", "swap", "change"),
   // A list's detail follows its selection in place; history is replaced, so Back skips the rows passed through.
-  follow: layout("replace", "swap"),
+  follow: replaceSwap,
   // Keep or release a linked detail: a flag on the pane, nothing moves.
   keep: layout("replace", "focus"),
   // reshape: deliberate gestures
-  open: layout("push", "reshape"),
-  split: layout("push", "reshape"),
-  dismiss: layout("push", "reshape"),
-  newTab: layout("push", "reshape"),
-  close: layout("push", "reshape"),
-  closeOthers: layout("push", "reshape"),
-  undo: layout("push", "reshape"),
-  tuck: layout("push", "reshape"),
-  putBack: layout("push", "reshape"),
-  merge: layout("push", "reshape"),
-  unmerge: layout("push", "reshape"),
-  move: layout("push", "reshape"),
-  drop: layout("push", "reshape"),
-  preset: layout("push", "reshape"),
-  resetSizes: layout("replace", "reshape"),
-  wide: layout("replace", "reshape"),
+  open: pushReshape,
+  split: pushReshape,
+  dismiss: pushReshape,
+  newTab: pushReshape,
+  close: pushReshape,
+  closeOthers: pushReshape,
+  undo: pushReshape,
+  tuck: pushReshape,
+  putBack: pushReshape,
+  merge: pushReshape,
+  unmerge: pushReshape,
+  move: pushReshape,
+  drop: pushReshape,
+  preset: pushReshape,
+  resetSizes: replaceReshape,
+  wide: replaceReshape,
   arrive: layout("none", "reshape"),
-  setLayout: layout("push", "reshape"),
+  setLayout: pushReshape,
   // The host closed the pane's object elsewhere: Back never returns to it.
-  remove: layout("replace", "reshape"),
-  hide: layout("push", "reshape"),
-  mode: layout("push", "reshape"),
+  remove: replaceReshape,
+  hide: pushReshape,
+  mode: pushReshape,
   // direct: follows the pointer
   resize: layout("debounce", "direct"),
 };

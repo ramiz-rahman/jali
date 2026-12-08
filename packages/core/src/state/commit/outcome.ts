@@ -84,7 +84,8 @@ export type Op =
   | "follow"
   | "keep"
   | "setLayout"
-  | "remove";
+  | "remove"
+  | "dock";
 
 export type Geometry = "focus" | "swap" | "reshape" | "direct";
 

@@ -10,8 +10,9 @@ import type { LayoutInput } from "../layout/build";
 import type { Keymap } from "../commands/keymap";
 import type { Messages } from "./messages";
 import type { ActionName, JaliActions, JaliDialogs, JaliPage } from "../actions/public";
+import type { DockEvent, JaliDocks } from "../docks/types";
 import { bindSteps, isPublicStep } from "../actions";
-import type { ActionResult, Toast } from "./commit/outcome";
+import { UNAVAILABLE, type ActionResult, type Toast } from "./commit/outcome";
 import { publicModel, type JaliModel } from "./model";
 import type { PaneActivity, PaneKindBase } from "../kinds/define";
 import type { Settings } from "./settings";
@@ -58,6 +59,8 @@ export interface JaliEvents<R extends ObjectRef = ObjectRef> {
   /** A toast to show (a close offers Undo): Jali draws none of its own, so put a toaster in `<JaliRoot overlays>`.
    *  Toasts sent before anyone listens are kept until someone does. */
   toast: JaliEventBase & Toast;
+  /** A dock opened, closed, or moved to another place (`docks()` feature). */
+  dock: JaliEventBase & DockEvent;
 }
 
 export type JaliEvent = keyof JaliEvents;
@@ -165,6 +168,8 @@ export interface Jali<
   readonly page: P;
   /** Jali's dialogs: the palette, settings and the chooser. */
   readonly dialogs: JaliDialogs;
+  /** Edge docks (`docks()` feature): open, close, toggle, move, resize, and read their state. */
+  readonly docks: JaliDocks;
   /** The state now, read-only. */
   get(): JaliState<R>;
   /** Called once after each change of state, before its events. Use `on` to hear what changed. One that throws is
@@ -245,6 +250,17 @@ const group = (store: JaliStore, prefix: string) =>
     return g === prefix ? n : undefined;
   });
 
+const noDock = () => UNAVAILABLE;
+const NO_DOCKS: JaliDocks = Object.freeze({
+  open: noDock,
+  close: noDock,
+  toggle: noDock,
+  move: noDock,
+  resize: noDock,
+  get: () => undefined,
+  list: () => [],
+});
+
 export function createInstance(store: JaliStore): Jali {
   const state = publicState();
   const model = publicModel(store.env);
@@ -255,6 +271,7 @@ export function createInstance(store: JaliStore): Jali {
       page: JaliPage;
     }),
     dialogs: group(store, "dialogs") as unknown as JaliDialogs,
+    docks: store.env.docks?.api(store) ?? NO_DOCKS,
     get: () => state(store.get()),
     subscribe: store.subscribe,
     model: () => model(store.model(), store.get()),

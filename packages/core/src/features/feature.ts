@@ -24,6 +24,7 @@ import type { MessageOverrides } from "../state/messages";
 import type { JaliStore } from "../state/store";
 import type { UrlSync } from "../url/sync";
 import type { Rename } from "../actions/rename";
+import type { DocksEngine } from "../docks/types";
 import type { PopOutWindow } from "./pop-out";
 
 /** The features Jali ships, by id. */
@@ -35,7 +36,8 @@ export type FeatureId =
   | "chooser"
   | "rename"
   | "popOut"
-  | "pressed";
+  | "pressed"
+  | "docks";
 
 /** A feature: made by its module (`urlSync()`, `palette()`), passed in `createJali({ features })`. */
 export interface Feature {
@@ -56,6 +58,8 @@ export interface FeatureServices {
   readonly popOutWindow?: PopOutWindow;
   /** Local layout persistence (`persistLayout()`): the saved layout for a preset, if any. */
   readonly savedLayout?: (env: Env, presetId: string) => LayoutInput | undefined;
+  /** Docks (`docks()`): app-lifetime panes at the workspace's edges. */
+  readonly docks?: DocksEngine;
 }
 
 /** What a feature's adapter renders for it, by name. Opaque to the core; an adapter reads its own through
