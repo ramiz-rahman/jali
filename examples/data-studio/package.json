@@ -13,12 +13,12 @@
     "@jali-examples/shared": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
     "jali-layout": "workspace:*",
-    "radix-ui": "^1.8.1",
+    "radix-ui": "^1.8.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "vite-plus": "catalog:"
   }
 }

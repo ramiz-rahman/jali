@@ -385,15 +385,13 @@ export type Actions = {
 type Public = { [N in StepName]: Steps[N] extends readonly unknown[] ? never : N }[StepName];
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
 type OneNamePerAction = Same<Public, ActionName>;
-const oneNamePerAction: OneNamePerAction = true;
-void oneNamePerAction;
+const _oneNamePerAction: OneNamePerAction = true;
 
 /** Every public action checks what it is given before its step runs (actions/args.ts). */
 type AllChecked = {
   [N in Public]: Steps[N] extends { args: readonly Arg<unknown>[] } ? true : never;
 }[Public];
-const allChecked: AllChecked = true;
-void allChecked;
+const _allChecked: AllChecked = true;
 
 /** The public interface's method for a public step's name. */
 type PublicMethod<N extends Public> = N extends `page.${infer K extends keyof JaliPage}`
@@ -409,8 +407,7 @@ type PublicMethod<N extends Public> = N extends `page.${infer K extends keyof Ja
 type SameArgs = {
   [N in Public]: Same<Parameters<PublicMethod<N>>, StepArgs<N>>;
 }[Public];
-const sameArgs: SameArgs = true;
-void sameArgs;
+const _sameArgs: SameArgs = true;
 
 /**
  * Calls for the steps `keyOf` names, each through `run` (the store's): `keyOf` gives a step's key in the object made,

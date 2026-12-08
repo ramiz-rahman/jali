@@ -45,7 +45,9 @@ export function createDb(dataset: Dataset, worker?: () => Worker): Db {
       fetches++;
       return inWorker ? inWorker.query<T>(sql, params) : (await page()).query<T>(sql, params);
     },
-    hit: () => void cacheHits++,
+    hit: () => {
+      cacheHits++;
+    },
     stats: () => ({ fetches, cacheHits }),
   };
 }

@@ -36,7 +36,9 @@ export const ContentHosts = /* @__PURE__ */ createContext<((id: string) => Conte
 /** A press or focus inside pane `id` (in its frame, or in its content wherever that renders) focuses the pane. */
 export const focusOnEnter = (store: JaliStore, id: NodeId) => ({
   press: () => void store.actions.focusPane(id),
-  focus: () => void (store.get().view.focused !== id && store.actions.focusPane(id)),
+  focus: () => {
+    if (store.get().view.focused !== id) store.actions.focusPane(id);
+  },
 });
 
 /** Each instance's content hosts, by pane id: they go with the instance. */
@@ -148,7 +150,13 @@ export function PaneOutlet({
       className="jali-pane-content"
       // Rendered once: the lasting element moves in here. Not while popped out: the window holds it then, and gives
       // it back when it closes.
-      ref={at && !out ? (el) => void (el && el.lastChild !== at.el && el.append(at.el)) : undefined}
+      ref={
+        at && !out
+          ? (el) => {
+              if (el && el.lastChild !== at.el) el.append(at.el);
+            }
+          : undefined
+      }
     >
       {out ? (
         <div className="jali-popped-out" role="status">

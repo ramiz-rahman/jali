@@ -27,7 +27,9 @@ function workspace(n: number): Jali {
     size: { width: 1920, height: 1080 },
     moveFocus: false,
   });
-  jali.subscribe(() => void jali.model().panes.length);
+  jali.subscribe(() => {
+    jali.model();
+  });
   return jali;
 }
 
