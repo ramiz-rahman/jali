@@ -6,14 +6,16 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
+### New
+
+- **Docks (`jali-layout/docks`, `jali-layout/docks.css`, #100)**: app-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), float over the layout (`float`), or pop out into their own window (`out` with `popOut()`), outside the layout tree. Includes `docks()` / `dock()`, `jali.docks` (`open`, `close`, `toggle`, `move`, `resize`, `get`, `list`), `jali.on("dock", ...)`, APG window splitters, shared-edge tabs, phone sheets, personal storage, ⌘K commands, and the "work wins" fit order (docks shrink then float before layout panes fold).
+- `createJali({ inset })`: configure the workspace's outer inset (`--jali-inset`) independently of `gap` (defaults to `gap`), allowing flush app frames (`inset: 0`).
+
 ## 0.3.1 · 8 Dec 2026
 
 Non-breaking fixes and opt-in additions: DX helpers, `<PaneHeaderActions>`, modular per-feature CSS entry points, and keyboard/focus/motion fixes. Upgrading from 0.3.0 is changing the version.
 
 ### New
-
-- **Docks (`jali-layout/docks`, `jali-layout/docks.css`, #100)**: app-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), float over the layout (`float`), or pop out into their own window (`out` with `popOut()`), outside the layout tree. Includes `docks()` / `dock()`, `jali.docks` (`open`, `close`, `toggle`, `move`, `resize`, `get`, `list`), `jali.on("dock", ...)`, APG window splitters, shared-edge tabs, phone sheets, personal storage, ⌘K commands, and the "work wins" fit order (docks shrink then float before layout panes fold).
-- `createJali({ inset })`: configure the workspace's outer inset (`--jali-inset`) independently of `gap` (defaults to `gap`), allowing flush app frames (`inset: 0`).
 
 - `<PaneHeaderActions>` (`jali-layout/react`): portal-based alternative to `useHeaderActions` that renders header controls from their call site so React contexts created inside a pane reach them.
 - Opt-in first-party DX helpers (#37): `persistLayout()` (`jali-layout/persist`), `routerLocation()` (`jali-layout/url`), and `<JaliToasts />`, `useCreateJali()`, and `<PaneLink>` (`jali-layout/react`).
@@ -44,9 +46,6 @@ The fixes from an outside review of 0.2.0, and a smaller, explicit contract for 
 - Development messages start with a code and link to its entry in [Troubleshooting](https://jali.ramizrahman.com/guides/troubleshooting#development-warnings): `Jali J103: the panes measure 0 pixels high, …`.
 
 ### New
-
-- **Docks (`jali-layout/docks`, `jali-layout/docks.css`, #100)**: app-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), float over the layout (`float`), or pop out into their own window (`out` with `popOut()`), outside the layout tree. Includes `docks()` / `dock()`, `jali.docks` (`open`, `close`, `toggle`, `move`, `resize`, `get`, `list`), `jali.on("dock", ...)`, APG window splitters, shared-edge tabs, phone sheets, personal storage, ⌘K commands, and the "work wins" fit order (docks shrink then float before layout panes fold).
-- `createJali({ inset })`: configure the workspace's outer inset (`--jali-inset`) independently of `gap` (defaults to `gap`), allowing flush app frames (`inset: 0`).
 
 - `jali.kinds`: a kind's definition (`get`), a ref's title (`title`) and what a follower shows (`follow`), with its type `JaliKinds`.
 

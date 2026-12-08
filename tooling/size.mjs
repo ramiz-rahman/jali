@@ -36,23 +36,27 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // (the tab groups, a pane's host, measuring, pressed() and Pop out's window), so core's share grew and React's shrank.
 // Each JS budget is again what that package ships plus about 1.2%, rounded up to 0.1 KB; the stylesheet's stays 8.9.
 // docs/DECISIONS.md, "Framework-free code is core's: the budgets re-split", has the table.
+//
+// Raised on 8 Dec 2026 (the owner's decision, Docks #100): adding `createJali({ inset })` and the optional `env.docks`
+// hooks across core added ~0.4–0.5 KB gzipped to core while shipping zero dock engine, React chrome, messages, or CSS
+// in non-dock builds. Each core budget and the new `+docks` scenario sit at shipped + ~1%, rounded up to 0.1 KB.
 const BUDGETS = {
-  bare: { core: 63.6, react: 27.0, css: 6.8, phosphor: 0 },
-  minimal: { core: 67.9, react: 27.0, css: 6.8, phosphor: 0 },
-  full: { core: 76.5, react: 31.9, css: 8.9, phosphor: 1.7 },
-  "own-icons": { core: 69.6, react: 30.2, css: 8.9, phosphor: 0 },
-  headless: { core: 57.2 },
+  bare: { core: 64.7, react: 27.0, css: 6.8, phosphor: 0 },
+  minimal: { core: 69.0, react: 27.0, css: 6.8, phosphor: 0 },
+  full: { core: 77.7, react: 31.9, css: 8.9, phosphor: 1.7 },
+  "own-icons": { core: 70.7, react: 30.2, css: 8.9, phosphor: 0 },
+  headless: { core: 58.3 },
   layout: { core: 12.2 },
-  "+url": { core: 67.9, react: 27.0, css: 6.8 },
-  "+palette": { core: 64.1, react: 28.0, css: 7.5 },
-  "+settings": { core: 64.0, react: 27.9, css: 7.5 },
-  "+chooser": { core: 63.8, react: 28.3, css: 7.5 },
-  "+rename": { core: 63.7, react: 27.5, css: 6.8 },
-  "+popOut": { core: 64.9, react: 27.1, css: 6.8 },
-  "+pressed": { core: 64.2, react: 27.1, css: 6.8 },
-  "+defaults": { core: 69.5, react: 29.6, css: 7.5 },
-  "+page": { core: 70.0, react: 28.0, css: 7.5 },
-  "+docks": { core: 68.5, react: 31.0, css: 7.4 },
+  "+url": { core: 69.0, react: 27.0, css: 6.8 },
+  "+palette": { core: 65.2, react: 28.0, css: 7.5 },
+  "+settings": { core: 65.1, react: 27.9, css: 7.5 },
+  "+chooser": { core: 64.9, react: 28.3, css: 7.5 },
+  "+rename": { core: 64.8, react: 27.5, css: 6.8 },
+  "+popOut": { core: 66.0, react: 27.1, css: 6.8 },
+  "+pressed": { core: 65.3, react: 27.1, css: 6.8 },
+  "+defaults": { core: 70.6, react: 29.6, css: 7.5 },
+  "+page": { core: 71.1, react: 28.0, css: 7.5 },
+  "+docks": { core: 69.1, react: 29.7, css: 7.0 },
 };
 
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray
