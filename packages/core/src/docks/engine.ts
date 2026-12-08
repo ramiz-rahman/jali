@@ -228,13 +228,26 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     return nextDocks ? dockChange(x, id, nextDocks, opts) : null;
   }
 
-  const openStep = (x: Snapshot, id: NodeId): Outcome => {
+  const patchDef = (
+    x: Snapshot,
+    id: NodeId,
+    fn: (def: DockDefinition, cur: DockRecord, all: DocksState) => DocksState | null,
+    opts?: (def: DockDefinition) => {
+      msg?: string;
+      view?: Partial<UiState["view"]>;
+      focus?: NodeId;
+    },
+  ): Outcome => {
     const def = byDef.get(id);
     if (!def) return refuse("not-found");
-    return patchDock(
+    return patchDock(x, id, (cur, all) => fn(def, cur, all), opts?.(def));
+  };
+
+  const openStep = (x: Snapshot, id: NodeId): Outcome =>
+    patchDef(
       x,
       id,
-      (cur, all) => {
+      (_def, cur, all) => {
         if (cur.open && !cur.poppedOut) {
           if (cur.at !== "float" && all.active[cur.at] !== id) {
             return { ...all, active: { ...all.active, [cur.at]: id } };
@@ -246,9 +259,8 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
         const active = cur.at !== "float" ? { ...all.active, [cur.at]: id } : all.active;
         return { byId: { ...all.byId, [id]: nextRec }, active, seq };
       },
-      { msg: `${dockTitle(x.env, x.s, def)} opened`, view: { focused: id }, focus: id },
+      (def) => ({ msg: `${dockTitle(x.env, x.s, def)} opened`, view: { focused: id }, focus: id }),
     );
-  };
 
   const closeView = (x: Snapshot, id: NodeId) => {
     const view: Partial<UiState["view"]> = {};
@@ -281,37 +293,40 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     );
   };
 
-  const toggleStep = (x: Snapshot, id: NodeId): Outcome => {
-    const cur = docksOf(x.s).byId[id];
-    if (!cur) return refuse("not-found");
-    return cur.open ? closeStep(x, id) : openStep(x, id);
+  const popSeq = new Map<NodeId, number>();
+  const bumpPop = (store: JaliStore, id: NodeId, closeWin = false): number => {
+    const next = (popSeq.get(id) ?? 0) + 1;
+    popSeq.set(id, next);
+    if (closeWin) {
+      const pop = serviceOf(store.env, "popOutWindow");
+      if (pop?.pane(store) === id) pop.close(store);
+    }
+    return next;
   };
 
-  const moveStep = (x: Snapshot, id: NodeId, place: DockPlace): Outcome => {
+  const poppedOutStep = (x: Snapshot, id: NodeId): Outcome =>
+    patchDef(
+      x,
+      id,
+      (_def, cur, all) => {
+        if (cur.open && cur.poppedOut) return null;
+        const seq = all.seq + 1;
+        return {
+          ...all,
+          byId: { ...all.byId, [id]: { ...cur, open: true, poppedOut: true, order: seq } },
+          seq,
+        };
+      },
+      (def) => ({
+        msg: `${dockTitle(x.env, x.s, def)} popped out`,
+        ...(x.s.view.zoomed === id ? { view: { zoomed: undefined } } : {}),
+      }),
+    );
+
+  const moveStep = (x: Snapshot, id: NodeId, place: DockEdge | "float"): Outcome => {
     const def = byDef.get(id);
     if (!def) return refuse("not-found");
     if (!def.places.includes(place)) return refuse("not-allowed");
-    if (place === "out") {
-      const pop = serviceOf(x.env, "popOutWindow");
-      if (!pop?.can()) return refuse("unavailable");
-      return patchDock(
-        x,
-        id,
-        (cur, all) => {
-          if (cur.open && cur.poppedOut) return null;
-          const seq = all.seq + 1;
-          return {
-            ...all,
-            byId: { ...all.byId, [id]: { ...cur, open: true, poppedOut: true, order: seq } },
-            seq,
-          };
-        },
-        {
-          msg: `${dockTitle(x.env, x.s, def)} popped out`,
-          ...(x.s.view.zoomed === id ? { view: { zoomed: undefined } } : {}),
-        },
-      );
-    }
     return patchDock(
       x,
       id,
@@ -336,14 +351,45 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     );
   };
 
-  const patchDef = (
-    x: Snapshot,
-    id: NodeId,
-    fn: (def: DockDefinition, cur: DockRecord, all: DocksState) => DocksState | null,
-  ): Outcome => {
+  const moveOut = (store: JaliStore, id: NodeId) => {
     const def = byDef.get(id);
-    if (!def) return refuse("not-found");
-    return patchDock(x, id, (cur, all) => fn(def, cur, all));
+    if (!def) return store.apply(() => refuse("not-found"));
+    if (!def.places.includes("out")) return store.apply(() => refuse("not-allowed"));
+    const pop = serviceOf(store.env, "popOutWindow");
+    if (!pop?.can()) return store.apply(() => refuse("unavailable"));
+    const cur = docksOf(store.get()).byId[id];
+    if (cur?.open && cur.poppedOut && pop.pane(store) === id) return store.apply(() => null);
+    const req = bumpPop(store, id);
+    void Promise.resolve(pop.open(store, id))
+      .then((opened) => {
+        if (!opened) return;
+        if (popSeq.get(id) !== req) {
+          if (pop.pane(store) === id) pop.close(store);
+          return;
+        }
+        store.apply((x) => poppedOutStep(x, id));
+      })
+      .catch(() => {});
+    return store.apply(() => null);
+  };
+
+  const moveTo = (store: JaliStore, id: NodeId, place: DockPlace) => {
+    if (place === "out") return moveOut(store, id);
+    const res = store.apply((x) => moveStep(x, id, place));
+    if (res.ok) bumpPop(store, id, true);
+    return res;
+  };
+
+  const closeDock = (store: JaliStore, id: NodeId) => {
+    const res = store.apply((x) => closeStep(x, id));
+    if (res.ok && !docksOf(store.get()).byId[id]?.open) bumpPop(store, id, true);
+    return res;
+  };
+
+  const toggleDock = (store: JaliStore, id: NodeId) => {
+    const cur = docksOf(store.get()).byId[id];
+    if (!cur) return store.apply(() => refuse("not-found"));
+    return cur.open ? closeDock(store, id) : store.apply((x) => openStep(x, id));
   };
 
   const resizeStep = (x: Snapshot, id: NodeId, size: number): Outcome =>
@@ -362,11 +408,13 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
   const api = (store: JaliStore): JaliDocks =>
     Object.freeze<JaliDocks>({
       open: (id) => runForId(store, id, openStep),
-      close: (id) => runForId(store, id, closeStep),
-      toggle: (id) => runForId(store, id, toggleStep),
+      close: (id) =>
+        typeof id === "string" && id ? closeDock(store, id) : store.apply(() => refuse("invalid")),
+      toggle: (id) =>
+        typeof id === "string" && id ? toggleDock(store, id) : store.apply(() => refuse("invalid")),
       move: (id, place) =>
-        isPlace(place)
-          ? runForId(store, id, (x, valid) => moveStep(x, valid, place))
+        isPlace(place) && typeof id === "string" && id
+          ? moveTo(store, id, place)
           : store.apply(() => refuse("invalid")),
       resize: (id, size) =>
         typeof size === "number" && Number.isFinite(size) && size > 0
@@ -394,7 +442,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
         id: `dock.${def.id}.toggle`,
         title: `Toggle ${label}`,
         group: "Layout",
-        run: (store) => store.apply((x) => toggleStep(x, def.id)),
+        run: (store) => toggleDock(store, def.id),
       });
       for (const place of def.places) {
         if (place === "out" && !pop?.can()) continue;
@@ -408,7 +456,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
           id: `dock.${def.id}.${place}`,
           title,
           group: "Layout",
-          run: (store) => store.apply((x) => moveStep(x, def.id, place)),
+          run: (store) => moveTo(store, def.id, place),
         });
       }
     }
@@ -490,15 +538,17 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
           };
         }),
       ),
-    returnFromPopOut: (store, id) =>
-      store.apply((x) => {
+    returnFromPopOut: (store, id) => {
+      bumpPop(store, id);
+      return store.apply((x) => {
         if (!byDef.has(id)) return null;
         return patchDock(x, id, (cur, all) =>
           cur.poppedOut
             ? { ...all, byId: { ...all.byId, [id]: { ...cur, poppedOut: false } } }
             : null,
         );
-      }),
+      });
+    },
     emit,
     commands,
     order: (s, env, layoutVisible) => dockFocusOrder(resolveFor(s, env), layoutVisible),
