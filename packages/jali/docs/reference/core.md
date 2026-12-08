@@ -125,7 +125,7 @@ Jali's keys, in one place. See [`KeyboardOptions`](core/types.md#keyboardoptions
 
 - **`gap`** (`number`): The space between panes, in CSS pixels. The layout measures with it (splits, rows that scroll, the stacked view), and `<JaliRoot>` writes it on its root and its layer as `--jali-gap`, so a style that reads the variable agrees with where the panes are.
 
-- **`inset`** (`number`): The inset from the workspace's outer edges, in CSS pixels (`--jali-inset`). Defaults to `gap`. Set `inset: 0` when the workspace sits inside an app frame whose edges should sit flush with edge docks and panes.
+- **`inset`** (`number`): The inset from Jali's outer edges, in CSS pixels (`--jali-inset`). Defaults to `gap`. Set `inset: 0` when Jali sits inside an app frame whose edges should sit flush with edge docks and panes.
 
 - **`size`** (`{ width: number; height: number }`): A fixed size instead of the window's, for tests and server rendering. `<JaliRoot>` measures the real one once it renders.
 
