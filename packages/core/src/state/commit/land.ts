@@ -150,7 +150,7 @@ function layoutChange(c: Run, m: Making): Res | undefined {
   // Unsaved work is never lost without asking. A following detail keeps its object instead (it moves on its own
   // while the person browses the list: a question each time would be worse).
   // The host is asked first (beforeClose); its yes still meets Jali's own question about unsaved work.
-  const asked = layoutChanged || m.o.patch?.docks ? askHost(c, m) : undefined;
+  const asked = askHost(c, m);
   if (asked) return asked;
   const discarding = unsavedWork(c, m, layoutChanged);
   if (!Array.isArray(discarding)) return discarding;

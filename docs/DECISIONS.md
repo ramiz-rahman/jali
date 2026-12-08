@@ -2750,3 +2750,11 @@ who has read one example finds their way in another, and can tell what a part ma
   own, and an open dialog still owns the keyboard.
 - **Tests:** `packages/core/tests/keyboard.test.ts` ("content that owns its keys and claims F6 too"), and
   `e2e/keyboard.spec.ts` (a textarea that claims and stops every key).
+
+## 8 Dec 2026 · Docks: four design decisions for 0.4.0 (#100)
+
+- **Workspace outer inset (`createJali({ inset })`):** exposed `inset` independently of `gap` (defaulting to `gap`, written to `--jali-inset`) so framed app shells can pass `inset: 0` for flush edges while keeping the 6px default unchanged.
+- **Corners:** side docks (`left`, `right`) always run the workspace's full height and own the corners; top and bottom docks sit between them. No configurable `corners` option in v1.
+- **Moving between edges:** header position menu + ⌘K commands + free header pointer-dragging while floating. Drag-to-edge drop zones deferred to a follow-up.
+- **Shared-edge tabs:** two or more open docks at the same edge share that edge's slot as an accessible tab strip (`role="tablist"`, roving arrows).
+- **Opt-in bundle & CSS:** `docks()` and `dock()` ship from `jali-layout/docks` with opt-in `jali-layout/docks.css` and `docksEn` feature messages, so apps that do not import `jali-layout/docks` ship zero bytes of dock engine, React chrome, messages, or CSS.

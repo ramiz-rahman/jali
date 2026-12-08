@@ -474,10 +474,11 @@ An instance, from <Ref to="createJali" page="/reference/core" />. It is frozen: 
 <Member name="Jali.actions" signature="actions: JaliActions<R>">What an app asks the instance to do with panes and layouts. See <Ref to="JaliActions" />.</Member>
 <Member name="Jali.page" signature="page: P">The curated page's actions; there only with `createJali({ page })`. See <Ref to="JaliPage" />.</Member>
 <Member name="Jali.dialogs" signature="dialogs: JaliDialogs">The palette, settings and the chooser. See <Ref to="JaliDialogs" />.</Member>
+<Member name="Jali.docks" signature="docks: JaliDocks">Edge, floating and phone-sheet docks (`docks()` feature): open, close, toggle, move, resize and read their state. Without `docks()`, calls are refused as `"unavailable"` and `list()` returns `[]`. See <Ref to="JaliDocks" />.</Member>
 <Member name="Jali.get" signature="get(): JaliState<R>">The state now, read-only; the same object while nothing in it changed. See <Ref to="JaliState" />.</Member>
 <Member name="Jali.subscribe" signature="subscribe(fn: () => void): () => void">Called once after each change of state, before the change's events. Returns the unsubscribe. To hear what changed, use `on`. A subscriber that throws is reported with `console.error`; the others, and the action that made the change, carry on.</Member>
 <Member name="Jali.model" signature="model(): JaliModel<R>">The layout as it is on screen: every pane, with its title and where it is. Read-only; the same object while nothing in it changed. See <Ref to="JaliModel" />.</Member>
-<Member name="Jali.on" signature={`on(event: keyof JaliEvents, handler: (e) => void): () => void`}>Hear one kind of change: `"open"`, `"close"`, `"pin"`, `"focus"`, `"layout"` or `"toast"`. Returns the unsubscribe. A change's events come once it is done, in this order: `close`, `open`, `pin`, `focus`, `layout`, then its toasts. A handler that throws is reported with `console.error` and the others still hear it. See <Ref to="JaliEvents" />.</Member>
+<Member name="Jali.on" signature={`on(event: keyof JaliEvents, handler: (e) => void): () => void`}>Hear one kind of change: `"open"`, `"close"`, `"pin"`, `"focus"`, `"layout"`, `"dock"` or `"toast"`. Returns the unsubscribe. A change's events come once it is done, in this order: `close`, `open`, `pin`, `focus`, `layout`, `dock`, then its toasts. A handler that throws is reported with `console.error` and the others still hear it. See <Ref to="JaliEvents" />.</Member>
 <Member name="Jali.getLayout" signature="getLayout(): DeepReadonly<Layout>">The layout on screen, to save. It is plain JSON, read-only; `structuredClone` gives a copy to edit.</Member>
 <Member name="Jali.setLayout" signature="setLayout(layout: LayoutInput): ActionResult">Show a layout: anything `createJali({ layout })` takes. It is fitted to the room, focus stays on a pane that is still there, and the address gets a new entry, so Back returns to the layout before. A curated page that is open closes. Refused with `"invalid"` for a pane kind the instance doesn't have; held with `"unsaved"` when a pane that would go has unsaved work; asks `beforeClose` like a close. The layout is copied as it is given: editing your object afterwards changes nothing.</Member>
 <Member name="Jali.kinds" signature="kinds: JaliKinds<R>">Its pane kinds, read-only: a kind's definition, a ref's title, what a follower shows. See <Ref to="JaliKinds" />.</Member>
@@ -493,7 +494,7 @@ To save a person's layout, listen for `"layout"` and store `getLayout()`. To res
 
 </Entry>
 
-<Entry name="JaliEvents" kind="type" from="jali-layout" signature={`interface JaliEvents<R extends ObjectRef = ObjectRef> { open; close; pin; focus; layout; toast }`} compact>
+<Entry name="JaliEvents" kind="type" from="jali-layout" signature={`interface JaliEvents<R extends ObjectRef = ObjectRef> { open; close; pin; focus; layout; dock; toast }`} compact>
 
 What `jali.on` (and `useJaliEvent` in React) tells you. `ref.kind` says which of the instance's kinds, and narrows `ref.params`. Each fires once per change, after the change is made, and never for the steps inside one action (a drag before it drops, the steps of a preset switch). In one change they come in this order: `close`, `open`, `pin`, `focus`, `layout`.
 
@@ -512,6 +513,7 @@ jali.on("close", ({ pane, input }) => analytics.track("pane closed", { pane, by:
 <Param name="focus" type="{ pane: NodeId | undefined; previous: NodeId | undefined }" required>Another pane is focused.</Param>
 <Param name="toast" type="Toast" required>A toast to show (a close offers Undo). Jali draws none: put your toaster in `<JaliRoot overlays>` and hear it with `useJaliEvent("toast", show)`. Toasts sent before anyone listens are kept until someone does.</Param>
 <Param name="layout" type={`{ layout: DeepReadonly<Layout>; source: "action" | "address"; action?: ActionName }`} required>The layout changed. `"action"`: an action, a gesture, a key or `setLayout`. `"address"`: Back, Forward or a link. Fitting to a new window size does not fire it. `action` names the action that made it (<Ref to="ActionName" />), whoever ran it: your code, or the person from Jali's buttons, menus, keys or ⌘K. A change made after a question (Discard, or a later yes from `beforeClose`) names the action that asked. It is undefined for a change no action names: a drag, a divider, a linked pane following its list, and anything from the address.</Param>
+<Param name="dock" type="DockEvent" required>A dock opened, closed or moved to another place (`docks()` feature). Never fires `layout`.</Param>
 </Params>
 
 ```ts
@@ -977,6 +979,46 @@ What drags, keys and panes report (dividers, drops, focus keys, `useUnsaved`, `u
 <Member name="dialogs.openSettings" signature="openSettings()">Open Settings.</Member>
 <Member name="dialogs.closeSettings" signature="closeSettings()">Close it.</Member>
 </Members>
+
+</Entry>
+
+<Entry name="JaliDocks" kind="type" from="jali-layout" signature={`interface JaliDocks`} compact>
+
+`jali.docks`: open, close, toggle, move, resize and inspect docks declared with `docks()` (`jali-layout/docks`).
+
+<Members>
+<Member name="docks.open" signature="open(id: NodeId): ActionResult">Open dock `id` (or activate its tab when sharing an edge).</Member>
+<Member name="docks.close" signature="close(id: NodeId): ActionResult">Close dock `id`. Asks `beforeClose` and "Discard unsaved changes?" when the dock reports unsaved work.</Member>
+<Member name="docks.toggle" signature="toggle(id: NodeId): ActionResult">Open dock `id` when closed, or close it when open.</Member>
+<Member name="docks.move" signature="move(id: NodeId, place: DockPlace): ActionResult">Move dock `id` to an allowed edge, `"float"` or `"out"` (pop-out window, when `popOut()` is enabled and the browser supports Document Picture-in-Picture).</Member>
+<Member name="docks.resize" signature="resize(id: NodeId, size: number): ActionResult">Set dock `id`'s axis size in CSS pixels, clamped to its configured bounds.</Member>
+<Member name="docks.get" signature="get(id: NodeId): DockState | undefined">Current snapshot of dock `id`, or `undefined` if not declared.</Member>
+<Member name="docks.list" signature="list(): readonly DockState[]">Current snapshots of every declared dock in declaration order.</Member>
+</Members>
+
+</Entry>
+
+<Entry name="DockEvent" kind="type" from="jali-layout" signature={`interface DockEvent {\n  readonly id: NodeId;\n  readonly open: boolean;\n  readonly at: DockPlace;\n}`} compact>
+
+Payload of `jali.on("dock", ...)`.
+
+</Entry>
+
+<Entry name="DockState" kind="type" from="jali-layout" signature={`interface DockState {\n  readonly id: NodeId;\n  readonly open: boolean;\n  readonly at: DockEdge | "float";\n  readonly place: DockPlace | "sheet" | null;\n  readonly size: number;\n  readonly floating: boolean;\n  readonly poppedOut: boolean;\n  readonly places: readonly DockPlace[];\n}`} compact>
+
+Public snapshot of one dock (`jali.docks.get(id)`). `at` is the person's chosen place; `place` is where it is shown right now (which may be `"float"` when forced by room or `"sheet"` on a phone).
+
+</Entry>
+
+<Entry name="DockPlace" kind="type" from="jali-layout" signature={`type DockPlace = DockEdge | "float" | "out"`} compact>
+
+Anywhere a dock may live: one of the four edges (`"left"`, `"right"`, `"top"`, `"bottom"`), floating over the panes (`"float"`), or popped out in its own window (`"out"`).
+
+</Entry>
+
+<Entry name="DockEdge" kind="type" from="jali-layout" signature={`type DockEdge = "left" | "right" | "top" | "bottom"`} compact>
+
+The four workspace edges where a dock can be pinned.
 
 </Entry>
 

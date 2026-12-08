@@ -783,13 +783,15 @@ An instance, from [`createJali`](../core.md#createjali). It is frozen: these mem
 
 - **`Jali.dialogs`**, `dialogs: JaliDialogs`: The palette, settings and the chooser. See `JaliDialogs`.
 
+- **`Jali.docks`**, `docks: JaliDocks`: Edge, floating and phone-sheet docks (`docks()` feature): open, close, toggle, move, resize and read their state. Without `docks()`, calls are refused as `"unavailable"` and `list()` returns `[]`. See `JaliDocks`.
+
 - **`Jali.get`**, `get(): JaliState<R>`: The state now, read-only; the same object while nothing in it changed. See `JaliState`.
 
 - **`Jali.subscribe`**, `subscribe(fn: () => void): () => void`: Called once after each change of state, before the change's events. Returns the unsubscribe. To hear what changed, use `on`. A subscriber that throws is reported with `console.error`; the others, and the action that made the change, carry on.
 
 - **`Jali.model`**, `model(): JaliModel<R>`: The layout as it is on screen: every pane, with its title and where it is. Read-only; the same object while nothing in it changed. See `JaliModel`.
 
-- **`Jali.on`**, `on(event: keyof JaliEvents, handler: (e) => void): () => void`: Hear one kind of change: `"open"`, `"close"`, `"pin"`, `"focus"`, `"layout"` or `"toast"`. Returns the unsubscribe. A change's events come once it is done, in this order: `close`, `open`, `pin`, `focus`, `layout`, then its toasts. A handler that throws is reported with `console.error` and the others still hear it. See `JaliEvents`.
+- **`Jali.on`**, `on(event: keyof JaliEvents, handler: (e) => void): () => void`: Hear one kind of change: `"open"`, `"close"`, `"pin"`, `"focus"`, `"layout"`, `"dock"` or `"toast"`. Returns the unsubscribe. A change's events come once it is done, in this order: `close`, `open`, `pin`, `focus`, `layout`, `dock`, then its toasts. A handler that throws is reported with `console.error` and the others still hear it. See `JaliEvents`.
 
 - **`Jali.getLayout`**, `getLayout(): DeepReadonly<Layout>`: The layout on screen, to save. It is plain JSON, read-only; `structuredClone` gives a copy to edit.
 
@@ -816,7 +818,7 @@ To save a person's layout, listen for `"layout"` and store `getLayout()`. To res
 *type*, from `jali-layout`
 
 ```ts
-interface JaliEvents<R extends ObjectRef = ObjectRef> { open; close; pin; focus; layout; toast }
+interface JaliEvents<R extends ObjectRef = ObjectRef> { open; close; pin; focus; layout; dock; toast }
 ```
 
 What `jali.on` (and `useJaliEvent` in React) tells you. `ref.kind` says which of the instance's kinds, and narrows `ref.params`. Each fires once per change, after the change is made, and never for the steps inside one action (a drag before it drops, the steps of a preset switch). In one change they come in this order: `close`, `open`, `pin`, `focus`, `layout`.
@@ -842,6 +844,8 @@ jali.on("close", ({ pane, input }) => analytics.track("pane closed", { pane, by:
 - **`toast`** (`Toast`, required): A toast to show (a close offers Undo). Jali draws none: put your toaster in `<JaliRoot overlays>` and hear it with `useJaliEvent("toast", show)`. Toasts sent before anyone listens are kept until someone does.
 
 - **`layout`** (`{ layout: DeepReadonly<Layout>; source: "action" | "address"; action?: ActionName }`, required): The layout changed. `"action"`: an action, a gesture, a key or `setLayout`. `"address"`: Back, Forward or a link. Fitting to a new window size does not fire it. `action` names the action that made it (`ActionName`), whoever ran it: your code, or the person from Jali's buttons, menus, keys or ⌘K. A change made after a question (Discard, or a later yes from `beforeClose`) names the action that asked. It is undefined for a change no action names: a drag, a divider, a linked pane following its list, and anything from the address.
+
+- **`dock`** (`DockEvent`, required): A dock opened, closed or moved to another place (`docks()` feature). Never fires `layout`.
 
 ```ts
 import { forgetSavedLayouts } from "./saved-layouts";
@@ -1624,6 +1628,83 @@ interface JaliDialogs
 - **`dialogs.openSettings`**, `openSettings()`: Open Settings.
 
 - **`dialogs.closeSettings`**, `closeSettings()`: Close it.
+
+### JaliDocks
+
+*type*, from `jali-layout`
+
+```ts
+interface JaliDocks
+```
+
+`jali.docks`: open, close, toggle, move, resize and inspect docks declared with `docks()` (`jali-layout/docks`).
+
+- **`docks.open`**, `open(id: NodeId): ActionResult`: Open dock `id` (or activate its tab when sharing an edge).
+
+- **`docks.close`**, `close(id: NodeId): ActionResult`: Close dock `id`. Asks `beforeClose` and "Discard unsaved changes?" when the dock reports unsaved work.
+
+- **`docks.toggle`**, `toggle(id: NodeId): ActionResult`: Open dock `id` when closed, or close it when open.
+
+- **`docks.move`**, `move(id: NodeId, place: DockPlace): ActionResult`: Move dock `id` to an allowed edge, `"float"` or `"out"` (pop-out window, when `popOut()` is enabled and the browser supports Document Picture-in-Picture).
+
+- **`docks.resize`**, `resize(id: NodeId, size: number): ActionResult`: Set dock `id`'s axis size in CSS pixels, clamped to its configured bounds.
+
+- **`docks.get`**, `get(id: NodeId): DockState | undefined`: Current snapshot of dock `id`, or `undefined` if not declared.
+
+- **`docks.list`**, `list(): readonly DockState[]`: Current snapshots of every declared dock in declaration order.
+
+### DockEvent
+
+*type*, from `jali-layout`
+
+```ts
+interface DockEvent {
+  readonly id: NodeId;
+  readonly open: boolean;
+  readonly at: DockPlace;
+}
+```
+
+Payload of `jali.on("dock", ...)`.
+
+### DockState
+
+*type*, from `jali-layout`
+
+```ts
+interface DockState {
+  readonly id: NodeId;
+  readonly open: boolean;
+  readonly at: DockEdge | "float";
+  readonly place: DockPlace | "sheet" | null;
+  readonly size: number;
+  readonly floating: boolean;
+  readonly poppedOut: boolean;
+  readonly places: readonly DockPlace[];
+}
+```
+
+Public snapshot of one dock (`jali.docks.get(id)`). `at` is the person's chosen place; `place` is where it is shown right now (which may be `"float"` when forced by room or `"sheet"` on a phone).
+
+### DockPlace
+
+*type*, from `jali-layout`
+
+```ts
+type DockPlace = DockEdge | "float" | "out"
+```
+
+Anywhere a dock may live: one of the four edges (`"left"`, `"right"`, `"top"`, `"bottom"`), floating over the panes (`"float"`), or popped out in its own window (`"out"`).
+
+### DockEdge
+
+*type*, from `jali-layout`
+
+```ts
+type DockEdge = "left" | "right" | "top" | "bottom"
+```
+
+The four workspace edges where a dock can be pinned.
 
 ### JaliKinds
 

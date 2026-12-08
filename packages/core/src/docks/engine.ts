@@ -336,16 +336,23 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     );
   };
 
-  const resizeStep = (x: Snapshot, id: NodeId, size: number): Outcome => {
+  const patchDef = (
+    x: Snapshot,
+    id: NodeId,
+    fn: (def: DockDefinition, cur: DockRecord, all: DocksState) => DocksState | null,
+  ): Outcome => {
     const def = byDef.get(id);
     if (!def) return refuse("not-found");
-    return patchDock(x, id, (cur, all) => {
+    return patchDock(x, id, (cur, all) => fn(def, cur, all));
+  };
+
+  const resizeStep = (x: Snapshot, id: NodeId, size: number): Outcome =>
+    patchDef(x, id, (def, cur, all) => {
       const edge: DockEdge = cur.at === "float" ? "right" : cur.at;
       const clamped = clampDockSize(def, edge, size, x.s.area, x.env);
       if (cur.size === clamped) return null;
       return { ...all, byId: { ...all.byId, [id]: { ...cur, size: clamped } } };
     });
-  };
 
   const runForId = (store: JaliStore, id: unknown, fn: (x: Snapshot, valid: NodeId) => Outcome) =>
     typeof id === "string" && id
@@ -449,20 +456,17 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     },
     resolve: resolveFor,
     resetSize: (store, id) =>
-      store.apply((x) => {
-        const def = byDef.get(id);
-        if (!def) return refuse("not-found");
-        return patchDock(x, id, (cur, all) => {
+      store.apply((x) =>
+        patchDef(x, id, (def, cur, all) => {
           const edge: DockEdge = cur.at === "float" ? "right" : cur.at;
           const defSize = dockBounds(def, edge, x.s.area, x.env).def;
           if (cur.size === undefined || cur.size === defSize) return null;
           return { ...all, byId: { ...all.byId, [id]: { ...cur, size: undefined } } };
-        });
-      }),
+        }),
+      ),
     activate: (store, id) =>
       store.apply((x) => {
-        const def = byDef.get(id);
-        if (!def) return refuse("not-found");
+        if (!byDef.has(id)) return refuse("not-found");
         return patchDock(
           x,
           id,
@@ -476,18 +480,16 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
         );
       }),
     moveFloat: (store, id, xPos, yPos) =>
-      store.apply((x) => {
-        const def = byDef.get(id);
-        if (!def) return refuse("not-found");
-        return patchDock(x, id, (cur, all) => {
+      store.apply((x) =>
+        patchDef(x, id, (def, cur, all) => {
           const box = floatingRect(def, { ...cur, floatAt: { x: xPos, y: yPos } }, x.s.area, x.env);
           if (cur.floatAt?.x === box.x && cur.floatAt?.y === box.y) return null;
           return {
             ...all,
             byId: { ...all.byId, [id]: { ...cur, floatAt: { x: box.x, y: box.y } } },
           };
-        });
-      }),
+        }),
+      ),
     returnFromPopOut: (store, id) =>
       store.apply((x) => {
         if (!byDef.has(id)) return null;

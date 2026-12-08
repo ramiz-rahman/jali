@@ -133,6 +133,50 @@ pressed(): Feature
 
 `data-pressed` on Jali's controls while they are held, by pointer or by Space or Enter, for a theme that draws a key going down. Jali's own styles don't read it.
 
+### docks
+
+*function*, from `jali-layout/docks`
+
+```ts
+docks(list: readonly DockDefinition[]): Feature
+```
+
+App-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), floating over the panes (`float`), or popped out in their own window (`out`, when `popOut()` is also active). Docks sit outside the layout tree: switching presets, resetting a layout or sharing a link leaves them alone, and each person's open state, chosen place and size persist in `storage`. Import `jali-layout/docks.css` beside `jali-layout/styles.css` (or `base.css`).
+
+Side docks run the workspace's full height and own the corners; top and bottom docks sit between them. Two or more open docks at the same edge share a tab strip. When space tightens, docks shrink down to their minimum and then float over the layout before any layout pane folds; widening reverses the order. At most one dock floats at a time, and below `phone.below` open docks appear as a sheet over the shown pane.
+
+### dock
+
+*function*, from `jali-layout/docks`
+
+```ts
+dock(id: NodeId, ref: ObjectRef, options?: DockOptions): DockDefinition
+```
+
+Declare one dock for `docks`. Its `ref` is made by one of the instance's pane kinds (`definePane`), so `useTitle`, `useUnsaved`, `useActivity`, `usePaneState`, `usePaused` and `<PaneHeaderActions>` all work inside it.
+
+**Parameters**
+
+- **`id`** (`NodeId`, required): Stable id for the dock, used by `jali.docks`, personal storage and ⌘K commands.
+
+- **`ref`** (`ObjectRef`, required): Pane ref to render inside the dock.
+
+- **`options`** (`DockOptions`):
+
+Where the dock starts, where it may move, its axis size bounds and its initial open state.
+
+**Fields**
+
+- **`at`** (`DockEdge | "float"`): Where the dock opens first before personal storage says otherwise.
+
+- **`places`** (`readonly DockPlace[]`): Places the person may move this dock to.
+
+- **`size`** (`DockSize`): Axis bounds (`min`, `default`, `max`): numbers in `(0, 1]` are a share of the workspace; numbers over `1` are CSS pixels.
+
+- **`open`** (`boolean`): Whether the dock starts open before personal storage says otherwise.
+
+- **`label`** (`string`): Optional display label for ⌘K commands before the pane sets a title.
+
 ## Types
 
 ### Feature
@@ -150,7 +194,7 @@ A feature, made by its entry's function. Pass it in `createJali({ features })`; 
 *type*, from `jali-layout`
 
 ```ts
-type FeatureId = "urlSync" | "persistLayout" | "palette" | "settings" | "chooser" | "rename" | "popOut" | "pressed"
+type FeatureId = "urlSync" | "persistLayout" | "palette" | "settings" | "chooser" | "rename" | "popOut" | "pressed" | "docks"
 ```
 
 Which feature it is. One of each id is kept: a later one takes an earlier one's place.
@@ -181,3 +225,43 @@ interface RouterHooks {
 ```
 
 The router hooks `routerLocation` wraps as a [`LocationPort`](core/types.md#locationport).
+
+### DockDefinition
+
+*type*, from `jali-layout/docks`
+
+```ts
+interface DockDefinition<R extends ObjectRef = ObjectRef>
+```
+
+A declared dock returned by `dock` and passed to `docks`.
+
+### DockOptions
+
+*type*, from `jali-layout/docks`
+
+```ts
+interface DockOptions {
+  at?: DockEdge | "float";
+  places?: readonly DockPlace[];
+  size?: DockSize;
+  open?: boolean;
+  label?: string;
+}
+```
+
+Options of `dock`.
+
+### DockSize
+
+*type*, from `jali-layout/docks`
+
+```ts
+interface DockSize {
+  min?: number;
+  default?: number;
+  max?: number;
+}
+```
+
+Axis size bounds for a dock: numbers in `(0, 1]` are a share of the workspace; numbers over `1` are CSS pixels.

@@ -30,7 +30,7 @@ const DEFAULT_MAX_SHARE = 0.5;
 const FLOAT_INSET = 16;
 const FLOAT_DEFAULT_H = 420;
 
-export const isSideEdge = (edge: DockEdge): boolean => edge === "left" || edge === "right";
+const isSideEdge = (edge: DockEdge): boolean => edge === "left" || edge === "right";
 
 /** Resolve a size metric: numbers in (0, 1] are a share of `axis`, numbers > 1 are CSS pixels. */
 function resolveMetric(value: number | undefined, axis: number, fallback: number): number {

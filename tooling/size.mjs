@@ -52,6 +52,7 @@ const BUDGETS = {
   "+pressed": { core: 64.2, react: 27.1, css: 6.8 },
   "+defaults": { core: 69.5, react: 29.6, css: 7.5 },
   "+page": { core: 70.0, react: 28.0, css: 7.5 },
+  "+docks": { core: 68.5, react: 31.0, css: 7.4 },
 };
 
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray
@@ -69,6 +70,15 @@ const FEATURE_FILES = {
   rename: ["react/src/pane/RenameField.tsx", "core/src/features/rename.ts"],
   popOut: ["react/src/features/pop-out.ts", "core/src/features/pop-out.ts"],
   pressed: ["react/src/features/pressed.ts", "core/src/features/pressed.ts"],
+  docks: [
+    "core/src/docks/engine.ts",
+    "core/src/docks/geometry.ts",
+    "core/src/docks/feature.ts",
+    "react/src/docks/DocksLayer.tsx",
+    "react/src/docks/DockHeader.tsx",
+    "react/src/docks/DockDivider.tsx",
+    "react/src/docks/feature.ts",
+  ],
   page: [
     "core/src/page/engine.ts",
     "core/src/page/modes.ts",
@@ -111,6 +121,10 @@ const FEATURE_SCENARIOS = {
   },
   popOut: { imports: 'import { popOut } from "jali-layout/pop-out";', features: "[popOut()]" },
   pressed: { imports: 'import { pressed } from "jali-layout/pressed";', features: "[pressed()]" },
+  docks: {
+    imports: 'import { dock, docks } from "jali-layout/docks";\nimport "jali-layout/docks.css";',
+    features: '[docks([dock("aux", note({ id: 99 }))])]',
+  },
   defaults: {
     imports: 'import { defaultFeatures } from "jali-layout/features";',
     features: "defaultFeatures()",
