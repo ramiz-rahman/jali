@@ -781,7 +781,12 @@ describe("the drag chip (#30)", () => {
     const jali = make();
     let commits = 0;
     const { container } = render(
-      <Profiler id="all" onRender={() => void commits++}>
+      <Profiler
+        id="all"
+        onRender={() => {
+          commits++;
+        }}
+      >
         <JaliRoot jali={jali} />
       </Profiler>,
     );

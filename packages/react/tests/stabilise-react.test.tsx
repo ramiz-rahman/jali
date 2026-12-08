@@ -71,7 +71,9 @@ describe("focus never leaves an open dialog", () => {
     });
     expect(inside()).toBe(true);
     // Without a Tab behind it, a blur (a click on nothing) is left alone.
-    await act(async () => void (await new Promise((r) => setTimeout(r))));
+    await act(async () => {
+      await new Promise((r) => setTimeout(r));
+    });
     act(() => (document.activeElement as HTMLElement).blur());
     await act(async () => {
       await Promise.resolve();
@@ -193,7 +195,9 @@ describe("boundaries reset with the instance", () => {
     // Mounts counted in an effect: React retries a render that threw, so render-time counts would double.
     let mounts = 0;
     const Healthy = () => {
-      useEffect(() => void ++mounts, []);
+      useEffect(() => {
+        ++mounts;
+      }, []);
       return <p>healthy</p>;
     };
     const App = ({ jali, bad }: { jali: AnyJali; bad: boolean }) => (

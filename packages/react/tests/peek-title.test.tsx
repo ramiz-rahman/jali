@@ -106,7 +106,9 @@ describe("the object the peek sheet shows", () => {
     params: { a: String, b: String },
     title: ({ a, b }) => `Pair ${a}-${b}`,
     Component: ({ params, inPeek }) => {
-      useEffect(() => void (inPeek && mounts++), [inPeek]);
+      useEffect(() => {
+        if (inPeek) mounts++;
+      }, [inPeek]);
       useTitle(params.a === "1" ? `Own ${params.a}-${params.b}` : undefined);
       return <p>pair {params.a}</p>;
     },

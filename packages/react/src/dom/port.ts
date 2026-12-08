@@ -101,6 +101,7 @@ export const reactDom: DomPort = {
   },
   flash(el) {
     el.classList.remove("is-flash");
+    // oxlint-disable-next-line typescript/no-meaningless-void-operator -- force layout reflow to restart CSS flash animation
     void el.offsetWidth;
     el.classList.add("is-flash");
     setTimeout(() => el.classList.remove("is-flash"), FLASH_MS);

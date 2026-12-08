@@ -114,6 +114,7 @@ export function createDriver({
       cursorTo(p.x, p.y);
       if (press) {
         delete c.dataset.press;
+        // oxlint-disable-next-line typescript/no-meaningless-void-operator -- force layout reflow to restart CSS animation
         void c.offsetWidth;
         c.dataset.press = "";
       }
