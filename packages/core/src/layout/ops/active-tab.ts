@@ -30,8 +30,10 @@ export function setActiveTab(
   if (resolved.panes.some((b) => b.id === pane && b.stackId === stack && !b.hidden)) return layout;
   const o = overlayOf(layout),
     home = projected.homeId;
-  const shown = { ...o.shown, [home]: pane };
-  if (pane === home) delete shown[home];
+  // Each pane may be shown in at most one home: drop any earlier home's entry before setting the new one (#106).
+  const shown: Record<string, string> = {};
+  for (const [h, p] of Object.entries(o.shown)) if (h !== home && p !== pane) shown[h] = p;
+  if (pane !== home) shown[home] = pane;
   const next = withOverlay(layout, { ...o, shown });
   const root = map(next.root, (n) =>
     n.type === "stack" && n.children.some((c) => c.id === pane) && n.active !== pane
