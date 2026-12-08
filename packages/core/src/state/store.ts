@@ -9,7 +9,7 @@ import type { Layout, LayoutContext, NodeId, ViewState } from "../layout/types";
 import { linkLayout } from "../url/link-params";
 import { type PaneKinds } from "../kinds/registry";
 import { spacingOf } from "../tokens";
-import { hasFeature } from "../features/feature";
+import { hasFeature, serviceOf } from "../features/feature";
 import { sameHinge } from "../present/stack";
 import { bindSteps, stepOf, type Actions, type StepArgs, type StepName } from "../actions";
 import { refusalOf } from "../actions/step";
@@ -235,6 +235,8 @@ function envOf(
   };
   if (onPaneError) env.onPaneError = onPaneError;
   if (pageEngine) env.pageEngine = pageEngine;
+  const docks = serviceOf(env, "docks");
+  if (docks) env.docks = docks;
   return env;
 }
 
@@ -320,6 +322,7 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
       onePane.settle();
       history.batchEnded();
     },
+    env.docks?.emit,
   );
   const batch = events.batch;
   const offKinds = env.kinds.onChange(() =>
@@ -379,6 +382,7 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
       env,
       titles: s.titles,
       ...(s.hinge ? { hinge: s.hinge } : {}),
+      ...(env.docks ? { docks: env.docks.resolve(s, env) } : {}),
     });
 
   /** `prev` with `patch` over it (reduceState). */

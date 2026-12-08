@@ -67,6 +67,7 @@ describe("the instance", () => {
       "actions",
       "destroy",
       "dialogs",
+      "docks",
       "get",
       "getLayout",
       "href",

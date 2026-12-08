@@ -23,6 +23,7 @@ import type { Settings } from "./settings";
 import type { PagePrefs } from "../page/prefs";
 import type { HeldStates } from "./pane-state";
 import type { WideSnapshot } from "./one-pane";
+import type { DocksState } from "../docks/types";
 
 /** A drag in progress. `label` names a view dragged from a page's tabs, which may not be on screen. */
 export interface DndState {
@@ -138,6 +139,8 @@ export interface UiState {
   selectionOf: Record<NodeId, string>;
   /** The live region's text; `seq` makes a repeat a new announcement. */
   announcement: { text: string; seq: number };
+  /** App-lifetime edge docks (`docks()` feature). Absent without the feature. */
+  docks?: DocksState | undefined;
 }
 
 export interface UrlState {

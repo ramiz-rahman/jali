@@ -1,0 +1,332 @@
+/**
+ * Core Docks (#100): app-lifetime panes at the workspace's edges, outside the layout tree.
+ * Covers all 13 rules: places, corners, shared-edge tabs, sizing, fit order ("the work wins"), single floating dock,
+ * pop-out availability, phone sheet, unified focus order, opening into layout, personal storage, maximise/full-screen,
+ * unsaved-work guard, and layout independence.
+ */
+import { describe, expect, it } from "vite-plus/test";
+import { createJali, memoryStorage, pane, row, listCommands, type DockEvent } from "../src";
+import { coreDocks, dock, storeOf } from "../src/adapter";
+import { serviceOf } from "../src/features/feature";
+import { definePane } from "./fixtures/kinds";
+
+const Nothing = () => null;
+
+const work = definePane("work", {
+  params: { id: Number },
+  title: ({ id }) => `Work ${id}`,
+  width: { min: 300, comfortable: 420 },
+  height: { min: 200, comfortable: 320 },
+  Component: Nothing,
+});
+
+const assistant = definePane("assistant", {
+  params: {},
+  title: () => "Assistant",
+  width: { min: 240, comfortable: 320 },
+  height: { min: 160, comfortable: 220 },
+  Component: Nothing,
+});
+
+const inspector = definePane("inspector", {
+  params: {},
+  title: () => "Inspector",
+  width: { min: 220, comfortable: 280 },
+  height: { min: 160, comfortable: 200 },
+  Component: Nothing,
+});
+
+const consolePane = definePane("console", {
+  params: {},
+  title: () => "Console",
+  width: { min: 220, comfortable: 280 },
+  height: { min: 140, comfortable: 180 },
+  Component: Nothing,
+});
+
+function make(
+  extra: Partial<Parameters<typeof createJali>[0]> = {},
+  dockDefs = [
+    dock("assistant", assistant({}), {
+      at: "right",
+      places: ["right", "bottom", "float", "out"],
+      size: { max: 0.5 },
+    }),
+    dock("inspector", inspector({}), {
+      at: "right",
+      places: ["left", "right", "bottom", "float"],
+    }),
+    dock("console", consolePane({}), {
+      at: "bottom",
+      places: ["bottom", "top", "float"],
+    }),
+  ],
+) {
+  return createJali({
+    panes: [work, assistant, inspector, consolePane],
+    presets: [
+      { id: "one", label: "One", layout: row(pane(work({ id: 1 }), { id: "w1" })) },
+      {
+        id: "two",
+        label: "Two",
+        layout: row(pane(work({ id: 1 }), { id: "w1" }), pane(work({ id: 2 }), { id: "w2" })),
+      },
+    ],
+    features: [coreDocks(dockDefs)],
+    storage: memoryStorage(),
+    size: { width: 1200, height: 800 },
+    moveFocus: false,
+    ...extra,
+  });
+}
+
+describe("docks feature", () => {
+  it("refuses dock actions as unavailable when docks() is not enabled", () => {
+    const jali = createJali({
+      panes: [work],
+      layout: row(pane(work({ id: 1 }), { id: "w1" })),
+      storage: memoryStorage(),
+      size: { width: 1000, height: 700 },
+      moveFocus: false,
+    });
+    expect(jali.docks.list()).toEqual([]);
+    expect(jali.docks.get("assistant")).toBeUndefined();
+    expect(jali.docks.open("assistant")).toEqual({ ok: false, reason: "unavailable" });
+    expect(jali.docks.move("assistant", "bottom")).toEqual({ ok: false, reason: "unavailable" });
+  });
+
+  it("opens, closes, toggles, emits dock events, and never mutates the layout tree or fires layout events", () => {
+    const jali = make();
+    const layoutEvents: unknown[] = [];
+    const dockEvents: DockEvent[] = [];
+    jali.on("layout", (e) => layoutEvents.push(e));
+    jali.on("dock", (e) => dockEvents.push({ id: e.id, open: e.open, at: e.at }));
+
+    const beforeLayout = jali.getLayout();
+    expect(jali.docks.get("assistant")?.open).toBe(false);
+
+    expect(jali.docks.toggle("assistant").ok).toBe(true);
+    expect(jali.docks.get("assistant")).toMatchObject({
+      id: "assistant",
+      open: true,
+      at: "right",
+      place: "right",
+      floating: false,
+      poppedOut: false,
+    });
+    expect(jali.getLayout()).toBe(beforeLayout);
+    expect(layoutEvents).toEqual([]);
+    expect(dockEvents).toEqual([{ id: "assistant", open: true, at: "right" }]);
+
+    // Switching presets keeps the dock open and untouched.
+    expect(jali.actions.preset("two").ok).toBe(true);
+    expect(jali.docks.get("assistant")?.open).toBe(true);
+    expect(jali.docks.get("assistant")?.at).toBe("right");
+
+    // Closing fires dock event and leaves layout untouched.
+    expect(jali.docks.close("assistant").ok).toBe(true);
+    expect(jali.docks.get("assistant")?.open).toBe(false);
+    expect(dockEvents.at(-1)).toEqual({ id: "assistant", open: false, at: "right" });
+  });
+
+  it("gives side docks full height (owning corners) and puts top/bottom docks between them", () => {
+    const jali = make({ gap: 6, inset: 0 });
+    jali.docks.open("assistant"); // right, 320px
+    jali.docks.open("console"); // bottom, 180px
+
+    const d = storeOf(jali).model().docks!;
+    const right = d.slots.find((s) => s.edge === "right")!;
+    const bottom = d.slots.find((s) => s.edge === "bottom")!;
+    expect(right.rect).toEqual({ x: 1200 - 320, y: 0, width: 320, height: 800 });
+    expect(bottom.rect).toEqual({
+      x: 0,
+      y: 800 - 180,
+      width: 1200 - 320 - 6,
+      height: 180,
+    });
+    expect(d.middle).toEqual({
+      x: 0,
+      y: 0,
+      width: 1200 - 320 - 6,
+      height: 800 - 180 - 6,
+    });
+  });
+
+  it("groups two open docks on the same edge as tabs and switches active tab", () => {
+    const jali = make();
+    jali.docks.open("assistant");
+    jali.docks.open("inspector");
+
+    let slot = storeOf(jali)
+      .model()
+      .docks!.slots.find((s) => s.edge === "right")!;
+    expect(slot.panes).toEqual(["assistant", "inspector"]);
+    expect(slot.active).toBe("inspector");
+
+    serviceOf(storeOf(jali).env, "docks")!.activate(storeOf(jali), "assistant");
+    slot = storeOf(jali)
+      .model()
+      .docks!.slots.find((s) => s.edge === "right")!;
+    expect(slot.active).toBe("assistant");
+  });
+
+  it("enforces the fit order: docks shrink to min, then float before layout panes fold; widen reverses it", () => {
+    const jali = make({ preset: "two", size: { width: 1000, height: 700 } });
+    // Layout 'two' has 2 panes with min 300 each + 6px gap = 606px minimum.
+    jali.docks.open("assistant"); // right, default 320px, min 240px.
+    // At 1000px: avail = 1000 - 606 = 394 >= 326 -> docked at 320px.
+    expect(storeOf(jali).model().docks!.slots[0]?.size).toBe(320);
+    expect(storeOf(jali).model().folded).toEqual([]);
+
+    // Shrink to 880px: avail = 880 - 606 = 274 (between 246 and 326) -> dock shrinks to 268px, layout still unfolded!
+    storeOf(jali).set({ area: { width: 880, height: 700 } });
+    expect(storeOf(jali).model().docks!.slots[0]?.size).toBe(268);
+    expect(storeOf(jali).model().folded).toEqual([]);
+
+    // Shrink to 760px: avail = 760 - 606 = 154 < 246 -> dock floats (forced), chosen `at` stays "right", layout STILL unfolded!
+    storeOf(jali).set({ area: { width: 760, height: 700 } });
+    expect(jali.docks.get("assistant")).toMatchObject({
+      at: "right",
+      place: "float",
+      floating: true,
+    });
+    expect(storeOf(jali).model().docks!.floating).toMatchObject({ id: "assistant", forced: true });
+    expect(storeOf(jali).model().folded).toEqual([]);
+
+    // Shrink further to 520px (still > phone if phone.below is lower, or test at 600px with min 300+300=606):
+    storeOf(jali).set({ area: { width: 600, height: 700 } });
+    expect(storeOf(jali).model().folded.length).toBeGreaterThan(0);
+    expect(storeOf(jali).model().docks!.floating?.id).toBe("assistant");
+
+    // Widen back to 760px: layout unfolds FIRST while dock stays floating!
+    storeOf(jali).set({ area: { width: 760, height: 700 } });
+    expect(storeOf(jali).model().folded).toEqual([]);
+    expect(storeOf(jali).model().docks!.floating?.id).toBe("assistant");
+
+    // Widen back to 1000px: dock returns to its chosen edge ("right")!
+    storeOf(jali).set({ area: { width: 1000, height: 700 } });
+    expect(jali.docks.get("assistant")).toMatchObject({
+      at: "right",
+      place: "right",
+      floating: false,
+    });
+  });
+
+  it("allows at most one floating dock at a time and refuses disallowed places / unavailable pop-out", () => {
+    const jali = make();
+    // Assistant disallows "left".
+    expect(jali.docks.move("assistant", "left")).toEqual({ ok: false, reason: "not-allowed" });
+    // Pop-out unavailable without popOut() feature.
+    expect(jali.docks.move("assistant", "out")).toEqual({ ok: false, reason: "unavailable" });
+
+    // Float assistant, then float inspector -> assistant returns to its edge ("right").
+    expect(jali.docks.move("assistant", "float").ok).toBe(true);
+    expect(jali.docks.get("assistant")?.floating).toBe(true);
+
+    expect(jali.docks.move("inspector", "float").ok).toBe(true);
+    expect(jali.docks.get("inspector")?.floating).toBe(true);
+    expect(jali.docks.get("assistant")).toMatchObject({ at: "right", floating: false });
+  });
+
+  it("renders open docks as a phone sheet below phone.below while preserving chosen place", () => {
+    const jali = make({ size: { width: 1200, height: 800 } });
+    jali.docks.open("assistant");
+    storeOf(jali).set({ area: { width: 420, height: 760 } });
+    expect(storeOf(jali).model().onePane).toBe(true);
+    expect(storeOf(jali).model().docks!.sheet).toEqual({ id: "assistant", panes: ["assistant"] });
+    expect(jali.docks.get("assistant")).toMatchObject({ at: "right", place: "sheet" });
+
+    // Widening restores docked right edge.
+    storeOf(jali).set({ area: { width: 1200, height: 800 } });
+    expect(jali.docks.get("assistant")).toMatchObject({ at: "right", place: "right" });
+  });
+
+  it("includes open docks in F6 cycle, directional focus, and ⌘K commands", () => {
+    const jali = make();
+    jali.docks.move("inspector", "left");
+    jali.docks.open("assistant"); // right
+
+    // Start focused on w1; focusDirection left reaches inspector, right from w1 reaches assistant.
+    jali.actions.focus("w1");
+    expect(jali.get().view.focused).toBe("w1");
+    storeOf(jali).actions.focusDirection("left");
+    expect(jali.get().view.focused).toBe("inspector");
+    storeOf(jali).actions.focusDirection("right");
+    expect(jali.get().view.focused).toBe("w1");
+    storeOf(jali).actions.focusDirection("right");
+    expect(jali.get().view.focused).toBe("assistant");
+
+    // F6 cycle visits left -> layout -> right -> wraps.
+    storeOf(jali).actions.focusCycle(1);
+    expect(jali.get().view.focused).toBe("inspector");
+
+    // Commands in ⌘K include toggle and allowed places.
+    const titles = listCommands(jali).map((c) => c.title);
+    expect(titles).toContain("Toggle Assistant");
+    expect(titles).toContain("Move Assistant to the bottom");
+    expect(titles).toContain("Float Assistant");
+    expect(titles).not.toContain("Move Assistant to the left");
+  });
+
+  it("opens links from a dock into the layout without splitting the dock", () => {
+    const jali = make();
+    jali.docks.open("assistant");
+    const res = jali.actions.openBeside("assistant", work({ id: 99 }));
+    expect(res.ok).toBe(true);
+    expect(jali.model().panes.some((p) => p.ref.kind === "work" && p.ref.params.id === 99)).toBe(
+      true,
+    );
+    // Assistant is still a single dock, outside the layout tree.
+    expect(jali.model().panes.some((p) => p.id === "assistant")).toBe(false);
+  });
+
+  it("supports maximise and full screen on an open dock and keeps personal storage across reloads", () => {
+    const storage = memoryStorage();
+    const jali = make({ storage });
+    jali.docks.open("assistant");
+    jali.docks.resize("assistant", 400);
+
+    expect(jali.actions.toggleZoom("assistant").ok).toBe(true);
+    expect(jali.get().view.zoomed).toBe("assistant");
+    expect(storeOf(jali).model().docks!.zoomed).toBe("assistant");
+
+    expect(jali.actions.toggleZoom("assistant").ok).toBe(true);
+    expect(jali.get().view.zoomed).toBeUndefined();
+
+    expect(jali.actions.toggleFullScreen("assistant").ok).toBe(true);
+    expect(storeOf(jali).get().fullScreen).toBe("assistant");
+    expect(jali.actions.toggleFullScreen().ok).toBe(true);
+    expect(storeOf(jali).get().fullScreen).toBeUndefined();
+
+    // Persistence across reloads:
+    const stop = jali.start();
+    jali.docks.move("assistant", "bottom");
+    stop();
+
+    const jali2 = make({ storage });
+    expect(jali2.docks.get("assistant")).toMatchObject({ open: true, at: "bottom", size: 400 });
+  });
+
+  it("preserves dock pane state across preset switches and asks before closing a dock with unsaved work", () => {
+    const jali = make();
+    jali.docks.open("assistant");
+    storeOf(jali).actions.setPaneState("assistant", "draft", "hello");
+    storeOf(jali).actions.setUnsaved("assistant", "unsaved reply");
+
+    // Switching preset keeps dock state and unsaved work intact.
+    jali.actions.preset("two");
+    expect(storeOf(jali).get().paneState.assistant?.draft).toBe("hello");
+    expect(jali.get().unsaved.assistant).toBe("unsaved reply");
+
+    // Closing asks to discard unsaved work!
+    const res = jali.docks.close("assistant");
+    expect(res.ok).toBe(false);
+    expect(res.reason).toBe("unsaved");
+    expect(jali.docks.get("assistant")?.open).toBe(true);
+
+    // Discarding closes the dock and clears unsaved work.
+    storeOf(jali).actions.discardAndContinue();
+    expect(jali.docks.get("assistant")?.open).toBe(false);
+    expect(jali.get().unsaved.assistant).toBeUndefined();
+  });
+});

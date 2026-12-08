@@ -64,6 +64,8 @@ export interface Env {
   messages: Messages;
   /** The curated page's engine, when `page` is set (from `definePage`). */
   pageEngine?: PageEngine | undefined;
+  /** The docks engine, when `docks()` is in `features`. */
+  docks?: import("./docks/types").DocksEngine | undefined;
   /** Told when a pane's content throws while rendering (`createJali({ onPaneError })`). */
   onPaneError?: ((error: unknown, info: PaneErrorInfo) => void) | undefined;
   /** The reading direction it was given (`createJali({ dir })`); unset, the instance follows its page. */

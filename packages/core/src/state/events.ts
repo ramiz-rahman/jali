@@ -39,7 +39,16 @@ export interface CommitEvents {
 /** The events of an instance whose state `read` gives. `settle` runs as each outermost batch ends, inside it, before
  *  anyone hears of it: what the store keeps true of every state (one pane at a time starting or ending) is written
  *  there, so it lands with the change that caused it. */
-export function createEvents(read: () => UiState, settle?: () => void): CommitEvents {
+export function createEvents(
+  read: () => UiState,
+  settle?: () => void,
+  extra?: (
+    before: UiState,
+    after: UiState,
+    input: JaliInput,
+    emit: <E extends JaliEvent>(ev: E, e: JaliEvents[E]) => void,
+  ) => void,
+): CommitEvents {
   const handlers = new Map<JaliEvent, Set<(e: never) => void>>();
   const subs = new Set<() => void>();
   const pendingToasts: JaliEvents["toast"][] = [];
@@ -131,6 +140,7 @@ export function createEvents(read: () => UiState, settle?: () => void): CommitEv
     if (after.view.focused !== before.view.focused)
       emit("focus", { pane: after.view.focused, previous: before.view.focused, input });
     if (relaid && ops.length) layoutEvent(after.layout, ops, named, input);
+    extra?.(before, after, input, emit);
     for (const t of toasts) tellToast(t);
   };
 

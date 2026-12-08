@@ -67,6 +67,13 @@ function buildCommands(env: Env): CommandDef[] {
   const popOut = serviceOf(env, "popOutWindow");
   const host = env.commands ?? [];
   const replaced = new Set(host.map((c) => c.id));
+  const cmd = (
+    id: string,
+    title: string,
+    group: string,
+    step: StepName,
+    args?: CommandDef["args"],
+  ): CommandDef => (args ? { id, title, group, step, args } : { id, title, group, step });
   const jali: CommandDef[] = [
     // F6 visits the panes, then the shelf and the host's regions (commands/regions.ts).
     {
@@ -81,109 +88,58 @@ function buildCommands(env: Env): CommandDef[] {
       group: g.focus,
       run: (u) => cycleRegions(u, true),
     },
-    ...DIRS.map(([d, w]): CommandDef => ({
-      id: `pane.focus.${w}`,
-      title: t.focusDirection(w),
-      group: g.focus,
-      step: "focusDirection",
-      args: () => [d],
-    })),
-    ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n): CommandDef => ({
-      id: `pane.focus.${n}`,
-      title: t.focusIndex(n),
-      group: g.focus,
-      step: "focusIndex",
-      args: () => [n],
-    })),
+    ...DIRS.map(([d, w]) =>
+      cmd(`pane.focus.${w}`, t.focusDirection(w), g.focus, "focusDirection", () => [d]),
+    ),
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
+      cmd(`pane.focus.${n}`, t.focusIndex(n), g.focus, "focusIndex", () => [n]),
+    ),
 
-    { id: "pane.zoom", title: t.zoom, group: g.pane, step: "toggleZoom" },
-    { id: "pane.fullscreen", title: t.fullScreen, group: g.pane, step: "toggleFullScreen" },
+    cmd("pane.zoom", t.zoom, g.pane, "toggleZoom"),
+    cmd("pane.fullscreen", t.fullScreen, g.pane, "toggleFullScreen"),
     // With `popOut()`: the pane menu's Pop out, from ⌘K or a key, through the feature's window.
     ...(popOut
       ? [
           {
-            id: "pane.pop_out",
-            title: t.popOut,
-            group: g.pane,
-            step: "popOut" as const,
+            ...cmd("pane.pop_out", t.popOut, g.pane, "popOut"),
             run: (u: JaliStore) => void popOut.open(u, u.get().view.focused!),
           },
         ]
       : []),
-    { id: "pane.tuck", title: t.tuck, group: g.pane, step: "tuck" },
+    cmd("pane.tuck", t.tuck, g.pane, "tuck"),
     // A tucked tab with DOM focus is the one put back first.
-    {
-      id: "pane.putBack",
-      title: t.putBack,
-      group: g.pane,
-      step: "putBack",
-      args: (u) => [undefined, activeTabId(u.dom)],
-    },
-    {
-      id: "shelf.reveal",
-      title: t.revealFromShelf,
-      group: g.pane,
-      step: "revealShelf",
-      run: revealFromShelf,
-    },
-    { id: "pane.resize_mode", title: t.resizeMode, group: g.pane, step: "enterResizeMode" },
-    { id: "pane.close", title: t.close, group: g.pane, step: "close" },
-    { id: "pane.close_others", title: t.closeOthers, group: g.pane, step: "closeOthers" },
-    { id: "pane.undo_close", title: t.undoClose, group: g.pane, step: "undo" },
+    cmd("pane.putBack", t.putBack, g.pane, "putBack", (u) => [undefined, activeTabId(u.dom)]),
+    { ...cmd("shelf.reveal", t.revealFromShelf, g.pane, "revealShelf"), run: revealFromShelf },
+    cmd("pane.resize_mode", t.resizeMode, g.pane, "enterResizeMode"),
+    cmd("pane.close", t.close, g.pane, "close"),
+    cmd("pane.close_others", t.closeOthers, g.pane, "closeOthers"),
+    cmd("pane.undo_close", t.undoClose, g.pane, "undo"),
     // Splits open a launcher (a "New pane" to choose an object in), never a copy of the focused object.
-    {
-      id: "pane.split.right",
-      title: t.splitRight,
-      group: g.pane,
-      step: "split",
-      args: () => [undefined, "right"],
-    },
-    {
-      id: "pane.split.down",
-      title: t.splitDown,
-      group: g.pane,
-      step: "split",
-      args: () => [undefined, "bottom"],
-    },
-    { id: "pane.split.auto", title: t.splitAuto, group: g.pane, step: "splitAuto" },
+    cmd("pane.split.right", t.splitRight, g.pane, "split", () => [undefined, "right"]),
+    cmd("pane.split.down", t.splitDown, g.pane, "split", () => [undefined, "bottom"]),
+    cmd("pane.split.auto", t.splitAuto, g.pane, "splitAuto"),
 
-    ...DIRS.map(([d, w]): CommandDef => ({
-      id: `pane.move.${w}`,
-      title: t.moveDirection(w),
-      group: g.move,
-      step: "moveDirection",
-      args: () => [d],
-    })),
+    ...DIRS.map(([d, w]) =>
+      cmd(`pane.move.${w}`, t.moveDirection(w), g.move, "moveDirection", () => [d]),
+    ),
     // Out of a row that scrolls sideways, beside it: without dragging, and from the middle of the row in one step.
-    { id: "pane.move.out", title: t.moveOutOfRow, group: g.move, step: "moveOutOfRow" },
-    { id: "pane.swap", title: t.swap, group: g.move, step: "swapWithNext" },
+    cmd("pane.move.out", t.moveOutOfRow, g.move, "moveOutOfRow"),
+    cmd("pane.swap", t.swap, g.move, "swapWithNext"),
 
     // Merge (with the chooser, `chooser()`) and unmerge without dragging (WCAG 2.5.7).
-    ...(has("chooser")
-      ? [{ id: "pane.merge", title: t.merge, group: g.tabs, step: "openMergeChooser" as const }]
-      : []),
-    { id: "pane.unmerge", title: t.unmerge, group: g.tabs, step: "unmerge" },
-    ...(["left", "right"] as const).map((side): CommandDef => ({
-      id: `tab.move.${side}`,
-      title: t.moveTab(side),
-      group: g.tabs,
-      step: "moveTabToward",
-      args: () => [side],
-    })),
-    ...(has("rename")
-      ? [{ id: "pane.rename", title: t.rename, group: g.pane, step: "startRename" as const }]
-      : []),
-    { id: "stack.new-tab", title: t.newTab, group: g.tabs, step: "newTab" },
+    ...(has("chooser") ? [cmd("pane.merge", t.merge, g.tabs, "openMergeChooser")] : []),
+    cmd("pane.unmerge", t.unmerge, g.tabs, "unmerge"),
+    ...(["left", "right"] as const).map((side) =>
+      cmd(`tab.move.${side}`, t.moveTab(side), g.tabs, "moveTabToward", () => [side]),
+    ),
+    ...(has("rename") ? [cmd("pane.rename", t.rename, g.pane, "startRename")] : []),
+    cmd("stack.new-tab", t.newTab, g.tabs, "newTab"),
 
-    ...env.presets.map((p): CommandDef => ({
-      id: `layout.preset.${p.id}`,
-      title: t.preset(p.label),
-      group: g.layout,
-      step: "preset",
-      args: () => [p.id],
-    })),
-    { id: "layout.reset", title: t.resetLayout, group: g.layout, step: "resetLayout" },
-    { id: "layout.auto", title: t.autoLayout, group: g.layout, step: "autoLayout" },
+    ...env.presets.map((p) =>
+      cmd(`layout.preset.${p.id}`, t.preset(p.label), g.layout, "preset", () => [p.id]),
+    ),
+    cmd("layout.reset", t.resetLayout, g.layout, "resetLayout"),
+    cmd("layout.auto", t.autoLayout, g.layout, "autoLayout"),
     {
       id: "layout.copy_link",
       title: t.copyLink,
@@ -193,25 +149,14 @@ function buildCommands(env: Env): CommandDef[] {
     // A curated page's own commands, from its engine (page/engine.ts): only an instance with a page has them.
     ...(env.pageEngine?.commands(env) ?? []),
 
-    { id: "peek.close", title: t.peekClose, group: g.peek, step: "closePeek" },
-    { id: "peek.open_beside", title: t.peekOpenBeside, group: g.peek, step: "openPeekBeside" },
+    cmd("peek.close", t.peekClose, g.peek, "closePeek"),
+    cmd("peek.open_beside", t.peekOpenBeside, g.peek, "openPeekBeside"),
 
     ...(has("settings")
-      ? [
-          {
-            id: "settings.open",
-            title: t.settingsOpen,
-            group: g.settings,
-            step: "dialogs.openSettings" as const,
-          },
-        ]
+      ? [cmd("settings.open", t.settingsOpen, g.settings, "dialogs.openSettings")]
       : []),
-    {
-      id: "settings.centre_drop.toggle",
-      title: t.centreDropToggle,
-      group: g.settings,
-      step: "toggleCentreDrop",
-    },
+    cmd("settings.centre_drop.toggle", t.centreDropToggle, g.settings, "toggleCentreDrop"),
+    ...(env.docks?.commands(env) ?? []),
   ];
   // The host's own, last. One with a Jali id replaces Jali's command: ⌘K lists the host's, and the id's keys run it.
   return [

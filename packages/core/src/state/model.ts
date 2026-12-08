@@ -18,6 +18,7 @@ import type {
   ViewState,
 } from "../layout/types";
 import { PHONE_BELOW, titleOf, type Env } from "../env";
+import type { DocksLayout } from "../docks/types";
 import { foldPair, stackPair, type Hinge, type StackPair } from "../present/stack";
 import { placement } from "../present/placement";
 import { currentPane } from "../present/frames";
@@ -123,6 +124,8 @@ export interface Model {
   onePane: boolean;
   /** One pane at a time on a portrait phone with `phone.stack`: the two linked panes shown one above the other. */
   stacked?: StackPair;
+  /** Resolved edge/floating/sheet docks (`docks()` feature); undefined without it. */
+  docks?: DocksLayout;
 }
 
 /** A tucked pane on the shelf. */
@@ -142,14 +145,26 @@ export interface ModelInput {
   titles?: Record<NodeId, string>;
   /** A fold that splits the layout in two (the browser's viewport segments). */
   hinge?: Hinge;
+  /** Resolved docks (`docks()` feature), if active. */
+  docks?: DocksLayout;
 }
 
-export function buildModel({ layout, view, area, ctx, env, titles, hinge }: ModelInput): Model {
-  const content = core.resolve(layout, view, ctx);
-  const offsets = view.scroll ?? {};
+export function buildModel({
+  layout,
+  view,
+  area,
+  ctx,
+  env,
+  titles,
+  hinge,
+  docks,
+}: ModelInput): Model {
+  const layoutView = docks?.zoomed ? core.tree.unzoom(view) : view;
+  const content = core.resolve(layout, layoutView, ctx);
+  const offsets = layoutView.scroll ?? {};
   const resolved = core.scrolled(content, offsets, ctx.dir);
-  const flat = view.zoomed
-    ? core.scrolled(core.resolve(layout, core.tree.unzoom(view), ctx), offsets, ctx.dir)
+  const flat = layoutView.zoomed
+    ? core.scrolled(core.resolve(layout, core.tree.unzoom(layoutView), ctx), offsets, ctx.dir)
     : resolved;
   const outOfView = new Set(
     resolved.panes
@@ -162,7 +177,9 @@ export function buildModel({ layout, view, area, ctx, env, titles, hinge }: Mode
   const tucks = layout.overlay?.tucks ?? [];
   const tuckOf = (id: NodeId | undefined) => tucks.find((t) => t.pane === id);
   const stackOf = (id: NodeId | undefined) => (id ? core.tree.stackOf(layout.root, id) : undefined);
-  const title = titleFn(env, (id) => byId.get(id), titles);
+  const paneLookup = (id: NodeId | undefined) =>
+    id ? (byId.get(id) ?? env.docks?.pane(id)) : undefined;
+  const title = titleFn(env, paneLookup, titles);
 
   const groups = new Map<NodeId, Group>();
   for (const box of resolved.panes) {
@@ -208,7 +225,8 @@ export function buildModel({ layout, view, area, ctx, env, titles, hinge }: Mode
     stackOf,
     shelf,
     groups,
-    pane: (id) => (id ? byId.get(id) : undefined),
+    pane: paneLookup,
+    ...(docks ? { docks } : {}),
     visible: shown(resolved),
     flatVisible: shown(flat),
     shownWith(id) {
@@ -285,6 +303,7 @@ export function modelCache() {
       input.hinge?.size,
       input.ctx.paneCap,
       input.ctx.dir,
+      input.docks,
     ];
     if (last && key.every((k, i) => k === last!.key[i])) {
       if (last.titles !== input.titles) {

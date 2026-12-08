@@ -64,6 +64,7 @@ export function restored(now: UiState, server: UiState, device: UiState): Partia
     systemDark: device.systemDark,
     dir: device.dir,
     prefs: untouched("prefs") ? device.prefs : now.prefs,
+    ...(device.docks !== undefined && untouched("docks") ? { docks: device.docks } : {}),
     paneState: paneState(),
     paneStateOf: untouched("paneStateOf")
       ? device.paneStateOf

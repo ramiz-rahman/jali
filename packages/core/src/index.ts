@@ -101,6 +101,16 @@ export type {
   PaneTarget,
   OpenPageOptions,
 } from "./actions/public";
+export type {
+  DockDefinition,
+  DockEdge,
+  DockEvent,
+  DockOptions,
+  DockPlace,
+  DockSize,
+  DockState,
+  JaliDocks,
+} from "./docks/types";
 export type { NoRoom, OpenBesideOptions } from "./actions/open";
 export type { ChooseOptions } from "./actions/choose";
 export type {

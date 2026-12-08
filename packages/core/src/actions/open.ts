@@ -112,17 +112,18 @@ export function openBeside(
   opts: OpenBesideOptions = {},
 ): Outcome {
   const { s, ctx } = x;
-  if (!allows(x, source, "open")) return peekSheet(x, ref, source);
+  const anchor = x.env.docks?.anchor(x, source) ?? source;
+  if (!allows(x, anchor, "open")) return peekSheet(x, ref, anchor);
   // `edge` is a screen side, as for move and split; the tree's own sides swap right to left. Default: after the source.
   const edge = opts.edge ? treeSide(opts.edge, ctx.dir) : "right";
   // A curated page decides how its links open (page/engine.ts `opening`): a peek, the pane already showing the
   // object, or where an opened pane goes and what opening one starts.
-  const page = policyOf(x).opening?.(x, source, ref, opts.edge && edge);
+  const page = policyOf(x).opening?.(x, anchor, ref, opts.edge && edge);
   if (page && "instead" in page) return page.instead;
-  const selected = own(s.selection, source)?.ref;
+  const selected = own(s.selection, anchor)?.ref;
   const o: Opening = {
     x,
-    source,
+    source: anchor,
     ref,
     opts,
     edge,

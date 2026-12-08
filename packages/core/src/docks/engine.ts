@@ -1,0 +1,530 @@
+/**
+ * The Docks engine: state transitions, personal storage, announcements, ⌘K commands, focus order and events (#100).
+ * Only imported when an app imports `jali-layout/docks`, so apps without docks ship none of this code.
+ */
+import * as core from "../layout/engine";
+import type { Edge, NodeId, PaneNode, ViewState } from "../layout/types";
+import type { CommandDef } from "../commands/registry";
+import type { Env } from "../env";
+import { serviceOf } from "../features/feature";
+import { own } from "../own";
+import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
+import type { JaliStore } from "../state/store";
+import type { UiState } from "../state/types";
+import {
+  clampDockSize,
+  dockBounds,
+  dockFocusDirection,
+  dockFocusOrder,
+  floatingRect,
+  resolveDocks,
+} from "./geometry";
+import type {
+  DockDefinition,
+  DockEdge,
+  DockPlace,
+  DockRecord,
+  DockState,
+  DocksEngine,
+  DocksLayout,
+  DocksState,
+  JaliDocks,
+} from "./types";
+
+const STORAGE_KEY = "docks";
+const isEdge = (p: unknown): p is DockEdge =>
+  p === "left" || p === "right" || p === "top" || p === "bottom";
+const isStoredPlace = (p: unknown): p is DockEdge | "float" => isEdge(p) || p === "float";
+const isPlace = (p: unknown): p is DockPlace => isStoredPlace(p) || p === "out";
+
+/** Fallback edge for a dock returning from floating when another dock starts floating. */
+function fallbackEdge(def: DockDefinition): DockEdge {
+  if (def.at !== "float") return def.at;
+  return def.places.find((p): p is DockEdge => isEdge(p)) ?? "right";
+}
+
+function parseStoredMap(storage: { get(k: string): string | null }): Record<string, unknown> {
+  try {
+    const text = storage.get(STORAGE_KEY);
+    if (!text) return {};
+    const parsed: unknown = JSON.parse(text);
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+      ? (parsed as Record<string, unknown>)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+function readFloatAt(value: unknown): { x: number; y: number } | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const { x, y } = value as { x?: unknown; y?: unknown };
+  return typeof x === "number" && typeof y === "number" ? { x, y } : undefined;
+}
+
+function readSavedAt(
+  def: DockDefinition,
+  obj: Record<string, unknown> | undefined,
+): DockEdge | "float" {
+  return obj && isStoredPlace(obj.at) && def.places.includes(obj.at) ? obj.at : def.at;
+}
+
+function readSavedSize(obj: Record<string, unknown> | undefined): number | undefined {
+  const s = obj?.size;
+  return typeof s === "number" && Number.isFinite(s) && s > 0 ? s : undefined;
+}
+
+function readDockRecord(def: DockDefinition, saved: unknown, order: number): DockRecord {
+  const obj = saved && typeof saved === "object" ? (saved as Record<string, unknown>) : undefined;
+  const size = readSavedSize(obj);
+  const floatAt = readFloatAt(obj?.floatAt);
+  return {
+    open: typeof obj?.open === "boolean" ? obj.open : def.open,
+    at: readSavedAt(def, obj),
+    ...(size !== undefined ? { size } : {}),
+    ...(floatAt ? { floatAt } : {}),
+    order,
+  };
+}
+
+function readStored(
+  storage: { get(k: string): string | null },
+  defs: readonly DockDefinition[],
+): DocksState {
+  const raw = parseStoredMap(storage);
+  const byId: Record<NodeId, DockRecord> = {};
+  let seq = 1;
+  for (const def of defs) byId[def.id] = readDockRecord(def, raw[def.id], seq++);
+  return { byId, active: {}, seq };
+}
+
+function unfloatOthers(
+  defs: readonly DockDefinition[],
+  byId: Record<NodeId, DockRecord>,
+  keepId: NodeId,
+): void {
+  for (const other of defs) {
+    if (other.id === keepId) continue;
+    const o = byId[other.id];
+    if (o?.open && o.at === "float" && !o.poppedOut) {
+      byId[other.id] = { ...o, at: fallbackEdge(other) };
+    }
+  }
+}
+
+function persistState(storage: { set(k: string, v: string): void }, docks: DocksState): void {
+  const out: Record<
+    string,
+    { open: boolean; at: DockEdge | "float"; size?: number; floatAt?: { x: number; y: number } }
+  > = {};
+  for (const [id, rec] of Object.entries(docks.byId)) {
+    out[id] = {
+      open: rec.open,
+      at: rec.at,
+      ...(rec.size !== undefined ? { size: rec.size } : {}),
+      ...(rec.floatAt ? { floatAt: rec.floatAt } : {}),
+    };
+  }
+  try {
+    storage.set(STORAGE_KEY, JSON.stringify(out));
+  } catch {
+    /* storage unavailable or full */
+  }
+}
+
+function effectivePlaceOf(
+  id: NodeId,
+  rec: DockRecord,
+  resolved: DocksLayout,
+): DockPlace | "sheet" | null {
+  if (!rec.open) return null;
+  if (rec.poppedOut) return "out";
+  if (resolved.sheet?.panes.includes(id)) return "sheet";
+  if (resolved.floating?.id === id) return "float";
+  const slot = resolved.slots.find((sl) => sl.panes.includes(id));
+  return slot ? slot.edge : rec.at;
+}
+
+function dockTitle(env: Env, s: UiState, def: DockDefinition): string {
+  return own(s.titles, def.id) ?? def.label ?? env.kinds.title(def.ref);
+}
+
+/** Create the Docks engine for a list of declared docks. */
+export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine {
+  const byDef = new Map<NodeId, DockDefinition>(defs.map((d) => [d.id, d]));
+  const syntheticPanes: PaneNode[] = defs.map((d) => ({
+    type: "pane",
+    id: d.id,
+    ref: d.ref,
+    size: { weight: 1 },
+  }));
+  const paneMap = new Map<NodeId, PaneNode>(syntheticPanes.map((p) => [p.id, p]));
+
+  const docksOf = (s: UiState): DocksState => s.docks ?? readStored({ get: () => null }, defs);
+
+  let cachedKey: readonly unknown[] | undefined;
+  let cachedLayout: DocksLayout | undefined;
+  const resolveFor = (s: UiState, env: Env): DocksLayout => {
+    const ds = docksOf(s);
+    const key = [ds, s.area.width, s.area.height, s.layout, s.view.zoomed];
+    if (cachedKey && cachedLayout && key.every((v, i) => v === cachedKey![i])) return cachedLayout;
+    cachedKey = key;
+    cachedLayout = resolveDocks(defs, ds, s, env);
+    return cachedLayout;
+  };
+
+  const publicOf = (
+    s: UiState,
+    env: Env,
+    def: DockDefinition,
+    resolved: DocksLayout,
+  ): DockState => {
+    const rec = docksOf(s).byId[def.id] ?? { open: def.open, at: def.at, order: 0 };
+    const edge: DockEdge = rec.at === "float" ? "right" : rec.at;
+    const size = clampDockSize(def, edge, rec.size, s.area, env);
+    const place = effectivePlaceOf(def.id, rec, resolved);
+    return Object.freeze({
+      id: def.id,
+      open: rec.open,
+      at: rec.at,
+      place,
+      size,
+      floating: place === "float",
+      poppedOut: !!rec.poppedOut,
+      places: def.places,
+    });
+  };
+
+  const dockChange = (
+    x: Snapshot,
+    id: NodeId,
+    docks: DocksState,
+    opts: { msg?: string; view?: Partial<UiState["view"]>; focus?: NodeId },
+  ): Change => {
+    const view = opts.view ? { ...x.s.view, ...opts.view } : undefined;
+    const patch =
+      x.s.fullScreen === id && view?.zoomed !== id ? { docks, fullScreen: undefined } : { docks };
+    return {
+      op: "dock",
+      history: "none",
+      ...(view ? { view } : {}),
+      patch,
+      ...(opts.msg ? { msg: opts.msg } : {}),
+      ...(opts.focus ? { focus: opts.focus } : {}),
+    };
+  };
+
+  /** Patch one dock record and return a `"dock"` Change (no layout tree mutation, no URL history). */
+  function patchDock(
+    x: Snapshot,
+    id: NodeId,
+    updater: (cur: DockRecord, all: DocksState) => DocksState | null,
+    opts: { msg?: string; view?: Partial<UiState["view"]>; focus?: NodeId } = {},
+  ): Outcome {
+    const curAll = docksOf(x.s);
+    const cur = curAll.byId[id];
+    if (!cur) return refuse("not-found");
+    const nextDocks = updater(cur, curAll);
+    return nextDocks ? dockChange(x, id, nextDocks, opts) : null;
+  }
+
+  const openStep = (x: Snapshot, id: NodeId): Outcome => {
+    const def = byDef.get(id);
+    if (!def) return refuse("not-found");
+    return patchDock(
+      x,
+      id,
+      (cur, all) => {
+        if (cur.open && !cur.poppedOut) {
+          if (cur.at !== "float" && all.active[cur.at] !== id) {
+            return { ...all, active: { ...all.active, [cur.at]: id } };
+          }
+          return null;
+        }
+        const seq = all.seq + 1;
+        const nextRec: DockRecord = { ...cur, open: true, poppedOut: false, order: seq };
+        const active = cur.at !== "float" ? { ...all.active, [cur.at]: id } : all.active;
+        return { byId: { ...all.byId, [id]: nextRec }, active, seq };
+      },
+      { msg: `${dockTitle(x.env, x.s, def)} opened`, view: { focused: id }, focus: id },
+    );
+  };
+
+  const closeView = (x: Snapshot, id: NodeId) => {
+    const view: Partial<UiState["view"]> = {};
+    let focus: NodeId | undefined;
+    if (x.s.view.focused === id) {
+      focus = x.m.visible[0] ?? x.m.panes[0]?.id;
+      view.focused = focus;
+    }
+    if (x.s.view.zoomed === id) view.zoomed = undefined;
+    return { view: Object.keys(view).length ? view : undefined, focus };
+  };
+
+  const closeStep = (x: Snapshot, id: NodeId): Outcome => {
+    const def = byDef.get(id);
+    if (!def) return refuse("not-found");
+    if (!docksOf(x.s).byId[id]?.open) return null;
+    const { view, focus } = closeView(x, id);
+    return patchDock(
+      x,
+      id,
+      (rec, all) => ({
+        ...all,
+        byId: { ...all.byId, [id]: { ...rec, open: false, poppedOut: false } },
+      }),
+      {
+        msg: `${dockTitle(x.env, x.s, def)} closed`,
+        ...(view ? { view } : {}),
+        ...(focus ? { focus } : {}),
+      },
+    );
+  };
+
+  const toggleStep = (x: Snapshot, id: NodeId): Outcome => {
+    const cur = docksOf(x.s).byId[id];
+    if (!cur) return refuse("not-found");
+    return cur.open ? closeStep(x, id) : openStep(x, id);
+  };
+
+  const moveStep = (x: Snapshot, id: NodeId, place: DockPlace): Outcome => {
+    const def = byDef.get(id);
+    if (!def) return refuse("not-found");
+    if (!def.places.includes(place)) return refuse("not-allowed");
+    if (place === "out") {
+      const pop = serviceOf(x.env, "popOutWindow");
+      if (!pop?.can()) return refuse("unavailable");
+      return patchDock(
+        x,
+        id,
+        (cur, all) => {
+          if (cur.open && cur.poppedOut) return null;
+          const seq = all.seq + 1;
+          return {
+            ...all,
+            byId: { ...all.byId, [id]: { ...cur, open: true, poppedOut: true, order: seq } },
+            seq,
+          };
+        },
+        {
+          msg: `${dockTitle(x.env, x.s, def)} popped out`,
+          ...(x.s.view.zoomed === id ? { view: { zoomed: undefined } } : {}),
+        },
+      );
+    }
+    return patchDock(
+      x,
+      id,
+      (cur, all) => {
+        if (cur.open && !cur.poppedOut && cur.at === place) return null;
+        const seq = all.seq + 1;
+        const nextById: Record<NodeId, DockRecord> = { ...all.byId };
+        // At most one floating dock at a time: floating a second returns the first to its edge (rule 7).
+        if (place === "float") unfloatOthers(defs, nextById, id);
+        nextById[id] = { ...cur, open: true, at: place, poppedOut: false, order: seq };
+        const active = place !== "float" ? { ...all.active, [place]: id } : all.active;
+        return { byId: nextById, active, seq };
+      },
+      {
+        msg:
+          place === "float"
+            ? `${dockTitle(x.env, x.s, def)} floating`
+            : `${dockTitle(x.env, x.s, def)} moved to ${place}`,
+        view: { focused: id },
+        focus: id,
+      },
+    );
+  };
+
+  const resizeStep = (x: Snapshot, id: NodeId, size: number): Outcome => {
+    const def = byDef.get(id);
+    if (!def) return refuse("not-found");
+    return patchDock(x, id, (cur, all) => {
+      const edge: DockEdge = cur.at === "float" ? "right" : cur.at;
+      const clamped = clampDockSize(def, edge, size, x.s.area, x.env);
+      if (cur.size === clamped) return null;
+      return { ...all, byId: { ...all.byId, [id]: { ...cur, size: clamped } } };
+    });
+  };
+
+  const runForId = (store: JaliStore, id: unknown, fn: (x: Snapshot, valid: NodeId) => Outcome) =>
+    typeof id === "string" && id
+      ? store.apply((x) => fn(x, id))
+      : store.apply(() => refuse("invalid"));
+
+  const api = (store: JaliStore): JaliDocks =>
+    Object.freeze<JaliDocks>({
+      open: (id) => runForId(store, id, openStep),
+      close: (id) => runForId(store, id, closeStep),
+      toggle: (id) => runForId(store, id, toggleStep),
+      move: (id, place) =>
+        isPlace(place)
+          ? runForId(store, id, (x, valid) => moveStep(x, valid, place))
+          : store.apply(() => refuse("invalid")),
+      resize: (id, size) =>
+        typeof size === "number" && Number.isFinite(size) && size > 0
+          ? runForId(store, id, (x, valid) => resizeStep(x, valid, size))
+          : store.apply(() => refuse("invalid")),
+      get: (id) => {
+        const def = byDef.get(id);
+        return def
+          ? publicOf(store.get(), store.env, def, resolveFor(store.get(), store.env))
+          : undefined;
+      },
+      list: () => {
+        const s = store.get();
+        const r = resolveFor(s, store.env);
+        return defs.map((d) => publicOf(s, store.env, d, r));
+      },
+    });
+
+  const commands = (env: Env): CommandDef[] => {
+    const out: CommandDef[] = [];
+    const pop = serviceOf(env, "popOutWindow");
+    for (const def of defs) {
+      const label = def.label ?? env.kinds.title(def.ref);
+      out.push({
+        id: `dock.${def.id}.toggle`,
+        title: `Toggle ${label}`,
+        group: "Layout",
+        run: (store) => store.apply((x) => toggleStep(x, def.id)),
+      });
+      for (const place of def.places) {
+        if (place === "out" && !pop?.can()) continue;
+        const title =
+          place === "float"
+            ? `Float ${label}`
+            : place === "out"
+              ? `Pop out ${label}`
+              : `Move ${label} to the ${place}`;
+        out.push({
+          id: `dock.${def.id}.${place}`,
+          title,
+          group: "Layout",
+          run: (store) => store.apply((x) => moveStep(x, def.id, place)),
+        });
+      }
+    }
+    return out;
+  };
+
+  const emit: DocksEngine["emit"] = (prev, next, input, send) => {
+    const a = docksOf(prev);
+    const b = docksOf(next);
+    if (a === b) return;
+    for (const def of defs) {
+      const p = a.byId[def.id];
+      const n = b.byId[def.id];
+      if (!p || !n) continue;
+      const pPlace: DockPlace = p.poppedOut ? "out" : p.at;
+      const nPlace: DockPlace = n.poppedOut ? "out" : n.at;
+      if (p.open !== n.open || pPlace !== nPlace) {
+        send("dock", { id: def.id, open: n.open, at: nPlace, input });
+      }
+    }
+  };
+
+  return {
+    definitions: defs,
+    api,
+    initialState: (storage) => readStored(storage, defs),
+    persist: persistState,
+    panes: () => syntheticPanes,
+    pane: (id) => (id ? paneMap.get(id) : undefined),
+    close: (prev, nextDocks) => {
+      if (!nextDocks) return [];
+      const cur = docksOf(prev);
+      const out: { pane: NodeId; ref: PaneNode["ref"] }[] = [];
+      for (const def of defs) {
+        if (cur.byId[def.id]?.open && !nextDocks.byId[def.id]?.open) {
+          out.push({ pane: def.id, ref: def.ref });
+        }
+      }
+      return out;
+    },
+    open: (s, id) => !!docksOf(s).byId[id]?.open,
+    area: (s, env) => {
+      const m = resolveFor(s, env).middle;
+      return { width: m.width, height: m.height };
+    },
+    resolve: resolveFor,
+    resetSize: (store, id) =>
+      store.apply((x) => {
+        const def = byDef.get(id);
+        if (!def) return refuse("not-found");
+        return patchDock(x, id, (cur, all) => {
+          const edge: DockEdge = cur.at === "float" ? "right" : cur.at;
+          const defSize = dockBounds(def, edge, x.s.area, x.env).def;
+          if (cur.size === undefined || cur.size === defSize) return null;
+          return { ...all, byId: { ...all.byId, [id]: { ...cur, size: undefined } } };
+        });
+      }),
+    activate: (store, id) =>
+      store.apply((x) => {
+        const def = byDef.get(id);
+        if (!def) return refuse("not-found");
+        return patchDock(
+          x,
+          id,
+          (cur, all) => {
+            if (!cur.open || cur.poppedOut) return null;
+            const seq = all.seq + 1;
+            const active = cur.at !== "float" ? { ...all.active, [cur.at]: id } : all.active;
+            return { byId: { ...all.byId, [id]: { ...cur, order: seq } }, active, seq };
+          },
+          { view: { focused: id }, focus: id },
+        );
+      }),
+    moveFloat: (store, id, xPos, yPos) =>
+      store.apply((x) => {
+        const def = byDef.get(id);
+        if (!def) return refuse("not-found");
+        return patchDock(x, id, (cur, all) => {
+          const box = floatingRect(def, { ...cur, floatAt: { x: xPos, y: yPos } }, x.s.area, x.env);
+          if (cur.floatAt?.x === box.x && cur.floatAt?.y === box.y) return null;
+          return {
+            ...all,
+            byId: { ...all.byId, [id]: { ...cur, floatAt: { x: box.x, y: box.y } } },
+          };
+        });
+      }),
+    returnFromPopOut: (store, id) =>
+      store.apply((x) => {
+        if (!byDef.has(id)) return null;
+        return patchDock(x, id, (cur, all) =>
+          cur.poppedOut
+            ? { ...all, byId: { ...all.byId, [id]: { ...cur, poppedOut: false } } }
+            : null,
+        );
+      }),
+    emit,
+    commands,
+    order: (s, env, layoutVisible) => dockFocusOrder(resolveFor(s, env), layoutVisible),
+    cycle: (x, delta): ViewState | null => {
+      const list = dockFocusOrder(resolveFor(x.s, x.env), x.m.flatVisible);
+      if (!list.length) return null;
+      const i = list.indexOf(x.s.view.focused ?? "");
+      const next =
+        list[(i < 0 ? (delta > 0 ? 0 : list.length - 1) : i + delta + list.length) % list.length]!;
+      return core.focus(x.s.view, next, x.ctx);
+    },
+    dir: (x, dir: Edge): ViewState | null => {
+      const boxes = new Map(x.m.flat.panes.filter((b) => !b.hidden).map((b) => [b.id, b.rect]));
+      const next = dockFocusDirection(resolveFor(x.s, x.env), x.s.view.focused!, dir, boxes);
+      return next ? core.focus(x.s.view, next, x.ctx) : null;
+    },
+    zoom: (x, id) => {
+      if (!id || !paneMap.has(id)) return undefined;
+      const rec = docksOf(x.s).byId[id];
+      if (!rec?.open) return refuse("not-found");
+      return rec.poppedOut ? refuse("not-allowed") : null;
+    },
+    anchor: (x, source) =>
+      !core.tree.find(x.s.layout.root, source) && paneMap.has(source)
+        ? (x.s.view.focusHistory.find((id) => !!core.tree.find(x.s.layout.root, id)) ??
+          x.m.visible[0] ??
+          x.m.panes[0]?.id ??
+          source)
+        : source,
+  };
+}

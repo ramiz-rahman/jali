@@ -43,12 +43,15 @@ function focusMoved({ s, m }: Snapshot, view: ViewState): Outcome {
   return { op: "focus", view };
 }
 
+const moved = (x: Snapshot, view: ViewState | null) => (view ? focusMoved(x, view) : null);
+
 export const focusCycle = (x: Snapshot, delta: 1 | -1) =>
-  focusMoved(x, core.focusCycle(x.s.view, x.m.flat, delta, x.ctx));
+  moved(x, x.env.docks?.cycle(x, delta) ?? core.focusCycle(x.s.view, x.m.flat, delta, x.ctx));
 /** A focus key (⌘K "Focus pane to the left", Alt+arrows): from the focused pane, so there must be one. */
 export const focusDirection: Step<[Edge]> = {
   check: ({ s }) => (s.view.focused ? undefined : refuse("unavailable")),
-  run: (x, dir) => focusMoved(x, core.focusDirection(x.s.view, x.m.flat, dir, x.ctx)),
+  run: (x, dir) =>
+    moved(x, x.env.docks?.dir(x, dir) ?? core.focusDirection(x.s.view, x.m.flat, dir, x.ctx)),
 };
 /** "Focus pane 1–9" (palette): the nth pane on screen, reading order. */
 export function focusIndex(x: Snapshot, n: number): Outcome {
@@ -56,10 +59,11 @@ export function focusIndex(x: Snapshot, n: number): Outcome {
   return id ? focusMoved(x, core.focus(x.s.view, id, x.ctx)) : null;
 }
 /** F6 out of the shelf: the first (or last) pane on screen. */
-export const focusEnd = (x: Snapshot, last: boolean) => {
-  const id = last ? x.m.visible.at(-1) : x.m.visible[0];
+export function focusEnd(x: Snapshot, last: boolean): Outcome {
+  const list = x.env.docks?.order(x.s, x.env, x.m.visible) ?? x.m.visible;
+  const id = last ? list.at(-1) : list[0];
   return id ? focusMoved(x, core.focus(x.s.view, id, x.ctx)) : null;
-};
+}
 
 /**
  * Maximise pane `id` (default: the focused one), or restore it. Every surface that offers it (the header, the tab menu,
@@ -69,6 +73,8 @@ export const focusEnd = (x: Snapshot, last: boolean) => {
 export const toggleZoom: Step<[NodeId?]> = {
   check(x, id = x.s.view.focused) {
     const { s, m } = x;
+    const dockCheck = x.env.docks?.zoom(x, id);
+    if (dockCheck !== undefined) return dockCheck ?? undefined;
     const noLayout = layoutNeeded(x);
     if (noLayout) return noLayout;
     if (!id || !m.pane(id)) return refuse("nothing-to-do");
@@ -97,6 +103,8 @@ export const toggleZoom: Step<[NodeId?]> = {
 /** What putting pane `id` on the whole screen needs: a layout (not a page's Single view) and the pane on screen. */
 function canEnter(x: Snapshot, id: NodeId | undefined) {
   const { m } = x;
+  const dockCheck = x.env.docks?.zoom(x, id);
+  if (dockCheck !== undefined) return dockCheck ?? undefined;
   const noLayout = layoutNeeded(x);
   if (noLayout) return noLayout;
   if (!id || !m.pane(id)) return refuse("not-found");
@@ -124,8 +132,11 @@ export const toggleFullScreen: Step<[NodeId?]> = {
       };
     }
     const focused = core.focus(s.view, id, ctx);
+    const isDock = !!x.env.docks?.pane(id);
     const view =
-      m.panes.length > 1 && focused.zoomed !== id ? core.toggleZoom(focused, id, ctx) : focused;
+      (m.panes.length > 1 || isDock) && focused.zoomed !== id
+        ? core.toggleZoom(focused, id, ctx)
+        : focused;
     return { op: "zoom", view, patch: { fullScreen: id }, msg: say(m).fullScreen(m.title(id)) };
   },
 };

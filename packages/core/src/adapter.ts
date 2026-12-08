@@ -116,3 +116,22 @@ export { buildSearch } from "./url/search";
 
 // ---------- small helpers ----------
 export { own } from "./own";
+
+// ---------- docks (tree-shaken unless imported by jali-layout/docks) ----------
+export { coreDocks, dock } from "./docks/feature";
+export { dockBounds, isSideEdge } from "./docks/geometry";
+export type {
+  DockDefinition,
+  DockDivider,
+  DockEdge,
+  DockEvent,
+  DockOptions,
+  DockPlace,
+  DockSheet,
+  DockSize,
+  DockSlot,
+  DockState,
+  DocksLayout,
+  FloatingDock,
+  JaliDocks,
+} from "./docks/types";
