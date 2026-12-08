@@ -9,6 +9,7 @@ export const ISLANDS = [
   "Frame",
   "Spotlight",
   "QuickstartApp",
+  "DocksDemo",
   "LinkDemo",
   "FollowDemo",
   "KeysDemo",

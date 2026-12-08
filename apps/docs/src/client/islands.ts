@@ -12,6 +12,7 @@ const REGISTRY = {
   Frame: () => import("../live/figures/Frame").then((m) => m.FramePart),
   Spotlight: () => import("../live/figures/Spotlight").then((m) => m.SpotlightPart),
   QuickstartApp: () => import("../live/figures/Quickstart").then((m) => m.QuickstartAppPart),
+  DocksDemo: () => import("../live/figures/DocksDemo").then((m) => m.DocksDemoPart),
   LinkDemo: () => import("../landing/demos/LinkDemo").then((m) => m.LinkDemoPart),
   FollowDemo: () => import("../landing/demos/FollowDemo").then((m) => m.FollowDemoPart),
   KeysDemo: () => import("../landing/demos/KeysDemo").then((m) => m.KeysDemoPart),
