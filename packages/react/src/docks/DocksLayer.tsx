@@ -43,11 +43,12 @@ function slotOrFloatPresentation(
 ): DockPresentation {
   const id = def.id;
   if (docks.sheet) {
+    const hidden = docks.sheet.id !== id;
     return {
       place: "sheet",
-      style: {},
+      style: hidden ? { display: "none" } : {},
       tabs: docks.sheet.panes,
-      hidden: docks.sheet.id !== id,
+      hidden,
       zoomed: false,
       full: false,
       covered,

@@ -193,4 +193,31 @@ describe("React docks", () => {
     fireEvent.keyDown(sheet, { key: "Escape" });
     expect(jali.docks.get("assistant")?.open).toBe(false);
   });
+
+  it("visually hides inactive phone sheets when multiple docks are open below phone.below", () => {
+    const { jali, container } = renderWorkspace();
+    act(() => {
+      jali.docks.open("assistant");
+      jali.docks.open("inspector");
+      storeOf(jali).set({ area: { width: 420, height: 760 } });
+    });
+
+    const assistantSheet = container.querySelector<HTMLElement>(
+      '.jali-dock[data-pane="assistant"]',
+    )!;
+    const inspectorSheet = container.querySelector<HTMLElement>(
+      '.jali-dock[data-pane="inspector"]',
+    )!;
+    // Inspector was opened last, so it is the active phone sheet and assistant is hidden visually.
+    expect(inspectorSheet.style.display).not.toBe("none");
+    expect(assistantSheet.style.display).toBe("none");
+
+    // Switching to the assistant tab reveals assistant and hides inspector.
+    const assistantTab = Array.from(
+      inspectorSheet.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    ).find((btn) => btn.textContent === "Assistant")!;
+    fireEvent.click(assistantTab);
+    expect(assistantSheet.style.display).not.toBe("none");
+    expect(inspectorSheet.style.display).toBe("none");
+  });
 });

@@ -4,9 +4,11 @@
  * pop-out availability, phone sheet, unified focus order, opening into layout, personal storage, maximise/full-screen,
  * unsaved-work guard, and layout independence.
  */
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryStorage, pane, row, listCommands, type DockEvent } from "../src";
-import { coreDocks, dock, storeOf } from "../src/adapter";
+import { coreDocks, dock, popOutFeature, storeOf } from "../src/adapter";
+import { flushPaneState } from "../src/boot";
+import type { PopOutWindow } from "../src/features/pop-out";
 import { serviceOf } from "../src/features/feature";
 import { definePane } from "./fixtures/kinds";
 
@@ -328,5 +330,91 @@ describe("docks feature", () => {
     storeOf(jali).actions.discardAndContinue();
     expect(jali.docks.get("assistant")?.open).toBe(false);
     expect(jali.get().unsaved.assistant).toBeUndefined();
+  });
+
+  it("preserves dock-owned pane state across boot when recreating an instance with the same storage", () => {
+    const storage = memoryStorage();
+    const jali1 = make({ storage });
+    jali1.docks.open("assistant");
+    storeOf(jali1).actions.setPaneState("assistant", "draft", "saved draft");
+    flushPaneState(storeOf(jali1));
+
+    const jali2 = make({ storage });
+    expect(storeOf(jali2).get().paneState.assistant?.draft).toBe("saved draft");
+  });
+
+  it("coordinates move(id, 'out') and the palette command with popOutWindow and restores on failure", async () => {
+    let popped: string | undefined;
+    let shouldOpen = true;
+    const open = vi.fn(async (_store, id: string) => {
+      if (!shouldOpen) return false;
+      popped = id;
+      return true;
+    });
+    const close = vi.fn(() => {
+      popped = undefined;
+    });
+    const win: PopOutWindow = {
+      can: () => true,
+      open,
+      close,
+      pane: () => popped,
+    };
+
+    const jali = make({
+      features: [
+        coreDocks([
+          dock("assistant", assistant({}), {
+            at: "right",
+            places: ["right", "bottom", "float", "out"],
+          }),
+        ]),
+        popOutFeature(win),
+      ],
+    });
+
+    // If popOutWindow.open() fails, the dock stays at its edge and is not marked popped out.
+    jali.docks.open("assistant");
+    shouldOpen = false;
+    expect(jali.docks.move("assistant", "out").ok).toBe(true);
+    await Promise.resolve();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(jali.docks.get("assistant")).toMatchObject({ open: true, at: "right", place: "right" });
+
+    // When popOutWindow.open() succeeds, the dock becomes popped out and emits a dock event.
+    shouldOpen = true;
+    const events: DockEvent[] = [];
+    jali.on("dock", (e) => events.push(e));
+    expect(jali.docks.move("assistant", "out").ok).toBe(true);
+    // Not marked popped out before the window resolves.
+    expect(jali.docks.get("assistant")?.place).toBe("right");
+    await Promise.resolve();
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(jali.docks.get("assistant")).toMatchObject({ open: true, at: "right", place: "out" });
+    expect(events).toContainEqual(
+      expect.objectContaining({ id: "assistant", open: true, at: "out" }),
+    );
+
+    // Moving back to an edge closes the pop-out window.
+    expect(jali.docks.move("assistant", "bottom").ok).toBe(true);
+    expect(close).toHaveBeenCalledTimes(1);
+    expect(jali.docks.get("assistant")).toMatchObject({
+      open: true,
+      at: "bottom",
+      place: "bottom",
+    });
+
+    // The ⌘K command also goes through popOutWindow.open().
+    const popCmd = listCommands(jali).find((c) => c.id === "dock.assistant.out");
+    expect(popCmd).toBeDefined();
+    popCmd!.run();
+    await Promise.resolve();
+    expect(open).toHaveBeenCalledTimes(3);
+    expect(jali.docks.get("assistant")).toMatchObject({ open: true, at: "bottom", place: "out" });
+
+    // Closing a popped-out dock closes the pop-out window.
+    expect(jali.docks.close("assistant").ok).toBe(true);
+    expect(close).toHaveBeenCalledTimes(2);
+    expect(jali.docks.get("assistant")?.open).toBe(false);
   });
 });

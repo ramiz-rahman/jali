@@ -83,8 +83,7 @@ function PlaceMenuButton({ id, title, places, current }: PlaceMenuProps) {
 
   const choose = (place: DockPlace) => {
     menu.close(false);
-    const res = store.jali.docks.move(id, place);
-    if (place === "out" && res.ok) void pop?.open(store, id);
+    store.jali.docks.move(id, place);
   };
 
   const msg = store.messages.docks;
