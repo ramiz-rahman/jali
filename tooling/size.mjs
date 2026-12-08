@@ -37,25 +37,25 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Each JS budget is again what that package ships plus about 1.2%, rounded up to 0.1 KB; the stylesheet's stays 8.9.
 // docs/DECISIONS.md, "Framework-free code is core's: the budgets re-split", has the table.
 //
-// Raised on 8 Dec 2026 (the owner's decision, Docks #100): adding `createJali({ inset })` and the optional `env.docks`
-// hooks across core added ~0.4–0.5 KB gzipped to core while shipping zero dock engine, React chrome, messages, or CSS
-// in non-dock builds. Each core budget and the new `+docks` scenario sit at shipped + ~1%, rounded up to 0.1 KB.
+// Raised on 8 Dec 2026 (the owner's decision, Docks #100): adding `createJali({ inset })`, the `dock` part entry, and
+// the optional `env.docks` / `docks.layer` hooks added ~0.4–0.5 KB gzipped to core and ~0.05 KB to React while shipping
+// zero dock engine, React chrome, messages, or CSS in non-dock builds. Budgets sit at shipped + ~1% (rounded up to 0.1 KB).
 const BUDGETS = {
-  bare: { core: 64.7, react: 27.0, css: 6.8, phosphor: 0 },
-  minimal: { core: 69.0, react: 27.0, css: 6.8, phosphor: 0 },
-  full: { core: 77.7, react: 31.9, css: 8.9, phosphor: 1.7 },
-  "own-icons": { core: 70.7, react: 30.2, css: 8.9, phosphor: 0 },
+  bare: { core: 64.7, react: 27.3, css: 6.8, phosphor: 0 },
+  minimal: { core: 69.0, react: 27.3, css: 6.8, phosphor: 0 },
+  full: { core: 77.7, react: 32.1, css: 8.9, phosphor: 1.7 },
+  "own-icons": { core: 70.7, react: 30.4, css: 8.9, phosphor: 0 },
   headless: { core: 58.3 },
   layout: { core: 12.2 },
-  "+url": { core: 69.0, react: 27.0, css: 6.8 },
-  "+palette": { core: 65.2, react: 28.0, css: 7.5 },
-  "+settings": { core: 65.1, react: 27.9, css: 7.5 },
-  "+chooser": { core: 64.9, react: 28.3, css: 7.5 },
-  "+rename": { core: 64.8, react: 27.5, css: 6.8 },
-  "+popOut": { core: 66.0, react: 27.1, css: 6.8 },
-  "+pressed": { core: 65.3, react: 27.1, css: 6.8 },
-  "+defaults": { core: 70.6, react: 29.6, css: 7.5 },
-  "+page": { core: 71.1, react: 28.0, css: 7.5 },
+  "+url": { core: 69.0, react: 27.3, css: 6.8 },
+  "+palette": { core: 65.2, react: 28.3, css: 7.5 },
+  "+settings": { core: 65.1, react: 28.2, css: 7.5 },
+  "+chooser": { core: 64.9, react: 28.6, css: 7.5 },
+  "+rename": { core: 64.8, react: 27.8, css: 6.8 },
+  "+popOut": { core: 66.0, react: 27.4, css: 6.8 },
+  "+pressed": { core: 65.3, react: 27.4, css: 6.8 },
+  "+defaults": { core: 70.6, react: 29.9, css: 7.5 },
+  "+page": { core: 71.1, react: 28.3, css: 7.5 },
   "+docks": { core: 69.1, react: 29.7, css: 7.0 },
 };
 
