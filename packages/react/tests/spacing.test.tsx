@@ -55,9 +55,41 @@ describe("spacing", () => {
     expect(between(make({ gap: 0 }))).toBe(0);
   });
 
-  it("refuses a negative or non-finite gap", () => {
+  it("refuses a negative or non-finite gap or inset", () => {
     expect(() => make({ gap: -1 })).toThrow(RangeError);
     expect(() => make({ gap: Number.NaN })).toThrow(RangeError);
+    expect(() => make({ inset: -1 })).toThrow(RangeError);
+    expect(() => make({ inset: Number.POSITIVE_INFINITY })).toThrow(RangeError);
+  });
+
+  it("allows an explicit inset separate from gap (e.g. inset: 0 for a framed app shell)", () => {
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const jali = make({ gap: 6, inset: 0 });
+    expect(storeOf(jali).env.spacing).toEqual({ gap: 6, inset: 0 });
+    expect(between(jali)).toBe(6);
+    const { container } = render(
+      <JaliRoot jali={jali}>
+        <JaliView />
+      </JaliRoot>,
+    );
+    const root = container.querySelector<HTMLElement>("[data-jali]")!;
+    expect(root.style.getPropertyValue("--jali-gap")).toBe("6px");
+    expect(root.style.getPropertyValue("--jali-inset")).toBe("0px");
+    const ws = document.querySelector<HTMLElement>(".jali-layout")!;
+    for (const [k, v] of Object.entries({ clientWidth: 1000, clientHeight: 500 }))
+      Object.defineProperty(ws, k, { value: v });
+    act(() => void window.dispatchEvent(new Event("resize")));
+    expect(storeOf(jali).get().area).toEqual({ width: 1000, height: 500 });
+    const inner = document.querySelector<HTMLElement>(".jali-layout-inner")!;
+    expect(inner.style.left).toBe("0px");
+    expect(inner.style.top).toBe("0px");
   });
 
   it("writes --jali-gap and --jali-inset on the root and the layer, keeping the app's own style", () => {

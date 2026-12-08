@@ -80,6 +80,8 @@ export type EnvOptions = Partial<
   messages?: MessageOverrides | undefined;
   /** The gap between panes, in px. */
   gap?: number | undefined;
+  /** The space between the workspace's outer edges and its panes, in px. Default: `gap`. */
+  inset?: number | undefined;
 };
 
 /** What only the store reads of an instance's options. What each means for an app is said on `JaliOptions`. */
@@ -209,7 +211,15 @@ function envOf(
   pageEngine: PageEngine | undefined,
   devPaneError: Env["onPaneError"],
 ): Env {
-  const { messages: words, gap, page, presets = [], onPaneError = devPaneError, ...rest } = given;
+  const {
+    messages: words,
+    gap,
+    inset,
+    page,
+    presets = [],
+    onPaneError = devPaneError,
+    ...rest
+  } = given;
   const env: Env = {
     presets,
     commands: [],
@@ -221,7 +231,7 @@ function envOf(
       pageEngine?.words,
       given.features?.map((f) => f.words),
     ),
-    spacing: spacingOf({ gap }),
+    spacing: spacingOf({ gap, inset }),
   };
   if (onPaneError) env.onPaneError = onPaneError;
   if (pageEngine) env.pageEngine = pageEngine;
