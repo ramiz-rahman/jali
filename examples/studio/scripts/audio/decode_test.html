@@ -7,8 +7,20 @@
     const ctx = new OfflineAudioContext(1, 1, 44100);
     const rows = [navigator.userAgent];
     for (const f of files) {
+      const parts = f.split("/").filter(Boolean);
+      const root = parts[0] === "sessions" ? "sessions" : parts[0] === "work" ? "work" : null;
+      if (
+        !f.startsWith("/") ||
+        !root ||
+        parts.length < 2 ||
+        parts.slice(1).some((p) => p === "." || p === ".." || !/^[A-Za-z0-9_.-]+$/.test(p))
+      ) {
+        rows.push(`FAIL ${f}  disallowed path`);
+        continue;
+      }
+      const safePath = `/${root}/${parts.slice(1).map(encodeURIComponent).join("/")}`;
       try {
-        const buf = await ctx.decodeAudioData(await (await fetch(f)).arrayBuffer());
+        const buf = await ctx.decodeAudioData(await (await fetch(safePath)).arrayBuffer());
         let pk = 0;
         const d = buf.getChannelData(0);
         for (let i = 0; i < d.length; i += 7) pk = Math.max(pk, Math.abs(d[i]));

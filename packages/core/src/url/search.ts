@@ -342,19 +342,18 @@ function layoutView(q: URLSearchParams, k: UrlKeys, layout: Layout): Partial<Vie
 /** `week:732,board:40`: offsets for rows of `layout` that scroll sideways. Anything else in it is left out. */
 function readScroll(text: string | null, layout: Layout): Record<NodeId, number> | undefined {
   if (!text) return undefined;
-  const out: Record<NodeId, number> = Object.create(null);
+  const out = new Map<NodeId, number>();
   for (const part of text.split(",")) {
     const at = part.lastIndexOf(":");
-    const id = part.slice(0, at),
-      value = Number(part.slice(at + 1));
-    if (at > 0 && scrolls(layout, id) && Number.isFinite(value) && value >= 0)
-      out[id] = Math.round(value);
+    const id = at > 0 ? scrollRow(layout, part.slice(0, at)) : undefined;
+    const value = Number(part.slice(at + 1));
+    if (id && Number.isFinite(value) && value >= 0) out.set(id, Math.round(value));
   }
-  return Object.keys(out).length ? out : undefined;
+  return out.size ? Object.fromEntries(out) : undefined;
 }
 
-/** Whether `id` is a row of `layout` that scrolls sideways. */
-const scrolls = (layout: Layout, id: NodeId) => {
+/** The canonical id of a sideways-scrolling row in `layout`, if `id` names one. */
+const scrollRow = (layout: Layout, id: NodeId): NodeId | undefined => {
   const node = core.tree.find(layout.root, id);
-  return node?.type === "row" && node.scroll === "x";
+  return node?.type === "row" && node.scroll === "x" ? node.id : undefined;
 };

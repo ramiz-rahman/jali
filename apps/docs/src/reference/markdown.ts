@@ -8,7 +8,7 @@ import { COMMAND_ROWS, keysOf, type Platform } from "./command-data";
 import { elementCode, partWhat, partsIn, type PartArea } from "./parts-data";
 import { BRIDGE, TOKEN_PURPOSE, tokensIn, valuesOf, type TokenGroup } from "./token-data";
 
-const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\n/g, " ");
+const cell = (s: string) => s.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ");
 const table = (head: string[], rows: string[][]) =>
   `\n\n${[
     `| ${head.join(" | ")} |`,

@@ -9,7 +9,7 @@
  *   node tooling/case-check.mjs
  */
 import { execFileSync } from "node:child_process";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
@@ -69,11 +69,15 @@ for (const file of tracked) {
   if (!SOURCE.test(file)) continue;
   const path = join(root, file);
   let text;
+  let fd;
   try {
-    if (!statSync(path).isFile()) continue;
-    text = readFileSync(path, "utf8");
+    fd = openSync(path, "r");
+    if (!fstatSync(fd).isFile()) continue;
+    text = readFileSync(fd, "utf8");
   } catch {
     continue;
+  } finally {
+    if (fd !== undefined) closeSync(fd);
   }
   for (const m of text.matchAll(IMPORT)) {
     const spec = m[1].replace(/[?#].*$/, "");

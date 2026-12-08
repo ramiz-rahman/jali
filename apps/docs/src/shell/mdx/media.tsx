@@ -50,8 +50,13 @@ export function MediaImage({ src = "", alt = "", ...rest }: ComponentPropsWithou
   // A diagram is placed inline, so it draws with the site's tokens and follows light and dark. It is one image to
   // assistive technology: the wrapper is named by the alt text, and the drawing inside is hidden.
   if (file && src.endsWith(".svg")) {
-    const svg = readFileSync(file, "utf8")
-      .replace(/<!--[\s\S]*?-->/g, "")
+    let svg = readFileSync(file, "utf8");
+    let prev: string;
+    do {
+      prev = svg;
+      svg = svg.replace(/<!--[\s\S]*?-->/g, "");
+    } while (svg !== prev);
+    svg = svg
       .replace(/<title>[\s\S]*?<\/title>/, "")
       .replace("<svg ", '<svg aria-hidden="true" focusable="false" ');
     return (

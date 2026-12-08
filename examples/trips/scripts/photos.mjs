@@ -332,14 +332,19 @@ async function get(url, as = "json") {
   }
   throw new Error(`Gave up on ${url}`);
 }
-const strip = (s = "") =>
-  s
-    .replace(/<[^>]+>/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+const ENTITIES = { "&amp;": "&", "&quot;": '"', "&#39;": "'" };
+const strip = (s = "") => {
+  let out = s;
+  let prev;
+  do {
+    prev = out;
+    out = out.replace(/<[^>]+>/g, "");
+  } while (out !== prev);
+  return out
+    .replace(/&(amp|quot|#39);/g, (m) => ENTITIES[m])
     .replace(/\s+/g, " ")
     .trim();
+};
 
 /** Commons' metadata for up to 40 files at once, with a URL for a copy 1600 pixels wide. */
 async function info(files) {
