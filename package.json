@@ -28,6 +28,7 @@
     "fallow": "fallow --baseline tooling/fallow/dead-code.json --dupes-baseline tooling/fallow/dupes.json --health-baseline tooling/fallow/health.json --fail-on-issues --fail-on-stale-baseline --fail-on-baseline-growth",
     "fallow:prune": "fallow baselines prune && vp fmt tooling/fallow",
     "mutation:core": "node tooling/mutation-core.mjs",
+    "bombadil": "node tooling/bombadil.mjs",
     "data-studio": "vp dev examples/data-studio",
     "loan-review": "vp dev examples/loan-review",
     "markets": "vp dev examples/markets",

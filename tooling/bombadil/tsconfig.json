@@ -1,0 +1,10 @@
+{
+  // The Bombadil spec, typechecked by tooling/bombadil.mjs before each run. Bombadil's types come from the package the
+  // runner fetches (it links node_modules/@antithesishq/bombadil here), so the root program leaves this file out.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["jali.spec.ts"],
+  "exclude": []
+}
