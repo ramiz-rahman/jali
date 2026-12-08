@@ -8,7 +8,7 @@
  * the J0xx messages) are console.error calls that a production build leaves out, and `noConsoleErrors` reports them.
  * CONTRIBUTING.md, "Exploratory testing", says how to read a run, and what a run reports that isn't a bug.
  */
-import { always, next, now } from "@antithesishq/bombadil";
+import { always, eventually, next, now } from "@antithesishq/bombadil";
 import {
   actions,
   extract,
@@ -80,6 +80,91 @@ const panes = extract((state): Box[] => {
     .sort((a, b) => (a.id < b.id ? -1 : 1));
 });
 
+/** A dock (`docks()`, #100) as rendered: every open one, shown or not (an inactive tab at a shared edge is rendered
+ *  hidden; a closed dock isn't rendered at all). */
+type DockBox = {
+  id: string;
+  place: string;
+  shown: boolean;
+  zoomed: boolean;
+  full: boolean;
+  role: string | null;
+  modal: boolean;
+  label: string;
+  tabs: number;
+  selected: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+};
+const docks = extract((state) => {
+  const els = [...state.document.querySelectorAll<HTMLElement>("aside.jali-dock[data-pane]")];
+  // The workspace the docks are placed in (a dock on the whole screen is fixed, with no offset parent).
+  const ws = els.find((el) => el.offsetParent)?.offsetParent?.getBoundingClientRect();
+  const fs = state.document.fullscreenElement;
+  const inFullScreen = (el: Element) => !!fs && (fs.contains(el) || el.contains(fs));
+  const drawn = (el: Element, r: DOMRect) =>
+    state.window.getComputedStyle(el).display !== "none" && r.width > 0 && r.height > 0;
+  const list: DockBox[] = els.map((el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      id: el.dataset.pane!,
+      place: el.dataset.dock ?? "",
+      shown: drawn(el, r) && !el.hasAttribute("data-covered") && !inFullScreen(el),
+      zoomed: el.hasAttribute("data-zoomed"),
+      full: el.hasAttribute("data-full-screen"),
+      role: el.getAttribute("role"),
+      modal: el.getAttribute("aria-modal") === "true",
+      label: (el.getAttribute("aria-label") ?? "").trim(),
+      tabs: el.querySelectorAll(".jali-dock-tabs [role=tab]").length,
+      selected: el.querySelectorAll('.jali-dock-tabs [role=tab][aria-selected="true"]').length,
+      x: r.left,
+      y: r.top,
+      w: r.width,
+      h: r.height,
+    };
+  });
+  return {
+    list,
+    ws: ws ? { x: ws.left, y: ws.top, w: ws.width, h: ws.height } : null,
+    // Each dock splitter's value beside the size of the dock it controls (width at a side, height at top or bottom).
+    dividers: [...state.document.querySelectorAll<HTMLElement>(".jali-dock-divider")].map((d) => {
+      const target = state.document.getElementById(d.getAttribute("aria-controls") ?? "");
+      const r = target?.getBoundingClientRect();
+      const side = d.getAttribute("aria-orientation") === "vertical";
+      return {
+        edge: d.dataset.dockDivider ?? "",
+        now: Number(d.getAttribute("aria-valuenow")),
+        size: r ? (side ? r.width : r.height) : null,
+        shown: !!target && state.window.getComputedStyle(target).display !== "none",
+      };
+    }),
+    // Below the phone width a workspace shows one pane at a time with a switcher.
+    phone: !!state.document.querySelector(".jali-switcher"),
+    // The layout behind the docks: inert while a phone sheet or a maximised dock is over it (#167). null: no docks().
+    contentInert: (() => {
+      const c = state.document.querySelector<HTMLElement>(".jali-dock-content");
+      return c ? c.inert : null;
+    })(),
+    // What the address says is maximised (`zoom`, behind any instance prefix).
+    zoomParam:
+      [...new URLSearchParams(state.window.location.search)].find(([k]) =>
+        k.endsWith("zoom"),
+      )?.[1] ?? null,
+  };
+});
+
+/** The open docks and where each shows, as one string: what a reload must bring back. A popped-out dock comes back to
+ *  its place when the page reloads (its window closes), so it is left out. */
+const openDocks = extract((state) =>
+  [...state.document.querySelectorAll<HTMLElement>("aside.jali-dock[data-pane]")]
+    .filter((el) => el.dataset.dock !== "out")
+    .map((el) => el.dataset.pane!)
+    .sort()
+    .join(),
+);
+
 /** Room dimensions: on a curated page, the layout's own box (rail/header collapse changes it without resizing the window). */
 const roomSize = (layout: Element | null, page: string | null, win: Window) => {
   const box = page && layout ? layout.getBoundingClientRect() : null;
@@ -95,6 +180,14 @@ const room = extract((state) => {
   const layout = state.document.querySelector(".jali-layout");
   const page = layout?.getAttribute("data-page") ?? null;
   return {
+    // Open docks take room from the layout (#100), and the person's, not the address's: where each is and its size.
+    docks: [...state.document.querySelectorAll<HTMLElement>("aside.jali-dock[data-pane]")]
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        return `${el.dataset.pane}:${el.dataset.dock}:${Math.round(r.width)}x${Math.round(r.height)}`;
+      })
+      .sort()
+      .join(),
     search: state.window.location.search,
     ...roomSize(layout, page, state.window),
     // At phone width (Single view) the switcher moves focus and leaves the address alone (DECISIONS, 17 Nov): the pane
@@ -103,14 +196,14 @@ const room = extract((state) => {
       ? (state.document.querySelector<HTMLElement>("section[data-pane][data-focused]")?.dataset
           .pane ?? null)
       : null,
-    // Maximise is in the address, but the address is written in 250 ms slots (url/sync.ts): read from the DOM.
+    // Maximise is in the address, but the address is written in 250 ms slots (url/sync.ts): read from the DOM. A dock
+    // maximises too (#100), covering the layout.
     zoomed:
-      state.document.querySelector<HTMLElement>("section[data-pane][data-zoomed]")?.dataset.pane ??
-      null,
+      state.document.querySelector<HTMLElement>("[data-pane][data-zoomed]")?.dataset.pane ?? null,
     // Full screen is view state the address doesn't keep (a reload leaves it).
     full:
-      state.document.querySelector<HTMLElement>("section[data-pane][data-full-screen]")?.dataset
-        .pane ?? null,
+      state.document.querySelector<HTMLElement>("[data-pane][data-full-screen]")?.dataset.pane ??
+      null,
     // A curated page's Single or Split view is the person's saved choice, not part of the link (DECISIONS, 19 Nov).
     page,
   };
@@ -158,8 +251,14 @@ const focusOnBody = extract(
   (state) => !state.document.activeElement || state.document.activeElement === state.document.body,
 );
 
-/** Before the first pane is on screen (an app opening its database, or waiting on a feed). */
-const booting = extract((state) => !state.document.querySelector("section[data-pane]"));
+/** Before the first pane is on screen (an app opening its database, or waiting on a feed). Not when `<JaliRoot>` shows
+ *  "… could not be shown" with Retry: that is a crash (`noConsoleErrors` has it), and the run goes on from there, by
+ *  Retry or a reload, instead of waiting for a boot that never ends. */
+const booting = extract(
+  (state) =>
+    !state.document.querySelector("section[data-pane]") &&
+    !state.document.querySelector(".jali-pane-failed"),
+);
 
 /** Where drags can start and land: divider centres with their axis, pane headers and tabs, pane centres. */
 const dragPoints = extract((state) => {
@@ -180,7 +279,8 @@ const dragPoints = extract((state) => {
     grips: [...state.document.querySelectorAll(".jali-pane-header, .jali-tablist [role=tab]")]
       .filter(shown)
       .map(centre),
-    targets: [...state.document.querySelectorAll("section[data-pane]")]
+    // Docks too (#100): a layout pane dropped on a dock, or a dock's header on a pane, is refused.
+    targets: [...state.document.querySelectorAll("section[data-pane], aside.jali-dock[data-pane]")]
       .filter(shown)
       .flatMap((p) => {
         const r = p.getBoundingClientRect();
@@ -243,10 +343,14 @@ export const chordsKeepFocus = keepsFocusAfter(
 
 /** Folding comes back: the same address in the same window shows the same panes, whatever happened in between (a
  *  shrink and a grow, a reload, Back). Bounded, so the nested check stays cheap. Ids only: the seeds where a reload
- *  shows the same panes at other widths (packages/core/tests/fuzz.test.ts, MOVED) don't trip it. */
+ *  shows the same panes at other widths (packages/core/tests/fuzz.test.ts, MOVED) don't trip it.
+ *  Not on a curated page in Split view: its arrangement is the person's, saved for them and not in the link (closing a
+ *  pane or "Reset layout to its design" leaves the address as it was), so the room can't name it. */
+const addressNamesTheLayout = () => room.current.page !== "split";
 export const sameRoomSamePanes = always(
   now(() => {
-    if (reshaping.current || laidOut.current === "") return true; // mid-slide, or booting after a reload
+    // Mid-slide, booting after a reload, or a room the address doesn't describe.
+    if (reshaping.current || laidOut.current === "" || !addressNamesTheLayout()) return true;
     const key = JSON.stringify(room.current);
     const ids = laidOut.current;
     return always(
@@ -262,12 +366,161 @@ export const sameRoomSamePanes = always(
 /** A reload keeps the address: what the core fuzz test checks in memory, in a real browser with real history. */
 export const reloadKeepsAddress = always(
   now(() => {
-    // Within 250 ms of a resize the address may not be written yet, and Chrome takes a reload's address before the page
+    // Within 250 ms of a resize or a drag the address may not be written yet, and Chrome takes a reload's address before the page
     // hears it is leaving (url/sync.ts): that reload reopens the one before, by design.
     const a = lastAction.current;
-    if (a && typeof a === "object" && "SetViewport" in a) return true;
+    if (a && typeof a === "object" && ("SetViewport" in a || "MouseDrag" in a)) return true;
     const before = room.current.search;
     return next(() => lastAction.current !== "Reload" || room.current.search === before);
+  }),
+);
+
+// ---------------------------------------------------------------- docks (#100)
+// Each holds trivially in an app without `docks()`: no dock is ever rendered.
+
+const EDGES = ["left", "right", "top", "bottom"];
+const overlap = (
+  a: { x: number; y: number; w: number; h: number },
+  b: { x: number; y: number; w: number; h: number },
+) =>
+  Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 2 &&
+  Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 2;
+/** Docks at an edge of the workspace, as laid out (not maximised, not on the whole screen). */
+const edgeDocks = () =>
+  docks.current.list.filter((d) => d.shown && !d.zoomed && !d.full && EDGES.includes(d.place));
+
+/** A dock at an edge takes room from the layout: it never covers a layout pane on screen (rule 2). */
+export const edgeDocksBesidePanes = always(
+  () => reshaping.current || edgeDocks().every((d) => panes.current.every((p) => !overlap(d, p))),
+);
+
+/** Docks at different edges never overlap: side docks own the corners, top and bottom sit between them (rule 4). */
+export const edgeDocksApart = always(() => {
+  if (reshaping.current) return true;
+  const e = edgeDocks();
+  return e.every((a, i) => e.slice(i + 1).every((b) => !overlap(a, b)));
+});
+
+/** Side docks run the workspace's full height: as tall as the panes and any top or bottom dock beside them (rule 4). */
+export const sideDocksOwnCorners = always(() => {
+  if (reshaping.current) return true;
+  const e = edgeDocks();
+  const sides = e.filter((d) => d.place === "left" || d.place === "right");
+  const between = [...panes.current, ...e.filter((d) => d.place === "top" || d.place === "bottom")];
+  if (!between.length) return true;
+  const top = Math.min(...between.map((b) => b.y));
+  const bottom = Math.max(...between.map((b) => b.y + b.h));
+  // A curated page in Single view runs to the workspace's edge, and a dock beside it keeps its inset (6 px).
+  const slack = room.current.page ? 8 : 2;
+  return sides.every((s) => s.y <= top + slack && s.y + s.h >= bottom - slack);
+});
+
+/** One dock shows at a place: two at an edge share it as tabs; at most one floats; one phone sheet (rules 4, 7, 9). */
+export const oneDockPerPlace = always(() => {
+  const shown = docks.current.list.filter((d) => d.shown && !d.zoomed && !d.full);
+  const places = shown.map((d) => d.place);
+  return new Set(places).size === places.length;
+});
+
+/** The docks sharing an edge are all in its tab strip, and exactly one tab is selected. */
+export const dockTabsMatchEdge = always(() =>
+  edgeDocks().every((d) => {
+    const sharing = docks.current.list.filter((o) => o.place === d.place).length;
+    return sharing < 2 ? d.tabs === 0 : d.tabs === sharing && d.selected === 1;
+  }),
+);
+
+/** An open dock can be reached: it shows, or it is a tab in the strip that shows at its place, or it is popped out.
+ *  (While a pane or a dock is maximised or on the whole screen, the rest wait behind it.) */
+export const openDocksReachable = always(() => {
+  if (room.current.zoomed || room.current.full) return true;
+  const list = docks.current.list;
+  return list.every(
+    (d) =>
+      d.shown ||
+      d.place === "out" ||
+      list.some((o) => o.shown && o.place === d.place && o.tabs >= 2),
+  );
+});
+
+/** A floating dock stays inside the workspace (moved by its header, or floated for lack of room). */
+export const floatingDockInside = always(() => {
+  const ws = docks.current.ws;
+  if (!ws || reshaping.current) return true;
+  return docks.current.list
+    .filter((d) => d.shown && !d.zoomed && !d.full && d.place === "float")
+    .every(
+      (d) =>
+        d.x >= ws.x - 2 &&
+        d.y >= ws.y - 2 &&
+        d.x + d.w <= ws.x + ws.w + 2 &&
+        d.y + d.h <= ws.y + ws.h + 2,
+    );
+});
+
+/** A dock splitter states the size its dock has (and a dock divider's range is checked by `dividersInRange`). */
+export const dockSplittersTellTheSize = always(
+  () =>
+    reshaping.current ||
+    docks.current.dividers.every(
+      (d) => !d.shown || d.size === null || Math.abs(d.size - d.now) <= 1.5,
+    ),
+);
+
+/** A dock on screen is named by its title: a `complementary` landmark at an edge or floating, a modal `dialog` as a
+ *  phone sheet (rule 10, #167). */
+export const docksAreNamed = always(() =>
+  docks.current.list.every(
+    (d) =>
+      !d.shown ||
+      (d.label !== "" &&
+        (d.place === "sheet" ? d.role === "dialog" && d.modal : d.role === "complementary")),
+  ),
+);
+
+/** The layout behind a phone sheet or a maximised dock can't be reached: it is inert, so Tab, a screen reader and a
+ *  click stay with the dock (#167). And it is inert only then: no dock over it, the layout takes input again. */
+export const layoutInertOnlyBehindADock = always(() => {
+  const { contentInert, list } = docks.current;
+  if (contentInert === null || reshaping.current) return true;
+  const over = list.some((d) => d.shown && (d.place === "sheet" || (d.zoomed && !d.full)));
+  // A dock on the whole screen covers it too (DocksLayer: covered = zoomed || dock full screen).
+  const full = list.some((d) => d.full);
+  return over || full ? contentInert : !contentInert;
+});
+
+/** On a phone an open dock is a sheet over the shown pane; edges and floating don't apply (rule 9). */
+export const phoneDocksAreSheets = always(
+  () =>
+    !docks.current.phone ||
+    docks.current.list.every((d) => !d.shown || d.zoomed || d.full || d.place === "sheet"),
+);
+
+/** A maximised dock covers the workspace: no layout pane shows beside it (rule 13). */
+export const maximisedDockCoversLayout = always(
+  () =>
+    reshaping.current ||
+    !docks.current.list.some((d) => d.shown && d.zoomed && !d.full) ||
+    panes.current.length === 0,
+);
+
+/** A dock is never in the address, maximised or not (rules 12 and 13): a link shares the work, not the person's tools.
+ *  Docks render only while open, so a maximised dock is among them. */
+export const docksStayOutOfTheAddress = always(() => {
+  const z = docks.current.zoomParam;
+  return !z || !docks.current.list.some((d) => d.id === z);
+});
+
+/** A reload brings back the docks that were open (personal storage, rule 12): once the app has booted again. */
+export const reloadKeepsDocks = always(
+  now(() => {
+    const before = openDocks.current;
+    if (booting.current) return true;
+    return next(
+      () =>
+        lastAction.current !== "Reload" ||
+        eventually(() => !booting.current && openDocks.current === before).within(30, "seconds"),
+    );
   }),
 );
 
@@ -361,7 +614,68 @@ const keys = weighted([
   [1, chord([MODK, k("z", "KeyZ")])], // undo close
   [1, chord([k("\\", "Backslash")])], // split right
   [1, chord([MODK, k("g", "KeyG")])], // merge
+  // Arrows, Home and End: a dock's splitter and its tab strip (#100), a divider, a grid.
+  [1, { PressKey: { code: 37 } }],
+  [1, { PressKey: { code: 39 } }],
+  [1, { PressKey: { code: 38 } }],
+  [1, { PressKey: { code: 40 } }],
+  [1, { PressKey: { code: 36 } }],
+  [1, { PressKey: { code: 35 } }],
 ]);
+
+/** An app with docks: one is open, or the app has a button for one (Data Studio's "Toggle Scratchpad dock"). */
+const dockApp = extract(
+  (state) => !!state.document.querySelector('aside.jali-dock, button[aria-label*="dock" i]'),
+);
+
+/** A ⌘K command chosen as a person does: type part of its title, go down to the nth match, press Enter. The dock
+ *  commands ("Toggle Diagram", "Move Scratchpad to the bottom", "Float …", "Pop out …") reach every dock and every
+ *  place, the ones an app gives no button for included. Synthetic keys, as `chord`'s. */
+const command = registerCustomAction(
+  "command",
+  async (document, window, query: string, nth: number) => {
+    const mac = /Mac/.test(window.navigator.platform);
+    const frame = () => new Promise((r) => window.requestAnimationFrame(() => r(null)));
+    const press = (target: EventTarget, key: string, code: string, mod = false) => {
+      const init = {
+        key,
+        code,
+        bubbles: true,
+        cancelable: true,
+        metaKey: mac && mod,
+        ctrlKey: !mac && mod,
+      };
+      target.dispatchEvent(new KeyboardEvent("keydown", init));
+      target.dispatchEvent(new KeyboardEvent("keyup", init));
+    };
+    press(document.activeElement ?? document.body, "k", "KeyK", true);
+    let input: HTMLInputElement | null = null;
+    for (let i = 0; i < 60 && !input; i++) {
+      await frame();
+      input = document.querySelector<HTMLInputElement>("[role=dialog] input[role=combobox]");
+    }
+    if (!input) return;
+    const setValue = Object.getOwnPropertyDescriptor(
+      Object.getPrototypeOf(input) as object,
+      "value",
+    )!.set!;
+    setValue.call(input, query);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    await frame();
+    await frame();
+    for (let i = 0; i < nth; i++) {
+      press(input, "ArrowDown", "ArrowDown");
+      await frame();
+    }
+    press(input, "Enter", "Enter");
+    await frame();
+  },
+);
+/** Generic words for any app's docks, Data Studio's two docks and Loan review's notes by name. */
+const DOCK_QUERIES = ["Toggle", "Move", "Float", "Pop out", "Scratchpad", "Diagram", "Notes"];
+const dockCommands = actions(() =>
+  DOCK_QUERIES.flatMap((q) => [0, 1, 2, 3, 4].map((n) => command(q, n))),
+).when(() => dockApp.current);
 
 /** While an app boots, only wait: a reload then starts the boot again, and an app that boots for seconds (Markets waits
  *  up to 6 s for its feed) would never finish. */
@@ -376,4 +690,5 @@ export const jaliActions = weighted([
   [6, dragDividers],
   [6, resize],
   [4, navigation],
+  [8, dockCommands],
 ]).when(() => !booting.current);
