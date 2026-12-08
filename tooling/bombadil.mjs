@@ -391,7 +391,7 @@ function consoleLines({ app, error, actions, rows }) {
   if (error) return [`bombadil: ${app}: ${error}`];
   if (!rows.length) return [`bombadil: ${app}: ${actions} actions, every property held`];
   return [
-    `bombadil: ${app}: ${actions} actions, ${rows.length} properties violated`,
+    `bombadil: ${app}: ${actions} actions, ${rows.length} ${rows.length === 1 ? "property" : "properties"} violated`,
     ...rows.map(
       ([name, v]) =>
         `  ${name.padEnd(28)} ${String(v.count).padStart(4)}  first at ${v.first}${replayNote(name)}`,
