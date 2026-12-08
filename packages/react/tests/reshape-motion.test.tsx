@@ -2,6 +2,8 @@
  * The reshape slide ends (react-codex REACT-8): the workspace holds `is-reshaping` (which hides the dividers) only
  * while the slide plays, after one reshape and after two in a row.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, cleanup, render } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -76,5 +78,10 @@ describe("the reshape slide", () => {
     rerender(at("visible"));
     act(() => void vi.advanceTimersByTime(300));
     expect(ws().classList.contains("is-reshaping")).toBe(false);
+  });
+
+  it("cancels in-flight pane transitions when .is-reshaping comes off (#105)", () => {
+    const css = readFileSync(join(__dirname, "../src/styles/pane.css"), "utf8");
+    expect(css).toMatch(/\.jali-pane\s*\{[^}]*transition:\s*none;/);
   });
 });
