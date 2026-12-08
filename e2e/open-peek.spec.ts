@@ -9,7 +9,12 @@ test.describe("Open and peek", () => {
     expect(await app.visibleIds()).toEqual(["launches", "launch", "rocket"]);
     await expect(app.heading("launch")).toHaveText("launch 1957 ALP");
     // Selecting a row shows it in the detail that follows the list (e2e/follow.spec.ts).
-    await app.row("launches", /^1958 BET\b/).click();
+    // Click the first cell so the click never lands on a foreign-key link button when the row widens.
+    await app
+      .row("launches", /^1958 BET\b/)
+      .getByRole("gridcell")
+      .first()
+      .click();
     await expect(app.heading("launch")).toHaveText("launch 1958 BET");
     expect(await app.visibleIds()).toEqual(["launches", "launch", "rocket"]);
 
@@ -18,7 +23,11 @@ test.describe("Open and peek", () => {
       .pane("launch")
       .getByRole("button", { name: /^Close/ })
       .click();
-    await app.row("launches", /^1958 BET\b/).click();
+    await app
+      .row("launches", /^1958 BET\b/)
+      .getByRole("gridcell")
+      .first()
+      .click();
     await page.keyboard.press("Alt+Enter");
     await expect.poll(() => app.visibleCount()).toBe(3);
     await expect(

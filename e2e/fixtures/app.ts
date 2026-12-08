@@ -402,6 +402,28 @@ export class App {
 
 export const test = base.extend<{ app: App }>({
   app: async ({ page, context }, use, info) => {
+    if (info.project.name === "firefox") {
+      // Playwright 1.65's Firefox build (1572; Mozilla bug 2090055 / Playwright #43967) segfaults the content
+      // process when ARIA element reflection getters are read from both the page world (axe-core) and Playwright's
+      // isolated world (getByRole). Shadowing them in the page world lets callers fall back to aria-* attributes.
+      await context.addInitScript(() => {
+        for (const k of [
+          "ariaLabelledByElements",
+          "ariaDescribedByElements",
+          "ariaControlsElements",
+          "ariaOwnsElements",
+          "ariaActiveDescendantElement",
+        ]) {
+          if (k in Element.prototype) {
+            Object.defineProperty(Element.prototype, k, {
+              configurable: true,
+              get: () => null,
+              set: () => {},
+            });
+          }
+        }
+      });
+    }
     await use(new App(page, context, info.project.name === "screens"));
   },
 });

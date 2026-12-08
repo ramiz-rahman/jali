@@ -127,7 +127,9 @@ test.describe("Accessibility", () => {
       page.locator('[role="tab"]:visible').first(),
       page.locator(".jali-icon-btn:visible").first(),
     ]) {
-      // A key pressed while a control has focus makes it keyboard focus (:focus-visible).
+      // A non-modifier key switches Firefox into keyboard modality so the following focus matches :focus-visible;
+      // pressing Shift after focus keeps Chrome's :focus-visible active too.
+      await page.keyboard.press("Tab");
       await control.focus();
       await page.keyboard.press("Shift");
       await expect(control).toHaveCSS("outline-style", "solid");
