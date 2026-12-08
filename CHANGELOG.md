@@ -16,6 +16,10 @@ A pull request that changes something people will notice adds a line under **Unr
 
 - F6 and ⇧F6 leave content marked `data-pane-keys="content"` even when the content claims them too, as a terminal (xterm.js) does: Jali now takes them before the content sees them, so a keyboard user is never trapped.
 - A dialog (Settings, ⌘K, the chooser, the discard question) whose opener was redrawn or removed while it was open, as a live list redraws its rows, now gives focus to the focused pane when it closes, instead of leaving it on the page.
+- Pressing F6 while a pane is in browser full screen now moves DOM focus into the newly focused pane once full screen exits, instead of leaving focus on `<body>` (#103).
+- Maximising a pane (or entering one-pane phone mode) while a divider has focus now moves DOM focus into the focused pane instead of leaving it on `<body>` (#104).
+- Ending `.is-reshaping` now explicitly sets `transition: none` on `.jali-pane`, cancelling any in-flight resize transition so dividers never reappear over sliding panes (#105).
+- Revealing a folded pane that moved to a new projected home clears its previous `overlay.shown` entry and measures scrollable rows as one slot rect, avoiding duplicate `shown` homes and spurious `J009` layout-stability warnings (#106).
 
 ## 0.3.0 · 2 Dec 2026
 

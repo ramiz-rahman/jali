@@ -49,7 +49,7 @@ function Alert({
           <strong data-kit="alert-title">{title}</strong>
           <span data-kit="alert-word">{word ?? spec.word}</span>
         </div>
-        {children != null && <p data-kit="alert-text">{children}</p>}
+        {children != null && <div data-kit="alert-text">{children}</div>}
       </div>
       {action != null && <div data-kit="alert-action">{action}</div>}
     </div>
