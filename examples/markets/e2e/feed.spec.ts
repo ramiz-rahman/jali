@@ -23,6 +23,25 @@ test("before Kraken's first quote, a price says it is not known yet, and a marke
   await expect(page.getByRole("region", { name: "Fills" })).toHaveCount(0);
 });
 
+test("while Kraken's first prices are on their way, the page says so in the person's theme, and opens anyway", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("markets:settings", JSON.stringify({ theme: "light" })),
+  );
+  await fakeKraken(page, { quotes: false });
+  await page.goto("/");
+  const waiting = page
+    .getByRole("status")
+    .filter({ hasText: "Waiting for Kraken’s first crypto prices" });
+  await expect(waiting).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  // Past the wait (6 s), the desk opens without them.
+  await expect(page.getByRole("listbox", { name: "Equities" })).toBeVisible({ timeout: 10_000 });
+  await expect(waiting).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
 test("the status line says when the feed is down, and when it is back", async ({ page }) => {
   const kraken = await fakeKraken(page);
   await page.goto("/");
