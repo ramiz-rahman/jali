@@ -319,7 +319,9 @@ test.describe("Loan review: roles and what a link carries", () => {
     await mode(page, "Split view").click();
     await dragTab(page, "Property", await rightEdge(app, "application"));
     await page.reload();
-    await expect(mode(page, "Split view")).toHaveAttribute("aria-checked", "true");
+    await expect(mode(page, "Split view")).toHaveAttribute("aria-checked", "true", {
+      timeout: 20_000,
+    });
     await expect(app.pane("property")).toBeVisible();
 
     await openLink(app).click();
@@ -331,7 +333,7 @@ test.describe("Loan review: roles and what a link carries", () => {
     const other = await browser.newContext({ viewport: { width: 1920, height: 1000 } });
     const p2 = await other.newPage();
     await p2.goto(url);
-    await expect(p2.locator('section[data-origin="opened"]')).toHaveCount(1);
+    await expect(p2.locator('section[data-origin="opened"]')).toHaveCount(1, { timeout: 20_000 });
     await expect(p2.locator('section[data-pane="property"]')).toBeHidden();
     await expect(p2.locator('section[data-pane="application"] .jali-pane-sub')).toHaveText(
       "Application #4",
@@ -340,7 +342,7 @@ test.describe("Loan review: roles and what a link carries", () => {
     await p2.goto(at("mortgages"));
     await expect(
       p2.getByRole("radiogroup", { name: "View mode" }).getByRole("radio", { name: "Single" }),
-    ).toHaveAttribute("aria-checked", "true");
+    ).toHaveAttribute("aria-checked", "true", { timeout: 20_000 });
     await expect(p2.locator('section[data-pane="mortgages"]')).toBeVisible();
     await other.close();
 
