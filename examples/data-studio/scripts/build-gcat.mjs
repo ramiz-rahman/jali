@@ -12,7 +12,7 @@
  * src/data/gcat/README.md: codes become words from GCAT's documentation, dates become ISO text, and only orbital
  * launches and their payloads are kept.
  */
-import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -33,30 +33,31 @@ const dir = process.argv[2]
   ? resolve(process.argv[2])
   : resolve(here, "../../../node_modules/.cache/gcat");
 mkdirSync(dir, { recursive: true });
+const raw = new Map();
 for (const [name, path] of Object.entries(FILES)) {
   const file = join(dir, `${name}.tsv`);
-  let fd;
   try {
-    fd = openSync(file, "wx");
+    raw.set(name, readFileSync(file, "utf8"));
+    continue;
   } catch (err) {
-    if (err?.code === "EEXIST") continue;
-    throw err;
+    if (err?.code !== "ENOENT") throw err;
   }
+  const res = await fetch(`${SOURCE}/${path}`);
+  if (!res.ok) throw new Error(`${SOURCE}/${path}: ${res.status}`);
+  const text = await res.text();
+  const tmp = join(dir, `.${name}.${process.pid}.${Date.now()}.tmp`);
   try {
-    const res = await fetch(`${SOURCE}/${path}`);
-    if (!res.ok) throw new Error(`${SOURCE}/${path}: ${res.status}`);
-    writeFileSync(fd, await res.text());
-  } catch (err) {
-    closeSync(fd);
-    rmSync(file, { force: true });
-    throw err;
+    writeFileSync(tmp, text, { flag: "wx" });
+    renameSync(tmp, file);
+  } finally {
+    rmSync(tmp, { force: true });
   }
-  closeSync(fd);
+  raw.set(name, text);
 }
 
 /** A GCAT file's rows, as objects by its header's names; "-" (GCAT's null) and padding are gone. */
 function read(name) {
-  const [head, ...lines] = readFileSync(join(dir, `${name}.tsv`), "utf8").split("\n");
+  const [head, ...lines] = raw.get(name).split("\n");
   const names = head.replace(/^#/, "").split("\t");
   return lines
     .filter((l) => l && !l.startsWith("#"))
