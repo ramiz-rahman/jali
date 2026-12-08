@@ -1,0 +1,99 @@
+# Exploratory UI testing with Bombadil, Antithesis's property-based fuzzer for web UIs. It drives each example app on a
+# dev server at random for a while (clicks, typing, Back and Reload, dragging dividers and panes, resizing the window,
+# Jali's keys) and checks Jali's layout properties in every state: tooling/bombadil/jali.spec.ts.
+#
+# It runs on demand: Actions → Bombadil → Run workflow, or `gh workflow run bombadil.yml -f apps="trips netrunner"
+# -f minutes=5`. A pull request that changes the spec, its runner or this file gets a one-minute run of the minimal app,
+# to show they still work. `pnpm bombadil` runs the same on a Mac or a Linux machine; CONTRIBUTING.md, "Exploratory
+# testing", says how to read a run.
+#
+# Every action is pinned to a commit (a tag can be moved; a commit can't), with its version beside it for Dependabot.
+name: Bombadil
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: Apps to explore, separated by spaces (empty for the six example apps)
+        type: string
+        default: ""
+      minutes:
+        description: Minutes for each app (1 to 120)
+        type: number
+        default: 10
+      report_only:
+        description: Pass even when a property is violated
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - tooling/bombadil.mjs
+      - tooling/bombadil/**
+      - .github/workflows/bombadil.yml
+
+concurrency:
+  group: bombadil-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # One job per app, from the runner's own list, so a name it doesn't know stops here.
+  apps:
+    name: apps
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      apps: ${{ steps.apps.outputs.apps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: apps
+        env:
+          APPS: ${{ github.event_name == 'pull_request' && 'minimal' || inputs.apps }}
+        run: |
+          apps=$(node tooling/bombadil.mjs --matrix "$APPS")
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+
+  explore:
+    name: ${{ matrix.app }}
+    needs: apps
+    runs-on: ubuntu-latest
+    # The longest run the input allows, and the setup around it.
+    timeout-minutes: 140
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.apps.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The version is package.json's packageManager.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Chrome is on the runner. The runner fetches Bombadil, checks it against npm's integrity and typechecks the spec.
+      - name: Explore ${{ matrix.app }}
+        env:
+          APP: ${{ matrix.app }}
+          MINUTES: ${{ github.event_name == 'pull_request' && 1 || inputs.minutes }}
+          REPORT_ONLY: ${{ github.event_name == 'pull_request' || inputs.report_only }}
+        run: |
+          args=("$APP" --minutes "$MINUTES")
+          if [ "$REPORT_ONLY" = "true" ]; then args+=(--report-only); fi
+          node tooling/bombadil.mjs "${args[@]}"
+      # The log has each violation with the actions around it; `pnpm bombadil trace trace.bin` shows its states.
+      - name: The run's log and trace
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bombadil-${{ matrix.app }}
+          path: test-results/bombadil/${{ matrix.app }}/
+          retention-days: 7
+          if-no-files-found: ignore
