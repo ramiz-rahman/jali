@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { createJali, memoryLocation, memoryStorage, pane, row, tabs } from "@jali/core";
 import type { LayoutInput } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
@@ -104,6 +105,39 @@ describe("Settings", () => {
     act(() => storeOf(jali).set({ settingsOpen: true }));
     act(() => screen.getByRole("button", { name: "Close settings" }).click());
     expect(document.activeElement).toBe(before);
+  });
+
+  it("puts focus in the focused pane when what had it went away while it was open", () => {
+    // A pane's control that is redrawn while Settings is open, as a live list redraws its rows (found by Bombadil in
+    // Data Studio, 8 Dec 2026): there is nothing to give focus back to, and it must not stay on the page.
+    let redraw = () => {};
+    const live = definePane("live", {
+      params: {},
+      title: () => "Live",
+      Component: () => {
+        const [rows, setRows] = useState(1);
+        redraw = () => setRows((n) => n + 1);
+        return <button key={rows}>Row</button>;
+      },
+    });
+    const jali = createJali({
+      panes: [live],
+      layout: row(pane(live({}), { id: "a" })),
+      features: [...defaultFeatures(), urlSync({ location: memoryLocation() })],
+      storage: memoryStorage(),
+      size: { width: 1200, height: 600 },
+      moveFocus: false,
+    });
+    render(<JaliRoot jali={jali} />);
+    const before = screen.getByRole("button", { name: "Row" });
+    act(() => before.focus());
+    act(() => storeOf(jali).set({ settingsOpen: true }));
+    act(() => redraw());
+    expect(before.isConnected).toBe(false);
+    act(() => void press("Escape"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(document.querySelector('[data-pane="a"]')!.contains(document.activeElement)).toBe(true);
   });
 });
 
