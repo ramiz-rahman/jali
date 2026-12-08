@@ -16,17 +16,9 @@ import { chooser } from "jali-layout/chooser";
 import { dock, docks } from "jali-layout/docks";
 import { palette } from "jali-layout/palette";
 import { popOut } from "jali-layout/pop-out";
-import { PaneHeaderActions, definePane, usePaneState } from "jali-layout/react";
+import { definePane, usePaneState } from "jali-layout/react";
 import { embedded, useEmbeddedId } from "../workspace/embedded";
 import { LiveWorkspace } from "../workspace/LiveWorkspace";
-
-function DockPill({ label = "Dock" }: { label?: string }) {
-  return (
-    <PaneHeaderActions>
-      <span className="live-dock-tag">{label}</span>
-    </PaneHeaderActions>
-  );
-}
 
 const ticketsPane = definePane("tickets", {
   params: {},
@@ -76,7 +68,7 @@ const assistantPane = definePane("assistant", {
     );
     return (
       <div className="live-dock-body">
-        <DockPill />
+        <span className="live-dock-tag">Dock</span>
         <label className="live-dock-label" htmlFor="live-dock-note">
           Draft (kept via usePaneState)
         </label>
@@ -99,7 +91,7 @@ const inspectorPane = definePane("inspector", {
   height: { min: 130, comfortable: 180 },
   Component: () => (
     <div className="live-dock-body">
-      <DockPill />
+      <span className="live-dock-tag">Dock</span>
       <p className="live-dock-copy">
         Open beside Assistant on the right edge to see shared-edge tabs. Move either dock to left,
         bottom or float from its header menu.
@@ -116,7 +108,7 @@ const consolePane = definePane("console", {
   height: { min: 100, comfortable: 130 },
   Component: () => (
     <div className="live-dock-body live-dock-mono">
-      <DockPill />
+      <span className="live-dock-tag">Dock</span>
       <div>[12:04:01] dock ready · side docks own corners</div>
       <div>[12:04:03] switch presets or reset layout: docks stay put</div>
     </div>

@@ -110,7 +110,7 @@ function PlaceMenuButton({ id, title, places, current }: PlaceMenuProps) {
       </button>
       {menu.at ? (
         <Menu
-          className="jali-tab-menu"
+          className="jali-tab-menu jali-tab-actions-menu"
           at={menu.at}
           trigger={menu.trigger}
           aria-label={msg.position}
@@ -121,12 +121,14 @@ function PlaceMenuButton({ id, title, places, current }: PlaceMenuProps) {
               key={place}
               type="button"
               role="menuitemradio"
+              className="jali-tab-menu-item"
               aria-checked={current === place}
               data-menu-item={`dock.${place}`}
+              tabIndex={-1}
               onClick={() => choose(place)}
             >
               <span className="jali-tab-menu-check" aria-hidden>
-                {current === place ? "✓" : ""}
+                {current === place ? <icon.current {...ICON.menuMark} /> : null}
               </span>
               <span className="jali-tab-menu-title">{msg.place(place)}</span>
             </button>

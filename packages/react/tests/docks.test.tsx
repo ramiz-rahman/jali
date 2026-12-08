@@ -179,6 +179,12 @@ describe("React docks", () => {
     act(() => void jali.docks.open("assistant"));
 
     fireEvent.click(screen.getByRole("button", { name: "Dock position for Assistant" }));
+    const menu = screen.getByRole("menu", { name: "Dock position" });
+    expect(menu.className).toContain("jali-tab-menu");
+    expect(menu.className).toContain("jali-tab-actions-menu");
+    for (const item of screen.getAllByRole("menuitemradio")) {
+      expect(item.className).toContain("jali-tab-menu-item");
+    }
     fireEvent.click(screen.getByRole("menuitemradio", { name: /Dock bottom/i }));
     expect(jali.docks.get("assistant")?.at).toBe("bottom");
 
