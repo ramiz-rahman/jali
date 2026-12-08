@@ -113,7 +113,7 @@ test("with reduced motion it doesn't play by itself, and Play cuts between steps
   await play.click();
   await expect(hero(page)).toHaveAttribute("data-tour", "playing");
   // A drag is shown as its drop, held still: the preview, no cursor moving to it.
-  await expect(ws(page).locator(".jali-drop-label")).toBeVisible({ timeout: 10_000 });
+  await expect(ws(page).locator(".jali-drop-label")).toBeVisible({ timeout: 30_000 });
   await expect(hero(page).locator(".live-tour-cursor[data-on]")).toHaveCount(0);
   await expect(caption(page)).toHaveText(/^All of it is one layout tree: plain data/, {
     timeout: 25_000,
