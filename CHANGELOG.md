@@ -10,6 +10,7 @@ A pull request that changes something people will notice adds a line under **Unr
 
 - `<PaneHeaderActions>` (`jali-layout/react`): portal-based alternative to `useHeaderActions` that renders header controls from their call site so React contexts created inside a pane reach them.
 - Opt-in first-party DX helpers (#37): `persistLayout()` (`jali-layout/persist`), `routerLocation()` (`jali-layout/url`), and `<JaliToasts />`, `useCreateJali()`, and `<PaneLink>` (`jali-layout/react`).
+- Modular per-feature CSS entry points (#33): `jali-layout/dialogs.css`, `jali-layout/shelf.css`, `jali-layout/page.css`, and `jali-layout/popout.css` pair with `jali-layout/base.css` so apps only ship CSS for the features they use (`jali-layout/styles.css` remains the all-in-one bundle). Curated-page bar styles, curated-page pane strings, and `<Shelf />` messages no longer ship in bare workspaces.
 
 ### Fixes
 

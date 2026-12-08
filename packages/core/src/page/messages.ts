@@ -89,5 +89,12 @@ const page = {
     `${view} opens here${leaving.length ? ` · ${leaving.join(", ")} back to the tabs` : ""}`,
 };
 
+/** Curated-page words on a pane frame: closing a view back to the tabs, and the "Opened" badge on linked panes. */
+const pane = {
+  /** A curated page's view closes back into the page's tabs. */
+  closeViewTip: "Close · it stays in the tabs above",
+  opened: "Opened",
+};
+
 /** A curated page's English, by area: every key here is also in `en`. */
-export const pageEn = { announcements, commands, toasts, page };
+export const pageEn = { announcements, commands, toasts, pane, page };

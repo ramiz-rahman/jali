@@ -49,6 +49,8 @@ describe("a workspace without a curated page", () => {
     expect(jali.messages.announcements.sentToTabs).toBeUndefined();
     expect(jali.messages.announcements.singleNoLayout).toBeUndefined();
     expect(jali.messages.announcements.peekSingle).toBeUndefined();
+    expect(jali.messages.pane.closeViewTip).toBeUndefined();
+    expect(jali.messages.pane.opened).toBeUndefined();
     expect(storeOf(jali).get().prefs).toEqual({ mode: "single", split: null });
   });
 
@@ -89,6 +91,8 @@ describe("a workspace with a page from definePage", () => {
     expect(jali.messages.announcements.sentToTabs).toBe(en.announcements.sentToTabs);
     expect(jali.messages.announcements.singleNoLayout).toBe(en.announcements.singleNoLayout);
     expect(jali.messages.announcements.peekSingle).toBe(en.announcements.peekSingle);
+    expect(jali.messages.pane.closeViewTip).toBe(en.pane.closeViewTip);
+    expect(jali.messages.pane.opened).toBe(en.pane.opened);
   });
 
   it("takes a translation of the page's words over its English", () => {

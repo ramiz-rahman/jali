@@ -19,7 +19,7 @@ import {
   type MessageOverrides,
   type Messages,
 } from "@jali/core";
-import { JaliRoot, definePane, useUnsaved } from "@jali/react";
+import { JaliRoot, JaliView, Shelf, definePane, useUnsaved } from "@jali/react";
 import { defaultFeatures, urlSync } from "./features";
 
 const note = definePane("note", {
@@ -162,6 +162,19 @@ describe("messages", () => {
     expect(screen.getByText("Broken n’a pas pu s’afficher.")).toBeTruthy();
     const buttons = [...document.querySelectorAll(".jali-pane-failed button")];
     expect(buttons.map((b) => b.textContent)).toEqual(["Réessayer", "Close"]);
+  });
+
+  it("replace the shelf's words while keeping English defaults when omitted", () => {
+    const jali = make({ messages: { shelf: { label: "Étagère" } } });
+    jali.actions.tuck("note-2");
+    render(
+      <JaliRoot jali={jali}>
+        <JaliView />
+        <Shelf />
+      </JaliRoot>,
+    );
+    expect(screen.getByRole("region", { name: "Étagère" })).toBeTruthy();
+    expect(screen.getByRole("toolbar", { name: "Tucked panes" })).toBeTruthy();
   });
 
   it("type a full translation: a missing or misspelt key is an error", () => {

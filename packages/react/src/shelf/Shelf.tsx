@@ -3,9 +3,9 @@
  * out of view. Folded panes (the layout's, for want of room) are not here: they wait behind their strip's "N folded"
  * chip, so what you put away and what the layout put away never look the same.
  */
-import { cssString, flashTab, observeResize } from "@jali/core/adapter";
-import type { NodeId, PaneNode } from "@jali/core";
-import type { TuckedEntry } from "@jali/core/adapter";
+import { cssString, flashTab, observeResize, shelfEn } from "@jali/core/adapter";
+import type { Messages, NodeId, PaneNode } from "@jali/core";
+import type { JaliStore, TuckedEntry } from "@jali/core/adapter";
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
@@ -95,6 +95,10 @@ const useReveal = () => {
   };
 };
 
+/** The shelf's words: English defaults, with any `createJali({ messages: { shelf } })` overrides over them. */
+const shelfWords = (store: JaliStore): Messages["shelf"] =>
+  store.messages.shelf ? { ...shelfEn.shelf, ...store.messages.shelf } : shelfEn.shelf;
+
 /** One chip: its name (a click reveals the pane) and its put back. `tabStop`: the chip the toolbar's Tab lands on. */
 function ShelfChip({ chip, tabStop, onFocus }: { chip: Chip; tabStop: boolean; onFocus(): void }) {
   const icon = useJaliIcons();
@@ -102,7 +106,7 @@ function ShelfChip({ chip, tabStop, onFocus }: { chip: Chip; tabStop: boolean; o
   const reveal = useReveal();
   const putBackKeys = useJaliShortcut("pane.putBack");
   const { it, node, face, home } = chip;
-  const t = store.messages.shelf;
+  const t = shelfWords(store);
   const id = it.paneId;
   return (
     <div
@@ -151,7 +155,7 @@ function ShelfChip({ chip, tabStop, onFocus }: { chip: Chip; tabStop: boolean; o
 /** The +N button and its list of the chips scrolled out of view, in the instance's layer, so a status bar that clips
  *  its content can't clip the list. It opens from the button, above it where there is no room below. */
 function ShelfMore({ hidden }: { hidden: Chip[] }) {
-  const t = useStore().messages.shelf;
+  const t = shelfWords(useStore());
   const reveal = useReveal();
   // Focus goes back to the button as the list closes.
   const menu = useMenu();
@@ -232,7 +236,7 @@ function ShelfBar() {
   const store = useStore();
   const icon = useJaliIcons();
   const landmarkName = useLandmarkName();
-  const t = store.messages.shelf;
+  const t = shelfWords(store);
   const groups = useChips();
   const chips = groups.flat();
   // Keyboard order is the order on screen (grouped by home), not the store's order.

@@ -20,6 +20,7 @@ import {
   popOutEn,
   renameEn,
   settingsEn,
+  shelfEn,
   urlSyncEn,
 } from "./feature-messages";
 
@@ -346,44 +347,6 @@ const tabs = {
   tuck: "Tuck",
 };
 
-/** The shelf: tucked and folded panes as chips. */
-const shelf = {
-  label: "Shelf",
-  toolbar: "Tucked panes",
-  behind: (home: string) => `Behind ${home}`,
-  behindHeading: (home: string) => `Behind ${home}:`,
-  /** A chip's name for screen readers. `activity` is the pane's (`useActivity`); `reason`, why it is on the shelf. */
-  chip: (c: {
-    pane: string;
-    home: string;
-    reason: "tucked" | "folded" | "tab";
-    activity: PaneActivity | undefined;
-  }) => {
-    const word =
-      c.activity === "loading" || c.activity === "working"
-        ? "working"
-        : c.activity === "live"
-          ? "live"
-          : c.activity === "needs-you"
-            ? "needs you"
-            : c.activity === "error"
-              ? "failed"
-              : "";
-    const where = c.reason === "folded" ? "folded" : `behind ${c.home}`;
-    const keys = c.reason === "tucked" ? ", Shift+Enter puts it back" : "";
-    return `${c.pane}${word ? `, ${word}` : ""}, ${where}. Enter shows it${keys}`;
-  },
-  chipTip: (pane: string, home: string) => `${pane} · behind ${home}`,
-  putBack: (pane: string) => `Put back ${pane}`,
-  putBackTip: "Put back",
-  more: (count: number) => `${count} more tucked panes`,
-  moreCount: (count: number) => `+${count}`,
-  menuFolded: "Folded panes",
-  menuMore: "More tucked panes",
-  /** Beside a pane in the shelf's menus: where it is. */
-  where: (folded: boolean, home: string) => (folded ? "folded" : `behind ${home}`),
-};
-
 /** A pane's header and body. */
 const pane = {
   /** A pane's title when there is no pane to name. */
@@ -393,8 +356,6 @@ const pane = {
   cantTuck: (pane: string) => `${pane} can't be tucked`,
   close: (pane: string) => `Close ${pane}`,
   closeTip: "Close",
-  /** A curated page's view closes back into the page's tabs. */
-  closeViewTip: "Close · it stays in the tabs above",
   maximise: (pane: string) => `Maximise ${pane}`,
   maximiseTip: "Maximise",
   fullScreen: (pane: string) => `Full screen ${pane}`,
@@ -406,7 +367,6 @@ const pane = {
   menuTip: "More",
   restore: (pane: string) => `Restore ${pane}`,
   restoreTip: "Restore",
-  opened: "Opened",
   kept: "Kept",
   following: "Following",
   /** The follow toggle's name while it follows `list` (its visible word is `following`, which the name starts with). */
@@ -498,7 +458,6 @@ const baseEn = {
   keys,
   confirmDiscard,
   tabs,
-  shelf,
   pane,
   peek,
   panes: panesArea,
@@ -515,6 +474,7 @@ const withAreas = <B extends object, M extends object>(base: B, more: M): B & M 
 // Pure, so an app that never reads `en` (it reads `jali.messages`) doesn't ship the page's words through it.
 export const en = /* @__PURE__ */ [
   pageEn,
+  shelfEn,
   urlSyncEn,
   paletteEn,
   chooserEn,
@@ -523,6 +483,7 @@ export const en = /* @__PURE__ */ [
   popOutEn,
 ].reduce<object>(withAreas, baseEn) as typeof baseEn &
   typeof pageEn &
+  typeof shelfEn &
   typeof urlSyncEn &
   typeof paletteEn &
   typeof chooserEn &

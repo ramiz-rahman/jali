@@ -3,7 +3,8 @@ import { createRoot } from "react-dom/client";
 import { createJali, pane, row } from "jali-layout";
 import { JaliRoot, definePane } from "jali-layout/react";
 import { definePage } from "jali-layout/page";
-import "jali-layout/styles.css";
+import "jali-layout/base.css";
+import "jali-layout/page.css";
 
 const note = definePane("note", {
   params: { id: Number },

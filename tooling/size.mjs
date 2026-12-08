@@ -37,21 +37,21 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Each JS budget is again what that package ships plus about 1.2%, rounded up to 0.1 KB; the stylesheet's stays 8.9.
 // docs/DECISIONS.md, "Framework-free code is core's: the budgets re-split", has the table.
 const BUDGETS = {
-  bare: { core: 63.8, react: 27.0, css: 7.0, phosphor: 0 },
-  minimal: { core: 68.1, react: 27.0, css: 7.0, phosphor: 0 },
-  full: { core: 76.7, react: 31.9, css: 8.9, phosphor: 1.7 },
-  "own-icons": { core: 69.8, react: 30.2, css: 8.9, phosphor: 0 },
-  headless: { core: 57.4 },
+  bare: { core: 63.6, react: 27.0, css: 6.8, phosphor: 0 },
+  minimal: { core: 67.9, react: 27.0, css: 6.8, phosphor: 0 },
+  full: { core: 76.5, react: 31.9, css: 8.9, phosphor: 1.7 },
+  "own-icons": { core: 69.6, react: 30.2, css: 8.9, phosphor: 0 },
+  headless: { core: 57.2 },
   layout: { core: 12.2 },
-  "+url": { core: 68.1, react: 27.0 },
-  "+palette": { core: 64.3, react: 28.0 },
-  "+settings": { core: 64.2, react: 27.9 },
-  "+chooser": { core: 64.0, react: 28.3 },
-  "+rename": { core: 63.9, react: 27.5 },
-  "+popOut": { core: 65.1, react: 27.1 },
-  "+pressed": { core: 64.4, react: 27.1 },
-  "+defaults": { core: 69.7, react: 29.6 },
-  "+page": { core: 70.1, react: 28.0 },
+  "+url": { core: 67.9, react: 27.0, css: 6.8 },
+  "+palette": { core: 64.1, react: 28.0, css: 7.5 },
+  "+settings": { core: 64.0, react: 27.9, css: 7.5 },
+  "+chooser": { core: 63.8, react: 28.3, css: 7.5 },
+  "+rename": { core: 63.7, react: 27.5, css: 6.8 },
+  "+popOut": { core: 64.9, react: 27.1, css: 6.8 },
+  "+pressed": { core: 64.2, react: 27.1, css: 6.8 },
+  "+defaults": { core: 69.5, react: 29.6, css: 7.5 },
+  "+page": { core: 70.0, react: 28.0, css: 7.5 },
 };
 
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray
@@ -166,14 +166,22 @@ const SCENARIOS = {
   "+page": { entry: "page.tsx", budget: BUDGETS["+page"], mustNotShip: without("page") },
 };
 
-/** Features that draw dialogs or a floating window, and therefore use `styles.css` rather than `base.css`. */
-const FULL_CSS_FEATURES = new Set(["palette", "settings", "chooser", "popOut", "defaults"]);
+/** Optional per-feature stylesheets added over `base.css` for each feature scenario. */
+const EXTRA_CSS = {
+  palette: ["dialogs.css"],
+  settings: ["dialogs.css"],
+  chooser: ["dialogs.css"],
+  popOut: ["popout.css"],
+  defaults: ["dialogs.css"],
+};
 
 /** The entry of a generated feature scenario: bare.tsx with the feature's import and `features`. */
 function featureEntry(name) {
   const { imports, features } = FEATURE_SCENARIOS[name];
   const bare = readFileSync(join(root, "tooling/size/bare.tsx"), "utf8");
-  const css = FULL_CSS_FEATURES.has(name) ? "styles.css" : "base.css";
+  const cssImports = ["base.css", ...(EXTRA_CSS[name] ?? [])]
+    .map((file) => `import "jali-layout/${file}";`)
+    .join("\n");
   // Beside the scenarios, so it resolves React as they do; git ignores the folder.
   const dir = join(root, "tooling", "size", ".entries");
   mkdirSync(dir, { recursive: true });
@@ -181,7 +189,7 @@ function featureEntry(name) {
   writeFileSync(
     file,
     bare
-      .replace('import "jali-layout/base.css";', `${imports}\nimport "jali-layout/${css}";`)
+      .replace('import "jali-layout/base.css";', `${imports}\n${cssImports}`)
       .replace(
         "  layout: row(note({ id: 1 }), note({ id: 2 })),\n",
         `  layout: row(note({ id: 1 }), note({ id: 2 })),\n  features: ${features},\n`,
