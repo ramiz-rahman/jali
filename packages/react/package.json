@@ -32,6 +32,26 @@
       "style": "./src/styles/base.css",
       "default": "./dist/base.css"
     },
+    "./dialogs.css": {
+      "source": "./src/styles/dialogs.css",
+      "style": "./src/styles/dialogs.css",
+      "default": "./dist/dialogs.css"
+    },
+    "./shelf.css": {
+      "source": "./src/styles/shelf.css",
+      "style": "./src/styles/shelf.css",
+      "default": "./dist/shelf.css"
+    },
+    "./page.css": {
+      "source": "./src/styles/page.css",
+      "style": "./src/styles/page.css",
+      "default": "./dist/page.css"
+    },
+    "./popout.css": {
+      "source": "./src/styles/popout.css",
+      "style": "./src/styles/popout.css",
+      "default": "./dist/popout.css"
+    },
     "./theme.css": {
       "source": "./src/styles/jali-theme.css",
       "style": "./src/styles/jali-theme.css",
@@ -62,6 +82,18 @@
       },
       "./base.css": {
         "default": "./dist/base.css"
+      },
+      "./dialogs.css": {
+        "default": "./dist/dialogs.css"
+      },
+      "./shelf.css": {
+        "default": "./dist/shelf.css"
+      },
+      "./page.css": {
+        "default": "./dist/page.css"
+      },
+      "./popout.css": {
+        "default": "./dist/popout.css"
       },
       "./theme.css": {
         "default": "./dist/theme.css"

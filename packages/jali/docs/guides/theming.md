@@ -10,7 +10,7 @@ Everything Jali draws reads `--jali-*` CSS variables, called tokens. Change a to
 import "jali-layout/styles.css";
 ```
 
-This brings Jali's default theme and the panes' styles. It is plain CSS: no Tailwind or build step needed. From a stylesheet, `@import "jali-layout/styles.css";` does the same, as the next section does; it works in Vite and any bundler that reads a package's `exports`. `base.css` (core panes, tabs and dividers only, without dialogs, the shelf, curated pages or pop-out windows), `theme.css` and `tailwind.css` import the same way.
+This brings Jali's default theme and the panes' styles. It is plain CSS: no Tailwind or build step needed. From a stylesheet, `@import "jali-layout/styles.css";` does the same, as the next section does; it works in Vite and any bundler that reads a package's `exports`. To ship only the styles you use, import `jali-layout/base.css` (core theme, panes, tabs, dividers and strips) alongside any optional sheets you need: `dialogs.css` (palette, Settings, chooser and discard confirmation), `shelf.css` (`<Shelf />`), `page.css` (curated pages) and `popout.css` (`popOut()`). `theme.css` and `tailwind.css` import the same way.
 
 ## The layer line
 

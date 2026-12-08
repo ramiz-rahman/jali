@@ -133,6 +133,26 @@
       "style": "./src/base.css",
       "default": "./dist/base.css"
     },
+    "./dialogs.css": {
+      "source": "./src/dialogs.css",
+      "style": "./src/dialogs.css",
+      "default": "./dist/dialogs.css"
+    },
+    "./shelf.css": {
+      "source": "./src/shelf.css",
+      "style": "./src/shelf.css",
+      "default": "./dist/shelf.css"
+    },
+    "./page.css": {
+      "source": "./src/page.css",
+      "style": "./src/page.css",
+      "default": "./dist/page.css"
+    },
+    "./popout.css": {
+      "source": "./src/popout.css",
+      "style": "./src/popout.css",
+      "default": "./dist/popout.css"
+    },
     "./theme.css": {
       "source": "./src/theme.css",
       "style": "./src/theme.css",
@@ -222,7 +242,24 @@
         "default": "./dist/styles.css"
       },
       "./base.css": {
+        "style": "./dist/base.css",
         "default": "./dist/base.css"
+      },
+      "./dialogs.css": {
+        "style": "./dist/dialogs.css",
+        "default": "./dist/dialogs.css"
+      },
+      "./shelf.css": {
+        "style": "./dist/shelf.css",
+        "default": "./dist/shelf.css"
+      },
+      "./page.css": {
+        "style": "./dist/page.css",
+        "default": "./dist/page.css"
+      },
+      "./popout.css": {
+        "style": "./dist/popout.css",
+        "default": "./dist/popout.css"
       },
       "./theme.css": {
         "style": "./dist/theme.css",

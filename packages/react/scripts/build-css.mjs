@@ -1,4 +1,5 @@
-// Writes dist/styles.css (or <out>/…), dist/base.css (core panes/tabs/dividers only), dist/theme.css and dist/tailwind.css.
+// Writes dist/styles.css (or <out>/…), dist/base.css (core panes/tabs/dividers only), optional per-feature sheets
+// (dialogs.css, shelf.css, page.css, popout.css), dist/theme.css and dist/tailwind.css.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +17,10 @@ const inline = (file) =>
 
 writeFileSync(join(out, "styles.css"), inline("index.css"));
 writeFileSync(join(out, "base.css"), inline("base.css"));
+for (const file of ["dialogs.css", "shelf.css", "page.css", "popout.css"])
+  writeFileSync(join(out, file), readFileSync(join(src, file), "utf8"));
 writeFileSync(join(out, "theme.css"), readFileSync(join(src, "jali-theme.css"), "utf8"));
 writeFileSync(join(out, "tailwind.css"), readFileSync(join(src, "jali-tailwind.css"), "utf8"));
-console.log("css: styles.css, base.css, theme.css, tailwind.css");
+console.log(
+  "css: styles.css, base.css, dialogs.css, shelf.css, page.css, popout.css, theme.css, tailwind.css",
+);
