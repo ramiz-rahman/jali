@@ -56,15 +56,16 @@ for (const platform of PLATFORMS) {
 
     test("a page with no live parts loads no React", async ({ page }) => {
       const errors = await prepare(page, platform);
-      let bytes = 0;
-      page.on("response", async (r) => {
-        if (r.request().resourceType() === "script") bytes += (await r.body()).length;
+      const sizes: Promise<number>[] = [];
+      page.on("response", (r) => {
+        if (r.request().resourceType() === "script") sizes.push(r.body().then((b) => b.length));
       });
       await page.goto("/reference/react", { waitUntil: "networkidle" });
       await expect(page.locator("[data-island]")).toHaveCount(0);
       await expect(page.locator(".search-button-kbd")).toHaveText(mac ? "⌘K" : "Ctrl K");
-      // The page's own script and Astro's prefetch, uncompressed: React alone would be ten times this.
-      expect(bytes).toBeLessThan(20_000);
+      const bytes = (await Promise.all(sizes)).reduce((a, b) => a + b, 0);
+      // The page's own script, Astro's prefetch and Rolldown's runtime, uncompressed (~21 KB): React alone is >200 KB.
+      expect(bytes).toBeLessThan(30_000);
       expect(errors).toEqual([]);
     });
 
