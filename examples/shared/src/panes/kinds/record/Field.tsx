@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { PaneProps } from "jali-layout/react";
 import type { ColumnInfo, ObjectRef, Row } from "../../../data/types";
 import { foreignKeyRef } from "../../../data/refs";
@@ -107,6 +108,14 @@ function FieldValue({
   openBeside: PaneProps["openBeside"];
 }) {
   const num = typeof v === "number";
+  const triggerRef = useRef<HTMLSpanElement>(null);
+  const returnFocus = useRef(false);
+  useEffect(() => {
+    if (shown.kind === "editable" && returnFocus.current) {
+      returnFocus.current = false;
+      triggerRef.current?.focus();
+    }
+  }, [shown.kind]);
   switch (shown.kind) {
     case "editing":
       return (
@@ -119,9 +128,13 @@ function FieldValue({
           onBlur={() => editor.commit(c, row)}
           onKeyDown={(e) => {
             e.stopPropagation();
-            if (e.key === "Enter") editor.commit(c, row);
+            if (e.key === "Enter") {
+              returnFocus.current = true;
+              editor.commit(c, row);
+            }
             if (e.key === "Escape") {
               e.preventDefault();
+              returnFocus.current = true;
               editor.cancel();
             }
           }}
@@ -140,6 +153,7 @@ function FieldValue({
     case "editable":
       return (
         <span
+          ref={triggerRef}
           className="pk-val"
           tabIndex={0}
           role="button"
