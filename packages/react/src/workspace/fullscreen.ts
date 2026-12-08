@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { JaliStore, ModelGeometry } from "@jali/core/adapter";
+import { keepPaneFocus, type JaliStore, type ModelGeometry } from "@jali/core/adapter";
 import { useUi } from "../state/select";
 
 /**
@@ -29,7 +29,17 @@ export function useFullScreen(store: JaliStore, m: ModelGeometry) {
       });
     } else if (!full && now) {
       asked.current = false;
-      document.exitFullscreen?.().catch(() => {});
+      // Top-layer fullscreen keeps other panes inert until exitFullscreen() settles, so focus moves made during the
+      // same tick (F6 switching panes) fall to <body>; restore focus to the focused pane once the browser leaves (#103).
+      const restore = () => {
+        if (!store.focusHeld()) keepPaneFocus(store.dom, store.get().view.focused);
+      };
+      if (document.exitFullscreen)
+        void document
+          .exitFullscreen()
+          .catch(() => {})
+          .finally(restore);
+      else restore();
     }
     // Follows the full-screen pane only; the panes and the DOM are read as they are then.
     // oxlint-disable-next-line react/exhaustive-deps
@@ -39,6 +49,7 @@ export function useFullScreen(store: JaliStore, m: ModelGeometry) {
       if (!document.fullscreenElement && asked.current && store.get().fullScreen) {
         asked.current = false;
         store.actions.toggleFullScreen();
+        if (!store.focusHeld()) keepPaneFocus(store.dom, store.get().view.focused);
       }
     };
     document.addEventListener("fullscreenchange", left);

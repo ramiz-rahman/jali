@@ -53,9 +53,9 @@ function useKeepFocus(store: JaliStore, m: ModelGeometry, view: ViewState) {
   const engaged = useEngaged(store);
   useEffect(() => {
     if (!store.focusHeld()) keepPaneFocus(store.dom, view.focused, { fromBody: engaged.current });
-    // Keeps focus when the focused pane or the layout changes; the store and the flag are read as they are then.
+    // Keeps focus when the focused pane, zoom, one-pane mode (dividers unmounting, #104) or layout changes.
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [view.focused, m.layout]);
+  }, [view.focused, view.zoomed, m.onePane, m.layout]);
 }
 
 const layoutClass = (single: boolean, sliding: boolean) =>
