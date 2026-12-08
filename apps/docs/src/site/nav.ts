@@ -31,6 +31,7 @@ const NAV: NavSection[] = [
       { path: "/learn/opening-and-linking" },
       { path: "/learn/following" },
       { path: "/learn/curated-pages" },
+      { path: "/learn/docks" },
       { path: "/learn/accessibility" },
     ],
   },

@@ -13,10 +13,12 @@ import { TreeViewPart } from "./figures/TreeView";
 import { FramePart } from "./figures/Frame";
 import { SpotlightPart } from "./figures/Spotlight";
 import { QuickstartAppPart } from "./figures/Quickstart";
+import { DocksDemoPart } from "./figures/DocksDemo";
 import { HeroPart } from "./hero/Hero";
 
 export const TreeView = island("TreeView", TreeViewPart);
 export const Frame = island("Frame", FramePart);
 export const Spotlight = island("Spotlight", SpotlightPart);
 export const QuickstartApp = island("QuickstartApp", QuickstartAppPart);
+export const DocksDemo = island("DocksDemo", DocksDemoPart);
 export const Hero = island("Hero", HeroPart);

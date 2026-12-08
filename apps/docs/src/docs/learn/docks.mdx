@@ -1,0 +1,144 @@
+---
+title: Docks
+summary: App-lifetime panes that live at the workspace's edges, float over the layout or pop out into their own window, outside the layout tree.
+layout: wide
+---
+
+import { DocksDemo } from "../../live";
+
+Some panes belong to the whole app rather than to one task's layout: an assistant, an inspector, a scratchpad, a console. Putting them in the layout tree means switching presets closes them, sharing a link sends them along, and narrowing the window folds your work behind them.
+
+**Docks** are panes of the same kinds (`definePane`) that sit outside the layout tree at the workspace's edges (`left`, `right`, `top`, `bottom`), floating over the layout (`float`), or popped out into their own window (`out` with `popOut()`).
+
+<DocksDemo
+  height={400}
+  caption="Toggle Assistant, Inspector and Console, drag the dock divider, move docks from their header menu, or try the width presets to watch the dock shrink, float and become a phone sheet."
+/>
+
+## Declaring docks
+
+Import `docks` and `dock` from `jali-layout/docks`, and import `jali-layout/docks.css` beside `jali-layout/styles.css` (or `jali-layout/base.css`). An app that never imports `jali-layout/docks` ships none of its code, messages or styles.
+
+```tsx
+import { createJali, row } from "jali-layout";
+import { dock, docks } from "jali-layout/docks";
+import { definePane, JaliRoot } from "jali-layout/react";
+import "jali-layout/styles.css";
+import "jali-layout/docks.css";
+
+const note = definePane("note", {
+  params: { id: Number },
+  title: ({ id }) => `Note ${id}`,
+  Component: ({ params }) => <article>Note {params.id}</article>,
+});
+
+const assistant = definePane("assistant", {
+  params: {},
+  title: () => "Assistant",
+  width: { min: 240, comfortable: 320 },
+  Component: () => <section>Ask anything…</section>,
+});
+
+export const jali = createJali({
+  panes: [note, assistant],
+  layout: row(note({ id: 1 }), note({ id: 2 })),
+  features: [
+    docks([
+      dock("assistant", assistant({}), {
+        at: "right",
+        places: ["left", "right", "bottom", "float", "out"],
+        size: { min: 240, default: 320, max: 0.45 },
+      }),
+    ]),
+  ],
+});
+
+export function App() {
+  return <JaliRoot jali={jali} />;
+}
+```
+
+A dock's pane is built from one of your normal pane kinds, so `useTitle`, `useUnsaved`, `useActivity`, `usePaneState`, `usePaused` and `<PaneHeaderActions>` all work inside it. Opening a link from a dock (`openBeside`) places the new pane into the layout tree rather than splitting the dock.
+
+## Places, corners and shared-edge tabs
+
+Each dock chooses its starting place with `at` (default `"right"`) and lists the places the person may move it to with `places` (default `["left", "right", "bottom", "float"]`).
+
+- **Corners:** side docks (`left`, `right`) always run the workspace's full height and own the corners. Top and bottom docks sit between them.
+- **Shared edges:** when two or more open docks occupy the same edge, they share that edge's slot as a tab strip (`role="tablist"` with roving arrow keys).
+- **Floating (`"float"`):** a floating dock sits over the layout and can be dragged freely by its header. At most one dock floats at a time: floating a second returns the first to its edge.
+- **Pop-out (`"out"`):** when `"out"` is in `places` and `popOut()` is enabled in a browser with Document Picture-in-Picture, the person can pop the dock into its own always-on-top window. Closing that window returns the dock to its edge.
+- **Moving:** each dock's header offers a position menu for its allowed `places`, and every dock registers ⌘K commands (`Toggle …`, `Move … to the right`, `Float …`, `Pop out …`).
+
+## The work wins
+
+Docks yield to the tiled panes in the layout tree as the workspace narrows:
+
+1. **Docks shrink first**, down to each dock's `size.min` (or its kind's `width.min` / `height.min`).
+2. **Docks float next**, before any tiled pane folds into a tab. The dock's chosen `at` edge is remembered while `place` reports `"float"`.
+3. **Layout panes fold** only after open docks have moved out of the way.
+4. **Phones (`phone.below`):** below the phone threshold, open docks appear as a sheet over the active pane with a scrim; Escape or tapping the scrim closes the sheet.
+
+As the window widens, the order reverses: layout panes unfold first, and docks return from floating to their chosen edges once room comes back.
+
+## Layout independence and personal storage
+
+Docks live outside the layout tree:
+
+- Switching presets, calling `jali.actions.resetLayout()`, or loading a shared URL leaves open docks untouched, and dock changes never fire the `layout` event or write to the URL.
+- Each person's open state, chosen place and dragged size persist in `storage` on their device, and any `usePaneState` values inside a dock survive reloads alongside them.
+- Closing a dock that reports unsaved work (`useUnsaved`) asks `beforeClose` and "Discard unsaved changes?" just like a layout pane.
+- Open docks participate in the workspace's F6 cycle, directional focus, maximise (`toggleZoom`) and full screen (`toggleFullScreen`).
+
+## Controlling docks from your app
+
+Read and control docks through `jali.docks` and subscribe to changes with `jali.on("dock", ...)`:
+
+```ts
+import type { Jali } from "jali-layout";
+
+declare const jali: Jali;
+
+jali.docks.toggle("assistant");
+jali.docks.move("assistant", "bottom");
+jali.docks.resize("assistant", 360);
+
+const current = jali.docks.get("assistant");
+// { id: "assistant", open: true, at: "bottom", place: "bottom", size: 360, floating: false }
+
+const off = jali.on("dock", (event) => {
+  console.log(event.id, event.open, event.at);
+});
+void current;
+void off;
+```
+
+Without `docks()` in `features`, `jali.docks.list()` returns `[]` and mutating calls return `{ ok: false, reason: "unavailable" }`. See [Features reference](/reference/features#docks) and [JaliDocks](/reference/core/types#JaliDocks).
+
+## Flush app frames with `inset`
+
+By default, Jali leaves `gap` pixels (6px) around the outer edges of the workspace as `--jali-inset`. When the workspace sits inside an app frame whose outer border should sit flush with edge docks and panes, pass `inset: 0` to `createJali`:
+
+```ts
+import { createJali, row } from "jali-layout";
+import { definePane } from "jali-layout/react";
+
+const note = definePane("note", {
+  params: { id: Number },
+  title: ({ id }) => `Note ${id}`,
+  Component: () => null,
+});
+
+export const jali = createJali({
+  panes: [note],
+  layout: row(note({ id: 1 }), note({ id: 2 })),
+  gap: 6,
+  inset: 0,
+});
+```
+
+`--jali-gap` still controls the space between panes and between docks and the layout, while `--jali-inset` reflects `inset`.
+
+<Callout title="See it in a full app">
+The [Data Studio example](/examples/data-studio) wires **Scratchpad** and **Diagram** docks into its top bar using `jali.docks.toggle`, `jali.docks.get` and `jali-layout/docks.css`.
+</Callout>

@@ -25,7 +25,7 @@ Import `jali-layout/styles.css` once, and name the order of your CSS cascade lay
 @layer base, jali;
 ```
 
-Every rule in Jali's styles sits in the `jali` layer. Your resets go in a layer before it. Your own styles go in a later layer, or outside any layer, and win without `!important`. With Tailwind 4 the line is `@layer theme, base, jali, components, utilities;`. See [Theming](../guides/theming.md).
+Every rule in Jali's styles sits in the `jali` layer. Your resets go in a layer before it. Your own styles go in a later layer, or outside any layer, and win without `!important`. With Tailwind 4 the line is `@layer theme, base, jali, components, utilities;`. If you use [Docks](../learn/docks.md), also import `jali-layout/docks.css`. See [Theming](../guides/theming.md).
 
 Jali fills the box you give it, so that box needs a height. In development, a console warning says so when it has none.
 

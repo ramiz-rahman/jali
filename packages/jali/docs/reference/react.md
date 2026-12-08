@@ -8,7 +8,7 @@ React components and hooks for an instance made with [jali-layout](core.md). Rea
 npm install jali-layout
 ```
 
-Styles: `jali-layout/styles.css` is Jali's default theme and all styles; `jali-layout/base.css` is the core theme and panes/tabs/dividers styles alone, which can be paired with optional per-feature sheets (`jali-layout/dialogs.css`, `jali-layout/shelf.css`, `jali-layout/page.css`, `jali-layout/popout.css`); `jali-layout/theme.css` is the theme alone; `jali-layout/tailwind.css` points the tokens at your Tailwind theme. See [Tokens](tokens.md).
+Styles: `jali-layout/styles.css` is Jali's default theme and all core styles; `jali-layout/base.css` is the core theme and panes/tabs/dividers styles alone, which can be paired with optional per-feature sheets (`jali-layout/dialogs.css`, `jali-layout/shelf.css`, `jali-layout/page.css`, `jali-layout/popout.css`, `jali-layout/docks.css`); `jali-layout/theme.css` is the theme alone; `jali-layout/tailwind.css` points the tokens at your Tailwind theme. See [Tokens](tokens.md).
 
 ## Start here
 

@@ -10,7 +10,7 @@ Everything Jali draws reads `--jali-*` CSS variables, called tokens. Change a to
 import "jali-layout/styles.css";
 ```
 
-This brings Jali's default theme and the panes' styles. It is plain CSS: no Tailwind or build step needed. From a stylesheet, `@import "jali-layout/styles.css";` does the same, as the next section does; it works in Vite and any bundler that reads a package's `exports`. To ship only the styles you use, import `jali-layout/base.css` (core theme, panes, tabs, dividers and strips) alongside any optional sheets you need: `dialogs.css` (palette, Settings, chooser and discard confirmation), `shelf.css` (`<Shelf />`), `page.css` (curated pages) and `popout.css` (`popOut()`). `theme.css` and `tailwind.css` import the same way.
+This brings Jali's default theme and the panes' styles. It is plain CSS: no Tailwind or build step needed. From a stylesheet, `@import "jali-layout/styles.css";` does the same, as the next section does; it works in Vite and any bundler that reads a package's `exports`. To ship only the styles you use, import `jali-layout/base.css` (core theme, panes, tabs, dividers and strips) alongside any optional sheets you need: `dialogs.css` (palette, Settings, chooser and discard confirmation), `shelf.css` (`<Shelf />`), `page.css` (curated pages), `popout.css` (`popOut()`) and `docks.css` (`docks()`). `docks.css` is also imported beside `styles.css` when you use Docks. `theme.css` and `tailwind.css` import the same way.
 
 ## The layer line
 
@@ -72,7 +72,7 @@ Every token, with its light and dark values, is in the [Tokens reference](../ref
 
 ## Spacing
 
-The space between panes is an option, because the layout measures with it: `createJali({ gap: 3 })`. It defaults to 6px, and the space between Jali's edges and its panes is always the same. Jali writes it on its root as `--jali-gap` and `--jali-inset`, so your own bars can line up with the panes (`padding-inline: var(--jali-inset)`).
+The space between panes is an option, because the layout measures with it: `createJali({ gap: 3 })` (6px by default). The space between Jali's outer edges and its panes defaults to `gap`, and can be set independently with `inset` (`createJali({ inset: 0 })` for flush app frames). Jali writes them on its root as `--jali-gap` and `--jali-inset`, so your own bars can line up with the panes (`padding-inline: var(--jali-inset)`).
 
 The accent's tints (`--jali-accent-weak`, `--jali-accent-mid`, `--jali-drop` and the focus ring) are mixed from `--jali-accent` on each instance's root. Change the accent and they follow, on the whole page or on one instance. For one instance, set it on an element around `<JaliRoot>`. The palette, the other dialogs and the tab menus render in a layer beside Jali's root (`[data-jali-layer]`), not inside it, so an accent set on the root itself reaches the panes but not them.
 
