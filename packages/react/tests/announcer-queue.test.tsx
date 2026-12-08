@@ -51,6 +51,18 @@ describe("the live region", () => {
     expect(region()).toBe("Showing launch 1958 ALP. Showing rocket Vanguard");
   });
 
+  it("keeps a batch whose timer just fired if another announcement arrives before React commits it", () => {
+    const jali = make();
+    render(<JaliRoot jali={jali} />);
+    act(() => storeOf(jali).announce("Showing launch 1958 ALP"));
+    act(() => {
+      vi.advanceTimersByTime(30);
+      storeOf(jali).announce("Showing rocket Jupiter C JunoI");
+    });
+    act(() => void vi.advanceTimersByTime(50));
+    expect(region()).toBe("Showing launch 1958 ALP. Showing rocket Jupiter C JunoI");
+  });
+
   it("reads a repeat again, and a message from before it mounted", () => {
     const jali = make();
     storeOf(jali).announce("Before");

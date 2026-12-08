@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { JaliStore } from "@jali/core/adapter";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useStore } from "../state/context";
 
 /** The last announcement each instance's region read, so a region that mounts again (it moves into a full-screen
@@ -20,6 +21,12 @@ const sentences = (texts: readonly string[]) =>
 export function Announcer() {
   const store = useStore();
   const [shown, setShown] = useState("");
+  const inFlight = useRef<{ texts: string[]; seq: number } | null>(null);
+  useIsomorphicLayoutEffect(() => {
+    if (!shown || !inFlight.current) return;
+    read.set(store, inFlight.current.seq);
+    inFlight.current = null;
+  }, [shown, store]);
   useEffect(() => {
     let { seq, text } = store.get().announcement;
     let pending: string[] = seq > (read.get(store) ?? 0) ? [text] : [];
@@ -28,9 +35,9 @@ export function Announcer() {
       setShown("");
       clearTimeout(timer);
       timer = setTimeout(() => {
+        inFlight.current = { texts: pending, seq };
         setShown(sentences(pending));
         pending = [];
-        read.set(store, seq);
       }, 30);
     };
     if (pending.length) speak();
@@ -38,6 +45,12 @@ export function Announcer() {
       const a = store.get().announcement;
       if (a.seq === seq) return;
       ({ seq, text } = a);
+      // A batch whose timer just fired may not have committed to the DOM yet; clearing the region now would drop it
+      // before any screen reader sees it, so pull it back into pending and read both together.
+      if (inFlight.current) {
+        pending = [...inFlight.current.texts, ...pending];
+        inFlight.current = null;
+      }
       // The same words twice in one go are said once; at most the last few are kept.
       if (!pending.includes(text)) pending = [...pending, text].slice(-3);
       speak();
@@ -45,6 +58,7 @@ export function Announcer() {
     return () => {
       off();
       clearTimeout(timer);
+      inFlight.current = null;
     };
   }, [store]);
   return (
