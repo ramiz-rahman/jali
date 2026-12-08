@@ -45,6 +45,26 @@ export interface Placement {
   divider?: { share: number; y: number; height: number };
 }
 
+function innerBox(
+  area: { width: number; height: number },
+  inset: number,
+  single: boolean,
+  switcherH: number,
+  mid: { x: number; y: number; width: number; height: number } | undefined,
+): LayoutBox {
+  if (single) {
+    return {
+      left: 0,
+      top: switcherH,
+      width: area.width + inset * 2,
+      height: Math.max(0, area.height + inset * 2 - switcherH),
+    };
+  }
+  return mid
+    ? { left: inset + mid.x, top: inset + mid.y, width: mid.width, height: mid.height }
+    : { left: inset, top: inset, width: area.width, height: area.height };
+}
+
 export function placement(m: ModelGeometry, view: ViewState, input: PlacementInput): Placement {
   const { area, page = false, keyboardUp = false } = input;
   const single = m.onePane;
@@ -52,17 +72,7 @@ export function placement(m: ModelGeometry, view: ViewState, input: PlacementInp
   const { inset, gap } = m.env.spacing;
   // On a phone the page tabs already choose the view, so a curated page has no pane switcher under them.
   const switcherH = page ? 0 : SWITCHER_H;
-  const mid = m.docks?.middle;
-  const inner: LayoutBox = single
-    ? {
-        left: 0,
-        top: switcherH,
-        width: area.width + inset * 2,
-        height: Math.max(0, area.height + inset * 2 - switcherH),
-      }
-    : mid
-      ? { left: inset + mid.x, top: inset + mid.y, width: mid.width, height: mid.height }
-      : { left: inset, top: inset, width: area.width, height: area.height };
+  const inner = innerBox(area, inset, single, switcherH, m.docks?.middle);
   // One pane on screen, tiled: full-bleed and quiet, as a plain tab strip would be. Not a maximised pane: the others
   // are behind it, and it needs its Restore. Not while an edge dock is open beside it.
   const alone =

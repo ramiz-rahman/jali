@@ -65,6 +65,13 @@ export function focusEnd(x: Snapshot, last: boolean): Outcome {
   return id ? focusMoved(x, core.focus(x.s.view, id, x.ctx)) : null;
 }
 
+/** Check whether `id` (a dock or a layout pane) can enter maximise / full screen (`missing` says which refusal). */
+function checkTarget(x: Snapshot, id: NodeId | undefined, missing: "nothing-to-do" | "not-found") {
+  const dockCheck = x.env.docks?.zoom(x, id);
+  if (dockCheck !== undefined) return dockCheck ?? undefined;
+  return layoutNeeded(x) ?? (!id || !x.m.pane(id) ? refuse(missing) : undefined);
+}
+
 /**
  * Maximise pane `id` (default: the focused one), or restore it. Every surface that offers it (the header, the tab menu,
  * ⌘K) asks this step's check. Restoring is always possible; maximising needs another pane, a pane on screen, a layout
@@ -73,14 +80,10 @@ export function focusEnd(x: Snapshot, last: boolean): Outcome {
 export const toggleZoom: Step<[NodeId?]> = {
   check(x, id = x.s.view.focused) {
     const { s, m } = x;
-    const dockCheck = x.env.docks?.zoom(x, id);
-    if (dockCheck !== undefined) return dockCheck ?? undefined;
-    const noLayout = layoutNeeded(x);
-    if (noLayout) return noLayout;
-    if (!id || !m.pane(id)) return refuse("nothing-to-do");
-    if (s.view.zoomed === id) return undefined;
+    const stop = checkTarget(x, id, "nothing-to-do");
+    if (stop || s.view.zoomed === id || x.env.docks?.pane(id)) return stop;
     if (m.panes.length <= 1 && !s.view.zoomed) return refuse("nothing-to-do");
-    return offScreen(m, id) ? refuse("blocked", say(m).notOnScreen(m.title(id))) : undefined;
+    return offScreen(m, id!) ? refuse("blocked", say(m).notOnScreen(m.title(id!))) : undefined;
   },
   // Restoring is a way out: whatever `allow` says now.
   control: ({ s }, id = s.view.focused) => (s.view.zoomed === id ? [] : [["maximise", id]]),
@@ -102,13 +105,9 @@ export const toggleZoom: Step<[NodeId?]> = {
 
 /** What putting pane `id` on the whole screen needs: a layout (not a page's Single view) and the pane on screen. */
 function canEnter(x: Snapshot, id: NodeId | undefined) {
-  const { m } = x;
-  const dockCheck = x.env.docks?.zoom(x, id);
-  if (dockCheck !== undefined) return dockCheck ?? undefined;
-  const noLayout = layoutNeeded(x);
-  if (noLayout) return noLayout;
-  if (!id || !m.pane(id)) return refuse("not-found");
-  return offScreen(m, id) ? refuse("blocked", say(m).notOnScreen(m.title(id))) : undefined;
+  const stop = checkTarget(x, id, "not-found");
+  if (stop || x.env.docks?.pane(id)) return stop;
+  return offScreen(x.m, id!) ? refuse("blocked", say(x.m).notOnScreen(x.m.title(id!))) : undefined;
 }
 
 /**

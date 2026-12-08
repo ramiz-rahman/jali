@@ -4,7 +4,7 @@ summary: What an instance does beyond laying out panes, each a value from its ow
 layout: wide
 ---
 
-import { Entry, Params, Param, Ref } from "../../reference";
+import { Entry, Params, Param, ChildParams, Ref } from "../../reference";
 
 An instance lays out panes, fits them, focuses, undoes and follows on its own. Everything else is a feature: a value you pass in `createJali({ features })`, imported from its own entry. An app that never imports `jali-layout/palette` ships no palette, its words included.
 
@@ -95,6 +95,38 @@ The browser's rules apply: Chrome keeps one floating window at a time across all
 
 </Entry>
 
+<Entry name="docks" kind="function" from="jali-layout/docks" signature={`docks(list: readonly DockDefinition[]): Feature`}>
+
+App-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), floating over the panes (`float`), or popped out in their own window (`out`, when `popOut()` is also active). Docks sit outside the layout tree: switching presets, resetting a layout or sharing a link leaves them alone, and each person's open state, chosen place and size persist in `storage`. Import `jali-layout/docks.css` beside `jali-layout/styles.css` (or `base.css`).
+
+Side docks run the workspace's full height and own the corners; top and bottom docks sit between them. Two or more open docks at the same edge share a tab strip. When space tightens, docks shrink down to their minimum and then float over the layout before any layout pane folds; widening reverses the order. At most one dock floats at a time, and below `phone.below` open docks appear as a sheet over the shown pane.
+
+</Entry>
+
+<Entry name="dock" kind="function" from="jali-layout/docks" signature={`dock(id: NodeId, ref: ObjectRef, options?: DockOptions): DockDefinition`}>
+
+Declare one dock for <Ref to="docks" />. Its `ref` is made by one of the instance's pane kinds (`definePane`), so `useTitle`, `useUnsaved`, `useActivity`, `usePaneState`, `usePaused` and `<PaneHeaderActions>` all work inside it.
+
+<Params>
+<Param name="id" type="NodeId" required>Stable id for the dock, used by `jali.docks`, personal storage and ⌘K commands.</Param>
+<Param name="ref" type="ObjectRef" required>Pane ref to render inside the dock.</Param>
+<Param name="options" type="DockOptions">
+
+Where the dock starts, where it may move, its axis size bounds and its initial open state.
+
+<ChildParams>
+<Param name="at" type={`DockEdge | "float"`} default={`first allowed place (or "right")`}>Where the dock opens first before personal storage says otherwise.</Param>
+<Param name="places" type="readonly DockPlace[]" default={`["left", "right", "top", "bottom", "float", "out"]`}>Places the person may move this dock to.</Param>
+<Param name="size" type="DockSize" default={`{ max: 0.5 }`}>Axis bounds (`min`, `default`, `max`): numbers in `(0, 1]` are a share of the workspace; numbers over `1` are CSS pixels.</Param>
+<Param name="open" type="boolean" default="false">Whether the dock starts open before personal storage says otherwise.</Param>
+<Param name="label" type="string">Optional display label for ⌘K commands before the pane sets a title.</Param>
+</ChildParams>
+
+</Param>
+</Params>
+
+</Entry>
+
 ## Types
 
 <Entry name="Feature" kind="type" from="jali-layout" signature={`interface Feature { readonly id: FeatureId }`} compact>
@@ -103,7 +135,7 @@ A feature, made by its entry's function. Pass it in `createJali({ features })`; 
 
 </Entry>
 
-<Entry name="FeatureId" kind="type" from="jali-layout" signature={`type FeatureId = "urlSync" | "persistLayout" | "palette" | "settings" | "chooser" | "rename" | "popOut" | "pressed"`} compact>
+<Entry name="FeatureId" kind="type" from="jali-layout" signature={`type FeatureId = "urlSync" | "persistLayout" | "palette" | "settings" | "chooser" | "rename" | "popOut" | "pressed" | "docks"`} compact>
 
 Which feature it is. One of each id is kept: a later one takes an earlier one's place.
 
@@ -118,5 +150,23 @@ Options of <Ref to="persistLayout" />.
 <Entry name="RouterHooks" kind="type" from="jali-layout/url" signature={`interface RouterHooks {\n  search(): string;\n  navigate(search: string, replace: boolean): void;\n  listen(onChange: () => void): () => void;\n  href?: () => string;\n}`} compact>
 
 The router hooks <Ref to="routerLocation" /> wraps as a <Ref to="LocationPort" page="/reference/core/types" />.
+
+</Entry>
+
+<Entry name="DockDefinition" kind="type" from="jali-layout/docks" signature={`interface DockDefinition<R extends ObjectRef = ObjectRef>`} compact>
+
+A declared dock returned by <Ref to="dock" /> and passed to <Ref to="docks" />.
+
+</Entry>
+
+<Entry name="DockOptions" kind="type" from="jali-layout/docks" signature={`interface DockOptions {\n  at?: DockEdge | "float";\n  places?: readonly DockPlace[];\n  size?: DockSize;\n  open?: boolean;\n  label?: string;\n}`} compact>
+
+Options of <Ref to="dock" />.
+
+</Entry>
+
+<Entry name="DockSize" kind="type" from="jali-layout/docks" signature={`interface DockSize {\n  min?: number;\n  default?: number;\n  max?: number;\n}`} compact>
+
+Axis size bounds for a dock: numbers in `(0, 1]` are a share of the workspace; numbers over `1` are CSS pixels.
 
 </Entry>

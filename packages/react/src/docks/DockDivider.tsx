@@ -7,6 +7,7 @@ import {
 import { memo, type KeyboardEvent, type PointerEvent } from "react";
 import { useStore } from "../state/context";
 import { useUi } from "../state/select";
+import { startPointerDrag } from "./drag";
 
 interface Props {
   divider: DockDividerModel;
@@ -54,20 +55,10 @@ export const DockDivider = /* @__PURE__ */ memo(function DockDivider({ divider, 
     const startSize = divider.value;
     const target = e.currentTarget;
     target.setPointerCapture?.(e.pointerId);
-    const move = (ev: globalThis.PointerEvent) => {
+    startPointerDrag(store, (ev) => {
       const next = startSize + dragDelta(divider.edge, ev.clientX - startX, ev.clientY - startY);
       store.jali.docks.resize(divider.dockId, next);
-    };
-    const stop = () => {
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", stop);
-      window.removeEventListener("pointercancel", stop);
-      off();
-    };
-    const off = store.gesture(stop);
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", stop);
-    window.addEventListener("pointercancel", stop);
+    });
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {

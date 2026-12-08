@@ -149,6 +149,17 @@ export interface ModelInput {
   docks?: DocksLayout;
 }
 
+function resolveViews(layout: Layout, view: ViewState, ctx: LayoutContext, docks?: DocksLayout) {
+  const lv = docks?.zoomed ? core.tree.unzoom(view) : view;
+  const content = core.resolve(layout, lv, ctx);
+  const offsets = lv.scroll ?? {};
+  const resolved = core.scrolled(content, offsets, ctx.dir);
+  const flat = lv.zoomed
+    ? core.scrolled(core.resolve(layout, core.tree.unzoom(lv), ctx), offsets, ctx.dir)
+    : resolved;
+  return { content, resolved, flat };
+}
+
 export function buildModel({
   layout,
   view,
@@ -159,13 +170,7 @@ export function buildModel({
   hinge,
   docks,
 }: ModelInput): Model {
-  const layoutView = docks?.zoomed ? core.tree.unzoom(view) : view;
-  const content = core.resolve(layout, layoutView, ctx);
-  const offsets = layoutView.scroll ?? {};
-  const resolved = core.scrolled(content, offsets, ctx.dir);
-  const flat = layoutView.zoomed
-    ? core.scrolled(core.resolve(layout, core.tree.unzoom(layoutView), ctx), offsets, ctx.dir)
-    : resolved;
+  const { content, resolved, flat } = resolveViews(layout, view, ctx, docks);
   const outOfView = new Set(
     resolved.panes
       .filter((b) => b.clip && !b.hidden && !core.inWindow(b.rect, b.clip))

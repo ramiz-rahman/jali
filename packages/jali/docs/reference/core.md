@@ -125,6 +125,8 @@ Jali's keys, in one place. See [`KeyboardOptions`](core/types.md#keyboardoptions
 
 - **`gap`** (`number`): The space between panes, in CSS pixels. The layout measures with it (splits, rows that scroll, the stacked view), and `<JaliRoot>` writes it on its root and its layer as `--jali-gap`, so a style that reads the variable agrees with where the panes are.
 
+- **`inset`** (`number`): The inset from the workspace's outer edges, in CSS pixels (`--jali-inset`). Defaults to `gap`. Set `inset: 0` when the workspace sits inside an app frame whose edges should sit flush with edge docks and panes.
+
 - **`size`** (`{ width: number; height: number }`): A fixed size instead of the window's, for tests and server rendering. `<JaliRoot>` measures the real one once it renders.
 
 - **`moveFocus`** (`boolean`): `false` leaves DOM focus alone: for tests and an instance that is never shown.
@@ -147,7 +149,7 @@ Jali's keys, in one place. See [`KeyboardOptions`](core/types.md#keyboardoptions
 
 - **`messages`** (`MessageOverrides`): Words to use instead of Jali's English ones, by area: `{ commands: { close: "Fermer le volet" } }`. Keys you leave out stay English. See `en` and [Translate Jali](../guides/theming.md#translate-jali).
 
-**Returns** `Jali`: The instance. Its members are listed under [`Jali`](core/types.md#jali): `actions`, `page` (with a page), `dialogs`, `get()`, `subscribe()`, `on()`, `model()`, `getLayout()`, `setLayout()`, `kinds` (a kind's definition, a ref's title, what a follower shows), `keymap`, `presets`, `messages`, `href()`, `start()` and `destroy()`.
+**Returns** `Jali`: The instance. Its members are listed under [`Jali`](core/types.md#jali): `actions`, `page` (with a page), `dialogs`, `docks`, `get()`, `subscribe()`, `on()`, `model()`, `getLayout()`, `setLayout()`, `kinds` (a kind's definition, a ref's title, what a follower shows), `keymap`, `presets`, `messages`, `href()`, `start()` and `destroy()`.
 
 ### actions
 
@@ -643,4 +645,4 @@ jali.messages.commands.zoom; // "Maximise or restore pane", from `en`
 en.announcements.closed("Order 1041"); // "Order 1041 closed · Undo available"
 ```
 
-Jali's English messages: every word it shows or says, by area (`announcements`, `toasts`, `commands`, `commandGroups`, `keys`, `palette`, `chooser`, `confirmDiscard`, `settings`, `tabs`, `shelf`, `pane`, `peek`, `panes`, `page`, `drop`). An instance made without `messages` says these words. A curated page's own words (the `page` area, and the announcements, commands and toast only a page uses) come with the page from `definePage`, so an instance without a page has none of them in `jali.messages`, and an app that doesn't import `en` doesn't ship them. Spread it to start a translation. A message that needs values is a function, such as `en.announcements.closed(pane)`; a message with a bold part takes `bold` and returns its parts in order.
+Jali's English messages: every word it shows or says, by area (`announcements`, `toasts`, `commands`, `commandGroups`, `keys`, `palette`, `chooser`, `confirmDiscard`, `settings`, `tabs`, `shelf`, `docks`, `pane`, `peek`, `panes`, `page`, `drop`). An instance made without `messages` says these words. A curated page's own words (the `page` area, and the announcements, commands and toast only a page uses) come with the page from `definePage`, so an instance without a page has none of them in `jali.messages`, and an app that doesn't import `en` doesn't ship them. Spread it to start a translation. A message that needs values is a function, such as `en.announcements.closed(pane)`; a message with a bold part takes `bold` and returns its parts in order.

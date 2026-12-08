@@ -22,6 +22,7 @@ import { useStore } from "../state/context";
 import { useUi } from "../state/select";
 import { DockDivider } from "./DockDivider";
 import { DockHeader } from "./DockHeader";
+import { startPointerDrag } from "./drag";
 
 interface DockPresentation {
   place: DockPlace | "sheet";
@@ -149,24 +150,14 @@ function startFloatDrag(
   e.preventDefault();
   const startX = e.clientX;
   const startY = e.clientY;
-  const move = (ev: globalThis.PointerEvent) => {
+  startPointerDrag(store, (ev) => {
     store.env.docks?.moveFloat(
       store,
       id,
       origin.x + (ev.clientX - startX),
       origin.y + (ev.clientY - startY),
     );
-  };
-  const stop = () => {
-    window.removeEventListener("pointermove", move);
-    window.removeEventListener("pointerup", stop);
-    window.removeEventListener("pointercancel", stop);
-    off();
-  };
-  const off = store.gesture(stop);
-  window.addEventListener("pointermove", move);
-  window.addEventListener("pointerup", stop);
-  window.addEventListener("pointercancel", stop);
+  });
 }
 
 function useReturnPopOut(store: JaliStore, id: NodeId, out: boolean, place: DockPlace | "sheet") {
