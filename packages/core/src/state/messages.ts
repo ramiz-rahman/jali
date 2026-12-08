@@ -16,6 +16,7 @@ import type { Toast } from "./commit/outcome";
 import { pageEn } from "../page/messages";
 import {
   chooserEn,
+  docksEn,
   paletteEn,
   popOutEn,
   renameEn,
@@ -475,6 +476,7 @@ const withAreas = <B extends object, M extends object>(base: B, more: M): B & M 
 export const en = /* @__PURE__ */ [
   pageEn,
   shelfEn,
+  docksEn,
   urlSyncEn,
   paletteEn,
   chooserEn,
@@ -484,6 +486,7 @@ export const en = /* @__PURE__ */ [
 ].reduce<object>(withAreas, baseEn) as typeof baseEn &
   typeof pageEn &
   typeof shelfEn &
+  typeof docksEn &
   typeof urlSyncEn &
   typeof paletteEn &
   typeof chooserEn &

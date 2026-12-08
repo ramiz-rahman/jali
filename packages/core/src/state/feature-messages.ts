@@ -151,3 +151,15 @@ const shelf = {
 };
 
 export const shelfEn = { shelf };
+
+/** `docks()`: edge, floating, and phone-sheet docks. */
+const docks = {
+  resize: (dock: string) => `Resize ${dock}`,
+  tabs: "Docked panes",
+  position: "Dock position",
+  positionFor: (dock: string) => `Dock position for ${dock}`,
+  place: (place: "left" | "right" | "top" | "bottom" | "float" | "out") =>
+    place === "float" ? "Float" : place === "out" ? "Pop out" : `Dock ${place}`,
+};
+
+export const docksEn = { docks };

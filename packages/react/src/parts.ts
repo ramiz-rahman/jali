@@ -232,6 +232,30 @@ export const parts = {
     what: "Where the kind's `Component` renders.",
     attributes: [],
   },
+  dock: {
+    selector: ".jali-dock",
+    element: "aside",
+    area: "Pane",
+    what: 'An open dock (`docks()` feature, `role="complementary"`), pinned to an edge, floating over the workspace, or shown as a sheet on a phone.',
+    attributes: [
+      {
+        name: "data-dock",
+        means:
+          "`left`, `right`, `top`, `bottom`, `float` or `sheet`: where the dock is shown right now.",
+      },
+      { name: "data-pane", means: "The dock's id." },
+      { name: "data-kind", means: "The dock's pane kind." },
+      { name: "data-focused", means: "Flag: the focused dock." },
+      { name: "data-zoomed", means: "Flag: maximised." },
+      { name: "data-full-screen", means: "Flag: on the whole screen." },
+      {
+        name: "data-activity",
+        means:
+          "What the dock reports (`useActivity`): `loading`, `working`, `live`, `needs-you` or `error`; absent while idle.",
+      },
+      unsaved,
+    ],
+  },
   tabBar: {
     selector: ".jali-tabbar",
     element: "div",

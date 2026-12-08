@@ -9,4 +9,16 @@ export { chooser, palette, settings } from "./features/dialogs";
 export { rename } from "./features/rename";
 export { popOut } from "./features/pop-out";
 export { pressed } from "./features/pressed";
+export {
+  dock,
+  docks,
+  type DockDefinition,
+  type DockEdge,
+  type DockEvent,
+  type DockOptions,
+  type DockPlace,
+  type DockSize,
+  type DockState,
+  type JaliDocks,
+} from "./docks/feature";
 export { defaultFeatures } from "./features/defaults";

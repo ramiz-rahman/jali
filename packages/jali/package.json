@@ -117,6 +117,12 @@
       "import": "./dist/pressed.js",
       "default": "./dist/pressed.js"
     },
+    "./docks": {
+      "source": "./src/docks.ts",
+      "types": "./dist/docks.d.ts",
+      "import": "./dist/docks.js",
+      "default": "./dist/docks.js"
+    },
     "./features": {
       "source": "./src/features.ts",
       "types": "./dist/features.d.ts",
@@ -152,6 +158,11 @@
       "source": "./src/popout.css",
       "style": "./src/popout.css",
       "default": "./dist/popout.css"
+    },
+    "./docks.css": {
+      "source": "./src/docks.css",
+      "style": "./src/docks.css",
+      "default": "./dist/docks.css"
     },
     "./theme.css": {
       "source": "./src/theme.css",
@@ -232,6 +243,11 @@
         "import": "./dist/pressed.js",
         "default": "./dist/pressed.js"
       },
+      "./docks": {
+        "types": "./dist/docks.d.ts",
+        "import": "./dist/docks.js",
+        "default": "./dist/docks.js"
+      },
       "./features": {
         "types": "./dist/features.d.ts",
         "import": "./dist/features.js",
@@ -260,6 +276,10 @@
       "./popout.css": {
         "style": "./dist/popout.css",
         "default": "./dist/popout.css"
+      },
+      "./docks.css": {
+        "style": "./dist/docks.css",
+        "default": "./dist/docks.css"
       },
       "./theme.css": {
         "style": "./dist/theme.css",

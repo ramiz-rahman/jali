@@ -17,7 +17,10 @@ export function useFullScreen(store: JaliStore, m: ModelGeometry) {
     // browser's full screen only while it is its own, read from the document now: none, or one of its panes.
     const el = full ? store.dom.pane(full) : null;
     const now = document.fullscreenElement;
-    if (now && !m.panes.some((p) => store.dom.pane(p.id) === now)) return;
+    const owned = (el: Element) =>
+      m.panes.some((p) => store.dom.pane(p.id) === el) ||
+      !!store.env.docks?.panes().some((p) => store.dom.pane(p.id) === el);
+    if (now && !owned(now)) return;
     if (el && now !== el && el.requestFullscreen) {
       asked.current = true;
       // Refused while another of its panes is on the browser's whole screen (a switch from B to A): it leaves, and so

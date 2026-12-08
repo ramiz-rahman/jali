@@ -8,7 +8,7 @@
 import type { ComponentType, ReactNode } from "react";
 import type { NodeId } from "@jali/core";
 import { partsReader } from "@jali/core/adapter";
-import type { FloatingWindow } from "@jali/core/adapter";
+import type { DocksLayout, FloatingWindow } from "@jali/core/adapter";
 
 export interface ReactParts {
   /** ⌘K's palette (`palette()`). */
@@ -21,6 +21,8 @@ export interface ReactParts {
   renameField: ComponentType<{ pane: NodeId; title: string }>;
   /** Pop out's window as the chrome reads it (`popOut()`): the core's window, and where a popped-out pane renders. */
   popOut: FloatingWindow;
+  /** Edge, floating, and phone-sheet docks (`docks()`). */
+  docks: ComponentType<{ docks: DocksLayout }>;
 }
 
 /** A part one of React's features gave the instance, if it has that feature. */

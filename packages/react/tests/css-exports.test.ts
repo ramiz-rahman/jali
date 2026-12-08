@@ -22,6 +22,7 @@ describe("@jali/react's stylesheets", () => {
       "./shelf.css",
       "./page.css",
       "./popout.css",
+      "./docks.css",
       "./theme.css",
       "./tailwind.css",
     ]);

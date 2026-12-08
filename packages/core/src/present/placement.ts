@@ -52,6 +52,7 @@ export function placement(m: ModelGeometry, view: ViewState, input: PlacementInp
   const { inset, gap } = m.env.spacing;
   // On a phone the page tabs already choose the view, so a curated page has no pane switcher under them.
   const switcherH = page ? 0 : SWITCHER_H;
+  const mid = m.docks?.middle;
   const inner: LayoutBox = single
     ? {
         left: 0,
@@ -59,11 +60,17 @@ export function placement(m: ModelGeometry, view: ViewState, input: PlacementInp
         width: area.width + inset * 2,
         height: Math.max(0, area.height + inset * 2 - switcherH),
       }
-    : { left: inset, top: inset, width: area.width, height: area.height };
+    : mid
+      ? { left: inset + mid.x, top: inset + mid.y, width: mid.width, height: mid.height }
+      : { left: inset, top: inset, width: area.width, height: area.height };
   // One pane on screen, tiled: full-bleed and quiet, as a plain tab strip would be. Not a maximised pane: the others
-  // are behind it, and it needs its Restore.
+  // are behind it, and it needs its Restore. Not while an edge dock is open beside it.
   const alone =
-    !single && !page && !view.zoomed && m.resolved.panes.filter((b) => !b.hidden).length === 1;
+    !single &&
+    !page &&
+    !view.zoomed &&
+    !m.docks?.slots.length &&
+    m.resolved.panes.filter((b) => !b.hidden).length === 1;
   const bleed: LayoutBox = alone
     ? { left: 0, top: 0, width: area.width + inset * 2, height: area.height + inset * 2 }
     : inner;

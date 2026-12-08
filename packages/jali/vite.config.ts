@@ -28,6 +28,7 @@ const ENTRIES = [
   "rename",
   "pop-out",
   "pressed",
+  "docks",
   "features",
 ];
 const FRAMEWORK_FREE = new Set(["index", "testing", "adapter", "url", "persist", "layout"]);
