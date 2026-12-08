@@ -1,12 +1,12 @@
 # Docks
 
-App-lifetime panes that live at the workspace's edges, float over the layout or pop out into their own window, outside the layout tree.
+App-lifetime panes that live at Jali's edges, float over the layout or pop out into their own window, outside the layout tree.
 
-Some panes belong to the whole app rather than to one task's layout: an assistant, an inspector, a scratchpad, a console. Putting them in the layout tree means switching presets closes them, sharing a link sends them along, and narrowing the window folds your work behind them.
+Some panes belong to the whole app rather than to one task's layout: an assistant, an inspector, a scratchpad, a console. Putting them in the [layout tree](../get-started/key-concepts.md#layout-tree) means switching presets closes them, sharing a link sends them along, and narrowing the window folds your work behind them.
 
-**Docks** are panes of the same kinds (`definePane`) that sit outside the layout tree at the workspace's edges (`left`, `right`, `top`, `bottom`), floating over the layout (`float`), or popped out into their own window (`out` with `popOut()`).
+**Docks** are panes of the same [kinds](../get-started/key-concepts.md#kind) (`definePane`) that sit outside the layout tree at Jali's edges (`left`, `right`, `top`, `bottom`), floating over the layout (`float`), or popped out into their own window (`out` with `popOut()`).
 
-*Live demo on the site: Toggle Assistant, Inspector and Console, drag the dock divider, move docks from their header menu, or try the width presets to watch the dock shrink, float and become a phone sheet.*
+*Live demo on the site: Docks are tinted and marked Dock so you can tell them apart from the tiled layout panes. Drag Ticket #101 or switch presets, then click Reset layout: the tiled panes rearrange while open docks stay put.*
 
 ## Declaring docks
 
@@ -55,9 +55,9 @@ A dock's pane is built from one of your normal pane kinds, so `useTitle`, `useUn
 
 ## Places, corners and shared-edge tabs
 
-Each dock chooses its starting place with `at` (default `"right"`) and lists the places the person may move it to with `places` (default `["left", "right", "bottom", "float"]`).
+Each dock lists the places the person may move it to with `places` (default `["left", "right", "top", "bottom", "float", "out"]`) and chooses its starting place with `at` (default: the first allowed place in `places` other than `"out"`, so `"left"` when `places` is omitted, or `"right"` when `places` only allows `"out"`).
 
-- **Corners:** side docks (`left`, `right`) always run the workspace's full height and own the corners. Top and bottom docks sit between them.
+- **Corners:** side docks (`left`, `right`) always run Jali's full height and own the corners. Top and bottom docks sit between them.
 - **Shared edges:** when two or more open docks occupy the same edge, they share that edge's slot as a tab strip (`role="tablist"` with roving arrow keys).
 - **Floating (`"float"`):** a floating dock sits over the layout and can be dragged freely by its header. At most one dock floats at a time: floating a second returns the first to its edge.
 - **Pop-out (`"out"`):** when `"out"` is in `places` and `popOut()` is enabled in a browser with Document Picture-in-Picture, the person can pop the dock into its own always-on-top window. Closing that window returns the dock to its edge.
@@ -65,12 +65,12 @@ Each dock chooses its starting place with `at` (default `"right"`) and lists the
 
 ## The work wins
 
-Docks yield to the tiled panes in the layout tree as the workspace narrows:
+Docks yield to the tiled panes in the layout tree as Jali narrows:
 
 1. **Docks shrink first**, down to each dock's `size.min` (or its kind's `width.min` / `height.min`).
 2. **Docks float next**, before any tiled pane folds into a tab. The dock's chosen `at` edge is remembered while `place` reports `"float"`.
 3. **Layout panes fold** only after open docks have moved out of the way.
-4. **Phones (`phone.below`):** below the phone threshold, open docks appear as a sheet over the active pane with a scrim; Escape or tapping the scrim closes the sheet.
+4. **One pane at a time (`phone.below`):** below the phone threshold, open docks appear as a sheet over the active pane with a scrim; Escape or tapping the scrim closes the sheet.
 
 As the window widens, the order reverses: layout panes unfold first, and docks return from floating to their chosen edges once room comes back.
 
@@ -81,7 +81,7 @@ Docks live outside the layout tree:
 - Switching presets, calling `jali.actions.resetLayout()`, or loading a shared URL leaves open docks untouched, and dock changes never fire the `layout` event or write to the URL.
 - Each person's open state, chosen place and dragged size persist in `storage` on their device, and any `usePaneState` values inside a dock survive reloads alongside them.
 - Closing a dock that reports unsaved work (`useUnsaved`) asks `beforeClose` and "Discard unsaved changes?" just like a layout pane.
-- Open docks participate in the workspace's F6 cycle, directional focus, maximise (`toggleZoom`) and full screen (`toggleFullScreen`).
+- Open docks participate in Jali's F6 cycle, directional focus, maximise (`toggleZoom`) and full screen (`toggleFullScreen`).
 
 ## Controlling docks from your app
 
@@ -110,7 +110,7 @@ Without `docks()` in `features`, `jali.docks.list()` returns `[]` and mutating c
 
 ## Flush app frames with `inset`
 
-By default, Jali leaves `gap` pixels (6px) around the outer edges of the workspace as `--jali-inset`. When the workspace sits inside an app frame whose outer border should sit flush with edge docks and panes, pass `inset: 0` to `createJali`:
+By default, Jali leaves `gap` pixels (6px) around its outer edges as `--jali-inset`. When Jali sits inside an app frame whose outer border should sit flush with edge docks and panes, pass `inset: 0` to `createJali`:
 
 ```ts
 import { createJali, row } from "jali-layout";

@@ -21,7 +21,7 @@ Written from the docs site by tooling/agent-docs.mjs; don't edit these files.
 - [Opening and linking](learn/opening-and-linking.md): A pane opens other objects beside itself, in its own place, or in a peek, and Jali keeps a chain of links from filling the screen.
 - [Following a list](learn/following.md): A list reports its selection, and a detail opened from it follows that selection, in place, until the person keeps it.
 - [Curated pages](learn/curated-pages.md): A designed page about one item, with tabs of views, that the person can read one view at a time or lay out side by side.
-- [Docks](learn/docks.md): App-lifetime panes that live at the workspace's edges, float over the layout or pop out into their own window, outside the layout tree.
+- [Docks](learn/docks.md): App-lifetime panes that live at Jali's edges, float over the layout or pop out into their own window, outside the layout tree.
 - [Accessibility](learn/accessibility.md): What Jali guarantees for keyboard, screen reader and forced-colours users, the keys it uses, and what your panes still have to do.
 
 ## Guides

@@ -138,7 +138,7 @@ In a list, Space usually opens it. From the sheet, **Open beside** opens the obj
 
 <h3 id="dock">Dock</h3>
 
-A dock is an app-lifetime pane that lives at the workspace's edges (`left`, `right`, `top`, `bottom`), floats over the layout (`float`), or pops out into its own window (`out`), outside the layout tree. Switching presets or resetting the layout leaves open docks alone, and docks shrink and float before tiled panes fold. [Docks](../learn/docks.md) explains how they work.
+A dock is an app-lifetime pane that lives at Jali's edges (`left`, `right`, `top`, `bottom`), floats over the layout (`float`), or pops out into its own window (`out`), outside the layout tree. Switching presets or resetting the layout leaves open docks alone, and docks shrink and float before tiled panes fold. [Docks](../learn/docks.md) explains how they work.
 
 <h3 id="selection">Selection and the following detail</h3>
 

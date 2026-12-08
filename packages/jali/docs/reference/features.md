@@ -141,9 +141,9 @@ pressed(): Feature
 docks(list: readonly DockDefinition[]): Feature
 ```
 
-App-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), floating over the panes (`float`), or popped out in their own window (`out`, when `popOut()` is also active). Docks sit outside the layout tree: switching presets, resetting a layout or sharing a link leaves them alone, and each person's open state, chosen place and size persist in `storage`. Import `jali-layout/docks.css` beside `jali-layout/styles.css` (or `base.css`).
+App-lifetime panes that live at Jali's edges (`left`, `right`, `top`, `bottom`), floating over the panes (`float`), or popped out in their own window (`out`, when `popOut()` is also active). Docks sit outside the layout tree: switching presets, resetting a layout or sharing a link leaves them alone, and each person's open state, chosen place and size persist in `storage`. Import `jali-layout/docks.css` beside `jali-layout/styles.css` (or `base.css`).
 
-Side docks run the workspace's full height and own the corners; top and bottom docks sit between them. Two or more open docks at the same edge share a tab strip. When space tightens, docks shrink down to their minimum and then float over the layout before any layout pane folds; widening reverses the order. At most one dock floats at a time, and below `phone.below` open docks appear as a sheet over the shown pane.
+Side docks run Jali's full height and own the corners; top and bottom docks sit between them. Two or more open docks at the same edge share a tab strip. When space tightens, docks shrink down to their minimum and then float over the layout before any layout pane folds; widening reverses the order. At most one dock floats at a time, and below `phone.below` open docks appear as a sheet over the shown pane.
 
 ### dock
 
@@ -167,11 +167,11 @@ Where the dock starts, where it may move, its axis size bounds and its initial o
 
 **Fields**
 
-- **`at`** (`DockEdge | "float"`): Where the dock opens first before personal storage says otherwise.
+- **`at`** (`DockEdge | "float"`): Where the dock opens first before personal storage says otherwise. Defaults to `"left"` when `places` is omitted.
 
 - **`places`** (`readonly DockPlace[]`): Places the person may move this dock to.
 
-- **`size`** (`DockSize`): Axis bounds (`min`, `default`, `max`): numbers in `(0, 1]` are a share of the workspace; numbers over `1` are CSS pixels.
+- **`size`** (`DockSize`): Axis bounds (`min`, `default`, `max`): numbers in `(0, 1]` are a share of Jali's area; numbers over `1` are CSS pixels.
 
 - **`open`** (`boolean`): Whether the dock starts open before personal storage says otherwise.
 
@@ -264,4 +264,4 @@ interface DockSize {
 }
 ```
 
-Axis size bounds for a dock: numbers in `(0, 1]` are a share of the workspace; numbers over `1` are CSS pixels.
+Axis size bounds for a dock: numbers in `(0, 1]` are a share of Jali's area; numbers over `1` are CSS pixels.
