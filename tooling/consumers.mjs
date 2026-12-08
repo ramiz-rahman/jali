@@ -29,7 +29,7 @@
  * It reads the repo through TypeScript's own checker (typescript/unstable/sync, over the root tsconfig.json with
  * Netrunner added: tooling/consumers.tsconfig.json), so a name is matched by what it resolves to, never by its spelling.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { API, SymbolFlags } from "typescript/unstable/sync";
@@ -295,11 +295,12 @@ const reached = new Set();
 const dataStudio = DATA_STUDIO && existsSync(DATA_STUDIO) ? [] : null;
 if (dataStudio) {
   const read = (dir) => {
-    for (const name of readdirSync(dir)) {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const name = entry.name;
       const p = join(dir, name);
       if (name === "node_modules") continue;
-      if (statSync(p).isDirectory()) read(p);
-      else if (/\.tsx?$/.test(name)) {
+      if (entry.isDirectory()) read(p);
+      else if (entry.isFile() && /\.tsx?$/.test(name)) {
         const text = readFileSync(p, "utf8")
           .replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, " "))
           .replace(/\/\/.*$/gm, "");

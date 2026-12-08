@@ -150,7 +150,7 @@ function tablesOf(text) {
     // Tokens in order: <Params>, </Params>, <ChildParams>, </ChildParams>, <Param …> (open or self-closing), </Param>.
     const tokens = [
       ...body.matchAll(
-        /<(\/?)(Params|ChildParams|Param)\b((?:[^>"{]|"[^"]*"|\{`[\s\S]*?`\}|\{[^}]*\})*?)(\/?)>/g,
+        /<(\/?)(Params|ChildParams|Param)\b((?:[^>"{/]|"[^"]*"|\{(?:`[^`]*`|[^`}]*)\})*)(\/?)>/g,
       ),
     ];
     const stack = [];

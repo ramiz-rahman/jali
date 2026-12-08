@@ -120,8 +120,6 @@ function trade(d: Json): KrakenTrade | undefined {
   return { symbol: d.symbol, side: d.side, price, qty, trade_id: id, time: timeOf(d.timestamp) };
 }
 
-const READERS = { ticker, book, trade } as const;
-
 /** A websocket message, parsed; undefined for anything else (a heartbeat, a status, an ack, or something broken). */
 export function parseFrame(text: unknown): KrakenFrame | undefined {
   if (typeof text !== "string") return undefined;
@@ -134,7 +132,8 @@ export function parseFrame(text: unknown): KrakenFrame | undefined {
   if (!isObject(m) || !Array.isArray(m.data)) return undefined;
   if (m.type !== "snapshot" && m.type !== "update") return undefined;
   if (m.channel !== "ticker" && m.channel !== "book" && m.channel !== "trade") return undefined;
-  const read = READERS[m.channel] as (d: Json) => unknown;
+  const read: (d: Json) => unknown =
+    m.channel === "ticker" ? ticker : m.channel === "book" ? book : trade;
   const data = m.data.flatMap((d) => {
     const v = isObject(d) ? read(d) : undefined;
     return v === undefined ? [] : [v];

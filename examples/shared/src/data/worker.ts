@@ -28,6 +28,7 @@ export interface WorkerResults<T> {
 /** In the worker: start Postgres, load `dataset`, and answer the page's queries, each once the data is in. */
 export function serveDataset(dataset: Dataset) {
   const scope = self as unknown as {
+    location?: { origin?: string };
     onmessage: ((e: MessageEvent<Ask>) => void) | null;
     postMessage(a: Answer): void;
   };
@@ -53,7 +54,10 @@ export function serveDataset(dataset: Dataset) {
     }
   };
   // Every failure is answered inside `answer`, so nothing is left for the handler to catch.
-  scope.onmessage = ({ data }) => void answer(data);
+  scope.onmessage = (e) => {
+    if (e.origin && e.origin !== scope.location?.origin) return;
+    void answer(e.data);
+  };
 }
 
 /** On the page: the worker's database, as the data layer calls it. */

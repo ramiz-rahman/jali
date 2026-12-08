@@ -12,7 +12,7 @@
  * src/data/gcat/README.md: codes become words from GCAT's documentation, dates become ISO text, and only orbital
  * launches and their payloads are kept.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,10 +35,23 @@ const dir = process.argv[2]
 mkdirSync(dir, { recursive: true });
 for (const [name, path] of Object.entries(FILES)) {
   const file = join(dir, `${name}.tsv`);
-  if (existsSync(file)) continue;
-  const res = await fetch(`${SOURCE}/${path}`);
-  if (!res.ok) throw new Error(`${SOURCE}/${path}: ${res.status}`);
-  writeFileSync(file, await res.text());
+  let fd;
+  try {
+    fd = openSync(file, "wx");
+  } catch (err) {
+    if (err?.code === "EEXIST") continue;
+    throw err;
+  }
+  try {
+    const res = await fetch(`${SOURCE}/${path}`);
+    if (!res.ok) throw new Error(`${SOURCE}/${path}: ${res.status}`);
+    writeFileSync(fd, await res.text());
+  } catch (err) {
+    closeSync(fd);
+    rmSync(file, { force: true });
+    throw err;
+  }
+  closeSync(fd);
 }
 
 /** A GCAT file's rows, as objects by its header's names; "-" (GCAT's null) and padding are gone. */

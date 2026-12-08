@@ -202,7 +202,7 @@ describe("styling contract", () => {
       expect.arrayContaining(["tab", "switcherItem", "activity", "activityShape"]),
     );
     for (const [name, part] of adorned) {
-      const own = new RegExp(`${part.selector.replace(/[.[\]]/g, "\\$&")}(?![\\w-])`);
+      const own = new RegExp(`${part.selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`);
       expect(
         drawn.filter((c) => own.test(c)),
         name,
