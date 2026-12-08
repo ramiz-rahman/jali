@@ -18,9 +18,10 @@ test("a pane goes full screen from its header and comes back with Escape, exactl
   await expect(pane).toHaveAttribute("data-full-screen", "true");
   await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
   const box = (await pane.boundingBox())!;
-  const vp = page.viewportSize()!;
-  expect(Math.round(box.width)).toBe(vp.width);
-  expect(Math.round(box.height)).toBe(vp.height);
+  // Headless Firefox enters fullscreen at its virtual display size (e.g. 1366x768) rather than the test viewport.
+  const win = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  expect(Math.round(box.width)).toBe(win.width);
+  expect(Math.round(box.height)).toBe(win.height);
   await expect(
     page.getByRole("button", { name: `Exit full screen ${name}`, exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -47,12 +48,15 @@ test("⌘K runs Full screen, and running it again exits", async ({ app, page }) 
     .click({ position: { x: 120, y: 200 } });
   const run = async () => {
     await page.keyboard.press("ControlOrMeta+k");
-    await expect(page.getByRole("dialog", { name: "Commands" })).toBeVisible();
-    await page.keyboard.type("full screen");
+    const dlg = page.getByRole("dialog", { name: "Commands" });
+    await expect(dlg).toBeVisible();
+    await dlg.getByRole("combobox").fill("full screen");
     await page.keyboard.press("Enter");
+    await expect(dlg).toHaveCount(0);
   };
   await run();
   await expect(page.locator("section[data-full-screen]")).toHaveCount(1);
+  await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
   await run();
   await expect(page.locator("section[data-full-screen]")).toHaveCount(0);
 });

@@ -26,18 +26,19 @@ test.describe("Divider", () => {
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x - 120, y, { steps: 8 });
-    await page.mouse.move(x - 900, y, { steps: 8 }); // far past the minimum
+    // Far past the 440px minimum, while staying inside the viewport so headless Firefox delivers pointerup.
+    await page.mouse.move(Math.max(10, x - 900), y, { steps: 8 });
     await page.mouse.up();
     await app.stable();
     const clamped = await app.width(orders);
     expect(clamped).toBeLessThan(initial);
     expect(clamped).toBeGreaterThanOrEqual(440); // table minimum
-    await page.mouse.move(x - 1200, y);
+    await page.mouse.move(10, y);
     // a second, even longer drag stays at the same width
     const b2 = (await s.boundingBox())!;
     await page.mouse.move(b2.x + 3, y);
     await page.mouse.down();
-    await page.mouse.move(b2.x - 700, y, { steps: 8 });
+    await page.mouse.move(Math.max(10, b2.x - 700), y, { steps: 8 });
     await page.mouse.up();
     await app.stable();
     expect(Math.abs((await app.width(orders)) - clamped)).toBeLessThanOrEqual(1);

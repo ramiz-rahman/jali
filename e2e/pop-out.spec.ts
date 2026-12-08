@@ -9,6 +9,10 @@ test("a popped-out list still drives its following detail, and Bring back closes
   page,
   context,
 }) => {
+  test.skip(
+    test.info().project.name !== "chrome",
+    "no Document Picture-in-Picture in this browser",
+  );
   await app.open();
   test.skip(
     !(await page.evaluate(() => "documentPictureInPicture" in window)),
@@ -41,6 +45,10 @@ test("switching away from the page (blur, hidden) leaves the popped-out window o
   page,
   context,
 }) => {
+  test.skip(
+    test.info().project.name !== "chrome",
+    "no Document Picture-in-Picture in this browser",
+  );
   await app.open();
   test.skip(
     !(await page.evaluate(() => "documentPictureInPicture" in window)),

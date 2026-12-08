@@ -28,6 +28,8 @@ test("the menu offers Pop out where the browser can, and it pops the pane out", 
   page,
   context,
 }) => {
+  // Document Picture-in-Picture is Chromium-only; skipping before open also avoids Firefox's context-close error.
+  test.skip(test.info().project.name !== "chrome", "no Document PiP");
   await app.open();
   test.skip(!(await page.evaluate(() => "documentPictureInPicture" in window)), "no Document PiP");
   const pane = page.locator("section[data-pane]").first();

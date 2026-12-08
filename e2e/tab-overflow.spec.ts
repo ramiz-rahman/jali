@@ -348,9 +348,14 @@ test.describe("tab overflow and marks", () => {
     for (const dir of [1, -1]) {
       for (let i = 0; i < 40; i++) await page.mouse.wheel(dir * 20, 0);
       const want = dir > 0 ? max : 0;
-      await expect.poll(() => tabs.evaluate((e) => Math.round(e.scrollLeft))).toBe(want);
+      // Firefox's fractional scrollLeft can settle 1 px shy of scrollWidth - clientWidth.
+      await expect
+        .poll(() => tabs.evaluate((e, w) => Math.abs(Math.round(e.scrollLeft) - w), want))
+        .toBeLessThanOrEqual(1);
       await page.waitForTimeout(300);
-      expect(await tabs.evaluate((e) => Math.round(e.scrollLeft))).toBe(want);
+      expect(
+        await tabs.evaluate((e, w) => Math.abs(Math.round(e.scrollLeft) - w), want),
+      ).toBeLessThanOrEqual(1);
       await expect(bar.locator(".jali-tab-more")).toBeVisible();
     }
   });
