@@ -4,6 +4,7 @@
  */
 import type { NodeId, ObjectRef } from "../layout/types";
 import type { Feature } from "../features/feature";
+import { docksEn } from "../state/feature-messages";
 import { createDocksEngine } from "./engine";
 import type { DockDefinition, DockOptions, DockPlace } from "./types";
 
@@ -34,6 +35,7 @@ export function coreDocks(list: readonly DockDefinition[]): Feature {
   const engine = createDocksEngine(list);
   return {
     id: "docks",
+    words: docksEn,
     services: { docks: engine },
     boot: (store) => {
       const initial = engine.initialState(store.storage);

@@ -54,9 +54,7 @@ function groupOf(m: ModelGeometry, id: NodeId | undefined): Frame["group"] {
 
 /** The pane single view shows: the focused one, else the first. */
 export const currentPane = (m: ModelGeometry, view: ViewState) =>
-  view.focused && m.pane(view.focused) && !m.off.includes(view.focused)
-    ? view.focused
-    : m.onScreen[0]?.id;
+  view.focused && m.onScreen.some((p) => p.id === view.focused) ? view.focused : m.onScreen[0]?.id;
 
 /** The two halves either side of a fold, in the box's coordinates: start first. */
 function acrossFold(

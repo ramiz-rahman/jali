@@ -1,0 +1,91 @@
+/*
+ * Docks styles (`jali-layout/docks.css`): edge slots, floating docks, phone sheets, and shared-edge dock tabs (#100).
+ * Opt-in stylesheet: apps that don't use `docks()` ship none of these rules.
+ */
+@layer jali {
+  .jali-dock {
+    box-sizing: border-box;
+    z-index: 4;
+  }
+  .jali-dock[data-dock="float"] {
+    z-index: 15;
+    background: var(--jali-surface-raised);
+    box-shadow: var(--jali-shadow-menu);
+  }
+  .jali-dock[data-dock="float"].is-focused {
+    box-shadow:
+      var(--jali-pane-shadow-focused, 0 0 0 0.5px var(--jali-accent)), var(--jali-shadow-menu);
+  }
+  .jali-dock[data-dock="sheet"] {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: min(75%, 32rem);
+    max-height: calc(100% - 2.5rem);
+    z-index: 18;
+    border-bottom: 0;
+    border-inline: 0;
+    border-radius: var(--jali-radius-dialog) var(--jali-radius-dialog) 0 0;
+    background: var(--jali-surface-raised);
+    box-shadow: var(--jali-shadow-dialog);
+  }
+  .jali-dock-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 17;
+    background: var(--jali-scrim);
+  }
+  .jali-dock.is-zoomed {
+    z-index: 20;
+  }
+  .jali-dock[data-full-screen] {
+    z-index: var(--jali-z-fullscreen);
+  }
+  .jali-dock-header[data-draggable] {
+    cursor: grab;
+  }
+  .jali-dock-header[data-draggable]:active {
+    cursor: grabbing;
+  }
+  .jali-dock-tabs {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .jali-dock-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .jali-dock-tab {
+    flex: none;
+    height: 1.75rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: var(--jali-radius-control);
+    background: transparent;
+    color: var(--jali-text-subtle);
+    font: inherit;
+    font-size: var(--jali-text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .jali-dock-tab:hover {
+    background: var(--jali-hover);
+    color: var(--jali-text);
+  }
+  .jali-dock-tab[aria-selected="true"] {
+    background: var(--jali-hover);
+    color: var(--jali-text);
+  }
+  .jali-dock-tab:focus-visible {
+    outline: 2px solid var(--jali-accent);
+    outline-offset: -2px;
+  }
+  .jali-dock-divider {
+    z-index: 5;
+  }
+}

@@ -17,10 +17,10 @@ const inline = (file) =>
 
 writeFileSync(join(out, "styles.css"), inline("index.css"));
 writeFileSync(join(out, "base.css"), inline("base.css"));
-for (const file of ["dialogs.css", "shelf.css", "page.css", "popout.css"])
+for (const file of ["dialogs.css", "shelf.css", "page.css", "popout.css", "docks.css"])
   writeFileSync(join(out, file), readFileSync(join(src, file), "utf8"));
 writeFileSync(join(out, "theme.css"), readFileSync(join(src, "jali-theme.css"), "utf8"));
 writeFileSync(join(out, "tailwind.css"), readFileSync(join(src, "jali-tailwind.css"), "utf8"));
 console.log(
-  "css: styles.css, base.css, dialogs.css, shelf.css, page.css, popout.css, theme.css, tailwind.css",
+  "css: styles.css, base.css, dialogs.css, shelf.css, page.css, popout.css, docks.css, theme.css, tailwind.css",
 );

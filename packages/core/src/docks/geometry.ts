@@ -384,7 +384,7 @@ export function resolveDocks(
   const zoomed = openNonPopped.some((d) => d.id === zoomedId) ? zoomedId! : null;
 
   const phoneBelow = env.phone?.below ?? PHONE_BELOW;
-  if (area.width < phoneBelow) {
+  if (area.width > 0 && area.width < phoneBelow) {
     return resolvePhoneSheet(openNonPopped, state, area, poppedOut, zoomed);
   }
 

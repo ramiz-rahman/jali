@@ -89,6 +89,7 @@ describe("public API", () => {
       "actions",
       "destroy",
       "dialogs",
+      "docks",
       "get",
       "getLayout",
       "href",

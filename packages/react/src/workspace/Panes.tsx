@@ -34,6 +34,7 @@ import { useReshapeMotion } from "./motion";
 import { DragLayer } from "./DragLayer";
 import { useFoldAnnouncements, useStackAnnouncement } from "./announce";
 import { useFullScreen } from "./fullscreen";
+import { partOf } from "../features/feature-parts";
 
 /** A data-* flag on the layout: present and empty when on, absent when off. */
 const mark = (on: unknown) => (on ? "" : undefined);
@@ -217,6 +218,7 @@ export function Panes() {
   const single = m.onePane;
   const { frames, stacked } = placed;
   const at = hosts.get;
+  const Docks = partOf(store.env, "docks");
   return (
     <ContentHosts.Provider value={at}>
       <Landmark
@@ -240,6 +242,7 @@ export function Panes() {
           {stacked ? <StackParts m={m} placed={placed} /> : null}
           <Peek presentation={placed.presentation} />
         </div>
+        {Docks && m.docks ? <Docks docks={m.docks} /> : null}
         {at
           ? frames.map((f) => <PaneContent key={f.node.id} frame={f} at={at(f.node.id)} />)
           : null}

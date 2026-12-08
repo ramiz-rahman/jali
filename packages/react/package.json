@@ -52,6 +52,11 @@
       "style": "./src/styles/popout.css",
       "default": "./dist/popout.css"
     },
+    "./docks.css": {
+      "source": "./src/styles/docks.css",
+      "style": "./src/styles/docks.css",
+      "default": "./dist/docks.css"
+    },
     "./theme.css": {
       "source": "./src/styles/jali-theme.css",
       "style": "./src/styles/jali-theme.css",
@@ -94,6 +99,9 @@
       },
       "./popout.css": {
         "default": "./dist/popout.css"
+      },
+      "./docks.css": {
+        "default": "./dist/docks.css"
       },
       "./theme.css": {
         "default": "./dist/theme.css"
