@@ -3,6 +3,8 @@
  * the curated page's words only with a page (page-messages.ts). `en` holds them all, for a translation to start from.
  */
 
+import type { PaneActivity } from "../kinds/define";
+
 /** `urlSync()`: what the address says. */
 export const urlSyncEn = {
   announcements: {
@@ -109,3 +111,43 @@ export const popOutEn = {
     bringBackPane: (pane: string) => `Bring back ${pane}`,
   },
 };
+
+/** `<Shelf />`: tucked and folded panes as chips. Shipped with `<Shelf />` (and in `en`), not every bare app. */
+const shelf = {
+  label: "Shelf",
+  toolbar: "Tucked panes",
+  behind: (home: string) => `Behind ${home}`,
+  behindHeading: (home: string) => `Behind ${home}:`,
+  /** A chip's name for screen readers. `activity` is the pane's (`useActivity`); `reason`, why it is on the shelf. */
+  chip: (c: {
+    pane: string;
+    home: string;
+    reason: "tucked" | "folded" | "tab";
+    activity: PaneActivity | undefined;
+  }) => {
+    const word =
+      c.activity === "loading" || c.activity === "working"
+        ? "working"
+        : c.activity === "live"
+          ? "live"
+          : c.activity === "needs-you"
+            ? "needs you"
+            : c.activity === "error"
+              ? "failed"
+              : "";
+    const where = c.reason === "folded" ? "folded" : `behind ${c.home}`;
+    const keys = c.reason === "tucked" ? ", Shift+Enter puts it back" : "";
+    return `${c.pane}${word ? `, ${word}` : ""}, ${where}. Enter shows it${keys}`;
+  },
+  chipTip: (pane: string, home: string) => `${pane} · behind ${home}`,
+  putBack: (pane: string) => `Put back ${pane}`,
+  putBackTip: "Put back",
+  more: (count: number) => `${count} more tucked panes`,
+  moreCount: (count: number) => `+${count}`,
+  menuFolded: "Folded panes",
+  menuMore: "More tucked panes",
+  /** Beside a pane in the shelf's menus: where it is. */
+  where: (folded: boolean, home: string) => (folded ? "folded" : `behind ${home}`),
+};
+
+export const shelfEn = { shelf };

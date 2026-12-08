@@ -48,7 +48,8 @@ const menuWords = (words: Messages, folded: boolean) =>
   folded
     ? {
         className: "jali-tab-menu jali-tab-menu-folded",
-        label: words.shelf.menuFolded,
+        // `messages.shelf` ships with `<Shelf />`; a bare workspace still overrides `shelf.menuFolded` when given.
+        label: words.shelf?.menuFolded ?? "Folded panes",
         description: words.tabs.foldedNote,
       }
     : { className: "jali-tab-menu", label: words.tabs.menuLabel, description: undefined };
