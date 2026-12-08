@@ -80,6 +80,28 @@ CI (`.github/workflows/ci.yml`) runs the gates that need no browser on Linux, ma
 
 On their own: `pnpm test`, `pnpm e2e`, `pnpm exec playwright test -c examples/<name>` or `-c apps/docs`, `pnpm typecheck`, `pnpm size`, `pnpm docs-check`, `pnpm test:react18`, `pnpm pack-check`.
 
+## Exploratory testing: `pnpm bombadil`
+
+[Bombadil](https://github.com/antithesishq/bombadil), Antithesis's property-based fuzzer for web UIs, drives each example app at random for a while: clicks, typing, Back, Forward and Reload, dragging dividers and panes, resizing the window, and Jali's keys and chords. In every state it checks the properties in `tooling/bombadil/jali.spec.ts`: no console errors (Jali's development checks are console errors), no two panes overlapping, one selected tab per strip, dividers within their range, focus never dropped on `<body>` by a key, the same address in the same window showing the same panes, and a reload keeping the address. It finds what the tests don't think to try, so it is not a gate: run it when a change touches how panes move, fold or take focus, and before a release.
+
+```sh
+pnpm bombadil                                  # the six example apps, 10 minutes each
+pnpm bombadil trips netrunner --minutes 3      # some apps (minimal and own-icons run by name too)
+pnpm bombadil minimal --minutes 1 --headed     # watch it
+```
+
+It runs on a Mac with Apple silicon or on Linux, with Google Chrome or Chromium (set `CHROME` to a browser it doesn't find); on Windows, in WSL. The first run fetches Bombadil (about 20 MB) into `node_modules/.cache/bombadil` and checks it against npm's integrity; nothing is added to the install. Each app gets its own dev server on a free port, so a run goes on beside yours, and Chrome resolves only localhost, so the apps' outside services (Netrunner's speed tests and lookups, Markets' feed) get no traffic. It exits 1 when a property was violated (`--report-only` reports and exits 0) and when a run couldn't complete.
+
+CI runs it on demand: Actions → **Bombadil** → Run workflow, or `gh workflow run bombadil.yml -f apps="trips netrunner" -f minutes=5`. Each app is a job; its summary has the table of violations, and its artifact `bombadil-<app>` has the log and the trace. A pull request that changes the spec, the runner or the workflow gets a one-minute run of `minimal`.
+
+**Reading a run.** `test-results/bombadil/<app>/log.txt` has each violation, with the state's values and the actions around it. `pnpm bombadil trace test-results/bombadil/<app>/trace.bin --state 120..125 --screenshots shots` prints those states and saves their screenshots, and each state's address reopens it. A violation is a lead, not a finding: reproduce it on its own (a Playwright script with real key presses) before filing it. Some are known not to be bugs:
+
+- `chordsKeepFocus`: chords are synthetic keydowns (Bombadil's key presses carry no modifiers), and some focus losses with them don't happen with real keys.
+- The address trails a resize, a maximise or a restore by up to 250 ms (`url/sync.ts`), so a reload in that window reopens the address before it.
+- At phone width the switcher moves focus and leaves the address alone, and a curated page's Single or Split view is the person's saved choice: neither is in the link.
+- Tab past the last control leaves the page.
+- Listener and node counts in the trace rise with what is open, and with garbage not yet collected: judge a leak by repeating the same actions with a forced collection, not from the trace.
+
 ## How work is done
 
 - **One branch per piece of work, in its own worktree** (`git worktree add .claude/worktrees/<name> -b <name>`), so several pieces of work and their dev servers never share a checkout. Never remove a worktree that isn't yours.
