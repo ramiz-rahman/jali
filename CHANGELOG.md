@@ -14,6 +14,7 @@ A pull request that changes something people will notice adds a line under **Unr
 ### Fixes
 
 - F6 and ⇧F6 leave content marked `data-pane-keys="content"` even when the content claims them too, as a terminal (xterm.js) does: Jali now takes them before the content sees them, so a keyboard user is never trapped.
+- A dialog (Settings, ⌘K, the chooser, the discard question) whose opener was redrawn or removed while it was open, as a live list redraws its rows, now gives focus to the focused pane when it closes, instead of leaving it on the page.
 
 ## 0.3.0 · 2 Dec 2026
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type HTMLAttributes, type RefObject } from "react";
-import { cssString, lastPressedControl } from "@jali/core/adapter";
-import { useStore } from "../state/context";
+import { cssString, keepPaneFocus, lastPressedControl } from "@jali/core/adapter";
+import { useStore, type ReactJaliStore } from "../state/context";
 
 const TABBABLE =
   'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]';
@@ -60,6 +60,18 @@ interface ModalDialogProps extends HTMLAttributes<HTMLDivElement> {
   onClose(): void;
   /** What has focus when the dialog opens. Default: its first tab stop. */
   initialFocus?: RefObject<HTMLElement | null>;
+}
+
+/**
+ * Where focus goes as a dialog closes: back where it was, unless the change the dialog made moved it on purpose. Where
+ * it was can be gone, removed while the dialog was open (a pane redrew it, as a live list redraws its rows) or by the
+ * dialog's own change: then into the focused pane, as after any change that removes what has focus, never the page.
+ */
+function giveFocusBack(store: ReactJaliStore, dialog: HTMLElement, was: HTMLElement | null) {
+  const now = document.activeElement;
+  if (now && now !== document.body && !dialog.contains(now)) return;
+  if (was?.isConnected) was.focus?.({ preventScroll: true });
+  else keepPaneFocus(store.dom, store.get().view.focused);
 }
 
 /**
@@ -134,10 +146,7 @@ export function ModalDialog({
       doc.removeEventListener("keydown", note, true);
       el.removeEventListener("focusout", out);
       undo();
-      // Back where it was, unless the change the dialog made moved focus on purpose (or removed where it was).
-      const now = document.activeElement;
-      if (was?.isConnected && (!now || now === document.body || el.contains(now)))
-        was.focus?.({ preventScroll: true });
+      giveFocusBack(store, el, was);
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
