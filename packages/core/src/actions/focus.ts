@@ -83,7 +83,7 @@ export const toggleZoom: Step<[NodeId?]> = {
     const stop = checkTarget(x, id, "nothing-to-do");
     if (stop || s.view.zoomed === id || x.env.docks?.pane(id)) return stop;
     if (m.panes.length <= 1 && !s.view.zoomed) return refuse("nothing-to-do");
-    return offScreen(m, id!) ? refuse("blocked", say(m).notOnScreen(m.title(id!))) : undefined;
+    return offScreen(m, id!) ? refuse("blocked", say(m).notOnScreen(m.title(id))) : undefined;
   },
   // Restoring is a way out: whatever `allow` says now.
   control: ({ s }, id = s.view.focused) => (s.view.zoomed === id ? [] : [["maximise", id]]),
@@ -107,7 +107,7 @@ export const toggleZoom: Step<[NodeId?]> = {
 function canEnter(x: Snapshot, id: NodeId | undefined) {
   const stop = checkTarget(x, id, "not-found");
   if (stop || x.env.docks?.pane(id)) return stop;
-  return offScreen(x.m, id!) ? refuse("blocked", say(x.m).notOnScreen(x.m.title(id!))) : undefined;
+  return offScreen(x.m, id!) ? refuse("blocked", say(x.m).notOnScreen(x.m.title(id))) : undefined;
 }
 
 /**
