@@ -11,18 +11,24 @@ export const GAP = 6;
 /** Height of the pane switcher, while one pane shows at a time. */
 export const SWITCHER_H = 44;
 
-/** An instance's spacing, in CSS pixels: between panes, and from the root's edges to them (always the same). */
+/** An instance's spacing, in CSS pixels: between panes (`gap`), and from the root's edges to them (`inset`, default `gap`). */
 export interface Spacing {
   gap: number;
   inset: number;
 }
 
-/** The spacing an instance was given (`createJali({ gap })`): the inset is the gap. */
-export function spacingOf(o: { gap?: number | undefined } = {}): Spacing {
-  const gap = o.gap ?? GAP;
-  if (!(Number.isFinite(gap) && gap >= 0))
-    throw new RangeError(`Jali: gap must be a finite number of pixels, 0 or more (got ${gap})`);
-  return { gap, inset: gap };
+const nonNeg = (name: string, n: number) => {
+  if (!(Number.isFinite(n) && n >= 0))
+    throw new RangeError(`Jali: ${name} must be a finite number of pixels, 0 or more (got ${n})`);
+  return n;
+};
+
+/** The spacing an instance was given (`createJali({ gap, inset })`): `inset` defaults to `gap`. */
+export function spacingOf(
+  o: { gap?: number | undefined; inset?: number | undefined } = {},
+): Spacing {
+  const gap = nonNeg("gap", o.gap ?? GAP);
+  return { gap, inset: nonNeg("inset", o.inset ?? gap) };
 }
 
 /** The spacing as CSS variables, for an element's style. */

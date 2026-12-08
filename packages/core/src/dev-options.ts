@@ -63,6 +63,7 @@ const KNOWN: Record<string, readonly string[]> = {
     "landmark",
     "label",
     "gap",
+    "inset",
     "size",
     "moveFocus",
     "beforeClose",

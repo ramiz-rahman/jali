@@ -130,6 +130,12 @@ export interface JaliOptions<
    * on its root as `--jali-gap`, so styles that read the variable agree with where the panes are.
    */
   gap?: number;
+  /**
+   * The space between the workspace's outer edges and its panes (and docks), in CSS pixels. Default: `gap`. Set `0`
+   * when the host app draws its own frame (sidebar, top bar, status bar) so panes sit flush with the frame while
+   * keeping `gap` between them. Written on the root as `--jali-inset`.
+   */
+  inset?: number;
   /** A fixed size instead of the window's (tests, server rendering). */
   size?: { width: number; height: number };
   /** `false` leaves DOM focus alone (tests, an instance that is never shown). Default true. */
