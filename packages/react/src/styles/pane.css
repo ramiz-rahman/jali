@@ -12,6 +12,8 @@
     border-radius: var(--jali-radius);
     box-shadow: var(--jali-pane-shadow, none);
     outline: none;
+    /* Explicitly none (not the default `all 0s`) so removing .is-reshaping cancels any in-flight slide (#105). */
+    transition: none;
   }
   .jali-pane.is-focused {
     box-shadow: var(--jali-pane-shadow-focused, 0 0 0 0.5px var(--jali-accent));
@@ -41,14 +43,11 @@
     visibility: hidden;
   }
   /* One pane at a time (a phone), and a lone pane at any width (is-alone carries is-bare too): full-bleed, no island. */
-  .jali-pane.is-bare {
+  .jali-pane.is-bare,
+  .jali-pane.is-bare.is-focused {
     border: 0;
     border-radius: 0;
     box-shadow: none;
-  }
-  .jali-pane.is-bare.is-focused {
-    box-shadow: none;
-    border: 0;
   }
 
   .jali-pane-header {
@@ -133,12 +132,9 @@
   }
   .jali-pane .jali-pane-actions .jali-icon-btn {
     min-width: 1.625rem;
-    border-radius: var(--jali-radius-control);
     opacity: 0.55;
   }
-  .jali-pane.is-focused .jali-pane-actions .jali-icon-btn,
-  .jali-pane:hover .jali-pane-actions .jali-icon-btn,
-  .jali-pane:focus-within .jali-pane-actions .jali-icon-btn {
+  .jali-pane:is(.is-focused, :hover, :focus-within) .jali-pane-actions .jali-icon-btn {
     opacity: 1;
   }
   .jali-pane .jali-pane-actions .jali-icon-btn:is(:disabled, [aria-disabled="true"]) {
@@ -153,24 +149,13 @@
   .jali-pane[data-full-screen] .jali-pane-actions .jali-icon-btn.jali-act-fullscreen {
     opacity: 1;
   }
-  /* A lone pane is quiet: its Full screen button shows on hover or focus inside it. */
+  /* Quiet header controls where there is hover to bring them back (on touch screens they stay, or a tap on the pane
+   would be needed first): idle buttons on unfocused panes, and a lone pane's Full screen and ⋯. */
   @media (hover: hover) {
-    .jali-pane.is-alone:not([data-full-screen]):not(:hover):not(:focus-within)
-      .jali-act-fullscreen {
-      opacity: 0;
-    }
-  }
-  /* Only where there is a hover to bring them back: on a touch screen they stay, or a tap on the pane would be needed
-   first. A focused button inside shows them too. */
-  @media (hover: hover) {
+    .jali-pane.is-alone:not([data-full-screen], :hover, :focus-within) .jali-act-fullscreen,
     .jali-pane:not(.is-focused, :hover, :focus-within)
-      :is(.jali-act-zoom, .jali-act-fullscreen, .jali-act-popout, .jali-act-menu, .jali-act-tuck) {
-      opacity: 0;
-    }
-  }
-  /* A lone pane's ⋯ is as quiet as its Full screen. */
-  @media (hover: hover) {
-    .jali-pane.is-alone:not(:hover):not(:focus-within) .jali-act-menu {
+      :is(.jali-act-zoom, .jali-act-fullscreen, .jali-act-popout, .jali-act-menu, .jali-act-tuck),
+    .jali-pane.is-alone:not(:hover, :focus-within) .jali-act-menu {
       opacity: 0;
     }
   }
