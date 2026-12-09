@@ -92,13 +92,12 @@ function DockToggle() {
       if (e.id === id) setOpen(e.open);
     });
   }, [store, id]);
-  if (!id) return null;
-  const label = id[0]!.toUpperCase() + id.slice(1);
+  if (!id || !first) return null;
   return (
     <IconButton
       onClick={() => store.docks.toggle(id)}
-      label={`Toggle ${label} dock`}
-      title={`${label} dock`}
+      label={`Toggle ${first.label} dock`}
+      title={`${first.label} dock`}
       aria-pressed={open}
     >
       <SidebarSimpleIcon size={16} aria-hidden />

@@ -720,11 +720,11 @@ describe("docks feature", () => {
     });
 
     const store = storeOf(jali);
-    // Window 1200×760 (pageArea 1188×748, inset 6, gap 6), rail 272px, wrapped header+tabs 300px,
+    // Window 1200×760 (pageArea 1188×748, inset 6, gap 6), rail 272px on the left, wrapped header+tabs 300px on top,
     // layout offset inside pageArea: (272 - 6, 300 - 6) = (266, 294).
     store.measurePage(
       { width: 1188, height: 748 },
-      { width: 272, height: 300, offset: { x: 266, y: 294 } },
+      { left: 272, right: 0, top: 300, bottom: 0, offset: { x: 266, y: 294 } },
     );
     store.set({ area: { width: 570, height: 242 } });
     jali.docks.open("assistant");
@@ -738,6 +738,7 @@ describe("docks feature", () => {
     // Content box omits `<Panes>`'s redundant inset on docked sides (right/bottom = 0; left/top = 6).
     expect(d.contentInset).toEqual({ left: 0, top: 0, right: 352, bottom: 212 });
     expect(d.paneInset).toEqual({ left: 6, top: 6, right: 0, bottom: 0 });
+    expect(jali.docks.get("assistant")?.label).toBe("Assistant");
 
     // Directional focus uses the measured offset (overview sits at y=300..542 beside right dock, above bottom dock).
     jali.actions.focus("overview");
@@ -753,19 +754,72 @@ describe("docks feature", () => {
     // If header wraps taller to 410px (e.g. narrow window), availH = 748 - (200 + 410) = 138 < 146 -> bottom floats!
     store.measurePage(
       { width: 1188, height: 748 },
-      { width: 272, height: 410, offset: { x: 266, y: 404 } },
+      { left: 272, right: 0, top: 410, bottom: 0, offset: { x: 266, y: 404 } },
     );
     expect(jali.docks.get("console")).toMatchObject({ place: "float", floating: true });
     expect(store.model().docks!.paneInset).toEqual({ left: 6, top: 6, right: 0, bottom: 6 });
 
-    // Exact boundary check (no 6px inset drift): window 850 (pageArea 838), rail 272, overview min 300 -> avail = 266 = 260 + 6.
-    // Assistant keeps edge at 260; remaining layout box = 850 - (6+260+6) - 272 = 306; minus paneInset (6+0) = 300 >= 300!
+    // Side-dock height probing (Finding 1): at 1012×612 (overview min height 200), if desired right dock (0,352)
+    // wraps the header to 430px (612 - 430 = 182 < 200) while shrunk min (0,272) wraps to 380px (232 >= 200),
+    // the solver shrinks assistant to 260px; if even shrunk wraps to 420px (192 < 200), it floats cleanly!
+    jali.docks.close("console");
     store.measurePage(
-      { width: 838, height: 748 },
-      { width: 272, height: 220, offset: { x: 266, y: 214 } },
+      { width: 1012, height: 612 },
+      {
+        left: 272,
+        right: 0,
+        top: 380,
+        bottom: 0,
+        offset: { x: 266, y: 374 },
+        sideHeights: { "0,352": 430, "0,272": 380, "0,0": 290 },
+      },
     );
-    store.set({ area: { width: 300, height: 516 } });
     expect(store.model().docks!.slots.find((s) => s.edge === "right")?.size).toBe(260);
-    expect(store.model().onePane).toBe(false);
+
+    store.measurePage(
+      { width: 1012, height: 612 },
+      {
+        left: 272,
+        right: 0,
+        top: 290,
+        bottom: 0,
+        offset: { x: 266, y: 284 },
+        sideHeights: { "0,352": 430, "0,272": 420, "0,0": 290 },
+      },
+    );
+    expect(jali.docks.get("assistant")).toMatchObject({ place: "float", floating: true });
+
+    // Derived `area` on opposite-edge move (Finding 2): moving right -> left -> right updates `area` immediately
+    // from `layoutBox` without waiting for a resize.
+    store.measurePage(
+      { width: 1188, height: 748 },
+      { left: 272, right: 0, top: 220, bottom: 0, offset: { x: 266, y: 214 } },
+    );
+    store.measure({
+      area: { width: 570, height: 516 },
+      layoutBox: { width: 576, height: 528, spanX: 352, spanY: 0 },
+      dir: "ltr",
+      hinge: undefined,
+    });
+    expect(store.get().area).toEqual({ width: 570, height: 516 });
+    jali.docks.move("assistant", "left");
+    // Left dock sits outside the rail, so paneInset becomes { left: 6, right: 6 } (padX = 12) -> 576 - 12 = 564!
+    expect(store.model().docks!.paneInset).toEqual({ left: 6, top: 6, right: 6, bottom: 6 });
+    expect(store.get().area.width).toBe(564);
+    jali.docks.move("assistant", "right");
+    // Back on right: paneInset returns to { left: 6, right: 0 } (padX = 6) -> 576 - 6 = 570!
+    expect(store.model().docks!.paneInset).toEqual({ left: 6, top: 6, right: 0, bottom: 6 });
+    expect(store.get().area.width).toBe(570);
+
+    // RTL chrome sides: rail sits on the right (`left: 0, right: 272`).
+    store.measurePage(
+      { width: 1188, height: 748 },
+      { left: 0, right: 272, top: 220, bottom: 0, offset: { x: -6, y: 214 } },
+    );
+    // Right dock sits outside the RTL rail -> pane keeps its 6px right inset from the rail!
+    expect(store.model().docks!.paneInset).toEqual({ left: 6, top: 6, right: 6, bottom: 6 });
+    jali.docks.move("assistant", "left");
+    // Left dock touches `<Panes>` directly in RTL -> pane drops its left inset (0px) for a 6px dock gap!
+    expect(store.model().docks!.paneInset).toEqual({ left: 0, top: 6, right: 6, bottom: 6 });
   });
 });

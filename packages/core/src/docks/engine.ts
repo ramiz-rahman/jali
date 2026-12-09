@@ -10,7 +10,7 @@ import { serviceOf } from "../features/feature";
 import { own } from "../own";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import type { JaliStore } from "../state/store";
-import type { UiState } from "../state/types";
+import type { PageMeasure, UiState } from "../state/types";
 import {
   clampDockSize,
   dockBounds,
@@ -19,6 +19,7 @@ import {
   floatingRect,
   pageChromeOf,
   resolveDocks,
+  sideProbeInsets,
 } from "./geometry";
 import type {
   DockDefinition,
@@ -31,6 +32,62 @@ import type {
   DocksState,
   JaliDocks,
 } from "./types";
+
+const sameSideHeights = (
+  a: Readonly<Record<string, number>> | undefined,
+  b: Readonly<Record<string, number>> | undefined,
+) => {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  const ka = Object.keys(a);
+  return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k]);
+};
+
+const sameEdges = (a: PageMeasure, b: PageMeasure) =>
+  a.left === b.left && a.right === b.right && a.top === b.top && a.bottom === b.bottom;
+
+const samePageChrome = (a: PageMeasure | undefined, b: PageMeasure | undefined) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    sameEdges(a, b) &&
+    a.offset.x === b.offset.x &&
+    a.offset.y === b.offset.y &&
+    sameSideHeights(a.sideHeights, b.sideHeights));
+
+const paneBoxUnchanged = (prev: UiState, next: UiState) =>
+  next.layoutBox === prev.layoutBox &&
+  next.docks === prev.docks &&
+  next.pageArea === prev.pageArea &&
+  next.pageChrome === prev.pageChrome &&
+  next.page === prev.page &&
+  next.dir === prev.dir;
+
+const insetSpan = (e: { left: number; right: number; top: number; bottom: number } | undefined) =>
+  e ? { x: e.left + e.right, y: e.top + e.bottom } : { x: 0, y: 0 };
+
+const measuredLayout = (
+  el: HTMLElement,
+  docks: DocksLayout | undefined,
+  inset: number,
+): {
+  area: { width: number; height: number };
+  layoutBox?: { width: number; height: number; spanX: number; spanY: number } | undefined;
+} => {
+  const pad = docks?.paneInset ? insetSpan(docks.paneInset) : { x: inset * 2, y: inset * 2 };
+  const span = insetSpan(docks?.contentInset);
+  const cw = el.clientWidth;
+  const ch = el.clientHeight;
+  return {
+    area: {
+      width: Math.max(0, Math.floor(cw - pad.x)),
+      height: Math.max(0, Math.floor(ch - pad.y)),
+    },
+    ...(cw > 0 || ch > 0
+      ? { layoutBox: { width: cw, height: ch, spanX: span.x, spanY: span.y } }
+      : {}),
+  };
+};
 
 const STORAGE_KEY = "docks";
 const isEdge = (p: unknown): p is DockEdge =>
@@ -176,8 +233,12 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       s.layout,
       s.view.zoomed,
       !!s.page,
-      s.pageChrome?.width,
-      s.pageChrome?.height,
+      s.dir,
+      s.pageChrome?.left,
+      s.pageChrome?.right,
+      s.pageChrome?.top,
+      s.pageChrome?.bottom,
+      s.pageChrome?.sideHeights,
     ];
     if (cachedKey && cachedLayout && key.every((v, i) => v === cachedKey![i])) return cachedLayout;
     cachedKey = key;
@@ -197,6 +258,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     const place = effectivePlaceOf(def.id, rec, resolved);
     return Object.freeze({
       id: def.id,
+      label: dockTitle(env, s, def),
       open: rec.open,
       at: rec.at,
       place,
@@ -365,11 +427,8 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       }),
     );
 
-  const edgeExtra = (s: UiState, env: Env, edge: DockEdge): number => {
-    if (!s.page) return 0;
-    const c = pageChromeOf(s, env);
-    return (edge === "left" && c.hasLeft) || (edge === "top" && c.hasTop) ? env.spacing.inset : 0;
-  };
+  const edgeExtra = (s: UiState, env: Env, edge: DockEdge): number =>
+    s.page && pageChromeOf(s, env).sides[edge] ? env.spacing.inset : 0;
 
   const fitsEdge = (s: UiState, env: Env, id: NodeId, edge: DockEdge): boolean => {
     const def = byDef.get(id);
@@ -577,6 +636,29 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       return { width: m.width, height: m.height };
     },
     resolve: resolveFor,
+    sideProbes: (s, env, pageArea, rail) =>
+      sideProbeInsets(defs, docksOf(s), s, env, pageArea, rail),
+    paneArea: (prev, next, env) => {
+      const box = next.layoutBox;
+      if (!box || !next.page || paneBoxUnchanged(prev, next)) return next;
+      const { inset } = env.spacing;
+      const resolved = resolveFor(next, env);
+      const pad = resolved.paneInset
+        ? insetSpan(resolved.paneInset)
+        : { x: inset * 2, y: inset * 2 };
+      const span = insetSpan(resolved.contentInset);
+      const width = Math.max(0, Math.floor(box.width + (box.spanX - span.x) - pad.x));
+      const height = Math.max(0, Math.floor(box.height + (box.spanY - span.y) - pad.y));
+      return width === next.area.width && height === next.area.height
+        ? next
+        : { ...next, area: { width, height } };
+    },
+    measured: measuredLayout,
+    samePage: (s, pageArea, pageChrome) =>
+      !!s.pageArea &&
+      s.pageArea.width === pageArea.width &&
+      s.pageArea.height === pageArea.height &&
+      samePageChrome(s.pageChrome, pageChrome),
     fits: fitsEdge,
     resetSize: (store, id) =>
       store.apply((x) =>

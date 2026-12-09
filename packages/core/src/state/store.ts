@@ -28,7 +28,14 @@ import {
 } from "./commit/outcome";
 import { apply } from "./commit/run";
 import type { ApplyIO } from "./commit/proposal";
-import type { Measurement, PageMeasure, UiState, UrlState, UrlWriter } from "./types";
+import type {
+  LayoutBoxMeasure,
+  Measurement,
+  PageMeasure,
+  UiState,
+  UrlState,
+  UrlWriter,
+} from "./types";
 import { contextOf, reduceState } from "./invariants";
 import { createHistory } from "./history";
 import { createOnePane } from "./one-pane";
@@ -243,19 +250,14 @@ function envOf(
 }
 
 /** How the instance moves DOM focus into a pane: the host's way, Jali's own, or none (no document, or `null`). */
-const samePageChrome = (a: PageMeasure | undefined, b: PageMeasure | undefined) =>
+const sameLayoutBox = (a: LayoutBoxMeasure | undefined, b: LayoutBoxMeasure | undefined) =>
   a === b ||
   (!!a &&
     !!b &&
     a.width === b.width &&
     a.height === b.height &&
-    a.offset.x === b.offset.x &&
-    a.offset.y === b.offset.y);
-
-const samePageArea = (
-  a: { width: number; height: number } | undefined,
-  b: { width: number; height: number },
-) => !!a && a.width === b.width && a.height === b.height;
+    a.spanX === b.spanX &&
+    a.spanY === b.spanY);
 
 const focusMoverOf = (given: StoreOptions["focusPane"]) =>
   given === undefined ? (typeof document === "undefined" ? null : focusPane) : given;
@@ -445,22 +447,23 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
     on: events.on,
     subscribe: events.subscribe,
     model: () => modelOf(state),
-    measure: ({ area, dir, hinge }) => {
+    measure: ({ area, layoutBox, dir, hinge }) => {
       if (life.ended()) return;
       const s = state;
       if (
         s.area.width !== area.width ||
         s.area.height !== area.height ||
+        !sameLayoutBox(s.layoutBox, layoutBox) ||
         s.dir !== dir ||
         !sameHinge(s.hinge, hinge)
       )
-        store.set({ area, dir, hinge });
+        store.set({ area, layoutBox, dir, hinge });
       onePane.measured();
     },
     measurePage: (pageArea, pageChrome) => {
       if (life.ended()) return;
-      if (!samePageArea(state.pageArea, pageArea) || !samePageChrome(state.pageChrome, pageChrome))
-        store.set({ pageArea, pageChrome });
+      if (env.docks?.samePage(state, pageArea, pageChrome)) return;
+      store.set({ pageArea, pageChrome });
     },
     ctx,
     snapshot: () => snapshotOf(state),

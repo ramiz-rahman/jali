@@ -77,11 +77,16 @@ function refitLayout(env: Env, s: UiState): UiState {
   return layout === s.layout ? s : { ...s, layout };
 }
 
+/** Derive `area` from the raw layout box and current `paneInset` when docks wrap a curated page. */
+const keptPaneArea = (env: Env, prev: UiState, next: UiState) =>
+  env.docks ? env.docks.paneArea(prev, next, env) : next;
+
 /**
  * What holds after every write, in order: the maps made from the panes' reports follow them, and a mode that belongs
  * to a pane, or to its object, ends with it. A new such mode is one more entry.
  */
 const KEPT: readonly ((env: Env, prev: UiState, next: UiState) => UiState)[] = [
+  keptPaneArea,
   keptReportMaps,
   keptRenaming,
   keptResizeMode,

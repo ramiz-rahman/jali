@@ -59,12 +59,24 @@ export interface Selection<R extends ObjectRef = ObjectRef> {
 
 /** Measured geometry of a curated page's chrome and layout box inside `pageArea`. */
 export interface PageMeasure {
-  /** Horizontal chrome outside `<Panes>` inside the dock content box (e.g. Rail width; independent of docks). */
-  width: number;
-  /** Vertical chrome outside `<Panes>` inside the dock content box (e.g. Header + PageTabs at the settled width). */
-  height: number;
+  /** Chrome width on each side of `<Panes>` inside `.jali-dock-content` (handles both LTR and RTL rails). */
+  left: number;
+  right: number;
+  /** Chrome height above and below `<Panes>` inside `.jali-dock-content` (e.g. Header + PageTabs). */
+  top: number;
+  bottom: number;
   /** `<Panes>`'s top-left corner relative to `pageArea`'s origin (the dock frame's inset), for directional focus. */
   offset: { x: number; y: number };
+  /** Probed chrome height at each side-dock candidate's `"left,right"` content inset, measured before paint. */
+  sideHeights?: Readonly<Record<string, number>> | undefined;
+}
+
+/** Raw `.jali-layout` element size and the dock content span active when it was measured (used to derive `area`). */
+export interface LayoutBoxMeasure {
+  width: number;
+  height: number;
+  spanX: number;
+  spanY: number;
 }
 
 export interface UiState {
@@ -99,6 +111,8 @@ export interface UiState {
   /** Objects opened this session, most recent first (the launcher's "Recent"). */
   recent: ObjectRef[];
   area: { width: number; height: number };
+  /** Raw `.jali-layout` element box (set by `watchMeasure`) so core can derive `area` whenever `paneInset` changes. */
+  layoutBox?: LayoutBoxMeasure | undefined;
   /** The whole page's usable size (minus inset), measured on the dock frame when docks wrap a page.
    *  When absent (headless tests or layout-only apps), docks fall back to `area`. */
   pageArea?: { width: number; height: number } | undefined;
@@ -189,6 +203,8 @@ export interface UrlWriter {
 /** The panes' element as the adapter measured it (`store.measure`). */
 export interface Measurement {
   area: { width: number; height: number };
+  /** Raw `.jali-layout` client box + dock content span when measured (optional: absent in headless tests). */
+  layoutBox?: LayoutBoxMeasure | undefined;
   dir: Direction;
   hinge: Hinge | undefined;
 }

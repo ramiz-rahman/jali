@@ -385,7 +385,43 @@ function DocksLayer({ docks }: { docks: DocksLayout }) {
   );
 }
 
-/** Measure a curated page's chrome (rail width, header+tabs height at settled width) and `<Panes>` offset in `pageArea`. */
+function chromeHeightOf(contentEl: HTMLElement, layoutEl: HTMLElement): number {
+  const c = contentEl.getBoundingClientRect();
+  const l = layoutEl.getBoundingClientRect();
+  return Math.max(0, Math.ceil(l.top - c.top)) + Math.max(0, Math.ceil(c.bottom - l.bottom));
+}
+
+function probeSideHeights(
+  contentEl: HTMLElement,
+  layoutEl: HTMLElement,
+  probes: readonly { left: number; right: number }[],
+): Record<string, number> | undefined {
+  if (!probes.length) return undefined;
+  const prevL = contentEl.style.left;
+  const prevR = contentEl.style.right;
+  const heights: Record<string, number> = {};
+  for (const p of probes) {
+    contentEl.style.left = `${p.left}px`;
+    contentEl.style.right = `${p.right}px`;
+    heights[`${p.left},${p.right}`] = chromeHeightOf(contentEl, layoutEl);
+  }
+  contentEl.style.left = prevL;
+  contentEl.style.right = prevR;
+  return heights;
+}
+
+function railFallback(contentEl: HTMLElement): number {
+  const pageEl = contentEl.querySelector<HTMLElement>(".jali-page");
+  if (!pageEl) return 0;
+  let w = 0;
+  for (const child of pageEl.children) {
+    if (!child.classList.contains("jali-page-main"))
+      w = Math.max(w, Math.ceil(child.getBoundingClientRect().width));
+  }
+  return w;
+}
+
+/** Measure a curated page's chrome on each side (RTL-aware) and `<Panes>` offset in `pageArea`. */
 function measurePageChrome(frameEl: HTMLElement, contentEl: HTMLElement, inset: number) {
   const layoutEl = contentEl.querySelector<HTMLElement>(".jali-layout");
   if (!layoutEl) return undefined;
@@ -393,29 +429,26 @@ function measurePageChrome(frameEl: HTMLElement, contentEl: HTMLElement, inset: 
   const contentRect = contentEl.getBoundingClientRect();
   const layoutRect = layoutEl.getBoundingClientRect();
   if (contentRect.width <= 0 && contentRect.height <= 0) return undefined;
-  let width = Math.max(0, Math.ceil(contentRect.width - layoutRect.width));
-  if (layoutRect.width === 0) {
-    const pageEl = contentEl.querySelector<HTMLElement>(".jali-page");
-    if (pageEl) {
-      for (const child of pageEl.children) {
-        if (!child.classList.contains("jali-page-main"))
-          width = Math.max(width, Math.ceil(child.getBoundingClientRect().width));
-      }
-    }
+  let left = Math.max(0, Math.ceil(layoutRect.left - contentRect.left));
+  let right = Math.max(0, Math.ceil(contentRect.right - layoutRect.right));
+  if (layoutRect.width === 0 && left === 0 && right === 0) {
+    const w = railFallback(contentEl);
+    if (getComputedStyle(contentEl).direction === "rtl") right = w;
+    else left = w;
   }
-  // `layoutRect.top - contentRect.top` stays true to the wrapped Header + PageTabs height even when `.jali-layout`
-  // is clamped to 0 px tall before top/bottom docks float.
-  const height = Math.max(
-    0,
-    Math.ceil(layoutRect.top - contentRect.top),
-    Math.ceil(contentRect.height - layoutRect.height),
-  );
+  const top = Math.max(0, Math.ceil(layoutRect.top - contentRect.top));
+  const bottom = Math.max(0, Math.ceil(contentRect.bottom - layoutRect.bottom));
   return {
-    width,
-    height,
-    offset: {
-      x: Math.round(layoutRect.left - (frameRect.left + inset)),
-      y: Math.round(layoutRect.top - (frameRect.top + inset)),
+    layoutEl,
+    chrome: {
+      left,
+      right,
+      top,
+      bottom,
+      offset: {
+        x: Math.round(layoutRect.left - (frameRect.left + inset)),
+        y: Math.round(layoutRect.top - (frameRect.top + inset)),
+      },
     },
   };
 }
@@ -433,14 +466,32 @@ function measureFrame(store: JaliStore, frameEl: HTMLElement, isPage: boolean) {
   // Skip unmeasured or hidden frames (jsdom 0×0, display:none); never overwrite a real size with 0×0.
   if (frameEl.clientWidth === 0 && frameEl.clientHeight === 0) return;
   const { inset } = store.env.spacing;
-  const width = Math.max(0, Math.floor(frameEl.clientWidth - inset * 2));
-  const height = Math.max(0, Math.floor(frameEl.clientHeight - inset * 2));
+  const pageArea = {
+    width: Math.max(0, Math.floor(frameEl.clientWidth - inset * 2)),
+    height: Math.max(0, Math.floor(frameEl.clientHeight - inset * 2)),
+  };
   const contentEl = frameEl.querySelector<HTMLElement>(":scope > .jali-dock-content");
-  const chrome = isPage && contentEl ? measurePageChrome(frameEl, contentEl, inset) : undefined;
-  store.measurePage({ width, height }, chrome);
+  const measured = isPage && contentEl ? measurePageChrome(frameEl, contentEl, inset) : undefined;
+  if (!measured || !contentEl) {
+    store.measurePage(pageArea);
+    return;
+  }
+  const probes =
+    store.env.docks?.sideProbes(store.get(), store.env, pageArea, measured.chrome) ?? [];
+  const sideHeights = probeSideHeights(contentEl, measured.layoutEl, probes);
+  store.measurePage(pageArea, {
+    ...measured.chrome,
+    ...(sideHeights ? { sideHeights } : {}),
+  });
 }
 
-function usePageArea(store: JaliStore, isPage: boolean, insetKey: string) {
+function usePageArea(
+  store: JaliStore,
+  isPage: boolean,
+  insetKey: string,
+  pageItem: unknown,
+  docksState: unknown,
+) {
   const ref = useRef<HTMLDivElement>(null);
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
@@ -450,12 +501,11 @@ function usePageArea(store: JaliStore, isPage: boolean, insetKey: string) {
     const stops = watchedElements(el, isPage).map((target) => observeResize(target, measure));
     return () => stops.forEach((stop) => stop());
   }, [store, isPage]);
-  // Pass 2 (before paint): once Pass 1's settled content width is on `.jali-dock-content`, re-measure the
-  // Header + PageTabs height at that width and update top/bottom docks and directional-focus offset synchronously.
+  // Before paint: re-measure chrome and probe side-dock candidate heights whenever insets, item, or docks change.
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (el && isPage) measureFrame(store, el, isPage);
-  }, [store, isPage, insetKey]);
+  }, [store, isPage, insetKey, pageItem, docksState]);
   return ref;
 }
 
@@ -464,13 +514,15 @@ export function DockFrame({ children }: { children: ReactNode }) {
   const store = useStore();
   const m = useGeometry();
   const isPage = useUi((s) => !!s.page);
+  const pageItem = useUi((s) => s.page?.item);
+  const docksState = useUi((s) => s.docks);
   const fullScreen = useUi((s) => s.fullScreen);
   const dockFull = useUi((s) => !!s.fullScreen && !!store.env.docks?.open(s, s.fullScreen));
   const contentInset = isPage ? m.docks?.contentInset : undefined;
   const insetKey = contentInset
     ? `${contentInset.left},${contentInset.top},${contentInset.right},${contentInset.bottom}`
     : "";
-  const frameRef = usePageArea(store, isPage, insetKey);
+  const frameRef = usePageArea(store, isPage, insetKey, pageItem, docksState);
   const covered = !!m.docks?.zoomed || dockFull;
   const contentRef = useInert(covered);
   return (
