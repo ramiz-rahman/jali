@@ -52,7 +52,7 @@ export function allows(
   id: NodeId | undefined,
   action: PaneControl,
 ): boolean {
-  const pane = id ? m.pane(id) : undefined;
+  const pane = id ? (m.pane(id) ?? env.docks?.pane(id)) : undefined;
   if (!pane) return true;
   if (env.kinds.get(pane.ref.kind)?.allow?.[action] === false) return false;
   const rule = env.allow;

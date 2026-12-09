@@ -6,8 +6,8 @@
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { createJali, memoryStorage, pane, row } from "@jali/core";
-import { storeOf } from "@jali/core/adapter";
+import { createJali, memoryStorage, pane, row, type Feature } from "@jali/core";
+import { popOutFeature, storeOf, type FloatingWindow } from "@jali/core/adapter";
 import {
   JaliRoot,
   JaliView,
@@ -118,7 +118,10 @@ describe("React docks", () => {
 
     expect(container.querySelector(".jali-dock")).toBeNull();
 
-    act(() => void jali.docks.open("assistant"));
+    act(() => {
+      storeOf(jali).set({ area: { width: 1200, height: 800 } });
+      jali.docks.open("assistant");
+    });
     const aside = container.querySelector<HTMLElement>('.jali-dock[data-pane="assistant"]')!;
     expect(aside).not.toBeNull();
     expect(aside.tagName).toBe("ASIDE");
@@ -143,7 +146,10 @@ describe("React docks", () => {
 
   it("resizes docked slots via keyboard on the APG separator and resets on double click", () => {
     const { jali } = renderWorkspace();
-    act(() => void jali.docks.open("assistant"));
+    act(() => {
+      storeOf(jali).set({ area: { width: 1200, height: 800 } });
+      jali.docks.open("assistant");
+    });
     const sep = screen.getByRole("separator", { name: "Resize Assistant" });
     expect(sep.getAttribute("aria-orientation")).toBe("vertical");
     expect(sep.getAttribute("aria-valuenow")).toBe("320");
@@ -176,7 +182,10 @@ describe("React docks", () => {
 
   it("switches places from the dock header position menu and renders a phone sheet below phone.below", () => {
     const { jali, container } = renderWorkspace();
-    act(() => void jali.docks.open("assistant"));
+    act(() => {
+      storeOf(jali).set({ area: { width: 1200, height: 800 } });
+      jali.docks.open("assistant");
+    });
 
     fireEvent.click(screen.getByRole("button", { name: "Dock position for Assistant" }));
     const menu = screen.getByRole("menu", { name: "Dock position" });
@@ -225,5 +234,199 @@ describe("React docks", () => {
     fireEvent.click(assistantTab);
     expect(assistantSheet.style.display).not.toBe("none");
     expect(inspectorSheet.style.display).toBe("none");
+  });
+
+  it("mounts dock content in an imperative host element so pop-out DOM relocation preserves state and never throws", async () => {
+    const pipRoot = document.createElement("div");
+    document.body.append(pipRoot);
+    let popped: string | undefined;
+    let moved: HTMLElement | null = null;
+    const listeners = new Set<() => void>();
+    const win: FloatingWindow = {
+      can: () => true,
+      pane: () => popped,
+      subscribe: (fn) => {
+        listeners.add(fn);
+        return () => void listeners.delete(fn);
+      },
+      target: () => null,
+      async open(store, id) {
+        const frame = store.dom.pane(id);
+        moved = frame?.querySelector<HTMLElement>(".jali-pane-content > [data-jali-host]") ?? null;
+        if (moved) pipRoot.append(moved);
+        popped = id;
+        listeners.forEach((fn) => fn());
+        return true;
+      },
+      close(store) {
+        const id = popped;
+        popped = undefined;
+        const frame = id ? store.dom.pane(id) : null;
+        if (moved && frame) frame.querySelector(".jali-pane-content")?.append(moved);
+        moved = null;
+        listeners.forEach((fn) => fn());
+      },
+    };
+    const popFeature: Feature = popOutFeature(win, { popOut: win });
+
+    const jali = createJali({
+      panes: [work, assistant],
+      layout: row(pane(work({ id: 1 })), pane(work({ id: 2 }))),
+      storage: memoryStorage(),
+      size: { width: 1200, height: 800 },
+      features: [
+        docks([
+          dock("assistant", assistant({}), { at: "right", places: ["right", "float", "out"] }),
+        ]),
+        popFeature,
+      ],
+    });
+    const { container } = render(
+      <JaliRoot jali={jali}>
+        <JaliView />
+      </JaliRoot>,
+    );
+    act(() => {
+      storeOf(jali).set({ area: { width: 1200, height: 800 } });
+      jali.docks.open("assistant");
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Bump" }));
+    expect(screen.getByTestId("assistant-count").textContent).toBe("1");
+
+    const content = container.querySelector<HTMLElement>(
+      '.jali-dock[data-pane="assistant"] .jali-pane-content',
+    )!;
+    const hostEl = content.querySelector<HTMLElement>("[data-jali-host]")!;
+    expect(hostEl).not.toBeNull();
+
+    // Popping out moves [data-jali-host] into pipRoot and toggles `out` without throwing NotFoundError.
+    await act(async () => {
+      expect(jali.docks.move("assistant", "out").ok).toBe(true);
+      await Promise.resolve();
+    });
+    expect(pipRoot.contains(hostEl)).toBe(true);
+    expect(screen.getByTestId("assistant-count").textContent).toBe("1");
+    expect(jali.docks.get("assistant")?.place).toBe("out");
+
+    // Closing the PiP window moves [data-jali-host] back and returns the dock to its edge with state intact.
+    act(() => win.close(storeOf(jali)));
+    expect(content.contains(hostEl)).toBe(true);
+    expect(jali.docks.get("assistant")?.place).toBe("right");
+    expect(screen.getByTestId("assistant-count").textContent).toBe("1");
+
+    pipRoot.remove();
+  });
+
+  it("checks the chosen edge and explains tight edges in the position menu when forced to float", () => {
+    const { jali } = renderWorkspace();
+    // Preset "two" needs 606px + 240px dock + 6px gap = 852px; at 760px side docks float while bottom fits.
+    act(() => {
+      jali.actions.preset("two");
+      storeOf(jali).set({ area: { width: 760, height: 800 } });
+      jali.docks.open("assistant");
+    });
+    expect(jali.docks.get("assistant")).toMatchObject({ at: "right", place: "float" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Dock position for Assistant" }));
+    const rightItem = screen.getByRole("menuitemradio", { name: /Dock right/i });
+    const floatItem = screen.getByRole("menuitemradio", { name: /^Float$/i });
+    const bottomItem = screen.getByRole("menuitemradio", { name: /^Dock bottom$/i });
+    expect(rightItem.getAttribute("aria-checked")).toBe("true");
+    expect(rightItem.textContent).toContain("Floats");
+    expect(floatItem.getAttribute("aria-checked")).toBe("false");
+    expect(bottomItem.textContent).not.toContain("Floats");
+    expect(screen.getByRole("menu", { name: "Dock position" }).textContent).toContain(
+      "Not enough room to dock there without folding panes",
+    );
+  });
+
+  it("renders shared tabs on a floating dock when two open docks cannot fit on edges (#123)", () => {
+    const { jali, container } = renderWorkspace();
+    act(() => {
+      jali.actions.preset("two");
+      storeOf(jali).set({ area: { width: 760, height: 800 } });
+      jali.docks.open("assistant");
+      jali.docks.open("inspector");
+    });
+
+    const inspectorEl = container.querySelector<HTMLElement>('.jali-dock[data-pane="inspector"]')!;
+    const assistantEl = container.querySelector<HTMLElement>('.jali-dock[data-pane="assistant"]')!;
+    expect(inspectorEl.dataset.dock).toBe("float");
+    expect(inspectorEl.style.display).not.toBe("none");
+    expect(assistantEl.dataset.dock).toBe("float");
+    expect(assistantEl.style.display).toBe("none");
+
+    const tabs = Array.from(inspectorEl.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    expect(tabs.map((t) => t.textContent)).toEqual(["Assistant", "Inspector"]);
+    fireEvent.click(tabs[0]!);
+
+    expect(assistantEl.style.display).not.toBe("none");
+    expect(inspectorEl.style.display).toBe("none");
+  });
+
+  it("keeps docks visible and uncovered when a layout pane is maximised, at desktop and phone widths (#125)", () => {
+    const { jali, container } = renderWorkspace();
+    act(() => {
+      jali.actions.preset("two");
+      storeOf(jali).set({ area: { width: 1200, height: 800 } });
+      jali.actions.toggleZoom("w1");
+      jali.docks.open("assistant");
+    });
+
+    const dockEl = container.querySelector<HTMLElement>('.jali-dock[data-pane="assistant"]')!;
+    expect(dockEl.dataset.covered).toBeUndefined();
+    expect(dockEl.inert).toBe(false);
+    expect(dockEl.dataset.focused).toBe("true");
+    expect(jali.get().view.zoomed).toBe("w1");
+
+    // Clicking the maximised layout pane and then clicking back into the dock must not maximise the dock (#125).
+    const w1El = container.querySelector<HTMLElement>('section[data-pane="w1"]')!;
+    fireEvent.pointerDown(w1El);
+    expect(jali.get().view.focused).toBe("w1");
+    expect(jali.get().view.zoomed).toBe("w1");
+
+    fireEvent.pointerDown(dockEl.querySelector('input[aria-label="Draft"]')!);
+    expect(jali.get().view.focused).toBe("assistant");
+    expect(jali.get().view.zoomed).toBe("w1");
+    expect(dockEl.dataset.zoomed).toBeUndefined();
+    expect(w1El.dataset.covered).toBeUndefined();
+
+    // Narrowing to a phone keeps the sheet uncovered and interactive even while w1 stays zoomed in state.
+    act(() => {
+      storeOf(jali).set({ area: { width: 390, height: 640 } });
+    });
+    expect(dockEl.dataset.dock).toBe("sheet");
+    expect(dockEl.dataset.covered).toBeUndefined();
+    expect(dockEl.inert).toBe(false);
+
+    // Back at desktop: maximising assistant covers inspector, and opening inspector restores assistant.
+    act(() => {
+      storeOf(jali).set({ area: { width: 1200, height: 800 } });
+      jali.actions.toggleZoom("assistant");
+    });
+    expect(jali.get().view.zoomed).toBe("assistant");
+    act(() => {
+      jali.docks.open("inspector");
+    });
+    expect(jali.get().view.zoomed).toBeUndefined();
+    const inspectorEl = container.querySelector<HTMLElement>('.jali-dock[data-pane="inspector"]')!;
+    expect(inspectorEl.dataset.covered).toBeUndefined();
+    expect(inspectorEl.inert).toBe(false);
+
+    // Phone round trip with a maximised dock keeps the layout pane unfocused under the sheet and returns dock zoomed.
+    act(() => {
+      jali.actions.toggleZoom("assistant");
+      storeOf(jali).set({ area: { width: 390, height: 800 } });
+    });
+    expect(w1El.dataset.focused).toBeUndefined();
+    // Moving focus to another dock on phone transfers zoom so widening never leaves the focused dock covered.
+    act(() => {
+      storeOf(jali).actions.focusPane("inspector");
+      storeOf(jali).set({ area: { width: 1200, height: 800 } });
+    });
+    expect(jali.get().view.zoomed).toBe("inspector");
+    expect(inspectorEl.dataset.zoomed).toBe("true");
+    expect(inspectorEl.dataset.covered).toBeUndefined();
+    expect(inspectorEl.inert).toBe(false);
   });
 });

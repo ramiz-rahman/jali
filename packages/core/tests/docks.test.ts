@@ -7,6 +7,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryStorage, pane, row, listCommands, type DockEvent } from "../src";
 import { coreDocks, dock, popOutFeature, storeOf } from "../src/adapter";
+import { buildSearch } from "../src/url/search";
 import { flushPaneState } from "../src/boot";
 import type { PopOutWindow } from "../src/features/pop-out";
 import { serviceOf } from "../src/features/feature";
@@ -416,5 +417,187 @@ describe("docks feature", () => {
     expect(jali.docks.close("assistant").ok).toBe(true);
     expect(close).toHaveBeenCalledTimes(2);
     expect(jali.docks.get("assistant")?.open).toBe(false);
+  });
+
+  it("refuses split, newTab, and addTab on a focused dock without throwing (#121)", () => {
+    const jali = make({
+      launcher: definePane("launcher", { params: {}, title: "New", Component: Nothing }),
+    });
+    jali.docks.open("assistant");
+    expect(jali.get().view.focused).toBe("assistant");
+    expect(storeOf(jali).model().pane("assistant")).toBeUndefined();
+    expect(storeOf(jali).model().title("assistant")).toBe("Assistant");
+
+    expect(jali.actions.split().ok).toBe(false);
+    expect(jali.actions.split("assistant").ok).toBe(false);
+    expect(jali.actions.newTab().ok).toBe(false);
+    expect(jali.actions.addTab("assistant", work({ id: 5 })).ok).toBe(false);
+  });
+
+  it("routes ⌘K Pop out pane through dock pop-out rules and refuses docks without 'out' (#120)", async () => {
+    let popped: string | undefined;
+    const open = vi.fn(async (_store: unknown, id: string) => {
+      popped = id;
+      return true;
+    });
+    const win: PopOutWindow = {
+      can: () => true,
+      open,
+      close: () => {
+        popped = undefined;
+      },
+      pane: () => popped,
+    };
+    const jali = make({
+      features: [
+        coreDocks([
+          dock("assistant", assistant({}), { at: "right", places: ["right", "float", "out"] }),
+          dock("inspector", inspector({}), { at: "right", places: ["right", "float"] }),
+        ]),
+        popOutFeature(win),
+      ],
+    });
+
+    // Inspector disallows "out", so generic "Pop out pane" is disabled for it.
+    jali.docks.open("inspector");
+    const popForInspector = listCommands(jali).find((c) => c.id === "pane.pop_out");
+    expect(popForInspector?.disabled).toBe(true);
+
+    // Assistant allows "out", so generic "Pop out pane" delegates to docks.move("assistant", "out").
+    jali.docks.open("assistant");
+    const popForAssistant = listCommands(jali).find((c) => c.id === "pane.pop_out");
+    expect(popForAssistant?.disabled).toBeFalsy();
+    popForAssistant!.run();
+    await Promise.resolve();
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(jali.docks.get("assistant")?.place).toBe("out");
+  });
+
+  it("never writes a maximised dock into the URL address (#122)", () => {
+    const jali = make();
+    const before = buildSearch("", storeOf(jali).get());
+    jali.docks.open("assistant");
+    expect(jali.actions.toggleZoom("assistant").ok).toBe(true);
+    expect(jali.get().view.zoomed).toBe("assistant");
+    const after = buildSearch("", storeOf(jali).get());
+    expect(after).toBe(before);
+    expect(new URLSearchParams(after).get("zoom")).toBeNull();
+  });
+
+  it("shares floating dock tabs across all open docks that cannot fit on their edges (#123)", () => {
+    const jali = make({ preset: "two", size: { width: 760, height: 700 } });
+    // Two work panes need 606px, so neither assistant (240px) nor inspector (220px) fits on an edge.
+    jali.docks.open("assistant");
+    jali.docks.open("inspector");
+
+    const d = storeOf(jali).model().docks!;
+    expect(d.floating).toMatchObject({
+      id: "inspector",
+      panes: ["assistant", "inspector"],
+      forced: true,
+    });
+    expect(jali.docks.get("assistant")).toMatchObject({
+      open: true,
+      place: "float",
+      floating: true,
+    });
+    expect(jali.docks.get("inspector")).toMatchObject({
+      open: true,
+      place: "float",
+      floating: true,
+    });
+
+    // Activating assistant switches the active floating tab to it.
+    serviceOf(storeOf(jali).env, "docks")!.activate(storeOf(jali), "assistant");
+    expect(storeOf(jali).model().docks!.floating?.id).toBe("assistant");
+  });
+
+  it("refuses to maximise or full-screen a dock on a phone sheet (#124)", () => {
+    const jali = make({ size: { width: 390, height: 800 } });
+    jali.docks.open("assistant");
+    expect(storeOf(jali).model().onePane).toBe(true);
+    expect(storeOf(jali).model().docks!.sheet?.id).toBe("assistant");
+
+    expect(jali.actions.toggleZoom("assistant")).toEqual({ ok: false, reason: "not-allowed" });
+    expect(jali.actions.toggleFullScreen("assistant")).toEqual({
+      ok: false,
+      reason: "not-allowed",
+    });
+    expect(jali.get().view.zoomed).toBeUndefined();
+    expect(storeOf(jali).model().docks!.sheet?.id).toBe("assistant");
+  });
+
+  it("focusing a dock beside a maximised layout pane (click, F6, focus()) keeps the layout pane maximised (#125)", () => {
+    const jali = make({ preset: "two", size: { width: 1200, height: 800 } });
+    jali.actions.toggleZoom("w1");
+    jali.docks.open("assistant");
+    expect(jali.get().view.zoomed).toBe("w1");
+
+    // Click back to w1, then click into assistant (focusPane) -> w1 stays maximised, assistant does not maximise.
+    storeOf(jali).actions.focusPane("w1");
+    expect(jali.get().view.focused).toBe("w1");
+    expect(jali.get().view.zoomed).toBe("w1");
+
+    storeOf(jali).actions.focusPane("assistant");
+    expect(jali.get().view.focused).toBe("assistant");
+    expect(jali.get().view.zoomed).toBe("w1");
+
+    // Public jali.actions.focus(dockId) and F6 cycle into the dock also keep w1 maximised.
+    storeOf(jali).actions.focusPane("w1");
+    expect(jali.actions.focus("assistant").ok).toBe(true);
+    expect(jali.get().view.focused).toBe("assistant");
+    expect(jali.get().view.zoomed).toBe("w1");
+
+    storeOf(jali).actions.focusPane("w1");
+    storeOf(jali).actions.focusCycle(1); // w1 -> w2: transfers zoom between layout panes
+    expect(jali.get().view.focused).toBe("w2");
+    expect(jali.get().view.zoomed).toBe("w2");
+    storeOf(jali).actions.focusCycle(1); // w2 -> assistant: focuses dock while keeping w2 maximised
+    expect(jali.get().view.focused).toBe("assistant");
+    expect(jali.get().view.zoomed).toBe("w2");
+
+    // On a phone, focusing the dock also never transfers zoom from w1 to the dock.
+    storeOf(jali).set({ area: { width: 390, height: 640 } });
+    storeOf(jali).actions.focusPane("w1");
+    storeOf(jali).actions.focusPane("assistant");
+    expect(jali.get().view.zoomed).toBe("w1");
+
+    // Back on desktop, switching between two maximised docks still transfers zoom between them.
+    storeOf(jali).set({ area: { width: 1200, height: 800 } });
+    jali.docks.move("inspector", "left");
+    expect(jali.actions.toggleZoom("assistant").ok).toBe(true);
+    expect(jali.get().view.zoomed).toBe("assistant");
+    expect(jali.actions.focus("inspector").ok).toBe(true);
+    expect(jali.get().view.zoomed).toBe("inspector");
+  });
+
+  it("preserves a maximised dock across a phone round trip and transfers dock-to-dock zoom on phone (#125)", () => {
+    const jali = make({ preset: "two", size: { width: 1200, height: 800 } });
+    jali.docks.open("assistant");
+    jali.docks.move("inspector", "left");
+    expect(jali.actions.toggleZoom("assistant").ok).toBe(true);
+    expect(jali.get().view.focused).toBe("assistant");
+    expect(jali.get().view.zoomed).toBe("assistant");
+
+    // Narrow to phone: no layout pane is marked focused while a dock holds focus.
+    storeOf(jali).set({ area: { width: 390, height: 800 } });
+    const phoneModel = storeOf(jali).model();
+    expect(phoneModel.onePane).toBe(true);
+    expect(jali.model().panes.every((p) => !p.focused)).toBe(true);
+
+    // Widen back to desktop: assistant is still maximised, and no layout pane stole zoom.
+    storeOf(jali).set({ area: { width: 1200, height: 800 } });
+    expect(jali.get().view.focused).toBe("assistant");
+    expect(jali.get().view.zoomed).toBe("assistant");
+
+    // Narrow to phone again, focus another dock (inspector), then widen back: zoom transferred so inspector isn't covered.
+    storeOf(jali).set({ area: { width: 390, height: 800 } });
+    storeOf(jali).actions.focusPane("inspector");
+    expect(jali.get().view.focused).toBe("inspector");
+    expect(jali.get().view.zoomed).toBe("inspector");
+
+    storeOf(jali).set({ area: { width: 1200, height: 800 } });
+    expect(jali.get().view.zoomed).toBe("inspector");
+    expect(storeOf(jali).model().docks!.zoomed).toBe("inspector");
   });
 });

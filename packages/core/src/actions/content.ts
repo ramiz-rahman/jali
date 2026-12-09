@@ -21,13 +21,13 @@ import { objectKey, paneStateFor } from "../state/pane-state";
  * the catch-up is refused.
  */
 export function reportPane(
-  { s, m }: Snapshot,
+  { s, m, env }: Snapshot,
   id: NodeId,
   caller: string,
   seq: number,
   patch: PaneReportPatch | null,
 ): Outcome {
-  const p = m.pane(id);
+  const p = m.pane(id) ?? env.docks?.pane(id);
   if (!p) return null;
   const reports = withReport(s.paneReports, id, caller, seq, patch);
   if (reports === s.paneReports) return null;
@@ -69,7 +69,7 @@ export function setPaneState(
   value: unknown,
   ref?: ObjectRef,
 ): Outcome {
-  const p = m.pane(id);
+  const p = m.pane(id) ?? env.docks?.pane(id);
   if (!p) return null;
   const of = objectKey(env.kinds, p.ref);
   if (ref && objectKey(env.kinds, ref) !== of) return null;

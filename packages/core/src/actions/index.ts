@@ -153,11 +153,12 @@ const asStep = <A extends unknown[]>(s: Step<A> | Run<A>): Step<A> =>
 function onTarget<A extends unknown[]>(
   given: Step<[NodeId, ...A]> | Run<[NodeId, ...A]>,
   explicit: boolean,
+  allowDock = false,
 ): Step<[PaneTarget | undefined, ...A]> {
   const step = asStep(given);
   // Left out (allowed only where `explicit` is false): undefined, which the step reads as its default.
   const idOf = (x: Snapshot, pane: PaneTarget | undefined) =>
-    pane === undefined && !explicit ? undefined : paneFor(x, pane!);
+    pane === undefined && !explicit ? undefined : paneFor(x, pane!, allowDock);
   const missing = (x: Snapshot, pane: PaneTarget | undefined) =>
     (pane !== undefined || explicit) && !idOf(x, pane);
   return {
@@ -177,16 +178,21 @@ function onTarget<A extends unknown[]>(
 const onPane = <const A extends readonly Arg<unknown>[]>(
   args: A,
   step: Step<[NodeId, ...ArgsOf<A>]> | Run<[NodeId, ...ArgsOf<A>]>,
+  allowDock = false,
 ): CheckedStep<[PaneTarget, ...ArgsOf<A>]> =>
   // The tuple of a spread of `A` doesn't simplify while `A` is generic: the call sites check the types.
-  checked([arg.target, ...args], onTarget(step, true) as never) as never;
+  checked([arg.target, ...args], onTarget(step, true, allowDock) as never) as never;
 
 /** The same, for a step whose pane may be left out: the step's own default, the focused pane, then applies. */
 const onFocused = <const A extends readonly Arg<unknown>[]>(
   args: A,
   step: Step<[NodeId | undefined, ...ArgsOf<A>]> | Run<[NodeId | undefined, ...ArgsOf<A>]>,
+  allowDock = false,
 ): CheckedStep<[PaneTarget?, ...ArgsOf<A>]> =>
-  checked([arg.optional(arg.target), ...args], onTarget(step as never, false) as never) as never;
+  checked(
+    [arg.optional(arg.target), ...args],
+    onTarget(step as never, false, allowDock) as never,
+  ) as never;
 
 /** `step`, a close: done once the panes it was about are gone (`Step.done`). */
 const whenGone = <S extends Step>(step: S): S => ({ ...step, done: "when-gone" });
@@ -197,9 +203,11 @@ const popOut: Step<[NodeId?]> = {
   check: (x, id = x.s.view.focused) =>
     !serviceOf(x.env, "popOutWindow")?.can()
       ? refuse("unavailable")
-      : !x.m.pane(id)
-        ? refuse("not-found")
-        : undefined,
+      : id && x.env.docks?.pane(id)
+        ? x.env.docks.canPopOut(x.s, id)
+        : !x.m.pane(id)
+          ? refuse("not-found")
+          : undefined,
   control: uses("popOut"),
   run: () => null,
 };
@@ -219,9 +227,9 @@ const SELECT_OPTIONS = /* @__PURE__ */ arg.optional(
 export const STEPS = /* @__PURE__ */ (() =>
   ({
     // ---------- jali.actions ----------
-    focus: onPane(NONE, focusShown),
-    toggleZoom: onFocused(NONE, toggleZoom),
-    toggleFullScreen: onFocused(NONE, toggleFullScreen),
+    focus: onPane(NONE, focusShown, true),
+    toggleZoom: onFocused(NONE, toggleZoom, true),
+    toggleFullScreen: onFocused(NONE, toggleFullScreen, true),
     openBeside: onPane(
       [
         arg.ref,
@@ -239,9 +247,10 @@ export const STEPS = /* @__PURE__ */ (() =>
           ...(options?.noRoom ? { noRoom: options.noRoom } : {}),
           ...(options?.focus === false ? { focus: false as const } : {}),
         }),
+      true,
     ),
     openHere: onPane([arg.ref], openHere),
-    peek: onPane([arg.ref], (x, id, ref) => peek(x, ref, id)),
+    peek: onPane([arg.ref], (x, id, ref) => peek(x, ref, id), true),
     closePeek: checked(NONE, closePeek),
     select: onPane([REF_OR_NONE, SELECT_OPTIONS], select),
     setKept: onPane([arg.bool], {

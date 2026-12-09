@@ -209,8 +209,10 @@ export function Panes() {
   const { m, view, page, placed, chrome } = where;
   const { ref, sliding, hosts } = useLayoutElement(store, where);
   const name = useLayoutName(store);
-  // The pane in full screen, when it is in the layout.
-  const fullScreen = useUi((s) => !!s.fullScreen && !!m.pane(s.fullScreen));
+  // The pane in full screen, when it is in the layout or an open dock.
+  const fullScreen = useUi(
+    (s) => !!s.fullScreen && (!!m.pane(s.fullScreen) || !!store.env.docks?.open(s, s.fullScreen)),
+  );
   const dropTarget = useUi((s) => s.dnd?.target);
   // A labelled region inside the host's page, or the page's main landmark when the host says Jali is the whole app.
   const Landmark = store.env.landmark === "main" ? "main" : "section";

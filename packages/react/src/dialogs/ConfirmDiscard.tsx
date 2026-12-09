@@ -14,7 +14,10 @@ export function ConfirmDiscard() {
   // other.
   const confirm = useUi((s) => s.confirm)!;
   const store = useStore();
-  const nodes = useModelValue((m) => confirm.panes.map((id) => m.pane(id)), shallow);
+  const nodes = useModelValue(
+    (m) => confirm.panes.map((id) => m.pane(id) ?? store.env.docks?.pane(id)),
+    shallow,
+  );
   const faceOf = usePaneFaces(confirm.panes);
   const untitled = store.messages.pane.untitled;
   const id = store.dom.id;

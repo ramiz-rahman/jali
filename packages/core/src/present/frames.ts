@@ -159,7 +159,7 @@ export function frames(
         node,
         rect,
         hidden,
-        focused: node.id === current,
+        focused: node.id === current && !m.env.docks?.pane(view.focused),
         zoomed: false,
         covered: false,
         paused: hidden,
