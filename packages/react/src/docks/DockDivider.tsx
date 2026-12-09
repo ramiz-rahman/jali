@@ -46,6 +46,7 @@ export const DockDivider = /* @__PURE__ */ memo(function DockDivider({ divider, 
   const store = useStore();
   const title = useUi(() => store.model().title(divider.dockId));
   const axis = divider.orientation === "vertical" ? "row" : "column";
+  const size = store.messages.panes.dividerTip(title, Math.round(divider.value));
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -96,6 +97,7 @@ export const DockDivider = /* @__PURE__ */ memo(function DockDivider({ divider, 
       aria-valuenow={divider.value}
       aria-valuemin={divider.min}
       aria-valuemax={divider.max}
+      aria-valuetext={size}
       aria-controls={paneDomId(store.dom.id, divider.dockId)}
       onPointerDown={onPointerDown}
       onKeyDown={onKeyDown}
@@ -104,7 +106,12 @@ export const DockDivider = /* @__PURE__ */ memo(function DockDivider({ divider, 
         store.env.docks?.resetSize(store, divider.dockId);
       }}
     >
+      {/* As a tiled divider: the line for the pointer, and for keyboard focus a capsule and the dock's size. */}
       <span className="jali-divider-line" aria-hidden />
+      <span className="jali-divider-handle" aria-hidden />
+      <span className="jali-divider-tip" aria-hidden>
+        {size}
+      </span>
     </div>
   );
 });

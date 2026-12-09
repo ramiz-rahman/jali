@@ -140,7 +140,7 @@ function effectivePlaceOf(
   if (!rec.open) return null;
   if (rec.poppedOut) return "out";
   if (resolved.sheet?.panes.includes(id)) return "sheet";
-  if (resolved.floating?.id === id) return "float";
+  if (resolved.floating?.panes.includes(id)) return "float";
   const slot = resolved.slots.find((sl) => sl.panes.includes(id));
   return slot ? slot.edge : rec.at;
 }
@@ -195,15 +195,40 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     });
   };
 
+  const viewForDock = (
+    x: Snapshot,
+    id: NodeId,
+    showing: boolean,
+    view?: Partial<UiState["view"]>,
+  ): UiState["view"] | undefined => {
+    const clearZoom =
+      showing && !!x.s.view.zoomed && x.s.view.zoomed !== id && paneMap.has(x.s.view.zoomed);
+    if (!view && !clearZoom) return undefined;
+    return { ...x.s.view, ...(clearZoom ? { zoomed: undefined } : {}), ...view };
+  };
+
+  const clearsFullScreen = (
+    x: Snapshot,
+    id: NodeId,
+    showing: boolean,
+    view?: UiState["view"],
+  ): boolean => {
+    const full = x.s.fullScreen;
+    if (!full) return false;
+    return full === id ? view?.zoomed !== id : showing;
+  };
+
   const dockChange = (
     x: Snapshot,
     id: NodeId,
     docks: DocksState,
     opts: { msg?: string; view?: Partial<UiState["view"]>; focus?: NodeId },
   ): Change => {
-    const view = opts.view ? { ...x.s.view, ...opts.view } : undefined;
-    const patch =
-      x.s.fullScreen === id && view?.zoomed !== id ? { docks, fullScreen: undefined } : { docks };
+    const showing = opts.focus === id;
+    const view = viewForDock(x, id, showing, opts.view);
+    const patch = clearsFullScreen(x, id, showing, view)
+      ? { docks, fullScreen: undefined }
+      : { docks };
     return {
       op: "dock",
       history: "none",
@@ -243,15 +268,20 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     return patchDock(x, id, (cur, all) => fn(def, cur, all), opts?.(def));
   };
 
+  const isHiddenOpen = (resolved: DocksLayout, cur: DockRecord, all: DocksState, id: NodeId) => {
+    if (cur.at !== "float" && all.active[cur.at] !== id) return true;
+    const fl = resolved.floating;
+    if (fl?.panes.includes(id) && fl.id !== id) return true;
+    const sh = resolved.sheet;
+    return !!sh?.panes.includes(id) && sh.id !== id;
+  };
+
   const openStep = (x: Snapshot, id: NodeId): Outcome =>
     patchDef(
       x,
       id,
       (_def, cur, all) => {
-        if (cur.open && !cur.poppedOut) {
-          if (cur.at !== "float" && all.active[cur.at] !== id) {
-            return { ...all, active: { ...all.active, [cur.at]: id } };
-          }
+        if (cur.open && !cur.poppedOut && !isHiddenOpen(resolveFor(x.s, x.env), cur, all, id)) {
           return null;
         }
         const seq = all.seq + 1;
@@ -323,10 +353,24 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       }),
     );
 
+  const fitsEdge = (s: UiState, env: Env, id: NodeId, edge: DockEdge): boolean => {
+    const def = byDef.get(id);
+    const r = resolveFor(s, env);
+    if (!def || !r.room) return true;
+    const rec = docksOf(s).byId[id];
+    if (rec?.open && !rec.poppedOut && rec.at === edge) {
+      return r.slots.some((sl) => sl.edge === edge && sl.panes.includes(id));
+    }
+    const avail = edge === "left" || edge === "right" ? r.room.width : r.room.height;
+    return avail >= dockBounds(def, edge, s.area, env).min;
+  };
+
   const moveStep = (x: Snapshot, id: NodeId, place: DockEdge | "float"): Outcome => {
     const def = byDef.get(id);
     if (!def) return refuse("not-found");
     if (!def.places.includes(place)) return refuse("not-allowed");
+    const title = dockTitle(x.env, x.s, def);
+    const tight = place !== "float" && !fitsEdge(x.s, x.env, id, place);
     return patchDock(
       x,
       id,
@@ -336,16 +380,28 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
         const nextById: Record<NodeId, DockRecord> = { ...all.byId };
         // At most one floating dock at a time: floating a second returns the first to its edge (rule 7).
         if (place === "float") unfloatOthers(defs, nextById, id);
-        nextById[id] = { ...cur, open: true, at: place, poppedOut: false, order: seq };
+        const { floatAt: _dropFloat, ...rest } = cur;
+        nextById[id] = {
+          ...(place === "float" ? cur : rest),
+          open: true,
+          at: place,
+          poppedOut: false,
+          order: seq,
+        };
         const active = place !== "float" ? { ...all.active, [place]: id } : all.active;
         return { byId: nextById, active, seq };
       },
       {
         msg:
           place === "float"
-            ? `${dockTitle(x.env, x.s, def)} floating`
-            : `${dockTitle(x.env, x.s, def)} moved to ${place}`,
-        view: { focused: id },
+            ? `${title} floating`
+            : tight
+              ? `${title} set to ${place}, floating until there is room`
+              : `${title} moved to ${place}`,
+        view: {
+          focused: id,
+          ...(x.s.view.zoomed === id ? { zoomed: undefined } : {}),
+        },
         focus: id,
       },
     );
@@ -503,6 +559,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       return { width: m.width, height: m.height };
     },
     resolve: resolveFor,
+    fits: fitsEdge,
     resetSize: (store, id) =>
       store.apply((x) =>
         patchDef(x, id, (def, cur, all) => {
@@ -569,7 +626,16 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       if (!id || !paneMap.has(id)) return undefined;
       const rec = docksOf(x.s).byId[id];
       if (!rec?.open) return refuse("not-found");
-      return rec.poppedOut ? refuse("not-allowed") : null;
+      if (rec.poppedOut) return refuse("not-allowed");
+      // On a phone, open docks show as a sheet and places/maximise don't apply (rule 9); still allow restoring.
+      if (x.m.onePane && x.s.view.zoomed !== id && x.s.fullScreen !== id)
+        return refuse("not-allowed");
+      return null;
+    },
+    canPopOut: (s, id) => {
+      const def = byDef.get(id);
+      if (!def || !docksOf(s).byId[id]?.open) return refuse("not-found");
+      return def.places.includes("out") ? undefined : refuse("not-allowed");
     },
     anchor: (x, source) =>
       !core.tree.find(x.s.layout.root, source) && paneMap.has(source)
