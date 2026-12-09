@@ -17,6 +17,7 @@ import {
   dockFocusDirection,
   dockFocusOrder,
   floatingRect,
+  pageChromeOf,
   resolveDocks,
 } from "./geometry";
 import type {
@@ -168,7 +169,16 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
   const resolveFor = (s: UiState, env: Env): DocksLayout => {
     const ds = docksOf(s);
     const da = dockAreaOf(s);
-    const key = [ds, da.width, da.height, s.layout, s.view.zoomed, !!s.page];
+    const key = [
+      ds,
+      da.width,
+      da.height,
+      s.layout,
+      s.view.zoomed,
+      !!s.page,
+      s.pageChrome?.width,
+      s.pageChrome?.height,
+    ];
     if (cachedKey && cachedLayout && key.every((v, i) => v === cachedKey![i])) return cachedLayout;
     cachedKey = key;
     cachedLayout = resolveDocks(defs, ds, s, env);
@@ -355,6 +365,12 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       }),
     );
 
+  const edgeExtra = (s: UiState, env: Env, edge: DockEdge): number => {
+    if (!s.page) return 0;
+    const c = pageChromeOf(s, env);
+    return (edge === "left" && c.hasLeft) || (edge === "top" && c.hasTop) ? env.spacing.inset : 0;
+  };
+
   const fitsEdge = (s: UiState, env: Env, id: NodeId, edge: DockEdge): boolean => {
     const def = byDef.get(id);
     const r = resolveFor(s, env);
@@ -363,8 +379,8 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     if (rec?.open && !rec.poppedOut && rec.at === edge) {
       return r.slots.some((sl) => sl.edge === edge && sl.panes.includes(id));
     }
-    const avail = edge === "left" || edge === "right" ? r.room.width : r.room.height;
-    return avail >= dockBounds(def, edge, dockAreaOf(s), env).min;
+    const axis = edge === "left" || edge === "right" ? r.room.width : r.room.height;
+    return axis - edgeExtra(s, env, edge) >= dockBounds(def, edge, dockAreaOf(s), env).min;
   };
 
   const moveStep = (x: Snapshot, id: NodeId, place: DockEdge | "float"): Outcome => {
@@ -625,14 +641,22 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       return core.focus(x.s.view, next, x.ctx);
     },
     dir: (x, dir: Edge): ViewState | null => {
+      const resolved = resolveFor(x.s, x.env);
       const boxes = new Map(x.m.flat.panes.filter((b) => !b.hidden).map((b) => [b.id, b.rect]));
-      const next = dockFocusDirection(
-        resolveFor(x.s, x.env),
-        x.s.view.focused!,
-        dir,
-        boxes,
-        x.s.page ? x.env.page?.chrome : undefined,
-      );
+      let origin: { x: number; y: number } | undefined;
+      if (x.s.page) {
+        if (x.s.pageChrome) {
+          const p = resolved.paneInset;
+          origin = {
+            x: x.s.pageChrome.offset.x + (p?.left ?? x.env.spacing.inset),
+            y: x.s.pageChrome.offset.y + (p?.top ?? x.env.spacing.inset),
+          };
+        } else {
+          const c = pageChromeOf(x.s, x.env);
+          origin = { x: resolved.middle.x + c.width, y: resolved.middle.y + c.height };
+        }
+      }
+      const next = dockFocusDirection(resolved, x.s.view.focused!, dir, boxes, origin);
       return next ? core.focus(x.s.view, next, x.ctx) : null;
     },
     zoom: (x, id) => {

@@ -57,6 +57,16 @@ export interface Selection<R extends ObjectRef = ObjectRef> {
   inResults: boolean;
 }
 
+/** Measured geometry of a curated page's chrome and layout box inside `pageArea`. */
+export interface PageMeasure {
+  /** Horizontal chrome outside `<Panes>` inside the dock content box (e.g. Rail width; independent of docks). */
+  width: number;
+  /** Vertical chrome outside `<Panes>` inside the dock content box (e.g. Header + PageTabs at the settled width). */
+  height: number;
+  /** `<Panes>`'s top-left corner relative to `pageArea`'s origin (the dock frame's inset), for directional focus. */
+  offset: { x: number; y: number };
+}
+
 export interface UiState {
   layout: Layout;
   /** Null in the free layout, where the person builds the layout. */
@@ -92,6 +102,9 @@ export interface UiState {
   /** The whole page's usable size (minus inset), measured on the dock frame when docks wrap a page.
    *  When absent (headless tests or layout-only apps), docks fall back to `area`. */
   pageArea?: { width: number; height: number } | undefined;
+  /** Measured chrome size and `<Panes>` offset for the active curated page, used by the two-pass dock solver
+   *  and directional focus. */
+  pageChrome?: PageMeasure | undefined;
   /** The on-screen keyboard is up (the adapter measures it): stacked view shows the focused pane alone. */
   keyboardUp?: boolean | undefined;
   /** Stacked view: the top pane's share, once the person moved the divider (the adapter sets it). */

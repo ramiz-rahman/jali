@@ -28,7 +28,7 @@ import {
 } from "./commit/outcome";
 import { apply } from "./commit/run";
 import type { ApplyIO } from "./commit/proposal";
-import type { Measurement, UiState, UrlState, UrlWriter } from "./types";
+import type { Measurement, PageMeasure, UiState, UrlState, UrlWriter } from "./types";
 import { contextOf, reduceState } from "./invariants";
 import { createHistory } from "./history";
 import { createOnePane } from "./one-pane";
@@ -120,8 +120,8 @@ export interface JaliStore {
    * change) is said, and ending it puts back the arrangement from just before it began.
    */
   measure(measured: Measurement): void;
-  /** What the dock frame measured of the whole page (minus inset), synchronously before paint. */
-  measurePage(area: { width: number; height: number }): void;
+  /** What the dock frame measured of the whole page (minus inset) and its chrome, synchronously before paint. */
+  measurePage(area: { width: number; height: number }, chrome?: PageMeasure): void;
   subscribe(fn: () => void): () => void;
   model(): Model;
   ctx(): LayoutContext;
@@ -243,6 +243,20 @@ function envOf(
 }
 
 /** How the instance moves DOM focus into a pane: the host's way, Jali's own, or none (no document, or `null`). */
+const samePageChrome = (a: PageMeasure | undefined, b: PageMeasure | undefined) =>
+  a === b ||
+  (!!a &&
+    !!b &&
+    a.width === b.width &&
+    a.height === b.height &&
+    a.offset.x === b.offset.x &&
+    a.offset.y === b.offset.y);
+
+const samePageArea = (
+  a: { width: number; height: number } | undefined,
+  b: { width: number; height: number },
+) => !!a && a.width === b.width && a.height === b.height;
+
 const focusMoverOf = (given: StoreOptions["focusPane"]) =>
   given === undefined ? (typeof document === "undefined" ? null : focusPane) : given;
 
@@ -443,11 +457,10 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
         store.set({ area, dir, hinge });
       onePane.measured();
     },
-    measurePage: (pageArea) => {
+    measurePage: (pageArea, pageChrome) => {
       if (life.ended()) return;
-      const cur = state.pageArea;
-      if (!cur || cur.width !== pageArea.width || cur.height !== pageArea.height)
-        store.set({ pageArea });
+      if (!samePageArea(state.pageArea, pageArea) || !samePageChrome(state.pageChrome, pageChrome))
+        store.set({ pageArea, pageChrome });
     },
     ctx,
     snapshot: () => snapshotOf(state),

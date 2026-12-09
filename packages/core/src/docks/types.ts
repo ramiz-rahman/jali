@@ -137,6 +137,14 @@ export interface DockSheet {
   readonly panes: readonly NodeId[];
 }
 
+/** Edge offsets in CSS pixels on all four sides (shared by the dock solver and React adapter). */
+export interface EdgeInsets {
+  readonly left: number;
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+}
+
 /** Resolved geometry of all docks and the remaining middle box for the layout tree. */
 export interface DocksLayout {
   /** Remaining room inside the workspace (relative to the workspace's inset origin) for the layout tree. */
@@ -155,6 +163,10 @@ export interface DocksLayout {
   readonly zoomed: NodeId | null;
   /** Remaining pixels along each axis before a dock would force layout panes to fold (excluding the dock's gap). */
   readonly room?: { readonly width: number; readonly height: number } | undefined;
+  /** Curated-page content box offsets inside `.jali-dock-frame` (computed once in core for both CSS and solver). */
+  readonly contentInset?: EdgeInsets | undefined;
+  /** Curated-page `<Panes>` padding on each side: omits redundant inset where a pane already borders a dock. */
+  readonly paneInset?: EdgeInsets | undefined;
 }
 
 /** Public docks namespace on a Jali instance (`jali.docks`). */

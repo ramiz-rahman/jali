@@ -625,7 +625,7 @@ A curated page about one item (a loan application), framework-free. In React, `d
 
 - **`firstItem`** (`I`, required): The item the page opens on. Its type (number or string) is the type of every item id the page is given: a link's `"4"` comes back as `4` when `firstItem` is a number.
 
-- **`chrome`** (`PageChrome`): Declared minimum room `{ width, height }` for this page's own chrome (Rail, Header, PageTabs) when docks wrap the whole page. Declared rather than measured so wrapping headers never feed back into dock fitting.
+- **`chrome`** (`PageChrome`): Optional floor `{ width, height }` in pixels for this page's chrome beside docks. Jali measures the real rail, header and tabs automatically; set this only when you want a minimum floor or in headless tests.
 
 ### PageChrome
 
@@ -635,7 +635,7 @@ A curated page about one item (a loan application), framework-free. In React, `d
 interface PageChrome { width?: number; height?: number }
 ```
 
-Declared minimum room `{ width, height }` in pixels for a curated page's chrome (Rail, Header, PageTabs) beside docks.
+Optional floor `{ width, height }` in pixels for a curated page's chrome (Rail, Header, PageTabs) beside docks; Jali measures the real chrome automatically.
 
 ### ProfileBase
 

@@ -63,8 +63,8 @@ export function readItem(id: unknown, first: ItemId): ItemId | undefined {
  */
 export const PAGE: unique symbol = /* @__PURE__ */ Symbol.for("jali.page");
 
-/** Declared minimum room `{ width, height }` a curated page's chrome (Rail, Header, PageTabs) needs when docks wrap
- *  the whole page. Declared rather than measured so wrapping headers never feed back into dock fitting. */
+/** Optional floor `{ width, height }` in pixels for a curated page's chrome (Rail, Header, PageTabs) beside docks.
+ *  Jali measures the page's real chrome automatically; set this only to enforce a minimum floor (or in headless tests). */
 export interface PageChrome {
   width?: number | undefined;
   height?: number | undefined;
@@ -87,7 +87,7 @@ export interface PageBase<V extends RoleBase = RoleBase, I extends ItemId = Item
   bind(item: I): Record<string, ObjectRef>;
   /** The item the page opens on. Its type (number or string) is the type of every item id the page is given. */
   firstItem: I;
-  /** Declared minimum room `{ width, height }` for this page's own chrome (Rail, Header, PageTabs) beside docks. */
+  /** Optional floor `{ width, height }` in pixels for this page's chrome beside docks (Jali measures the real chrome). */
   chrome?: PageChrome | undefined;
   /** Set by `definePage`: the code that runs the page. Never set it yourself. */
   readonly [PAGE]?: PageEngine;
