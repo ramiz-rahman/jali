@@ -17,6 +17,24 @@ import "./shell/styles/index.css";
 import "jali-layout/styles.css";
 import "jali-layout/docks.css";
 
+function parseChromeParam(): { width?: number; height?: number } | undefined {
+  const raw = new URLSearchParams(location.search).get("chrome");
+  if (!raw) return undefined;
+  const [w, h] = raw.split(",").map(Number);
+  return {
+    ...(Number.isFinite(w) ? { width: w } : {}),
+    ...(Number.isFinite(h) ? { height: h } : {}),
+  };
+}
+
+function applyDevHooks(jali: Jali) {
+  if (!(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV) return;
+  const store = storeOf(jali);
+  (window as unknown as { __jali?: unknown }).__jali = { actions: store.actions };
+  const chrome = store.env.page ? parseChromeParam() : undefined;
+  if (chrome && store.env.page) store.env.page.chrome = chrome;
+}
+
 /**
  * Mounts the app. `chrome` is what its bar says (its name; on a curated page, what one item is called). `data` is its
  * database (`createDataLayer(dataset)`), which an app may read from before it makes its workspace (Loan review's
@@ -28,10 +46,7 @@ export function start(jali: Jali, chrome: AppChrome, data: DataLayer) {
     document.documentElement.dir = "rtl";
 
   void data.api.ready();
-
-  // Dev-only handle so e2e can drive activity states (the sample panes rarely report them): the engine's steps.
-  if ((import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV)
-    (window as unknown as { __jali?: unknown }).__jali = { actions: storeOf(jali).actions };
+  applyDevHooks(jali);
 
   const root = document.getElementById("root");
   if (!root) throw new Error("The page has no #root to mount the app in");

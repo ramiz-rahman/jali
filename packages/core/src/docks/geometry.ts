@@ -92,11 +92,12 @@ interface EdgeCandidate {
   order: number;
 }
 
-function fitOne(
-  c: EdgeCandidate,
-  avail: number,
-  gap: number,
-): { kept: { c: EdgeCandidate; size: number }[]; floated: EdgeCandidate[] } {
+interface AxisFit {
+  kept: { c: EdgeCandidate; size: number }[];
+  floated: EdgeCandidate[];
+}
+
+function fitOne(c: EdgeCandidate, avail: number, gap: number): AxisFit {
   if (avail >= c.min + gap)
     return { kept: [{ c, size: Math.min(c.desired, avail - gap) }], floated: [] };
   return { kept: [], floated: [c] };
@@ -107,7 +108,7 @@ function fitBoth(
   b: EdgeCandidate,
   bothAvail: number,
   gap: number,
-): { kept: { c: EdgeCandidate; size: number }[]; floated: EdgeCandidate[] } | null {
+): AxisFit | null {
   const minBoth = a.min + b.min + gap * 2;
   if (bothAvail >= a.desired + b.desired + gap * 2) {
     return {
@@ -133,23 +134,129 @@ function fitBoth(
 }
 
 /** Fit up to two opposing edge slots (`a` and `b`) into `avail` pixels along one axis without forcing layout folds.
- *  `leadExtra`: extra inset consumed when the leading edge (`a`) sits outside page chrome (Rail / Header). */
+ *  `extraA`/`extraB`: extra inset consumed when that edge sits outside page chrome (e.g. Rail on left in LTR, right in RTL). */
 function fitPair(
   a: EdgeCandidate | undefined,
   b: EdgeCandidate | undefined,
   avail: number,
   gap: number,
-  leadExtra = 0,
-): { kept: { c: EdgeCandidate; size: number }[]; floated: EdgeCandidate[] } {
+  extraA = 0,
+  extraB = 0,
+): AxisFit {
   if (!a && !b) return { kept: [], floated: [] };
-  if (!b) return fitOne(a!, avail - leadExtra, gap);
-  if (!a) return fitOne(b, avail, gap);
-  const both = fitBoth(a, b, avail - leadExtra, gap);
+  if (!b) return fitOne(a!, avail - extraA, gap);
+  if (!a) return fitOne(b, avail - extraB, gap);
+  const both = fitBoth(a, b, avail - extraA - extraB, gap);
   if (both) return both;
   // Not enough room for both: keep the more recently interacted edge if it fits alone; float the rest.
   const [primary, secondary] = a.order >= b.order ? [a, b] : [b, a];
-  const one = fitOne(primary, primary === a ? avail - leadExtra : avail, gap);
+  const one = fitOne(primary, avail - (primary === a ? extraA : extraB), gap);
   return { kept: one.kept, floated: [...one.floated, secondary] };
+}
+
+/** Horizontal content inset `{ left, right }` for a side-dock candidate's kept slots. */
+function sideInsetOf(
+  kept: readonly { c: EdgeCandidate; size: number }[],
+  inset: number,
+  gap: number,
+): { left: number; right: number } {
+  let left = 0;
+  let right = 0;
+  for (const { c, size } of kept) {
+    if (c.edge === "left") left = inset + size + gap;
+    else if (c.edge === "right") right = inset + size + gap;
+  }
+  return { left, right };
+}
+
+const sideInsetKey = (
+  kept: readonly { c: EdgeCandidate; size: number }[],
+  inset: number,
+  gap: number,
+) => {
+  const s = sideInsetOf(kept, inset, gap);
+  return `${s.left},${s.right}`;
+};
+
+function twoSideCandidates(
+  a: { c: EdgeCandidate; size: number },
+  b: { c: EdgeCandidate; size: number },
+  left: EdgeCandidate | undefined,
+  avail: number,
+  gap: number,
+  extraL: number,
+  extraR: number,
+): AxisFit[] {
+  const out: AxisFit[] = [];
+  if (a.size > a.c.min || b.size > b.c.min) {
+    out.push({
+      kept: [
+        { c: a.c, size: a.c.min },
+        { c: b.c, size: b.c.min },
+      ],
+      floated: [],
+    });
+  }
+  const [primary, secondary] = a.c.order >= b.c.order ? [a.c, b.c] : [b.c, a.c];
+  const pOne = fitOne(primary, avail - (primary === left ? extraL : extraR), gap);
+  if (pOne.kept.length) {
+    out.push({ kept: pOne.kept, floated: [secondary] });
+    if (pOne.kept[0]!.size > primary.min)
+      out.push({ kept: [{ c: primary, size: primary.min }], floated: [secondary] });
+  }
+  out.push({ kept: [], floated: [primary, secondary] });
+  return out;
+}
+
+/** Ordered side-dock candidates in "the work wins" order: desired width -> minimum width -> floated. */
+function sideCandidates(
+  left: EdgeCandidate | undefined,
+  right: EdgeCandidate | undefined,
+  avail: number,
+  gap: number,
+  extraL: number,
+  extraR: number,
+): AxisFit[] {
+  const first = fitPair(left, right, avail, gap, extraL, extraR);
+  if (!first.kept.length) return [first];
+  if (first.kept.length === 1) {
+    const only = first.kept[0]!;
+    return [
+      first,
+      ...(only.size > only.c.min
+        ? [{ kept: [{ c: only.c, size: only.c.min }], floated: first.floated }]
+        : []),
+      { kept: [], floated: [...first.floated, only.c] },
+    ];
+  }
+  const [a, b] = first.kept as [
+    { c: EdgeCandidate; size: number },
+    { c: EdgeCandidate; size: number },
+  ];
+  return [first, ...twoSideCandidates(a, b, left, avail, gap, extraL, extraR)];
+}
+
+/** Pick the first side-dock candidate whose probed header height leaves the layout at least its height minimum. */
+function pickSideFit(
+  candidates: readonly AxisFit[],
+  sideHeights: Readonly<Record<string, number>> | undefined,
+  availHeight: number,
+  declaredH: number,
+  inset: number,
+  gap: number,
+): { fit: AxisFit; height?: number } {
+  if (!sideHeights || candidates.length <= 1) return { fit: candidates[0]! };
+  let sawAny = false;
+  for (const cand of candidates) {
+    const h = sideHeights[sideInsetKey(cand.kept, inset, gap)];
+    if (h === undefined) continue;
+    sawAny = true;
+    if (availHeight >= Math.max(h, declaredH)) return { fit: cand, height: h };
+  }
+  if (!sawAny) return { fit: candidates[0]! };
+  const last = candidates.at(-1)!;
+  const h = sideHeights[sideInsetKey(last.kept, inset, gap)];
+  return { fit: last, ...(h !== undefined ? { height: h } : {}) };
 }
 
 function edgeCandidate(
@@ -385,25 +492,50 @@ function pickFloating(
  * Measured chrome for the active curated page, with `definePage({ chrome })` as an optional floor.
  * `hasLeft` / `hasTop` report whether chrome sits between a left/top dock and `<Panes>` (e.g. Rail or Header+Tabs).
  */
+export interface PageChromeSides {
+  left: boolean;
+  right: boolean;
+  top: boolean;
+  bottom: boolean;
+}
+
+const NO_SIDES: PageChromeSides = { left: false, right: false, top: false, bottom: false };
+
+/**
+ * Measured chrome for the active curated page, with `definePage({ chrome })` as an optional floor.
+ * `sides` reports which sides have chrome between a dock and `<Panes>` (RTL-aware: rail is right in RTL).
+ */
 export function pageChromeOf(
   s: UiState,
   env: Env,
-): { width: number; height: number; hasLeft: boolean; hasTop: boolean } {
-  if (!s.page) return { width: 0, height: 0, hasLeft: false, hasTop: false };
+): { width: number; height: number; declaredHeight: number; sides: PageChromeSides } {
+  if (!s.page) return { width: 0, height: 0, declaredHeight: 0, sides: NO_SIDES };
   const d = env.page?.chrome;
   const dw = Math.max(0, d?.width ?? 0);
   const dh = Math.max(0, d?.height ?? 0);
   const m = s.pageChrome;
+  if (m) {
+    return {
+      width: Math.max(m.left + m.right, dw),
+      height: Math.max(m.top + m.bottom, dh),
+      declaredHeight: dh,
+      sides: { left: m.left > 0, right: m.right > 0, top: m.top > 0, bottom: m.bottom > 0 },
+    };
+  }
+  const rtl = s.dir === "rtl";
   return {
-    width: Math.max(m?.width ?? 0, dw),
-    height: Math.max(m?.height ?? 0, dh),
-    hasLeft: m ? m.width > 0 : dw > 0,
-    hasTop: m ? m.height > 0 : dh > 0,
+    width: dw,
+    height: dh,
+    declaredHeight: dh,
+    sides: { left: !rtl && dw > 0, right: rtl && dw > 0, top: dh > 0, bottom: false },
   };
 }
 
 const contentEdge = (size: number | undefined, inset: number, gap: number) =>
   size !== undefined ? inset + size + gap : 0;
+
+const paneEdge = (size: number | undefined, hasChrome: boolean, inset: number) =>
+  size !== undefined && !hasChrome ? 0 : inset;
 
 /**
  * Curated-page content box offsets inside `.jali-dock-frame` and `<Panes>` padding on each side.
@@ -412,8 +544,7 @@ const contentEdge = (size: number | undefined, inset: number, gap: number) =>
  */
 function pageBoxes(
   slots: readonly { edge: DockEdge; size: number }[],
-  hasLeft: boolean,
-  hasTop: boolean,
+  sides: PageChromeSides,
   inset: number,
   gap: number,
 ): { contentInset: EdgeInsets; paneInset: EdgeInsets } {
@@ -427,11 +558,95 @@ function pageBoxes(
       bottom: contentEdge(byEdge.bottom, inset, gap),
     },
     paneInset: {
-      left: byEdge.left !== undefined && !hasLeft ? 0 : inset,
-      top: byEdge.top !== undefined && !hasTop ? 0 : inset,
-      right: byEdge.right !== undefined ? 0 : inset,
-      bottom: byEdge.bottom !== undefined ? 0 : inset,
+      left: paneEdge(byEdge.left, sides.left, inset),
+      top: paneEdge(byEdge.top, sides.top, inset),
+      right: paneEdge(byEdge.right, sides.right, inset),
+      bottom: paneEdge(byEdge.bottom, sides.bottom, inset),
     },
+  };
+}
+
+/** Ordered `{ left, right }` content-inset candidates for DockFrame to probe header height before paint. */
+export function sideProbeInsets(
+  defs: readonly DockDefinition[],
+  state: DocksState,
+  s: UiState,
+  env: Env,
+  area: { width: number; height: number },
+  rail: { left: number; right: number },
+): readonly { left: number; right: number }[] {
+  if (!s.page) return [];
+  const phoneBelow = env.phone?.below ?? PHONE_BELOW;
+  if (area.width > 0 && area.width < phoneBelow) return [];
+  const { edges } = collectEdgeCandidates(defs, state, area, env);
+  if (!edges.left && !edges.right) return [];
+  const { inset, gap } = env.spacing;
+  const dw = Math.max(0, env.page?.chrome?.width ?? 0);
+  const minW = layoutMinimum(s, env).width + Math.max(rail.left + rail.right, dw);
+  const cands = sideCandidates(
+    edges.left,
+    edges.right,
+    area.width - minW,
+    gap,
+    rail.left > 0 ? inset : 0,
+    rail.right > 0 ? inset : 0,
+  );
+  if (cands.length <= 1) return [];
+  const seen = new Set<string>();
+  const probes: { left: number; right: number }[] = [];
+  for (const c of cands) {
+    const p = sideInsetOf(c.kept, inset, gap);
+    const k = `${p.left},${p.right}`;
+    if (!seen.has(k)) {
+      seen.add(k);
+      probes.push(p);
+    }
+  }
+  return probes;
+}
+
+function solveAxes(
+  edges: Partial<Record<DockEdge, EdgeCandidate>>,
+  s: UiState,
+  env: Env,
+  area: { width: number; height: number },
+  chrome: ReturnType<typeof pageChromeOf>,
+) {
+  const { inset, gap } = env.spacing;
+  const minLayout = layoutMinimum(s, env);
+  const minW = minLayout.width + chrome.width;
+  const sideExtra = (on: boolean) => (s.page && on ? inset : 0);
+  const cands = sideCandidates(
+    edges.left,
+    edges.right,
+    area.width - minW,
+    gap,
+    sideExtra(chrome.sides.left),
+    sideExtra(chrome.sides.right),
+  );
+  const picked = s.page
+    ? pickSideFit(
+        cands,
+        s.pageChrome?.sideHeights,
+        area.height - minLayout.height,
+        chrome.declaredHeight,
+        inset,
+        gap,
+      )
+    : { fit: cands[0]! };
+  const minH = minLayout.height + Math.max(picked.height ?? chrome.height, chrome.declaredHeight);
+  const barFit = fitPair(
+    edges.top,
+    edges.bottom,
+    area.height - minH,
+    gap,
+    sideExtra(chrome.sides.top),
+    sideExtra(chrome.sides.bottom),
+  );
+  return {
+    sideFit: picked.fit,
+    barFit,
+    room: { width: area.width - minW - gap, height: area.height - minH - gap },
   };
 }
 
@@ -454,30 +669,12 @@ export function resolveDocks(
   const phoneBelow = env.phone?.below ?? PHONE_BELOW;
   if (area.width > 0 && area.width < phoneBelow) {
     const sheet = resolvePhoneSheet(openNonPopped, state, area, poppedOut, null);
-    return s.page ? { ...sheet, ...pageBoxes([], false, false, inset, gap) } : sheet;
+    return s.page ? { ...sheet, ...pageBoxes([], NO_SIDES, inset, gap) } : sheet;
   }
 
   const { edges, explicitFloat } = collectEdgeCandidates(defs, state, area, env);
-  const minLayout = layoutMinimum(s, env);
   const chrome = pageChromeOf(s, env);
-  const minW = minLayout.width + chrome.width;
-  const minH = minLayout.height + chrome.height;
-  // Two-pass solve: side docks against widths first (rail width doesn't depend on docks), then top/bottom against
-  // the header-and-tabs height measured at the settled width.
-  const sideFit = fitPair(
-    edges.left,
-    edges.right,
-    area.width - minW,
-    gap,
-    s.page && chrome.hasLeft ? inset : 0,
-  );
-  const barFit = fitPair(
-    edges.top,
-    edges.bottom,
-    area.height - minH,
-    gap,
-    s.page && chrome.hasTop ? inset : 0,
-  );
+  const { sideFit, barFit, room } = solveAxes(edges, s, env, area, chrome);
   const placed = placeSlots([...sideFit.kept, ...barFit.kept], area, gap);
   const floating = pickFloating(
     defs,
@@ -487,11 +684,7 @@ export function resolveDocks(
     area,
     env,
   );
-  const room = {
-    width: area.width - minW - gap,
-    height: area.height - minH - gap,
-  };
-  const boxes = s.page ? pageBoxes(placed.slots, chrome.hasLeft, chrome.hasTop, inset, gap) : {};
+  const boxes = s.page ? pageBoxes(placed.slots, chrome.sides, inset, gap) : {};
   return { ...placed, floating, sheet: null, poppedOut, zoomed, room, ...boxes };
 }
 

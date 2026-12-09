@@ -1686,6 +1686,7 @@ Payload of `jali.on("dock", ...)`.
 ```ts
 interface DockState {
   readonly id: NodeId;
+  readonly label: string;
   readonly open: boolean;
   readonly at: DockEdge | "float";
   readonly place: DockPlace | "sheet" | null;

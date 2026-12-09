@@ -77,6 +77,8 @@ export interface DocksState {
 /** Public snapshot of a single dock (`jali.docks.get(id)`). */
 export interface DockState {
   readonly id: NodeId;
+  /** Display label for this dock (its declared `label`, live title, or kind title). */
+  readonly label: string;
   readonly open: boolean;
   /** The person's chosen place (`left`, `right`, `top`, `bottom`, or `float`). */
   readonly at: DockEdge | "float";
@@ -201,6 +203,30 @@ export interface DocksEngine {
   area(s: UiState, env: Env): { width: number; height: number };
   /** Full resolved dock layout (slots, dividers, floating, sheet, zoomed, middle rect). */
   resolve(s: UiState, env: Env): DocksLayout;
+  /** Ordered `{ left, right }` content-inset candidates for side-dock height probing on curated pages (before paint). */
+  sideProbes(
+    s: UiState,
+    env: Env,
+    pageArea: { width: number; height: number },
+    rail: { left: number; right: number },
+  ): readonly { left: number; right: number }[];
+  /** Derive `area` from the raw `.jali-layout` box and current `paneInset` on curated pages (runs in `reduceState`). */
+  paneArea(prev: UiState, next: UiState, env: Env): UiState;
+  /** Read `{ area, layoutBox }` from `.jali-layout` accounting for `paneInset` and `contentInset`. */
+  measured(
+    el: HTMLElement,
+    docks: DocksLayout | undefined,
+    inset: number,
+  ): {
+    area: { width: number; height: number };
+    layoutBox?: { width: number; height: number; spanX: number; spanY: number } | undefined;
+  };
+  /** Whether `pageArea` and `pageChrome` match what `s` already stores. */
+  samePage(
+    s: UiState,
+    pageArea: { width: number; height: number },
+    pageChrome: UiState["pageChrome"],
+  ): boolean;
   /** Whether dock `id` has enough room to sit docked along `edge` without forcing layout panes to fold. */
   fits(s: UiState, env: Env, id: NodeId, edge: DockEdge): boolean;
   /** Adapter actions invoked from React dock chrome (splitters, tabs, floating header drag, PiP close). */

@@ -123,46 +123,77 @@ test.describe("curated page with docks (loan-review)", () => {
   };
 
   for (const variant of [
-    { name: "without declared chrome", query: "?page=loan-review&item=4&tab=overview" },
+    { name: "without declared chrome", query: "?page=loan-review&item=1&tab=overview" },
     {
       name: "with declared chrome floor",
-      query: "?page=loan-review&item=4&tab=overview&chrome=272,300",
+      query: "?page=loan-review&item=1&tab=overview&chrome=272,300",
     },
   ]) {
-    test(`keeps layout >= minimum, 6px dock gap, and no onePane across desktop widths (${variant.name})`, async ({
+    test(`keeps visible layout >= minimum, 6px dock gap, and no onePane across desktop widths (${variant.name})`, async ({
       app,
       page,
     }) => {
       await openOverview(page, variant.query, { width: 1440, height: 760 });
       await app.stable();
-      await page.getByRole("button", { name: "Toggle Notes dock" }).click();
+      await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
       const notes = page.locator('aside.jali-dock[data-pane="notes"]');
       const overview = page.locator('section[data-pane="overview"]');
       const layout = page.locator(".jali-layout");
       await expect(notes).toBeVisible();
       await expect(notes).toHaveAttribute("data-dock", "right");
 
-      // Sweep desktop widths down past the float boundary (including 992 -> 912 -> 908).
-      for (const width of [1440, 1200, 1024, 992, 950, 916, 912, 910, 908, 860, 768]) {
-        await page.setViewportSize({ width, height: 760 });
-        await app.stable();
-        // Desktop widths must never flip the curated page into phone one-pane mode.
-        await expect(layout, `no onePane at ${width}px`).not.toHaveClass(/is-one-pane/);
-
+      // Check the part of the pane actually visible inside `.jali-layout` (never clipped off the bottom).
+      const checkVisible = async (label: string, expectedEdge: "right" | "bottom") => {
+        await expect(layout, `no onePane at ${label}`).not.toHaveClass(/is-one-pane/);
         const place = await notes.getAttribute("data-dock");
+        if (place !== expectedEdge) return place;
         const oBox = (await overview.boundingBox())!;
+        const lBox = (await layout.boundingBox())!;
         const nBox = (await notes.boundingBox())!;
-        if (place === "right") {
-          expect(oBox.width, `overview width >= 360 at ${width}px`).toBeGreaterThanOrEqual(359);
-          expect(oBox.height, `overview height >= 240 at ${width}px`).toBeGreaterThanOrEqual(239);
-          // Pane sits 6px (gap) from the dock, not 12px (double inset).
-          const gap = Math.round(nBox.x - (oBox.x + oBox.width));
-          expect(gap, `pane-to-dock gap at ${width}px`).toBeGreaterThanOrEqual(5);
-          expect(gap, `pane-to-dock gap at ${width}px`).toBeLessThanOrEqual(7);
-        }
+        const visibleW =
+          Math.min(oBox.x + oBox.width, lBox.x + lBox.width) - Math.max(oBox.x, lBox.x);
+        const visibleH =
+          Math.min(oBox.y + oBox.height, lBox.y + lBox.height) - Math.max(oBox.y, lBox.y);
+        expect(visibleW, `visible overview width >= 360 at ${label}`).toBeGreaterThanOrEqual(359);
+        expect(visibleH, `visible overview height >= 240 at ${label}`).toBeGreaterThanOrEqual(239);
+        expect(oBox.y + oBox.height, `no bottom clipping at ${label}`).toBeLessThanOrEqual(
+          lBox.y + lBox.height + 1,
+        );
+        const gap =
+          expectedEdge === "right"
+            ? Math.round(nBox.x - (oBox.x + oBox.width))
+            : Math.round(nBox.y - (oBox.y + oBox.height));
+        expect(gap, `pane-to-dock gap at ${label}`).toBeGreaterThanOrEqual(5);
+        expect(gap, `pane-to-dock gap at ${label}`).toBeLessThanOrEqual(7);
+        return place;
+      };
+
+      // Sweep desktop widths at 760px and 700px tall (including item 1 at 1100×700, 1024×760, 1024×700 where a
+      // wrapped header pushes panes off the bottom unless side-dock candidates are judged by probed header height).
+      for (const [width, height] of [
+        [1440, 760],
+        [1200, 760],
+        [1100, 700],
+        [1024, 760],
+        [1024, 700],
+        [992, 760],
+        [912, 760],
+        [908, 760],
+        [768, 760],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        await app.stable();
+        await checkVisible(`${width}x${height}`, "right");
       }
 
-      // At the tight right-dock edge (912px), dock maximise still works (not refused as onePane).
+      // At 1024×700 on item 1, notes must not cut off overview at the bottom and must not oscillate.
+      await page.setViewportSize({ width: 1024, height: 700 });
+      await app.stable();
+      const settledPlace = await checkVisible("1024x700 settled", "right");
+      await page.waitForTimeout(150);
+      expect(await notes.getAttribute("data-dock")).toBe(settledPlace);
+
+      // At 912×760, dock maximise still works (not refused as onePane).
       await page.setViewportSize({ width: 912, height: 760 });
       await app.stable();
       await expect(layout).not.toHaveClass(/is-one-pane/);
@@ -171,7 +202,7 @@ test.describe("curated page with docks (loan-review)", () => {
       await page.keyboard.press("Escape");
       await expect(notes).not.toHaveAttribute("data-zoomed", "true");
 
-      // Move notes to bottom: two-pass solve measures the wrapped header height at 1024px wide and floats when short.
+      // Move notes to bottom: verify visible height >= 240 and 6px gap across heights, floating when short.
       await page.setViewportSize({ width: 1024, height: 980 });
       await app.stable();
       await notes.getByRole("button", { name: /Dock position/ }).click();
@@ -181,24 +212,67 @@ test.describe("curated page with docks (loan-review)", () => {
       for (const height of [980, 920, 860, 760, 620]) {
         await page.setViewportSize({ width: 1024, height });
         await app.stable();
-        await expect(layout, `no onePane at 1024x${height}`).not.toHaveClass(/is-one-pane/);
-        const place = await notes.getAttribute("data-dock");
-        const oBox = (await overview.boundingBox())!;
-        const nBox = (await notes.boundingBox())!;
-        if (place === "bottom") {
-          expect(oBox.width, `overview width >= 360 at 1024x${height}`).toBeGreaterThanOrEqual(359);
-          expect(oBox.height, `overview height >= 240 at 1024x${height}`).toBeGreaterThanOrEqual(
-            239,
-          );
-          const gap = Math.round(nBox.y - (oBox.y + oBox.height));
-          expect(gap, `pane-to-bottom-dock gap at 1024x${height}`).toBeGreaterThanOrEqual(5);
-          expect(gap, `pane-to-bottom-dock gap at 1024x${height}`).toBeLessThanOrEqual(7);
-        }
+        await checkVisible(`1024x${height}`, "bottom");
       }
-      // At 1024×620, wrapped header + tabs + overview min (240) + bottom dock min (260) overflows -> floats cleanly.
       await expect(notes).toHaveAttribute("data-dock", "float");
     });
   }
+
+  test("moving a dock to the opposite edge updates pane margins immediately without a resize, in LTR and RTL", async ({
+    app,
+    page,
+  }) => {
+    const margins = async () => {
+      const o = (await page.locator('section[data-pane="overview"]').boundingBox())!;
+      const l = (await page.locator(".jali-layout").boundingBox())!;
+      return {
+        left: Math.round(o.x - l.x),
+        right: Math.round(l.x + l.width - (o.x + o.width)),
+        top: Math.round(o.y - l.y),
+        bottom: Math.round(l.y + l.height - (o.y + o.height)),
+      };
+    };
+    const moveTo = async (label: string) => {
+      const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+      await notes.getByRole("button", { name: /Dock position/ }).click();
+      await page.getByRole("menuitemradio", { name: label }).click();
+      await app.stable();
+    };
+
+    // LTR: rail on left.
+    await openOverview(page, "?page=loan-review&item=4&tab=overview", { width: 1440, height: 900 });
+    await app.stable();
+    await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
+    await app.stable();
+    // Right dock: pane sits flush to layout right edge (0px -> 6px gap to dock), 6px from rail on left.
+    expect(await margins()).toEqual({ left: 6, right: 0, top: 6, bottom: 6 });
+
+    // Move right -> left without resizing: pane immediately restores 6px right margin inside `.jali-layout`!
+    await moveTo("Dock left");
+    expect(await margins()).toEqual({ left: 6, right: 6, top: 6, bottom: 6 });
+
+    // Move left -> right without resizing: pane immediately drops right margin back to 0 (6px gap to right dock)!
+    await moveTo("Dock right");
+    expect(await margins()).toEqual({ left: 6, right: 0, top: 6, bottom: 6 });
+
+    // Move right -> bottom -> top without resizing: bottom margin updates immediately (0 -> 6)!
+    await moveTo("Dock bottom");
+    expect(await margins()).toEqual({ left: 6, right: 6, top: 6, bottom: 0 });
+    await moveTo("Dock top");
+    expect(await margins()).toEqual({ left: 6, right: 6, top: 6, bottom: 6 });
+
+    // RTL: rail sits on the right.
+    await openOverview(page, "?page=loan-review&item=4&tab=overview&dir=rtl", {
+      width: 1440,
+      height: 900,
+    });
+    await app.stable();
+    // Dock starts open on top from personal storage; move to right (beside RTL rail) then left (direct dock edge).
+    await moveTo("Dock right");
+    expect(await margins()).toEqual({ left: 6, right: 6, top: 6, bottom: 6 });
+    await moveTo("Dock left");
+    expect(await margins()).toEqual({ left: 0, right: 6, top: 6, bottom: 6 });
+  });
 
   test("directional focus (⌘K ⌘arrows) moves accurately between curated page panes and docks", async ({
     app,
@@ -206,7 +280,7 @@ test.describe("curated page with docks (loan-review)", () => {
   }) => {
     await openOverview(page, "?page=loan-review&item=4&tab=overview", { width: 1440, height: 900 });
     await app.stable();
-    await page.getByRole("button", { name: "Toggle Notes dock" }).click();
+    await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
     const notes = page.locator('aside.jali-dock[data-pane="notes"]');
     const overview = page.locator('section[data-pane="overview"]');
     await expect(notes).toHaveAttribute("data-dock", "right");
