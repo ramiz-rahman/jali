@@ -120,6 +120,8 @@ export interface JaliStore {
    * change) is said, and ending it puts back the arrangement from just before it began.
    */
   measure(measured: Measurement): void;
+  /** What the dock frame measured of the whole page (minus inset), synchronously before paint. */
+  measurePage(area: { width: number; height: number }): void;
   subscribe(fn: () => void): () => void;
   model(): Model;
   ctx(): LayoutContext;
@@ -378,6 +380,7 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
       layout: s.layout,
       view: s.view,
       area: s.area,
+      ...(s.pageArea ? { pageArea: s.pageArea } : {}),
       ctx: ctxOf(s),
       env,
       titles: s.titles,
@@ -439,6 +442,12 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
       )
         store.set({ area, dir, hinge });
       onePane.measured();
+    },
+    measurePage: (pageArea) => {
+      if (life.ended()) return;
+      const cur = state.pageArea;
+      if (!cur || cur.width !== pageArea.width || cur.height !== pageArea.height)
+        store.set({ pageArea });
     },
     ctx,
     snapshot: () => snapshotOf(state),

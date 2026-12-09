@@ -12,6 +12,7 @@ import {
   JaliRoot,
   JaliView,
   PaneHeaderActions,
+  definePage,
   definePane,
   useActivity,
   usePaneState,
@@ -428,5 +429,111 @@ describe("React docks", () => {
     expect(inspectorEl.dataset.zoomed).toBe("true");
     expect(inspectorEl.dataset.covered).toBeUndefined();
     expect(inspectorEl.inert).toBe(false);
+  });
+
+  it("wraps a curated page (Rail, Header, PageTabs, Panes) inside the dock frame and covers it when a dock maximises (Phase 1)", () => {
+    const Icon = () => <svg aria-hidden />;
+    const page = definePage({
+      id: "review",
+      name: "Review",
+      itemNoun: "item",
+      roles: [
+        { id: "overview", label: "Overview", priority: "primary", icon: Icon },
+        { id: "details", label: "Details", priority: "supporting", icon: Icon },
+      ],
+      home: "overview",
+      firstItem: 1,
+      chrome: { width: 272, height: 100 },
+      Rail: ({ item }) => <nav data-testid="page-rail">Rail {item}</nav>,
+      Header: ({ item }) => <header data-testid="page-header">Header {item}</header>,
+      build: (id: number) =>
+        row(
+          pane(work({ id }), { id: "overview", role: "overview" }),
+          pane(work({ id: id + 10 }), { id: "details", role: "details" }),
+        ),
+      bind: (id: number) => ({ overview: work({ id }), details: work({ id: id + 10 }) }),
+    });
+
+    const jali = createJali({
+      panes: [work, assistant, inspector],
+      page,
+      features: [
+        docks([
+          dock("assistant", assistant({}), {
+            at: "right",
+            places: ["left", "right", "bottom", "float"],
+          }),
+          dock("inspector", inspector({}), {
+            at: "bottom",
+            places: ["bottom", "float"],
+          }),
+        ]),
+      ],
+      storage: memoryStorage(),
+      size: { width: 1200, height: 800 },
+      moveFocus: false,
+    });
+
+    const { container } = render(
+      <JaliRoot jali={jali}>
+        <JaliView />
+      </JaliRoot>,
+    );
+
+    act(() => {
+      storeOf(jali).measurePage({ width: 1200, height: 800 });
+      storeOf(jali).set({ area: { width: 600, height: 680 } });
+      jali.docks.open("assistant");
+      jali.docks.open("inspector");
+    });
+
+    // Docks sit as siblings of `.jali-dock-content` (which holds Rail, Header, PageTabs and Panes), NOT inside `<Panes>`.
+    const frame = container.querySelector<HTMLElement>(".jali-dock-frame")!;
+    const content = container.querySelector<HTMLElement>(".jali-dock-content")!;
+    const dockEl = container.querySelector<HTMLElement>('.jali-dock[data-pane="assistant"]')!;
+    expect(frame).not.toBeNull();
+    expect(content.contains(screen.getByTestId("page-rail"))).toBe(true);
+    expect(content.contains(screen.getByTestId("page-header"))).toBe(true);
+    expect(content.contains(container.querySelector(".jali-page-tabs"))).toBe(true);
+    expect(content.contains(dockEl)).toBe(false);
+    expect(frame.contains(dockEl)).toBe(true);
+
+    // Content shrinks by inset (6) + dock size + gap (6) on each occupied edge: right = 6 + 320 + 6 = 332, bottom = 6 + 240 + 6 = 252.
+    expect(content.style.right).toBe("332px");
+    expect(content.style.bottom).toBe("252px");
+    expect(content.style.left).toBe("0px");
+    expect(content.style.top).toBe("0px");
+
+    // Side dock runs the sheet's full height (800px), owning the bottom-right corner.
+    expect(dockEl.style.height).toBe("800px");
+
+    // Maximising a dock covers and makes the entire curated page (Rail, Header, Tabs, Panes) inert.
+    act(() => void jali.actions.toggleZoom("assistant"));
+    expect(content.dataset.covered).toBe("true");
+    expect(content.inert).toBe(true);
+    expect(dockEl.style.width).toBe("1200px");
+    expect(dockEl.style.height).toBe("800px");
+
+    // Restoring un-covers the curated page.
+    act(() => void jali.actions.toggleZoom("assistant"));
+    expect(content.dataset.covered).toBeUndefined();
+    expect(content.inert).toBe(false);
+  });
+
+  it("renders no dock frame wrapper when docks() is not enabled (0 overhead for layout-only apps)", () => {
+    const jali = createJali({
+      panes: [work],
+      layout: row(pane(work({ id: 1 }), { id: "w1" })),
+      storage: memoryStorage(),
+      size: { width: 1000, height: 700 },
+      moveFocus: false,
+    });
+    const { container } = render(
+      <JaliRoot jali={jali}>
+        <JaliView />
+      </JaliRoot>,
+    );
+    expect(container.querySelector(".jali-dock-frame")).toBeNull();
+    expect(container.querySelector(".jali-dock-content")).toBeNull();
   });
 });

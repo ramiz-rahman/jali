@@ -108,6 +108,7 @@ const KNOWN: Record<string, readonly string[]> = {
     "build",
     "bind",
     "firstItem",
+    "chrome",
     "Rail",
     "Header",
   ],

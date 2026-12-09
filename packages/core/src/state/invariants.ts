@@ -21,7 +21,8 @@ function paneCapOf(s: Pick<UiState, "settings" | "presetPanes" | "layout">): num
   return Math.max(s.settings.paneCap, ids.filter((id) => live.has(id)).length);
 }
 
-const areaOf = (env: Env, s: UiState) => env.docks?.area(s, env) ?? s.area;
+const areaOf = (env: Env, s: UiState) =>
+  s.page && s.pageArea ? s.area : (env.docks?.area(s, env) ?? s.area);
 
 /** The fitter's context for `s`. */
 export const contextOf = (env: Env, s: UiState): LayoutContext => ({
@@ -88,7 +89,8 @@ const KEPT: readonly ((env: Env, prev: UiState, next: UiState) => UiState)[] = [
 ];
 
 /** On a phone (Single view) the address stays as it was: widen, and the arrangement comes back (19 Nov 2026). */
-const pastPhone = (env: Env, s: UiState) => s.area.width >= (env.phone?.below ?? PHONE_BELOW);
+const pastPhone = (env: Env, s: UiState) =>
+  (s.pageArea ?? s.area).width >= (env.phone?.below ?? PHONE_BELOW);
 
 /**
  * Size and cap changes come from outside the layout, so they refit it. A refit's folds are part of what is on screen,

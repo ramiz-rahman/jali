@@ -372,6 +372,12 @@ function pickFloating(
   };
 }
 
+/** Declared chrome minimum `{ width, height }` for the active curated page, or zeros on a free layout. */
+function pageChrome(s: UiState, env: Env): { width: number; height: number } {
+  const c = s.page ? env.page?.chrome : undefined;
+  return { width: Math.max(0, c?.width ?? 0), height: Math.max(0, c?.height ?? 0) };
+}
+
 /** Resolve all docks' positions, splitters, floating/sheet state, and the layout's remaining middle rect. */
 export function resolveDocks(
   defs: readonly DockDefinition[],
@@ -379,7 +385,7 @@ export function resolveDocks(
   s: UiState,
   env: Env,
 ): DocksLayout {
-  const { area } = s;
+  const area = s.pageArea ?? s.area;
   const gap = env.spacing.gap;
   const openNonPopped = defs.filter((d) => state.byId[d.id]?.open && !state.byId[d.id]?.poppedOut);
   const poppedOut = defs
@@ -395,8 +401,11 @@ export function resolveDocks(
 
   const { edges, explicitFloat } = collectEdgeCandidates(defs, state, area, env);
   const minLayout = layoutMinimum(s, env);
-  const sideFit = fitPair(edges.left, edges.right, area.width - minLayout.width, gap);
-  const barFit = fitPair(edges.top, edges.bottom, area.height - minLayout.height, gap);
+  const chrome = pageChrome(s, env);
+  const minW = minLayout.width + chrome.width;
+  const minH = minLayout.height + chrome.height;
+  const sideFit = fitPair(edges.left, edges.right, area.width - minW, gap);
+  const barFit = fitPair(edges.top, edges.bottom, area.height - minH, gap);
   const placed = placeSlots([...sideFit.kept, ...barFit.kept], area, gap);
   const floating = pickFloating(
     defs,
@@ -407,8 +416,8 @@ export function resolveDocks(
     env,
   );
   const room = {
-    width: area.width - minLayout.width - gap,
-    height: area.height - minLayout.height - gap,
+    width: area.width - minW - gap,
+    height: area.height - minH - gap,
   };
   return { ...placed, floating, sheet: null, poppedOut, zoomed, room };
 }
@@ -434,9 +443,11 @@ export function dockFocusOrder(resolved: DocksLayout, layoutVisible: readonly No
 function focusBoxesOf(
   resolved: DocksLayout,
   layoutBoxes: ReadonlyMap<NodeId, Rect>,
+  chrome?: { width?: number | undefined; height?: number | undefined },
 ): Map<NodeId, Rect> {
   const boxes = new Map<NodeId, Rect>();
-  const { x: ox, y: oy } = resolved.middle;
+  const ox = resolved.middle.x + Math.max(0, chrome?.width ?? 0);
+  const oy = resolved.middle.y + Math.max(0, chrome?.height ?? 0);
   for (const [id, r] of layoutBoxes) {
     boxes.set(id, { x: r.x + ox, y: r.y + oy, width: r.width, height: r.height });
   }
@@ -452,14 +463,15 @@ function directionScore(dx: number, dy: number, dir: Edge): number | null {
   return primary + cross * 2;
 }
 
-/** Find the nearest target in `dir` across both layout panes (shifted by `middle`) and docked slots. */
+/** Find the nearest target in `dir` across both layout panes (shifted by `middle` + page chrome) and docked slots. */
 export function dockFocusDirection(
   resolved: DocksLayout,
   from: NodeId,
   dir: Edge,
   layoutBoxes: ReadonlyMap<NodeId, Rect>,
+  chrome?: { width?: number | undefined; height?: number | undefined },
 ): NodeId | undefined {
-  const boxes = focusBoxesOf(resolved, layoutBoxes);
+  const boxes = focusBoxesOf(resolved, layoutBoxes, chrome);
   const cur = boxes.get(from);
   if (!cur) return undefined;
   const cx = cur.x + cur.width / 2;

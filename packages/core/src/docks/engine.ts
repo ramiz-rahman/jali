@@ -161,12 +161,14 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
   const paneMap = new Map<NodeId, PaneNode>(syntheticPanes.map((p) => [p.id, p]));
 
   const docksOf = (s: UiState): DocksState => s.docks ?? readStored({ get: () => null }, defs);
+  const dockAreaOf = (s: UiState) => s.pageArea ?? s.area;
 
   let cachedKey: readonly unknown[] | undefined;
   let cachedLayout: DocksLayout | undefined;
   const resolveFor = (s: UiState, env: Env): DocksLayout => {
     const ds = docksOf(s);
-    const key = [ds, s.area.width, s.area.height, s.layout, s.view.zoomed];
+    const da = dockAreaOf(s);
+    const key = [ds, da.width, da.height, s.layout, s.view.zoomed, !!s.page];
     if (cachedKey && cachedLayout && key.every((v, i) => v === cachedKey![i])) return cachedLayout;
     cachedKey = key;
     cachedLayout = resolveDocks(defs, ds, s, env);
@@ -181,7 +183,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
   ): DockState => {
     const rec = docksOf(s).byId[def.id] ?? { open: def.open, at: def.at, order: 0 };
     const edge: DockEdge = rec.at === "float" ? "right" : rec.at;
-    const size = clampDockSize(def, edge, rec.size, s.area, env);
+    const size = clampDockSize(def, edge, rec.size, dockAreaOf(s), env);
     const place = effectivePlaceOf(def.id, rec, resolved);
     return Object.freeze({
       id: def.id,
@@ -362,7 +364,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       return r.slots.some((sl) => sl.edge === edge && sl.panes.includes(id));
     }
     const avail = edge === "left" || edge === "right" ? r.room.width : r.room.height;
-    return avail >= dockBounds(def, edge, s.area, env).min;
+    return avail >= dockBounds(def, edge, dockAreaOf(s), env).min;
   };
 
   const moveStep = (x: Snapshot, id: NodeId, place: DockEdge | "float"): Outcome => {
@@ -451,7 +453,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
   const resizeStep = (x: Snapshot, id: NodeId, size: number): Outcome =>
     patchDef(x, id, (def, cur, all) => {
       const edge: DockEdge = cur.at === "float" ? "right" : cur.at;
-      const clamped = clampDockSize(def, edge, size, x.s.area, x.env);
+      const clamped = clampDockSize(def, edge, size, dockAreaOf(x.s), x.env);
       if (cur.size === clamped) return null;
       return { ...all, byId: { ...all.byId, [id]: { ...cur, size: clamped } } };
     });
@@ -564,7 +566,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       store.apply((x) =>
         patchDef(x, id, (def, cur, all) => {
           const edge: DockEdge = cur.at === "float" ? "right" : cur.at;
-          const defSize = dockBounds(def, edge, x.s.area, x.env).def;
+          const defSize = dockBounds(def, edge, dockAreaOf(x.s), x.env).def;
           if (cur.size === undefined || cur.size === defSize) return null;
           return { ...all, byId: { ...all.byId, [id]: { ...cur, size: undefined } } };
         }),
@@ -587,7 +589,12 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     moveFloat: (store, id, xPos, yPos) =>
       store.apply((x) =>
         patchDef(x, id, (def, cur, all) => {
-          const box = floatingRect(def, { ...cur, floatAt: { x: xPos, y: yPos } }, x.s.area, x.env);
+          const box = floatingRect(
+            def,
+            { ...cur, floatAt: { x: xPos, y: yPos } },
+            dockAreaOf(x.s),
+            x.env,
+          );
           if (cur.floatAt?.x === box.x && cur.floatAt?.y === box.y) return null;
           return {
             ...all,
@@ -619,7 +626,13 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     },
     dir: (x, dir: Edge): ViewState | null => {
       const boxes = new Map(x.m.flat.panes.filter((b) => !b.hidden).map((b) => [b.id, b.rect]));
-      const next = dockFocusDirection(resolveFor(x.s, x.env), x.s.view.focused!, dir, boxes);
+      const next = dockFocusDirection(
+        resolveFor(x.s, x.env),
+        x.s.view.focused!,
+        dir,
+        boxes,
+        x.s.page ? x.env.page?.chrome : undefined,
+      );
       return next ? core.focus(x.s.view, next, x.ctx) : null;
     },
     zoom: (x, id) => {

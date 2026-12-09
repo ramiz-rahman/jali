@@ -6,7 +6,7 @@
  */
 import { coreDocks, dock, type DockDefinition, type Feature } from "@jali/core/adapter";
 import type { ReactParts } from "../features/feature-parts";
-import { DocksLayer } from "./DocksLayer";
+import { DockFrame } from "./DocksLayer";
 
 export { dock };
 export type {
@@ -24,6 +24,6 @@ export type {
 export function docks(list: readonly DockDefinition[]): Feature {
   return {
     ...coreDocks(list),
-    parts: { docks: DocksLayer } satisfies Pick<ReactParts, "docks">,
+    parts: { docks: DockFrame } satisfies Pick<ReactParts, "docks">,
   };
 }

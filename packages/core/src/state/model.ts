@@ -139,6 +139,8 @@ export interface ModelInput {
   layout: Layout;
   view: ViewState;
   area: { width: number; height: number };
+  /** Whole-page usable area (when docks wrap a page); sets the phone breakpoint for the whole window. */
+  pageArea?: { width: number; height: number };
   ctx: LayoutContext;
   env: Env;
   /** Titles panes set from their data (useTitle). */
@@ -164,6 +166,7 @@ export function buildModel({
   layout,
   view,
   area,
+  pageArea,
   ctx,
   env,
   titles,
@@ -247,14 +250,15 @@ export function buildModel({
     folded: resolved.shelf.filter((e) => e.reason === "folded").map((e) => e.paneId),
     off: flat.panes.filter((b) => b.hidden === "off").map((b) => b.id),
     onScreen: panes.filter((p) => !flat.panes.some((b) => b.id === p.id && b.hidden === "off")),
-    // Phone width (env.phone.below, default 600), or a pane that can't fit even folded.
+    // Phone width (env.phone.below, default 600, using the whole page when wrapped), or a pane that can't fit even folded.
     onePane:
-      area.width > 0 &&
-      (area.width < (env.phone?.below ?? PHONE_BELOW) ||
+      (pageArea ?? area).width > 0 &&
+      ((pageArea ?? area).width < (env.phone?.below ?? PHONE_BELOW) ||
         // A pane in a row that scrolls runs past the edge by design: it is cut to its strip, not too wide.
-        resolved.panes.some(
-          (b) => !b.hidden && !b.clip && b.rect.x + b.rect.width > area.width + 0.5,
-        )),
+        (area.width > 0 &&
+          resolved.panes.some(
+            (b) => !b.hidden && !b.clip && b.rect.x + b.rect.width > area.width + 0.5,
+          ))),
   };
   const current = () => currentPane(model, view);
   // A fold splits the layout: a pane each side of it, presented as the one-pane chrome with two panes.
@@ -299,6 +303,8 @@ export function modelCache() {
       input.view.scroll,
       input.area.width,
       input.area.height,
+      input.pageArea?.width,
+      input.pageArea?.height,
       input.env.kinds.version(),
       input.env.page,
       input.env.phone?.below,

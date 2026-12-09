@@ -375,7 +375,14 @@ A curated page about one item (a loan application), framework-free. In React, `d
 <Param name="build" type="(item: I) => LayoutInput" required>Split view's designed layout. Every view is in the tree, as a pane whose `id` and `role` are the view's id; those not shown at first are `hidden`.</Param>
 <Param name="bind" type="(item: I) => Record<string, ObjectRef>" required>What each view shows for an item. Another item swaps these in place. It runs inside every page action, so it answers at once: it names objects, and their panes load them. Ids only your data knows are read before `createJali` (see [Curated pages](/learn/curated-pages#when-a-views-object-comes-from-your-data)).</Param>
 <Param name="firstItem" type="I" required>The item the page opens on. Its type (number or string) is the type of every item id the page is given: a link's `"4"` comes back as `4` when `firstItem` is a number.</Param>
+<Param name="chrome" type="PageChrome">Declared minimum room `{ width, height }` for this page's own chrome (Rail, Header, PageTabs) when docks wrap the whole page. Declared rather than measured so wrapping headers never feed back into dock fitting.</Param>
 </Params>
+
+</Entry>
+
+<Entry name="PageChrome" kind="type" from="jali-layout" signature={`interface PageChrome { width?: number; height?: number }`} compact>
+
+Declared minimum room `{ width, height }` in pixels for a curated page's chrome (Rail, Header, PageTabs) beside docks.
 
 </Entry>
 

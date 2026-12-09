@@ -1,5 +1,6 @@
 import {
   hostFor,
+  observeResize,
   paneDomId,
   type DockDefinition,
   type DockEdge,
@@ -9,8 +10,17 @@ import {
   type NodeId,
   type PaneNode,
 } from "@jali/core/adapter";
-import { memo, useEffect, useMemo, useRef, type CSSProperties, type PointerEvent } from "react";
+import {
+  memo,
+  useEffect,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useHydrated } from "../state/ssr";
 import { flag } from "../dom/attrs";
 import { partOf } from "../features/feature-parts";
@@ -21,7 +31,7 @@ import { createHeaderSlot } from "../pane/header-slot";
 import { useInert } from "../pane/inert";
 import { usePoppedOut } from "../pane/popped";
 import { useStore } from "../state/context";
-import { useUi } from "../state/select";
+import { useGeometry, useUi } from "../state/select";
 import { DockDivider } from "./DockDivider";
 import { DockHeader } from "./DockHeader";
 import { startPointerDrag } from "./drag";
@@ -330,12 +340,12 @@ const DockPane = /* @__PURE__ */ memo(function DockPane({
 });
 
 /** Renders all open edge, floating, and phone-sheet docks and their window splitters. */
-export function DocksLayer({ docks }: { docks: DocksLayout }) {
+function DocksLayer({ docks }: { docks: DocksLayout }) {
   const store = useStore();
   const engine = store.env.docks;
   const docksState = useUi((s) => s.docks);
   const view = useUi((s) => s.view);
-  const area = useUi((s) => s.area);
+  const area = useUi((s) => s.pageArea ?? s.area);
   const fullScreen = useUi((s) => s.fullScreen);
   if (!engine || !docksState) return null;
 
@@ -372,5 +382,68 @@ export function DocksLayer({ docks }: { docks: DocksLayout }) {
         );
       })}
     </>
+  );
+}
+
+function pageContentStyle(
+  docks: DocksLayout | undefined,
+  inset: number,
+  gap: number,
+): CSSProperties | undefined {
+  if (!docks || docks.sheet || !docks.slots.length) return undefined;
+  const used = (edge: DockEdge) => {
+    const sl = docks.slots.find((s) => s.edge === edge);
+    return sl ? inset + sl.size + gap : 0;
+  };
+  return {
+    left: used("left"),
+    top: used("top"),
+    right: used("right"),
+    bottom: used("bottom"),
+  };
+}
+
+function usePageArea(store: JaliStore) {
+  const ref = useRef<HTMLDivElement>(null);
+  useIsomorphicLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const { inset } = store.env.spacing;
+    const measure = () => {
+      const width = Math.max(0, Math.floor(el.clientWidth - inset * 2));
+      const height = Math.max(0, Math.floor(el.clientHeight - inset * 2));
+      // Leave `pageArea` unset in unmeasured environments (jsdom 0×0) so tests setting `area` keep working.
+      if (width > 0 || height > 0 || store.get().pageArea) store.measurePage({ width, height });
+    };
+    measure();
+    return observeResize(el, measure);
+  }, [store]);
+  return ref;
+}
+
+/** Wraps the whole page (curated page or free layout) so docks sit around Rail, Header, PageTabs and Panes. */
+export function DockFrame({ children }: { children: ReactNode }) {
+  const store = useStore();
+  const m = useGeometry();
+  const isPage = useUi((s) => !!s.page);
+  const fullScreen = useUi((s) => s.fullScreen);
+  const dockFull = useUi((s) => !!s.fullScreen && !!store.env.docks?.open(s, s.fullScreen));
+  const frameRef = usePageArea(store);
+  const covered = !!m.docks?.zoomed || dockFull;
+  const contentRef = useInert(covered);
+  const { inset, gap } = store.env.spacing;
+  const style = isPage ? pageContentStyle(m.docks, inset, gap) : undefined;
+  return (
+    <div ref={frameRef} className="jali-dock-frame" data-full-screen={flag(!!fullScreen)}>
+      <div
+        ref={contentRef}
+        className="jali-dock-content"
+        style={style}
+        data-covered={flag(covered)}
+      >
+        {children}
+      </div>
+      {m.docks ? <DocksLayer docks={m.docks} /> : null}
+    </div>
   );
 }

@@ -49,10 +49,12 @@ function innerBox(
   area: { width: number; height: number },
   inset: number,
   single: boolean,
-  switcherH: number,
+  page: boolean,
   mid: { x: number; y: number; width: number; height: number } | undefined,
 ): LayoutBox {
   if (single) {
+    // On a phone the page tabs already choose the view, so a curated page has no pane switcher under them.
+    const switcherH = page ? 0 : SWITCHER_H;
     return {
       left: 0,
       top: switcherH,
@@ -60,8 +62,10 @@ function innerBox(
       height: Math.max(0, area.height + inset * 2 - switcherH),
     };
   }
-  return mid
-    ? { left: inset + mid.x, top: inset + mid.y, width: mid.width, height: mid.height }
+  // On a curated page, docks wrap the whole page around <Panes>, so `area` is already the panes' own box.
+  const box = page ? undefined : mid;
+  return box
+    ? { left: inset + box.x, top: inset + box.y, width: box.width, height: box.height }
     : { left: inset, top: inset, width: area.width, height: area.height };
 }
 
@@ -70,9 +74,7 @@ export function placement(m: ModelGeometry, view: ViewState, input: PlacementInp
   const single = m.onePane;
   const presentation: Presentation = single ? "onePane" : "tiled";
   const { inset, gap } = m.env.spacing;
-  // On a phone the page tabs already choose the view, so a curated page has no pane switcher under them.
-  const switcherH = page ? 0 : SWITCHER_H;
-  const inner = innerBox(area, inset, single, switcherH, m.docks?.middle);
+  const inner = innerBox(area, inset, single, page, m.docks?.middle);
   // One pane on screen, tiled: full-bleed and quiet, as a plain tab strip would be. Not a maximised pane: the others
   // are behind it, and it needs its Restore. Not while an edge dock is open beside it.
   const alone =
