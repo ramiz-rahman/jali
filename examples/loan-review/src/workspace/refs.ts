@@ -21,6 +21,7 @@ export const KIND = {
   overview: "review-overview",
   record: "review-record",
   list: "review-related",
+  notes: "review-notes",
 } as const;
 
 /** The icon a link to a table's rows shows. Its word for them is the table's (model/book.ts: `noun`). */

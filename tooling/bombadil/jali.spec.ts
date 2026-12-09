@@ -80,29 +80,41 @@ const panes = extract((state): Box[] => {
     .sort((a, b) => (a.id < b.id ? -1 : 1));
 });
 
+/** Room dimensions: on a curated page, the layout's own box (rail/header collapse changes it without resizing the window). */
+const roomSize = (layout: Element | null, page: string | null, win: Window) => {
+  const box = page && layout ? layout.getBoundingClientRect() : null;
+  return {
+    w: box ? Math.round(box.width) : win.innerWidth,
+    h: box ? Math.round(box.height) : win.innerHeight,
+  };
+};
+
 /** What decides the arrangement: the address and the window (DECISIONS, 17 Nov: "a width always gives the same
  *  arrangement"), and the view state the address doesn't carry. */
-const room = extract((state) => ({
-  search: state.window.location.search,
-  w: state.window.innerWidth,
-  h: state.window.innerHeight,
-  // At phone width (Single view) the switcher moves focus and leaves the address alone (DECISIONS, 17 Nov): the pane
-  // shown there follows focus, so focus is part of the room.
-  single: state.document.querySelector(".jali-switcher")
-    ? (state.document.querySelector<HTMLElement>("section[data-pane][data-focused]")?.dataset
-        .pane ?? null)
-    : null,
-  // Maximise is in the address, but the address is written in 250 ms slots (url/sync.ts): read from the DOM.
-  zoomed:
-    state.document.querySelector<HTMLElement>("section[data-pane][data-zoomed]")?.dataset.pane ??
-    null,
-  // Full screen is view state the address doesn't keep (a reload leaves it).
-  full:
-    state.document.querySelector<HTMLElement>("section[data-pane][data-full-screen]")?.dataset
-      .pane ?? null,
-  // A curated page's Single or Split view is the person's saved choice, not part of the link (DECISIONS, 19 Nov).
-  page: state.document.querySelector(".jali-layout")?.getAttribute("data-page") ?? null,
-}));
+const room = extract((state) => {
+  const layout = state.document.querySelector(".jali-layout");
+  const page = layout?.getAttribute("data-page") ?? null;
+  return {
+    search: state.window.location.search,
+    ...roomSize(layout, page, state.window),
+    // At phone width (Single view) the switcher moves focus and leaves the address alone (DECISIONS, 17 Nov): the pane
+    // shown there follows focus, so focus is part of the room.
+    single: state.document.querySelector(".jali-switcher")
+      ? (state.document.querySelector<HTMLElement>("section[data-pane][data-focused]")?.dataset
+          .pane ?? null)
+      : null,
+    // Maximise is in the address, but the address is written in 250 ms slots (url/sync.ts): read from the DOM.
+    zoomed:
+      state.document.querySelector<HTMLElement>("section[data-pane][data-zoomed]")?.dataset.pane ??
+      null,
+    // Full screen is view state the address doesn't keep (a reload leaves it).
+    full:
+      state.document.querySelector<HTMLElement>("section[data-pane][data-full-screen]")?.dataset
+        .pane ?? null,
+    // A curated page's Single or Split view is the person's saved choice, not part of the link (DECISIONS, 19 Nov).
+    page,
+  };
+});
 
 /** Panes slide for 180 ms after a reshape (`.is-reshaping`, workspace.css): rects read then are mid-flight. */
 const reshaping = extract((state) => !!state.document.querySelector(".jali-layout.is-reshaping"));

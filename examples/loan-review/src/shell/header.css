@@ -361,6 +361,18 @@
     border-left: 0;
   }
 }
+/* Narrowed further on desktop (for instance beside a right dock): keep decision buttons and facts inside the header. */
+@container item-head (max-width: 540px) {
+  .item-head:not([data-compact]) .item-state {
+    margin-left: 0;
+  }
+  .item-head:not([data-compact]) .lr-decide {
+    flex-wrap: wrap;
+  }
+  .item-head:not([data-compact]) .item-facts dd {
+    white-space: normal;
+  }
+}
 
 /* Collapsed: one line. The photo, who and where it stands, the amount (the first to go when narrow), the decision.
    The boxes in between dissolve, so their parts line up with the rest, in the order set here. */

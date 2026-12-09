@@ -18,6 +18,7 @@ import "./styles/links.css";
 import "./styles/marks.css";
 import "./styles/figures.css";
 import "./panes/overview/overview.css";
+import "./panes/notes/notes.css";
 import "@fontsource/be-vietnam-pro/latin-400.css";
 import "@fontsource/be-vietnam-pro/latin-500.css";
 import "@fontsource/be-vietnam-pro/latin-600.css";

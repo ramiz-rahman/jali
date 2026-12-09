@@ -5,8 +5,9 @@
  */
 import { createJali, type Jali, type JaliOptions } from "jali-layout";
 import { defaultFeatures } from "jali-layout/features";
+import { dock, docks } from "jali-layout/docks";
 import { makerCommand } from "@jali-examples/shared/maker/maker";
-import { loanReviewKinds } from "./kinds";
+import { loanReviewKinds, notesKind } from "./kinds";
 import { chromeCommands } from "./commands";
 import type { Parties } from "../data/parties";
 import { LOAN_REVIEW, loanReviewPage } from "./page";
@@ -17,7 +18,17 @@ export const loanReviewOptions = (parties: Parties) =>
   ({
     panes: loanReviewKinds,
     page: loanReviewPage(parties),
-    features: defaultFeatures(),
+    features: [
+      ...defaultFeatures(),
+      docks([
+        dock("notes", notesKind({}), {
+          at: "right",
+          places: ["left", "right", "bottom", "top", "float"],
+          size: { min: 260, default: 340, max: 0.45 },
+          label: "Reviewer notes",
+        }),
+      ]),
+    ],
     commands: [...chromeCommands, makerCommand],
     name: LOAN_REVIEW.name,
     storage: "loan-review",
