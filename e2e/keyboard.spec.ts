@@ -118,5 +118,18 @@ test.describe("Keyboard ladder", () => {
     await expect(queue.getByRole("option", { selected: true })).toBeFocused();
     await page.keyboard.press("j");
     await expect(page).not.toHaveURL(/item=4&/);
+
+    // Both F6 and ⇧F6 leave the queue rail back into a pane (never trapped).
+    await page.keyboard.press("F6");
+    await expect.poll(() => queue.evaluate((q) => q.contains(document.activeElement))).toBe(false);
+    await expect(page.locator('section[data-pane="application"]')).toHaveAttribute(
+      "data-focused",
+      "true",
+    );
+
+    await page.keyboard.press("Shift+F6");
+    await expect(queue.getByRole("option", { selected: true })).toBeFocused();
+    await page.keyboard.press("Shift+F6");
+    await expect.poll(() => queue.evaluate((q) => q.contains(document.activeElement))).toBe(false);
   });
 });

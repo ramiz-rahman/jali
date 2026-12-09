@@ -1,0 +1,51 @@
+/* Reviewer's notes dock: sits cleanly in light and dark themes beside Loan review's curated page. */
+.rv-notes {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 10px;
+  padding: 14px 16px 12px;
+  background: var(--lr-ground);
+  color: var(--text);
+}
+.rv-notes-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rv-notes-kicker {
+  font-size: var(--type-caption);
+  color: var(--text-3);
+}
+.rv-notes-who {
+  font-size: var(--type-name);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rv-notes-field {
+  flex: 1;
+  min-height: 96px;
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--jali-radius-control);
+  background: var(--island);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+}
+.rv-notes-field:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.rv-notes-foot {
+  font-size: var(--type-caption);
+  color: var(--text-3);
+}

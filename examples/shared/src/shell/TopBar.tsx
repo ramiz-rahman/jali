@@ -93,11 +93,12 @@ function DockToggle() {
     });
   }, [store, id]);
   if (!id) return null;
+  const label = id[0]!.toUpperCase() + id.slice(1);
   return (
     <IconButton
       onClick={() => store.docks.toggle(id)}
-      label="Toggle Scratchpad dock"
-      title="Scratchpad dock"
+      label={`Toggle ${label} dock`}
+      title={`${label} dock`}
       aria-pressed={open}
     >
       <SidebarSimpleIcon size={16} aria-hidden />

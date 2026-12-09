@@ -2,12 +2,18 @@
  * The review's pane kinds: Overview, and the record and list views the tabs and links open. Each view's reads pause
  * while its pane is out of sight: they ask Jali (`usePaused()`, data/hooks.ts).
  */
-import { FileTextIcon, LayoutIcon, LinkSimpleHorizontalIcon } from "@phosphor-icons/react";
+import {
+  FileTextIcon,
+  LayoutIcon,
+  LinkSimpleHorizontalIcon,
+  NotePencilIcon,
+} from "@phosphor-icons/react";
 import { definePane, type Pane } from "jali-layout/react";
 import { recordParams } from "@jali-examples/shared/panes/kinds/record";
 import { relatedIdentity } from "@jali-examples/shared/panes/kinds/related";
 import { KIND, listParams, recordTitle } from "./refs";
 import { ReviewListPane } from "../panes/list";
+import { ReviewerNotesPane } from "../panes/notes";
 import { OverviewPane } from "../panes/overview";
 import { ReviewRecordPane } from "../panes/record";
 
@@ -47,5 +53,20 @@ export const reviewListKind = definePane(KIND.list, {
   Component: ReviewListPane,
 });
 
+export const notesKind = definePane(KIND.notes, {
+  params: {},
+  title: () => "Reviewer notes",
+  icon: NotePencilIcon,
+  width: { min: 260 },
+  height: { min: 140 },
+  inRecent: false,
+  Component: ReviewerNotesPane,
+});
+
 /** The loan-review workspace's pane kinds. */
-export const loanReviewKinds: readonly Pane[] = [overviewKind, reviewRecordKind, reviewListKind];
+export const loanReviewKinds: readonly Pane[] = [
+  overviewKind,
+  reviewRecordKind,
+  reviewListKind,
+  notesKind,
+];

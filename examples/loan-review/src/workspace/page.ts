@@ -44,6 +44,21 @@ export function loanReviewPage(partiesOf: Parties) {
     );
   }
 
+  // Dev-only `?chrome=W,H` lets browser tests exercise an explicit `definePage({ chrome })` floor alongside measured chrome.
+  const declaredChrome = (() => {
+    if (!(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV) return undefined;
+    if (typeof location === "undefined") return undefined;
+    const raw = new URLSearchParams(location.search).get("chrome");
+    if (!raw) return undefined;
+    const [w, h] = raw.split(",").map(Number);
+    return Number.isFinite(w) || Number.isFinite(h)
+      ? {
+          ...(Number.isFinite(w) ? { width: w } : {}),
+          ...(Number.isFinite(h) ? { height: h } : {}),
+        }
+      : undefined;
+  })();
+
   return definePage({
     id: "loan-review",
     ...LOAN_REVIEW,
@@ -52,6 +67,7 @@ export function loanReviewPage(partiesOf: Parties) {
     build,
     bind,
     firstItem: 1,
+    ...(declaredChrome ? { chrome: declaredChrome } : {}),
     Rail: QueueRail,
     Header: ApplicationHeader,
   });
