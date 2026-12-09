@@ -182,7 +182,9 @@ export function searchWith(search: string, s: UrlState, k: UrlKeys, encode: Enco
   if (!s.page) q.set(k.layout, encode(s.layout));
   // The preset the layout came from, so a link marks the right one and Reset rebuilds it. Only beside a layout.
   if (!s.page && s.presetId) q.set(k.preset, s.presetId);
-  if (s.view.zoomed) q.set(k.zoom, zoomText(s, s.view.zoomed));
+  // Docks are personal and never written into the address (rule 12 / #122): only a layout pane's zoom goes in.
+  if (s.view.zoomed && core.tree.find(s.layout.root, s.view.zoomed))
+    q.set(k.zoom, zoomText(s, s.view.zoomed));
   if (!s.page) setScroll(q, k, s.view);
   const text = q.toString();
   return text ? `?${text}` : "";
