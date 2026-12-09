@@ -177,10 +177,12 @@ export type ActionName =
   | `dialogs.${keyof JaliDialogs}`
   | "setLayout";
 
-/** The pane `target` names: an id of a pane in the layout, or the pane showing that object (the focused one first). */
-export function paneFor(x: Snapshot, target: PaneTarget): NodeId | undefined {
+/** The pane `target` names: an id of a pane in the layout (or an open dock when `allowDock`), or the pane showing that
+ *  object (the focused one first). */
+export function paneFor(x: Snapshot, target: PaneTarget, allowDock = false): NodeId | undefined {
   const { s, m } = x;
-  if (typeof target === "string") return m.pane(target) ? target : undefined;
+  if (typeof target === "string")
+    return m.pane(target) || (allowDock && x.env.docks?.open(s, target)) ? target : undefined;
   if (checkRef(x.env.kinds, target, { known: false })) return undefined;
   const focused = m.pane(s.view.focused);
   const shows = (ref: ObjectRef) =>

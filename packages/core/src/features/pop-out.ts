@@ -132,10 +132,14 @@ function syncZoom(html: HTMLElement, win: Window) {
   if (html.style.zoom !== zoom) html.style.zoom = zoom;
 }
 
+/** Whether `pane` is currently present in `store` (either in the layout tree or as an open dock). */
+const hasPane = (store: JaliStore, pane: NodeId) =>
+  !!store.model().pane(pane) || !!store.env.docks?.open(store.get(), pane);
+
 /** Whether pane `pane` may pop out now: the browser can, the pane is there, and the instance allows it (else it says
  *  why). */
 function allowed(store: JaliStore, pane: NodeId) {
-  if (!can() || !store.model().pane(pane)) return false;
+  if (!can() || !hasPane(store, pane)) return false;
   const answer = gate(store, "popOut", pane);
   if (!answer.ok && answer.message) store.announce(answer.message);
   return answer.ok;
@@ -227,7 +231,7 @@ export function createPopOutWindow(
         return false;
       }
       // Stale: a newer request, the pane gone, or the instance stopped while the browser answered.
-      if (x.asked !== mine || !x.on || !store.model().pane(pane)) {
+      if (x.asked !== mine || !x.on || !hasPane(store, pane)) {
         win.close();
         return false;
       }
@@ -295,7 +299,7 @@ export function createPopOutWindow(
     // surface's window (pressed()) listen there too.
     const offSurface = store.dom.addSurface(root);
     // The pane leaving the instance closes its window; its title, theme and settings follow.
-    const offStore = store.subscribe(() => (store.model().pane(pane) ? sync() : self.close(store)));
+    const offStore = store.subscribe(() => (hasPane(store, pane) ? sync() : self.close(store)));
     const s: Session = {
       pane,
       win,

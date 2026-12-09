@@ -102,7 +102,11 @@ function buildCommands(env: Env): CommandDef[] {
       ? [
           {
             ...cmd("pane.pop_out", t.popOut, g.pane, "popOut"),
-            run: (u: JaliStore) => void popOut.open(u, u.get().view.focused!),
+            run: (u: JaliStore) => {
+              const id = u.get().view.focused!;
+              if (u.env.docks?.pane(id)) void u.jali.docks.move(id, "out");
+              else void popOut.open(u, id);
+            },
           },
         ]
       : []),

@@ -182,9 +182,10 @@ export function buildModel({
   const tucks = layout.overlay?.tucks ?? [];
   const tuckOf = (id: NodeId | undefined) => tucks.find((t) => t.pane === id);
   const stackOf = (id: NodeId | undefined) => (id ? core.tree.stackOf(layout.root, id) : undefined);
-  const paneLookup = (id: NodeId | undefined) =>
+  const paneLookup = (id: NodeId | undefined) => (id ? byId.get(id) : undefined);
+  const titlePane = (id: NodeId | undefined) =>
     id ? (byId.get(id) ?? env.docks?.pane(id)) : undefined;
-  const title = titleFn(env, paneLookup, titles);
+  const title = titleFn(env, titlePane, titles);
 
   const groups = new Map<NodeId, Group>();
   for (const box of resolved.panes) {
@@ -314,7 +315,9 @@ export function modelCache() {
       if (last.titles !== input.titles) {
         const { geometry } = last;
         last.titles = input.titles;
-        last.model = { ...geometry, title: titleFn(input.env, geometry.pane, input.titles) };
+        const titlePane = (id: NodeId | undefined) =>
+          id ? (geometry.pane(id) ?? input.env.docks?.pane(id)) : undefined;
+        last.model = { ...geometry, title: titleFn(input.env, titlePane, input.titles) };
       }
       return last.model;
     }

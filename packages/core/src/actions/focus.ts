@@ -5,9 +5,16 @@ import { layoutNeeded, type Step } from "./step";
 import { say } from "../state/messages";
 import { reveal } from "./tuck";
 
-export function focus({ s, ctx }: Snapshot, id: NodeId): Outcome {
+/** Focus moving to a dock beside a maximised layout pane leaves that pane maximised (#125): `core.focus` moves the
+ *  maximise to whichever pane is focused. Between docks it still moves, at any width (a phone shows no maximise). */
+const keepsZoom = ({ s, env }: Snapshot, to: NodeId | undefined) =>
+  !!s.view.zoomed && !!env.docks?.pane(to) && !env.docks?.pane(s.view.zoomed);
+
+export function focus(x: Snapshot, id: NodeId): Outcome {
+  const { s, ctx } = x;
   if (s.view.focused === id && s.view.focusHistory[0] === id) return null;
-  return { op: "focus", view: core.focus(s.view, id, ctx) };
+  const view = core.focus(s.view, id, ctx);
+  return { op: "focus", view: keepsZoom(x, id) ? { ...view, zoomed: s.view.zoomed } : view };
 }
 
 /**
@@ -27,7 +34,9 @@ const offScreen = (m: Snapshot["m"], id: NodeId) =>
   m.resolved.panes.some((b) => b.id === id && b.hidden === "off");
 
 /** A focus key moved focus. While zoomed, focus keys switch which pane is zoomed (herdr), to a pane on screen. */
-function focusMoved({ s, m }: Snapshot, view: ViewState): Outcome {
+function focusMoved(x: Snapshot, view: ViewState): Outcome {
+  const { s, m } = x;
+  if (keepsZoom(x, view.focused)) return { op: "focus", view: { ...view, zoomed: s.view.zoomed } };
   if (
     s.view.zoomed &&
     view.focused &&
