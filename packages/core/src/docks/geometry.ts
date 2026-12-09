@@ -352,16 +352,21 @@ function pickFloating(
 ): FloatingDock | null {
   const candidates = [
     ...explicitFloat.map((e) => ({ ...e, forced: false })),
-    ...forcedEdges.map((c) => ({
-      def: defs.find((d) => d.id === c.active)!,
-      rec: state.byId[c.active]!,
-      forced: true,
-    })),
+    ...forcedEdges.flatMap((c) =>
+      c.panes.map((id) => ({
+        def: defs.find((d) => d.id === id)!,
+        rec: state.byId[id]!,
+        forced: true,
+      })),
+    ),
   ];
   if (!candidates.length) return null;
   const winner = candidates.reduce((best, cur) => (cur.rec.order > best.rec.order ? cur : best));
+  const ids = new Set(candidates.map((c) => c.def.id));
+  const panes = defs.filter((d) => ids.has(d.id)).map((d) => d.id);
   return {
     id: winner.def.id,
+    panes,
     rect: floatingRect(winner.def, winner.rec, area, env),
     forced: winner.forced,
   };
@@ -385,7 +390,7 @@ export function resolveDocks(
 
   const phoneBelow = env.phone?.below ?? PHONE_BELOW;
   if (area.width > 0 && area.width < phoneBelow) {
-    return resolvePhoneSheet(openNonPopped, state, area, poppedOut, zoomed);
+    return resolvePhoneSheet(openNonPopped, state, area, poppedOut, null);
   }
 
   const { edges, explicitFloat } = collectEdgeCandidates(defs, state, area, env);
@@ -401,7 +406,11 @@ export function resolveDocks(
     area,
     env,
   );
-  return { ...placed, floating, sheet: null, poppedOut, zoomed };
+  const room = {
+    width: area.width - minLayout.width - gap,
+    height: area.height - minLayout.height - gap,
+  };
+  return { ...placed, floating, sheet: null, poppedOut, zoomed, room };
 }
 
 /** Screen-order focus list: left -> top -> layout panes -> bottom -> right -> floating/sheet. */

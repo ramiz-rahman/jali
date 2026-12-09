@@ -1,45 +1,56 @@
 /*
  * Docks styles (`jali-layout/docks.css`): edge slots, floating docks, phone sheets, and shared-edge dock tabs (#100).
  * Opt-in stylesheet: apps that don't use `docks()` ship none of these rules.
+ *
+ * A dock is a pane that stays for the app's lifetime, so it reads apart from the tiled panes without a colour of its
+ * own: its header sits a step toward the canvas, like a tool window's, and its position button draws where it is.
+ * A floating dock is lifted over the layout; a phone sheet rises from the foot with a handle.
  */
 @layer jali {
   .jali-dock {
     box-sizing: border-box;
     z-index: 4;
+    animation: dock-in 140ms ease-out;
   }
+  .jali-dock > .jali-dock-header {
+    background: color-mix(in srgb, var(--jali-canvas) 45%, var(--jali-surface));
+  }
+  @keyframes dock-in {
+    from {
+      opacity: 0;
+    }
+  }
+  /* The position menu's pictures of each place, quieter than their names. */
+  .jali-dock-menu .jali-dock-glyph {
+    color: var(--jali-text-subtle);
+  }
+
+  /* Floating: raised over the layout, a step further while its header is held. */
   .jali-dock[data-dock="float"] {
     z-index: 15;
     background: var(--jali-surface-raised);
-    box-shadow: var(--jali-shadow-menu);
+    box-shadow: var(--jali-shadow-raised), var(--jali-shadow-zoom);
+    animation: dock-float-in 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .jali-dock[data-dock="float"]:not(.is-focused) {
+    border-color: var(--jali-border-strong);
+  }
+  .jali-dock[data-dock="float"] > .jali-dock-header {
+    background: color-mix(in srgb, var(--jali-canvas) 35%, var(--jali-surface-raised));
   }
   .jali-dock[data-dock="float"].is-focused {
     box-shadow:
-      var(--jali-pane-shadow-focused, 0 0 0 0.5px var(--jali-accent)), var(--jali-shadow-menu);
+      var(--jali-pane-shadow-focused, 0 0 0 0.5px var(--jali-accent)), var(--jali-shadow-raised),
+      var(--jali-shadow-zoom);
   }
-  .jali-dock[data-dock="sheet"] {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: min(75%, 32rem);
-    max-height: calc(100% - 2.5rem);
-    z-index: 18;
-    border-bottom: 0;
-    border-inline: 0;
-    border-radius: var(--jali-radius-dialog) var(--jali-radius-dialog) 0 0;
-    background: var(--jali-surface-raised);
-    box-shadow: var(--jali-shadow-dialog);
+  .jali-dock[data-dock="float"]:has(> .jali-dock-header:active) {
+    box-shadow: var(--jali-shadow-raised), var(--jali-shadow-dialog);
   }
-  .jali-dock-scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 17;
-    background: var(--jali-scrim);
-  }
-  .jali-dock.is-zoomed {
-    z-index: 20;
-  }
-  .jali-dock[data-full-screen] {
-    z-index: var(--jali-z-fullscreen);
+  @keyframes dock-float-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.985);
+    }
   }
   .jali-dock-header[data-draggable] {
     cursor: grab;
@@ -47,45 +58,144 @@
   .jali-dock-header[data-draggable]:active {
     cursor: grabbing;
   }
+
+  /* A phone sheet: rounded at the top as a dialog is, with a handle above its title, over a scrim. */
+  .jali-dock[data-dock="sheet"],
+  .jali-dock[data-dock="sheet"].is-focused {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: min(75%, 32rem);
+    max-height: calc(100% - 2.5rem);
+    z-index: 18;
+    border-width: 1px 0 0;
+    border-color: var(--jali-border);
+    border-radius: calc(var(--jali-radius) * 1.2) calc(var(--jali-radius) * 1.2) 0 0;
+    background: var(--jali-surface-raised);
+    box-shadow: var(--jali-shadow-dialog);
+    animation: dock-sheet-in 240ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .jali-dock[data-dock="sheet"] > .jali-dock-header {
+    height: 3rem;
+    padding-top: 0.5rem;
+    background: none;
+  }
+  .jali-dock-handle {
+    position: absolute;
+    top: 0.4375rem;
+    left: 50%;
+    width: 2.25rem;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: var(--jali-border-strong);
+    transform: translateX(-50%);
+  }
+  .jali-dock-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 17;
+    background: var(--jali-scrim);
+    -webkit-tap-highlight-color: transparent;
+    animation: dock-in 200ms ease-out;
+  }
+  @keyframes dock-sheet-in {
+    from {
+      transform: translateY(1.5rem);
+      opacity: 0;
+    }
+  }
+
+  .jali-dock.is-zoomed {
+    z-index: 20;
+  }
+  .jali-dock[data-full-screen] {
+    z-index: var(--jali-z-fullscreen);
+  }
+
+  /*
+   * Docks that share an edge: a tab each, its icon and name, the shown one raised. Short of room, the tabs not shown
+   * give way to their icons before the strip scrolls.
+   */
   .jali-dock-tabs {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 2px;
     min-width: 0;
     flex: 1 1 auto;
+    /* The first tab's icon lines up with a lone dock's; the room around the tabs keeps the shown one's edge unclipped. */
+    margin-inline-start: calc(-0.5rem - 3px);
+    padding: 3px;
     overflow-x: auto;
     scrollbar-width: none;
+  }
+  .jali-dock-header[data-draggable] .jali-dock-tabs {
+    margin-inline-start: -3px;
   }
   .jali-dock-tabs::-webkit-scrollbar {
     display: none;
   }
   .jali-dock-tab {
-    flex: none;
-    height: 1.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    flex: 0 1 auto;
+    min-width: calc(var(--jali-icon-tab) + 1rem);
+    height: 1.625rem;
     padding: 0 0.5rem;
     border: 0;
     border-radius: var(--jali-radius-control);
     background: transparent;
     color: var(--jali-text-subtle);
     font: inherit;
-    font-size: var(--jali-text-sm);
+    font-size: var(--jali-text-md);
     font-weight: 500;
-    cursor: pointer;
     white-space: nowrap;
+    cursor: pointer;
+  }
+  .jali-dock-tab > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .jali-dock-tab:hover {
     background: var(--jali-hover);
     color: var(--jali-text);
   }
   .jali-dock-tab[aria-selected="true"] {
-    background: var(--jali-hover);
+    flex-shrink: 0;
+    background: var(--jali-surface-raised);
     color: var(--jali-text);
+    box-shadow:
+      0 0 0 1px var(--jali-border),
+      var(--jali-shadow-raised);
   }
   .jali-dock-tab:focus-visible {
-    outline: 2px solid var(--jali-accent);
+    outline: 2px solid var(--jali-focus-ring);
     outline-offset: -2px;
   }
+
+  /* The edge's divider is a tiled divider (dividers.css); held, its line takes the accent. Doubled, so it outranks
+     the hover and focus rules for any divider whichever sheet comes first. */
   .jali-dock-divider {
     z-index: 5;
+  }
+  .jali-dock-divider.jali-divider:active .jali-divider-line {
+    background: var(--jali-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .jali-dock,
+    .jali-dock[data-dock],
+    .jali-dock[data-dock].is-focused,
+    .jali-dock-scrim {
+      animation: none;
+    }
+  }
+  /* Forced colours drop backgrounds and shadows: the shown tab keeps an outline. */
+  @media (forced-colors: active) {
+    .jali-dock-tab[aria-selected="true"]:not(:focus-visible) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+    }
   }
 }

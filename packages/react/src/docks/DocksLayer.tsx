@@ -2,6 +2,7 @@ import {
   hostFor,
   paneDomId,
   type DockDefinition,
+  type DockEdge,
   type DockPlace,
   type DocksLayout,
   type JaliStore,
@@ -10,6 +11,7 @@ import {
 } from "@jali/core/adapter";
 import { memo, useEffect, useMemo, useRef, type CSSProperties, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
+import { useHydrated } from "../state/ssr";
 import { flag } from "../dom/attrs";
 import { partOf } from "../features/feature-parts";
 import { PaneBody } from "../pane/PaneBody";
@@ -54,13 +56,16 @@ function slotOrFloatPresentation(
       covered,
     };
   }
-  if (docks.floating?.id === id) {
+  if (docks.floating?.panes.includes(id)) {
     const r = docks.floating.rect;
+    const hidden = docks.floating.id !== id;
     return {
       place: "float",
-      style: { left: inset + r.x, top: inset + r.y, width: r.width, height: r.height },
-      tabs: [id],
-      hidden: false,
+      style: hidden
+        ? { display: "none" }
+        : { left: inset + r.x, top: inset + r.y, width: r.width, height: r.height },
+      tabs: docks.floating.panes,
+      hidden,
       zoomed: false,
       full: false,
       covered,
@@ -101,7 +106,6 @@ function presentationOf(
   docks: DocksLayout,
   area: { width: number; height: number },
   inset: number,
-  zoomedId: NodeId | undefined,
   fullId: NodeId | undefined,
 ): DockPresentation {
   const id = def.id;
@@ -138,7 +142,10 @@ function presentationOf(
       covered: false,
     };
   }
-  return slotOrFloatPresentation(def, docks, inset, !!zoomedId && zoomedId !== id);
+  // A maximised layout pane sits inside `docks.middle` beside the docks, so it doesn't cover them (#125).
+  // Only another maximised dock (which takes the whole workspace) or a full-screen pane covers this dock.
+  const covered = (!!docks.zoomed && docks.zoomed !== id) || (!!fullId && fullId !== id);
+  return slotOrFloatPresentation(def, docks, inset, covered);
 }
 
 function startFloatDrag(
@@ -181,33 +188,107 @@ interface DockPaneProps {
   def: DockDefinition;
   node: PaneNode;
   pres: DockPresentation;
+  chosen: DockEdge | "float";
   focused: boolean;
 }
+
+function useDockHostEl(
+  hydrating: boolean,
+  enter: { press: () => void; focus: () => void },
+): HTMLDivElement | null {
+  return useMemo(() => {
+    if (hydrating || typeof document === "undefined") return null;
+    const el = document.createElement("div");
+    el.className = "jali-pane-content-inner";
+    // Pop out moves this imperative element into its floating window without conflicting with React's DOM children.
+    el.setAttribute("data-jali-host", "");
+    el.addEventListener("pointerdown", enter.press, true);
+    el.addEventListener("focusin", enter.focus, true);
+    return el;
+  }, [hydrating, enter]);
+}
+
+const mountHostRef = (hostEl: HTMLDivElement | null, out: boolean) =>
+  hostEl && !out
+    ? (el: HTMLDivElement | null) => {
+        if (el && el.lastChild !== hostEl) el.append(hostEl);
+      }
+    : undefined;
+
+function DockOutlet({
+  store,
+  hostEl,
+  out,
+  target,
+  body,
+}: {
+  store: JaliStore;
+  hostEl: HTMLDivElement | null;
+  out: boolean;
+  target: HTMLElement | null;
+  body: ReturnType<typeof PaneBody>;
+}) {
+  const pop = partOf(store.env, "popOut");
+  const inline = hostEl ? null : <div className="jali-pane-content-inner">{body}</div>;
+  return (
+    <>
+      <div className="jali-pane-content" ref={mountHostRef(hostEl, out)}>
+        {out ? (
+          <div className="jali-popped-out" role="status">
+            <span>{store.messages.pane.poppedOut}</span>
+            <button type="button" className="jali-text-btn" onClick={() => pop?.close(store)}>
+              {store.messages.pane.bringBack}
+            </button>
+          </div>
+        ) : null}
+        {target && inline ? createPortal(inline, target) : inline}
+      </div>
+      {hostEl ? createPortal(body, hostEl) : null}
+    </>
+  );
+}
+
+const dockPaused = (pres: DockPresentation, out: boolean) => !out && (pres.hidden || pres.covered);
+
+const dockInert = (pres: DockPresentation, out: boolean) => pres.covered || (pres.hidden && !out);
+
+const closeOnSheetEscape =
+  (store: JaliStore, id: NodeId, place: DockPlace | "sheet") =>
+  (e: { key: string; preventDefault: () => void }) => {
+    if (e.key !== "Escape" || place !== "sheet") return;
+    e.preventDefault();
+    store.jali.docks.close(id);
+  };
 
 const DockPane = /* @__PURE__ */ memo(function DockPane({
   def,
   node,
   pres,
+  chosen,
   focused,
 }: DockPaneProps) {
   const store = useStore();
   const face = usePaneFace(node);
+  const hydrating = useRef(!useHydrated()).current;
   const host = useMemo(() => hostFor(store, node.id), [store, node.id]);
   const headerSlot = useMemo(createHeaderSlot, []);
   const enter = useMemo(() => focusOnEnter(store, node.id), [store, node.id]);
+  const hostEl = useDockHostEl(hydrating, enter);
   const { out, target } = usePoppedOut(store, node.id);
-  const pop = partOf(store.env, "popOut");
   useReturnPopOut(store, node.id, out, pres.place);
-  const inertRef = useInert(pres.covered || (pres.hidden && !out));
+  const inertRef = useInert(dockInert(pres, out));
 
   const onDragStart = pres.floatRect
     ? (e: PointerEvent<HTMLDivElement>) => startFloatDrag(store, node.id, pres.floatRect!, e)
     : undefined;
-  const paused = !out && (pres.hidden || pres.covered);
   const body = (
-    <div className="jali-pane-content-inner" data-jali-host="">
-      <PaneBody node={node} host={host} header={headerSlot} paused={paused} focused={focused} />
-    </div>
+    <PaneBody
+      node={node}
+      host={host}
+      header={headerSlot}
+      paused={dockPaused(pres, out)}
+      focused={focused}
+    />
   );
 
   return (
@@ -230,34 +311,20 @@ const DockPane = /* @__PURE__ */ memo(function DockPane({
       data-activity={face.activity}
       onPointerDownCapture={enter.press}
       onFocusCapture={enter.focus}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && pres.place === "sheet") {
-          e.preventDefault();
-          store.jali.docks.close(node.id);
-        }
-      }}
+      onKeyDown={closeOnSheetEscape(store, node.id, pres.place)}
     >
       <DockHeader
         node={node}
         def={def}
         place={pres.place}
+        chosen={chosen}
         tabs={pres.tabs}
         zoomed={pres.zoomed}
         full={pres.full}
         headerSlot={headerSlot}
         onDragStart={onDragStart}
       />
-      <div className="jali-pane-content">
-        {out ? (
-          <div className="jali-popped-out" role="status">
-            <span>{store.messages.pane.poppedOut}</span>
-            <button type="button" className="jali-text-btn" onClick={() => pop?.close(store)}>
-              {store.messages.pane.bringBack}
-            </button>
-          </div>
-        ) : null}
-        {target ? createPortal(body, target) : body}
-      </div>
+      <DockOutlet store={store} hostEl={hostEl} out={out} target={target} body={body} />
     </aside>
   );
 });
@@ -292,13 +359,14 @@ export function DocksLayer({ docks }: { docks: DocksLayout }) {
         : null}
       {openDefs.map((def) => {
         const node = engine.pane(def.id)!;
-        const pres = presentationOf(def, docks, area, inset, view.zoomed, fullScreen);
+        const pres = presentationOf(def, docks, area, inset, fullScreen);
         return (
           <DockPane
             key={def.id}
             def={def}
             node={node}
             pres={pres}
+            chosen={docksState.byId[def.id]?.at ?? def.at}
             focused={view.focused === def.id}
           />
         );

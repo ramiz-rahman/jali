@@ -160,6 +160,8 @@ const docks = {
   positionFor: (dock: string) => `Dock position for ${dock}`,
   place: (place: "left" | "right" | "top" | "bottom" | "float" | "out") =>
     place === "float" ? "Float" : place === "out" ? "Pop out" : `Dock ${place}`,
+  floats: "Floats",
+  tightRoom: "Not enough room to dock there without folding panes; floats until there is room.",
 };
 
 export const docksEn = { docks };

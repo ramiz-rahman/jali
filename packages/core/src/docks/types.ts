@@ -121,9 +121,11 @@ export interface DockDivider {
   readonly max: number;
 }
 
-/** A dock floating over the workspace (at most one at a time). */
+/** A dock floating over the workspace (at most one at a time; multiple unplaced docks share its tabs). */
 export interface FloatingDock {
   readonly id: NodeId;
+  /** Every open dock sharing the floating box (in declaration order), so none is ever unreachable when room runs out. */
+  readonly panes: readonly NodeId[];
   readonly rect: Rect;
   /** `true` when floating only because the workspace became too narrow/short to dock it. */
   readonly forced: boolean;
@@ -151,6 +153,8 @@ export interface DocksLayout {
   readonly poppedOut: readonly NodeId[];
   /** Maximised dock id (covers the workspace; layout panes wait behind it, paused). */
   readonly zoomed: NodeId | null;
+  /** Remaining pixels along each axis before a dock would force layout panes to fold (excluding the dock's gap). */
+  readonly room?: { readonly width: number; readonly height: number } | undefined;
 }
 
 /** Public docks namespace on a Jali instance (`jali.docks`). */
@@ -185,6 +189,8 @@ export interface DocksEngine {
   area(s: UiState, env: Env): { width: number; height: number };
   /** Full resolved dock layout (slots, dividers, floating, sheet, zoomed, middle rect). */
   resolve(s: UiState, env: Env): DocksLayout;
+  /** Whether dock `id` has enough room to sit docked along `edge` without forcing layout panes to fold. */
+  fits(s: UiState, env: Env, id: NodeId, edge: DockEdge): boolean;
   /** Adapter actions invoked from React dock chrome (splitters, tabs, floating header drag, PiP close). */
   resetSize(store: JaliStore, id: NodeId): ActionResult;
   activate(store: JaliStore, id: NodeId): ActionResult;
@@ -207,6 +213,8 @@ export interface DocksEngine {
   dir(x: Snapshot, dir: Edge): ViewState | null;
   /** Zoom / full-screen check when `id` is a dock (`undefined` means not a dock; `null` means allowed). */
   zoom(x: Snapshot, id: NodeId | undefined): RefusalStep | null | undefined;
+  /** Pop-out check when `id` is a dock (`undefined` means allowed; refusal otherwise). */
+  canPopOut(s: UiState, id: NodeId): RefusalStep | undefined;
   /** Layout anchor pane when `openBeside` is called from a dock id. */
   anchor(x: Snapshot, source: NodeId): NodeId;
 }
