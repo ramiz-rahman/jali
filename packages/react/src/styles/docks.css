@@ -7,6 +7,37 @@
  * A floating dock is lifted over the layout; a phone sheet rises from the foot with a handle.
  */
 @layer jali {
+  /* The dock frame wraps the whole page (Rail, Header, PageTabs and Panes) so side docks run its full height. */
+  :where([data-jali]) > .jali-dock-frame {
+    flex: 1 1 0;
+  }
+  .jali-dock-frame {
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    isolation: isolate;
+    font-family: var(--jali-font);
+    letter-spacing: var(--jali-tracking);
+  }
+  .jali-dock-frame[data-full-screen] {
+    isolation: auto;
+  }
+  .jali-dock-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+  .jali-dock-content > :where(.jali-layout, .jali-page) {
+    flex: 1 1 0;
+  }
+  .jali-dock-content[data-covered] {
+    visibility: hidden;
+  }
+
   .jali-dock {
     box-sizing: border-box;
     z-index: 4;

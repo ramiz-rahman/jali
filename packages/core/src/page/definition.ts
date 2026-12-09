@@ -63,6 +63,13 @@ export function readItem(id: unknown, first: ItemId): ItemId | undefined {
  */
 export const PAGE: unique symbol = /* @__PURE__ */ Symbol.for("jali.page");
 
+/** Declared minimum room `{ width, height }` a curated page's chrome (Rail, Header, PageTabs) needs when docks wrap
+ *  the whole page. Declared rather than measured so wrapping headers never feed back into dock fitting. */
+export interface PageChrome {
+  width?: number | undefined;
+  height?: number | undefined;
+}
+
 /** A curated page, framework-free. Adapters add its rail and header (@jali/react: Page). Make one with
  *  `definePage`, which gives it its engine. */
 export interface PageBase<V extends RoleBase = RoleBase, I extends ItemId = ItemId> {
@@ -80,6 +87,8 @@ export interface PageBase<V extends RoleBase = RoleBase, I extends ItemId = Item
   bind(item: I): Record<string, ObjectRef>;
   /** The item the page opens on. Its type (number or string) is the type of every item id the page is given. */
   firstItem: I;
+  /** Declared minimum room `{ width, height }` for this page's own chrome (Rail, Header, PageTabs) beside docks. */
+  chrome?: PageChrome | undefined;
   /** Set by `definePage`: the code that runs the page. Never set it yourself. */
   readonly [PAGE]?: PageEngine;
 }

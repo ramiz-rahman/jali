@@ -38,6 +38,7 @@ import { InstanceScope, StoreProvider, useStore } from "./state/context";
 import { useJaliTheme } from "./state/hooks";
 import { shallow, useKept, useUi } from "./state/select";
 import { PartsContext, type JaliParts } from "./ui/parts";
+import { partOf } from "./features/feature-parts";
 import { Panes } from "./workspace/Panes";
 import { PAGE_PARTS } from "./page/contract";
 import { overlaysDomId } from "./a11y/ModalDialog";
@@ -248,9 +249,11 @@ function useFullScreenPane(store: ReturnType<typeof storeOf>): HTMLElement | nul
 
 /** The panes, or the curated page (its rail, header and tabs around them) while one is open. */
 export function JaliView() {
+  const store = useStore();
   const open = useUi((s) => !!s.page);
-  const definition = useStore().env.page;
+  const definition = store.env.page;
   const Page = definition?.[PAGE_PARTS]?.View;
+  const Docks = partOf(store.env, "docks");
   useEffect(() => {
     try {
       if (process.env.NODE_ENV !== "production" && definition && !Page)
@@ -264,5 +267,6 @@ export function JaliView() {
       /* no `process`: production */
     }
   }, [definition, Page]);
-  return <InstanceScope>{open && Page ? <Page /> : <Panes />}</InstanceScope>;
+  const content = open && Page ? <Page /> : <Panes />;
+  return <InstanceScope>{Docks ? <Docks>{content}</Docks> : content}</InstanceScope>;
 }

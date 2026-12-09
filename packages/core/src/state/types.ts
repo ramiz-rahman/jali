@@ -89,6 +89,9 @@ export interface UiState {
   /** Objects opened this session, most recent first (the launcher's "Recent"). */
   recent: ObjectRef[];
   area: { width: number; height: number };
+  /** The whole page's usable size (minus inset), measured on the dock frame when docks wrap a page.
+   *  When absent (headless tests or layout-only apps), docks fall back to `area`. */
+  pageArea?: { width: number; height: number } | undefined;
   /** The on-screen keyboard is up (the adapter measures it): stacked view shows the focused pane alone. */
   keyboardUp?: boolean | undefined;
   /** Stacked view: the top pane's share, once the person moved the divider (the adapter sets it). */

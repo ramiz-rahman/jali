@@ -6,7 +6,7 @@
  */
 import { describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryStorage, pane, row, listCommands, type DockEvent } from "../src";
-import { coreDocks, dock, popOutFeature, storeOf } from "../src/adapter";
+import { coreDocks, definePageEngine, dock, popOutFeature, storeOf } from "../src/adapter";
 import { buildSearch } from "../src/url/search";
 import { flushPaneState } from "../src/boot";
 import type { PopOutWindow } from "../src/features/pop-out";
@@ -599,5 +599,81 @@ describe("docks feature", () => {
     storeOf(jali).set({ area: { width: 1200, height: 800 } });
     expect(jali.get().view.zoomed).toBe("inspector");
     expect(storeOf(jali).model().docks!.zoomed).toBe("inspector");
+  });
+
+  it("solves docks against pageArea and adds a curated page's declared chrome minimum (Phase 1)", () => {
+    const page = definePageEngine({
+      id: "review",
+      name: "Review",
+      itemNoun: "item",
+      roles: [
+        { id: "overview", label: "Overview", priority: "primary" },
+        { id: "details", label: "Details", priority: "supporting" },
+      ],
+      home: "overview",
+      firstItem: 1,
+      chrome: { width: 272, height: 100 },
+      build: (id: number) =>
+        row(
+          pane(work({ id }), { id: "overview", role: "overview" }),
+          pane(work({ id: id + 10 }), { id: "details", role: "details" }),
+        ),
+      bind: (id: number) => ({ overview: work({ id }), details: work({ id: id + 10 }) }),
+    });
+
+    const jali = createJali({
+      panes: [work, assistant, consolePane],
+      page,
+      features: [
+        coreDocks([
+          dock("assistant", assistant({}), {
+            at: "right",
+            places: ["left", "right", "bottom", "float"],
+          }),
+          dock("console", consolePane({}), {
+            at: "bottom",
+            places: ["bottom", "float"],
+          }),
+        ]),
+      ],
+      storage: memoryStorage(),
+      size: { width: 600, height: 600 },
+      moveFocus: false,
+    });
+
+    // Single mode has 1 work pane (min 300×200) + chrome (272×100) = 572×300 minimum.
+    // Whole page is 1000×700: availW = 1000 - 572 = 428 >= 326 -> right dock fits at 320px;
+    // availH = 700 - 300 = 400 >= 186 -> bottom dock fits at 180px.
+    storeOf(jali).measurePage({ width: 1000, height: 700 });
+    storeOf(jali).set({ area: { width: 400, height: 420 } });
+    jali.docks.open("assistant");
+    jali.docks.open("console");
+
+    const d = storeOf(jali).model().docks!;
+    expect(d.slots.find((s) => s.edge === "right")?.size).toBe(320);
+    expect(d.slots.find((s) => s.edge === "bottom")?.size).toBe(180);
+    // Whole page is 1000px wide (not a phone), even though Panes' own `area.width` is 400 (< 600).
+    expect(storeOf(jali).model().onePane).toBe(false);
+    // `s.area` keeps its meaning (Panes' element), untouched by `measurePage`.
+    expect(storeOf(jali).get().area).toEqual({ width: 400, height: 420 });
+
+    // Narrow whole page to 800×420: availW = 800 - 572 = 228 < 246 -> right dock floats;
+    // availH = 420 - 300 = 120 < 146 -> bottom dock floats too!
+    storeOf(jali).measurePage({ width: 800, height: 420 });
+    expect(jali.docks.get("assistant")).toMatchObject({
+      at: "right",
+      place: "float",
+      floating: true,
+    });
+    expect(jali.docks.get("console")).toMatchObject({
+      at: "bottom",
+      place: "float",
+      floating: true,
+    });
+
+    // Narrow whole page below phone.below (390px): switches to phone sheet.
+    storeOf(jali).measurePage({ width: 390, height: 700 });
+    expect(storeOf(jali).model().onePane).toBe(true);
+    expect(storeOf(jali).model().docks!.sheet?.panes).toEqual(["assistant", "console"]);
   });
 });
