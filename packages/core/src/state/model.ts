@@ -403,6 +403,16 @@ function whereOf(d: Drawn, id: NodeId, box: Rect | null): PaneOf["where"] {
   return (!d.full && d.single) || flat === "tab" ? "tab" : "hidden";
 }
 
+function screenBox(
+  area: { width: number; height: number },
+  inset: number,
+  pi: DocksLayout["paneInset"],
+): Rect {
+  const padX = pi ? pi.left + pi.right : inset * 2;
+  const padY = pi ? pi.top + pi.bottom : inset * 2;
+  return { x: 0, y: 0, width: area.width + padX, height: area.height + padY };
+}
+
 /**
  * The public model (`jali.model()`), worked out again on every read and kept while nothing in it changed: each pane
  * keeps its object while its fields are the same, and the model its object while every pane does. Titles are read
@@ -445,7 +455,6 @@ export function publicModel(env: Env) {
     const frames = new Map(placed.frames.map((f) => [f.node.id, f]));
     // A pane on the whole screen covers Jali's root, and every other pane.
     const full = fullScreen && frames.get(fullScreen)?.hidden === false ? fullScreen : undefined;
-    const { inset } = env.spacing;
     const d: Drawn = {
       m,
       frames,
@@ -453,7 +462,7 @@ export function publicModel(env: Env) {
       boxes,
       full,
       single: placed.presentation === "onePane",
-      screen: { x: 0, y: 0, width: area.width + inset * 2, height: area.height + inset * 2 },
+      screen: screenBox(area, env.spacing.inset, s.page ? m.docks?.paneInset : undefined),
       bleed: placed.bleed,
       inner: placed.inner,
     };

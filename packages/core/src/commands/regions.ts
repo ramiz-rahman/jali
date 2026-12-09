@@ -30,6 +30,14 @@ function focusRegion(el: HTMLElement): boolean {
   return el.contains(document.activeElement);
 }
 
+/** Try entering the next focusable stop from `start` moving by `step`; returns whether one took focus. */
+function enterStop(stops: readonly { enter(): boolean }[], start: number, step: 1 | -1): boolean {
+  for (let i = start; i >= 0 && i < stops.length; i += step) {
+    if (stops[i]!.enter()) return true;
+  }
+  return false;
+}
+
 export function cycleRegions(store: JaliStore, back: boolean): void {
   const shelf = shownShelf(store.dom);
   const extra = hostRegions(store.dom.root());
@@ -52,9 +60,9 @@ export function cycleRegions(store: JaliStore, back: boolean): void {
   const inStop = stops.findIndex((r) =>
     r.el === shelf ? focusInShelf(r.el) : !!active && r.el.contains(active),
   );
+  const step: 1 | -1 = back ? -1 : 1;
   if (inStop >= 0) {
-    const next = inStop + (back ? -1 : 1);
-    if (!(next >= 0 && next < stops.length && stops[next]!.enter())) store.actions.focusEnd(back);
+    if (!enterStop(stops, inStop + step, step)) store.actions.focusEnd(back);
     return;
   }
   const { s, m } = store.snapshot();
@@ -64,8 +72,8 @@ export function cycleRegions(store: JaliStore, back: boolean): void {
     stops.length &&
     at >= 0 &&
     (back ? at === 0 : at === list.length - 1) &&
-    stops[back ? stops.length - 1 : 0]!.enter()
+    enterStop(stops, back ? stops.length - 1 : 0, step)
   )
     return;
-  store.actions.focusCycle(back ? -1 : 1);
+  store.actions.focusCycle(step);
 }

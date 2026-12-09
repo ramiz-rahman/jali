@@ -26,10 +26,15 @@ export interface MeasureOptions {
 export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOptions = {}) {
   const { inset } = store.env.spacing;
   let held = !!o.held;
+  const padOf = () => {
+    const p = store.env.docks ? store.model().docks?.paneInset : undefined;
+    return p ? { x: p.left + p.right, y: p.top + p.bottom } : { x: inset * 2, y: inset * 2 };
+  };
   const measure = () => {
     if (held) return;
-    const width = Math.max(0, Math.floor(el.clientWidth - inset * 2)),
-      height = Math.max(0, Math.floor(el.clientHeight - inset * 2));
+    const pad = padOf();
+    const width = Math.max(0, Math.floor(el.clientWidth - pad.x)),
+      height = Math.max(0, Math.floor(el.clientHeight - pad.y));
     const segments = (window as { viewport?: { segments?: DOMRect[] | null } }).viewport?.segments;
     store.measure({
       area: { width, height },

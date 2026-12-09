@@ -676,4 +676,96 @@ describe("docks feature", () => {
     expect(storeOf(jali).model().onePane).toBe(true);
     expect(storeOf(jali).model().docks!.sheet?.panes).toEqual(["assistant", "console"]);
   });
+
+  it("uses measured chrome over undeclared chrome, shares contentInset/paneInset with no double inset, and focuses by measured offset", () => {
+    const page = definePageEngine({
+      id: "review-measured",
+      name: "Review",
+      itemNoun: "item",
+      roles: [
+        { id: "overview", label: "Overview", priority: "primary" },
+        { id: "details", label: "Details", priority: "supporting" },
+      ],
+      home: "overview",
+      firstItem: 1,
+      // No `chrome` declared: Jali measures the rail and wrapped header automatically.
+      build: (id: number) =>
+        row(
+          pane(work({ id }), { id: "overview", role: "overview" }),
+          pane(work({ id: id + 10 }), { id: "details", role: "details" }),
+        ),
+      bind: (id: number) => ({ overview: work({ id }), details: work({ id: id + 10 }) }),
+    });
+
+    const jali = createJali({
+      panes: [work, assistant, consolePane],
+      page,
+      features: [
+        coreDocks([
+          dock("assistant", assistant({}), {
+            at: "right",
+            places: ["left", "right", "bottom", "float"],
+            size: { min: 260, default: 340 },
+          }),
+          dock("console", consolePane({}), {
+            at: "bottom",
+            places: ["bottom", "float"],
+            size: { min: 140, default: 200 },
+          }),
+        ]),
+      ],
+      storage: memoryStorage(),
+      size: { width: 500, height: 400 },
+      moveFocus: false,
+    });
+
+    const store = storeOf(jali);
+    // Window 1200×760 (pageArea 1188×748, inset 6, gap 6), rail 272px, wrapped header+tabs 300px,
+    // layout offset inside pageArea: (272 - 6, 300 - 6) = (266, 294).
+    store.measurePage(
+      { width: 1188, height: 748 },
+      { width: 272, height: 300, offset: { x: 266, y: 294 } },
+    );
+    store.set({ area: { width: 570, height: 242 } });
+    jali.docks.open("assistant");
+    jali.docks.open("console");
+
+    const d = store.model().docks!;
+    // Pass 1 (width): avail = 1188 - (300 + 272) = 616 >= 346 -> assistant stays at 340.
+    // Pass 2 (height): avail = 748 - (200 + 300) = 248 >= 206 -> console stays at 200.
+    expect(d.slots.find((s) => s.edge === "right")?.size).toBe(340);
+    expect(d.slots.find((s) => s.edge === "bottom")?.size).toBe(200);
+    // Content box omits `<Panes>`'s redundant inset on docked sides (right/bottom = 0; left/top = 6).
+    expect(d.contentInset).toEqual({ left: 0, top: 0, right: 352, bottom: 212 });
+    expect(d.paneInset).toEqual({ left: 6, top: 6, right: 0, bottom: 0 });
+
+    // Directional focus uses the measured offset (overview sits at y=300..542 beside right dock, above bottom dock).
+    jali.actions.focus("overview");
+    store.actions.focusDirection("right");
+    expect(jali.get().view.focused).toBe("assistant");
+    store.actions.focusDirection("left");
+    expect(jali.get().view.focused).toBe("overview");
+    store.actions.focusDirection("bottom");
+    expect(jali.get().view.focused).toBe("console");
+    store.actions.focusDirection("top");
+    expect(jali.get().view.focused).toBe("overview");
+
+    // If header wraps taller to 410px (e.g. narrow window), availH = 748 - (200 + 410) = 138 < 146 -> bottom floats!
+    store.measurePage(
+      { width: 1188, height: 748 },
+      { width: 272, height: 410, offset: { x: 266, y: 404 } },
+    );
+    expect(jali.docks.get("console")).toMatchObject({ place: "float", floating: true });
+    expect(store.model().docks!.paneInset).toEqual({ left: 6, top: 6, right: 0, bottom: 6 });
+
+    // Exact boundary check (no 6px inset drift): window 850 (pageArea 838), rail 272, overview min 300 -> avail = 266 = 260 + 6.
+    // Assistant keeps edge at 260; remaining layout box = 850 - (6+260+6) - 272 = 306; minus paneInset (6+0) = 300 >= 300!
+    store.measurePage(
+      { width: 838, height: 748 },
+      { width: 272, height: 220, offset: { x: 266, y: 214 } },
+    );
+    store.set({ area: { width: 300, height: 516 } });
+    expect(store.model().docks!.slots.find((s) => s.edge === "right")?.size).toBe(260);
+    expect(store.model().onePane).toBe(false);
+  });
 });

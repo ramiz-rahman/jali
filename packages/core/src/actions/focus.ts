@@ -1,6 +1,6 @@
 import * as core from "../layout/engine";
 import type { Edge, NodeId, ViewState } from "../layout/types";
-import { refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
+import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { layoutNeeded, type Step } from "./step";
 import { say } from "../state/messages";
 import { reveal } from "./tuck";
@@ -34,7 +34,7 @@ const offScreen = (m: Snapshot["m"], id: NodeId) =>
   m.resolved.panes.some((b) => b.id === id && b.hidden === "off");
 
 /** A focus key moved focus. While zoomed, focus keys switch which pane is zoomed (herdr), to a pane on screen. */
-function focusMoved(x: Snapshot, view: ViewState): Outcome {
+function focusMoved(x: Snapshot, view: ViewState): Change {
   const { s, m } = x;
   if (keepsZoom(x, view.focused)) return { op: "focus", view: { ...view, zoomed: s.view.zoomed } };
   if (
@@ -67,11 +67,11 @@ export function focusIndex(x: Snapshot, n: number): Outcome {
   const id = x.m.flatVisible[n - 1];
   return id ? focusMoved(x, core.focus(x.s.view, id, x.ctx)) : null;
 }
-/** F6 out of the shelf: the first (or last) pane on screen. */
+/** F6 out of the shelf or a host region: the first (or last) pane on screen, moving DOM focus back into it. */
 export function focusEnd(x: Snapshot, last: boolean): Outcome {
   const list = x.env.docks?.order(x.s, x.env, x.m.visible) ?? x.m.visible;
   const id = last ? list.at(-1) : list[0];
-  return id ? focusMoved(x, core.focus(x.s.view, id, x.ctx)) : null;
+  return id ? { ...focusMoved(x, core.focus(x.s.view, id, x.ctx)), focusDom: id } : null;
 }
 
 /** Check whether `id` (a dock or a layout pane) can enter maximise / full screen (`missing` says which refusal). */
