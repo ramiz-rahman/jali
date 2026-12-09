@@ -1,124 +1,586 @@
 /*
- * Interactive Docks demo styles (apps/docs/src/live/figures/DocksDemo.tsx).
- * Tints `.jali-dock` distinctly from tiled layout panes so readers can tell docks from layout panes at a glance.
+ * The Docks demo (figures/DocksDemo.tsx): the shop's support desk. Above it, one bar in three parts: the docks (each
+ * with where it is now), the frame's width, and the layout's presets and Reset. The docks wear Jali's own look
+ * (jali-layout/docks.css), so the page shows what an app gets; this file styles only the desk's content.
  */
 @layer live {
+  /* ---------- the bar ---------- */
   .live-docks-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.5rem;
+    gap: 0.625rem 1.5rem;
+    margin-bottom: 0.75rem;
   }
-
   .live-docks-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.375rem;
   }
-
-  .live-docks-bar .live-frame-play[data-active] {
-    background: var(--jali-accent-weak);
-    border-color: var(--jali-accent);
-    color: var(--jali-accent);
+  .live-docks-layout {
+    margin-left: auto;
   }
-
-  .live-docks-badge {
-    font: 500 0.6875rem / 1 var(--jali-font-mono);
-    opacity: 0.85;
-  }
-
-  .live-docks-stage {
-    width: 100%;
-    transition: max-width 180ms cubic-bezier(0.2, 0, 0, 1);
-  }
-
-  /* Visual distinction for docks vs tiled layout panes using Jali's `[data-dock]` styling contract. */
-  .live-docks-stage .jali-dock {
-    background: color-mix(in oklab, var(--jali-accent) 7%, var(--jali-surface));
-    border-color: color-mix(in oklab, var(--jali-accent) 34%, var(--jali-border));
-  }
-
-  .live-docks-stage .jali-dock .jali-pane-header {
-    background: color-mix(in oklab, var(--jali-accent) 11%, var(--jali-surface));
-    border-bottom-color: color-mix(in oklab, var(--jali-accent) 24%, var(--jali-border));
-  }
-
-  .live-docks-stage .jali-dock[data-dock="float"] {
-    background: color-mix(in oklab, var(--jali-accent) 9%, var(--jali-surface-raised));
-    border-color: color-mix(in oklab, var(--jali-accent) 50%, var(--jali-border));
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
-  }
-
-  .live-dock-tag {
-    display: inline-flex;
-    align-items: center;
-    align-self: flex-start;
-    height: 1.125rem;
-    padding: 0 0.375rem;
-    border-radius: 999px;
-    background: var(--jali-accent-weak);
-    color: var(--jali-accent);
-    font: 600 0.625rem / 1 var(--jali-font-mono);
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-  }
-
-  .live-dock-kicker {
-    margin: 0;
-    font: 600 0.625rem / 1 var(--jali-font-mono);
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+  .live-docks-label {
+    margin-right: 0.25rem;
+    font: 500 var(--live-text-caption) / 1 var(--jali-font);
     color: var(--jali-text-subtle);
   }
+  .live-docks-bar button {
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease,
+      color 120ms ease,
+      box-shadow 120ms ease;
+  }
+  .live-docks-bar button:focus-visible {
+    outline: 2px solid var(--jali-focus-ring);
+    outline-offset: 2px;
+  }
 
-  .live-dock-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    height: 100%;
-    padding: 0.75rem;
-    font-size: 0.8125rem;
+  /* A dock's toggle: its icon and name, and while it is open, where it is now. */
+  .live-docks-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.75rem;
+    padding: 0 0.6875rem 0 0.5625rem;
+    border: 1px solid var(--jali-border-strong);
+    border-radius: 999px;
+    background: var(--jali-surface);
+    font: 500 var(--live-text-caption) / 1 var(--jali-font);
+    color: var(--jali-text-muted);
+  }
+  .live-docks-toggle svg {
+    color: var(--jali-text-subtle);
+  }
+  .live-docks-toggle:hover {
+    background: var(--jali-hover);
+    color: var(--jali-text);
+  }
+  .live-docks-toggle[aria-pressed="true"] {
+    padding-right: 0.25rem;
+    border-color: color-mix(in srgb, var(--jali-accent) 55%, var(--jali-border-strong));
+    background: var(--jali-accent-weak);
+    color: var(--jali-text);
+  }
+  .live-docks-toggle[aria-pressed="true"]:hover {
+    background: var(--jali-accent-mid);
+  }
+  .live-docks-toggle[aria-pressed="true"] svg {
+    color: var(--jali-accent);
+  }
+  .live-docks-place {
+    display: inline-flex;
+    align-items: center;
+    height: 1.25rem;
+    margin-left: 0.125rem;
+    padding: 0 0.4375rem;
+    border-radius: 999px;
+    background: var(--jali-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--jali-accent) 28%, var(--jali-border));
+    font: 500 var(--live-text-tiny) / 1 var(--jali-font-mono);
+    color: var(--jali-accent);
+    animation: live-pop 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Width and presets: one choice each, as a segmented control. */
+  .live-docks-seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--jali-text) 5%, var(--jali-surface));
+    box-shadow: inset 0 0 0 1px var(--jali-border);
+  }
+  .live-docks-seg > button {
+    height: 1.5rem;
+    padding: 0 0.625rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    font: 500 var(--live-text-caption) / 1 var(--jali-font);
+    font-variant-numeric: tabular-nums;
+    color: var(--jali-text-subtle);
+  }
+  .live-docks-seg > button:hover {
+    color: var(--jali-text);
+  }
+  .live-docks-seg > button[aria-pressed="true"] {
+    background: var(--jali-surface-raised);
+    color: var(--jali-text);
+    box-shadow:
+      0 0 0 1px var(--jali-border-strong),
+      var(--jali-shadow-raised);
+  }
+  .live-docks-bar .live-docks-seg > button:focus-visible {
+    outline-offset: 0;
+  }
+  .live-docks-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    height: 1.75rem;
+    padding: 0 0.625rem 0 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    font: 500 var(--live-text-caption) / 1 var(--jali-font);
+    color: var(--jali-text-muted);
+  }
+  .live-docks-reset:hover {
+    background: var(--jali-hover);
     color: var(--jali-text);
   }
 
-  .live-dock-copy {
-    margin: 0;
-    color: var(--jali-text-muted);
-    line-height: 1.45;
+  /* The frame narrows inside the room it gives up (frame.css's lattice). */
+  .live-docks-stage {
+    width: 100%;
+    transition: max-width 220ms cubic-bezier(0.2, 0, 0, 1);
   }
 
-  .live-dock-list {
+  /* ---------- the desk ---------- */
+  .live-desk-status {
+    --tone: var(--jali-accent);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 1.25rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tone) 14%, transparent);
+    font: 600 var(--live-text-tiny) / 1 var(--jali-font);
+    letter-spacing: 0.01em;
+    color: color-mix(in srgb, var(--tone) 75%, var(--jali-text));
+    white-space: nowrap;
+  }
+  .live-desk-status[data-status="pending"] {
+    --tone: var(--jali-blocked);
+  }
+  .live-desk-status[data-status="solved"] {
+    --tone: var(--jali-done);
+  }
+
+  /* Tickets: who wrote and when, then what about, as a mail app lists them. */
+  .live-desk-inbox ul {
+    list-style: none;
     margin: 0;
-    padding-left: 1.125rem;
+    padding: 0.375rem;
+    outline: none;
+  }
+  .live-desk-inbox li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0.5rem 0.625rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+  }
+  .live-desk-inbox li:hover {
+    background: var(--jali-hover);
+  }
+  .live-desk-inbox li[aria-selected="true"] {
+    background: var(--jali-accent-weak);
+  }
+  .live-desk-inbox li[aria-selected="true"]::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75rem;
+    bottom: 0.75rem;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--jali-accent);
+  }
+  .live-desk-inbox ul:focus-visible li[aria-selected="true"] {
+    box-shadow: inset 0 0 0 1px var(--jali-accent);
+  }
+  .live-desk-inbox .live-avatar {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  .live-desk-row {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    font-size: var(--live-text-label);
+    line-height: 1.35;
+  }
+  .live-desk-row-top {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .live-desk-row-top b {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .live-desk-row-top time {
+    flex: none;
+    font-size: var(--live-text-caption);
+    font-variant-numeric: tabular-nums;
+    color: var(--jali-text-subtle);
+  }
+  .live-desk-row-subject {
+    color: var(--jali-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .live-desk-inbox li[data-status="solved"] :is(.live-desk-row-top b, .live-desk-row-subject) {
+    color: var(--jali-text-subtle);
+    font-weight: 500;
+  }
+
+  /* A ticket: its subject and status, who wrote, and what they said. */
+  .live-desk-ticket {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1rem 1.125rem 1.25rem;
+  }
+  .live-desk-ticket-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .live-desk-ticket-head h3 {
+    font: 600 var(--live-text-stat) / 1.3 var(--jali-font);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .live-desk-ticket-head .live-desk-status {
+    margin-top: 0.125rem;
+  }
+  .live-desk-from {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+  .live-desk-from .live-avatar {
+    width: 2rem;
+    height: 2rem;
+  }
+  .live-desk-from-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .live-desk-from-text b {
+    font-size: var(--live-text-label);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .live-desk-from-when {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 0.3125rem;
+    font-size: var(--live-text-caption);
+    color: var(--jali-text-subtle);
+  }
+  /* p.: outranks the figure's prose reset (figure.css), which otherwise takes its padding. */
+  p.live-desk-message {
+    padding: 0.75rem 0.875rem;
+    border-radius: 0.625rem;
+    background: var(--jali-canvas);
+    font-size: var(--live-text-small);
+    line-height: 1.55;
+  }
+  @container (max-width: 18rem) {
+    .live-desk-from-when {
+      display: none;
+    }
+  }
+
+  /* Assistant: the ticket it replies to, suggestions, and the draft. */
+  .live-desk-assistant {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    height: 100%;
+    min-height: 0;
+    padding: 0.75rem;
+    font-size: var(--live-text-label);
+    color: var(--jali-text);
+  }
+  .live-desk-context {
+    font-size: var(--live-text-caption);
+    color: var(--jali-text-subtle);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .live-desk-context b {
+    font-weight: 600;
+    color: var(--jali-text-muted);
+  }
+  .live-desk-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .live-desk-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    height: 1.625rem;
+    padding: 0 0.625rem 0 0.5rem;
+    border: 1px solid var(--jali-border-strong);
+    border-radius: 999px;
+    background: var(--jali-surface);
+    font: 500 var(--live-text-caption) / 1 var(--jali-font);
+    color: var(--jali-text);
+    cursor: pointer;
+    transition:
+      background-color 120ms ease,
+      border-color 120ms ease;
+  }
+  .live-desk-chip svg {
+    color: var(--jali-accent);
+  }
+  .live-desk-chip:hover {
+    border-color: color-mix(in srgb, var(--jali-accent) 50%, var(--jali-border-strong));
+    background: var(--jali-accent-weak);
+  }
+  .live-desk-chip:focus-visible,
+  .live-desk-clear:focus-visible {
+    outline: 2px solid var(--jali-focus-ring);
+    outline-offset: 1px;
+  }
+  .live-desk-draft {
+    flex: 1;
+    width: 100%;
+    min-height: 4.5rem;
+    resize: none;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--jali-border-strong);
+    border-radius: 0.5rem;
+    background: var(--jali-surface);
+    font: 400 var(--live-text-label) / 1.5 var(--jali-font);
+    color: var(--jali-text);
+    transition:
+      border-color 120ms ease,
+      box-shadow 120ms ease;
+  }
+  .live-desk-draft::placeholder {
+    color: var(--jali-text-subtle);
+  }
+  .live-desk-draft:focus {
+    outline: none;
+    border-color: var(--jali-accent);
+    box-shadow: 0 0 0 3px var(--jali-accent-mid);
+  }
+  .live-desk-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 1.5rem;
+    font-size: var(--live-text-caption);
+    color: var(--jali-text-subtle);
+  }
+  .live-desk-foot code {
+    padding: 0.125rem 0.3125rem;
+    border-radius: var(--jali-radius-chip);
+    background: color-mix(in srgb, var(--jali-text) 6%, transparent);
+    font: 500 var(--live-text-tiny) / 1 var(--jali-font-mono);
+    color: var(--jali-text-muted);
+  }
+  .live-desk-clear {
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: var(--jali-radius-control);
+    background: none;
+    font: 500 var(--live-text-caption) / 1 var(--jali-font);
+    color: var(--jali-text-muted);
+    cursor: pointer;
+  }
+  .live-desk-clear:hover {
+    background: var(--jali-hover);
+    color: var(--jali-text);
+  }
+
+  /* Inspector: the ticket's facts, a row each; side by side when the dock is wide (at the top or bottom). */
+  .live-desk-inspector {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
+    padding: 0.75rem 0.875rem;
+    font-size: var(--live-text-label);
+  }
+  .live-desk-props {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+  .live-desk-props > div {
+    display: grid;
+    grid-template-columns: 5rem minmax(0, 1fr);
+    align-items: center;
+    min-height: 2.25rem;
+    border-bottom: 1px solid var(--jali-border);
+  }
+  .live-desk-props > div:last-child {
+    border-bottom: 0;
+  }
+  .live-desk-props dt {
+    font-weight: 400;
+    color: var(--jali-text-subtle);
+  }
+  .live-desk-props dd {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    margin: 0;
+    font-weight: 500;
     color: var(--jali-text);
   }
-
-  .live-dock-label {
-    font-size: 0.75rem;
+  .live-desk-props dd > svg {
+    flex: none;
+    color: var(--jali-text-subtle);
+  }
+  .live-desk-props .live-desk-priority {
     color: var(--jali-text-muted);
   }
+  .live-desk-props .live-desk-priority[data-priority="urgent"] {
+    color: var(--jali-failed);
+  }
+  .live-desk-props dd[data-due="soon"] {
+    color: color-mix(in srgb, var(--jali-blocked) 75%, var(--jali-text));
+  }
+  .live-desk-props dd[data-due="met"] {
+    color: color-mix(in srgb, var(--jali-done) 75%, var(--jali-text));
+  }
+  .live-desk-mono {
+    font-family: var(--jali-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  @container (min-width: 34rem) {
+    .live-desk-props {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+      gap: 0.25rem 1rem;
+    }
+    .live-desk-props > div {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+      min-height: 0;
+      border-bottom: 0;
+    }
+    .live-desk-props dt {
+      font-size: var(--live-text-caption);
+    }
+  }
 
-  .live-dock-note {
-    flex: 1;
-    width: 100%;
-    min-height: 5rem;
-    resize: none;
-    padding: 0.5rem;
-    border: 1px solid color-mix(in oklab, var(--jali-accent) 26%, var(--jali-border));
-    border-radius: var(--jali-radius-control);
-    background: var(--jali-surface);
+  /* Console: one line a change, newest last, lit as it lands. */
+  ol.live-desk-log {
+    height: 100%;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    overflow: auto;
+    list-style: none;
+    font: 400 var(--live-text-caption) / 1.7 var(--jali-font-mono);
+    color: var(--jali-text-muted);
+    outline: none;
+  }
+  .live-desk-log li {
+    display: grid;
+    grid-template-columns: auto 3.5rem minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 0.75rem;
+    margin: 0 -0.375rem;
+    padding: 0 0.375rem;
+    border-radius: var(--jali-radius-chip);
+    white-space: nowrap;
+  }
+  .live-desk-log li:last-child {
+    animation: live-desk-line 900ms ease-out;
+  }
+  .live-desk-log time {
+    font-variant-numeric: tabular-nums;
+    color: var(--jali-text-subtle);
+  }
+  .live-desk-verb {
+    font-weight: 600;
+    color: var(--jali-accent);
+  }
+  .live-desk-log [data-verb="open"] .live-desk-verb {
+    color: color-mix(in srgb, var(--jali-done) 80%, var(--jali-text));
+  }
+  .live-desk-log [data-verb="close"] .live-desk-verb {
+    color: var(--jali-text-subtle);
+  }
+  .live-desk-log [data-verb="size"] .live-desk-verb {
+    color: color-mix(in srgb, var(--jali-working) 80%, var(--jali-text));
+  }
+  .live-desk-log [data-verb="layout"] {
+    color: var(--jali-text-subtle);
+  }
+  .live-desk-log [data-verb="layout"] .live-desk-verb {
+    font-weight: 400;
+    color: inherit;
+  }
+  .live-desk-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: var(--jali-text);
-    font: inherit;
+  }
+  .live-desk-log [data-verb="layout"] .live-desk-text {
+    color: inherit;
+  }
+  @keyframes live-desk-line {
+    0%,
+    30% {
+      background-color: var(--jali-accent-weak);
+    }
+  }
+  @container (max-width: 20rem) {
+    .live-desk-log li {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+    }
+    .live-desk-log time {
+      display: none;
+    }
   }
 
-  .live-dock-mono {
-    font: 400 0.75rem / 1.5 var(--jali-font-mono);
-    color: var(--jali-text-muted);
+  /* A column too narrow to narrow: the frame is one pane at a time already, so the widths go. */
+  @container live-fig (max-width: 38rem) {
+    .live-docks-widths {
+      display: none;
+    }
+    .live-docks-layout {
+      margin-left: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-docks-place,
+    .live-desk-log li:last-child {
+      animation: none;
+    }
+    .live-docks-stage,
+    .live-docks-bar button,
+    .live-desk-chip,
+    .live-desk-draft {
+      transition: none;
+    }
   }
 }
