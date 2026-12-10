@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import type { DockDefinition, DockEdge, DockPlace, NodeId, PaneNode } from "@jali/core";
 import type { KeyboardEvent, PointerEvent } from "react";
 import { Menu, menuAt, useMenu } from "../a11y/Menu";
@@ -54,7 +55,21 @@ function DockTabs({ panes, active }: TabsProps) {
               : -1;
     if (next < 0) return;
     e.preventDefault();
-    store.env.docks?.activate(store, panes[next]!);
+    // Roving arrows (DECISIONS, 8 Dec 2026): focus follows the selection onto the new tab. Each dock in the slot draws
+    // its own strip and the one behind is display: none, so the tab that had focus is gone after the switch, and
+    // activate's own focus move would land on the dock's frame, out of reach of the next arrow.
+    const id = panes[next]!;
+    const held = store.focusHeld();
+    store.holdFocus(true);
+    try {
+      flushSync(() => void store.env.docks?.activate(store, id));
+    } finally {
+      store.holdFocus(held);
+    }
+    store.dom
+      .pane(id)
+      ?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+      ?.focus({ preventScroll: true });
   };
   return (
     <div
