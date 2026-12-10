@@ -86,7 +86,14 @@ function remade(
   children: LayoutNode[],
   level: SlotLevel,
 ): LayoutNode {
-  const shared = { size: clone(node.size), ...(node.userSized ? { userSized: true } : {}) };
+  // The node's size, whether the person sized it and its reset were along the container's axis (a close that folded
+  // the container into it gave it the container's): they are the container's again, as a split made beside does.
+  const shared = {
+    size: clone(node.size),
+    ...(node.userSized ? { userSized: true } : {}),
+    ...(node.base ? { base: clone(node.base) } : {}),
+  };
+  delete node.base;
   const made = r.taken.has(level.parent)
     ? reserve(r, level.type === "stack" ? "stack" : "split")
     : level.parent;
@@ -243,6 +250,9 @@ function sizesBack(r: Putting, entry: Closed, back: NodeId[]): void {
     const n = at(r, s.id);
     if (!n || back.includes(n.id) || !sameSize(n.size, s.after)) continue;
     sizeFrom(n, s);
+    // Its own reset size too: the one the close left may be the collapsed split's.
+    if (s.base) n.base = clone(s.base);
+    else delete n.base;
     const w = r.wrapped.indexOf(n.id);
     if (w >= 0) r.wrapped.splice(w, 1);
   }

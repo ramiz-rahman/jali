@@ -92,8 +92,20 @@ function record(
   const sizes: SizeChange[] = [];
   for (const n of nodes(before.root)) {
     const now = left.get(n.id);
-    if (now && !sameSize(now.size, n.size))
-      sizes.push({ id: n.id, size: clone(n.size), userSized: n.userSized, after: clone(now.size) });
+    // A split folded into its last child changes the child's size, whether the person sized it and its reset, any of
+    // them alone (a reset pane of weight 1 in a split of weight 1 keeps its size and loses the rest).
+    const same = (a?: Size, b?: Size) => (a && b ? sameSize(a, b) : a === b);
+    if (
+      now &&
+      (!sameSize(now.size, n.size) || !now.userSized !== !n.userSized || !same(now.base, n.base))
+    )
+      sizes.push({
+        id: n.id,
+        size: clone(n.size),
+        userSized: n.userSized,
+        base: clone(n.base),
+        after: clone(now.size),
+      });
   }
   const tucks = (before.overlay?.tucks ?? []).filter(
     (t) => targets.includes(t.pane) || targets.includes(t.home),
