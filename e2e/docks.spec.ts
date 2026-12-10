@@ -5,6 +5,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
 import { test, expect, review } from "./fixtures/app";
+import { installScriptHeader, measureAfterSettle } from "./fixtures/js-header";
 
 test("opens a dock from the toolbar, resizes by splitter, switches shared-edge tabs, moves to float, and stays open across presets", async ({
   app,
@@ -392,5 +393,85 @@ test.describe("curated page with docks (loan-review)", () => {
     await notes.getByRole("button", { name: /Dock position/ }).click();
     await expect(page.getByRole("menuitemradio", { name: /Dock right/ })).toContainText("Floats");
     await expect(page.getByRole("menuitemradio", { name: /Dock left/ })).toContainText("Floats");
+  });
+
+  test("a Header that changes height in a ResizeObserver settles cleanly with no pane cut off and warns once", async ({
+    app,
+    page,
+  }) => {
+    const warnings: string[] = [];
+    page.on("console", (m) => {
+      if (m.type() === "warning" && m.text().startsWith("Jali J107:")) warnings.push(m.text());
+    });
+
+    await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1440, height: 760 });
+    await app.stable();
+    await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
+    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const overview = page.locator('section[data-pane="overview"]');
+    const layout = page.locator(".jali-layout");
+    await expect(notes).toHaveAttribute("data-dock", "right");
+
+    await installScriptHeader(page, 700, 60);
+
+    for (const width of [1300, 1200, 1104]) {
+      await page.setViewportSize({ width, height: 760 });
+      const stats = await measureAfterSettle(page, 10, 60);
+      expect(stats.storeUpdates, `0 store updates over 60 frames at ${width}x760`).toBe(0);
+      expect(stats.headerChanges, `0 header changes over 60 frames at ${width}x760`).toBe(0);
+      expect(stats.roLoopErrors, `0 ResizeObserver loop errors at ${width}x760`).toBe(0);
+
+      const oBox = (await overview.boundingBox())!;
+      const lBox = (await layout.boundingBox())!;
+      const visibleH =
+        Math.min(oBox.y + oBox.height, lBox.y + lBox.height) - Math.max(oBox.y, lBox.y);
+      expect(visibleH, `overview visible height >= 240 at ${width}x760`).toBeGreaterThanOrEqual(
+        239,
+      );
+      expect(oBox.y + oBox.height, `no bottom clipping at ${width}x760`).toBeLessThanOrEqual(
+        lBox.y + lBox.height + 1,
+      );
+
+      if (width === 1300) {
+        await expect(notes).toHaveAttribute("data-dock", "right");
+        const nW = Math.round((await notes.boundingBox())!.width);
+        expect(nW).toBeGreaterThanOrEqual(260);
+        expect(nW).toBeLessThan(340);
+      } else {
+        await expect(notes).toHaveAttribute("data-dock", "float");
+      }
+    }
+
+    // In development, J107 warned exactly once naming Header.
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/Header/i);
+
+    // Widening back resets the settle guard and restores the 340px right dock.
+    await page.setViewportSize({ width: 1440, height: 760 });
+    await app.stable();
+    await expect(notes).toHaveAttribute("data-dock", "right");
+    expect(Math.round((await notes.boundingBox())!.width)).toBeCloseTo(340, -1);
+  });
+
+  test("declared chrome floor taller than real header does not make menu and solver disagree", async ({
+    app,
+    page,
+  }) => {
+    await openOverview(page, "?page=loan-review&item=1&tab=overview&chrome=272,400", {
+      width: 1440,
+      height: 700,
+    });
+    await app.stable();
+    await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
+    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    await expect(notes).toHaveAttribute("data-dock", "right");
+
+    await notes.getByRole("button", { name: /Dock position/ }).click();
+    await expect(page.getByRole("menuitemradio", { name: /Dock left/ })).not.toContainText(
+      "Floats",
+    );
+    await page.getByRole("menuitemradio", { name: /Dock left/ }).click();
+    await expect(notes).toHaveAttribute("data-dock", "left");
+    await expect(page.locator('[role="status"]').first()).toContainText(/moved to left/i);
   });
 });

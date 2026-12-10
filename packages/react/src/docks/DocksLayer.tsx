@@ -1,4 +1,5 @@
 import {
+  devMessage,
   hostFor,
   paneDomId,
   type DockDefinition,
@@ -389,7 +390,14 @@ interface ChromeCache {
   railW: number;
   dir: string;
   heights: Map<number, number>;
-  /** Set when the layout effect just measured this commit, so the same-frame ResizeObserver skips duplicate work. */
+  /** Widths filled by synchronous probing (rather than live readings), for the dev mismatch warning. */
+  probed: Set<number>;
+  /** Whether J107 has already been logged for this DockFrame. */
+  warned: boolean;
+  /** Last live content width and chrome height measured by `measureFrame`, to detect real changes during `skipRo`. */
+  lastW: number;
+  lastH: number;
+  /** Set when the layout effect just measured this commit, so the same-frame ResizeObserver skips no-op echoes. */
   skipRo: boolean;
 }
 
@@ -443,6 +451,25 @@ function measurePageChrome(frameEl: HTMLElement, contentEl: HTMLElement, inset: 
   };
 }
 
+declare const process: { env: { NODE_ENV?: string } };
+
+function warnProbedMismatch(cache: ChromeCache, w: number, probed: number, live: number): void {
+  if (cache.warned) return;
+  cache.warned = true;
+  try {
+    if (process.env.NODE_ENV !== "production") {
+      console.warn(
+        devMessage(
+          "J107",
+          `Header chrome height changed from ${probed}px to ${live}px at ${w}px wide; a curated page's Header height should follow from CSS at a given width`,
+        ),
+      );
+    }
+  } catch {
+    /* no `process`: production */
+  }
+}
+
 /** Sync the per-width chrome height cache: clear on item, rail, direction, or live-height change. */
 function syncCache(
   cache: ChromeCache,
@@ -452,13 +479,15 @@ function syncCache(
   curW: number,
   curH: number,
 ): void {
-  const stale =
-    cache.item !== item ||
-    cache.railW !== railW ||
-    cache.dir !== dir ||
-    (cache.heights.has(curW) && cache.heights.get(curW) !== curH);
-  if (stale) {
+  const sameContext = cache.item === item && cache.railW === railW && cache.dir === dir;
+  const prevH = cache.heights.get(curW);
+  const mismatch = prevH !== undefined && prevH !== curH;
+  if (sameContext && mismatch && cache.probed.has(curW)) {
+    warnProbedMismatch(cache, curW, prevH, curH);
+  }
+  if (!sameContext || mismatch) {
     cache.heights.clear();
+    cache.probed.clear();
     cache.item = item;
     cache.railW = railW;
     cache.dir = dir;
@@ -496,6 +525,7 @@ function runCachedProbes(
     contentEl.style.right = `${Math.max(0, frameW - w)}px`;
     const h = chromeHeightOf(contentEl, layoutEl);
     cache.heights.set(w, h);
+    cache.probed.add(w);
     return h;
   };
   const result = docks.probeSideHeights(
@@ -557,7 +587,10 @@ function measureFrame(store: JaliStore, frameEl: HTMLElement, isPage: boolean, c
   }
   const s = store.get();
   const c = measured.chrome;
-  syncCache(cache, s.page?.item, c.left + c.right, s.dir, measured.contentW, c.top + c.bottom);
+  const curH = c.top + c.bottom;
+  cache.lastW = measured.contentW;
+  cache.lastH = curH;
+  syncCache(cache, s.page?.item, c.left + c.right, s.dir, measured.contentW, curH);
   const sideHeights = runCachedProbes(
     store,
     contentEl,
@@ -568,6 +601,17 @@ function measureFrame(store: JaliStore, frameEl: HTMLElement, isPage: boolean, c
     cache,
   );
   store.measurePage(pageArea, { ...c, ...(sideHeights ? { sideHeights } : {}) });
+}
+
+/** True when the page's content width and chrome height still match the commit `measureFrame` just read. */
+function matchesLastMeasure(frameEl: HTMLElement, cache: ChromeCache): boolean {
+  const contentEl = frameEl.querySelector<HTMLElement>(":scope > .jali-dock-content");
+  const layoutEl = contentEl?.querySelector<HTMLElement>(".jali-layout");
+  if (!contentEl || !layoutEl) return false;
+  return (
+    Math.round(contentEl.getBoundingClientRect().width) === cache.lastW &&
+    chromeHeightOf(contentEl, layoutEl) === cache.lastH
+  );
 }
 
 function usePageArea(
@@ -583,6 +627,10 @@ function usePageArea(
     railW: -1,
     dir: "",
     heights: new Map(),
+    probed: new Set(),
+    warned: false,
+    lastW: -1,
+    lastH: -1,
     skipRo: false,
   });
   useIsomorphicLayoutEffect(() => {
@@ -592,10 +640,11 @@ function usePageArea(
     const measure = () => measureFrame(store, el, isPage, cache);
     measure();
     return observeAll(watchedElements(el, isPage), (entries) => {
-      // If the layout effect just measured this commit and the outer frame didn't resize, skip the echo.
+      // If the layout effect just measured this commit and neither the frame nor the chrome actually changed, skip the echo.
       if (cache.skipRo) {
         cache.skipRo = false;
-        if (entries?.every((e) => e.target !== el)) return;
+        if (entries?.every((e) => e.target !== el) && (!isPage || matchesLastMeasure(el, cache)))
+          return;
       }
       measure();
     });

@@ -143,7 +143,7 @@ Defines a curated page: one item at a time (a loan application, a customer), its
 
 <Entry name="Page" kind="type" from="jali-layout/page" signature={`interface Page<I extends ItemId = any> extends PageBase<PageView, I> {\n  Rail?: ComponentType<{ item: I; showItem: (item: I) => void }>;\n  Header: ComponentType<{ item: I }>;\n}`} compact>
 
-A curated page for React: <Ref to="PageBase" page="/reference/core/types" /> with its header and, if it has one, its rail. Without a `Rail`, the header, tabs and panes take the whole width. `I` is the item id's type, `number` or `string`, as in `firstItem`.
+A curated page for React: <Ref to="PageBase" page="/reference/core/types" /> with its header and, if it has one, its rail. Without a `Rail`, the header, tabs and panes take the whole width. `I` is the item id's type, `number` or `string`, as in `firstItem`. Let `Header`'s height at a given width follow from CSS (wrapping or container queries) rather than a script's `ResizeObserver`, so docks measure the real chrome height before paint.
 
 </Entry>
 

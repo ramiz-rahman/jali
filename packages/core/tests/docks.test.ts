@@ -865,4 +865,150 @@ describe("docks feature", () => {
     // Left dock touches `<Panes>` directly in RTL -> pane drops its left inset (0px) for a 6px dock gap!
     expect(store.model().docks!.paneInset).toEqual({ left: 0, top: 6, right: 6, bottom: 6 });
   });
+
+  it("holds the arrangement with more pane room when oscillating chrome heights cycle, and resets on input changes", () => {
+    const page = definePageEngine({
+      id: "review",
+      name: "Review",
+      itemNoun: "item",
+      roles: [{ id: "overview", label: "Overview", priority: "primary" }],
+      home: "overview",
+      firstItem: 1,
+      build: (id: number) => pane(work({ id }), { id: "overview", role: "overview" }),
+      bind: (id: number) => ({ overview: work({ id }) }),
+    });
+    const jali = createJali({
+      panes: [work, assistant],
+      page,
+      features: [
+        coreDocks([
+          dock("assistant", assistant({}), {
+            at: "right",
+            places: ["left", "right", "float"],
+            size: { default: 340, min: 260, max: 520 },
+          }),
+        ]),
+      ],
+      storage: memoryStorage(),
+      size: { width: 1200, height: 760 },
+    });
+    const store = storeOf(jali);
+    jali.docks.open("assistant");
+
+    // 1) Cycle between docked 340 and floating at fixed inputs (1200×760, pageArea 1188×672, limit = 472):
+    const apply = (
+      area: { width: number; height: number },
+      hFn: (w: number) => number,
+      railL = 272,
+    ) => {
+      const sideHeights = store.env.docks!.probeSideHeights(
+        store.get(),
+        store.env,
+        area,
+        { left: railL, right: 0 },
+        hFn,
+      );
+      store.measurePage(area, {
+        left: railL,
+        right: 0,
+        top: hFn(area.width + 12),
+        bottom: 0,
+        offset: { x: railL - 6, y: 200 },
+        sideHeights,
+      });
+    };
+
+    const area1200 = { width: 1188, height: 672 }; // minLayout.height = 200 -> limit = 472
+    const cssOnly1200 = () => 380; // <= 472 -> docks at 340
+    const scriptTall1200 = (w: number) => (w <= 950 ? 500 : 350); // even min (w=928) > 472 -> floats
+
+    apply(area1200, cssOnly1200);
+    expect(jali.docks.get("assistant")).toMatchObject({ place: "right" });
+    expect(store.model().docks!.slots[0]?.size).toBe(340);
+
+    apply(area1200, scriptTall1200);
+    expect(jali.docks.get("assistant")).toMatchObject({ place: "float", floating: true });
+
+    // CSS-only heights return, wanting to flip back to 340 -> settle guard holds floating!
+    apply(area1200, cssOnly1200);
+    expect(jali.docks.get("assistant")).toMatchObject({ place: "float", floating: true });
+
+    // Collapsing the rail (input change) clears the guard and allows docking again!
+    apply(area1200, cssOnly1200, 0);
+    expect(jali.docks.get("assistant")).toMatchObject({ place: "right" });
+    expect(store.model().docks!.slots[0]?.size).toBe(340);
+
+    // 2) Cycle between docked 340 and bisected 298 at 1300×760 -> settle guard holds 298!
+    const area1300 = { width: 1288, height: 672 }; // frameW = 1300, limit = 472
+    const cssOnly1300 = () => 380;
+    const scriptTall1300 = (w: number) => (w >= 990 ? 440 : 500); // w = 1300 - 12 - size >= 990 => size <= 298!
+
+    apply(area1300, cssOnly1300);
+    expect(store.model().docks!.slots[0]?.size).toBe(340);
+
+    apply(area1300, scriptTall1300);
+    expect(store.model().docks!.slots[0]?.size).toBe(298);
+
+    // CSS-only heights return, wanting 340 again -> settle guard holds 298!
+    apply(area1300, cssOnly1300);
+    expect(store.model().docks!.slots[0]?.size).toBe(298);
+
+    // Switching item clears the settle guard -> docks at 340 again!
+    jali.page.showItem(2);
+    apply(area1300, cssOnly1300);
+    expect(store.model().docks!.slots[0]?.size).toBe(340);
+  });
+
+  it("fitsEdge ignores the declared chrome height floor for side edges so menu and solver agree", () => {
+    const page = definePageEngine({
+      id: "review",
+      name: "Review",
+      itemNoun: "item",
+      roles: [{ id: "overview", label: "Overview", priority: "primary" }],
+      home: "overview",
+      firstItem: 1,
+      // Declared floor (400) exceeds limit (612 - 200 = 412 -> use 450 > 412), while real header is 220.
+      chrome: { width: 272, height: 450 },
+      build: (id: number) => pane(work({ id }), { id: "overview", role: "overview" }),
+      bind: (id: number) => ({ overview: work({ id }) }),
+    });
+    const jali = createJali({
+      panes: [work, assistant],
+      page,
+      features: [
+        coreDocks([
+          dock("assistant", assistant({}), {
+            at: "right",
+            places: ["left", "right", "float"],
+            size: { default: 340, min: 260, max: 520 },
+          }),
+        ]),
+      ],
+      storage: memoryStorage(),
+      size: { width: 1440, height: 700 },
+    });
+    const store = storeOf(jali);
+    jali.docks.open("assistant");
+    const area = { width: 1428, height: 612 };
+    const sideHeights = store.env.docks!.probeSideHeights(
+      store.get(),
+      store.env,
+      area,
+      { left: 272, right: 0 },
+      () => 220,
+    );
+    store.measurePage(area, {
+      left: 272,
+      right: 0,
+      top: 220,
+      bottom: 0,
+      offset: { x: 266, y: 214 },
+      sideHeights,
+    });
+    expect(jali.docks.get("assistant")).toMatchObject({ place: "right", floating: false });
+    expect(store.env.docks!.fits(store.get(), store.env, "assistant", "left")).toBe(true);
+    jali.docks.move("assistant", "left");
+    expect(jali.docks.get("assistant")).toMatchObject({ place: "left", floating: false });
+    expect(store.get().announcement.text).toMatch(/moved to left/i);
+  });
 });

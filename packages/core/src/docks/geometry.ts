@@ -813,9 +813,8 @@ export function sideEdgeHeightFits(s: UiState, env: Env, minSize: number): boole
   const { inset, gap } = env.spacing;
   const wAtMin = Math.max(0, area.width + inset * 2 - (inset + minSize + gap));
   const limit = area.height - layoutMinimum(s, env).height;
-  const declaredH = Math.max(0, env.page?.chrome?.height ?? 0);
   const check = heightForWidth(heights, wAtMin, limit);
-  return !check || (check.fits && limit >= declaredH);
+  return !check || check.fits;
 }
 
 function solveAxes(

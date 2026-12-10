@@ -43,7 +43,9 @@ export type DevCode =
   /** A `useDerived` that reads a drag's pointer. */
   | "J105"
   /** Two instances with one name. */
-  | "J106";
+  | "J106"
+  /** A curated page's Header changed height in script at a width Jali just probed. */
+  | "J107";
 
 /** Where each code is explained. */
 const TROUBLESHOOTING = "https://jali.ramizrahman.com/guides/troubleshooting";

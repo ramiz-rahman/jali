@@ -90,6 +90,64 @@ const measuredLayout = (
   };
 };
 
+interface SettledEntry {
+  sig: string;
+  layout: DocksLayout;
+}
+
+const MAX_SETTLE_HISTORY = 6;
+
+const sameKey = (a: readonly unknown[] | undefined, b: readonly unknown[]) =>
+  !!a && a.length === b.length && b.every((v, i) => v === a[i]);
+
+const layoutSig = (r: DocksLayout): string =>
+  r.slots
+    .map((sl) => `${sl.edge}:${sl.active}:${sl.size}`)
+    .sort()
+    .join("|");
+
+const slotFootprint = (r: DocksLayout): [number, number] => {
+  let side = 0;
+  let bar = 0;
+  for (const sl of r.slots) {
+    if (sl.edge === "left" || sl.edge === "right") side += sl.size;
+    else bar += sl.size;
+  }
+  return [side, bar];
+};
+
+const givesMoreRoom = (a: DocksLayout, b: DocksLayout): boolean => {
+  const [sa, ba] = slotFootprint(a);
+  const [sb, bb] = slotFootprint(b);
+  return sa !== sb ? sa < sb : ba < bb;
+};
+
+const bestRoomLayout = (entries: readonly SettledEntry[]): DocksLayout =>
+  entries.reduce(
+    (best, cur) => (givesMoreRoom(cur.layout, best) ? cur.layout : best),
+    entries[0]!.layout,
+  );
+
+const solveInputKey = (
+  ds: DocksState,
+  da: { width: number; height: number },
+  s: UiState,
+): readonly unknown[] => {
+  const chrome = s.pageChrome;
+  return [
+    ds,
+    da.width,
+    da.height,
+    s.layout,
+    s.view.zoomed,
+    s.page?.item,
+    !!s.page,
+    s.dir,
+    chrome?.left,
+    chrome?.right,
+  ];
+};
+
 const STORAGE_KEY = "docks";
 const isEdge = (p: unknown): p is DockEdge =>
   p === "left" || p === "right" || p === "top" || p === "bottom";
@@ -224,26 +282,45 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
 
   let cachedKey: readonly unknown[] | undefined;
   let cachedLayout: DocksLayout | undefined;
+  let settleKey: readonly unknown[] | undefined;
+  let settleHistory: SettledEntry[] = [];
+  let heldLayout: DocksLayout | undefined;
+
+  const applySettleGuard = (inputKey: readonly unknown[], next: DocksLayout): DocksLayout => {
+    if (!sameKey(settleKey, inputKey)) {
+      settleKey = inputKey;
+      settleHistory = [{ sig: layoutSig(next), layout: next }];
+      heldLayout = undefined;
+      return next;
+    }
+    const sig = layoutSig(next);
+    const last = settleHistory[settleHistory.length - 1];
+    if (last?.sig === sig) {
+      last.layout = next;
+      return next;
+    }
+    const prevIdx = settleHistory.findIndex((e) => e.sig === sig);
+    if (prevIdx >= 0) {
+      heldLayout = bestRoomLayout(settleHistory.slice(prevIdx));
+      return heldLayout;
+    }
+    settleHistory.push({ sig, layout: next });
+    if (settleHistory.length > MAX_SETTLE_HISTORY) settleHistory.shift();
+    return next;
+  };
+
   const resolveFor = (s: UiState, env: Env): DocksLayout => {
     const ds = docksOf(s);
-    const da = dockAreaOf(s);
-    const key = [
-      ds,
-      da.width,
-      da.height,
-      s.layout,
-      s.view.zoomed,
-      !!s.page,
-      s.dir,
-      s.pageChrome?.left,
-      s.pageChrome?.right,
-      s.pageChrome?.top,
-      s.pageChrome?.bottom,
-      s.pageChrome?.sideHeights,
-    ];
-    if (cachedKey && cachedLayout && key.every((v, i) => v === cachedKey![i])) return cachedLayout;
+    const inputKey = solveInputKey(ds, dockAreaOf(s), s);
+    const chrome = s.pageChrome;
+    const key = [...inputKey, chrome?.top, chrome?.bottom, chrome?.sideHeights];
+    if (cachedLayout && sameKey(cachedKey, key)) return cachedLayout;
     cachedKey = key;
-    cachedLayout = resolveDocks(defs, ds, s, env);
+    if (heldLayout && sameKey(settleKey, inputKey)) {
+      cachedLayout = heldLayout;
+      return heldLayout;
+    }
+    cachedLayout = applySettleGuard(inputKey, resolveDocks(defs, ds, s, env));
     return cachedLayout;
   };
 
