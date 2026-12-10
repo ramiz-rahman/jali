@@ -144,6 +144,15 @@ One set for both themes.
 | `--jali-font` | Jali's typeface: the panes and dialogs set font-family from it. | `"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` | `"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif` |
 | `--jali-font-mono` | Monospace: the pane cap input in Settings. | `"Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace` | `"Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace` |
 
+## Motion
+
+One set for both themes. Under `prefers-reduced-motion: reduce` nothing moves, whatever these are, but the peek still fades in.
+
+| Token | Used for | Light | Dark |
+| --- | --- | --- | --- |
+| `--jali-ease` | The curve of everything Jali moves: a strong ease-out, quick to start and soft to land, so a move answers at once. Any CSS easing, such as `ease-out` or a `cubic-bezier()`. | `cubic-bezier(0.23, 1, 0.32, 1)` | `cubic-bezier(0.23, 1, 0.32, 1)` |
+| `--jali-duration` | How long it takes: panes sliding to their new places, a pane opened beside growing in where it lands, a maximised pane growing out of its tile, a drop's zone and label gliding to the next, and the peek sliding in. A reshape's slide is cut short past 220ms. `0s` stills them all. | `160ms` | `160ms` |
+
 ## Spacing
 
 Written by Jali, not set by you. The layout measures in pixels, so the spacing is configured via options, `createJali({ gap, inset })`, and `<JaliRoot>` writes them on its root and its layer as these two variables. Read them in your own styles to line things up with the panes; setting them in CSS moves nothing.
