@@ -115,6 +115,7 @@ function slotOrFloatPresentation(
 
 function presentationOf(
   def: DockDefinition,
+  chosen: DockDefinition["at"],
   docks: DocksLayout,
   area: { width: number; height: number },
   inset: number,
@@ -122,8 +123,10 @@ function presentationOf(
 ): DockPresentation {
   const id = def.id;
   if (fullId === id) {
+    // Maximised or full screen, a dock is still where the person put it: its data-dock and its position menu's
+    // checked place say so, not the place the app declared.
     return {
-      place: def.at,
+      place: chosen,
       style: { position: "fixed", inset: 0 },
       tabs: [id],
       hidden: false,
@@ -134,7 +137,7 @@ function presentationOf(
   }
   if (docks.zoomed === id) {
     return {
-      place: def.at,
+      place: chosen,
       style: { left: inset, top: inset, width: area.width, height: area.height },
       tabs: [id],
       hidden: false,
@@ -380,14 +383,15 @@ function DocksLayer({ docks }: { docks: DocksLayout }) {
         : null}
       {openDefs.map((def) => {
         const node = engine.pane(def.id)!;
-        const pres = presentationOf(def, docks, area, inset, fullScreen);
+        const chosen = docksState.byId[def.id]?.at ?? def.at;
+        const pres = presentationOf(def, chosen, docks, area, inset, fullScreen);
         return (
           <DockPane
             key={def.id}
             def={def}
             node={node}
             pres={pres}
-            chosen={docksState.byId[def.id]?.at ?? def.at}
+            chosen={chosen}
             focused={view.focused === def.id}
           />
         );
