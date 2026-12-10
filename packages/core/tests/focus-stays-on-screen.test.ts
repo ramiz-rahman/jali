@@ -1,0 +1,50 @@
+/**
+ * Focus is on a pane on screen. An action that focuses a pane shows it, as `focus` does (focus-reveals.test.ts): one
+ * behind another tab has its tab chosen. Each case here once left focus, and with it the keyboard, on a pane behind
+ * another tab, with the panes on screen unchanged. Found by the property tests (properties.test.ts).
+ */
+import { describe, expect, it } from "vite-plus/test";
+import { createJali, memoryStorage, pane, row, tabs, type ObjectRef } from "@jali/core";
+import { storeOf } from "@jali/core/adapter";
+
+const item = (id: number): ObjectRef => ({ kind: "item", params: { id } });
+const list: ObjectRef = { kind: "list", params: {} };
+const kinds = [
+  { kind: "list", title: "List", width: { min: 260 } },
+  { kind: "item", title: "Item", params: { id: Number }, width: { min: 320 } },
+  { kind: "chart", title: "Chart", params: { id: Number }, width: { min: 520 } },
+];
+const make = (layout: Parameters<typeof createJali>[0]["layout"], width = 1400) => {
+  const jali = createJali({
+    panes: kinds,
+    layout,
+    storage: memoryStorage(),
+    size: { width, height: 800 },
+    moveFocus: false,
+  });
+  const onScreen = () => storeOf(jali).model().visible;
+  return { jali, a: jali.actions, onScreen };
+};
+
+describe("an action that focuses a pane shows it", () => {
+  it("openHere on a tab behind another shows that tab", () => {
+    const { jali, a, onScreen } = make(row(list, tabs(item(1), pane(item(2), { id: "two" }))));
+    expect(onScreen()).toEqual(["list", "item"]);
+    expect(a.openHere("two", item(3)).ok).toBe(true);
+    expect(jali.get().view.focused).toBe("two");
+    expect(onScreen()).toEqual(["list", "two"]);
+  });
+
+  it("a link to a pane already open beside its source, short of room, takes focus with it to the front", () => {
+    // 700px: the list (260) and its chart (520) don't fit side by side; the chart folds behind the list.
+    const chart: ObjectRef = { kind: "chart", params: { id: 1 } };
+    const { jali, a, onScreen } = make(
+      row(pane(list, { id: "l" }), pane(chart, { id: "chart", linkedTo: "l" })),
+      700,
+    );
+    expect(onScreen()).toEqual(["l"]);
+    expect(a.openBeside("l", chart).ok).toBe(true);
+    expect(onScreen()).toEqual(["chart"]);
+    expect(jali.get().view.focused).toBe("chart");
+  });
+});
