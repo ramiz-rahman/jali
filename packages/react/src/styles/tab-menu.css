@@ -20,15 +20,14 @@
     color: var(--jali-text-muted);
   }
 
+  /* A tab a link landed on flashes, back to its own background. Both flashes are fades, so they play under reduced
+     motion too: they move nothing, and they say where the link went. */
   .jali-tab.is-flash {
     animation: tab-flash 600ms ease-out;
   }
   @keyframes tab-flash {
-    0% {
+    from {
       background: color-mix(in srgb, var(--jali-accent) 22%, transparent);
-    }
-    100% {
-      background: transparent;
     }
   }
   /* A pane a link landed on, already open (flashPane): its edge lights in the accent, with a faint wash, and fades. On
@@ -51,15 +50,6 @@
     }
     100% {
       opacity: 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .jali-tab.is-flash,
-    .jali-pane.is-flash::after {
-      animation: none;
-    }
-    .jali-pane.is-flash::after {
-      display: none;
     }
   }
 }
