@@ -92,6 +92,9 @@ export const drop: Step<[NodeId, NodeId, Edge | "centre"]> = {
 /** The pane a swap trades places with: the next on screen, else the one before. */
 const swapPartner = ({ m }: Snapshot, id: NodeId | undefined) => {
   const i = m.visible.indexOf(id ?? "");
+  // A pane not on screen (a tab behind another, folded, tucked) has no next on screen: without this, -1 + 1 named the
+  // first pane on screen, wherever it was.
+  if (i < 0) return undefined;
   return m.visible[i + 1] ?? m.visible[i - 1];
 };
 
