@@ -50,3 +50,28 @@ it("undo of a close keeps the reset size of the pane beside it", () => {
   store.actions.resetDivider(e.parentId, e.index);
   expect(shape()).toEqual(want);
 });
+
+it("undo of a close in a row that scrolls puts the pane back in a row that scrolls", () => {
+  const jali = make(
+    row(
+      { scroll: "x" },
+      pane(item(1), { id: "one" }),
+      pane(item(2), { id: "two" }),
+      pane(item(3), { id: "three" }),
+      pane({ kind: "wide", params: {} }, { id: "wide" }),
+    ),
+  );
+  const a = jali.actions;
+  expect(a.close("one").ok).toBe(true);
+  expect(a.moveOutOfRow("two").ok).toBe(true);
+  const before = L.tree.shape(jali.getLayout().root);
+  expect(a.close("three").ok).toBe(true);
+  expect(a.undo().ok).toBe(true);
+  expect(L.tree.shape(jali.getLayout().root)).toBe(before);
+  // The row of three and wide scrolls again, as it did before the close.
+  const scrolling = (n: any): any => (n.scroll ? n : n.children?.map(scrolling).find(Boolean));
+  expect(scrolling(jali.getLayout().root)?.children.map((c: { id: string }) => c.id)).toEqual([
+    "three",
+    "wide",
+  ]);
+});

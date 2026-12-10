@@ -168,7 +168,14 @@ function beside(
   }
   const near = group?.type === "stack" ? group : target;
   const container = parent(r.next.root, near.id);
-  if (container && container.type === level.type && container.type !== "stack")
+  // A row that scrolls and a plain row are not the same container: a pane of a strip the close took apart goes back
+  // into a strip made again around its neighbour, not into the plain row the neighbour was left in.
+  if (
+    container &&
+    container.type === level.type &&
+    container.type !== "stack" &&
+    (container.type !== "row" || !!container.scroll === !!level.scroll)
+  )
     container.children.splice(container.children.indexOf(near) + +after, 0, pane);
   else wrap(r, near, pane, level, after);
 }
