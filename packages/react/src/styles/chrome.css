@@ -13,36 +13,22 @@
     border-radius: var(--jali-radius);
     box-shadow: var(--jali-shadow-peek);
   }
+  /* It slides in from the side it sits on: the right, or the left right to left. Reduced motion: it only fades in. */
   .jali-peek.is-animated {
-    animation: peek-in 200ms cubic-bezier(0.2, 0, 0, 1);
+    animation: peek-in var(--jali-duration) var(--jali-ease);
   }
-  /* It slides in from the side it sits on: the right, or the left right to left. */
-  .jali-peek.is-animated:dir(rtl) {
-    animation-name: peek-in-rtl;
+  .jali-peek:dir(rtl) {
+    --peek-x: -24px;
   }
   @keyframes peek-in {
     from {
-      transform: translateX(24px);
+      translate: var(--peek-x, 24px);
       opacity: 0;
-    }
-    to {
-      transform: none;
-      opacity: 1;
-    }
-  }
-  @keyframes peek-in-rtl {
-    from {
-      transform: translateX(-24px);
-      opacity: 0;
-    }
-    to {
-      transform: none;
-      opacity: 1;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .jali-peek.is-animated {
-      animation: none;
+    .jali-peek {
+      --peek-x: 0;
     }
   }
   .jali-peek-header {

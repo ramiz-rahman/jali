@@ -153,6 +153,10 @@
     --jali-z-fullscreen: 50;
     --jali-z-menu: 60;
     --jali-z-dialog: 100;
+    /* Motion: the curve and the length of what Jali moves (a pane opened beside or maximised, the panes a reshape
+       moves, a drop's zone, the peek). 0s stills it all, as prefers-reduced-motion does but for the peek's fade. */
+    --jali-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    --jali-duration: 160ms;
     /* The type scale: every size Jali sets reads one of these (the opened-pane chips are sm + 0.0312rem, 12.5px). */
     --jali-text-xs: 0.6875rem;
     --jali-text-sm: 0.75rem;

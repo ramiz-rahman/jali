@@ -85,24 +85,28 @@
   .jali-layout.is-one-pane {
     background: var(--jali-surface);
   }
-  /* A reshape (state/commit/policy.ts): panes slide to their new place; dividers wait until they land. */
-  .jali-layout.is-reshaping .jali-pane {
-    transition:
-      left 180ms,
-      top 180ms,
-      width 180ms,
-      height 180ms;
-    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
-  }
-  .jali-layout.is-reshaping .jali-divider {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .jali-layout.is-reshaping .jali-pane {
-      transition: none;
+  /* ---------- motion, at --jali-duration on --jali-ease, and none under reduced motion (panes move at once, as the
+   e2e suite reads them) ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    /* A reshape (state/commit/policy.ts): panes slide to their new place; dividers wait until they land. A pane that
+       comes with it (opened beside, split, undone, put back) grows in where it lands, from 97% and transparent, rather
+       than appearing whole while its neighbours are still moving. The class lasts 220ms (workspace/motion.ts): a
+       longer duration is cut short there. A drop's zone and its label glide from one place to the next, so the eye
+       follows one preview, and a new zone retargets from wherever it is. */
+    .jali-layout.is-reshaping .jali-pane,
+    .jali-drop-indicator,
+    .jali-drop-label-zone {
+      transition: var(--jali-duration) var(--jali-ease);
+      transition-property: inset, width, height, opacity, transform;
+    }
+    @starting-style {
+      .jali-layout.is-reshaping .jali-pane {
+        opacity: 0;
+        transform: scale(0.97);
+      }
     }
     .jali-layout.is-reshaping .jali-divider {
-      opacity: 1;
+      opacity: 0;
     }
   }
 

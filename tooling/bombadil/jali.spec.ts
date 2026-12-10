@@ -116,7 +116,7 @@ const room = extract((state) => {
   };
 });
 
-/** Panes slide for 180 ms after a reshape (`.is-reshaping`, workspace.css): rects read then are mid-flight. */
+/** Panes slide, and a new one scales in, for up to 220 ms after a reshape (`.is-reshaping`, workspace.css): rects read then are mid-flight. */
 const reshaping = extract((state) => !!state.document.querySelector(".jali-layout.is-reshaping"));
 
 /** Every pane laid out (covered ones included), by id: what a room arranges. */

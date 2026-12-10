@@ -16,6 +16,7 @@ export type TokenGroup =
   | "Opened panes"
   | "Overlays and shadows"
   | "Shape and type"
+  | "Motion"
   | "Derived";
 export type SwatchKind =
   | "color"
@@ -369,6 +370,19 @@ export const TOKEN_PURPOSE: Record<string, TokenInfo> = {
     group: "Shape and type",
     swatch: "font",
     purpose: "Monospace: the pane cap input in Settings.",
+  },
+
+  "--jali-ease": {
+    group: "Motion",
+    swatch: "number",
+    purpose:
+      "The curve of everything Jali moves: a strong ease-out, quick to start and soft to land, so a move answers at once. Any CSS easing, such as `ease-out` or a `cubic-bezier()`.",
+  },
+  "--jali-duration": {
+    group: "Motion",
+    swatch: "number",
+    purpose:
+      "How long it takes: panes sliding to their new places, a pane opened beside growing in where it lands, a maximised pane growing out of its tile, a drop's zone and label gliding to the next, and the peek sliding in. A reshape's slide is cut short past 220ms. `0s` stills them all.",
   },
 
   "--jali-accent-weak": {

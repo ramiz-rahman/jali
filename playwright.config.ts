@@ -28,7 +28,7 @@ export default defineConfig({
   use: {
     baseURL: STUDIO,
     viewport: { width: 1600, height: 900 },
-    // Tests read end positions; reshapes slide (180ms) only when motion is allowed.
+    // Tests read end positions; panes move (160ms, --jali-duration) only when motion is allowed.
     reducedMotion: "reduce",
     trace: TRACE,
   },
