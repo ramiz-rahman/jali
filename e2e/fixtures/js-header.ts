@@ -1,6 +1,6 @@
 /**
  * Test-only script-driven Header behaviour for e2e tests: adds a 60 px overflow row through a ResizeObserver whenever
- * the curated page's Header narrows below `threshold` px, and removes it when wide again — matching an app Header
+ * the curated page's Header narrows below `threshold` px, and removes it when wide again, like an app Header
  * toolbar that reflows in script instead of CSS. Also records store updates, header mutations and ResizeObserver loop
  * errors over a window of animation frames so tests can assert the page settles cleanly.
  */
@@ -22,10 +22,11 @@ declare global {
   }
 }
 
-/** Attach the ResizeObserver-driven 60 px row to the curated page's Header and start tracking loop stats. */
-export async function installScriptHeader(page: Page, threshold = 700, rowHeight = 60) {
+/** Attach the ResizeObserver-driven 60 px row to the curated page's Header and start tracking loop stats. With
+ *  `delay`, the row follows the width that many ms late, as a debounced script does. */
+export async function installScriptHeader(page: Page, threshold = 700, rowHeight = 60, delay = 0) {
   await page.evaluate(
-    ({ threshold, rowHeight }) => {
+    ({ threshold, rowHeight, delay }) => {
       const stats: SettleWindowStats = { storeUpdates: 0, headerChanges: 0, roLoopErrors: 0 };
       window.__jsHeaderStats = stats;
 
@@ -44,7 +45,7 @@ export async function installScriptHeader(page: Page, threshold = 700, rowHeight
       row.setAttribute("data-test-overflow-row", "true");
       row.style.cssText = `height:${rowHeight}px;flex:none`;
 
-      new ResizeObserver(() => {
+      const follow = () => {
         const narrow = head.getBoundingClientRect().width < threshold;
         if (narrow && !row.isConnected) {
           head.append(row);
@@ -53,9 +54,15 @@ export async function installScriptHeader(page: Page, threshold = 700, rowHeight
           row.remove();
           stats.headerChanges += 1;
         }
+      };
+      let timer = 0;
+      new ResizeObserver(() => {
+        if (!delay) return follow();
+        clearTimeout(timer);
+        timer = window.setTimeout(follow, delay);
       }).observe(head);
     },
-    { threshold, rowHeight },
+    { threshold, rowHeight, delay },
   );
 }
 

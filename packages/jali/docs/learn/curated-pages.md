@@ -91,7 +91,7 @@ export const customerPage = definePage({
 - **`bind(item)`** says what each view shows for one item. Choosing another item from the list swaps every view's object in place.
 - **`build(item)`** is the designed layout for Split view. Every role is in it; the ones that should not show at first are listed in `overlay.hidden`.
 - **`home`** is the view Single view opens on.
-- **`Header`** sits above the tabs, and **`Rail`**, optional, is the list of items at the left. Both are your components. `Rail` gets `showItem(item)` to switch items. Leave it out when the page has nothing to list, such as a report reached by a link: the header, tabs and panes then take the whole width. Let `Header`'s height follow from CSS at a given width (wrapping or container queries) rather than a `ResizeObserver` that adds or removes rows, so docks can measure the page chrome before paint.
+- **`Header`** sits above the tabs, and **`Rail`**, optional, is the list of items at the left. Both are your components. `Rail` gets `showItem(item)` to switch items. Leave it out when the page has nothing to list, such as a report reached by a link: the header, tabs and panes then take the whole width. Let `Header`'s height follow from CSS at a given width (wrapping or container queries): docks measure it at the widths they'd leave before paint, and fit it exactly. A header that adds or removes rows in a `ResizeObserver` still settles, but docks keep more room than it needs ([J107](../guides/troubleshooting.md#j107)).
 
 An item id is a number or a string, such as a UUID or a slug. A link carries it as text; when `firstItem` is a number, you get numbers back.
 

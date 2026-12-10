@@ -211,6 +211,7 @@ export interface DocksEngine {
     rail: { left: number; right: number },
     probe: (contentWidth: number) => number,
     cached?: ReadonlyMap<number, number>,
+    cap?: Readonly<Partial<Record<DockEdge, number>>>,
   ): Readonly<Record<number, number>> | undefined;
   /** Derive `area` from the raw `.jali-layout` box and current `paneInset` on curated pages (runs in `reduceState`). */
   paneArea(prev: UiState, next: UiState, env: Env): UiState;
