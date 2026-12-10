@@ -203,15 +203,41 @@ jobs:
 
   # The one check master's ruleset requires: it passes when every job above passed. A job added above goes in `needs`,
   # and the ruleset never has to change.
+  #
+  # One exception: GitHub's macOS arm64 pool sometimes never picks a job up ("The job was not acquired by Runner of type
+  # hosted even after multiple attempts"), and the job ends cancelled without having run. That leg alone is excused,
+  # with a warning, and only when it never ran: no runner and no steps. A macOS leg that failed, timed out or was
+  # cancelled while running still fails this check, as every other job's does.
   ci:
     name: CI passed
     if: always()
     needs: [verify, react18, e2e-jali, e2e-docs, workflows]
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: read
     steps:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
         run: |
           echo "jobs: $RESULTS"
-          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
+          ok=true
+          for r in $RESULTS; do [ "$r" = success ] || ok=false; done
+          if $ok; then exit 0; fi
+          # Every job of this attempt that `needs` covers and didn't pass, less a macOS leg that no runner ever took.
+          failing=$(gh api --paginate "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" --jq '
+            .jobs[]
+            | select(.name != "CI passed" and .name != "mutation (core)")
+            | select(.conclusion != "success")
+            | select((.name | startswith("verify --quick (macos")) and .conclusion == "cancelled"
+                     and (.runner_id // 0) == 0 and (.steps | length) == 0 | not)
+            | "\(.name): \(.conclusion)"')
+          if [ -n "$failing" ]; then
+            echo "$failing"
+            exit 1
+          fi
+          echo "::warning::No macOS runner took the verify job (GitHub's capacity), so this run checked Linux and Windows only. Re-run it with: gh run rerun $RUN --failed"
