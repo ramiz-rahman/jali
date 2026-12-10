@@ -139,11 +139,17 @@ function fitOpened(
     yields: opts.yields,
     makeRoom: opts.show,
   });
-  const mode: OpenResult["mode"] = fitted.overlay?.folds.includes(opened) ? "tab" : "beside";
+  let mode: OpenResult["mode"] = fitted.overlay?.folds.includes(opened) ? "tab" : "beside";
   if (opts.show) {
-    // Shown: in front of its source, which is behind it now, so focus goes with it.
-    if (mode === "tab") nextView = focus(nextView, opened, ctx);
     fitted = reveal(fitted, opened, ctx);
+    // Shown: in front of its source, which is behind it now, so focus goes with it. The fit may fold the source into
+    // the new pane's group (`@auto:<opened>`) rather than the new pane into the source's: either way it is behind.
+    if (
+      mode !== "tab" &&
+      resolve(fitted, noFocus(), ctx).panes.find((b) => b.id === target)?.hidden
+    )
+      mode = "tab";
+    if (mode === "tab") nextView = focus(nextView, opened, ctx);
   }
   activate(fitted, nextView.focused!);
   return { layout: fitted, view: nextView, opened, mode };
