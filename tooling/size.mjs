@@ -44,6 +44,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // chrome, side-dock height probing/bisection with width caching, and unified content/pane insets live strictly in the
 // opt-in `+docks` bundle (0 KB added to all 15 non-dock scenarios). `+docks` budgets sit at shipped + ~1% (core 71.9 ->
 // 72.6, React 31.3 -> 31.6, CSS 7.3 -> 7.4 KB).
+// Raised on 10 Dec 2026 (Phase 1 fixes, flagged for the owner): the hold that lets a Header sized in script settle,
+// its slow-echo backstop and J107 live in DocksLayer, so only `+docks` React grew (31.5 -> 32.1 shipped, budget 32.5).
 const BUDGETS = {
   bare: { core: 64.7, react: 27.3, css: 6.8, phosphor: 0 },
   minimal: { core: 69.0, react: 27.3, css: 6.8, phosphor: 0 },
@@ -60,7 +62,7 @@ const BUDGETS = {
   "+pressed": { core: 65.3, react: 27.4, css: 6.8 },
   "+defaults": { core: 70.6, react: 29.9, css: 7.5 },
   "+page": { core: 71.1, react: 28.3, css: 7.5 },
-  "+docks": { core: 72.6, react: 31.6, css: 7.4 },
+  "+docks": { core: 72.6, react: 32.5, css: 7.4 },
 };
 
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray

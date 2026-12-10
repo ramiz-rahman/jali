@@ -401,6 +401,10 @@ function edgeCandidate(
   };
 }
 
+const EDGES = ["left", "right", "top", "bottom"] as const;
+
+type DockCap = Readonly<Partial<Record<DockEdge, number>>>;
+
 function buildEdgeMap(
   grouped: Partial<Record<DockEdge, { def: DockDefinition; rec: DockRecord }[]>>,
   active: DocksState["active"],
@@ -408,11 +412,30 @@ function buildEdgeMap(
   env: Env,
 ): Partial<Record<DockEdge, EdgeCandidate>> {
   const edges: Partial<Record<DockEdge, EdgeCandidate>> = {};
-  for (const edge of ["left", "right", "top", "bottom"] as const) {
+  for (const edge of EDGES) {
     const list = grouped[edge];
     if (list?.length) edges[edge] = edgeCandidate(edge, list, active[edge], area, env);
   }
   return edges;
+}
+
+/** The most room each edge may take: an edge capped below its minimum stays floating, others shrink to the cap. */
+function capEdges(
+  edges: Partial<Record<DockEdge, EdgeCandidate>>,
+  cap: DockCap | undefined,
+): EdgeCandidate[] {
+  const held: EdgeCandidate[] = [];
+  if (!cap) return held;
+  for (const edge of EDGES) {
+    const c = edges[edge];
+    const most = cap[edge];
+    if (!c || most === undefined) continue;
+    if (most < c.min) {
+      held.push(c);
+      delete edges[edge];
+    } else if (most < c.desired) edges[edge] = { ...c, desired: most };
+  }
+  return held;
 }
 
 /** Collect open edge candidates grouped by edge, preserving declaration order for tabs. */
@@ -421,8 +444,10 @@ function collectEdgeCandidates(
   state: DocksState,
   area: { width: number; height: number },
   env: Env,
+  cap?: DockCap,
 ): {
   edges: Partial<Record<DockEdge, EdgeCandidate>>;
+  held: EdgeCandidate[];
   explicitFloat: { def: DockDefinition; rec: DockRecord }[];
   poppedOut: NodeId[];
 } {
@@ -436,29 +461,45 @@ function collectEdgeCandidates(
     else if (rec.at === "float") explicitFloat.push({ def, rec });
     else (grouped[rec.at] ??= []).push({ def, rec });
   }
-  return { edges: buildEdgeMap(grouped, state.active, area, env), explicitFloat, poppedOut };
+  const edges = buildEdgeMap(grouped, state.active, area, env);
+  return { edges, held: capEdges(edges, cap), explicitFloat, poppedOut };
 }
 
-/** Floating box rect for `def`, clamped inside `area`. */
+/** The cap of a page measure's hold, while the docks state and layout it was taken with are still current. */
+export function holdCap(s: UiState): DockCap | undefined {
+  const hold = s.page ? s.pageChrome?.hold : undefined;
+  return hold && hold.docks === s.docks && hold.layout === s.layout ? hold.cap : undefined;
+}
+
+/**
+ * Floating box rect for `def`, clamped inside `area`. `top` is where the panes start on a curated page: a dock Jali
+ * floats for lack of room starts below it, over the panes, so it doesn't cover the page's Header and tabs.
+ */
 export function floatingRect(
   def: DockDefinition,
   rec: DockRecord,
   area: { width: number; height: number },
   env: Pick<Env, "kinds">,
+  top = 0,
 ): Rect {
   const b = dockBounds(def, "right", area, env);
   const width = Math.min(Math.max(120, area.width - FLOAT_INSET * 2), rec.size ?? b.def);
   const height = Math.min(
-    Math.max(140, area.height - FLOAT_INSET * 2),
+    Math.max(140, area.height - top - FLOAT_INSET * 2),
     Math.max(dockBounds(def, "bottom", area, env).min, FLOAT_DEFAULT_H),
   );
   const maxX = Math.max(0, area.width - width);
   const maxY = Math.max(0, area.height - height);
   const defaultX = rec.at === "left" ? FLOAT_INSET : Math.max(0, area.width - width - FLOAT_INSET);
-  const defaultY = Math.min(maxY, FLOAT_INSET);
+  const defaultY = Math.min(maxY, top + FLOAT_INSET);
   const x = rec.floatAt ? Math.max(0, Math.min(maxX, Math.round(rec.floatAt.x))) : defaultX;
   const y = rec.floatAt ? Math.max(0, Math.min(maxY, Math.round(rec.floatAt.y))) : defaultY;
   return { x, y, width, height };
+}
+
+/** Where the panes start below a curated page's chrome, for a dock floated for lack of room; 0 elsewhere. */
+export function forcedFloatTop(s: UiState): number {
+  return s.page && s.pageChrome ? Math.max(0, s.pageChrome.offset.y) : 0;
 }
 
 /** Minimum room `{ width, height }` the layout's active panes need without folding. */
@@ -585,6 +626,7 @@ function pickFloating(
   forcedEdges: readonly EdgeCandidate[],
   area: { width: number; height: number },
   env: Pick<Env, "kinds">,
+  forcedTop: number,
 ): FloatingDock | null {
   const candidates = [
     ...explicitFloat.map((e) => ({ ...e, forced: false })),
@@ -603,7 +645,7 @@ function pickFloating(
   return {
     id: winner.def.id,
     panes,
-    rect: floatingRect(winner.def, winner.rec, area, env),
+    rect: floatingRect(winner.def, winner.rec, area, env, winner.forced ? forcedTop : 0),
     forced: winner.forced,
   };
 }
@@ -769,11 +811,12 @@ export function probeSideDockHeights(
   rail: { left: number; right: number },
   probe: (contentWidth: number) => number,
   cached?: ReadonlyMap<number, number>,
+  cap?: DockCap,
 ): Readonly<Record<number, number>> | undefined {
   if (!s.page) return undefined;
   const phoneBelow = env.phone?.below ?? PHONE_BELOW;
   if (area.width > 0 && area.width < phoneBelow) return undefined;
-  const { edges } = collectEdgeCandidates(defs, state, area, env);
+  const { edges } = collectEdgeCandidates(defs, state, area, env, cap);
   const { inset, gap } = env.spacing;
   const frameW = area.width + inset * 2;
   const minLayout = layoutMinimum(s, env);
@@ -886,7 +929,7 @@ export function resolveDocks(
     return s.page ? { ...sheet, ...pageBoxes([], NO_SIDES, inset, gap) } : sheet;
   }
 
-  const { edges, explicitFloat } = collectEdgeCandidates(defs, state, area, env);
+  const { edges, held, explicitFloat } = collectEdgeCandidates(defs, state, area, env, holdCap(s));
   const chrome = pageChromeOf(s, env);
   const { sideFit, barFit, room } = solveAxes(edges, s, env, area, chrome);
   const placed = placeSlots([...sideFit.kept, ...barFit.kept], area, gap);
@@ -894,9 +937,10 @@ export function resolveDocks(
     defs,
     state,
     explicitFloat,
-    [...sideFit.floated, ...barFit.floated],
+    [...sideFit.floated, ...barFit.floated, ...held],
     area,
     env,
+    forcedFloatTop(s),
   );
   const boxes = s.page ? pageBoxes(placed.slots, chrome.sides, inset, gap) : {};
   return { ...placed, floating, sheet: null, poppedOut, zoomed, room, ...boxes };

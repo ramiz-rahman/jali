@@ -44,7 +44,7 @@ export type DevCode =
   | "J105"
   /** Two instances with one name. */
   | "J106"
-  /** A curated page's Header changed height in script at a width Jali just probed. */
+  /** A curated page's Header got shorter right after docks gave it room, as a Header sized in script does. */
   | "J107";
 
 /** Where each code is explained. */

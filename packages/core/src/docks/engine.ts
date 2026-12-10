@@ -10,13 +10,14 @@ import { serviceOf } from "../features/feature";
 import { own } from "../own";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import type { JaliStore } from "../state/store";
-import type { PageMeasure, UiState } from "../state/types";
+import type { DockHold, PageMeasure, UiState } from "../state/types";
 import {
   clampDockSize,
   dockBounds,
   dockFocusDirection,
   dockFocusOrder,
   floatingRect,
+  forcedFloatTop,
   pageChromeOf,
   probeSideDockHeights,
   resolveDocks,
@@ -35,17 +36,25 @@ import type {
 } from "./types";
 
 const sameSideHeights = (
-  a: Readonly<Record<number, number>> | undefined,
-  b: Readonly<Record<number, number>> | undefined,
+  a: Readonly<Record<string | number, number>> | undefined,
+  b: Readonly<Record<string | number, number>> | undefined,
 ) => {
   if (a === b) return true;
   if (!a || !b) return false;
   const ka = Object.keys(a);
-  return ka.length === Object.keys(b).length && ka.every((k) => a[Number(k)] === b[Number(k)]);
+  return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k]);
 };
 
 const sameEdges = (a: PageMeasure, b: PageMeasure) =>
-  a.left === b.left && a.right === b.right && a.top === b.top && a.bottom === b.bottom;
+  a.left === b.left &&
+  a.right === b.right &&
+  a.top === b.top &&
+  a.bottom === b.bottom &&
+  a.width === b.width;
+
+const sameHold = (a: DockHold | undefined, b: DockHold | undefined) =>
+  a === b ||
+  (!!a && !!b && a.docks === b.docks && a.layout === b.layout && sameSideHeights(a.cap, b.cap));
 
 const samePageChrome = (a: PageMeasure | undefined, b: PageMeasure | undefined) =>
   a === b ||
@@ -54,7 +63,8 @@ const samePageChrome = (a: PageMeasure | undefined, b: PageMeasure | undefined) 
     sameEdges(a, b) &&
     a.offset.x === b.offset.x &&
     a.offset.y === b.offset.y &&
-    sameSideHeights(a.sideHeights, b.sideHeights));
+    sameSideHeights(a.sideHeights, b.sideHeights) &&
+    sameHold(a.hold, b.hold));
 
 const paneBoxUnchanged = (prev: UiState, next: UiState) =>
   next.layoutBox === prev.layoutBox &&
@@ -66,6 +76,34 @@ const paneBoxUnchanged = (prev: UiState, next: UiState) =>
 
 const insetSpan = (e: { left: number; right: number; top: number; bottom: number } | undefined) =>
   e ? { x: e.left + e.right, y: e.top + e.bottom } : { x: 0, y: 0 };
+
+/** Only the panes' own element was measured since: what it says is newer than the page measure. */
+const boxOnlyChanged = (prev: UiState, next: UiState) =>
+  next.layoutBox !== prev.layoutBox &&
+  next.pageChrome === prev.pageChrome &&
+  next.pageArea === prev.pageArea &&
+  next.docks === prev.docks;
+
+/**
+ * The panes' element on a curated page, from the page measure: the content box docks leave, less the chrome at that
+ * box's width (measured, or probed before paint). This knows the new box in the same commit docks move, where the
+ * element's own measure would follow a frame later; undefined when the chrome at that width isn't known.
+ */
+function pageLayoutBox(
+  s: UiState,
+  env: Env,
+  contentInset: { left: number; right: number; top: number; bottom: number } | undefined,
+): { width: number; height: number } | undefined {
+  const pa = s.pageArea;
+  const pc = s.pageChrome;
+  if (!pa || !pc || pc.width === undefined) return undefined;
+  const { inset } = env.spacing;
+  const ci = insetSpan(contentInset);
+  const cw = pa.width + inset * 2 - ci.x;
+  const chromeY = cw === pc.width ? pc.top + pc.bottom : pc.sideHeights?.[cw];
+  if (chromeY === undefined) return undefined;
+  return { width: cw - pc.left - pc.right, height: pa.height + inset * 2 - ci.y - chromeY };
+}
 
 const measuredLayout = (
   el: HTMLElement,
@@ -88,64 +126,6 @@ const measuredLayout = (
       ? { layoutBox: { width: cw, height: ch, spanX: span.x, spanY: span.y } }
       : {}),
   };
-};
-
-interface SettledEntry {
-  sig: string;
-  layout: DocksLayout;
-}
-
-const MAX_SETTLE_HISTORY = 6;
-
-const sameKey = (a: readonly unknown[] | undefined, b: readonly unknown[]) =>
-  !!a && a.length === b.length && b.every((v, i) => v === a[i]);
-
-const layoutSig = (r: DocksLayout): string =>
-  r.slots
-    .map((sl) => `${sl.edge}:${sl.active}:${sl.size}`)
-    .sort()
-    .join("|");
-
-const slotFootprint = (r: DocksLayout): [number, number] => {
-  let side = 0;
-  let bar = 0;
-  for (const sl of r.slots) {
-    if (sl.edge === "left" || sl.edge === "right") side += sl.size;
-    else bar += sl.size;
-  }
-  return [side, bar];
-};
-
-const givesMoreRoom = (a: DocksLayout, b: DocksLayout): boolean => {
-  const [sa, ba] = slotFootprint(a);
-  const [sb, bb] = slotFootprint(b);
-  return sa !== sb ? sa < sb : ba < bb;
-};
-
-const bestRoomLayout = (entries: readonly SettledEntry[]): DocksLayout =>
-  entries.reduce(
-    (best, cur) => (givesMoreRoom(cur.layout, best) ? cur.layout : best),
-    entries[0]!.layout,
-  );
-
-const solveInputKey = (
-  ds: DocksState,
-  da: { width: number; height: number },
-  s: UiState,
-): readonly unknown[] => {
-  const chrome = s.pageChrome;
-  return [
-    ds,
-    da.width,
-    da.height,
-    s.layout,
-    s.view.zoomed,
-    s.page?.item,
-    !!s.page,
-    s.dir,
-    chrome?.left,
-    chrome?.right,
-  ];
 };
 
 const STORAGE_KEY = "docks";
@@ -282,45 +262,14 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
 
   let cachedKey: readonly unknown[] | undefined;
   let cachedLayout: DocksLayout | undefined;
-  let settleKey: readonly unknown[] | undefined;
-  let settleHistory: SettledEntry[] = [];
-  let heldLayout: DocksLayout | undefined;
-
-  const applySettleGuard = (inputKey: readonly unknown[], next: DocksLayout): DocksLayout => {
-    if (!sameKey(settleKey, inputKey)) {
-      settleKey = inputKey;
-      settleHistory = [{ sig: layoutSig(next), layout: next }];
-      heldLayout = undefined;
-      return next;
-    }
-    const sig = layoutSig(next);
-    const last = settleHistory[settleHistory.length - 1];
-    if (last?.sig === sig) {
-      last.layout = next;
-      return next;
-    }
-    const prevIdx = settleHistory.findIndex((e) => e.sig === sig);
-    if (prevIdx >= 0) {
-      heldLayout = bestRoomLayout(settleHistory.slice(prevIdx));
-      return heldLayout;
-    }
-    settleHistory.push({ sig, layout: next });
-    if (settleHistory.length > MAX_SETTLE_HISTORY) settleHistory.shift();
-    return next;
-  };
 
   const resolveFor = (s: UiState, env: Env): DocksLayout => {
     const ds = docksOf(s);
-    const inputKey = solveInputKey(ds, dockAreaOf(s), s);
-    const chrome = s.pageChrome;
-    const key = [...inputKey, chrome?.top, chrome?.bottom, chrome?.sideHeights];
-    if (cachedLayout && sameKey(cachedKey, key)) return cachedLayout;
+    const da = dockAreaOf(s);
+    const key = [ds, da.width, da.height, s.layout, s.view.zoomed, !!s.page, s.dir, s.pageChrome];
+    if (cachedKey && cachedLayout && key.every((v, i) => v === cachedKey![i])) return cachedLayout;
     cachedKey = key;
-    if (heldLayout && sameKey(settleKey, inputKey)) {
-      cachedLayout = heldLayout;
-      return heldLayout;
-    }
-    cachedLayout = applySettleGuard(inputKey, resolveDocks(defs, ds, s, env));
+    cachedLayout = resolveDocks(defs, ds, s, env);
     return cachedLayout;
   };
 
@@ -727,8 +676,8 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       return { width: m.width, height: m.height };
     },
     resolve: resolveFor,
-    probeSideHeights: (s, env, pageArea, rail, probe, cached) =>
-      probeSideDockHeights(defs, docksOf(s), s, env, pageArea, rail, probe, cached),
+    probeSideHeights: (s, env, pageArea, rail, probe, cached, cap) =>
+      probeSideDockHeights(defs, docksOf(s), s, env, pageArea, rail, probe, cached, cap),
     paneArea: (prev, next, env) => {
       const box = next.layoutBox;
       if (!box || !next.page || paneBoxUnchanged(prev, next)) return next;
@@ -738,8 +687,17 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
         ? insetSpan(resolved.paneInset)
         : { x: inset * 2, y: inset * 2 };
       const span = insetSpan(resolved.contentInset);
-      const width = Math.max(0, Math.floor(box.width + (box.spanX - span.x) - pad.x));
-      const height = Math.max(0, Math.floor(box.height + (box.spanY - span.y) - pad.y));
+      const page = boxOnlyChanged(prev, next)
+        ? undefined
+        : pageLayoutBox(next, env, resolved.contentInset);
+      const width = Math.max(
+        0,
+        Math.floor((page?.width ?? box.width + (box.spanX - span.x)) - pad.x),
+      );
+      const height = Math.max(
+        0,
+        Math.floor((page?.height ?? box.height + (box.spanY - span.y)) - pad.y),
+      );
       return width === next.area.width && height === next.area.height
         ? next
         : { ...next, area: { width, height } };
@@ -783,6 +741,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
             { ...cur, floatAt: { x: xPos, y: yPos } },
             dockAreaOf(x.s),
             x.env,
+            resolveFor(x.s, x.env).floating?.forced ? forcedFloatTop(x.s) : 0,
           );
           if (cur.floatAt?.x === box.x && cur.floatAt?.y === box.y) return null;
           return {

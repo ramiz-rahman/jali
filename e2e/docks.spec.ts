@@ -453,6 +453,140 @@ test.describe("curated page with docks (loan-review)", () => {
     expect(Math.round((await notes.boundingBox())!.width)).toBeCloseTo(340, -1);
   });
 
+  const notCutOff = async (page: Page, label: string) => {
+    const oBox = (await page.locator('section[data-pane="overview"]').boundingBox())!;
+    const lBox = (await page.locator(".jali-layout").boundingBox())!;
+    expect(oBox.y + oBox.height, `overview not cut off ${label}`).toBeLessThanOrEqual(
+      lBox.y + lBox.height + 1,
+    );
+  };
+  const dockWidth = async (page: Page) =>
+    Math.round((await page.locator('aside.jali-dock[data-pane="notes"]').boundingBox())!.width);
+  const growHeader = (page: Page, px: number, transition = "") =>
+    page.evaluate(
+      ({ px, transition }) => {
+        let el = document.getElementById("test-header-growth");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "test-header-growth";
+          el.style.cssText = `height:0px;flex:none;overflow:hidden;${transition}`;
+          document.querySelector(".item-head")!.append(el);
+          el.getBoundingClientRect();
+        }
+        el.style.height = `${px}px`;
+      },
+      { px, transition },
+    );
+
+  test("collapsing and expanding the Header re-fits the dock every time; content arriving after that floats it rather than cut the overview off", async ({
+    app,
+    page,
+  }) => {
+    const warnings: string[] = [];
+    page.on("console", (m) => {
+      if (m.text().includes("J107")) warnings.push(m.text());
+    });
+    await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1024, height: 760 });
+    await app.stable();
+    await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
+    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    await expect(notes).toHaveAttribute("data-dock", "right");
+    // At 1024 the wrapped Header leaves the panes their minimum only with the dock narrower than its 340 default.
+    const docked = await dockWidth(page);
+    expect(docked).toBeLessThan(340);
+
+    const toggle = page.getByRole("button", { name: /(Collapse|Expand) the header/ });
+    for (let round = 1; round <= 3; round++) {
+      await toggle.click();
+      await expect.poll(() => dockWidth(page), { message: `collapsed, round ${round}` }).toBe(340);
+      await notCutOff(page, `collapsed, round ${round}`);
+      await toggle.click();
+      await expect
+        .poll(() => dockWidth(page), { message: `expanded, round ${round}` })
+        .toBe(docked);
+      await notCutOff(page, `expanded, round ${round}`);
+    }
+
+    // 60 px of content arrives in the Header: the dock floats rather than leave the overview cut off.
+    await growHeader(page, 60);
+    await expect(notes).toHaveAttribute("data-dock", "float");
+    await notCutOff(page, "after the Header grew");
+
+    // A first visit to another application, whose Header settles after it renders, is the page's own change too.
+    await page
+      .getByRole("listbox", { name: "Loan applications" })
+      .getByRole("option")
+      .nth(1)
+      .click();
+    await app.stable();
+    await notCutOff(page, "on application 2");
+    expect(warnings, "J107 is for a Header sized in script, not a CSS one").toEqual([]);
+  });
+
+  test("a Header whose height animates re-fits the dock as it goes, and ends where a still Header would", async ({
+    app,
+    page,
+  }) => {
+    await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1024, height: 760 });
+    await app.stable();
+    await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
+    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    await expect(notes).toHaveAttribute("data-dock", "right");
+    const docked = await dockWidth(page);
+
+    await growHeader(page, 0, "transition:height 300ms linear");
+    await growHeader(page, 220);
+    await expect(notes).toHaveAttribute("data-dock", "float");
+    await growHeader(page, 0);
+    await expect(notes).toHaveAttribute("data-dock", "right");
+    await expect.poll(() => dockWidth(page)).toBeGreaterThanOrEqual(docked - 1);
+    await notCutOff(page, "after the animation");
+  });
+
+  test("a dock Jali floats for lack of room sits over the panes, clear of the Header and its tabs", async ({
+    app,
+    page,
+  }) => {
+    await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1024, height: 700 });
+    await app.stable();
+    await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
+    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    await expect(notes).toHaveAttribute("data-dock", "float");
+    const nBox = (await notes.boundingBox())!;
+    const lBox = (await page.locator(".jali-layout").boundingBox())!;
+    expect(nBox.y, "the float starts below the tabs").toBeGreaterThanOrEqual(lBox.y);
+    expect(nBox.y + nBox.height).toBeLessThanOrEqual(lBox.y + lBox.height + 1);
+
+    // The Header's own controls stay in reach: collapsing it makes room, and the dock docks.
+    await page.getByRole("button", { name: "Collapse the header" }).click();
+    await expect(notes).toHaveAttribute("data-dock", "right");
+    await notCutOff(page, "collapsed at 1024x700");
+  });
+
+  test("a Header that follows its width in a slow, debounced script settles too, and J107 names it", async ({
+    app,
+    page,
+  }) => {
+    const warnings: string[] = [];
+    page.on("console", (m) => {
+      if (m.type() === "warning" && m.text().startsWith("Jali J107:")) warnings.push(m.text());
+    });
+    await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1440, height: 760 });
+    await app.stable();
+    await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
+    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    await expect(notes).toHaveAttribute("data-dock", "right");
+
+    await installScriptHeader(page, 700, 60, 150);
+    await page.setViewportSize({ width: 1200, height: 760 });
+    // Three echoes of the script, 150 ms each way, then it holds: give it well over that before counting.
+    const stats = await measureAfterSettle(page, 180, 60);
+    expect(stats.storeUpdates, "0 store updates over 60 frames once settled").toBe(0);
+    expect(stats.headerChanges, "0 header changes over 60 frames once settled").toBe(0);
+    await notCutOff(page, "at 1200x760");
+    expect(warnings).toHaveLength(1);
+  });
+
   test("declared chrome floor taller than real header does not make menu and solver disagree", async ({
     app,
     page,

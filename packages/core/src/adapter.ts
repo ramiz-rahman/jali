@@ -20,7 +20,7 @@ export { storeOf } from "./state/instance";
 
 // ---------- the store, its state and its changes ----------
 export { createJaliStore, type JaliStore } from "./state/store";
-export { type ChooserState, type DndState, type UiState } from "./state/types";
+export { type ChooserState, type DndState, type DockHold, type UiState } from "./state/types";
 export { type Model, type ModelGeometry, type TuckedEntry } from "./state/model";
 export { PANE_CAP_UI, resolveTheme } from "./state/settings";
 export { dropText } from "./state/messages";

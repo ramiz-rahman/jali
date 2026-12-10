@@ -67,8 +67,23 @@ export interface PageMeasure {
   bottom: number;
   /** `<Panes>`'s top-left corner relative to `pageArea`'s origin (the dock frame's inset), for directional focus. */
   offset: { x: number; y: number };
+  /** The content box's width when `top` and `bottom` were measured, so core can tell the chrome height at the width
+   *  docks leave it apart from a probed one. */
+  width?: number | undefined;
   /** Probed chrome height keyed by content box width (px -> height), measured before paint. */
   sideHeights?: Readonly<Record<number, number>> | undefined;
+  /** Set while a Header that resizes in script settles: docks may shrink or float, but not grow. */
+  hold?: DockHold | undefined;
+}
+
+/**
+ * The most room each edge's docks may take while the page settles (0: stay floating). It holds only for the docks
+ * state and layout it was taken with: any change to either solves freely again.
+ */
+export interface DockHold {
+  docks: DocksState;
+  layout: Layout;
+  cap: Readonly<Partial<Record<Edge, number>>>;
 }
 
 /** Raw `.jali-layout` element size and the dock content span active when it was measured (used to derive `area`). */

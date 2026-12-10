@@ -866,97 +866,164 @@ describe("docks feature", () => {
     expect(store.model().docks!.paneInset).toEqual({ left: 0, top: 6, right: 6, bottom: 6 });
   });
 
-  it("holds the arrangement with more pane room when oscillating chrome heights cycle, and resets on input changes", () => {
-    const page = definePageEngine({
-      id: "review",
-      name: "Review",
-      itemNoun: "item",
-      roles: [{ id: "overview", label: "Overview", priority: "primary" }],
-      home: "overview",
-      firstItem: 1,
-      build: (id: number) => pane(work({ id }), { id: "overview", role: "overview" }),
-      bind: (id: number) => ({ overview: work({ id }) }),
-    });
-    const jali = createJali({
-      panes: [work, assistant],
-      page,
-      features: [
-        coreDocks([
-          dock("assistant", assistant({}), {
-            at: "right",
-            places: ["left", "right", "float"],
-            size: { default: 340, min: 260, max: 520 },
-          }),
-        ]),
-      ],
-      storage: memoryStorage(),
-      size: { width: 1200, height: 760 },
-    });
-    const store = storeOf(jali);
-    jali.docks.open("assistant");
-
-    // 1) Cycle between docked 340 and floating at fixed inputs (1200×760, pageArea 1188×672, limit = 472):
-    const apply = (
-      area: { width: number; height: number },
-      hFn: (w: number) => number,
-      railL = 272,
-    ) => {
-      const sideHeights = store.env.docks!.probeSideHeights(
-        store.get(),
-        store.env,
-        area,
-        { left: railL, right: 0 },
-        hFn,
-      );
-      store.measurePage(area, {
-        left: railL,
-        right: 0,
-        top: hFn(area.width + 12),
-        bottom: 0,
-        offset: { x: railL - 6, y: 200 },
-        sideHeights,
+  describe("a curated page's chrome height and the side-dock solve", () => {
+    const page = () =>
+      definePageEngine({
+        id: "review",
+        name: "Review",
+        itemNoun: "item",
+        roles: [{ id: "overview", label: "Overview", priority: "primary" }],
+        home: "overview",
+        firstItem: 1,
+        build: (id: number) => pane(work({ id }), { id: "overview", role: "overview" }),
+        bind: (id: number) => ({ overview: work({ id }) }),
       });
+    const boot = () => {
+      const jali = createJali({
+        panes: [work, assistant],
+        page: page(),
+        features: [
+          coreDocks([
+            dock("assistant", assistant({}), {
+              at: "right",
+              places: ["left", "right", "float"],
+              size: { default: 340, min: 260, max: 520 },
+            }),
+          ]),
+        ],
+        storage: memoryStorage(),
+        size: { width: 1300, height: 760 },
+      });
+      jali.docks.open("assistant");
+      const store = storeOf(jali);
+      // 1300 × 760: the page area is 1288 × 672 and the layout needs 200 px, so the chrome may take up to 472 px.
+      const area = { width: 1288, height: 672 };
+      const measure = (
+        heightAt: (contentWidth: number) => number,
+        hold?: { cap: Partial<Record<"left" | "right" | "top" | "bottom", number>> },
+      ) => {
+        const s = store.get();
+        const held = hold ? { docks: s.docks!, layout: s.layout, cap: hold.cap } : undefined;
+        const sideHeights = store.env.docks!.probeSideHeights(
+          s,
+          store.env,
+          area,
+          { left: 272, right: 0 },
+          heightAt,
+          undefined,
+          held?.cap,
+        );
+        store.measurePage(area, {
+          left: 272,
+          right: 0,
+          top: heightAt(area.width + 12),
+          bottom: 0,
+          offset: { x: 266, y: heightAt(area.width + 12) },
+          sideHeights,
+          ...(held ? { hold: held } : {}),
+        });
+      };
+      const shown = () => {
+        const r = store.model().docks!;
+        return r.floating ? "float" : `${r.slots[0]!.edge} ${r.slots[0]!.size}`;
+      };
+      return { jali, store, measure, shown };
     };
+    // A Header that wraps to 500 px below a 990 px content box: a dock wider than 298 px leaves the panes too little.
+    const wraps = (w: number) => (w >= 990 ? 440 : 500);
+    const short = () => 380;
+    const tall = () => 500;
 
-    const area1200 = { width: 1188, height: 672 }; // minLayout.height = 200 -> limit = 472
-    const cssOnly1200 = () => 380; // <= 472 -> docks at 340
-    const scriptTall1200 = (w: number) => (w <= 950 ? 500 : 350); // even min (w=928) > 472 -> floats
+    it("solves from what is measured now, so a collapse and an expand at one window size dock and shrink every time", () => {
+      const { measure, shown } = boot();
+      for (let round = 0; round < 3; round++) {
+        measure(wraps);
+        expect(shown()).toBe("right 298");
+        measure(short);
+        expect(shown()).toBe("right 340");
+      }
+      measure(tall);
+      expect(shown()).toBe("float");
+      measure(short);
+      expect(shown()).toBe("right 340");
+    });
 
-    apply(area1200, cssOnly1200);
-    expect(jali.docks.get("assistant")).toMatchObject({ place: "right" });
-    expect(store.model().docks!.slots[0]?.size).toBe(340);
+    it("a hold keeps docks from taking room back, but never from giving it", () => {
+      const { measure, shown } = boot();
+      measure(wraps);
+      expect(shown()).toBe("right 298");
+      // The Header got shorter right after the dock gave room: held at 298, though 340 would fit.
+      measure(short, { cap: { right: 298 } });
+      expect(shown()).toBe("right 298");
+      // Held, the Header still grows past what 298 leaves the panes: the dock floats rather than cut them off.
+      measure(tall, { cap: { right: 298 } });
+      expect(shown()).toBe("float");
+      // Held at 0, a floating dock stays floating.
+      measure(short, { cap: { right: 0 } });
+      expect(shown()).toBe("float");
+      // Without a hold, it docks again.
+      measure(short);
+      expect(shown()).toBe("right 340");
+    });
 
-    apply(area1200, scriptTall1200);
-    expect(jali.docks.get("assistant")).toMatchObject({ place: "float", floating: true });
+    it("a hold lapses once the docks or the layout change, so the person's own change always solves freely", () => {
+      const { jali, store, measure, shown } = boot();
+      measure(wraps);
+      measure(short, { cap: { right: 298 } });
+      expect(shown()).toBe("right 298");
+      jali.docks.resize("assistant", 360);
+      expect(shown()).toBe("right 360");
+      measure(wraps);
+      measure(short, { cap: { right: 298 } });
+      expect(shown()).toBe("right 298");
+      jali.page.showItem(2);
+      expect(store.get().pageChrome?.hold?.layout).not.toBe(store.get().layout);
+      expect(shown()).toBe("right 360");
+    });
 
-    // CSS-only heights return, wanting to flip back to 340 -> settle guard holds floating!
-    apply(area1200, cssOnly1200);
-    expect(jali.docks.get("assistant")).toMatchObject({ place: "float", floating: true });
+    it("knows the panes' new box in the same commit docks move, from the chrome probed at the width they leave", () => {
+      const { jali, store } = boot();
+      jali.docks.close("assistant");
+      const area = { width: 1288, height: 672 };
+      // No dock: the content box is the whole frame (1300 wide), the Header 380 px tall above a 380 px panes' box.
+      store.measurePage(area, {
+        left: 272,
+        right: 0,
+        top: 380,
+        bottom: 0,
+        offset: { x: 266, y: 374 },
+        width: 1300,
+        sideHeights: { 1300: 380, 948: 420 },
+      });
+      store.measure({
+        area: { width: 1016, height: 368 },
+        layoutBox: { width: 1028, height: 380, spanX: 0, spanY: 0 },
+        dir: "ltr",
+        hinge: undefined,
+      });
+      expect(store.get().area).toEqual({ width: 1016, height: 368 });
+      // The dock opens at 340: the content box is 1300 - (6 + 340 + 6) = 948 wide, where the Header wraps to 420 px.
+      // The panes' element hasn't been measured again, yet the area already follows the box docks leave.
+      jali.docks.open("assistant");
+      const r = store.model().docks!;
+      expect(r.slots[0]).toMatchObject({ edge: "right", size: 340 });
+      const pad = r.paneInset!;
+      expect(store.get().area).toEqual({
+        width: 948 - 272 - pad.left - pad.right,
+        height: 684 - 420 - pad.top - pad.bottom,
+      });
+    });
 
-    // Collapsing the rail (input change) clears the guard and allows docking again!
-    apply(area1200, cssOnly1200, 0);
-    expect(jali.docks.get("assistant")).toMatchObject({ place: "right" });
-    expect(store.model().docks!.slots[0]?.size).toBe(340);
-
-    // 2) Cycle between docked 340 and bisected 298 at 1300×760 -> settle guard holds 298!
-    const area1300 = { width: 1288, height: 672 }; // frameW = 1300, limit = 472
-    const cssOnly1300 = () => 380;
-    const scriptTall1300 = (w: number) => (w >= 990 ? 440 : 500); // w = 1300 - 12 - size >= 990 => size <= 298!
-
-    apply(area1300, cssOnly1300);
-    expect(store.model().docks!.slots[0]?.size).toBe(340);
-
-    apply(area1300, scriptTall1300);
-    expect(store.model().docks!.slots[0]?.size).toBe(298);
-
-    // CSS-only heights return, wanting 340 again -> settle guard holds 298!
-    apply(area1300, cssOnly1300);
-    expect(store.model().docks!.slots[0]?.size).toBe(298);
-
-    // Switching item clears the settle guard -> docks at 340 again!
-    jali.page.showItem(2);
-    apply(area1300, cssOnly1300);
-    expect(store.model().docks!.slots[0]?.size).toBe(340);
+    it("floats a dock that doesn't fit over the panes, below the page's Header and tabs", () => {
+      const { store, measure } = boot();
+      measure(tall);
+      const r = store.model().docks!;
+      expect(r.floating?.forced).toBe(true);
+      // The panes start 500 px down; the float starts 16 px below that and keeps 140 px.
+      expect(r.floating!.rect.y).toBeGreaterThanOrEqual(500);
+      expect(r.floating!.rect.height).toBeGreaterThanOrEqual(140);
+      expect(r.floating!.rect.y + r.floating!.rect.height).toBeLessThanOrEqual(672);
+    });
   });
 
   it("fitsEdge ignores the declared chrome height floor for side edges so menu and solver agree", () => {
