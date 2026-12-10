@@ -47,4 +47,19 @@ describe("an action that focuses a pane shows it", () => {
     expect(onScreen()).toEqual(["chart"]);
     expect(jali.get().view.focused).toBe("chart");
   });
+
+  it("a new link whose source the fit folds behind it takes focus (the source in the new pane's group)", () => {
+    const { jali, a, onScreen } = make(row(list, item(1)));
+    a.toggleZoom("item");
+    a.openBeside("item", item(2), { edge: "left" });
+    a.changeSettings({ paneCap: 2 });
+    a.addTab("list", item(3));
+    const source = jali.get().view.focused!;
+    const r = a.openBeside(source, item(1), { edge: "left" });
+    expect(r.ok).toBe(true);
+    // The source went behind the new pane, so focus went with the new pane, as "noRoom: show" says.
+    expect(onScreen()).not.toContain(source);
+    expect(jali.get().view.focused).toBe(r.ok && r.pane);
+    expect(onScreen()).toContain(jali.get().view.focused);
+  });
 });
