@@ -52,10 +52,13 @@ const inspector = definePane("inspector", {
   Component: () => <div>Inspector body</div>,
 });
 
-function renderWorkspace(size = { width: 1200, height: 800 }) {
+function renderWorkspace(
+  size = { width: 1200, height: 800 },
+  layout = row(pane(work({ id: 1 }), { id: "w1" })),
+) {
   const jali = createJali({
     panes: [work, assistant, inspector],
-    layout: row(pane(work({ id: 1 }), { id: "w1" })),
+    layout,
     features: [
       docks([
         dock("assistant", assistant({}), { at: "right", places: ["right", "bottom", "float"] }),
@@ -122,5 +125,27 @@ describe("docks from the keyboard", () => {
     fireEvent.change(field, { target: { value: "" } });
     fireEvent.keyDown(field, { key: "Escape", isComposing: true, keyCode: 229 });
     expect(jali.docks.get("assistant")?.open).toBe(true);
+  });
+});
+
+describe("closing a dock", () => {
+  it("gives focus back to the pane the person was in before the dock took it", async () => {
+    const { jali } = renderWorkspace(
+      { width: 1600, height: 800 },
+      row(pane(work({ id: 1 }), { id: "w1" }), pane(work({ id: 2 }), { id: "w2" })),
+    );
+    act(() => void jali.actions.focus("w2"));
+    expect(jali.get().view.focused).toBe("w2");
+    act(() => void jali.docks.open("assistant"));
+    expect(jali.get().view.focused).toBe("assistant");
+    // As a browser presses it: the press, focus on the button, then the click that removes it.
+    const close = screen.getByRole("button", { name: "Close Assistant" });
+    fireEvent.pointerDown(close, { button: 0 });
+    close.focus();
+    fireEvent.click(close);
+    expect(jali.docks.get("assistant")?.open).toBe(false);
+    expect(jali.get().view.focused).toBe("w2");
+    await nextFrame();
+    expect(document.activeElement?.closest("[data-pane]")?.getAttribute("data-pane")).toBe("w2");
   });
 });
