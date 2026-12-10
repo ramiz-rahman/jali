@@ -29,7 +29,6 @@ const DEFAULT_BAR_MIN = 160;
 const DEFAULT_BAR_SIZE = 240;
 const DEFAULT_MAX_SHARE = 0.5;
 const FLOAT_INSET = 16;
-const FLOAT_DEFAULT_H = 420;
 
 const isSideEdge = (edge: DockEdge): boolean => edge === "left" || edge === "right";
 
@@ -39,46 +38,62 @@ function resolveMetric(value: number | undefined, axis: number, fallback: number
   return value <= 1 ? Math.round(value * axis) : Math.round(value);
 }
 
-/** Axis bounds (min, default, max in pixels) for a dock along `edge` in `area`. */
-export function dockBounds(
+/** One of a dock's two axes. */
+export type DockAxis = "width" | "height";
+
+/** Both axes, width first. */
+export const AXES: readonly DockAxis[] = ["width", "height"];
+
+/** The axis a dock sizes along at `edge`: its width at the left or right, its height at the top or bottom. */
+export const axisOf = (edge: DockEdge): DockAxis => (isSideEdge(edge) ? "width" : "height");
+
+/** Bounds (min, default, max in pixels) of a dock's `axis` in `area`. */
+export function axisBounds(
   def: DockDefinition,
-  edge: DockEdge,
+  axis: DockAxis,
   area: { width: number; height: number },
   env: Pick<Env, "kinds">,
 ): { min: number; def: number; max: number } {
-  const side = isSideEdge(edge);
-  const axis = side ? area.width : area.height;
-  const kind = env.kinds.get(def.ref.kind);
-  const kindMin = side ? kind?.width?.min : kind?.height?.min;
-  const kindPref = side ? kind?.width?.comfortable : kind?.height?.comfortable;
+  const side = axis === "width";
+  const room = area[axis];
+  const kind = env.kinds.get(def.ref.kind)?.[axis];
+  const own = def.size[axis];
   const min = resolveMetric(
-    def.size.min,
-    axis,
-    kindMin ?? (side ? DEFAULT_SIDE_MIN : DEFAULT_BAR_MIN),
+    own?.min,
+    room,
+    kind?.min ?? (side ? DEFAULT_SIDE_MIN : DEFAULT_BAR_MIN),
   );
   const rawMax = resolveMetric(
-    def.size.max ?? DEFAULT_MAX_SHARE,
-    axis,
-    Math.round(axis * DEFAULT_MAX_SHARE),
+    own?.max ?? DEFAULT_MAX_SHARE,
+    room,
+    Math.round(room * DEFAULT_MAX_SHARE),
   );
-  const max = Math.max(min, Math.min(axis, rawMax));
+  const max = Math.max(min, Math.min(room, rawMax));
   const preferred = resolveMetric(
-    def.size.default,
-    axis,
-    kindPref ?? (side ? DEFAULT_SIDE_SIZE : DEFAULT_BAR_SIZE),
+    own?.default,
+    room,
+    kind?.comfortable ?? (side ? DEFAULT_SIDE_SIZE : DEFAULT_BAR_SIZE),
   );
   return { min, def: Math.max(min, Math.min(max, preferred)), max };
 }
 
-/** Clamp a dock's requested pixel size to its axis bounds. */
-export function clampDockSize(
+/** Bounds of a dock at `edge`: its width's at the left or right, its height's at the top or bottom. */
+export const dockBounds = (
   def: DockDefinition,
   edge: DockEdge,
+  area: { width: number; height: number },
+  env: Pick<Env, "kinds">,
+) => axisBounds(def, axisOf(edge), area, env);
+
+/** A dock's size on `axis`: `size` clamped to its bounds, or its default when the person gave it none. */
+export function clampAxis(
+  def: DockDefinition,
+  axis: DockAxis,
   size: number | undefined,
   area: { width: number; height: number },
   env: Pick<Env, "kinds">,
 ): number {
-  const b = dockBounds(def, edge, area, env);
+  const b = axisBounds(def, axis, area, env);
   return size === undefined ? b.def : Math.max(b.min, Math.min(b.max, Math.round(size)));
 }
 
@@ -394,7 +409,13 @@ function edgeCandidate(
     edge,
     panes: list.map((e) => e.def.id),
     active: activeEntry.def.id,
-    desired: clampDockSize(activeEntry.def, edge, activeEntry.rec.size, area, env),
+    desired: clampAxis(
+      activeEntry.def,
+      axisOf(edge),
+      activeEntry.rec.size?.[axisOf(edge)],
+      area,
+      env,
+    ),
     min: b.min,
     max: b.max,
     order: Math.max(...list.map((e) => e.rec.order)),
@@ -472,8 +493,9 @@ export function holdCap(s: UiState): DockCap | undefined {
 }
 
 /**
- * Floating box rect for `def`, clamped inside `area`. `top` is where the panes start on a curated page: a dock Jali
- * floats for lack of room starts below it, over the panes, so it doesn't cover the page's Header and tabs.
+ * Floating box rect for `def`, clamped inside `area`: the dock's width by its height. `top` is where the panes start
+ * on a curated page: a dock Jali floats for lack of room starts below it, over the panes, so it doesn't cover the
+ * page's Header and tabs.
  */
 export function floatingRect(
   def: DockDefinition,
@@ -482,11 +504,13 @@ export function floatingRect(
   env: Pick<Env, "kinds">,
   top = 0,
 ): Rect {
-  const b = dockBounds(def, "right", area, env);
-  const width = Math.min(Math.max(120, area.width - FLOAT_INSET * 2), rec.size ?? b.def);
+  const width = Math.min(
+    Math.max(120, area.width - FLOAT_INSET * 2),
+    clampAxis(def, "width", rec.size?.width, area, env),
+  );
   const height = Math.min(
     Math.max(140, area.height - top - FLOAT_INSET * 2),
-    Math.max(dockBounds(def, "bottom", area, env).min, FLOAT_DEFAULT_H),
+    clampAxis(def, "height", rec.size?.height, area, env),
   );
   const maxX = Math.max(0, area.width - width);
   const maxY = Math.max(0, area.height - height);

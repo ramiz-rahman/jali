@@ -157,13 +157,13 @@ describe("React docks", () => {
 
     // Right dock: ArrowLeft grows by 16px, Shift+ArrowLeft grows by 64px, Home sets min, double-click resets.
     fireEvent.keyDown(sep, { key: "ArrowLeft" });
-    expect(jali.docks.get("assistant")?.size).toBe(336);
+    expect(jali.docks.get("assistant")?.size.width).toBe(336);
     fireEvent.keyDown(sep, { key: "ArrowLeft", shiftKey: true });
-    expect(jali.docks.get("assistant")?.size).toBe(400);
+    expect(jali.docks.get("assistant")?.size.width).toBe(400);
     fireEvent.keyDown(sep, { key: "Home" });
-    expect(jali.docks.get("assistant")?.size).toBe(240);
+    expect(jali.docks.get("assistant")?.size.width).toBe(240);
     fireEvent.doubleClick(sep);
-    expect(jali.docks.get("assistant")?.size).toBe(320);
+    expect(jali.docks.get("assistant")?.size.width).toBe(320);
   });
 
   it("renders shared-edge tabs when two docks occupy the same edge and switches with click and arrows", () => {

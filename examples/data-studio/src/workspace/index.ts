@@ -74,13 +74,19 @@ export const createDataStudio = (options: Options = {}): Jali => {
         dock("scratchpad", queryKind({ sql: "SELECT * FROM objects LIMIT 25" }), {
           at: "right",
           places: ["left", "right", "bottom", "float", "out"],
-          size: { min: 220, default: 360, max: 0.5 },
+          size: {
+            width: { min: 220, default: 360, max: 0.5 },
+            height: { min: 180, default: 280, max: 0.5 },
+          },
           label: "Scratchpad",
         }),
         dock("diagram", erKind({ table: "launches" }), {
           at: "right",
           places: ["left", "right", "bottom", "top", "float"],
-          size: { min: 220, default: 360, max: 0.5 },
+          size: {
+            width: { min: 220, default: 360, max: 0.5 },
+            height: { min: 200, default: 320, max: 0.5 },
+          },
           label: "Diagram",
         }),
       ]),

@@ -47,6 +47,12 @@ export const DockDivider = /* @__PURE__ */ memo(function DockDivider({ divider, 
   const title = useUi(() => store.model().title(divider.dockId));
   const axis = divider.orientation === "vertical" ? "row" : "column";
   const size = store.messages.panes.dividerTip(title, Math.round(divider.value));
+  // A divider at the left or right sizes the dock's width; at the top or bottom, its height.
+  const resize = (px: number) =>
+    store.jali.docks.resize(
+      divider.dockId,
+      divider.orientation === "vertical" ? { width: px } : { height: px },
+    );
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -57,8 +63,7 @@ export const DockDivider = /* @__PURE__ */ memo(function DockDivider({ divider, 
     const target = e.currentTarget;
     target.setPointerCapture?.(e.pointerId);
     startPointerDrag(store, (ev) => {
-      const next = startSize + dragDelta(divider.edge, ev.clientX - startX, ev.clientY - startY);
-      store.jali.docks.resize(divider.dockId, next);
+      resize(startSize + dragDelta(divider.edge, ev.clientX - startX, ev.clientY - startY));
     });
   };
 
@@ -76,7 +81,7 @@ export const DockDivider = /* @__PURE__ */ memo(function DockDivider({ divider, 
             : undefined;
     if (next === undefined) return;
     e.preventDefault();
-    store.jali.docks.resize(divider.dockId, next);
+    resize(next);
   };
 
   return (

@@ -8,11 +8,14 @@ import type { CommandDef } from "../commands/registry";
 import type { Env } from "../env";
 import { serviceOf } from "../features/feature";
 import { own } from "../own";
+import type { StoragePort } from "../ports";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import type { JaliStore } from "../state/store";
 import type { DockHold, PageMeasure, UiState } from "../state/types";
 import {
-  clampDockSize,
+  AXES,
+  axisOf,
+  clampAxis,
   dockBounds,
   dockFocusDirection,
   dockFocusOrder,
@@ -140,7 +143,7 @@ function fallbackEdge(def: DockDefinition): DockEdge {
   return def.places.find((p): p is DockEdge => isEdge(p)) ?? "right";
 }
 
-function parseStoredMap(storage: { get(k: string): string | null }): Record<string, unknown> {
+function parseStoredMap(storage: Pick<StoragePort, "get">): Record<string, unknown> {
   try {
     const text = storage.get(STORAGE_KEY);
     if (!text) return {};
@@ -166,9 +169,26 @@ function readSavedAt(
   return obj && isStoredPlace(obj.at) && def.places.includes(obj.at) ? obj.at : def.at;
 }
 
-function readSavedSize(obj: Record<string, unknown> | undefined): number | undefined {
+const isPixels = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
+
+/** The stored size on each axis; anything else (such as a size from before it was per axis) is dropped. */
+function readSavedSize(obj: Record<string, unknown> | undefined): DockRecord["size"] {
   const s = obj?.size;
-  return typeof s === "number" && Number.isFinite(s) && s > 0 ? s : undefined;
+  if (!s || typeof s !== "object") return undefined;
+  const { width, height } = s as { width?: unknown; height?: unknown };
+  if (!isPixels(width) && !isPixels(height)) return undefined;
+  return { ...(isPixels(width) ? { width } : {}), ...(isPixels(height) ? { height } : {}) };
+}
+
+/** A size `jali.docks.resize` takes: an object with a width, a height or both, each a positive number of pixels. */
+function isResize(size: unknown): size is { width?: number; height?: number } {
+  if (!size || typeof size !== "object") return false;
+  const { width, height } = size as { width?: unknown; height?: unknown };
+  return (
+    (width !== undefined || height !== undefined) &&
+    (width === undefined || isPixels(width)) &&
+    (height === undefined || isPixels(height))
+  );
 }
 
 function readDockRecord(def: DockDefinition, saved: unknown, order: number): DockRecord {
@@ -185,7 +205,7 @@ function readDockRecord(def: DockDefinition, saved: unknown, order: number): Doc
 }
 
 function readStored(
-  storage: { get(k: string): string | null },
+  storage: Pick<StoragePort, "get">,
   defs: readonly DockDefinition[],
 ): DocksState {
   const raw = parseStoredMap(storage);
@@ -209,16 +229,15 @@ function unfloatOthers(
   }
 }
 
-function persistState(storage: { set(k: string, v: string): void }, docks: DocksState): void {
-  const out: Record<
-    string,
-    { open: boolean; at: DockEdge | "float"; size?: number; floatAt?: { x: number; y: number } }
-  > = {};
+function persistState(storage: StoragePort, docks: DocksState): void {
+  const out: Record<string, Pick<DockRecord, "open" | "at" | "size" | "floatAt">> = {};
   for (const [id, rec] of Object.entries(docks.byId)) {
+    const size =
+      rec.size?.width !== undefined || rec.size?.height !== undefined ? rec.size : undefined;
     out[id] = {
       open: rec.open,
       at: rec.at,
-      ...(rec.size !== undefined ? { size: rec.size } : {}),
+      ...(size ? { size } : {}),
       ...(rec.floatAt ? { floatAt: rec.floatAt } : {}),
     };
   }
@@ -280,8 +299,11 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     resolved: DocksLayout,
   ): DockState => {
     const rec = docksOf(s).byId[def.id] ?? { open: def.open, at: def.at, order: 0 };
-    const edge: DockEdge = rec.at === "float" ? "right" : rec.at;
-    const size = clampDockSize(def, edge, rec.size, dockAreaOf(s), env);
+    const area = dockAreaOf(s);
+    const size = Object.freeze({
+      width: clampAxis(def, "width", rec.size?.width, area, env),
+      height: clampAxis(def, "height", rec.size?.height, area, env),
+    });
     const place = effectivePlaceOf(def.id, rec, resolved);
     return Object.freeze({
       id: def.id,
@@ -565,12 +587,20 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     return cur.open ? closeDock(store, id) : store.apply((x) => openStep(x, id));
   };
 
-  const resizeStep = (x: Snapshot, id: NodeId, size: number): Outcome =>
+  const resizeStep = (
+    x: Snapshot,
+    id: NodeId,
+    size: { width?: number; height?: number },
+  ): Outcome =>
     patchDef(x, id, (def, cur, all) => {
-      const edge: DockEdge = cur.at === "float" ? "right" : cur.at;
-      const clamped = clampDockSize(def, edge, size, dockAreaOf(x.s), x.env);
-      if (cur.size === clamped) return null;
-      return { ...all, byId: { ...all.byId, [id]: { ...cur, size: clamped } } };
+      const area = dockAreaOf(x.s);
+      const next = { ...cur.size };
+      for (const axis of AXES) {
+        const want = size[axis];
+        if (want !== undefined) next[axis] = clampAxis(def, axis, want, area, x.env);
+      }
+      if (next.width === cur.size?.width && next.height === cur.size?.height) return null;
+      return { ...all, byId: { ...all.byId, [id]: { ...cur, size: next } } };
     });
 
   const runForId = (store: JaliStore, id: unknown, fn: (x: Snapshot, valid: NodeId) => Outcome) =>
@@ -590,7 +620,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
           ? moveTo(store, id, place)
           : store.apply(() => refuse("invalid")),
       resize: (id, size) =>
-        typeof size === "number" && Number.isFinite(size) && size > 0
+        isResize(size)
           ? runForId(store, id, (x, valid) => resizeStep(x, valid, size))
           : store.apply(() => refuse("invalid")),
       get: (id) => {
@@ -711,11 +741,14 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     fits: fitsEdge,
     resetSize: (store, id) =>
       store.apply((x) =>
-        patchDef(x, id, (def, cur, all) => {
-          const edge: DockEdge = cur.at === "float" ? "right" : cur.at;
-          const defSize = dockBounds(def, edge, dockAreaOf(x.s), x.env).def;
-          if (cur.size === undefined || cur.size === defSize) return null;
-          return { ...all, byId: { ...all.byId, [id]: { ...cur, size: undefined } } };
+        patchDef(x, id, (_def, cur, all) => {
+          // A divider resets the axis it sizes; a floating dock both.
+          const axes = cur.at === "float" ? AXES : [axisOf(cur.at)];
+          if (axes.every((a) => cur.size?.[a] === undefined)) return null;
+          const kept = { ...cur.size };
+          for (const a of axes) delete kept[a];
+          const size = kept.width === undefined && kept.height === undefined ? undefined : kept;
+          return { ...all, byId: { ...all.byId, [id]: { ...cur, size } } };
         }),
       ),
     activate: (store, id) =>

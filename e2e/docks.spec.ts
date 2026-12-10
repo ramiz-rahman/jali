@@ -587,6 +587,47 @@ test.describe("curated page with docks (loan-review)", () => {
     expect(warnings).toHaveLength(1);
   });
 
+  test("a dock keeps a width for the sides and a height for the top and bottom, across moves and a reload", async ({
+    app,
+    page,
+  }) => {
+    await openOverview(page, "?page=loan-review&item=4&tab=overview", { width: 1440, height: 1100 });
+    await app.stable();
+    await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
+    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const divider = page.locator(".jali-dock-divider");
+    const moveTo = async (label: string) => {
+      await notes.getByRole("button", { name: /Dock position/ }).click();
+      await page.getByRole("menuitemradio", { name: label }).click();
+      await app.stable();
+    };
+    await expect(notes).toHaveAttribute("data-dock", "right");
+    await expect(divider).toHaveAttribute("aria-valuenow", "340");
+
+    // Shift+arrow toward the panes grows a dock 64 px.
+    await divider.focus();
+    await page.keyboard.press("Shift+ArrowLeft");
+    await expect(divider).toHaveAttribute("aria-valuenow", "404");
+
+    // At the bottom it has its own height, Loan review's 300, not the 404 it was given as a width.
+    await moveTo("Dock bottom");
+    await expect(notes).toHaveAttribute("data-dock", "bottom");
+    await expect(divider).toHaveAttribute("aria-valuenow", "300");
+    await divider.focus();
+    await page.keyboard.press("Shift+ArrowUp");
+    await expect(divider).toHaveAttribute("aria-valuenow", "364");
+
+    // Back at the right it is 404 wide again, and a reload keeps both.
+    await moveTo("Dock right");
+    await expect(divider).toHaveAttribute("aria-valuenow", "404");
+    await page.reload();
+    await expect(notes).toHaveAttribute("data-dock", "right");
+    await expect(divider).toHaveAttribute("aria-valuenow", "404");
+    await moveTo("Dock bottom");
+    await expect(divider).toHaveAttribute("aria-valuenow", "364");
+    await notCutOff(page, "the notes at the bottom, 364 px high");
+  });
+
   test("declared chrome floor taller than real header does not make menu and solver disagree", async ({
     app,
     page,

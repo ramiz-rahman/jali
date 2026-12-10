@@ -517,18 +517,21 @@ function makeJali(id: string): Jali {
           at: "right",
           open: true,
           places: ["left", "right", "bottom", "float", "out"],
-          size: { min: 220, default: 260, max: 0.45 },
+          size: {
+            width: { min: 220, default: 260, max: 0.45 },
+            height: { min: 180, default: 240, max: 0.5 },
+          },
         }),
         dock("inspector", inspectorPane({}), {
           at: "right",
           places: ["left", "right", "bottom", "float"],
-          size: { min: 200, default: 240 },
+          size: { width: { min: 200, default: 240 }, height: { min: 160, default: 200 } },
         }),
         dock("console", consolePane({}), {
           at: "bottom",
           open: true,
           places: ["bottom", "top", "float"],
-          size: { min: 100, default: 120, max: 220 },
+          size: { width: { min: 320, default: 420 }, height: { min: 100, default: 120, max: 220 } },
         }),
       ]),
       palette(),
@@ -607,11 +610,13 @@ function placeLine(d: DockState): LineOf {
     : ["move", `${name} · back at ${d.place}`];
 }
 
-/** Jali, or a divider, sized the dock: one line while it is being dragged. */
-const sizeLine = (p: DockState, d: DockState): LineOf | undefined =>
-  p.size === d.size || d.place === "sheet"
+/** Jali, or a divider, sized the dock: one line while it is being dragged, with its size on the axis it is at. */
+const sizeLine = (p: DockState, d: DockState): LineOf | undefined => {
+  const axis = d.place === "top" || d.place === "bottom" ? "height" : "width";
+  return p.size[axis] === d.size[axis] || d.place === "sheet"
     ? undefined
-    : ["size", `${dockName(d.id)} · ${Math.round(d.size)}px`, `size:${d.id}`];
+    : ["size", `${dockName(d.id)} · ${Math.round(d.size[axis])}px`, `size:${d.id}`];
+};
 
 /** What Jali did to fit a dock the person left where it was. */
 function fitLine(p: DockState | undefined, d: DockState): LineOf | undefined {

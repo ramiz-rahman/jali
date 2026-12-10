@@ -112,12 +112,12 @@ Declare one dock for <Ref to="docks" />. Its `ref` is made by one of the instanc
 <Param name="ref" type="ObjectRef" required>Pane ref to render inside the dock.</Param>
 <Param name="options" type="DockOptions">
 
-Where the dock starts, where it may move, its axis size bounds and its initial open state.
+Where the dock starts, where it may move, its size bounds on each axis and its initial open state.
 
 <ChildParams>
 <Param name="at" type={`DockEdge | "float"`} default={`first allowed non-"out" place (or "right")`}>Where the dock opens first before personal storage says otherwise. Defaults to `"left"` when `places` is omitted.</Param>
 <Param name="places" type="readonly DockPlace[]" default={`["left", "right", "top", "bottom", "float", "out"]`}>Places the person may move this dock to.</Param>
-<Param name="size" type="DockSize" default={`{ max: 0.5 }`}>Axis bounds (`min`, `default`, `max`): numbers in `(0, 1]` are a share of Jali's area; numbers over `1` are CSS pixels.</Param>
+<Param name="size" type="DockSize" default={`{ width: { max: 0.5 }, height: { max: 0.5 } }`}>Bounds on each axis: `width` at the left or right, `height` at the top or bottom, both floating. Each takes `min`, `default` and `max`: numbers in `(0, 1]` are a share of Jali's room on that axis; numbers over `1` are CSS pixels. What's left out comes from the kind's `width` or `height`.</Param>
 <Param name="open" type="boolean" default="false">Whether the dock starts open before personal storage says otherwise.</Param>
 <Param name="label" type="string">Optional display label for ⌘K commands before the pane sets a title.</Param>
 </ChildParams>
@@ -165,8 +165,14 @@ Options of <Ref to="dock" />.
 
 </Entry>
 
-<Entry name="DockSize" kind="type" from="jali-layout/docks" signature={`interface DockSize {\n  min?: number;\n  default?: number;\n  max?: number;\n}`} compact>
+<Entry name="DockSize" kind="type" from="jali-layout/docks" signature={`interface DockSize {\n  width?: DockBounds;\n  height?: DockBounds;\n}`} compact>
 
-Axis size bounds for a dock: numbers in `(0, 1]` are a share of Jali's area; numbers over `1` are CSS pixels.
+A dock's size bounds on each axis: at the left or right it takes `width`, at the top or bottom `height`, and floating both.
+
+</Entry>
+
+<Entry name="DockBounds" kind="type" from="jali-layout/docks" signature={`interface DockBounds {\n  min?: number;\n  default?: number;\n  max?: number;\n}`} compact>
+
+A dock's bounds on one axis: numbers in `(0, 1]` are a share of Jali's room on that axis; numbers over `1` are CSS pixels.
 
 </Entry>

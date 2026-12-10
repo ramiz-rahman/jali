@@ -163,7 +163,7 @@ Declare one dock for `docks`. Its `ref` is made by one of the instance's pane ki
 
 - **`options`** (`DockOptions`):
 
-Where the dock starts, where it may move, its axis size bounds and its initial open state.
+Where the dock starts, where it may move, its size bounds on each axis and its initial open state.
 
 **Fields**
 
@@ -171,7 +171,7 @@ Where the dock starts, where it may move, its axis size bounds and its initial o
 
 - **`places`** (`readonly DockPlace[]`): Places the person may move this dock to.
 
-- **`size`** (`DockSize`): Axis bounds (`min`, `default`, `max`): numbers in `(0, 1]` are a share of Jali's area; numbers over `1` are CSS pixels.
+- **`size`** (`DockSize`): Bounds on each axis: `width` at the left or right, `height` at the top or bottom, both floating. Each takes `min`, `default` and `max`: numbers in `(0, 1]` are a share of Jali's room on that axis; numbers over `1` are CSS pixels. What's left out comes from the kind's `width` or `height`.
 
 - **`open`** (`boolean`): Whether the dock starts open before personal storage says otherwise.
 
@@ -258,10 +258,23 @@ Options of `dock`.
 
 ```ts
 interface DockSize {
+  width?: DockBounds;
+  height?: DockBounds;
+}
+```
+
+A dock's size bounds on each axis: at the left or right it takes `width`, at the top or bottom `height`, and floating both.
+
+### DockBounds
+
+*type*, from `jali-layout/docks`
+
+```ts
+interface DockBounds {
   min?: number;
   default?: number;
   max?: number;
 }
 ```
 
-Axis size bounds for a dock: numbers in `(0, 1]` are a share of Jali's area; numbers over `1` are CSS pixels.
+A dock's bounds on one axis: numbers in `(0, 1]` are a share of Jali's room on that axis; numbers over `1` are CSS pixels.

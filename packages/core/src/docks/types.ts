@@ -8,6 +8,7 @@ import type { CommandDef } from "../commands/registry";
 import type { JaliInput } from "../dom/input";
 import type { Env } from "../env";
 import type { ActionResult, CloseRequest, RefusalStep, Snapshot } from "../state/commit/outcome";
+import type { StoragePort } from "../ports";
 import type { JaliStore } from "../state/store";
 import type { UiState } from "../state/types";
 
@@ -17,12 +18,18 @@ export type DockEdge = Edge;
 /** Anywhere a dock may live: one of the four edges, floating over the panes, or popped out into its own window. */
 export type DockPlace = DockEdge | "float" | "out";
 
-/** Size bounds along a dock's axis (width for left/right, height for top/bottom). Numbers in (0, 1] are a share of
- *  the workspace; numbers > 1 are CSS pixels. */
-export interface DockSize {
+/** A dock's bounds on one axis. Numbers in (0, 1] are a share of Jali's room on that axis; numbers > 1 are CSS pixels. */
+export interface DockBounds {
   min?: number | undefined;
   default?: number | undefined;
   max?: number | undefined;
+}
+
+/** A dock's size bounds on each axis: at the left or right it takes `width`, at the top or bottom `height`, and
+ *  floating both. */
+export interface DockSize {
+  width?: DockBounds | undefined;
+  height?: DockBounds | undefined;
 }
 
 /** Options for `dock(id, ref, options)`. */
@@ -31,7 +38,7 @@ export interface DockOptions {
   at?: DockEdge | "float" | undefined;
   /** Places the person may move this dock to. Default: all edges, `"float"`, and `"out"`. */
   places?: readonly DockPlace[] | undefined;
-  /** Axis size bounds: `min`, `default`, and `max` (default `max: 0.5`). */
+  /** Size bounds on each axis, `width` and `height`, each `min`, `default` and `max` (default `max: 0.5`). */
   size?: DockSize | undefined;
   /** Whether the dock starts open before personal storage says otherwise. Default: `false`. */
   open?: boolean | undefined;
@@ -55,8 +62,8 @@ export interface DockRecord {
   open: boolean;
   /** The person's chosen place (kept even when forced to float for lack of room or shown as a phone sheet). */
   at: DockEdge | "float";
-  /** Stored axis size in pixels (width for left/right, height for top/bottom), or undefined for default. */
-  size?: number | undefined;
+  /** The size the person gave it on each axis, in pixels: its width at the sides, its height at the top or bottom. */
+  size?: { width?: number | undefined; height?: number | undefined } | undefined;
   /** Floating box position in workspace coordinates (pixels), once dragged by its header. */
   floatAt?: { x: number; y: number } | undefined;
   /** Currently popped out into a Document Picture-in-Picture window. */
@@ -84,8 +91,8 @@ export interface DockState {
   readonly at: DockEdge | "float";
   /** Effective place on screen right now, or `null` while closed. */
   readonly place: DockPlace | "sheet" | null;
-  /** Current axis size in pixels. */
-  readonly size: number;
+  /** Its width at the left or right and its height at the top or bottom, in pixels; floating, it takes both. */
+  readonly size: { readonly width: number; readonly height: number };
   /** Whether the dock is currently floating (either by choice or forced by lack of room). */
   readonly floating: boolean;
   /** Whether the dock is currently popped out in its own window. */
@@ -177,7 +184,7 @@ export interface JaliDocks {
   close(id: NodeId): ActionResult;
   toggle(id: NodeId): ActionResult;
   move(id: NodeId, place: DockPlace): ActionResult;
-  resize(id: NodeId, size: number): ActionResult;
+  resize(id: NodeId, size: { width?: number; height?: number }): ActionResult;
   get(id: NodeId): DockState | undefined;
   list(): readonly DockState[];
 }
@@ -188,9 +195,9 @@ export interface DocksEngine {
   /** Bound public `jali.docks` API for a store. */
   api(store: JaliStore): JaliDocks;
   /** Initial dock state (hydrated from storage on boot). */
-  initialState(storage: { get(k: string): string | null }): DocksState;
+  initialState(storage: StoragePort): DocksState;
   /** Save persisted dock state to storage. */
-  persist(storage: { set(k: string, v: string): void }, docks: DocksState): void;
+  persist(storage: StoragePort, docks: DocksState): void;
   /** Synthetic PaneNodes for every declared dock (so pane reports, state, allow, and title work uniformly). */
   panes(): readonly PaneNode[];
   /** Find a declared dock's synthetic PaneNode by id. */

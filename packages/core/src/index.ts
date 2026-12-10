@@ -112,6 +112,7 @@ export type {
   DockDefinition,
   DockEdge,
   DockEvent,
+  DockBounds,
   DockOptions,
   DockPlace,
   DockSize,

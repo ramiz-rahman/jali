@@ -53,7 +53,7 @@ function make(
     dock("assistant", assistant({}), {
       at: "right",
       places: ["right", "bottom", "float", "out"],
-      size: { max: 0.5 },
+      size: { width: { max: 0.5 }, height: { max: 0.5 } },
     }),
     dock("inspector", inspector({}), {
       at: "right",
@@ -287,7 +287,7 @@ describe("docks feature", () => {
     const storage = memoryStorage();
     const jali = make({ storage });
     jali.docks.open("assistant");
-    jali.docks.resize("assistant", 400);
+    jali.docks.resize("assistant", { width: 400 });
 
     expect(jali.actions.toggleZoom("assistant").ok).toBe(true);
     expect(jali.get().view.zoomed).toBe("assistant");
@@ -304,10 +304,88 @@ describe("docks feature", () => {
     // Persistence across reloads:
     const stop = jali.start();
     jali.docks.move("assistant", "bottom");
+    jali.docks.resize("assistant", { height: 260 });
     stop();
 
     const jali2 = make({ storage });
-    expect(jali2.docks.get("assistant")).toMatchObject({ open: true, at: "bottom", size: 400 });
+    expect(jali2.docks.get("assistant")).toMatchObject({
+      open: true,
+      at: "bottom",
+      size: { width: 400, height: 260 },
+    });
+  });
+
+  it("keeps a size on each axis: the width at the sides, the height at the top or bottom, and both floating", () => {
+    const jali = make();
+    const store = storeOf(jali);
+    const slot = () => store.model().docks!.slots.find((sl) => sl.panes.includes("assistant"));
+    jali.docks.open("assistant");
+    expect(jali.docks.resize("assistant", { width: 400 }).ok).toBe(true);
+    expect(slot()).toMatchObject({ edge: "right", size: 400 });
+
+    // At the bottom it takes its own height (the kind's comfortable 220), not the 400 it was given as a width.
+    jali.docks.move("assistant", "bottom");
+    expect(slot()).toMatchObject({ edge: "bottom", size: 220 });
+    jali.docks.resize("assistant", { height: 260 });
+    expect(slot()).toMatchObject({ edge: "bottom", size: 260 });
+
+    // Back at the side it has its width again; floating, it is that width by that height.
+    jali.docks.move("assistant", "right");
+    expect(slot()).toMatchObject({ edge: "right", size: 400 });
+    jali.docks.move("assistant", "float");
+    expect(store.model().docks!.floating!.rect).toMatchObject({ width: 400, height: 260 });
+    expect(jali.docks.get("assistant")?.size).toEqual({ width: 400, height: 260 });
+
+    // Each axis is clamped to its own bounds: the height to half of Jali's 800 px, the width to its kind's minimum.
+    jali.docks.resize("assistant", { width: 10, height: 2000 });
+    expect(jali.docks.get("assistant")?.size).toEqual({ width: 240, height: 400 });
+  });
+
+  it("refuses a size that isn't a width or a height in pixels, and changes nothing", () => {
+    const jali = make();
+    jali.docks.open("assistant");
+    const before = storeOf(jali).get().docks;
+    for (const size of [
+      400,
+      {},
+      { width: -1 },
+      { width: 300, height: Number.NaN },
+      { depth: 3 },
+      null,
+    ]) {
+      expect(jali.docks.resize("assistant", size as never)).toMatchObject({
+        ok: false,
+        reason: "invalid",
+      });
+    }
+    expect(storeOf(jali).get().docks).toBe(before);
+  });
+
+  it("reads back only a size on each axis; a size of one number, from before, is dropped", () => {
+    const stored = (size: unknown) =>
+      make({
+        storage: memoryStorage({
+          docks: JSON.stringify({ assistant: { open: true, at: "right", size } }),
+        }),
+      }).docks.get("assistant")?.size;
+    expect(stored(420)).toEqual({ width: 320, height: 220 });
+    expect(stored({ width: 420, height: "tall" })).toEqual({ width: 420, height: 220 });
+    expect(stored({ height: 300 })).toEqual({ width: 320, height: 300 });
+  });
+
+  it("resets the size on the axis a divider sizes, and keeps the other", () => {
+    const jali = make();
+    const store = storeOf(jali);
+    jali.docks.open("assistant");
+    jali.docks.resize("assistant", { width: 400, height: 260 });
+    store.env.docks!.resetSize(store, "assistant");
+    expect(store.get().docks?.byId.assistant?.size).toEqual({ height: 260 });
+    jali.docks.move("assistant", "bottom");
+    store.env.docks!.resetSize(store, "assistant");
+    expect(store.get().docks?.byId.assistant?.size).toBeUndefined();
+    const before = store.get().docks;
+    store.env.docks!.resetSize(store, "assistant");
+    expect(store.get().docks).toBe(before);
   });
 
   it("preserves dock pane state across preset switches and asks before closing a dock with unsaved work", () => {
@@ -705,12 +783,12 @@ describe("docks feature", () => {
           dock("assistant", assistant({}), {
             at: "right",
             places: ["left", "right", "bottom", "float"],
-            size: { min: 260, default: 340 },
+            size: { width: { min: 260, default: 340 } },
           }),
           dock("console", consolePane({}), {
             at: "bottom",
             places: ["bottom", "float"],
-            size: { min: 140, default: 200 },
+            size: { height: { min: 140, default: 200 } },
           }),
         ]),
       ],
@@ -764,7 +842,7 @@ describe("docks feature", () => {
     // for contentW >= 698 (dock size <= 410) and jumps to 460 for contentW <= 697 (dock size >= 411):
     jali.docks.close("console");
     const stepH = (w: number) => (w >= 698 ? 400 : 460);
-    jali.docks.resize("assistant", 480);
+    jali.docks.resize("assistant", { width: 480 });
     const probed = store.env.docks!.probeSideHeights(
       store.get(),
       store.env,
@@ -778,11 +856,11 @@ describe("docks feature", () => {
     );
     // Clamps smoothly at the largest fitting size (410), never snapping down to min (260), while keeping stored 480.
     expect(store.model().docks!.slots.find((s) => s.edge === "right")?.size).toBe(410);
-    expect(store.get().docks?.byId.assistant?.size).toBe(480);
+    expect(store.get().docks?.byId.assistant?.size).toEqual({ width: 480 });
 
     // At 1024×700 (pageArea 1012×612, maxChromeH = 412), if even min width (w = 752) wraps to 430 -> floats,
     // and BOTH right and left report fits() === false and announce "floating until there is room"!
-    jali.docks.resize("assistant", 340);
+    jali.docks.resize("assistant", { width: 340 });
     const tightH = (w: number) => (w >= 900 ? 290 : 430);
     const tightProbed = store.env.docks!.probeSideHeights(
       store.get(),
@@ -887,7 +965,7 @@ describe("docks feature", () => {
             dock("assistant", assistant({}), {
               at: "right",
               places: ["left", "right", "float"],
-              size: { default: 340, min: 260, max: 520 },
+              size: { width: { default: 340, min: 260, max: 520 } },
             }),
           ]),
         ],
@@ -971,7 +1049,7 @@ describe("docks feature", () => {
       measure(wraps);
       measure(short, { cap: { right: 298 } });
       expect(shown()).toBe("right 298");
-      jali.docks.resize("assistant", 360);
+      jali.docks.resize("assistant", { width: 360 });
       expect(shown()).toBe("right 360");
       measure(wraps);
       measure(short, { cap: { right: 298 } });
@@ -1047,7 +1125,7 @@ describe("docks feature", () => {
           dock("assistant", assistant({}), {
             at: "right",
             places: ["left", "right", "float"],
-            size: { default: 340, min: 260, max: 520 },
+            size: { width: { default: 340, min: 260, max: 520 } },
           }),
         ]),
       ],
