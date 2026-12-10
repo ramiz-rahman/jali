@@ -1,7 +1,15 @@
 import type { FitOptions, LayoutContext } from "../types";
 import { slots, type Projected } from "./overlay";
+/**
+ * The tallest slot on screen: no fold makes the layout shorter than that, as a fold's tab group is as tall as its
+ * tallest pane. A room shorter than one pane's minimum height is not too small for folding to mend: folding then
+ * only hid the panes beside it, every one of them, and the tall pane still overflowed.
+ */
+const tallest = (root: Projected) =>
+  slots(root).reduce((most, slot) => Math.max(most, slot.bounds.height), 0);
 export const tooSmall = (root: Projected, fit: FitOptions) =>
-  root.bounds.width > fit.width + 1e-7 || root.bounds.height > fit.height + 1e-7;
+  root.bounds.width > fit.width + 1e-7 ||
+  (root.bounds.height > fit.height + 1e-7 && root.bounds.height > tallest(root) + 1e-7);
 export const misfit = (root: Projected, fit: FitOptions, paneCap: number) =>
   tooSmall(root, fit) || slots(root).length > paneCap;
 
