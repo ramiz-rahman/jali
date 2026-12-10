@@ -339,6 +339,11 @@ describe("React docks", () => {
     expect(screen.getByRole("menu", { name: "Dock position" }).textContent).toContain(
       "Not enough room to dock there without folding panes",
     );
+    // A menu holds only items, groups and separators: the note is each tight item's description, not a child to read.
+    const foot = document.getElementById(rightItem.getAttribute("aria-describedby") ?? "");
+    expect(foot?.textContent).toContain("Not enough room to dock there without folding panes");
+    expect(foot?.getAttribute("aria-hidden")).toBe("true");
+    expect(bottomItem.hasAttribute("aria-describedby")).toBe(false);
   });
 
   it("renders shared tabs on a floating dock when two open docks cannot fit on edges (#123)", () => {
