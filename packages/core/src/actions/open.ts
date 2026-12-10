@@ -152,8 +152,17 @@ interface Opening {
 }
 
 /** A phone shows one pane at a time (two stacked, at most): an opened pane is on screen only once it is focused. */
-const front = ({ x: { s, m, ctx }, show }: Opening, id: NodeId) =>
-  show && m.onePane ? core.focus(s.view, id, ctx) : s.view;
+const front = ({ x: { s, m, ctx }, show, opts }: Opening, id: NodeId) => {
+  if (!show) return s.view;
+  if (m.onePane) return core.focus(s.view, id, ctx);
+  if (opts.focus === false || !s.view.focused) return s.view;
+  // Shown in front of the focused pane (short of room, the two share one place): focus goes with it, as it does to a
+  // new pane that opens as the front tab of its source, instead of staying on a pane now behind a tab.
+  const behind = core
+    .resolve(core.reveal(s.layout, id, ctx), unzoomed(s.view), ctx)
+    .panes.find((b) => b.id === s.view.focused)?.hidden;
+  return behind ? core.focus(s.view, id, ctx) : s.view;
+};
 
 /** What a link does with a pane that shows its object already, instead of a copy. Boxed: that may be nothing. */
 type Shown = { out: Outcome } | undefined;
@@ -343,8 +352,13 @@ export function openHere(x: Snapshot, id: NodeId, ref: ObjectRef): Outcome {
   }
   // Choosing in a launcher fills a placeholder: the chosen object settles to its own measure (a reshape), not the
   // placeholder's slot. Replacing a real object keeps the slot (a swap).
+  // The pane is focused, so it is shown: one behind another tab has its tab chosen, as `focus` does.
   if (x.env.kinds.isTransient(p.ref)) {
-    const layout = core.setRef(s.layout, s.view, id, ref, ctx, { hold: false });
+    const layout = core.reveal(
+      core.setRef(s.layout, s.view, id, ref, ctx, { hold: false }),
+      id,
+      ctx,
+    );
     return {
       op: "openHere",
       geometry: "reshape",
@@ -355,7 +369,7 @@ export function openHere(x: Snapshot, id: NodeId, ref: ObjectRef): Outcome {
       result: id,
     };
   }
-  const layout = core.setRef(s.layout, s.view, id, ref, ctx);
+  const layout = core.reveal(core.setRef(s.layout, s.view, id, ref, ctx), id, ctx);
   return {
     op: "openHere",
     layout,
