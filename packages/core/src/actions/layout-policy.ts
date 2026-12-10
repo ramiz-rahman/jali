@@ -47,7 +47,14 @@ const FREE: LayoutPolicy = {
       kind === "close"
         ? core.close(s.layout, view, ids[0]!, ctx)
         : closeMany(s.layout, view, [...ids], ctx, kind);
-    return o.focus ? { ...r, view: core.focus(r.view, o.focus, ctx) } : r;
+    // Focus goes to a pane on screen: a tab behind another (Close tabs after a tab not shown) has its tab chosen.
+    return o.focus
+      ? {
+          ...r,
+          layout: core.reveal(r.layout, o.focus, ctx),
+          view: core.focus(r.view, o.focus, ctx),
+        }
+      : r;
   },
   restored: (_x, placed) => placed,
 };

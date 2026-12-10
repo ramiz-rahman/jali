@@ -45,6 +45,15 @@ describe("an action that focuses a pane shows it", () => {
     expect(onScreen()).toEqual(["list", "two"]);
   });
 
+  it("Close tabs after, on a tab behind another, shows that tab", () => {
+    const { jali, a, onScreen } = make(
+      row(list, tabs(item(1), pane(item(2), { id: "two" }), item(3))),
+    );
+    expect(a.closeTabs("two", "after").ok).toBe(true);
+    expect(jali.get().view.focused).toBe("two");
+    expect(onScreen()).toEqual(["list", "two"]);
+  });
+
   it("a link to a pane already open beside its source, short of room, takes focus with it to the front", () => {
     // 700px: the list (260) and its chart (520) don't fit side by side; the chart folds behind the list.
     const chart: ObjectRef = { kind: "chart", params: { id: 1 } };
