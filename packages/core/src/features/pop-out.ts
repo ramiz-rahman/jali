@@ -132,9 +132,10 @@ function syncZoom(html: HTMLElement, win: Window) {
   if (html.style.zoom !== zoom) html.style.zoom = zoom;
 }
 
-/** Whether `pane` is currently present in `store` (either in the layout tree or as an open dock). */
+/** Whether `pane` is the instance's: a pane in the layout tree, or one of its docks, open or not. Popping out a closed
+ *  dock opens it once the browser gives the window, and closing a popped-out dock closes the window itself. */
 const hasPane = (store: JaliStore, pane: NodeId) =>
-  !!store.model().pane(pane) || !!store.env.docks?.open(store.get(), pane);
+  !!store.model().pane(pane) || !!store.env.docks?.pane(pane);
 
 /** Whether pane `pane` may pop out now: the browser can, the pane is there, and the instance allows it (else it says
  *  why). */

@@ -241,6 +241,11 @@ function DockOutlet({
 }) {
   const pop = partOf(store.env, "popOut");
   const inline = hostEl ? null : <div className="jali-pane-content-inner">{body}</div>;
+  // A dock popped out while closed had no content for the window to take: its host goes there once it renders, and
+  // comes home with the rest when the window closes (mountHostRef).
+  useIsomorphicLayoutEffect(() => {
+    if (out && target && hostEl && hostEl.parentNode !== target) target.append(hostEl);
+  }, [out, target, hostEl]);
   return (
     <>
       <div className="jali-pane-content" ref={mountHostRef(hostEl, out)}>

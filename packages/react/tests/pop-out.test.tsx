@@ -21,6 +21,7 @@ import { createJali, memoryLocation, memoryStorage, pane, row } from "@jali/core
 import { storeOf } from "@jali/core/adapter";
 import { JaliRoot, definePane } from "@jali/react";
 import { defaultFeatures, popOut, urlSync } from "./features";
+import { dock, docks } from "../src/docks/feature";
 
 function Counter({ id }: { id: string }) {
   const [n, setN] = useState(0);
@@ -274,5 +275,43 @@ describe("Pop out, the workspace's own window", () => {
       await Promise.resolve();
     });
     expect(open()).toHaveLength(0);
+  });
+
+  it("pops out a closed dock: it opens in the window, as moving it to an edge opens it", async () => {
+    const jali = createJali({
+      panes: [note],
+      layout: row(pane(note({ n: 1 }), { id: "a" }), pane(note({ n: 2 }), { id: "b" })),
+      features: [
+        ...defaultFeatures(),
+        docks([dock("helper", note({ n: 3 }), { at: "right", places: ["right", "out"] })]),
+        popOut(),
+      ],
+      storage: memoryStorage(),
+      size: { width: 1200, height: 800 },
+      moveFocus: false,
+    });
+    render(<JaliRoot jali={jali} />);
+    expect(jali.docks.get("helper")?.open).toBe(false);
+    await act(async () => {
+      expect(jali.docks.move("helper", "out").ok).toBe(true);
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(jali.docks.get("helper")).toMatchObject({ open: true, place: "out" });
+    const [win] = open();
+    const counter = () =>
+      (open()[0]?.document ?? document).querySelector<HTMLButtonElement>(
+        '[data-counter="helper"]',
+      )!;
+    expect(counter().ownerDocument).toBe(win!.document);
+    fireEvent.click(counter());
+    expect(counter().textContent).toBe("helper:1");
+    // The window's own close brings the dock back to its edge, its content home with its state.
+    act(() => win!.close());
+    expect(open()).toHaveLength(0);
+    expect(jali.docks.get("helper")).toMatchObject({ open: true, at: "right" });
+    expect(jali.docks.get("helper")?.place).not.toBe("out");
+    expect(counter().ownerDocument).toBe(document);
+    expect(counter().closest('.jali-dock[data-pane="helper"]')).not.toBeNull();
+    expect(counter().textContent).toBe("helper:1");
   });
 });
