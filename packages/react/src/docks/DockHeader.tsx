@@ -1,5 +1,5 @@
 import type { DockDefinition, DockEdge, DockPlace, NodeId, PaneNode } from "@jali/core";
-import type { KeyboardEvent, PointerEvent } from "react";
+import { useId, type KeyboardEvent, type PointerEvent } from "react";
 import { Menu, menuAt, useMenu } from "../a11y/Menu";
 import { titleId } from "../dom/ids";
 import { flag } from "../dom/attrs";
@@ -133,6 +133,7 @@ function PlaceMenuButton({ id, title, places, current, chosen }: PlaceMenuProps)
   const icon = useJaliIcons();
   const pop = partOf(store.env, "popOut");
   const menu = useMenu();
+  const footId = useId();
   const available = places.filter((p) => p !== "out" || !!pop?.can());
   if (available.length <= 1) return null;
   const groups = [available.filter((p) => !detached(p)), available.filter(detached)].filter(
@@ -193,6 +194,8 @@ function PlaceMenuButton({ id, title, places, current, chosen }: PlaceMenuProps)
                   className="jali-tab-menu-item"
                   aria-checked={chosen === place}
                   data-menu-item={`dock.${place}`}
+                  // The foot is the menu's note, not an item: arrow keys never reach it, so a tight edge says it.
+                  aria-describedby={tight.has(place) ? footId : undefined}
                   tabIndex={-1}
                   onClick={() => choose(place)}
                 >
@@ -208,7 +211,11 @@ function PlaceMenuButton({ id, title, places, current, chosen }: PlaceMenuProps)
               ))}
             </div>
           ))}
-          {tight.size ? <p className="jali-tab-menu-foot">{msg.tightRoom}</p> : null}
+          {tight.size ? (
+            <p id={footId} className="jali-tab-menu-foot" aria-hidden>
+              {msg.tightRoom}
+            </p>
+          ) : null}
         </Menu>
       ) : null}
     </>
