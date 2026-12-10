@@ -154,109 +154,229 @@ function fitPair(
   return { kept: one.kept, floated: [...one.floated, secondary] };
 }
 
-/** Horizontal content inset `{ left, right }` for a side-dock candidate's kept slots. */
-function sideInsetOf(
-  kept: readonly { c: EdgeCandidate; size: number }[],
-  inset: number,
-  gap: number,
-): { left: number; right: number } {
-  let left = 0;
-  let right = 0;
-  for (const { c, size } of kept) {
-    if (c.edge === "left") left = inset + size + gap;
-    else if (c.edge === "right") right = inset + size + gap;
-  }
-  return { left, right };
+function scalePair(
+  a: EdgeCandidate,
+  b: EdgeCandidate,
+  total: number,
+): [{ c: EdgeCandidate; size: number }, { c: EdgeCandidate; size: number }] {
+  const extra = total - (a.min + b.min);
+  const slackA = Math.max(0, a.desired - a.min);
+  const totalSlack = slackA + Math.max(0, b.desired - b.min) || 1;
+  const addA = Math.round((extra * slackA) / totalSlack);
+  return [
+    { c: a, size: a.min + addA },
+    { c: b, size: b.min + (extra - addA) },
+  ];
 }
 
-const sideInsetKey = (
-  kept: readonly { c: EdgeCandidate; size: number }[],
-  inset: number,
-  gap: number,
-) => {
-  const s = sideInsetOf(kept, inset, gap);
-  return `${s.left},${s.right}`;
-};
+function monotonicBound(
+  heights: Readonly<Record<number, number>>,
+  w: number,
+  limit: number,
+): { fits: boolean; height: number } | undefined {
+  let fit = Number.POSITIVE_INFINITY;
+  let fail = -1;
+  for (const key in heights) {
+    const kw = Number(key);
+    const kh = heights[key]!;
+    if (kw <= w && kh <= limit) fit = Math.min(fit, kh);
+    if (kw >= w && kh > limit) fail = Math.max(fail, kh);
+  }
+  if (fit < Number.POSITIVE_INFINITY) return { fits: true, height: fit };
+  return fail >= 0 ? { fits: false, height: fail } : undefined;
+}
 
-function twoSideCandidates(
+/**
+ * Look up chrome height at content width `w` using monotonicity: narrowing the content box can only keep or increase
+ * header height. Returns `{ fits, height }` on an exact hit or monotonic bound, else `undefined`.
+ */
+function heightForWidth(
+  heights: Readonly<Record<number, number>>,
+  w: number,
+  limit: number,
+): { fits: boolean; height: number } | undefined {
+  const exact = heights[w];
+  return exact !== undefined
+    ? { fits: exact <= limit, height: exact }
+    : monotonicBound(heights, w, limit);
+}
+
+/** Tighten bisection `[lo, hi]` using any widths already known in `cached` so repeats across drag moves do 0 probes. */
+function tightenBounds(
+  min: number,
+  max: number,
+  baseW: number,
+  limit: number,
+  cached: ReadonlyMap<number, number> | undefined,
+  out: Record<number, number>,
+): [number, number] {
+  let lo = min;
+  let hi = max;
+  if (!cached) return [lo, hi];
+  for (const [kw, kh] of cached) {
+    const s = baseW - kw;
+    if (s < min || s > max) continue;
+    if (kh <= limit && s > lo) {
+      lo = s;
+      out[kw] = kh;
+    } else if (kh > limit && s < hi) {
+      hi = s;
+      out[kw] = kh;
+    }
+  }
+  return [lo, hi];
+}
+
+/** Bisect `[min, max]` for the largest dock size (or combined size) whose probed header height `<= limit`. */
+function bisectSize(
+  min: number,
+  max: number,
+  baseW: number,
+  limit: number,
+  probe: (w: number) => number,
+  out: Record<number, number>,
+  cached?: ReadonlyMap<number, number>,
+): number | null {
+  const read = (size: number) => {
+    const w = Math.max(0, baseW - size);
+    const h = probe(w);
+    out[w] = h;
+    return h;
+  };
+  if (read(max) <= limit) return max;
+  if (max <= min || read(min) > limit) return null;
+  let [lo, hi] = tightenBounds(min, max, baseW, limit, cached, out);
+  while (hi - lo > 1) {
+    const mid = (lo + hi) >> 1;
+    if (read(mid) <= limit) lo = mid;
+    else hi = mid;
+  }
+  read(lo);
+  read(lo + 1);
+  return lo;
+}
+
+function largestProbedSize(
+  min: number,
+  max: number,
+  baseW: number,
+  heights: Readonly<Record<number, number>>,
+  limit: number,
+  initH: number | undefined,
+): { size: number; height?: number } {
+  let best = min;
+  let bestH = initH;
+  for (const key in heights) {
+    const kh = heights[key]!;
+    if (kh > limit) continue;
+    const s = Math.min(max, baseW - Number(key));
+    if (s >= best) {
+      best = s;
+      bestH = kh;
+    }
+  }
+  return { size: best, ...(bestH !== undefined ? { height: bestH } : {}) };
+}
+
+/** Pure solver counterpart of `bisectSize`: pick the largest fitting size in `[min, max]` from probed `heights`. */
+function bestSizeFromHeights(
+  min: number,
+  max: number,
+  baseW: number,
+  heights: Readonly<Record<number, number>>,
+  limit: number,
+): { size: number; height?: number } | null {
+  const atMax = heightForWidth(heights, Math.max(0, baseW - max), limit);
+  if (!atMax || atMax.fits) return { size: max, ...(atMax ? { height: atMax.height } : {}) };
+  const atMin = heightForWidth(heights, Math.max(0, baseW - min), limit);
+  if (atMin && !atMin.fits) return null;
+  return largestProbedSize(min, max, baseW, heights, limit, atMin?.height);
+}
+
+interface SideFitResult {
+  fit: AxisFit;
+  height?: number;
+}
+
+function sideResult(fit: AxisFit, height: number | undefined): SideFitResult {
+  return height !== undefined ? { fit, height } : { fit };
+}
+
+function solveOneSide(
+  only: { c: EdgeCandidate; size: number },
+  floated: EdgeCandidate[],
+  frameW: number,
+  unit: number,
+  heights: Readonly<Record<number, number>>,
+  limit: number,
+): SideFitResult {
+  const best = bestSizeFromHeights(only.c.min, only.size, frameW - unit, heights, limit);
+  if (best) return sideResult({ kept: [{ c: only.c, size: best.size }], floated }, best.height);
+  return sideResult({ kept: [], floated: [...floated, only.c] }, heights[frameW]);
+}
+
+function solveTwoSides(
   a: { c: EdgeCandidate; size: number },
   b: { c: EdgeCandidate; size: number },
-  left: EdgeCandidate | undefined,
-  avail: number,
-  gap: number,
+  edges: Partial<Record<DockEdge, EdgeCandidate>>,
+  availW: number,
   extraL: number,
   extraR: number,
-): AxisFit[] {
-  const out: AxisFit[] = [];
-  if (a.size > a.c.min || b.size > b.c.min) {
-    out.push({
-      kept: [
-        { c: a.c, size: a.c.min },
-        { c: b.c, size: b.c.min },
-      ],
-      floated: [],
-    });
-  }
+  frameW: number,
+  heights: Readonly<Record<number, number>>,
+  limit: number,
+  unit: number,
+  gap: number,
+): SideFitResult {
+  const both = bestSizeFromHeights(
+    a.c.min + b.c.min,
+    a.size + b.size,
+    frameW - unit * 2,
+    heights,
+    limit,
+  );
+  if (both) return sideResult({ kept: scalePair(a.c, b.c, both.size), floated: [] }, both.height);
   const [primary, secondary] = a.c.order >= b.c.order ? [a.c, b.c] : [b.c, a.c];
-  const pOne = fitOne(primary, avail - (primary === left ? extraL : extraR), gap);
+  const pOne = fitOne(primary, availW - (primary === edges.left ? extraL : extraR), gap);
   if (pOne.kept.length) {
-    out.push({ kept: pOne.kept, floated: [secondary] });
-    if (pOne.kept[0]!.size > primary.min)
-      out.push({ kept: [{ c: primary, size: primary.min }], floated: [secondary] });
+    const pBest = bestSizeFromHeights(
+      primary.min,
+      pOne.kept[0]!.size,
+      frameW - unit,
+      heights,
+      limit,
+    );
+    if (pBest)
+      return sideResult(
+        { kept: [{ c: primary, size: pBest.size }], floated: [secondary] },
+        pBest.height,
+      );
   }
-  out.push({ kept: [], floated: [primary, secondary] });
-  return out;
+  return sideResult({ kept: [], floated: [primary, secondary] }, heights[frameW]);
 }
 
-/** Ordered side-dock candidates in "the work wins" order: desired width -> minimum width -> floated. */
-function sideCandidates(
-  left: EdgeCandidate | undefined,
-  right: EdgeCandidate | undefined,
-  avail: number,
-  gap: number,
+/** Solve 1 or 2 side docks against probed `sideHeights`, shrinking only as far as needed (never snapping to min). */
+function solveSideHeights(
+  first: AxisFit,
+  edges: Partial<Record<DockEdge, EdgeCandidate>>,
+  availW: number,
   extraL: number,
   extraR: number,
-): AxisFit[] {
-  const first = fitPair(left, right, avail, gap, extraL, extraR);
-  if (!first.kept.length) return [first];
+  frameW: number,
+  heights: Readonly<Record<number, number>>,
+  limit: number,
+  inset: number,
+  gap: number,
+): SideFitResult {
+  const unit = inset + gap;
   if (first.kept.length === 1) {
-    const only = first.kept[0]!;
-    return [
-      first,
-      ...(only.size > only.c.min
-        ? [{ kept: [{ c: only.c, size: only.c.min }], floated: first.floated }]
-        : []),
-      { kept: [], floated: [...first.floated, only.c] },
-    ];
+    return solveOneSide(first.kept[0]!, first.floated, frameW, unit, heights, limit);
   }
   const [a, b] = first.kept as [
     { c: EdgeCandidate; size: number },
     { c: EdgeCandidate; size: number },
   ];
-  return [first, ...twoSideCandidates(a, b, left, avail, gap, extraL, extraR)];
-}
-
-/** Pick the first side-dock candidate whose probed header height leaves the layout at least its height minimum. */
-function pickSideFit(
-  candidates: readonly AxisFit[],
-  sideHeights: Readonly<Record<string, number>> | undefined,
-  availHeight: number,
-  declaredH: number,
-  inset: number,
-  gap: number,
-): { fit: AxisFit; height?: number } {
-  if (!sideHeights || candidates.length <= 1) return { fit: candidates[0]! };
-  let sawAny = false;
-  for (const cand of candidates) {
-    const h = sideHeights[sideInsetKey(cand.kept, inset, gap)];
-    if (h === undefined) continue;
-    sawAny = true;
-    if (availHeight >= Math.max(h, declaredH)) return { fit: cand, height: h };
-  }
-  if (!sawAny) return { fit: candidates[0]! };
-  const last = candidates.at(-1)!;
-  const h = sideHeights[sideInsetKey(last.kept, inset, gap)];
-  return { fit: last, ...(h !== undefined ? { height: h } : {}) };
+  return solveTwoSides(a, b, edges, availW, extraL, extraR, frameW, heights, limit, unit, gap);
 }
 
 function edgeCandidate(
@@ -566,43 +686,136 @@ function pageBoxes(
   };
 }
 
-/** Ordered `{ left, right }` content-inset candidates for DockFrame to probe header height before paint. */
-export function sideProbeInsets(
+function probeSideLadder(
+  first: AxisFit,
+  edges: Partial<Record<DockEdge, EdgeCandidate>>,
+  availW: number,
+  extraL: number,
+  extraR: number,
+  frameW: number,
+  limit: number,
+  inset: number,
+  gap: number,
+  probe: (w: number) => number,
+  out: Record<number, number>,
+  cached?: ReadonlyMap<number, number>,
+): void {
+  const unit = inset + gap;
+  if (first.kept.length === 1) {
+    const only = first.kept[0]!;
+    if (bisectSize(only.c.min, only.size, frameW - unit, limit, probe, out, cached) === null)
+      out[frameW] = probe(frameW);
+    return;
+  }
+  if (first.kept.length === 2) {
+    const [a, b] = first.kept as [
+      { c: EdgeCandidate; size: number },
+      { c: EdgeCandidate; size: number },
+    ];
+    if (
+      bisectSize(
+        a.c.min + b.c.min,
+        a.size + b.size,
+        frameW - unit * 2,
+        limit,
+        probe,
+        out,
+        cached,
+      ) !== null
+    )
+      return;
+    const [primary] = a.c.order >= b.c.order ? [a.c, b.c] : [b.c, a.c];
+    const pOne = fitOne(primary, availW - (primary === edges.left ? extraL : extraR), gap);
+    if (
+      pOne.kept.length &&
+      bisectSize(primary.min, pOne.kept[0]!.size, frameW - unit, limit, probe, out, cached) !== null
+    )
+      return;
+    out[frameW] = probe(frameW);
+  }
+}
+
+function probeOpenSideMins(
+  defs: readonly DockDefinition[],
+  state: DocksState,
+  env: Env,
+  area: { width: number; height: number },
+  frameW: number,
+  limit: number,
+  probe: (contentWidth: number) => number,
+  out: Record<number, number>,
+) {
+  const { inset, gap } = env.spacing;
+  for (const def of defs) {
+    const rec = state.byId[def.id];
+    if (!rec?.open || rec.poppedOut) continue;
+    if (!def.places.includes("left") && !def.places.includes("right")) continue;
+    const minW = dockBounds(def, "right", area, env).min;
+    const wAtMin = Math.max(0, frameW - (inset + minW + gap));
+    if (!heightForWidth(out, wAtMin, limit)) out[wAtMin] = probe(wAtMin);
+  }
+}
+
+/**
+ * Probe only the content widths needed by the side-dock solver (with bisection when desired wraps too tall)
+ * and by `fitsEdge` for every open dock that can sit on a side edge (including docks floating by choice).
+ */
+export function probeSideDockHeights(
   defs: readonly DockDefinition[],
   state: DocksState,
   s: UiState,
   env: Env,
   area: { width: number; height: number },
   rail: { left: number; right: number },
-): readonly { left: number; right: number }[] {
-  if (!s.page) return [];
+  probe: (contentWidth: number) => number,
+  cached?: ReadonlyMap<number, number>,
+): Readonly<Record<number, number>> | undefined {
+  if (!s.page) return undefined;
   const phoneBelow = env.phone?.below ?? PHONE_BELOW;
-  if (area.width > 0 && area.width < phoneBelow) return [];
+  if (area.width > 0 && area.width < phoneBelow) return undefined;
   const { edges } = collectEdgeCandidates(defs, state, area, env);
-  if (!edges.left && !edges.right) return [];
   const { inset, gap } = env.spacing;
+  const frameW = area.width + inset * 2;
+  const minLayout = layoutMinimum(s, env);
+  const limit = area.height - minLayout.height;
   const dw = Math.max(0, env.page?.chrome?.width ?? 0);
-  const minW = layoutMinimum(s, env).width + Math.max(rail.left + rail.right, dw);
-  const cands = sideCandidates(
-    edges.left,
-    edges.right,
-    area.width - minW,
-    gap,
-    rail.left > 0 ? inset : 0,
-    rail.right > 0 ? inset : 0,
-  );
-  if (cands.length <= 1) return [];
-  const seen = new Set<string>();
-  const probes: { left: number; right: number }[] = [];
-  for (const c of cands) {
-    const p = sideInsetOf(c.kept, inset, gap);
-    const k = `${p.left},${p.right}`;
-    if (!seen.has(k)) {
-      seen.add(k);
-      probes.push(p);
-    }
+  const availW = area.width - (minLayout.width + Math.max(rail.left + rail.right, dw));
+  const out: Record<number, number> = {};
+
+  if (edges.left || edges.right) {
+    const extraL = rail.left > 0 ? inset : 0;
+    const extraR = rail.right > 0 ? inset : 0;
+    const first = fitPair(edges.left, edges.right, availW, gap, extraL, extraR);
+    probeSideLadder(
+      first,
+      edges,
+      availW,
+      extraL,
+      extraR,
+      frameW,
+      limit,
+      inset,
+      gap,
+      probe,
+      out,
+      cached,
+    );
   }
-  return probes;
+  probeOpenSideMins(defs, state, env, area, frameW, limit, probe, out);
+  return Object.keys(out).length ? out : undefined;
+}
+
+/** Whether a side dock of minimum width `minSize` leaves the layout its height minimum on a curated page. */
+export function sideEdgeHeightFits(s: UiState, env: Env, minSize: number): boolean {
+  const heights = s.page ? s.pageChrome?.sideHeights : undefined;
+  if (!heights) return true;
+  const area = s.pageArea ?? s.area;
+  const { inset, gap } = env.spacing;
+  const wAtMin = Math.max(0, area.width + inset * 2 - (inset + minSize + gap));
+  const limit = area.height - layoutMinimum(s, env).height;
+  const declaredH = Math.max(0, env.page?.chrome?.height ?? 0);
+  const check = heightForWidth(heights, wAtMin, limit);
+  return !check || (check.fits && limit >= declaredH);
 }
 
 function solveAxes(
@@ -615,25 +828,27 @@ function solveAxes(
   const { inset, gap } = env.spacing;
   const minLayout = layoutMinimum(s, env);
   const minW = minLayout.width + chrome.width;
+  const availW = area.width - minW;
   const sideExtra = (on: boolean) => (s.page && on ? inset : 0);
-  const cands = sideCandidates(
-    edges.left,
-    edges.right,
-    area.width - minW,
-    gap,
-    sideExtra(chrome.sides.left),
-    sideExtra(chrome.sides.right),
-  );
-  const picked = s.page
-    ? pickSideFit(
-        cands,
-        s.pageChrome?.sideHeights,
-        area.height - minLayout.height,
-        chrome.declaredHeight,
-        inset,
-        gap,
-      )
-    : { fit: cands[0]! };
+  const extraL = sideExtra(chrome.sides.left);
+  const extraR = sideExtra(chrome.sides.right);
+  const first = fitPair(edges.left, edges.right, availW, gap, extraL, extraR);
+  const heights = s.page ? s.pageChrome?.sideHeights : undefined;
+  const picked: SideFitResult =
+    heights && first.kept.length
+      ? solveSideHeights(
+          first,
+          edges,
+          availW,
+          extraL,
+          extraR,
+          area.width + inset * 2,
+          heights,
+          area.height - minLayout.height,
+          inset,
+          gap,
+        )
+      : { fit: first };
   const minH = minLayout.height + Math.max(picked.height ?? chrome.height, chrome.declaredHeight);
   const barFit = fitPair(
     edges.top,

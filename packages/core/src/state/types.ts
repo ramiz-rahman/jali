@@ -67,8 +67,8 @@ export interface PageMeasure {
   bottom: number;
   /** `<Panes>`'s top-left corner relative to `pageArea`'s origin (the dock frame's inset), for directional focus. */
   offset: { x: number; y: number };
-  /** Probed chrome height at each side-dock candidate's `"left,right"` content inset, measured before paint. */
-  sideHeights?: Readonly<Record<string, number>> | undefined;
+  /** Probed chrome height keyed by content box width (px -> height), measured before paint. */
+  sideHeights?: Readonly<Record<number, number>> | undefined;
 }
 
 /** Raw `.jali-layout` element size and the dock content span active when it was measured (used to derive `area`). */

@@ -41,9 +41,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // the optional `env.docks` / `docks.layer` hooks added ~0.4–0.5 KB gzipped to core and ~0.05 KB to React while shipping
 // zero dock engine, React chrome, messages, or CSS in non-dock builds. Budgets sit at shipped + ~1% (rounded up to 0.1 KB).
 // Raised on 10 Dec 2026 (the owner's decision, Phase 1 docks around curated pages): DockFrame, measured per-side
-// chrome, side-dock height probing, and unified content/pane insets live strictly in the opt-in `+docks` bundle
-// (0 KB added to all 15 non-dock scenarios). `+docks` budgets sit at shipped + ~1% (core 71.2 -> 71.9, React 30.9 ->
-// 31.2, CSS 7.3 -> 7.4 KB).
+// chrome, side-dock height probing/bisection with width caching, and unified content/pane insets live strictly in the
+// opt-in `+docks` bundle (0 KB added to all 15 non-dock scenarios). `+docks` budgets sit at shipped + ~1% (core 71.9 ->
+// 72.6, React 31.3 -> 31.6, CSS 7.3 -> 7.4 KB).
 const BUDGETS = {
   bare: { core: 64.7, react: 27.3, css: 6.8, phosphor: 0 },
   minimal: { core: 69.0, react: 27.3, css: 6.8, phosphor: 0 },
@@ -60,7 +60,7 @@ const BUDGETS = {
   "+pressed": { core: 65.3, react: 27.4, css: 6.8 },
   "+defaults": { core: 70.6, react: 29.9, css: 7.5 },
   "+page": { core: 71.1, react: 28.3, css: 7.5 },
-  "+docks": { core: 71.9, react: 31.2, css: 7.4 },
+  "+docks": { core: 72.6, react: 31.6, css: 7.4 },
 };
 
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray
