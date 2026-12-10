@@ -1659,7 +1659,7 @@ interface JaliDocks
 
 - **`docks.move`**, `move(id: NodeId, place: DockPlace): ActionResult`: Move dock `id` to an allowed edge, `"float"` or `"out"` (pop-out window, when `popOut()` is enabled and the browser supports Document Picture-in-Picture).
 
-- **`docks.resize`**, `resize(id: NodeId, size: number): ActionResult`: Set dock `id`'s axis size in CSS pixels, clamped to its configured bounds.
+- **`docks.resize`**, `resize(id: NodeId, size: { width?: number; height?: number }): ActionResult`: Set dock `id`'s width, height or both in CSS pixels, each clamped to its bounds on that axis. It keeps both: the width for the left or right, the height for the top or bottom, and both floating.
 
 - **`docks.get`**, `get(id: NodeId): DockState | undefined`: Current snapshot of dock `id`, or `undefined` if not declared.
 
@@ -1690,14 +1690,14 @@ interface DockState {
   readonly open: boolean;
   readonly at: DockEdge | "float";
   readonly place: DockPlace | "sheet" | null;
-  readonly size: number;
+  readonly size: { readonly width: number; readonly height: number };
   readonly floating: boolean;
   readonly poppedOut: boolean;
   readonly places: readonly DockPlace[];
 }
 ```
 
-Public snapshot of one dock (`jali.docks.get(id)`). `at` is the person's chosen place; `place` is where it is shown right now (which may be `"float"` when forced by room or `"sheet"` on a phone).
+Public snapshot of one dock (`jali.docks.get(id)`). `at` is the person's chosen place; `place` is where it is shown right now (which may be `"float"` when forced by room or `"sheet"` on a phone). `size` is its width at the left or right and its height at the top or bottom; floating, it takes both.
 
 ### DockPlace
 

@@ -121,6 +121,7 @@ export { own } from "./own";
 export { coreDocks, dock } from "./docks/feature";
 export type {
   DockDefinition,
+  DockBounds,
   DockDivider,
   DockEdge,
   DockEvent,

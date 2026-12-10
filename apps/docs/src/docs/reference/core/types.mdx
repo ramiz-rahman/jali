@@ -998,7 +998,7 @@ What drags, keys and panes report (dividers, drops, focus keys, `useUnsaved`, `u
 <Member name="docks.close" signature="close(id: NodeId): ActionResult">Close dock `id`. Asks `beforeClose` and "Discard unsaved changes?" when the dock reports unsaved work.</Member>
 <Member name="docks.toggle" signature="toggle(id: NodeId): ActionResult">Open dock `id` when closed, or close it when open.</Member>
 <Member name="docks.move" signature="move(id: NodeId, place: DockPlace): ActionResult">Move dock `id` to an allowed edge, `"float"` or `"out"` (pop-out window, when `popOut()` is enabled and the browser supports Document Picture-in-Picture).</Member>
-<Member name="docks.resize" signature="resize(id: NodeId, size: number): ActionResult">Set dock `id`'s axis size in CSS pixels, clamped to its configured bounds.</Member>
+<Member name="docks.resize" signature="resize(id: NodeId, size: { width?: number; height?: number }): ActionResult">Set dock `id`'s width, height or both in CSS pixels, each clamped to its bounds on that axis. It keeps both: the width for the left or right, the height for the top or bottom, and both floating.</Member>
 <Member name="docks.get" signature="get(id: NodeId): DockState | undefined">Current snapshot of dock `id`, or `undefined` if not declared.</Member>
 <Member name="docks.list" signature="list(): readonly DockState[]">Current snapshots of every declared dock in declaration order.</Member>
 </Members>
@@ -1011,9 +1011,9 @@ Payload of `jali.on("dock", ...)`.
 
 </Entry>
 
-<Entry name="DockState" kind="type" from="jali-layout" signature={`interface DockState {\n  readonly id: NodeId;\n  readonly label: string;\n  readonly open: boolean;\n  readonly at: DockEdge | "float";\n  readonly place: DockPlace | "sheet" | null;\n  readonly size: number;\n  readonly floating: boolean;\n  readonly poppedOut: boolean;\n  readonly places: readonly DockPlace[];\n}`} compact>
+<Entry name="DockState" kind="type" from="jali-layout" signature={`interface DockState {\n  readonly id: NodeId;\n  readonly label: string;\n  readonly open: boolean;\n  readonly at: DockEdge | "float";\n  readonly place: DockPlace | "sheet" | null;\n  readonly size: { readonly width: number; readonly height: number };\n  readonly floating: boolean;\n  readonly poppedOut: boolean;\n  readonly places: readonly DockPlace[];\n}`} compact>
 
-Public snapshot of one dock (`jali.docks.get(id)`). `at` is the person's chosen place; `place` is where it is shown right now (which may be `"float"` when forced by room or `"sheet"` on a phone).
+Public snapshot of one dock (`jali.docks.get(id)`). `at` is the person's chosen place; `place` is where it is shown right now (which may be `"float"` when forced by room or `"sheet"` on a phone). `size` is its width at the left or right and its height at the top or bottom; floating, it takes both.
 
 </Entry>
 

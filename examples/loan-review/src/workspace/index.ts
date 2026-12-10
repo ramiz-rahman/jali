@@ -24,7 +24,10 @@ export const loanReviewOptions = (parties: Parties) =>
         dock("notes", notesKind({}), {
           at: "right",
           places: ["left", "right", "bottom", "top", "float"],
-          size: { min: 260, default: 340, max: 0.45 },
+          size: {
+            width: { min: 260, default: 340, max: 0.45 },
+            height: { min: 200, default: 300, max: 0.45 },
+          },
           label: "Reviewer notes",
         }),
       ]),

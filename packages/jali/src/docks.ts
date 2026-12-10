@@ -9,6 +9,7 @@ export {
   type DockEdge,
   type DockEvent,
   type DockOptions,
+  type DockBounds,
   type DockPlace,
   type DockSize,
   type DockState,

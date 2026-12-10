@@ -47,7 +47,10 @@ export const jali = createJali({
       dock("assistant", assistant({}), {
         at: "right",
         places: ["left", "right", "bottom", "float", "out"],
-        size: { min: 240, default: 320, max: 0.45 },
+        size: {
+          width: { min: 240, default: 320, max: 0.45 },
+          height: { min: 200, default: 280, max: 0.5 },
+        },
       }),
     ]),
   ],
@@ -59,6 +62,8 @@ export function App() {
 ```
 
 A dock's pane is built from one of your normal pane kinds, so `useTitle`, `useUnsaved`, `useActivity`, `usePaneState`, `usePaused` and `<PaneHeaderActions>` all work inside it. Opening a link from a dock (`openBeside`) places the new pane into the layout tree rather than splitting the dock.
+
+`size` sets each axis on its own. At the left or right a dock takes its `width`, at the top or bottom its `height`, and floating it takes both, so a dock the person widened at the right doesn't come back that tall at the bottom. In `min`, `default` and `max`, a number in `(0, 1]` is a share of Jali's room on that axis and a number over `1` is CSS pixels. What you leave out comes from the kind's `width` or `height`, and `max` is half the room.
 
 ## Places, corners and shared-edge tabs
 
@@ -74,7 +79,7 @@ Each dock lists the places the person may move it to with `places` (default `["l
 
 Docks yield to the tiled panes in the layout tree as Jali narrows:
 
-1. **Docks shrink first**, down to each dock's `size.min` (or its kind's `width.min` / `height.min`).
+1. **Docks shrink first**, each down to its minimum on the axis it takes room from: `size.width.min` at the left or right, `size.height.min` at the top or bottom (or its kind's `width.min` / `height.min`).
 2. **Docks float next**, before any tiled pane folds into a tab. The dock's chosen `at` edge is remembered while `place` reports `"float"`.
 3. **Layout panes fold** only after open docks have moved out of the way.
 4. **One pane at a time (`phone.below`):** below the phone threshold, open docks appear as a sheet over the active pane with a scrim; Escape or tapping the scrim closes the sheet.
@@ -86,7 +91,7 @@ As the window widens, the order reverses: layout panes unfold first, and docks r
 Docks live outside the layout tree:
 
 - Switching presets, calling `jali.actions.resetLayout()`, or loading a shared URL leaves open docks untouched, and dock changes never fire the `layout` event or write to the URL.
-- Each person's open state, chosen place and dragged size persist in `storage` on their device, and any `usePaneState` values inside a dock survive reloads alongside them.
+- Each person's open state, chosen place and dragged sizes persist through `createJali`'s `storage` port (on their device unless you pass one of your own), and any `usePaneState` values inside a dock survive reloads alongside them.
 - Closing a dock that reports unsaved work (`useUnsaved`) asks `beforeClose` and "Discard unsaved changes?" just like a layout pane.
 - Open docks participate in Jali's F6 cycle, directional focus, maximise (`toggleZoom`) and full screen (`toggleFullScreen`).
 
@@ -101,10 +106,10 @@ declare const jali: Jali;
 
 jali.docks.toggle("assistant");
 jali.docks.move("assistant", "bottom");
-jali.docks.resize("assistant", 360);
+jali.docks.resize("assistant", { height: 360 });
 
 const current = jali.docks.get("assistant");
-// { id: "assistant", open: true, at: "bottom", place: "bottom", size: 360, floating: false }
+// { id: "assistant", open: true, at: "bottom", place: "bottom", size: { width: 320, height: 360 }, floating: false }
 
 const off = jali.on("dock", (event) => {
   console.log(event.id, event.open, event.at);
