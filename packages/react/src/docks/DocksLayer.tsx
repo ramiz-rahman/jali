@@ -1,6 +1,5 @@
 import {
   hostFor,
-  observeResize,
   paneDomId,
   type DockDefinition,
   type DockEdge,
@@ -385,29 +384,19 @@ function DocksLayer({ docks }: { docks: DocksLayout }) {
   );
 }
 
+interface ChromeCache {
+  item: unknown;
+  railW: number;
+  dir: string;
+  heights: Map<number, number>;
+  /** Set when the layout effect just measured this commit, so the same-frame ResizeObserver skips duplicate work. */
+  skipRo: boolean;
+}
+
 function chromeHeightOf(contentEl: HTMLElement, layoutEl: HTMLElement): number {
   const c = contentEl.getBoundingClientRect();
   const l = layoutEl.getBoundingClientRect();
   return Math.max(0, Math.ceil(l.top - c.top)) + Math.max(0, Math.ceil(c.bottom - l.bottom));
-}
-
-function probeSideHeights(
-  contentEl: HTMLElement,
-  layoutEl: HTMLElement,
-  probes: readonly { left: number; right: number }[],
-): Record<string, number> | undefined {
-  if (!probes.length) return undefined;
-  const prevL = contentEl.style.left;
-  const prevR = contentEl.style.right;
-  const heights: Record<string, number> = {};
-  for (const p of probes) {
-    contentEl.style.left = `${p.left}px`;
-    contentEl.style.right = `${p.right}px`;
-    heights[`${p.left},${p.right}`] = chromeHeightOf(contentEl, layoutEl);
-  }
-  contentEl.style.left = prevL;
-  contentEl.style.right = prevR;
-  return heights;
 }
 
 function railFallback(contentEl: HTMLElement): number {
@@ -440,6 +429,7 @@ function measurePageChrome(frameEl: HTMLElement, contentEl: HTMLElement, inset: 
   const bottom = Math.max(0, Math.ceil(contentRect.bottom - layoutRect.bottom));
   return {
     layoutEl,
+    contentW: Math.round(contentRect.width),
     chrome: {
       left,
       right,
@@ -453,6 +443,77 @@ function measurePageChrome(frameEl: HTMLElement, contentEl: HTMLElement, inset: 
   };
 }
 
+/** Sync the per-width chrome height cache: clear on item, rail, direction, or live-height change. */
+function syncCache(
+  cache: ChromeCache,
+  item: unknown,
+  railW: number,
+  dir: string,
+  curW: number,
+  curH: number,
+): void {
+  const stale =
+    cache.item !== item ||
+    cache.railW !== railW ||
+    cache.dir !== dir ||
+    (cache.heights.has(curW) && cache.heights.get(curW) !== curH);
+  if (stale) {
+    cache.heights.clear();
+    cache.item = item;
+    cache.railW = railW;
+    cache.dir = dir;
+  }
+  cache.heights.set(curW, curH);
+}
+
+/** Probe only uncached content widths, containing `.jali-layout` so panes aren't laid out during probes. */
+function runCachedProbes(
+  store: JaliStore,
+  contentEl: HTMLElement,
+  layoutEl: HTMLElement,
+  frameW: number,
+  pageArea: { width: number; height: number },
+  chrome: { left: number; right: number },
+  cache: ChromeCache,
+): Readonly<Record<number, number>> | undefined {
+  const docks = store.env.docks;
+  if (!docks) return undefined;
+  let touched = false;
+  let prevL = "";
+  let prevR = "";
+  let prevContain = "";
+  const probe = (w: number): number => {
+    const hit = cache.heights.get(w);
+    if (hit !== undefined) return hit;
+    if (!touched) {
+      touched = true;
+      prevL = contentEl.style.left;
+      prevR = contentEl.style.right;
+      prevContain = layoutEl.style.contain;
+      layoutEl.style.contain = "strict";
+    }
+    contentEl.style.left = "0px";
+    contentEl.style.right = `${Math.max(0, frameW - w)}px`;
+    const h = chromeHeightOf(contentEl, layoutEl);
+    cache.heights.set(w, h);
+    return h;
+  };
+  const result = docks.probeSideHeights(
+    store.get(),
+    store.env,
+    pageArea,
+    chrome,
+    probe,
+    cache.heights,
+  );
+  if (touched) {
+    contentEl.style.left = prevL;
+    contentEl.style.right = prevR;
+    layoutEl.style.contain = prevContain;
+  }
+  return result;
+}
+
 /** Collect every element inside a curated page whose size can affect `pageArea` or `pageChrome`. */
 function watchedElements(frameEl: HTMLElement, isPage: boolean): HTMLElement[] {
   if (!isPage) return [frameEl];
@@ -462,13 +523,31 @@ function watchedElements(frameEl: HTMLElement, isPage: boolean): HTMLElement[] {
   return [frameEl, ...extras];
 }
 
-function measureFrame(store: JaliStore, frameEl: HTMLElement, isPage: boolean) {
+/** One ResizeObserver for all watched elements so every resize in a frame triggers at most one callback. */
+function observeAll(
+  targets: readonly HTMLElement[],
+  onResize: (entries?: ResizeObserverEntry[]) => void,
+) {
+  if (typeof ResizeObserver !== "undefined") {
+    const ro = new ResizeObserver((entries) => onResize(entries));
+    for (const t of targets) ro.observe(t);
+    return () => ro.disconnect();
+  }
+  if (typeof window === "undefined") return () => {};
+  const onWin = () => onResize();
+  window.addEventListener("resize", onWin);
+  return () => window.removeEventListener("resize", onWin);
+}
+
+function measureFrame(store: JaliStore, frameEl: HTMLElement, isPage: boolean, cache: ChromeCache) {
   // Skip unmeasured or hidden frames (jsdom 0×0, display:none); never overwrite a real size with 0×0.
-  if (frameEl.clientWidth === 0 && frameEl.clientHeight === 0) return;
+  const frameW = frameEl.clientWidth;
+  const frameH = frameEl.clientHeight;
+  if (frameW === 0 && frameH === 0) return;
   const { inset } = store.env.spacing;
   const pageArea = {
-    width: Math.max(0, Math.floor(frameEl.clientWidth - inset * 2)),
-    height: Math.max(0, Math.floor(frameEl.clientHeight - inset * 2)),
+    width: Math.max(0, Math.floor(frameW - inset * 2)),
+    height: Math.max(0, Math.floor(frameH - inset * 2)),
   };
   const contentEl = frameEl.querySelector<HTMLElement>(":scope > .jali-dock-content");
   const measured = isPage && contentEl ? measurePageChrome(frameEl, contentEl, inset) : undefined;
@@ -476,13 +555,19 @@ function measureFrame(store: JaliStore, frameEl: HTMLElement, isPage: boolean) {
     store.measurePage(pageArea);
     return;
   }
-  const probes =
-    store.env.docks?.sideProbes(store.get(), store.env, pageArea, measured.chrome) ?? [];
-  const sideHeights = probeSideHeights(contentEl, measured.layoutEl, probes);
-  store.measurePage(pageArea, {
-    ...measured.chrome,
-    ...(sideHeights ? { sideHeights } : {}),
-  });
+  const s = store.get();
+  const c = measured.chrome;
+  syncCache(cache, s.page?.item, c.left + c.right, s.dir, measured.contentW, c.top + c.bottom);
+  const sideHeights = runCachedProbes(
+    store,
+    contentEl,
+    measured.layoutEl,
+    frameW,
+    pageArea,
+    c,
+    cache,
+  );
+  store.measurePage(pageArea, { ...c, ...(sideHeights ? { sideHeights } : {}) });
 }
 
 function usePageArea(
@@ -493,18 +578,44 @@ function usePageArea(
   docksState: unknown,
 ) {
   const ref = useRef<HTMLDivElement>(null);
+  const cacheRef = useRef<ChromeCache>({
+    item: undefined,
+    railW: -1,
+    dir: "",
+    heights: new Map(),
+    skipRo: false,
+  });
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const measure = () => measureFrame(store, el, isPage);
+    const cache = cacheRef.current;
+    const measure = () => measureFrame(store, el, isPage, cache);
     measure();
-    const stops = watchedElements(el, isPage).map((target) => observeResize(target, measure));
-    return () => stops.forEach((stop) => stop());
+    return observeAll(watchedElements(el, isPage), (entries) => {
+      // If the layout effect just measured this commit and the outer frame didn't resize, skip the echo.
+      if (cache.skipRo) {
+        cache.skipRo = false;
+        if (entries?.every((e) => e.target !== el)) return;
+      }
+      measure();
+    });
   }, [store, isPage]);
-  // Before paint: re-measure chrome and probe side-dock candidate heights whenever insets, item, or docks change.
+  // Before paint: re-measure chrome and lazily probe any uncached side-dock widths on inset, item, or dock change.
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
-    if (el && isPage) measureFrame(store, el, isPage);
+    if (!el || !isPage) return;
+    const cache = cacheRef.current;
+    measureFrame(store, el, isPage, cache);
+    cache.skipRo = true;
+    const id =
+      typeof requestAnimationFrame === "undefined"
+        ? 0
+        : requestAnimationFrame(() => {
+            cache.skipRo = false;
+          });
+    return () => {
+      if (id) cancelAnimationFrame(id);
+    };
   }, [store, isPage, insetKey, pageItem, docksState]);
   return ref;
 }

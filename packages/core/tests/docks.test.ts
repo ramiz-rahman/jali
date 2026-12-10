@@ -759,23 +759,38 @@ describe("docks feature", () => {
     expect(jali.docks.get("console")).toMatchObject({ place: "float", floating: true });
     expect(store.model().docks!.paneInset).toEqual({ left: 6, top: 6, right: 0, bottom: 6 });
 
-    // Side-dock height probing (Finding 1): at 1012×612 (overview min height 200), if desired right dock (0,352)
-    // wraps the header to 430px (612 - 430 = 182 < 200) while shrunk min (0,272) wraps to 380px (232 >= 200),
-    // the solver shrinks assistant to 260px; if even shrunk wraps to 420px (192 < 200), it floats cleanly!
+    // Side-dock height probing + bisection (Round 2 Finding 1 & 2):
+    // At frameW = 1120 (pageArea 1108×652, overview min height 200 -> maxChromeH = 452), if header height is 400
+    // for contentW >= 698 (dock size <= 410) and jumps to 460 for contentW <= 697 (dock size >= 411):
     jali.docks.close("console");
-    store.measurePage(
-      { width: 1012, height: 612 },
-      {
-        left: 272,
-        right: 0,
-        top: 380,
-        bottom: 0,
-        offset: { x: 266, y: 374 },
-        sideHeights: { "0,352": 430, "0,272": 380, "0,0": 290 },
-      },
+    const stepH = (w: number) => (w >= 698 ? 400 : 460);
+    jali.docks.resize("assistant", 480);
+    const probed = store.env.docks!.probeSideHeights(
+      store.get(),
+      store.env,
+      { width: 1108, height: 652 },
+      { left: 272, right: 0 },
+      stepH,
     );
-    expect(store.model().docks!.slots.find((s) => s.edge === "right")?.size).toBe(260);
+    store.measurePage(
+      { width: 1108, height: 652 },
+      { left: 272, right: 0, top: 400, bottom: 0, offset: { x: 266, y: 394 }, sideHeights: probed },
+    );
+    // Clamps smoothly at the largest fitting size (410), never snapping down to min (260), while keeping stored 480.
+    expect(store.model().docks!.slots.find((s) => s.edge === "right")?.size).toBe(410);
+    expect(store.get().docks?.byId.assistant?.size).toBe(480);
 
+    // At 1024×700 (pageArea 1012×612, maxChromeH = 412), if even min width (w = 752) wraps to 430 -> floats,
+    // and BOTH right and left report fits() === false and announce "floating until there is room"!
+    jali.docks.resize("assistant", 340);
+    const tightH = (w: number) => (w >= 900 ? 290 : 430);
+    const tightProbed = store.env.docks!.probeSideHeights(
+      store.get(),
+      store.env,
+      { width: 1012, height: 612 },
+      { left: 272, right: 0 },
+      tightH,
+    );
     store.measurePage(
       { width: 1012, height: 612 },
       {
@@ -784,10 +799,38 @@ describe("docks feature", () => {
         top: 290,
         bottom: 0,
         offset: { x: 266, y: 284 },
-        sideHeights: { "0,352": 430, "0,272": 420, "0,0": 290 },
+        sideHeights: tightProbed,
       },
     );
     expect(jali.docks.get("assistant")).toMatchObject({ place: "float", floating: true });
+    expect(store.env.docks!.fits(store.get(), store.env, "assistant", "right")).toBe(false);
+    expect(store.env.docks!.fits(store.get(), store.env, "assistant", "left")).toBe(false);
+    jali.docks.move("assistant", "left");
+    expect(store.get().announcement.text).toMatch(/set to left, floating until there is room/i);
+
+    // Floating by choice also probes min width so the menu marks both side edges accurately.
+    jali.docks.move("assistant", "float");
+    const floatProbed = store.env.docks!.probeSideHeights(
+      store.get(),
+      store.env,
+      { width: 1012, height: 612 },
+      { left: 272, right: 0 },
+      tightH,
+    );
+    store.measurePage(
+      { width: 1012, height: 612 },
+      {
+        left: 272,
+        right: 0,
+        top: 290,
+        bottom: 0,
+        offset: { x: 266, y: 284 },
+        sideHeights: floatProbed,
+      },
+    );
+    expect(store.env.docks!.fits(store.get(), store.env, "assistant", "right")).toBe(false);
+    expect(store.env.docks!.fits(store.get(), store.env, "assistant", "left")).toBe(false);
+    jali.docks.move("assistant", "right");
 
     // Derived `area` on opposite-edge move (Finding 2): moving right -> left -> right updates `area` immediately
     // from `layoutBox` without waiting for a resize.

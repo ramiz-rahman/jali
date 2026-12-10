@@ -18,8 +18,9 @@ import {
   dockFocusOrder,
   floatingRect,
   pageChromeOf,
+  probeSideDockHeights,
   resolveDocks,
-  sideProbeInsets,
+  sideEdgeHeightFits,
 } from "./geometry";
 import type {
   DockDefinition,
@@ -34,13 +35,13 @@ import type {
 } from "./types";
 
 const sameSideHeights = (
-  a: Readonly<Record<string, number>> | undefined,
-  b: Readonly<Record<string, number>> | undefined,
+  a: Readonly<Record<number, number>> | undefined,
+  b: Readonly<Record<number, number>> | undefined,
 ) => {
   if (a === b) return true;
   if (!a || !b) return false;
   const ka = Object.keys(a);
-  return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k]);
+  return ka.length === Object.keys(b).length && ka.every((k) => a[Number(k)] === b[Number(k)]);
 };
 
 const sameEdges = (a: PageMeasure, b: PageMeasure) =>
@@ -430,6 +431,20 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
   const edgeExtra = (s: UiState, env: Env, edge: DockEdge): number =>
     s.page && pageChromeOf(s, env).sides[edge] ? env.spacing.inset : 0;
 
+  const fitsEdgeRoom = (
+    s: UiState,
+    env: Env,
+    def: DockDefinition,
+    edge: DockEdge,
+    room: { width: number; height: number },
+  ): boolean => {
+    const isSide = edge === "left" || edge === "right";
+    const axis = isSide ? room.width : room.height;
+    const minSize = dockBounds(def, edge, dockAreaOf(s), env).min;
+    if (axis - edgeExtra(s, env, edge) < minSize) return false;
+    return !isSide || sideEdgeHeightFits(s, env, minSize);
+  };
+
   const fitsEdge = (s: UiState, env: Env, id: NodeId, edge: DockEdge): boolean => {
     const def = byDef.get(id);
     const r = resolveFor(s, env);
@@ -438,8 +453,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     if (rec?.open && !rec.poppedOut && rec.at === edge) {
       return r.slots.some((sl) => sl.edge === edge && sl.panes.includes(id));
     }
-    const axis = edge === "left" || edge === "right" ? r.room.width : r.room.height;
-    return axis - edgeExtra(s, env, edge) >= dockBounds(def, edge, dockAreaOf(s), env).min;
+    return fitsEdgeRoom(s, env, def, edge, r.room);
   };
 
   const moveStep = (x: Snapshot, id: NodeId, place: DockEdge | "float"): Outcome => {
@@ -636,8 +650,8 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       return { width: m.width, height: m.height };
     },
     resolve: resolveFor,
-    sideProbes: (s, env, pageArea, rail) =>
-      sideProbeInsets(defs, docksOf(s), s, env, pageArea, rail),
+    probeSideHeights: (s, env, pageArea, rail, probe, cached) =>
+      probeSideDockHeights(defs, docksOf(s), s, env, pageArea, rail, probe, cached),
     paneArea: (prev, next, env) => {
       const box = next.layoutBox;
       if (!box || !next.page || paneBoxUnchanged(prev, next)) return next;

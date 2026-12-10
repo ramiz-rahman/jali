@@ -203,13 +203,15 @@ export interface DocksEngine {
   area(s: UiState, env: Env): { width: number; height: number };
   /** Full resolved dock layout (slots, dividers, floating, sheet, zoomed, middle rect). */
   resolve(s: UiState, env: Env): DocksLayout;
-  /** Ordered `{ left, right }` content-inset candidates for side-dock height probing on curated pages (before paint). */
-  sideProbes(
+  /** Probe only the content widths needed to solve side docks (with bisection) and side-edge menu checks. */
+  probeSideHeights(
     s: UiState,
     env: Env,
     pageArea: { width: number; height: number },
     rail: { left: number; right: number },
-  ): readonly { left: number; right: number }[];
+    probe: (contentWidth: number) => number,
+    cached?: ReadonlyMap<number, number>,
+  ): Readonly<Record<number, number>> | undefined;
   /** Derive `area` from the raw `.jali-layout` box and current `paneInset` on curated pages (runs in `reduceState`). */
   paneArea(prev: UiState, next: UiState, env: Env): UiState;
   /** Read `{ area, layoutBox }` from `.jali-layout` accounting for `paneInset` and `contentInset`. */
