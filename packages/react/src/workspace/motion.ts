@@ -29,3 +29,18 @@ export function useReshapeMotion(reshapes: number): boolean {
   }, [reshapes]);
   return fresh || playing;
 }
+
+/** Plays `keyframes` on `el` for the theme's --jali-duration on its --jali-ease, read where `el` is. Nothing under
+ *  reduced motion, without Web Animations, or with a token the browser can't read: a theme's typo stills it, as it
+ *  would a CSS transition, rather than throwing in a commit. */
+export function play(el: HTMLElement, keyframes: PropertyIndexedKeyframes) {
+  if (!el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const s = getComputedStyle(el);
+  const d = s.getPropertyValue("--jali-duration");
+  try {
+    el.animate(keyframes, {
+      duration: parseFloat(d) * (d.includes("ms") ? 1 : 1e3),
+      easing: s.getPropertyValue("--jali-ease"),
+    });
+  } catch {}
+}
