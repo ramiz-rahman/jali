@@ -249,6 +249,8 @@ export interface SizeChange {
   id: NodeId;
   size: Size;
   userSized?: boolean | undefined;
+  /** Its reset size then: a close that folds a split into its last child gives the child the split's. */
+  base?: Size | undefined;
   after: Size;
 }
 /**
