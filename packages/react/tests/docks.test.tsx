@@ -536,4 +536,18 @@ describe("React docks", () => {
     expect(container.querySelector(".jali-dock-frame")).toBeNull();
     expect(container.querySelector(".jali-dock-content")).toBeNull();
   });
+
+  it("marks a maximised dock's Restore button as on, with its icons hidden from the name", () => {
+    const { jali } = renderWorkspace();
+    act(() => void jali.docks.open("assistant"));
+    const aside = () => document.querySelector<HTMLElement>('.jali-dock[data-pane="assistant"]')!;
+    const zoom = () => aside().querySelector<HTMLElement>('[data-action="zoom"]')!;
+    expect(zoom().getAttribute("aria-pressed")).toBe("false");
+    act(() => void jali.actions.toggleZoom("assistant"));
+    expect(aside().classList.contains("is-zoomed")).toBe(true);
+    expect(zoom().getAttribute("aria-pressed")).toBe("true");
+    const icons = aside().querySelectorAll(".jali-pane-actions svg");
+    expect(icons.length).toBeGreaterThan(2);
+    for (const svg of icons) expect(svg.getAttribute("aria-hidden")).toBe("true");
+  });
 });

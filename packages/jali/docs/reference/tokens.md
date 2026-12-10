@@ -56,7 +56,7 @@ Each row below gives the token, what it is for, and the `jali-*` classes whose r
 
 | Token | Used for | Light | Dark |
 | --- | --- | --- | --- |
-| `--jali-accent` | Focus and action: the focused pane's edge, a zoomed pane, divider handles, the drop indicator, the focused page tab, primary buttons. | `#4456c7` | `#8c9bea` |
+| `--jali-accent` | Focus and action: the focused pane's edge, a zoomed pane and its Restore button (any header button that is on), divider handles, the drop indicator, the focused page tab, primary buttons. | `#4456c7` | `#8c9bea` |
 | `--jali-on-accent` | Text on the accent: the drop label and primary buttons. | `#ffffff` | `#0e0d0b` |
 | `--jali-accent-soft` | A soft accent fill, for the host (the example apps and the docs use it). Part of the palette and mapped by the Tailwind bridge; Jali's own styles mix their tints from the accent instead. | `#e8eaf6` | `#20244a` |
 | `--jali-brand` | Nil for the mark (#2B3990 in light), for a host that draws a logo. Part of the palette; Jali draws no mark. | `#2b3990` | `#8c9bea` |
@@ -160,7 +160,7 @@ Mixed from `--jali-accent` on `:root` and again on every Jali root (`[data-jali]
 | Token | Used for | Light | Dark |
 | --- | --- | --- | --- |
 | `--jali-accent-weak` | 8% of the accent (14% in dark): the selected palette row, the active item in the phone's pane switcher, the tab-preview fill. | `color-mix(in srgb, var(--jali-accent) 8%, transparent)` | `color-mix(in srgb, var(--jali-accent) 14%, transparent)` |
-| `--jali-accent-mid` | 16% of the accent (26% in dark): the active item in the phone's pane switcher. | `color-mix(in srgb, var(--jali-accent) 16%, transparent)` | `color-mix(in srgb, var(--jali-accent) 26%, transparent)` |
+| `--jali-accent-mid` | 16% of the accent (26% in dark): the active item in the phone's pane switcher, and behind a header button that is on (Restore, Exit full screen, Bring back). | `color-mix(in srgb, var(--jali-accent) 16%, transparent)` | `color-mix(in srgb, var(--jali-accent) 26%, transparent)` |
 | `--jali-drop` | 12% of the accent (16% in dark): the zone a drag will drop into. | `color-mix(in srgb, var(--jali-accent) 12%, transparent)` | `color-mix(in srgb, var(--jali-accent) 16%, transparent)` |
 | `--jali-focus-ring` | Keyboard focus outlines on tab buttons, shelf chips and the follow toggle. The accent unless you set it. | `var(--jali-accent)` | `var(--jali-accent)` |
 

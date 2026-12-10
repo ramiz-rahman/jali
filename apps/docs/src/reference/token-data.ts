@@ -104,7 +104,7 @@ export const TOKEN_PURPOSE: Record<string, TokenInfo> = {
     group: "Accent",
     swatch: "color",
     purpose:
-      "Focus and action: the focused pane's edge, a zoomed pane, divider handles, the drop indicator, the focused page tab, primary buttons.",
+      "Focus and action: the focused pane's edge, a zoomed pane and its Restore button (any header button that is on), divider handles, the drop indicator, the focused page tab, primary buttons.",
   },
   "--jali-on-accent": {
     group: "Accent",
@@ -380,7 +380,8 @@ export const TOKEN_PURPOSE: Record<string, TokenInfo> = {
   "--jali-accent-mid": {
     group: "Derived",
     swatch: "color",
-    purpose: "16% of the accent (26% in dark): the active item in the phone's pane switcher.",
+    purpose:
+      "16% of the accent (26% in dark): the active item in the phone's pane switcher, and behind a header button that is on (Restore, Exit full screen, Bring back).",
   },
   "--jali-drop": {
     group: "Derived",
