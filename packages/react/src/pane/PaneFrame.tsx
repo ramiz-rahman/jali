@@ -7,7 +7,14 @@ import {
   type Chrome,
 } from "@jali/core/adapter";
 import type { NodeId, PaneNode } from "@jali/core";
-import { memo, useMemo, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import {
+  memo,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import { focusOnEnter, PaneOutlet, usePaneParts } from "./content";
 import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
 import { useCan, useUi } from "../state/select";
@@ -26,6 +33,8 @@ import { useWorkspaceLabel } from "../a11y/landmark";
 import { isMenuKey, menuAt, useMenu } from "../a11y/Menu";
 import { panelId, tabId, titleId } from "../dom/ids";
 import { flag } from "../dom/attrs";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
+import { play } from "../workspace/motion";
 
 interface Props {
   frame: Frame;
@@ -69,6 +78,31 @@ function paneStyle({ rect, hidden }: Frame, full: boolean): CSSProperties {
     height: rect.height,
     display: hidden ? "none" : undefined,
   };
+}
+
+/**
+ * Maximised from a tile it was showing, the pane grows out of it: the tile, as a clip of the maximised box (at 0, 0),
+ * opens to the whole. Only the clip moves, so the content is laid out once, at full size, and no frame lays it out
+ * again. The panes it covers stay in sight under it until it has grown; restoring is at once. Not from a row that
+ * scrolls, whose rect is along its content rather than where it shows.
+ */
+function useGrow(el: RefObject<HTMLElement | null>, frame: Frame) {
+  const last = useRef(frame);
+  useIsomorphicLayoutEffect(() => {
+    // The section is always there (hidden is display: none), and on mount `was` is `frame`, which plays nothing.
+    const was = last.current;
+    const { x, y, width, height } = was.rect;
+    const { rect, covered } = frame;
+    last.current = frame;
+    if (frame.zoomed && !was.zoomed && !was.covered && !was.hidden && was.strip === undefined)
+      play(el.current!, {
+        clipPath: [
+          `inset(${y}px ${rect.width - x - width}px ${rect.height - y - height}px ${x}px)`,
+          "inset(-3rem)",
+        ],
+      });
+    else if (covered && !was.covered) play(el.current!, { visibility: ["visible", "visible"] });
+  }, [el, frame]);
 }
 
 function paneClass(
@@ -177,7 +211,9 @@ export const PaneFrame = /* @__PURE__ */ memo(
     const store = useStore();
     const { value, menu, parts } = useFrameValue(frame, chrome);
     const { face, narrow } = value;
-    const coveredRef = useInert(covered);
+    const el = useRef<HTMLElement>(null);
+    const coveredRef = useInert(covered, el);
+    useGrow(el, frame);
     const isDragged = useUi((s) => s.dnd?.dragged === node.id);
     const { role, origin, boundary, badge } = usePagePlace(store, node);
     const named = useWorkspaceLabel();
