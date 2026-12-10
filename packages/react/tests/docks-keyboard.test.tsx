@@ -1,0 +1,100 @@
+/**
+ * Docks from the keyboard (#100): the shared-edge tab strip's roving arrows (DECISIONS 8 Dec 2026: "roving arrows"),
+ * and Escape on a phone sheet, which belongs to the content first.
+ */
+import { useState } from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vite-plus/test";
+import { createJali, memoryStorage, pane, row } from "@jali/core";
+import { storeOf } from "@jali/core/adapter";
+import { JaliRoot, JaliView, definePane } from "../src";
+import { dock, docks } from "../src/docks/feature";
+
+afterEach(cleanup);
+
+const work = definePane("work", {
+  params: { id: Number },
+  title: ({ id }) => `Work ${id}`,
+  width: { min: 300, comfortable: 420 },
+  Component: ({ params }) => <div>Work {params.id}</div>,
+});
+
+/** A dock whose search field clears itself on Escape and says so with preventDefault, as a combobox would. */
+const assistant = definePane("assistant", {
+  params: {},
+  title: () => "Assistant",
+  width: { min: 240, comfortable: 320 },
+  height: { min: 160, comfortable: 220 },
+  Component: () => {
+    const [q, setQ] = useState("draft");
+    return (
+      <input
+        aria-label="Ask"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && q) {
+            e.preventDefault();
+            setQ("");
+          }
+        }}
+      />
+    );
+  },
+});
+
+const inspector = definePane("inspector", {
+  params: {},
+  title: () => "Inspector",
+  width: { min: 220, comfortable: 280 },
+  Component: () => <div>Inspector body</div>,
+});
+
+function renderWorkspace(size = { width: 1200, height: 800 }) {
+  const jali = createJali({
+    panes: [work, assistant, inspector],
+    layout: row(pane(work({ id: 1 }), { id: "w1" })),
+    features: [
+      docks([
+        dock("assistant", assistant({}), { at: "right", places: ["right", "bottom", "float"] }),
+        dock("inspector", inspector({}), { at: "right", places: ["right", "bottom", "float"] }),
+      ]),
+    ],
+    storage: memoryStorage(),
+    size,
+  });
+  const view = render(
+    <JaliRoot jali={jali}>
+      <JaliView />
+    </JaliRoot>,
+  );
+  act(() => storeOf(jali).set({ area: size }));
+  return { jali, ...view };
+}
+
+describe("docks from the keyboard", () => {
+  it("leaves a phone sheet open when the content handled Escape itself", async () => {
+    const { jali } = renderWorkspace();
+    act(() => void jali.docks.open("assistant"));
+    act(() => storeOf(jali).set({ area: { width: 390, height: 760 } }));
+    const field = screen.getByRole("textbox", { name: "Ask" });
+    field.focus();
+    fireEvent.keyDown(field, { key: "Escape" });
+    // The field took that Escape (preventDefault): the sheet stays, and the field was cleared.
+    expect(jali.docks.get("assistant")?.open).toBe(true);
+    expect((field as HTMLInputElement).value).toBe("");
+    // A second Escape, which nothing in the content claims, closes it.
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(jali.docks.get("assistant")?.open).toBe(false);
+  });
+
+  it("leaves a phone sheet open on the Escape that ends an IME composition", async () => {
+    const { jali } = renderWorkspace();
+    act(() => void jali.docks.open("assistant"));
+    act(() => storeOf(jali).set({ area: { width: 390, height: 760 } }));
+    const field = screen.getByRole("textbox", { name: "Ask" });
+    fireEvent.change(field, { target: { value: "" } });
+    fireEvent.keyDown(field, { key: "Escape", isComposing: true, keyCode: 229 });
+    expect(jali.docks.get("assistant")?.open).toBe(true);
+  });
+});

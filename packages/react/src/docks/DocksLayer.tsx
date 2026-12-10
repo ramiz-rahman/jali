@@ -17,6 +17,7 @@ import {
   useMemo,
   useRef,
   type CSSProperties,
+  type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
 } from "react";
@@ -270,8 +271,12 @@ const dockInert = (pres: DockPresentation, out: boolean) => pres.covered || (pre
 
 const closeOnSheetEscape =
   (store: JaliStore, id: NodeId, place: DockPlace | "sheet") =>
-  (e: { key: string; preventDefault: () => void }) => {
-    if (e.key !== "Escape" || place !== "sheet") return;
+  (e: KeyboardEvent<HTMLElement>) => {
+    // The content has Escape first: a field or popup that took it (preventDefault), or an IME composition it
+    // ends, leaves the sheet open, as Jali's own keys do (commands/keyboard.ts).
+    if (e.key !== "Escape" || place !== "sheet" || e.defaultPrevented) return;
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    if (e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
     e.preventDefault();
     store.jali.docks.close(id);
   };
