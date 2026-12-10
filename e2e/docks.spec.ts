@@ -591,7 +591,10 @@ test.describe("curated page with docks (loan-review)", () => {
     app,
     page,
   }) => {
-    await openOverview(page, "?page=loan-review&item=4&tab=overview", { width: 1440, height: 1100 });
+    await openOverview(page, "?page=loan-review&item=4&tab=overview", {
+      width: 1440,
+      height: 1100,
+    });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
     const notes = page.locator('aside.jali-dock[data-pane="notes"]');

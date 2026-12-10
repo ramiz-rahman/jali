@@ -588,14 +588,27 @@ function holdFor(
   at: { w: number; h: number },
 ): DockHold | undefined {
   const s = store.get();
-  if (change === null) return undefined;
-  if (s.pageArea?.width !== pageArea.width || s.pageArea.height !== pageArea.height)
-    return undefined;
+  if (change === null || !samePageArea(s, pageArea)) return undefined;
   const held = keptHold(s);
-  if (change === 0) return held;
-  const gaveRoom = change < 0 && cache.moved < 0;
-  if (cache.settling) return gaveRoom ? placeHold(store, cache, { ...at, change }) : held;
-  if (gaveRoom && slowEcho(cache)) return placeHold(store, cache, { ...at, change });
+  return change === 0 ? held : holdAfterChange(store, cache, held, { ...at, change });
+}
+
+/** The frame is the size the store last measured. */
+const samePageArea = (
+  s: ReturnType<JaliStore["get"]>,
+  pageArea: { width: number; height: number },
+) => s.pageArea?.width === pageArea.width && s.pageArea.height === pageArea.height;
+
+/** The Header's height changed by `at.change`: hold if it got shorter just after docks gave it room, else let go. */
+function holdAfterChange(
+  store: JaliStore,
+  cache: ChromeCache,
+  held: DockHold | undefined,
+  at: { w: number; h: number; change: number },
+): DockHold | undefined {
+  const gaveRoom = at.change < 0 && cache.moved < 0;
+  if (cache.settling) return gaveRoom ? placeHold(store, cache, at) : held;
+  if (gaveRoom && slowEcho(cache)) return placeHold(store, cache, at);
   if (held) cache.echoes = [];
   return undefined;
 }
@@ -687,10 +700,19 @@ function measureFrame(store: JaliStore, frameEl: HTMLElement, isPage: boolean, c
   };
   const contentEl = frameEl.querySelector<HTMLElement>(":scope > .jali-dock-content");
   const measured = isPage && contentEl ? measurePageChrome(frameEl, contentEl, inset) : undefined;
-  if (!measured || !contentEl) {
-    store.measurePage(pageArea);
-    return;
-  }
+  if (!measured || !contentEl) store.measurePage(pageArea);
+  else measureChrome(store, contentEl, measured, frameW, pageArea, cache);
+}
+
+/** A curated page's measure: its chrome now, the chrome at each width side docks would leave, and any hold. */
+function measureChrome(
+  store: JaliStore,
+  contentEl: HTMLElement,
+  measured: NonNullable<ReturnType<typeof measurePageChrome>>,
+  frameW: number,
+  pageArea: { width: number; height: number },
+  cache: ChromeCache,
+) {
   const s = store.get();
   const c = measured.chrome;
   const curH = c.top + c.bottom;

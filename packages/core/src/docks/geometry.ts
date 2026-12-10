@@ -12,6 +12,7 @@ import { run as replayRun } from "../layout/fit/replay";
 import { PHONE_BELOW, type Env } from "../env";
 import type { UiState } from "../state/types";
 import type {
+  DockBounds,
   DockDefinition,
   DockDivider,
   DockEdge,
@@ -47,33 +48,31 @@ export const AXES: readonly DockAxis[] = ["width", "height"];
 /** The axis a dock sizes along at `edge`: its width at the left or right, its height at the top or bottom. */
 export const axisOf = (edge: DockEdge): DockAxis => (isSideEdge(edge) ? "width" : "height");
 
+/** Jali's bounds for an axis a dock and its kind leave unset: a side dock's width, a top or bottom dock's height. */
+const AXIS_DEFAULTS: Readonly<Record<DockAxis, { min: number; size: number }>> = {
+  width: { min: DEFAULT_SIDE_MIN, size: DEFAULT_SIDE_SIZE },
+  height: { min: DEFAULT_BAR_MIN, size: DEFAULT_BAR_SIZE },
+};
+
 /** Bounds (min, default, max in pixels) of a dock's `axis` in `area`. */
-export function axisBounds(
+function axisBounds(
   def: DockDefinition,
   axis: DockAxis,
   area: { width: number; height: number },
   env: Pick<Env, "kinds">,
 ): { min: number; def: number; max: number } {
-  const side = axis === "width";
   const room = area[axis];
   const kind = env.kinds.get(def.ref.kind)?.[axis];
-  const own = def.size[axis];
-  const min = resolveMetric(
-    own?.min,
-    room,
-    kind?.min ?? (side ? DEFAULT_SIDE_MIN : DEFAULT_BAR_MIN),
-  );
+  const own: DockBounds = def.size[axis] ?? {};
+  const fallback = AXIS_DEFAULTS[axis];
+  const min = resolveMetric(own.min, room, kind?.min ?? fallback.min);
   const rawMax = resolveMetric(
-    own?.max ?? DEFAULT_MAX_SHARE,
+    own.max ?? DEFAULT_MAX_SHARE,
     room,
     Math.round(room * DEFAULT_MAX_SHARE),
   );
   const max = Math.max(min, Math.min(room, rawMax));
-  const preferred = resolveMetric(
-    own?.default,
-    room,
-    kind?.comfortable ?? (side ? DEFAULT_SIDE_SIZE : DEFAULT_BAR_SIZE),
-  );
+  const preferred = resolveMetric(own.default, room, kind?.comfortable ?? fallback.size);
   return { min, def: Math.max(min, Math.min(max, preferred)), max };
 }
 
@@ -487,7 +486,7 @@ function collectEdgeCandidates(
 }
 
 /** The cap of a page measure's hold, while the docks state and layout it was taken with are still current. */
-export function holdCap(s: UiState): DockCap | undefined {
+function holdCap(s: UiState): DockCap | undefined {
   const hold = s.page ? s.pageChrome?.hold : undefined;
   return hold && hold.docks === s.docks && hold.layout === s.layout ? hold.cap : undefined;
 }

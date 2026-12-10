@@ -11,7 +11,7 @@ import { own } from "../own";
 import type { StoragePort } from "../ports";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import type { JaliStore } from "../state/store";
-import type { DockHold, PageMeasure, UiState } from "../state/types";
+import type { DockHold, LayoutBoxMeasure, PageMeasure, UiState } from "../state/types";
 import {
   AXES,
   axisOf,
@@ -108,6 +108,32 @@ function pageLayoutBox(
   return { width: cw - pc.left - pc.right, height: pa.height + inset * 2 - ci.y - chromeY };
 }
 
+/** What the panes' own inset takes from their element: the docks' pane inset, or the workspace inset on each side. */
+const paneSpan = (docks: DocksLayout | undefined, inset: number) =>
+  docks?.paneInset ? insetSpan(docks.paneInset) : { x: inset * 2, y: inset * 2 };
+
+/**
+ * The panes' area on a curated page, less their own inset: from the page measure when it is newer than their
+ * element's (`fromPage`), else from the element's box, adjusted for any change of content inset since it was read.
+ */
+function paneSizeOf(
+  s: UiState,
+  box: LayoutBoxMeasure,
+  env: Env,
+  docks: DocksLayout,
+  fromPage: boolean,
+): { width: number; height: number } {
+  const pad = paneSpan(docks, env.spacing.inset);
+  const span = insetSpan(docks.contentInset);
+  const page = fromPage ? pageLayoutBox(s, env, docks.contentInset) : undefined;
+  const width = page?.width ?? box.width + (box.spanX - span.x);
+  const height = page?.height ?? box.height + (box.spanY - span.y);
+  return {
+    width: Math.max(0, Math.floor(width - pad.x)),
+    height: Math.max(0, Math.floor(height - pad.y)),
+  };
+}
+
 const measuredLayout = (
   el: HTMLElement,
   docks: DocksLayout | undefined,
@@ -116,7 +142,7 @@ const measuredLayout = (
   area: { width: number; height: number };
   layoutBox?: { width: number; height: number; spanX: number; spanY: number } | undefined;
 } => {
-  const pad = docks?.paneInset ? insetSpan(docks.paneInset) : { x: inset * 2, y: inset * 2 };
+  const pad = paneSpan(docks, inset);
   const span = insetSpan(docks?.contentInset);
   const cw = el.clientWidth;
   const ch = el.clientHeight;
@@ -711,23 +737,8 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     paneArea: (prev, next, env) => {
       const box = next.layoutBox;
       if (!box || !next.page || paneBoxUnchanged(prev, next)) return next;
-      const { inset } = env.spacing;
       const resolved = resolveFor(next, env);
-      const pad = resolved.paneInset
-        ? insetSpan(resolved.paneInset)
-        : { x: inset * 2, y: inset * 2 };
-      const span = insetSpan(resolved.contentInset);
-      const page = boxOnlyChanged(prev, next)
-        ? undefined
-        : pageLayoutBox(next, env, resolved.contentInset);
-      const width = Math.max(
-        0,
-        Math.floor((page?.width ?? box.width + (box.spanX - span.x)) - pad.x),
-      );
-      const height = Math.max(
-        0,
-        Math.floor((page?.height ?? box.height + (box.spanY - span.y)) - pad.y),
-      );
+      const { width, height } = paneSizeOf(next, box, env, resolved, !boxOnlyChanged(prev, next));
       return width === next.area.width && height === next.area.height
         ? next
         : { ...next, area: { width, height } };
