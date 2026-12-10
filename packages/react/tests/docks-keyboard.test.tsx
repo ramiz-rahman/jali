@@ -12,6 +12,8 @@ import { dock, docks } from "../src/docks/feature";
 
 afterEach(cleanup);
 
+const nextFrame = () => act(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
+
 const work = definePane("work", {
   params: { id: Number },
   title: ({ id }) => `Work ${id}`,
@@ -73,6 +75,30 @@ function renderWorkspace(size = { width: 1200, height: 800 }) {
 }
 
 describe("docks from the keyboard", () => {
+  it("keeps focus on the shared-edge tab strip as the arrows move the selection", async () => {
+    const { jali } = renderWorkspace();
+    act(() => {
+      jali.docks.open("assistant");
+      jali.docks.open("inspector");
+    });
+    await nextFrame();
+    const selected = () => screen.getAllByRole("tab").find((t) => t.ariaSelected === "true")!;
+    selected().focus();
+    expect(document.activeElement?.textContent).toBe("Inspector");
+
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowLeft" });
+    await nextFrame();
+    expect(selected().textContent).toBe("Assistant");
+    // APG tabs: focus follows the selection, so a second arrow press reaches the strip again.
+    expect(document.activeElement).toBe(selected());
+    expect(document.activeElement?.textContent).toBe("Assistant");
+
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
+    await nextFrame();
+    expect(selected().textContent).toBe("Inspector");
+    expect(document.activeElement).toBe(selected());
+  });
+
   it("leaves a phone sheet open when the content handled Escape itself", async () => {
     const { jali } = renderWorkspace();
     act(() => void jali.docks.open("assistant"));
