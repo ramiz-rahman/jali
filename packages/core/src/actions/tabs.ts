@@ -69,7 +69,13 @@ export const mergeInto: Step<[NodeId, PaneTarget]> = {
     const text = m.stackOf(target)
       ? say(m).addedToTabsOf(m.title(source), m.title(target))
       : say(m).addedToTabsWith(m.title(source), m.title(target));
-    return { op: "merge", layout: r.layout, view: core.focus(r.view, source, ctx), msg: text };
+    // Focused, so shown: in a group the fit folded, the merged tab is chosen, as focus does.
+    return {
+      op: "merge",
+      layout: core.reveal(r.layout, source, ctx),
+      view: core.focus(r.view, source, ctx),
+      msg: text,
+    };
   },
 };
 
