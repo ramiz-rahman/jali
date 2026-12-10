@@ -55,5 +55,8 @@
   "scripts": {
     "build": "vp pack",
     "prepack": "vp pack"
+  },
+  "devDependencies": {
+    "fast-check": "^4.11.0"
   }
 }

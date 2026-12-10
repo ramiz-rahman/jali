@@ -1,0 +1,504 @@
+/**
+ * Property tests (fast-check): laws that hold for every input, not for chosen examples. Each property draws its own
+ * inputs and shrinks a failure to a small case; a failure prints its seed, and `PROPS_RUNS=5000` runs more.
+ *
+ * - Actions: random sequences of the public actions, resizes and divider drags, from a few start layouts, in either
+ *   direction. After every step the layout is valid, focus and zoom are on panes that exist, every rect is finite and
+ *   not negative, no two panes on screen overlap, every divider is inside its range, panes keep inside the room, and
+ *   the focused pane is on screen (fuzz.test.ts checks the address and stability over the same actions).
+ * - Close then undo puts back the arrangement, the overlay and every pane as they were.
+ * - Right to left mirrors left to right; resolving is pure.
+ * - The link codec and the pane address codec round-trip; `shares` fills its budget, keeps minimums and is monotone.
+ */
+import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
+import * as fc from "fast-check";
+import {
+  column,
+  createJali,
+  memoryLocation,
+  memoryStorage,
+  pane,
+  row,
+  tabs,
+  type Edge,
+  type Jali,
+  type LayoutInput,
+  type ObjectRef,
+  type PaneKindBase,
+} from "@jali/core";
+import { storeOf, layout as L } from "@jali/core/adapter";
+import { urlSync } from "../src/url/feature";
+import { decodeRef, encodeRef } from "../src/url/search";
+import { shares, type Share } from "../src/layout/geometry/shares";
+
+const RUNS = Number(process.env.PROPS_RUNS ?? 0) || undefined;
+const runs = (n: number) => ({ numRuns: RUNS ?? n });
+
+const kinds: PaneKindBase[] = [
+  { kind: "list", title: "List", width: { min: 260, comfortable: 360 }, selects: "item" },
+  { kind: "item", title: "Item", params: { id: Number }, width: { min: 320, max: 700 } },
+  { kind: "wide", title: "Wide", width: { min: 520 }, height: { min: 300 } },
+  { kind: "tall", title: "Tall", width: { min: 100 }, height: { min: 250, max: 400 } },
+  { kind: "note", title: "Note", params: { n: Number }, scratch: true, width: { min: 0 } },
+];
+const launcher = { kind: "launcher", title: "New", width: { min: 240 } };
+const item = (id: number): ObjectRef => ({ kind: "item", params: { id } });
+const list: ObjectRef = { kind: "list", params: {} };
+const wide: ObjectRef = { kind: "wide", params: {} };
+const tall: ObjectRef = { kind: "tall", params: {} };
+const note: ObjectRef = { kind: "note", params: { n: 1 } };
+const refs: ObjectRef[] = [item(1), item(2), item(3), wide, tall, note, list];
+const START: LayoutInput[] = [
+  row(list, item(1)),
+  row(pane(list, { id: "l" }), tabs(pane(item(1), { linkedTo: "l" }), item(2), wide), note),
+  column(pane(list), row(item(1), tall)),
+  row({ scroll: "x" }, item(1), item(2), item(3), wide),
+];
+
+const dim = fc.oneof(
+  fc.constantFrom(0, 1, 0.5, 599.5, 600, 1e5),
+  fc.double({ min: 0, max: 3000, noNaN: true }),
+  fc.integer({ min: 300, max: 2500 }),
+);
+const edge = fc.constantFrom<Edge>("left", "right", "top", "bottom");
+type Act = readonly [string, ...unknown[]];
+const act: fc.Arbitrary<Act> = fc.oneof(
+  // openBeside from the focused pane (true) or from any pane.
+  fc.tuple(fc.constant("openBeside"), fc.nat(), fc.nat(refs.length - 1), edge, fc.boolean()),
+  fc.tuple(fc.constantFrom("openHere", "addTab"), fc.nat(), fc.nat(refs.length - 1)),
+  fc.tuple(
+    fc.constantFrom(
+      "close",
+      "closeOthers",
+      "tuck",
+      "putBack",
+      "swapWithNext",
+      "moveOutOfRow",
+      "unmerge",
+      "toggleZoom",
+      "focus",
+      "split",
+      "newTab",
+      "remove",
+    ),
+    fc.nat(),
+  ),
+  fc.tuple(fc.constantFrom("undo", "autoLayout")),
+  fc.tuple(fc.constant("move"), fc.nat(), edge),
+  fc.tuple(fc.constant("mergeInto"), fc.nat(), fc.nat()),
+  fc.tuple(fc.constant("moveTab"), fc.nat(), fc.integer({ min: -1, max: 5 })),
+  fc.tuple(fc.constant("closeTabs"), fc.nat(), fc.constantFrom("others", "after")),
+  fc.tuple(fc.constant("area"), dim, dim),
+  fc.tuple(fc.constant("divider"), fc.nat(), fc.integer({ min: -2000, max: 2000 })),
+  fc.tuple(fc.constant("resetDivider"), fc.nat()),
+  fc.tuple(fc.constant("paneCap"), fc.integer({ min: 1, max: 10 })),
+);
+
+/** Runs one action; true when it may leave focus off screen by design (a link opened from a pane not focused). */
+function run(jali: Jali, a: Act): boolean {
+  const store = storeOf(jali);
+  const ids = L.tree.panes(jali.getLayout().root).map((p) => p.id);
+  const p = (i: unknown) => ids[(i as number) % ids.length]!;
+  // Every action by name: the property draws names, so the table is untyped.
+  const A = jali.actions as unknown as Record<string, (...args: unknown[]) => unknown>;
+  const [name, x, y, z, w] = a;
+  switch (name) {
+    case "openBeside": {
+      const focused = jali.get().view.focused;
+      const source = w && focused ? focused : p(x);
+      A.openBeside!(source, refs[y as number], { edge: z });
+      return source !== focused || store.get().settings.paneCap < 2;
+    }
+    case "openHere":
+    case "addTab":
+      A[name]!(p(x), refs[y as number]);
+      return false;
+    case "undo":
+    case "autoLayout":
+      A[name]!();
+      return false;
+    case "move":
+    case "closeTabs":
+      A[name]!(p(x), y);
+      return false;
+    case "mergeInto":
+      A.mergeInto!(p(x), p(y));
+      return false;
+    case "moveTab":
+      A.moveTab!(p(x), y);
+      return false;
+    case "area":
+      store.set({ area: { width: x as number, height: y as number } });
+      return false;
+    case "divider":
+    case "resetDivider": {
+      const ds = store.model().resolved.dividers;
+      if (!ds.length) return false;
+      const d = ds[(x as number) % ds.length]!;
+      if (name === "divider") store.actions.resizeDivider(d.parentId, d.index, y as number);
+      else store.actions.resetDivider(d.parentId, d.index);
+      return false;
+    }
+    case "paneCap":
+      jali.actions.changeSettings({ paneCap: x as number });
+      return false;
+    default:
+      A[name]!(p(x));
+      return false;
+  }
+}
+
+interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+const overlap = (a: Rect, b: Rect) =>
+  Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0.5 &&
+  Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0.5;
+
+const make = (start: number, dir: "ltr" | "rtl" = "ltr") => {
+  const jali = createJali({
+    panes: kinds,
+    launcher,
+    layout: START[start]!,
+    features: [urlSync({ location: memoryLocation() })],
+    storage: memoryStorage(),
+    size: { width: 1400, height: 800 },
+    moveFocus: false,
+    dir,
+  });
+  jali.start();
+  return jali;
+};
+
+describe("properties", () => {
+  beforeAll(() => void vi.useFakeTimers());
+  afterAll(() => void vi.useRealTimers());
+
+  it("every action leaves a sound layout, with focus on screen", () => {
+    fc.assert(
+      fc.property(
+        fc.nat(START.length - 1),
+        fc.constantFrom<"ltr" | "rtl">("ltr", "rtl"),
+        fc.array(act, { maxLength: 25 }),
+        (start, dir, actions) => {
+          const jali = make(start, dir);
+          const store = storeOf(jali);
+          try {
+            for (const a of actions) {
+              const mayHide = run(jali, a);
+              vi.advanceTimersByTime(500);
+              const step = `after ${JSON.stringify(a)}`;
+              const layout = jali.getLayout();
+              const v = L.validate(layout, store.env.kinds.registry(), { limits: false });
+              expect(v.ok, `${step}: ${v.ok ? "" : v.errors[0]}`).toBe(true);
+              const ids = new Set(L.tree.panes(layout.root).map((n) => n.id));
+              const { focused, zoomed } = jali.get().view;
+              if (focused) expect(ids.has(focused), `focus on a pane ${step}`).toBe(true);
+              if (zoomed) expect(ids.has(zoomed), `zoom on a pane ${step}`).toBe(true);
+              const m = store.model();
+              const area = store.get().area;
+              // Focus is on a pane on screen (one pane at a time shows the focused one; a room with no size shows none).
+              if (focused && !mayHide && !m.onePane && area.width >= 1 && area.height >= 1)
+                expect(m.visible, `focused ${focused} on screen ${step}`).toContain(focused);
+              const shown = m.resolved.panes.filter((b) => !b.hidden);
+              for (const b of shown) {
+                const r = b.rect;
+                expect([r.x, r.y, r.width, r.height].every(Number.isFinite), `finite ${step}`).toBe(
+                  true,
+                );
+                expect(r.width >= 0 && r.height >= 0, `not negative ${step}`).toBe(true);
+              }
+              for (let i = 0; i < shown.length; i++)
+                for (let j = i + 1; j < shown.length; j++) {
+                  const [s, t] = [shown[i]!, shown[j]!];
+                  if (!s.clip && !t.clip)
+                    expect(overlap(s.rect, t.rect), `${s.id} over ${t.id} ${step}`).toBe(false);
+                }
+              for (const d of m.resolved.dividers)
+                expect(
+                  d.min <= d.value + 1e-6 && d.value <= d.max + 1e-6,
+                  `divider in range ${step}`,
+                ).toBe(true);
+              // Inside the room across; down too where the room is tall enough for every pane's least height.
+              if (!m.onePane && area.width > 0)
+                for (const { rect: r, clip } of shown)
+                  if (!clip)
+                    expect(
+                      r.x >= -0.5 &&
+                        r.x + r.width <= area.width + 0.5 &&
+                        r.y >= -0.5 &&
+                        (area.height < 700 || r.y + r.height <= area.height + 0.5),
+                      `inside ${JSON.stringify(area)} ${step}`,
+                    ).toBe(true);
+            }
+          } finally {
+            jali.destroy();
+          }
+        },
+      ),
+      runs(150),
+    );
+  }, 60_000);
+
+  const unsized = (l: unknown) =>
+    JSON.parse(
+      JSON.stringify(l, (k, v: unknown) =>
+        // Undo focuses the pane it puts back, and so shows it: which tab of a group is in front may change.
+        k === "active" || k === "shown" || k === "folds" ? undefined : v,
+      ),
+    );
+  type Tree = { id: string; type: string; scroll?: string; children?: Tree[] };
+  /** The arrangement alone: panes in their groups, a plain split in a plain split of its axis flattened (one place). */
+  const arrangement = (n: Tree): unknown => {
+    if (!n.children) return n.id;
+    const kids = n.children.flatMap((c) =>
+      c.type === n.type && n.type !== "stack" && !c.scroll && !n.scroll
+        ? (arrangement(c) as { c: unknown[] }).c
+        : [arrangement(c)],
+    );
+    return { t: n.type + (n.scroll ? ":x" : ""), c: kids };
+  };
+  const notArea = act.filter((a) => a[0] !== "area" && a[0] !== "paneCap");
+
+  it("close then undo puts back the arrangement, the overlay and every pane", () => {
+    fc.assert(
+      fc.property(
+        fc.nat(START.length - 1),
+        fc.array(notArea, { maxLength: 15 }),
+        fc.nat(),
+        (start, actions, k) => {
+          const jali = make(start);
+          try {
+            for (const a of actions) {
+              run(jali, a);
+              vi.advanceTimersByTime(500);
+            }
+            const ids = L.tree.panes(jali.getLayout().root).map((p) => p.id);
+            const before = unsized(jali.getLayout());
+            const entries = () => storeOf(jali).get().undoStack.length;
+            const was = entries();
+            if (!jali.actions.close(ids[k % ids.length]).ok) return;
+            vi.advanceTimersByTime(500);
+            // A close of an object still open elsewhere keeps no undo entry (pruneUndo).
+            if (entries() === was) return;
+            expect(jali.actions.undo().ok).toBe(true);
+            vi.advanceTimersByTime(500);
+            const after = unsized(jali.getLayout());
+            expect(arrangement(after.root)).toEqual(arrangement(before.root));
+            const empty = (o?: { tucks?: unknown[]; hidden?: unknown[] }) =>
+              !o?.tucks?.length && !o?.hidden?.length;
+            if (!(empty(after.overlay) && empty(before.overlay)))
+              expect(after.overlay).toEqual(before.overlay);
+            // Every pane as it was, but for its size where a plain split in a plain split was flattened.
+            const own = (l: { root: Tree }) =>
+              L.tree.panes(l.root as never).map(({ size: _s, userSized: _u, base: _b, ...p }) => p);
+            expect(own(after)).toEqual(own(before));
+          } finally {
+            jali.destroy();
+          }
+        },
+      ),
+      runs(100),
+    );
+  }, 60_000);
+
+  it("right to left mirrors left to right, and resolving is pure", () => {
+    fc.assert(
+      fc.property(
+        fc.nat(START.length - 1),
+        fc.array(act, { maxLength: 15 }),
+        dim,
+        dim,
+        fc.constantFrom(0, 6, 13.5),
+        (start, actions, w, h, gap) => {
+          const jali = make(start);
+          try {
+            for (const a of actions) {
+              run(jali, a);
+              vi.advanceTimersByTime(500);
+            }
+            const layout = jali.getLayout();
+            // Unzoomed: a maximised pane covers the room from its corner in either direction.
+            const view = L.tree.unzoom(storeOf(jali).get().view);
+            const base = storeOf(jali).ctx();
+            const ctx = { ...base, fit: { ...base.fit, width: w, height: h, gap } };
+            const ltr = L.resolve(layout, view, { ...ctx, dir: "ltr" });
+            expect(L.resolve(layout, view, { ...ctx, dir: "ltr" })).toEqual(ltr);
+            const rtl = L.resolve(layout, view, { ...ctx, dir: "rtl" });
+            // A row that scrolls mirrors its content within itself (resolve.ts, mirror).
+            const inStrip = (id: string) => ltr.scrollers.some((sc) => sc.paneIds.includes(id));
+            const width = Math.max(
+              w,
+              ...ltr.panes.filter((b) => !inStrip(b.id)).map((b) => b.rect.x + b.rect.width),
+              ...ltr.scrollers.map((sc) => sc.rect.x + sc.rect.width),
+            );
+            expect(rtl.panes.map((b) => b.id)).toEqual(ltr.panes.map((b) => b.id));
+            ltr.panes.forEach((b, i) => {
+              const m = rtl.panes[i]!;
+              expect(m.hidden).toEqual(b.hidden);
+              if (b.hidden === "off") return;
+              expect(m.rect.y).toBeCloseTo(b.rect.y, 6);
+              expect(m.rect.width).toBeCloseTo(b.rect.width, 6);
+              if (!inStrip(b.id)) expect(m.rect.x).toBeCloseTo(width - b.rect.x - b.rect.width, 6);
+            });
+          } finally {
+            jali.destroy();
+          }
+        },
+      ),
+      runs(100),
+    );
+  }, 60_000);
+
+  // The link codec, on random valid trees: unicode params, keys named like Object's own, huge and tiny sizes.
+  const registry = {
+    a: { kind: "a", title: () => "A", minWidth: 100, minHeight: 100 },
+    "ké y": { kind: "ké y", title: () => "K", minWidth: 0, minHeight: 0 },
+  } as unknown as Parameters<typeof L.decode>[1];
+  const finite = (min: number, max: number) =>
+    fc.double({ min, max, noNaN: true, noDefaultInfinity: true });
+  const size = fc.oneof(
+    fc.record({ px: finite(1e-300, 1e300) }),
+    fc.record({ weight: finite(1e-300, 1e300) }),
+  );
+  const param = fc.oneof(
+    fc.string({ unit: "grapheme", maxLength: 40 }),
+    fc.string({ maxLength: 5 }),
+    fc.boolean(),
+    fc.double({ noNaN: true, noDefaultInfinity: true }),
+    fc.integer(),
+  );
+  const params = fc.dictionary(
+    fc.oneof(fc.string({ maxLength: 8 }), fc.constantFrom("__proto__", "constructor", "toString")),
+    param,
+    { maxKeys: 4 },
+  );
+  const optional = <T>(a: fc.Arbitrary<T>) => fc.option(a, { nil: undefined });
+  const leaf = fc.record(
+    {
+      type: fc.constant("pane" as const),
+      size,
+      ref: fc.record({ kind: fc.constantFrom("a", "ké y"), params }),
+      kept: optional(fc.boolean()),
+      born: optional(fc.nat()),
+      role: optional(fc.string({ minLength: 1, maxLength: 64 })),
+      priority: optional(fc.constantFrom("primary", "supporting")),
+      userSized: optional(fc.boolean()),
+      base: optional(size),
+    },
+    { requiredKeys: ["type", "size", "ref"] },
+  );
+  const tree = fc.letrec<{ node: object; split: object; stack: object }>((tie) => ({
+    node: fc.oneof({ depthSize: "small", withCrossShrink: true }, leaf, tie("split"), tie("stack")),
+    split: fc.record({
+      type: fc.constantFrom("row", "column"),
+      size,
+      children: fc.array(tie("node"), { minLength: 1, maxLength: 4 }),
+    }),
+    stack: fc.record({
+      type: fc.constant("stack"),
+      size,
+      children: fc.array(leaf, { minLength: 1, maxLength: 4 }),
+    }),
+  })).node;
+  const withIds = (t: object) => {
+    let n = 0;
+    const walk = (t: Record<string, unknown>): Record<string, unknown> => {
+      const out: Record<string, unknown> = { id: `n${n++}` };
+      for (const [k, v] of Object.entries(t)) if (v !== undefined) out[k] = v;
+      if (Array.isArray(t.children)) {
+        const kids = t.children.map(walk);
+        out.children = kids;
+        if (t.type === "stack") out.active = kids[kids.length - 1]!.id;
+      }
+      return out;
+    };
+    return walk(t as Record<string, unknown>);
+  };
+
+  it("a link decodes to the layout it encodes, and encodes again the same", () => {
+    fc.assert(
+      fc.property(tree, (t) => {
+        const layout = { version: 1 as const, root: withIds(t) } as unknown as Parameters<
+          typeof L.encode
+        >[0];
+        if (!L.validate(layout, registry).ok) return;
+        const text = L.encode(layout);
+        const back = L.decode(text, registry);
+        expect(back).not.toBeNull();
+        expect(L.encode(back!)).toBe(text);
+        expect(JSON.parse(JSON.stringify(back))).toEqual(JSON.parse(JSON.stringify(layout)));
+      }),
+      runs(500),
+    );
+  });
+
+  it("a pane's address decodes to its object", () => {
+    // Any text, lone surrogates included; a param's name is never empty (`decodeRef` reads `=x` as no name).
+    const text = fc.string({ unit: "binary", maxLength: 12 }).filter((s) => s.length > 0);
+    const value = fc.oneof(
+      text,
+      fc.boolean(),
+      fc.double({ noNaN: true, noDefaultInfinity: true }),
+      fc.integer(),
+    );
+    fc.assert(
+      fc.property(text, fc.dictionary(text, value, { maxKeys: 4 }), (kind, params) => {
+        const back = decodeRef(encodeRef({ kind, params }));
+        expect(back?.kind).toBe(kind);
+        expect(Object.keys(back!.params)).toEqual(Object.keys(params));
+        // -0 reads back as 0.
+        for (const k of Object.keys(params))
+          expect(back!.params[k] === params[k] || Object.is(back!.params[k], params[k])).toBe(true);
+      }),
+      runs(1000),
+    );
+  });
+
+  const share = fc.record({
+    size: fc.oneof(fc.record({ px: finite(1, 5000) }), fc.record({ weight: finite(0.001, 1000) })),
+    min: finite(0, 800),
+    comfortable: optional(finite(0, 1200)),
+    max: optional(finite(0, 2000)),
+  }) as fc.Arbitrary<Share>;
+  const mode = fc.constantFrom<"flex" | "weights">("flex", "weights");
+
+  it("shares fill the room, or the minimums where they need more, and keep every minimum", () => {
+    fc.assert(
+      fc.property(
+        fc.array(share, { minLength: 1, maxLength: 7 }),
+        finite(0, 6000),
+        mode,
+        (items, room, m) => {
+          const v = shares(items, room, m);
+          const least = items.reduce((s, i) => s + i.min, 0);
+          expect(Math.abs(v.reduce((a, b) => a + b, 0) - Math.max(room, least))).toBeLessThan(
+            1e-6 * Math.max(1, room),
+          );
+          v.forEach((x, i) => expect(x).toBeGreaterThanOrEqual(items[i]!.min - 1e-9));
+        },
+      ),
+      runs(1000),
+    );
+  });
+
+  it("more room never makes a share smaller", () => {
+    fc.assert(
+      fc.property(
+        fc.array(share, { minLength: 1, maxLength: 6 }),
+        finite(0, 6000),
+        finite(0, 2000),
+        mode,
+        (items, room, more, m) => {
+          const a = shares(items, room, m);
+          const b = shares(items, room + more, m);
+          a.forEach((x, i) => expect(b[i]!).toBeGreaterThanOrEqual(x - 1e-6));
+        },
+      ),
+      runs(1000),
+    );
+  });
+});
