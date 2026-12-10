@@ -145,10 +145,6 @@
     background: none;
     color: var(--jali-text-subtle);
   }
-  /* On the whole screen, the way out always shows. */
-  .jali-pane[data-full-screen] .jali-pane-actions .jali-icon-btn.jali-act-fullscreen {
-    opacity: 1;
-  }
   /* Quiet header controls where there is hover to bring them back (on touch screens they stay, or a tap on the pane
    would be needed first): idle buttons on unfocused panes, and a lone pane's Full screen and ⋯. */
   @media (hover: hover) {
@@ -159,9 +155,12 @@
       opacity: 0;
     }
   }
-  /* Popped out: Bring back shows. */
-  .jali-pane .jali-pane-actions .jali-icon-btn.jali-act-popout[aria-pressed="true"] {
+  /* A button that is on (Restore, Exit full screen, Bring back) always shows, in the accent on its tint: the way back
+     is never a quiet grey icon among the others. */
+  .jali-pane-actions .jali-icon-btn[aria-pressed="true"] {
     opacity: 1;
+    background: var(--jali-accent-mid);
+    color: var(--jali-accent);
   }
   /* A narrow pane's idle tuck and maximise take no room at all, so the title keeps it ("Order 12", not "Order 1…").
    Wider panes keep the room, so hovering never shifts the title. */
@@ -253,13 +252,14 @@
   }
 
   /* Forced colours (Windows High Contrast) drop backgrounds, shadows and tints: the activity dots and the focused
-     pane's ring are drawn in system colours instead. */
+     pane's ring, and a button that is on, are drawn in system colours instead. */
   @media (forced-colors: active) {
     .jali-activity {
       forced-color-adjust: none;
       background: CanvasText;
     }
-    .jali-pane.is-focused {
+    .jali-pane.is-focused,
+    .jali-pane-actions [aria-pressed="true"] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }

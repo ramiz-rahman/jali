@@ -268,10 +268,15 @@ function ZoomButtons({
         className="jali-icon-btn jali-pane-action"
         data-action="zoom"
         aria-label={zoomed ? msg.restore(title) : msg.maximise(title)}
+        aria-pressed={zoomed}
         title={zoomed ? msg.restoreTip : msg.maximiseTip}
         onClick={() => store.actions.toggleZoom(id)}
       >
-        {zoomed ? <icon.restore {...ICON.header} /> : <icon.maximise {...ICON.header} />}
+        {zoomed ? (
+          <icon.restore {...ICON.header} aria-hidden />
+        ) : (
+          <icon.maximise {...ICON.header} aria-hidden />
+        )}
       </button>
       <button
         type="button"
@@ -282,7 +287,11 @@ function ZoomButtons({
         title={full ? msg.exitFullScreenTip : msg.fullScreenTip}
         onClick={() => store.actions.toggleFullScreen(id)}
       >
-        {full ? <icon.exitFullScreen {...ICON.header} /> : <icon.fullScreen {...ICON.header} />}
+        {full ? (
+          <icon.exitFullScreen {...ICON.header} aria-hidden />
+        ) : (
+          <icon.fullScreen {...ICON.header} aria-hidden />
+        )}
       </button>
     </>
   );
@@ -311,7 +320,7 @@ function DockActions({ id, title, places, place, chosen, zoomed, full }: Actions
         title={msg.closeTip}
         onClick={() => store.jali.docks.close(id)}
       >
-        <icon.close {...ICON.header} />
+        <icon.close {...ICON.header} aria-hidden />
       </button>
     </div>
   );

@@ -246,6 +246,7 @@ function ZoomButton({ id, title, zoomed }: { id: string; title: string; zoomed: 
       data-action="zoom"
       onClick={() => actions.toggleZoom(id)}
       aria-label={zoomed ? t.restore(title) : t.maximise(title)}
+      aria-pressed={zoomed}
       title={
         zoomed
           ? keys.withKeys(t.restoreTip, keymap.format(ESCAPE))
