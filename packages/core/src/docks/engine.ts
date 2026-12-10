@@ -845,9 +845,10 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
         return refuse("not-allowed");
       return null;
     },
-    canPopOut: (s, id) => {
+    // A closed dock may pop out too: moving it out opens it, as moving it to an edge does.
+    canPopOut: (_s, id) => {
       const def = byDef.get(id);
-      if (!def || !docksOf(s).byId[id]?.open) return refuse("not-found");
+      if (!def) return refuse("not-found");
       return def.places.includes("out") ? undefined : refuse("not-allowed");
     },
     anchor: (x, source) =>
