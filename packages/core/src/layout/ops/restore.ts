@@ -21,6 +21,7 @@ import { sameRef } from "./ref";
 import { hiddenOf, overlayOf, withOverlay, withTuck } from "../fit/overlay";
 import { fitLayout } from "../fit/refit";
 import { focus } from "./focus";
+import { reveal } from "./active-tab";
 
 type Closed = Extract<UndoEntry, { closed: unknown }>;
 type Neighbour = SlotLevel["before"][number];
@@ -296,8 +297,11 @@ export function restoreClosed(
   const restored = tucksBack(r, entry);
   const first = back[0];
   const nextView = focusFirst && first ? focus(unzoom(view), first, ctx) : unzoom(view);
+  const fitted = fitLayout(restored, nextView, ctx, { mode: "fold" });
   return {
-    layout: fitLayout(restored, nextView, ctx, { mode: "fold" }),
+    // The focused pane is shown: a tab put back behind another, or one that took back its place in front of it, has its
+    // tab chosen, as focus does.
+    layout: nextView.focused ? reveal(fitted, nextView.focused, ctx) : fitted,
     view: nextView,
     ids: r.ids,
   };
