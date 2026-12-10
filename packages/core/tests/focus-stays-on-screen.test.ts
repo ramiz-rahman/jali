@@ -54,6 +54,24 @@ describe("an action that focuses a pane shows it", () => {
     expect(onScreen()).toEqual(["list", "two"]);
   });
 
+  it("merging a pane into a group the fit folded shows it", () => {
+    // At most two panes on screen: b and c fold into a's group. With b chosen there, d joins a's tabs.
+    const { jali, a, onScreen } = make(
+      row(
+        pane(item(1), { id: "a" }),
+        pane(item(2), { id: "b" }),
+        pane(item(3), { id: "c" }),
+        pane(item(4), { id: "d" }),
+      ),
+    );
+    a.changeSettings({ paneCap: 2 });
+    a.focus("b");
+    expect(onScreen()).toEqual(["b", "d"]);
+    expect(a.mergeInto("d", "a").ok).toBe(true);
+    expect(jali.get().view.focused).toBe("d");
+    expect(onScreen()).toContain("d");
+  });
+
   it("a link to a pane already open beside its source, short of room, takes focus with it to the front", () => {
     // 700px: the list (260) and its chart (520) don't fit side by side; the chart folds behind the list.
     const chart: ObjectRef = { kind: "chart", params: { id: 1 } };
