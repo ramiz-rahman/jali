@@ -147,6 +147,8 @@ export interface Page<I extends ItemId = any> extends PageBase<PageView, I> {
    *  for a page that is about one item and has nothing to switch to: the header, tabs and panes then take the whole
    *  width. */
   Rail?: ComponentType<{ item: I; showItem: (item: I) => void }>;
+  /** The item's header above the tabs. Let its height at a given width follow from CSS (wrapping or container queries)
+   *  rather than a `ResizeObserver` that adds or removes rows, so docks measure the real height before paint. */
   Header: ComponentType<{ item: I }>;
   /** Set by `definePage`: what the page renders. Never set it yourself. */
   readonly [PAGE_PARTS]?: PageParts;

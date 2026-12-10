@@ -30,7 +30,10 @@ function parseChromeParam(): { width?: number; height?: number } | undefined {
 function applyDevHooks(jali: Jali) {
   if (!(import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV) return;
   const store = storeOf(jali);
-  (window as unknown as { __jali?: unknown }).__jali = { actions: store.actions };
+  (window as unknown as { __jali?: unknown }).__jali = {
+    actions: store.actions,
+    subscribe: store.subscribe,
+  };
   const chrome = store.env.page ? parseChromeParam() : undefined;
   if (chrome && store.env.page) store.env.page.chrome = chrome;
 }

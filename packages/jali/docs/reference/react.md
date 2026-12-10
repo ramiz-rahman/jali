@@ -425,7 +425,7 @@ interface Page<I extends ItemId = any> extends PageBase<PageView, I> {
 }
 ```
 
-A curated page for React: [`PageBase`](core/types.md#pagebase) with its header and, if it has one, its rail. Without a `Rail`, the header, tabs and panes take the whole width. `I` is the item id's type, `number` or `string`, as in `firstItem`.
+A curated page for React: [`PageBase`](core/types.md#pagebase) with its header and, if it has one, its rail. Without a `Rail`, the header, tabs and panes take the whole width. `I` is the item id's type, `number` or `string`, as in `firstItem`. Let `Header`'s height at a given width follow from CSS (wrapping or container queries) rather than a script's `ResizeObserver`, so docks measure the real chrome height before paint.
 
 ### PageView
 
