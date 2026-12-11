@@ -211,7 +211,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
     const store = useStore();
     const { value, menu, parts } = useFrameValue(frame, chrome);
     const { face, narrow } = value;
-    const el = useRef<HTMLElement>(null);
+    const el = useRef<HTMLElement | null>(null);
     const coveredRef = useInert(covered, el);
     useGrow(el, frame);
     const isDragged = useUi((s) => s.dnd?.dragged === node.id);
