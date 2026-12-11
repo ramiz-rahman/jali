@@ -33,6 +33,10 @@ const run = spawnSync(
     // The most telling change on each line (relational, condition, arithmetic and logical operators first).
     "--mutants-per-line",
     "1",
+    // The dry run is a baseline of every test file the diff reaches, under the watchdog of runner setup (2m by
+    // default). A change across the fit and the actions reaches most of core's tests (130 files, about 2m on CI), so
+    // the watchdog ended the run before any mutant; a run that sets its own keeps it.
+    ...(rest.some((a) => a.startsWith("--setup-timeout")) ? [] : ["--setup-timeout", "5m"]),
     ...rest,
   ],
   { input: diff, stdio: ["pipe", "inherit", "inherit"] },
