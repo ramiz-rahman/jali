@@ -215,7 +215,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      actions: read
+      actions: read # to list this run's jobs, so a macOS leg no runner took is told apart from a failure
     steps:
       - env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
