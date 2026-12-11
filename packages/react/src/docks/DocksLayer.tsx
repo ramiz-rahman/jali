@@ -272,14 +272,18 @@ const dockPaused = (pres: DockPresentation, out: boolean) => !out && (pres.hidde
 
 const dockInert = (pres: DockPresentation, out: boolean) => pres.covered || (pres.hidden && !out);
 
+// The content has Escape first: a field or popup that took it (preventDefault), or an IME composition it ends,
+// leaves the sheet open, as Jali's own keys do (commands/keyboard.ts).
+const plainEscape = (e: KeyboardEvent<HTMLElement>) =>
+  e.key === "Escape" &&
+  !e.defaultPrevented &&
+  !e.nativeEvent.isComposing &&
+  e.keyCode !== 229 &&
+  !(e.shiftKey || e.metaKey || e.ctrlKey || e.altKey);
+
 const closeOnSheetEscape =
-  (store: JaliStore, id: NodeId, place: DockPlace | "sheet") =>
-  (e: KeyboardEvent<HTMLElement>) => {
-    // The content has Escape first: a field or popup that took it (preventDefault), or an IME composition it
-    // ends, leaves the sheet open, as Jali's own keys do (commands/keyboard.ts).
-    if (e.key !== "Escape" || place !== "sheet" || e.defaultPrevented) return;
-    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-    if (e.shiftKey || e.metaKey || e.ctrlKey || e.altKey) return;
+  (store: JaliStore, id: NodeId, place: DockPlace | "sheet") => (e: KeyboardEvent<HTMLElement>) => {
+    if (place !== "sheet" || !plainEscape(e)) return;
     e.preventDefault();
     store.jali.docks.close(id);
   };
