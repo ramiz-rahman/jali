@@ -65,7 +65,7 @@ test.describe("Docks from the keyboard alone", () => {
     ).toBe(from);
   });
 
-  test("Tab never reaches a dock's resize handle while a layout pane is maximised", async ({
+  test("a dock stays beside a maximised layout pane, and its resize handle stays in reach of Tab", async ({
     app,
     page,
   }) => {
@@ -78,8 +78,11 @@ test.describe("Docks from the keyboard alone", () => {
       .getByRole("button", { name: /^Maximise/ })
       .click();
     await expect(app.pane(first)).toHaveAttribute("data-zoomed", "true");
+    // Maximising takes the layout's room, not the edges': the dock is still there, not covered, and still usable.
+    await expect(dock(page, "scratchpad")).toBeVisible();
+    await expect(dock(page, "scratchpad")).not.toHaveAttribute("data-covered", "true");
 
-    // Walk the whole tab order once: no stop may be a handle for a dock the maximised pane covers.
+    // Walk the tab order once: a keyboard user can still reach the dock's handle to resize it.
     const stops: string[] = [];
     for (let i = 0; i < 60; i++) {
       await page.keyboard.press("Tab");
@@ -90,7 +93,7 @@ test.describe("Docks from the keyboard alone", () => {
         ),
       );
     }
-    expect(stops.filter(Boolean)).toEqual([]);
+    expect(stops.filter(Boolean).length).toBeGreaterThan(0);
   });
 });
 
