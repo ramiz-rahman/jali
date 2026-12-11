@@ -10,7 +10,7 @@ import { linkLayout } from "../url/link-params";
 import { type PaneKinds } from "../kinds/registry";
 import { spacingOf } from "../tokens";
 import { hasFeature, serviceOf } from "../features/feature";
-import { sameHinge } from "../present/stack";
+import { sameRecord } from "./equal";
 import { bindSteps, stepOf, type Actions, type StepArgs, type StepName } from "../actions";
 import { refusalOf } from "../actions/step";
 import type { ActionName } from "../actions/public";
@@ -28,14 +28,7 @@ import {
 } from "./commit/outcome";
 import { apply } from "./commit/run";
 import type { ApplyIO } from "./commit/proposal";
-import type {
-  LayoutBoxMeasure,
-  Measurement,
-  PageMeasure,
-  UiState,
-  UrlState,
-  UrlWriter,
-} from "./types";
+import type { Measurement, PageMeasure, UiState, UrlState, UrlWriter } from "./types";
 import { contextOf, reduceState } from "./invariants";
 import { createHistory } from "./history";
 import { createOnePane } from "./one-pane";
@@ -250,15 +243,6 @@ function envOf(
 }
 
 /** How the instance moves DOM focus into a pane: the host's way, Jali's own, or none (no document, or `null`). */
-const sameLayoutBox = (a: LayoutBoxMeasure | undefined, b: LayoutBoxMeasure | undefined) =>
-  a === b ||
-  (!!a &&
-    !!b &&
-    a.width === b.width &&
-    a.height === b.height &&
-    a.spanX === b.spanX &&
-    a.spanY === b.spanY);
-
 const focusMoverOf = (given: StoreOptions["focusPane"]) =>
   given === undefined ? (typeof document === "undefined" ? null : focusPane) : given;
 
@@ -453,9 +437,9 @@ export function createJaliStore(given: EnvOptions, options: StoreOptions = {}): 
       if (
         s.area.width !== area.width ||
         s.area.height !== area.height ||
-        !sameLayoutBox(s.layoutBox, layoutBox) ||
+        !sameRecord(s.layoutBox, layoutBox) ||
         s.dir !== dir ||
-        !sameHinge(s.hinge, hinge)
+        !sameRecord(s.hinge, hinge)
       )
         store.set({ area, layoutBox, dir, hinge });
       onePane.measured();
