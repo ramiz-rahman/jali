@@ -27,7 +27,8 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .jali-peek {
+    .jali-peek,
+    .jali-peek:dir(rtl) {
       --peek-x: 0;
     }
   }
