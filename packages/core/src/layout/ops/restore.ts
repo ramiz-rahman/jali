@@ -11,6 +11,8 @@ import type {
   NodeId,
   PaneNode,
   SlotLevel,
+  SplitNode,
+  StackNode,
   UndoEntry,
   ViewState,
 } from "../types";
@@ -153,6 +155,20 @@ function neighbourOf(r: Putting, level: SlotLevel, a: Neighbour): LayoutNode | u
   return target;
 }
 
+/**
+ * The container a pane at `level` joins as it is: one of the level's own kind. A row that scrolls and a plain row are
+ * not the same container: a pane of a strip the close took apart goes back into a strip made again around its
+ * neighbour, not into the plain row the neighbour was left in.
+ */
+const sameKind = (
+  container: SplitNode | StackNode | undefined,
+  level: SlotLevel,
+): container is SplitNode =>
+  !!container &&
+  container.type === level.type &&
+  container.type !== "stack" &&
+  (container.type !== "row" || !!container.scroll === !!level.scroll);
+
 /** Beside the neighbour `target`: in its tab group, in its container, or in a new container around it. */
 function beside(
   r: Putting,
@@ -168,14 +184,7 @@ function beside(
   }
   const near = group?.type === "stack" ? group : target;
   const container = parent(r.next.root, near.id);
-  // A row that scrolls and a plain row are not the same container: a pane of a strip the close took apart goes back
-  // into a strip made again around its neighbour, not into the plain row the neighbour was left in.
-  if (
-    container &&
-    container.type === level.type &&
-    container.type !== "stack" &&
-    (container.type !== "row" || !!container.scroll === !!level.scroll)
-  )
+  if (sameKind(container, level))
     container.children.splice(container.children.indexOf(near) + +after, 0, pane);
   else wrap(r, near, pane, level, after);
 }
@@ -250,18 +259,21 @@ function followersBack(r: Putting, pane: PaneNode, c: Closed["closed"][number], 
   }
 }
 
+/** One size the close changed comes back, with its own reset size: the one the close left may be the collapsed split's. */
+function sizeBack(r: Putting, n: LayoutNode, s: Closed["sizes"][number]): void {
+  sizeFrom(n, s);
+  if (s.base) n.base = clone(s.base);
+  else delete n.base;
+  const w = r.wrapped.indexOf(n.id);
+  if (w >= 0) r.wrapped.splice(w, 1);
+}
+
 /** Sizes the close changed come back, on nodes that still have what the close left them. A node wrapped with no size
  *  to return to shares its new split as a new neighbour would. */
 function sizesBack(r: Putting, entry: Closed, back: NodeId[]): void {
   for (const s of entry.sizes) {
     const n = at(r, s.id);
-    if (!n || back.includes(n.id) || !sameSize(n.size, s.after)) continue;
-    sizeFrom(n, s);
-    // Its own reset size too: the one the close left may be the collapsed split's.
-    if (s.base) n.base = clone(s.base);
-    else delete n.base;
-    const w = r.wrapped.indexOf(n.id);
-    if (w >= 0) r.wrapped.splice(w, 1);
+    if (n && !back.includes(n.id) && sameSize(n.size, s.after)) sizeBack(r, n, s);
   }
   for (const id of r.wrapped) {
     const n = at(r, id);
