@@ -157,6 +157,3 @@ export function hingeOf(segments: readonly Box[] | undefined, box: Box): Hinge |
     return { axis: "column", start: a.bottom - box.top, size: b.top - a.bottom };
   return undefined;
 }
-
-export const sameHinge = (a: Hinge | undefined, b: Hinge | undefined) =>
-  a === b || (!!a && !!b && a.axis === b.axis && a.start === b.start && a.size === b.size);

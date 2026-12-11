@@ -28,10 +28,19 @@ export function setRef(
 ): Layout {
   const original = find(layout.root, id);
   if (original?.type !== "pane" || sameRef(original.ref, ref)) return layout;
-  if (!Object.hasOwn(ctx.fit.kinds, ref.kind)) throw new Error(`Unknown pane kind: ${ref.kind}`);
+  requireKind(ctx, ref);
   const root = map(layout.root, (n) =>
     n.id === id && n.type === "pane" ? { ...n, ref: clone(ref) } : n,
   );
   const fitted = fitLayout({ ...layout, root }, view, ctx);
   return opts.hold === false ? fitted : holdGeometry(layout, fitted, ctx);
+}
+
+function requireKind(ctx: LayoutContext, ref: ObjectRef) {
+  if (!Object.hasOwn(ctx.fit.kinds, ref.kind)) throw new Error(`Unknown pane kind: ${ref.kind}`);
+}
+
+export function checkOpening(layout: Layout, target: string, ref: ObjectRef, ctx: LayoutContext) {
+  if (find(layout.root, target)?.type !== "pane") throw new Error(`Unknown source pane: ${target}`);
+  requireKind(ctx, ref);
 }

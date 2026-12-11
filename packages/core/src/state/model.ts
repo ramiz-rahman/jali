@@ -1,3 +1,4 @@
+import { sameList } from "./equal";
 /**
  * One derived Model: what is on screen, what is in each group, what is tucked. Every component and action
  * reads it instead of re-walking the tree or re-resolving. Memoised on what resolve depends on: layout, zoom, area,
@@ -20,7 +21,7 @@ import type {
 import { PHONE_BELOW, titleOf, type Env } from "../env";
 import type { DocksLayout } from "../docks/types";
 import { foldPair, stackPair, type Hinge, type StackPair } from "../present/stack";
-import { placement } from "../present/placement";
+import { placement, screenSize } from "../present/placement";
 import { currentPane } from "../present/frames";
 import { sameRef } from "../layout/ops/ref";
 import { own } from "../own";
@@ -151,6 +152,9 @@ export interface ModelInput {
   docks?: DocksLayout;
 }
 
+const indexById = <T extends { id: NodeId }>(items?: readonly T[]) =>
+  new Map(items?.map((item) => [item.id, item]));
+
 function resolveViews(layout: Layout, view: ViewState, ctx: LayoutContext, docks?: DocksLayout) {
   const lv = docks?.zoomed ? core.tree.unzoom(view) : view;
   const content = core.resolve(layout, lv, ctx);
@@ -180,15 +184,13 @@ export function buildModel({
       .map((b) => b.id),
   );
   const panes = core.tree.panes(layout.root);
-  const byId = new Map(panes.map((p) => [p.id, p]));
+  const byId = indexById(panes);
   const shown = (r: ResolvedLayout) => r.panes.filter((b) => !b.hidden).map((b) => b.id);
   const tucks = layout.overlay?.tucks ?? [];
   const tuckOf = (id: NodeId | undefined) => tucks.find((t) => t.pane === id);
   const stackOf = (id: NodeId | undefined) => (id ? core.tree.stackOf(layout.root, id) : undefined);
   const paneLookup = (id: NodeId | undefined) => (id ? byId.get(id) : undefined);
-  const titlePane = (id: NodeId | undefined) =>
-    id ? (byId.get(id) ?? env.docks?.pane(id)) : undefined;
-  const title = titleFn(env, titlePane, titles);
+  const title = titleFn(env, paneLookup, titles);
 
   const groups = new Map<NodeId, Group>();
   for (const box of resolved.panes) {
@@ -221,6 +223,7 @@ export function buildModel({
     ];
   });
 
+  const off = new Set(flat.panes.filter((b) => b.hidden === "off").map((b) => b.id));
   const model: Model = {
     layout,
     env,
@@ -248,8 +251,8 @@ export function buildModel({
       );
     },
     folded: resolved.shelf.filter((e) => e.reason === "folded").map((e) => e.paneId),
-    off: flat.panes.filter((b) => b.hidden === "off").map((b) => b.id),
-    onScreen: panes.filter((p) => !flat.panes.some((b) => b.id === p.id && b.hidden === "off")),
+    off: [...off],
+    onScreen: panes.filter((p) => !off.has(p.id)),
     // Phone width (env.phone.below, default 600, using the whole page when wrapped), or a pane that can't fit even folded.
     onePane:
       (pageArea ?? area).width > 0 &&
@@ -280,7 +283,7 @@ export function buildModel({
 const titleFn =
   (env: Env, pane: (id: NodeId) => PaneNode | undefined, titles: ModelInput["titles"]) =>
   (id: NodeId | undefined) => {
-    const p = id ? pane(id) : undefined;
+    const p = id ? (pane(id) ?? env.docks?.pane(id)) : undefined;
     return p ? titleOf(env, p, titles) : messagesOf(env).pane.untitled;
   };
 
@@ -317,13 +320,11 @@ export function modelCache() {
       input.ctx.dir,
       input.docks,
     ];
-    if (last && key.every((k, i) => k === last!.key[i])) {
+    if (last && sameList(key, last.key)) {
       if (last.titles !== input.titles) {
         const { geometry } = last;
         last.titles = input.titles;
-        const titlePane = (id: NodeId | undefined) =>
-          id ? (geometry.pane(id) ?? input.env.docks?.pane(id)) : undefined;
-        last.model = { ...geometry, title: titleFn(input.env, titlePane, input.titles) };
+        last.model = { ...geometry, title: titleFn(input.env, geometry.pane, input.titles) };
       }
       return last.model;
     }
@@ -403,16 +404,6 @@ function whereOf(d: Drawn, id: NodeId, box: Rect | null): PaneOf["where"] {
   return (!d.full && d.single) || flat === "tab" ? "tab" : "hidden";
 }
 
-function screenBox(
-  area: { width: number; height: number },
-  inset: number,
-  pi: DocksLayout["paneInset"],
-): Rect {
-  const padX = pi ? pi.left + pi.right : inset * 2;
-  const padY = pi ? pi.top + pi.bottom : inset * 2;
-  return { x: 0, y: 0, width: area.width + padX, height: area.height + padY };
-}
-
 /**
  * The public model (`jali.model()`), worked out again on every read and kept while nothing in it changed: each pane
  * keeps its object while its fields are the same, and the model its object while every pane does. Titles are read
@@ -436,21 +427,17 @@ export function publicModel(env: Env) {
       s.keyboardUp,
       s.stackShare,
     ];
-    if (
-      last &&
-      key.every((k, i) => k === from[i]) &&
-      last.panes.every((p) => p.title === m.title(p.id))
-    )
+    if (last && sameList(key, from) && last.panes.every((p) => p.title === m.title(p.id)))
       return last;
     from = key;
-    const was = new Map(last?.panes.map((p) => [p.id, p]));
-    const boxes = new Map(m.resolved.panes.map((b) => [b.id, b]));
-    const flat = new Map(m.flat.panes.map((b) => [b.id, b]));
+    const was = indexById(last?.panes);
+    const boxes = indexById(m.resolved.panes);
+    const flat = indexById(m.flat.panes);
     const placed = placement(m, view, {
       area,
       page: !!s.page,
       keyboardUp: !!s.keyboardUp,
-      ...(s.stackShare === undefined ? {} : { share: s.stackShare }),
+      share: s.stackShare,
     });
     const frames = new Map(placed.frames.map((f) => [f.node.id, f]));
     // A pane on the whole screen covers Jali's root, and every other pane.
@@ -462,7 +449,11 @@ export function publicModel(env: Env) {
       boxes,
       full,
       single: placed.presentation === "onePane",
-      screen: screenBox(area, env.spacing.inset, s.page ? m.docks?.paneInset : undefined),
+      screen: {
+        x: 0,
+        y: 0,
+        ...screenSize(area, env.spacing.inset, s.page ? m.docks?.paneInset : undefined),
+      },
       bleed: placed.bleed,
       inner: placed.inner,
     };
@@ -486,9 +477,8 @@ export function publicModel(env: Env) {
       const before = was.get(id);
       return before && samePane(before, p) ? before : p;
     });
-    if (last && last.panes.length === panes.length && panes.every((p, i) => p === last!.panes[i]))
-      return last;
-    const byId = new Map(panes.map((p) => [p.id, p]));
+    if (last && sameList(panes, last.panes)) return last;
+    const byId = indexById(panes);
     return (last = Object.freeze({
       panes: Object.freeze(panes),
       pane: (id: NodeId | undefined) => (id ? byId.get(id) : undefined),

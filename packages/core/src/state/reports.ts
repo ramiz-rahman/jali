@@ -1,3 +1,4 @@
+import { sameList, sameRecord } from "./equal";
 /**
  * What panes report about themselves, with one owner. Each caller of the pane hooks (useActivity, useUnsaved,
  * useCommands, useTitle, usePaneAttributes) keeps its own report in `paneReports`; the six maps the rest of the
@@ -205,12 +206,6 @@ function ownAttributes(attributes: PaneAttributes | null): PaneAttributes | unde
   );
   return kept.length ? Object.fromEntries(kept) : undefined;
 }
-
-const sameList = (a: readonly unknown[], b: readonly unknown[]) =>
-  a.length === b.length && a.every((v, i) => v === b[i]);
-const sameRecord = (a: object, b: object) =>
-  Object.keys(a).length === Object.keys(b).length &&
-  Object.entries(a).every(([k, v]) => (b as Record<string, unknown>)[k] === v);
 
 /** One map: each pane's value from `of` (undefined: no entry), keeping `prev`, and each entry of it, when equal. */
 function mapOf<T>(

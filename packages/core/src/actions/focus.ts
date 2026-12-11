@@ -10,12 +10,15 @@ import { reveal } from "./tuck";
 const keepsZoom = ({ s, env }: Snapshot, to: NodeId | undefined) =>
   !!s.view.zoomed && !!env.docks?.pane(to) && !env.docks?.pane(s.view.zoomed);
 
-export function focus(x: Snapshot, id: NodeId): Outcome {
+function focusPane(x: Snapshot, id: NodeId, show: boolean): Outcome {
   const { s, ctx } = x;
   if (s.view.focused === id && s.view.focusHistory[0] === id) return null;
   const view = core.focus(s.view, id, ctx);
+  if (show) return focusMoved(x, view);
   return { op: "focus", view: keepsZoom(x, id) ? { ...view, zoomed: s.view.zoomed } : view };
 }
+
+export const focus = (x: Snapshot, id: NodeId) => focusPane(x, id, false);
 
 /**
  * `jali.actions.focus`: focus a pane and show it. A pane behind a tab (folded, tucked or a tab of a group) has its tab
@@ -25,8 +28,7 @@ export function focus(x: Snapshot, id: NodeId): Outcome {
 export function focusShown(x: Snapshot, id: NodeId): Outcome {
   const box = x.m.resolved.panes.find((b) => b.id === id);
   if (box?.hidden && box.stackId) return reveal(x, id);
-  if (x.s.view.focused === id && x.s.view.focusHistory[0] === id) return null;
-  return focusMoved(x, core.focus(x.s.view, id, x.ctx));
+  return focusPane(x, id, true);
 }
 
 /** A pane that is in the layout but has no place on screen (hidden: no slot, no tab). */

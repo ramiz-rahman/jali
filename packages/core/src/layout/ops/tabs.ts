@@ -6,6 +6,7 @@ import { rekey } from "../fit/overlay";
 import { resolve } from "../fit/resolve";
 import { fitLayout } from "../fit/refit";
 import { focus } from "./focus";
+import { checkOpening } from "./ref";
 import { split } from "./open";
 import { reveal } from "./active-tab";
 
@@ -64,8 +65,7 @@ export function addTab(
   ref: ObjectRef,
   ctx: LayoutContext,
 ): OpenResult {
-  if (find(layout.root, target)?.type !== "pane") throw new Error(`Unknown source pane: ${target}`);
-  if (!Object.hasOwn(ctx.fit.kinds, ref.kind)) throw new Error(`Unknown pane kind: ${ref.kind}`);
+  checkOpening(layout, target, ref, ctx);
   const group = resolve(layout, noFocus(), ctx).stacks.find((s) => s.paneIds.includes(target));
   if (group) {
     const r = split(layout, unzoom(view), target, "right", ref, ctx);

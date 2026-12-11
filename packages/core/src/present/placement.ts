@@ -46,55 +46,38 @@ export interface Placement {
   divider?: { share: number; y: number; height: number };
 }
 
-const paddingOf = (inset: number, paneInset: EdgeInsets | undefined) =>
-  paneInset
-    ? { x: paneInset.left + paneInset.right, y: paneInset.top + paneInset.bottom }
-    : { x: inset * 2, y: inset * 2 };
-
-function innerBox(
-  area: { width: number; height: number },
-  inset: number,
-  single: boolean,
-  page: boolean,
-  mid: { x: number; y: number; width: number; height: number } | undefined,
-  paneInset: EdgeInsets | undefined,
-): LayoutBox {
-  const pad = paddingOf(inset, paneInset);
-  if (single) {
-    // On a phone the page tabs already choose the view, so a curated page has no pane switcher under them.
-    const switcherH = page ? 0 : SWITCHER_H;
-    return {
-      left: 0,
-      top: switcherH,
-      width: area.width + pad.x,
-      height: Math.max(0, area.height + pad.y - switcherH),
-    };
-  }
-  // On a curated page, docks wrap the whole page around <Panes>; `paneInset` omits the redundant inset on docked sides.
-  if (page && paneInset) {
-    return { left: paneInset.left, top: paneInset.top, width: area.width, height: area.height };
-  }
-  const box = page ? undefined : mid;
-  return box
-    ? { left: inset + box.x, top: inset + box.y, width: box.width, height: box.height }
-    : { left: inset, top: inset, width: area.width, height: area.height };
+export function screenSize(area: PlacementInput["area"], inset: number, edges?: EdgeInsets) {
+  return {
+    width: area.width + (edges ? edges.left + edges.right : inset * 2),
+    height: area.height + (edges ? edges.top + edges.bottom : inset * 2),
+  };
 }
 
-const bleedBox = (
-  alone: boolean,
-  area: { width: number; height: number },
-  pad: { x: number; y: number },
-  inner: LayoutBox,
-): LayoutBox =>
-  alone ? { left: 0, top: 0, width: area.width + pad.x, height: area.height + pad.y } : inner;
+function innerBox(m: ModelGeometry, area: PlacementInput["area"], page: boolean): LayoutBox {
+  const { inset } = m.env.spacing;
+  const edges = page ? m.docks?.paneInset : undefined;
+  if (m.onePane) {
+    // On a phone, page tabs replace the pane switcher.
+    const top = page ? 0 : SWITCHER_H;
+    const { width, height } = screenSize(area, inset, edges);
+    return { left: 0, top, width, height: Math.max(0, height - top) };
+  }
+  const mid = page ? undefined : m.docks?.middle;
+  if (mid) return { left: inset + mid.x, top: inset + mid.y, width: mid.width, height: mid.height };
+  return {
+    left: edges?.left ?? inset,
+    top: edges?.top ?? inset,
+    width: area.width,
+    height: area.height,
+  };
+}
 
 export function placement(m: ModelGeometry, view: ViewState, input: PlacementInput): Placement {
   const { area, page = false, keyboardUp = false } = input;
   const single = m.onePane;
   const presentation: Presentation = single ? "onePane" : "tiled";
   const { inset, gap } = m.env.spacing;
-  const paneInset = page ? m.docks?.paneInset : undefined;
-  const inner = innerBox(area, inset, single, page, m.docks?.middle, paneInset);
+  const inner = innerBox(m, area, page);
   // One pane on screen, tiled: full-bleed and quiet, as a plain tab strip would be. Not a maximised pane: the others
   // are behind it, and it needs its Restore. Not while an edge dock is open beside it.
   const alone =
@@ -103,7 +86,7 @@ export function placement(m: ModelGeometry, view: ViewState, input: PlacementInp
     !view.zoomed &&
     !m.docks?.slots.length &&
     m.resolved.panes.filter((b) => !b.hidden).length === 1;
-  const bleed = bleedBox(alone, area, paddingOf(inset, paneInset), inner);
+  const bleed = alone ? { left: 0, top: 0, ...screenSize(area, inset) } : inner;
   // Across a fold the two halves stay whatever the keyboard does: they are two screens.
   const stacked = single && !page && !!m.stacked && (!keyboardUp || !!m.stacked.hinge);
   // The top pane's share, worked out once: the frames are split by it and the divider shows it.

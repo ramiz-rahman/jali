@@ -13,7 +13,7 @@ import { resolve } from "../fit/resolve";
 import { beside } from "../tree/insert";
 import { focus } from "./focus";
 import { fitLayout } from "../fit/refit";
-import { setRef } from "./ref";
+import { checkOpening, setRef } from "./ref";
 import { selectionLink } from "./follow";
 /** Where a new pane goes when that is not beside its source: a designed arrangement keeps opened panes in one region. */
 export interface Placement {
@@ -46,9 +46,7 @@ export function open(
   place?: Placement,
   opts: OpenOptions = {},
 ): OpenResult {
-  const original = find(layout.root, target);
-  if (original?.type !== "pane") throw new Error(`Unknown source pane: ${target}`);
-  if (!Object.hasOwn(ctx.fit.kinds, ref.kind)) throw new Error(`Unknown pane kind: ${ref.kind}`);
+  checkOpening(layout, target, ref, ctx);
   // A plain link reuses the source's earlier plain link of the same kind; followers and kept panes are never reused.
   const reused =
     linked && !opts.fromSelection ? reuse(layout, view, target, ref, ctx, opts) : undefined;
@@ -88,8 +86,7 @@ function reuse(
   if (root !== next.root) next = { ...next, root };
   if (opts.show) next = reveal(next, existing.id, ctx);
   // Brought to the front of the source's own group, it covers the source: focus goes with it.
-  const covered =
-    opts.show && resolve(next, noFocus(), ctx).panes.find((b) => b.id === target)?.hidden;
+  const covered = opts.show && hiddenTarget(next, target, ctx);
   return {
     layout: next,
     view: focus(view, covered ? existing.id : target, ctx),
@@ -144,11 +141,7 @@ function fitOpened(
     fitted = reveal(fitted, opened, ctx);
     // Shown: in front of its source, which is behind it now, so focus goes with it. The fit may fold the source into
     // the new pane's group (`@auto:<opened>`) rather than the new pane into the source's: either way it is behind.
-    if (
-      mode !== "tab" &&
-      resolve(fitted, noFocus(), ctx).panes.find((b) => b.id === target)?.hidden
-    )
-      mode = "tab";
+    if (mode !== "tab" && hiddenTarget(fitted, target, ctx)) mode = "tab";
     if (mode === "tab") nextView = focus(nextView, opened, ctx);
   }
   activate(fitted, nextView.focused!);
@@ -171,3 +164,6 @@ export const split = (
   ref: ObjectRef,
   ctx: LayoutContext,
 ) => open(layout, view, target, edge, ref, ctx, false);
+
+const hiddenTarget = (layout: Layout, target: string, ctx: LayoutContext) =>
+  resolve(layout, noFocus(), ctx).panes.find((b) => b.id === target)?.hidden;
