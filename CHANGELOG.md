@@ -8,7 +8,7 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ### New
 
-- **Docks (`jali-layout/docks`, `jali-layout/docks.css`, #100)**: app-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), float over the layout (`float`), or pop out into their own window (`out` with `popOut()`), outside the layout tree. Includes `docks()` / `dock()`, `jali.docks` (`open`, `close`, `toggle`, `move`, `resize`, `get`, `list`), `jali.on("dock", ...)`, APG window splitters, shared-edge tabs, phone sheets, personal storage, ⌘K commands, and the "work wins" fit order (docks shrink then float before layout panes fold).
+- **Docks (`jali-layout/docks`, `jali-layout/docks.css`, #100)**: app-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), float over the layout (`float`), or pop out into their own window (`out` with `popOut()`), outside the layout tree. Docks also fit around curated pages and remember width and height separately. Includes `docks()` / `dock()`, `jali.docks` (`open`, `close`, `toggle`, `move`, `resize`, `get`, `list`), `jali.on("dock", ...)`, APG window splitters, shared-edge tabs, phone sheets, personal storage, ⌘K commands, and the "work wins" fit order (docks shrink then float before layout panes fold).
 - `createJali({ inset })`: configure the workspace's outer inset (`--jali-inset`) independently of `gap` (defaults to `gap`), allowing flush app frames (`inset: 0`).
 
 ### Fixes
