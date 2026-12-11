@@ -94,58 +94,57 @@ const act: fc.Arbitrary<Act> = fc.oneof(
   fc.tuple(fc.constant("paneCap"), fc.integer({ min: 1, max: 10 })),
 );
 
+/** What an action runs on: the instance, a pane by drawn number, and every action by name (the property draws names). */
+interface On {
+  jali: Jali;
+  p: (i: unknown) => string;
+  A: Record<string, (...args: unknown[]) => unknown>;
+}
+type Run = (on: On, ...args: unknown[]) => boolean;
+/** An action on one drawn pane, which never hides the focused one. */
+const onPane: Run = ({ p, A }, name, x) => (A[name as string]!(p(x)), false);
+const storeFor = (on: On) => storeOf(on.jali);
+/** The actions by name, each true when it may leave focus off screen by design (a link opened from a pane not focused). */
+const byName: Record<string, Run> = {
+  openBeside: (on, _, x, y, z, w) => {
+    const focused = on.jali.get().view.focused;
+    const source = w && focused ? focused : on.p(x);
+    on.A.openBeside!(source, refs[y as number], { edge: z });
+    return source !== focused || storeFor(on).get().settings.paneCap < 2;
+  },
+  openHere: (on, name, x, y) => (on.A[name as string]!(on.p(x), refs[y as number]), false),
+  undo: (on, name) => (on.A[name as string]!(), false),
+  move: (on, name, x, y) => (on.A[name as string]!(on.p(x), y), false),
+  mergeInto: (on, _, x, y) => (on.A.mergeInto!(on.p(x), on.p(y)), false),
+  area: (on, _, x, y) => (
+    storeFor(on).set({ area: { width: x as number, height: y as number } }),
+    false
+  ),
+  divider: (on, name, x, y) => {
+    const ds = storeFor(on).model().resolved.dividers;
+    if (!ds.length) return false;
+    const d = ds[(x as number) % ds.length]!;
+    if (name === "divider") storeFor(on).actions.resizeDivider(d.parentId, d.index, y as number);
+    else storeFor(on).actions.resetDivider(d.parentId, d.index);
+    return false;
+  },
+  paneCap: (on, _, x) => (on.jali.actions.changeSettings({ paneCap: x as number }), false),
+};
+byName.addTab = byName.openHere!;
+byName.autoLayout = byName.undo!;
+byName.closeTabs = byName.move!;
+byName.moveTab = byName.move!;
+byName.resetDivider = byName.divider!;
+
 /** Runs one action; true when it may leave focus off screen by design (a link opened from a pane not focused). */
 function run(jali: Jali, a: Act): boolean {
-  const store = storeOf(jali);
   const ids = L.tree.panes(jali.getLayout().root).map((p) => p.id);
-  const p = (i: unknown) => ids[(i as number) % ids.length]!;
-  // Every action by name: the property draws names, so the table is untyped.
-  const A = jali.actions as unknown as Record<string, (...args: unknown[]) => unknown>;
-  const [name, x, y, z, w] = a;
-  switch (name) {
-    case "openBeside": {
-      const focused = jali.get().view.focused;
-      const source = w && focused ? focused : p(x);
-      A.openBeside!(source, refs[y as number], { edge: z });
-      return source !== focused || store.get().settings.paneCap < 2;
-    }
-    case "openHere":
-    case "addTab":
-      A[name]!(p(x), refs[y as number]);
-      return false;
-    case "undo":
-    case "autoLayout":
-      A[name]!();
-      return false;
-    case "move":
-    case "closeTabs":
-      A[name]!(p(x), y);
-      return false;
-    case "mergeInto":
-      A.mergeInto!(p(x), p(y));
-      return false;
-    case "moveTab":
-      A.moveTab!(p(x), y);
-      return false;
-    case "area":
-      store.set({ area: { width: x as number, height: y as number } });
-      return false;
-    case "divider":
-    case "resetDivider": {
-      const ds = store.model().resolved.dividers;
-      if (!ds.length) return false;
-      const d = ds[(x as number) % ds.length]!;
-      if (name === "divider") store.actions.resizeDivider(d.parentId, d.index, y as number);
-      else store.actions.resetDivider(d.parentId, d.index);
-      return false;
-    }
-    case "paneCap":
-      jali.actions.changeSettings({ paneCap: x as number });
-      return false;
-    default:
-      A[name]!(p(x));
-      return false;
-  }
+  const on: On = {
+    jali,
+    p: (i) => ids[(i as number) % ids.length]!,
+    A: jali.actions as unknown as On["A"],
+  };
+  return (byName[a[0]] ?? onPane)(on, ...a);
 }
 
 interface Rect {
@@ -157,6 +156,66 @@ interface Rect {
 const overlap = (a: Rect, b: Rect) =>
   Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0.5 &&
   Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0.5;
+
+type Model = ReturnType<ReturnType<typeof storeOf>["model"]>;
+type Shown = Model["resolved"]["panes"][number];
+
+/** The layout is valid, and focus and zoom are on panes that exist. */
+function soundTree(jali: Jali, step: string) {
+  const layout = jali.getLayout();
+  const v = L.validate(layout, storeOf(jali).env.kinds.registry(), { limits: false });
+  expect(v.ok, `${step}: ${v.ok ? "" : v.errors[0]}`).toBe(true);
+  const ids = new Set(L.tree.panes(layout.root).map((n) => n.id));
+  const { focused, zoomed } = jali.get().view;
+  if (focused) expect(ids.has(focused), `focus on a pane ${step}`).toBe(true);
+  if (zoomed) expect(ids.has(zoomed), `zoom on a pane ${step}`).toBe(true);
+}
+
+/** Focus is on a pane on screen (one pane at a time shows the focused one; a room with no size shows none). */
+function focusOnScreen(jali: Jali, mayHide: boolean, step: string) {
+  const { focused } = jali.get().view;
+  const m = storeOf(jali).model();
+  const { width, height } = storeOf(jali).get().area;
+  if (focused && !mayHide && !m.onePane && width >= 1 && height >= 1)
+    expect(m.visible, `focused ${focused} on screen ${step}`).toContain(focused);
+}
+
+/** Every rect finite and not negative, and no two panes on screen over each other. */
+function soundRects(shown: readonly Shown[], step: string) {
+  for (const { rect: r } of shown) {
+    expect([r.x, r.y, r.width, r.height].every(Number.isFinite), `finite ${step}`).toBe(true);
+    expect(r.width >= 0 && r.height >= 0, `not negative ${step}`).toBe(true);
+  }
+  const unclipped = shown.filter((b) => !b.clip);
+  unclipped.forEach((s, i) => {
+    for (const t of unclipped.slice(i + 1))
+      expect(overlap(s.rect, t.rect), `${s.id} over ${t.id} ${step}`).toBe(false);
+  });
+}
+
+/** Inside the room across; down too where the room is tall enough for every pane's least height. */
+const inside = (r: Rect, area: { width: number; height: number }) =>
+  r.x >= -0.5 &&
+  r.x + r.width <= area.width + 0.5 &&
+  r.y >= -0.5 &&
+  (area.height < 700 || r.y + r.height <= area.height + 0.5);
+
+/** After a step: a sound tree, focus on screen, sound rects, dividers in range, panes inside the room. */
+function soundStep(jali: Jali, mayHide: boolean, step: string) {
+  soundTree(jali, step);
+  focusOnScreen(jali, mayHide, step);
+  const m = storeOf(jali).model();
+  const area = storeOf(jali).get().area;
+  const shown = m.resolved.panes.filter((b) => !b.hidden);
+  soundRects(shown, step);
+  for (const d of m.resolved.dividers)
+    expect(d.min <= d.value + 1e-6 && d.value <= d.max + 1e-6, `divider in range ${step}`).toBe(
+      true,
+    );
+  if (m.onePane || area.width <= 0) return;
+  for (const { rect, clip } of shown)
+    if (!clip) expect(inside(rect, area), `inside ${JSON.stringify(area)} ${step}`).toBe(true);
+}
 
 const make = (start: number, dir: "ltr" | "rtl" = "ltr") => {
   const jali = createJali({
@@ -185,54 +244,11 @@ describe("properties", () => {
         fc.array(act, { maxLength: 25 }),
         (start, dir, actions) => {
           const jali = make(start, dir);
-          const store = storeOf(jali);
           try {
             for (const a of actions) {
               const mayHide = run(jali, a);
               vi.advanceTimersByTime(500);
-              const step = `after ${JSON.stringify(a)}`;
-              const layout = jali.getLayout();
-              const v = L.validate(layout, store.env.kinds.registry(), { limits: false });
-              expect(v.ok, `${step}: ${v.ok ? "" : v.errors[0]}`).toBe(true);
-              const ids = new Set(L.tree.panes(layout.root).map((n) => n.id));
-              const { focused, zoomed } = jali.get().view;
-              if (focused) expect(ids.has(focused), `focus on a pane ${step}`).toBe(true);
-              if (zoomed) expect(ids.has(zoomed), `zoom on a pane ${step}`).toBe(true);
-              const m = store.model();
-              const area = store.get().area;
-              // Focus is on a pane on screen (one pane at a time shows the focused one; a room with no size shows none).
-              if (focused && !mayHide && !m.onePane && area.width >= 1 && area.height >= 1)
-                expect(m.visible, `focused ${focused} on screen ${step}`).toContain(focused);
-              const shown = m.resolved.panes.filter((b) => !b.hidden);
-              for (const b of shown) {
-                const r = b.rect;
-                expect([r.x, r.y, r.width, r.height].every(Number.isFinite), `finite ${step}`).toBe(
-                  true,
-                );
-                expect(r.width >= 0 && r.height >= 0, `not negative ${step}`).toBe(true);
-              }
-              for (let i = 0; i < shown.length; i++)
-                for (let j = i + 1; j < shown.length; j++) {
-                  const [s, t] = [shown[i]!, shown[j]!];
-                  if (!s.clip && !t.clip)
-                    expect(overlap(s.rect, t.rect), `${s.id} over ${t.id} ${step}`).toBe(false);
-                }
-              for (const d of m.resolved.dividers)
-                expect(
-                  d.min <= d.value + 1e-6 && d.value <= d.max + 1e-6,
-                  `divider in range ${step}`,
-                ).toBe(true);
-              // Inside the room across; down too where the room is tall enough for every pane's least height.
-              if (!m.onePane && area.width > 0)
-                for (const { rect: r, clip } of shown)
-                  if (!clip)
-                    expect(
-                      r.x >= -0.5 &&
-                        r.x + r.width <= area.width + 0.5 &&
-                        r.y >= -0.5 &&
-                        (area.height < 700 || r.y + r.height <= area.height + 0.5),
-                      `inside ${JSON.stringify(area)} ${step}`,
-                    ).toBe(true);
+              soundStep(jali, mayHide, `after ${JSON.stringify(a)}`);
             }
           } finally {
             jali.destroy();
