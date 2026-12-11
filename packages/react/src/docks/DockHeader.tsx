@@ -247,56 +247,6 @@ interface ActionsProps {
   full: boolean;
 }
 
-function ZoomButtons({
-  id,
-  title,
-  zoomed,
-  full,
-}: {
-  id: NodeId;
-  title: string;
-  zoomed: boolean;
-  full: boolean;
-}) {
-  const store = useStore();
-  const icon = useJaliIcons();
-  const msg = store.messages.pane;
-  return (
-    <>
-      <button
-        type="button"
-        className="jali-icon-btn jali-pane-action"
-        data-action="zoom"
-        aria-label={zoomed ? msg.restore(title) : msg.maximise(title)}
-        aria-pressed={zoomed}
-        title={zoomed ? msg.restoreTip : msg.maximiseTip}
-        onClick={() => store.actions.toggleZoom(id)}
-      >
-        {zoomed ? (
-          <icon.restore {...ICON.header} aria-hidden />
-        ) : (
-          <icon.maximise {...ICON.header} aria-hidden />
-        )}
-      </button>
-      <button
-        type="button"
-        className="jali-icon-btn jali-pane-action"
-        data-action="fullscreen"
-        aria-label={full ? msg.exitFullScreen(title) : msg.fullScreen(title)}
-        aria-pressed={full}
-        title={full ? msg.exitFullScreenTip : msg.fullScreenTip}
-        onClick={() => store.actions.toggleFullScreen(id)}
-      >
-        {full ? (
-          <icon.exitFullScreen {...ICON.header} aria-hidden />
-        ) : (
-          <icon.fullScreen {...ICON.header} aria-hidden />
-        )}
-      </button>
-    </>
-  );
-}
-
 /** A dock's place on an edge or floating; null on a phone sheet or popped out, where it has no place to choose. */
 const docked = (place: DockPlace | "sheet") =>
   place === "sheet" || place === "out" ? null : place;
@@ -306,22 +256,47 @@ function DockActions({ id, title, places, place, chosen, zoomed, full }: Actions
   const icon = useJaliIcons();
   const msg = store.messages.pane;
   const shown = docked(place);
-  return (
-    <div className="jali-pane-actions">
-      {shown ? (
-        <PlaceMenuButton id={id} title={title} places={places} current={shown} chosen={chosen} />
-      ) : null}
-      {shown ? <ZoomButtons id={id} title={title} zoomed={zoomed} full={full} /> : null}
+  function action(
+    name: string,
+    key: "restore" | "maximise" | "fullScreen" | "exitFullScreen" | "close",
+    onClick: () => void,
+    pressed?: boolean,
+  ) {
+    const Icon = icon[key];
+    return (
       <button
         type="button"
         className="jali-icon-btn jali-pane-action"
-        data-action="close"
-        aria-label={msg.close(title)}
-        title={msg.closeTip}
-        onClick={() => store.jali.docks.close(id)}
+        data-action={name}
+        aria-label={msg[key](title)}
+        aria-pressed={pressed}
+        title={msg[`${key}Tip`]}
+        onClick={onClick}
       >
-        <icon.close {...ICON.header} aria-hidden />
+        <Icon {...ICON.header} aria-hidden />
       </button>
+    );
+  }
+  return (
+    <div className="jali-pane-actions">
+      {shown ? (
+        <>
+          <PlaceMenuButton id={id} title={title} places={places} current={shown} chosen={chosen} />
+          {action(
+            "zoom",
+            zoomed ? "restore" : "maximise",
+            () => store.actions.toggleZoom(id),
+            zoomed,
+          )}
+          {action(
+            "fullscreen",
+            full ? "exitFullScreen" : "fullScreen",
+            () => store.actions.toggleFullScreen(id),
+            full,
+          )}
+        </>
+      ) : null}
+      {action("close", "close", () => store.jali.docks.close(id))}
     </div>
   );
 }
