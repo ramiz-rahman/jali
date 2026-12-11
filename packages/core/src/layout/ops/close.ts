@@ -26,9 +26,10 @@ import {
 } from "../tree/tree";
 import { combined, sameSize, sizeFrom } from "../tree/size";
 import { focus } from "./focus";
+import { reveal } from "./active-tab";
 import { fitLayout } from "../fit/refit";
 import { resolve } from "../fit/resolve";
-import { forget } from "../fit/overlay";
+import { forget, overlayOf } from "../fit/overlay";
 import { extentIn } from "../geometry/extent";
 function cleanLinks(layout: Layout): void {
   const ids = new Set(panes(layout.root).map((p) => p.id));
@@ -196,7 +197,16 @@ export function closeMany(
   }
   activate(next, nextView.focused!);
   const undo = record(kind, layout, next, [...closing]);
-  return { layout: fitLayout(next, nextView, ctx), view: nextView, ...(undo ? { undo } : {}) };
+  const fitted = fitLayout(next, nextView, ctx);
+  // A pane focus moves to is shown, as opening and undo show theirs: the fit may have folded or tucked it behind a
+  // tab. Only when focus moved and something is behind a tab: a close frees room, so a pane that keeps focus stays.
+  const o = overlayOf(fitted);
+  const moved = nextView.focused !== view.focused && o.folds.length + o.tucks.length > 0;
+  return {
+    layout: moved ? reveal(fitted, nextView.focused!, ctx) : fitted,
+    view: nextView,
+    ...(undo ? { undo } : {}),
+  };
 }
 
 export function close(layout: Layout, view: ViewState, target: string, ctx: LayoutContext) {
