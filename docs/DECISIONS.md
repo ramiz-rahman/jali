@@ -171,7 +171,7 @@ The public API is standalone exports (`import * as core from "…/layout-core"`)
     - a view behind another tab is chosen in its group;
     - a view not on screen takes the exact slot and size of the view in use (`core.replace`), and that view goes back to the tabs.
   - Adding a view is always a deliberate gesture: drag, or ⌥-click. Holding ⌥ over a tab previews where it would open.
-- **Reshapes are visible.** Panes slide to their new place in 180ms, and dividers wait until they land. With reduced motion, panes move instantly; the e2e suite runs with reduced motion so it reads end positions.
+- **Reshapes are visible.** Panes slide to their new place in 160ms (`--jali-duration`, on `--jali-ease`, a strong ease-out), and dividers wait until they land; a pane that comes with the reshape scales in from 97% and fades in where it lands. With reduced motion, panes move instantly; the e2e suite runs with reduced motion so it reads end positions.
 - **Tab marks never take space.** Focused, on screen, behind another tab and not on screen are shown by underline and colour only.
 - **Engine.** `replace(current, incoming)` swaps positions and keeps each position's size, tab slot and fold, tuck and hidden records. It reports `reshaped` when the incoming view can't fit the slot (its minimum is too large); the action then counts as a reshape and says why.
 - **Following a link in Multiplexed (18 Nov, design review).**
@@ -2765,3 +2765,12 @@ The owner approved these gzip limits for the `+docks` scenario on 12 December 20
 Core goes from 69.1 to 72.6 KB, React from 29.7 to 32.5 KB and CSS from 7.0 to 7.4 KB.
 The increases cover docks around curated pages, separate width and height settings, and
 measurement and layout updates when a page header changes height. Other scenarios keep their limits.
+
+## 11 Dec 2026 · Motion polish: the way back, and purposeful moves
+
+- **The way back stands out.** While a pane is maximised, in full screen or popped out, the button that undoes it is the only one in the accent (on `--jali-accent-mid`), and it always shows, even on an unfocused pane. It is `aria-pressed`, as Exit full screen and Bring back already were. Under forced colours it gets a `Highlight` outline, as the focused pane does.
+- **Motion has two tokens**, `--jali-ease` (`cubic-bezier(0.23, 1, 0.32, 1)`) and `--jali-duration` (160ms): one curve and one length for everything Jali moves, under the 300ms that UI motion should stay within, and quick to start so a move answers at once.
+- **What moves, and why.** A pane that comes with a reshape scales in from 97% and fades in where it lands (where it went), while its neighbours slide; a drop's zone glides to the next one (one preview to follow, not a jump); the peek slides in from its side. Nothing that is pressed often or from the keyboard (tab switches, focus moves, the palette, menus) animates: they stay instant.
+- **No layout per frame for the new moves.** The entrance animates `opacity` and `transform`. The drop zone moves two positioned boxes with no content. The reshape slide still animates `left`, `top`, `width` and `height` as before (a FLIP version is the follow-up).
+- **Reduced motion.** Nothing moves: the motion rules sit under `prefers-reduced-motion: no-preference`. Fades that carry meaning stay (the peek fading in, a tab or pane a link lands on flashing), since a fade moves nothing.
+- **Left for later**, each with its bytes to find first: a maximised pane growing out of its tile (a separate pull request, over the React budget by a few hundred bytes), a pressed button giving to 0.95, menus scaling in from their trigger, and the dock's own grow.
