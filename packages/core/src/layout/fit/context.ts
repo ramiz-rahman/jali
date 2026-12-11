@@ -1,8 +1,7 @@
 import type { FitOptions, LayoutContext } from "../types";
 import { slots, type Projected } from "./overlay";
 /** The tallest slot under `n`: no fold makes `n` shorter than that, as a fold's tab group is as tall as its tallest pane. */
-const tallest = (n: Projected) =>
-  slots(n).reduce((most, slot) => Math.max(most, slot.bounds.height), 0);
+const tallest = (n: Projected) => Math.max(0, ...slots(n).map((slot) => slot.bounds.height));
 /**
  * Too tall in a way folding mends: a column taller than the room and than its tallest slot, or one inside a row. A row
  * is as tall as its tallest child, so a pane taller than the room makes it so whatever folds; judging the row alone
@@ -11,7 +10,7 @@ const tallest = (n: Projected) =>
  */
 const tooTall = (n: Projected, height: number): boolean =>
   n.type === "column"
-    ? (n.bounds.height > height + 1e-7 && n.bounds.height > tallest(n) + 1e-7) ||
+    ? n.bounds.height > Math.max(height, tallest(n)) + 1e-7 ||
       n.children.some((c) => tooTall(c, height))
     : n.type === "row" && !n.scroll && n.children.some((c) => tooTall(c, height));
 export const tooSmall = (root: Projected, fit: FitOptions) =>
