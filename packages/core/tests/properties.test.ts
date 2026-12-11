@@ -294,12 +294,13 @@ describe("properties", () => {
             }
             const ids = L.tree.panes(jali.getLayout().root).map((p) => p.id);
             const before = unsized(jali.getLayout());
-            const entries = () => storeOf(jali).get().undoStack.length;
-            const was = entries();
-            if (!jali.actions.close(ids[k % ids.length]).ok) return;
+            const target = ids[k % ids.length]!;
+            if (!jali.actions.close(target).ok) return;
             vi.advanceTimersByTime(500);
-            // A close of an object still open elsewhere keeps no undo entry (pruneUndo).
-            if (entries() === was) return;
+            // A close of an object still open elsewhere keeps no undo entry (pruneUndo), and may drop an older one
+            // about the closed pane (a tuck of it), so the stack can shrink: undo then puts back something else.
+            const top = storeOf(jali).get().undoStack.at(-1);
+            if (top?.kind !== "close" || !top.closed.some((c) => c.pane.id === target)) return;
             expect(jali.actions.undo().ok).toBe(true);
             vi.advanceTimersByTime(500);
             const after = unsized(jali.getLayout());
