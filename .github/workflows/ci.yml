@@ -222,22 +222,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.run_id }}
-          ATTEMPT: ${{ github.run_attempt }}
         run: |
           echo "jobs: $RESULTS"
           ok=true
           for r in $RESULTS; do [ "$r" = success ] || ok=false; done
           if $ok; then exit 0; fi
-          # Every job of this attempt that `needs` covers and didn't pass, less a macOS leg that no runner ever took.
-          failing=$(gh api --paginate "repos/$REPO/actions/runs/$RUN/attempts/$ATTEMPT/jobs?per_page=100" --jq '
-            .jobs[]
+          # The latest result of every job in the run, across attempts: a re-run of some jobs keeps the others' results
+          # from the attempt before, so this attempt's own list isn't enough. Each job that didn't pass is excused only
+          # if it is a macOS verify leg that no runner ever took; anything else fails this check.
+          jobs=$(gh api --paginate "repos/$REPO/actions/runs/$RUN/jobs?filter=all&per_page=100" --jq '.jobs[]' | jq -rs '
+            group_by(.name) | map(max_by(.run_attempt)) | .[]
             | select(.name != "CI passed" and .name != "mutation (core)")
             | select(.conclusion != "success")
-            | select((.name | startswith("verify --quick (macos")) and .conclusion == "cancelled"
-                     and (.runner_id // 0) == 0 and (.steps | length) == 0 | not)
-            | "\(.name): \(.conclusion)"')
-          if [ -n "$failing" ]; then
-            echo "$failing"
-            exit 1
-          fi
+            | (if (.name | startswith("verify --quick (macos")) and .conclusion == "cancelled"
+                  and (.runner_id // 0) == 0 and (.steps | length) == 0
+               then "excused" else "failing" end) + "\t\(.name): \(.conclusion)"')
+          echo "$jobs"
+          failing=$(printf '%s\n' "$jobs" | grep -c '^failing' || true)
+          excused=$(printf '%s\n' "$jobs" | grep -c '^excused' || true)
+          # Fail unless every job that didn't pass is accounted for by a leg no runner took.
+          if [ "$failing" -gt 0 ] || [ "$excused" -eq 0 ]; then exit 1; fi
           echo "::warning::No macOS runner took the verify job (GitHub's capacity), so this run checked Linux and Windows only. Re-run it with: gh run rerun $RUN --failed"
