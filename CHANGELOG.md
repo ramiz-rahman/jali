@@ -11,6 +11,13 @@ A pull request that changes something people will notice adds a line under **Unr
 - **Docks (`jali-layout/docks`, `jali-layout/docks.css`, #100)**: app-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), float over the layout (`float`), or pop out into their own window (`out` with `popOut()`), outside the layout tree. Includes `docks()` / `dock()`, `jali.docks` (`open`, `close`, `toggle`, `move`, `resize`, `get`, `list`), `jali.on("dock", ...)`, APG window splitters, shared-edge tabs, phone sheets, personal storage, ⌘K commands, and the "work wins" fit order (docks shrink then float before layout panes fold).
 - `createJali({ inset })`: configure the workspace's outer inset (`--jali-inset`) independently of `gap` (defaults to `gap`), allowing flush app frames (`inset: 0`).
 
+### Fixes
+
+- Focus never lands on a pane that isn't on screen: opening a pane here, following a link, undo, Close tabs and merging into a folded group each show the pane they focus, and a new link whose source folds behind it is focused (#133).
+- A pane taller than the room folds only what it must, not every pane into one tab group (#134).
+- `swapWithNext` refuses a pane that isn't on screen, rather than swapping two unrelated panes (#135).
+- Undoing a close puts the layout back exactly: the neighbour's reset size, and a row that scrolls (#136).
+
 ## 0.3.1 · 8 Dec 2026
 
 Non-breaking fixes and opt-in additions: DX helpers, `<PaneHeaderActions>`, modular per-feature CSS entry points, and keyboard/focus/motion fixes. Upgrading from 0.3.0 is changing the version.
