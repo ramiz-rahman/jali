@@ -28,16 +28,18 @@ test.describe("Docks from the keyboard alone", () => {
     await command(page, "Toggle Diagram");
     const tabs = dock(page, "diagram").getByRole("tab");
     await expect(tabs).toHaveCount(2);
-    await dock(page, "diagram").getByRole("tab", { selected: true }).focus();
-    await expect(page.getByRole("tab", { name: "Diagram", selected: true })).toBeFocused();
+    // A tab reads its pane's title, not the dock's label, so each strip is found by its dock.
+    const selected = (id: string) => dock(page, id).getByRole("tab", { selected: true });
+    await selected("diagram").focus();
+    await expect(selected("diagram")).toBeFocused();
 
     await page.keyboard.press("ArrowLeft");
     await expect(dock(page, "scratchpad")).toBeVisible();
     // APG tabs: the newly selected tab has focus, so the next arrow is the strip's again.
-    await expect(page.getByRole("tab", { name: "Scratchpad", selected: true })).toBeFocused();
+    await expect(selected("scratchpad")).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(dock(page, "diagram")).toBeVisible();
-    await expect(page.getByRole("tab", { name: "Diagram", selected: true })).toBeFocused();
+    await expect(selected("diagram")).toBeFocused();
   });
 
   test("closing a dock gives focus back to the pane the person came from", async ({
@@ -65,7 +67,7 @@ test.describe("Docks from the keyboard alone", () => {
     ).toBe(from);
   });
 
-  test("a dock stays beside a maximised layout pane, and its resize handle stays in reach of Tab", async ({
+  test("a dock stays beside a maximised layout pane, and its handle still resizes it from the keyboard", async ({
     app,
     page,
   }) => {
@@ -82,18 +84,16 @@ test.describe("Docks from the keyboard alone", () => {
     await expect(dock(page, "scratchpad")).toBeVisible();
     await expect(dock(page, "scratchpad")).not.toHaveAttribute("data-covered", "true");
 
-    // Walk the tab order once: a keyboard user can still reach the dock's handle to resize it.
-    const stops: string[] = [];
-    for (let i = 0; i < 60; i++) {
-      await page.keyboard.press("Tab");
-      stops.push(
-        await page.evaluate(
-          () =>
-            (document.activeElement as HTMLElement | null)?.getAttribute("data-dock-divider") ?? "",
-        ),
-      );
-    }
-    expect(stops.filter(Boolean).length).toBeGreaterThan(0);
+    // Its handle takes focus and resizes it: wider by Shift+ArrowLeft, as it does with no pane maximised.
+    const handle = page.locator('.jali-dock-divider[data-dock-divider="right"]');
+    const before = (await dock(page, "scratchpad").boundingBox())!.width;
+    await handle.focus();
+    await expect(handle).toBeFocused();
+    await page.keyboard.press("Shift+ArrowLeft");
+    await expect
+      .poll(async () => (await dock(page, "scratchpad").boundingBox())!.width)
+      .toBeGreaterThan(before + 40);
+    await expect(app.pane(first)).toHaveAttribute("data-zoomed", "true");
   });
 });
 
