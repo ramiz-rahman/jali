@@ -255,7 +255,11 @@ describe("properties", () => {
           }
         },
       ),
-      runs(150),
+      // Undo a tuck after a merge changes the active tab of the restored pane.
+      {
+        ...runs(150),
+        examples: [[1, "ltr", [["autoLayout"], ["tuck", 3], ["mergeInto", 0, 3], ["undo"]]]],
+      },
     );
   }, 60_000);
 

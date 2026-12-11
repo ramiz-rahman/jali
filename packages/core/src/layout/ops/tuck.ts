@@ -13,6 +13,7 @@ import type {
 import { find, isSplit, noFocus, nodes, panes, parent, unzoom } from "../tree/tree";
 import { overlayOf, withOverlay, withTuck } from "../fit/overlay";
 import { resolve } from "../fit/resolve";
+import { reveal } from "./active-tab";
 import { fitLayout } from "../fit/refit";
 import { focus } from "./focus";
 const holds = (n: LayoutNode, id: string) => n.id === id || panes(n).some((p) => p.id === id);
@@ -196,7 +197,8 @@ export function putBack(
   const next = withOverlay(layout, { ...o, tucks, shown });
   return {
     ok: true,
-    layout: fitLayout(next, nextView, ctx, { mode: "fold" }),
+    // A merge while tucked can leave the restored pane behind a different tab.
+    layout: reveal(fitLayout(next, nextView, ctx, { mode: "fold" }), pane, ctx),
     view: nextView,
     home: record.home,
   };
