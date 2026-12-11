@@ -409,16 +409,12 @@ interface ChromeCache {
   room: number;
   moved: -1 | 0 | 1;
   moves: number;
-  /** Open for two frames after docks move: a Header change then is a reaction to the move, not the page's own. */
-  settling: boolean;
-  settleId: number;
-  /** When the Header first got shorter after each move that gave it room, outside the settle window: a slow
-   *  script's echoes. `echoed` is the move last counted. */
+  /** Times the header shrank after distinct moves that gave it room. Count each move at most once. */
   echoes: number[];
   echoed: number;
 }
 
-/** A slow script's echoes: this many within `ECHO_SPAN` ms hold docks like a reaction inside the settle window. */
+/** A single quick reversal can be a CSS transition. Require repeated feedback before limiting the dock. */
 const ECHO_LIMIT = 3;
 const ECHO_SPAN = 8000;
 /** J107 waits this long, so a hold the page's own next change lets go of says nothing. */
@@ -553,9 +549,7 @@ function keptHold(s: ReturnType<JaliStore["get"]>): DockHold | undefined {
   return hold && hold.docks === s.docks && hold.layout === s.layout ? hold : undefined;
 }
 
-/** Count the first time the Header got shorter after a move that gave it room; true once a slow script's echoes
- *  reach `ECHO_LIMIT` within `ECHO_SPAN` ms. */
-function slowEcho(cache: ChromeCache): boolean {
+function repeatedEcho(cache: ChromeCache): boolean {
   if (cache.echoed === cache.moves) return false;
   cache.echoed = cache.moves;
   const now = typeof performance === "undefined" ? Date.now() : performance.now();
@@ -578,13 +572,9 @@ function placeHold(
   return hold;
 }
 
-/**
- * Whether this measure holds docks where they are. A Header that got shorter right after docks gave it room is
- * reacting to them in script (a ResizeObserver toolbar): solving freely would take the room back, the Header would
- * grow again and the page would never settle. A slow script echoes the same way, later: its third echo holds too.
- * Anything else (a collapse, content arriving, an animation, a new window size) solves freely and lets go of a
- * hold, so docks always fit what's on screen, and a hold the page didn't need lasts only until its next change.
- */
+/** Keep a hold until the page changes. A ResizeObserver can repeatedly shrink the header when a dock
+ *  gives it room and enlarge it when the dock returns. The same feedback can come from a debounced script.
+ *  A single reversal, even in the very next frame, also happens during ordinary CSS transitions. */
 function holdFor(
   store: JaliStore,
   cache: ChromeCache,
@@ -612,8 +602,7 @@ function holdAfterChange(
   at: { w: number; h: number; change: number },
 ): DockHold | undefined {
   const gaveRoom = at.change < 0 && cache.moved < 0;
-  if (cache.settling) return gaveRoom ? placeHold(store, cache, at) : held;
-  if (gaveRoom && slowEcho(cache)) return placeHold(store, cache, at);
+  if (gaveRoom && repeatedEcho(cache)) return placeHold(store, cache, at);
   if (held) cache.echoes = [];
   return undefined;
 }
@@ -754,7 +743,7 @@ function matchesLastMeasure(frameEl: HTMLElement, cache: ChromeCache): boolean {
   );
 }
 
-/** Note which way docks just moved and open the two-frame settle window for the page's reaction. */
+/** Track which dock moves give the header more room. */
 function noteMove(store: JaliStore, cache: ChromeCache): void {
   const engine = store.env.docks;
   if (!engine) return;
@@ -763,14 +752,6 @@ function noteMove(store: JaliStore, cache: ChromeCache): void {
   cache.moved = room > cache.room ? 1 : -1;
   cache.moves += 1;
   cache.room = room;
-  cache.settling = true;
-  if (typeof requestAnimationFrame === "undefined") return;
-  cancelAnimationFrame(cache.settleId);
-  cache.settleId = requestAnimationFrame(() => {
-    cache.settleId = requestAnimationFrame(() => {
-      cache.settling = false;
-    });
-  });
 }
 
 function usePageArea(
@@ -794,8 +775,6 @@ function usePageArea(
     room: 0,
     moved: 0,
     moves: 0,
-    settling: false,
-    settleId: 0,
     echoes: [],
     echoed: 0,
   });
@@ -816,10 +795,7 @@ function usePageArea(
     });
     return () => {
       stop();
-      if (cache.settleId && typeof cancelAnimationFrame !== "undefined")
-        cancelAnimationFrame(cache.settleId);
       if (cache.warnId) clearTimeout(cache.warnId);
-      cache.settling = false;
     };
   }, [store, isPage]);
   // Before paint: re-measure chrome and lazily probe any uncached side-dock widths on inset, item, or dock change.
