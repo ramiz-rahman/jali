@@ -75,61 +75,92 @@ function steps(next: () => number): Step {
   return pick(all);
 }
 
-/** What must hold of the drawn docks in every state. */
-function check(jali: Jali, root: HTMLElement): string[] {
+/** Each open dock is drawn once, and no closed dock is. */
+function drawnOnce(jali: Jali, asides: HTMLElement[]): string[] {
   const bad: string[] = [];
-  const state = jali.docks.list();
-  const asides = [...root.querySelectorAll<HTMLElement>("aside.jali-dock")];
   const drawn = asides.map((a) => a.dataset.pane);
-  for (const d of state) {
+  for (const d of jali.docks.list()) {
     const n = drawn.filter((p) => p === d.id).length;
     if (d.open && n !== 1) bad.push(`open dock ${d.id} drawn ${n} times`);
     if (!d.open && n) bad.push(`closed dock ${d.id} still drawn`);
   }
-  const shown = asides.filter((a) => a.style.display !== "none" && a.dataset.zoomed !== "true");
-  // A maximised dock still says where it is (its chosen place), as every other dock does.
+  return bad;
+}
+
+/** A maximised dock still says where it is (its chosen place), as every other dock does. */
+function maximisedPlace(jali: Jali, asides: HTMLElement[]): string[] {
+  const bad: string[] = [];
   for (const a of asides) {
     if (a.dataset.zoomed !== "true") continue;
     const d = jali.docks.get(a.dataset.pane!);
     if (d && a.dataset.dock !== d.at)
       bad.push(`maximised ${d.id} says data-dock=${a.dataset.dock}, is at ${d.at}`);
   }
-  // One dock on screen per edge slot (the rest wait behind its tabs), and one floating dock at most.
+  return bad;
+}
+
+/** One dock on screen per edge slot (the rest wait behind its tabs), and one floating dock at most. */
+function onePerPlace(shown: HTMLElement[]): string[] {
   const perPlace = new Map<string, number>();
   for (const a of shown) perPlace.set(a.dataset.dock!, (perPlace.get(a.dataset.dock!) ?? 0) + 1);
-  for (const [place, n] of perPlace)
-    if (n > 1 && place !== "out") bad.push(`${n} docks shown at ${place}`);
-  // A shared-edge strip has exactly one selected tab, and it names the dock it sits in.
+  return [...perPlace]
+    .filter(([place, n]) => n > 1 && place !== "out")
+    .map(([place, n]) => `${n} docks shown at ${place}`);
+}
+
+/** A shared-edge strip has exactly one selected tab, and it names the dock it sits in. */
+function oneSelectedTab(shown: HTMLElement[]): string[] {
+  const bad: string[] = [];
   for (const a of shown) {
     const tabs = [...a.querySelectorAll('[role="tab"]')];
     if (!tabs.length) continue;
     const sel = tabs.filter((t) => t.getAttribute("aria-selected") === "true");
+    const label = a.getAttribute("aria-label");
     if (sel.length !== 1) bad.push(`${a.dataset.pane}: ${sel.length} selected tabs`);
-    else if (sel[0]!.textContent !== a.getAttribute("aria-label"))
-      bad.push(
-        `${a.dataset.pane}: selected tab "${sel[0]!.textContent}" in "${a.getAttribute("aria-label")}"`,
-      );
-  }
-  // The focused dock, if any, is the one marked focused.
-  const focused = jali.get().view.focused;
-  for (const a of asides)
-    if ((a.dataset.focused === "true") !== (a.dataset.pane === focused))
-      bad.push(`${a.dataset.pane}: data-focused disagrees with the view (${focused})`);
-  // A resize handle only for a dock that is shown and not covered.
-  for (const h of root.querySelectorAll<HTMLElement>(".jali-dock-divider")) {
-    const target = root.querySelector<HTMLElement>(
-      `#${CSS.escape(h.getAttribute("aria-controls")!)}`,
-    );
-    if (!target) bad.push(`handle ${h.getAttribute("aria-label")} controls nothing`);
-    else if (target.style.display === "none" || target.inert)
-      bad.push(`handle ${h.getAttribute("aria-label")} for a dock no one can see`);
-    const now = Number(h.getAttribute("aria-valuenow"));
-    const min = Number(h.getAttribute("aria-valuemin"));
-    const max = Number(h.getAttribute("aria-valuemax"));
-    if (!(min <= now && now <= max))
-      bad.push(`handle ${h.getAttribute("aria-label")}: ${min} ≤ ${now} ≤ ${max} fails`);
+    else if (sel[0]!.textContent !== label)
+      bad.push(`${a.dataset.pane}: selected tab "${sel[0]!.textContent}" in "${label}"`);
   }
   return bad;
+}
+
+/** The focused dock, if any, is the one marked focused. */
+function focusMarked(jali: Jali, asides: HTMLElement[]): string[] {
+  const focused = jali.get().view.focused;
+  return asides
+    .filter((a) => (a.dataset.focused === "true") !== (a.dataset.pane === focused))
+    .map((a) => `${a.dataset.pane}: data-focused disagrees with the view (${focused})`);
+}
+
+/** A resize handle only for a dock that is shown and not covered, with its value in range. */
+function handleProblems(root: HTMLElement, h: HTMLElement): string[] {
+  const bad: string[] = [];
+  const label = h.getAttribute("aria-label");
+  const target = root.querySelector<HTMLElement>(
+    `#${CSS.escape(h.getAttribute("aria-controls")!)}`,
+  );
+  if (!target) bad.push(`handle ${label} controls nothing`);
+  else if (target.style.display === "none" || target.inert)
+    bad.push(`handle ${label} for a dock no one can see`);
+  const [now, min, max] = ["aria-valuenow", "aria-valuemin", "aria-valuemax"].map((k) =>
+    Number(h.getAttribute(k)),
+  );
+  if (!(min! <= now! && now! <= max!)) bad.push(`handle ${label}: ${min} ≤ ${now} ≤ ${max} fails`);
+  return bad;
+}
+
+/** What must hold of the drawn docks in every state. */
+function check(jali: Jali, root: HTMLElement): string[] {
+  const asides = [...root.querySelectorAll<HTMLElement>("aside.jali-dock")];
+  const shown = asides.filter((a) => a.style.display !== "none" && a.dataset.zoomed !== "true");
+  const handles = [...root.querySelectorAll<HTMLElement>(".jali-dock-divider")];
+  return [
+    ...drawnOnce(jali, asides),
+    ...maximisedPlace(jali, asides),
+    ...onePerPlace(shown),
+    ...oneSelectedTab(shown),
+    ...focusMarked(jali, asides),
+    ...handles.flatMap((h) => handleProblems(root, h)),
+  ];
 }
 
 function setup() {
