@@ -2758,3 +2758,10 @@ who has read one example finds their way in another, and can tell what a part ma
 - **Moving between edges:** header position menu + ⌘K commands + free header pointer-dragging while floating. Drag-to-edge drop zones deferred to a follow-up.
 - **Shared-edge tabs:** two or more open docks at the same edge share that edge's slot as an accessible tab strip (`role="tablist"`, roving arrows).
 - **Opt-in bundle & CSS:** `docks()` and `dock()` ship from `jali-layout/docks` with opt-in `jali-layout/docks.css` and `docksEn` feature messages, so apps that do not import `jali-layout/docks` ship zero bytes of dock engine, React chrome, messages, or CSS. Core and React budgets in `tooling/size.mjs` moved by ~0.4–0.5 KB (core) and ~0.05 KB (React, keeping ~1% headroom across OS zlib builds: `bare` 64.7 / 27.3 KB, `headless` 58.3 KB, `+docks` 69.1 / 29.7 / 7.0 KB) to cover `createJali({ inset })`, the `dock` part entry, and optional `env.docks` / `docks.layer` hooks; CSS budgets for existing scenarios stayed unchanged.
+
+## 12 Dec 2026 · Docks size budgets (#126)
+
+The owner approved these gzip limits for the `+docks` scenario on 12 December 2026.
+Core goes from 69.1 to 72.6 KB, React from 29.7 to 32.5 KB and CSS from 7.0 to 7.4 KB.
+The increases cover docks around curated pages, separate width and height settings, and
+measurement and layout updates when a page header changes height. Other scenarios keep their limits.
