@@ -46,6 +46,9 @@ export interface Placement {
   divider?: { share: number; y: number; height: number };
 }
 
+export const pageInsets = (m: ModelGeometry, page: boolean) =>
+  page ? m.docks?.paneInset : undefined;
+
 export function screenSize(area: PlacementInput["area"], inset: number, edges?: EdgeInsets) {
   return {
     width: area.width + (edges ? edges.left + edges.right : inset * 2),
@@ -55,7 +58,7 @@ export function screenSize(area: PlacementInput["area"], inset: number, edges?: 
 
 function innerBox(m: ModelGeometry, area: PlacementInput["area"], page: boolean): LayoutBox {
   const { inset } = m.env.spacing;
-  const edges = page ? m.docks?.paneInset : undefined;
+  const edges = pageInsets(m, page);
   if (m.onePane) {
     // On a phone, page tabs replace the pane switcher.
     const top = page ? 0 : SWITCHER_H;
@@ -65,8 +68,8 @@ function innerBox(m: ModelGeometry, area: PlacementInput["area"], page: boolean)
   const mid = page ? undefined : m.docks?.middle;
   if (mid) return { left: inset + mid.x, top: inset + mid.y, width: mid.width, height: mid.height };
   return {
-    left: edges?.left ?? inset,
-    top: edges?.top ?? inset,
+    left: edges ? edges.left : inset,
+    top: edges ? edges.top : inset,
     width: area.width,
     height: area.height,
   };

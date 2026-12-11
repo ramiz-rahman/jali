@@ -21,7 +21,7 @@ import type {
 import { PHONE_BELOW, titleOf, type Env } from "../env";
 import type { DocksLayout } from "../docks/types";
 import { foldPair, stackPair, type Hinge, type StackPair } from "../present/stack";
-import { placement, screenSize } from "../present/placement";
+import { pageInsets, placement, screenSize } from "../present/placement";
 import { currentPane } from "../present/frames";
 import { sameRef } from "../layout/ops/ref";
 import { own } from "../own";
@@ -452,7 +452,7 @@ export function publicModel(env: Env) {
       screen: {
         x: 0,
         y: 0,
-        ...screenSize(area, env.spacing.inset, s.page ? m.docks?.paneInset : undefined),
+        ...screenSize(area, env.spacing.inset, pageInsets(m, !!s.page)),
       },
       bleed: placed.bleed,
       inner: placed.inner,
