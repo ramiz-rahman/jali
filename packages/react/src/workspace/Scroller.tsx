@@ -1,3 +1,4 @@
+import { reducedMotion } from "./motion";
 /**
  * Rows that scroll sideways (`row({ scroll: "x" }, …)`, docs/research/scrolling-rows.md), on screen.
  *
@@ -24,9 +25,6 @@ import { useStore } from "../state/context";
 import { STRIP_VIEWPORT } from "../dom/port";
 
 type Store = ReturnType<typeof useStore>;
-
-const reducedMotion = () =>
-  typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * A row that scrolls: its window, the content inside it that the browser scrolls, and its own chrome. `children` are

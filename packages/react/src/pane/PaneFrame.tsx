@@ -7,14 +7,7 @@ import {
   type Chrome,
 } from "@jali/core/adapter";
 import type { NodeId, PaneNode } from "@jali/core";
-import {
-  memo,
-  useMemo,
-  useRef,
-  type CSSProperties,
-  type KeyboardEvent,
-  type RefObject,
-} from "react";
+import { memo, useMemo, useRef, type CSSProperties, type KeyboardEvent } from "react";
 import { focusOnEnter, PaneOutlet, usePaneParts } from "./content";
 import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
 import { useCan, useUi } from "../state/select";
@@ -86,7 +79,8 @@ function paneStyle({ rect, hidden }: Frame, full: boolean): CSSProperties {
  * again. The panes it covers stay in sight under it until it has grown; restoring is at once. Not from a row that
  * scrolls, whose rect is along its content rather than where it shows.
  */
-function useGrow(el: RefObject<HTMLElement | null>, frame: Frame) {
+function useGrow(frame: Frame) {
+  const el = useRef<HTMLElement>(null);
   const last = useRef(frame);
   useIsomorphicLayoutEffect(() => {
     // The section is always there (hidden is display: none), and on mount `was` is `frame`, which plays nothing.
@@ -94,15 +88,18 @@ function useGrow(el: RefObject<HTMLElement | null>, frame: Frame) {
     const { x, y, width, height } = was.rect;
     const { rect, covered } = frame;
     last.current = frame;
+    const pane = el.current!;
+    if (pane.inert !== covered) pane.inert = covered;
     if (frame.zoomed && !was.zoomed && !was.covered && !was.hidden && was.strip === undefined)
-      play(el.current!, {
+      play(pane, {
         clipPath: [
           `inset(${y}px ${rect.width - x - width}px ${rect.height - y - height}px ${x}px)`,
           "inset(-3rem)",
         ],
       });
-    else if (covered && !was.covered) play(el.current!, { visibility: ["visible", "visible"] });
-  }, [el, frame]);
+    else if (covered && !was.covered) play(pane, { visibility: ["visible", "visible"] });
+  }, [frame]);
+  return el;
 }
 
 function paneClass(
@@ -211,9 +208,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
     const store = useStore();
     const { value, menu, parts } = useFrameValue(frame, chrome);
     const { face, narrow } = value;
-    const el = useRef<HTMLElement | null>(null);
-    const coveredRef = useInert(covered, el);
-    useGrow(el, frame);
+    const coveredRef = useGrow(frame);
     const isDragged = useUi((s) => s.dnd?.dragged === node.id);
     const { role, origin, boundary, badge } = usePagePlace(store, node);
     const named = useWorkspaceLabel();
