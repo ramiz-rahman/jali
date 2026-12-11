@@ -290,7 +290,10 @@ function tucksBack(r: Putting, entry: Closed): Layout {
       home = idOf(r, t.home);
     const free = !tucks.some((u) => [u.pane, u.home].includes(pane) || u.pane === home);
     if (paneAt(r, pane) && paneAt(r, home) && parent(r.next.root, pane)?.type !== "stack" && free)
-      tucks = withTuck(tucks, pane, home);
+      // Back in its turn among its home's tucks (replay goes by seq): at its own seq while no tuck took it since.
+      tucks = tucks.some((u) => u.seq === t.seq)
+        ? withTuck(tucks, pane, home)
+        : [...tucks, { pane, home, seq: t.seq }].sort((a, b) => a.seq - b.seq);
   }
   return tucks !== o.tucks ? withOverlay(r.next, { ...o, tucks }) : r.next;
 }

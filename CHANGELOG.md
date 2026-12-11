@@ -16,7 +16,7 @@ A pull request that changes something people will notice adds a line under **Unr
 - Focus never lands on a pane that isn't on screen: opening a pane here, following a link, undo, Close tabs and merging into a folded group each show the pane they focus, and a new link whose source folds behind it is focused (#133).
 - A pane taller than the room folds only what it must, not every pane into one tab group (#134).
 - `swapWithNext` refuses a pane that isn't on screen, rather than swapping two unrelated panes (#135).
-- Undoing a close puts the layout back exactly: the neighbour's reset size, and a row that scrolls (#136).
+- Undoing a close puts the layout back exactly: the neighbour's reset size, a row that scrolls, and a tucked pane's turn among its home's tabs (#136).
 
 ## 0.3.1 · 8 Dec 2026
 

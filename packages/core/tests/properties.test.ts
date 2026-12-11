@@ -318,7 +318,20 @@ describe("properties", () => {
           }
         },
       ),
-      runs(100),
+      // Two panes tucked into one home, then the first closed: undo puts it back in its turn, not after the second.
+      {
+        ...runs(100),
+        examples: [
+          [
+            1,
+            [
+              ["tuck", 129210989],
+              ["tuck", 0],
+            ],
+            1862270954,
+          ],
+        ],
+      },
     );
   }, 60_000);
 
