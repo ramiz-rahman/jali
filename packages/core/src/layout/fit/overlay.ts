@@ -149,6 +149,13 @@ export function links(root: Projected): (pane: Projected) => string | undefined 
   const ids = new Set(allPanes(root).map((p) => p.id));
   return (p) => (p.pane!.linkedTo && ids.has(p.pane!.linkedTo) ? p.pane!.linkedTo : undefined);
 }
+/** Adjacent slots, preferring an existing automatic group. */
+function neighbours(displayed: Projected[], choice: Projected) {
+  const at = displayed.indexOf(choice);
+  return [displayed[at - 1], displayed[at + 1]]
+    .filter((n): n is Projected => !!n)
+    .sort((a, b) => Number(b.type === "auto") - Number(a.type === "auto"));
+}
 /**
  * Where a folded slot may go, best first. First the rule's home: the slot it was opened from, else a slot opened from
  * it, else (unlinked) its nearest neighbour, preferring an automatic group. After it, the other places it could
@@ -158,7 +165,6 @@ export function links(root: Projected): (pane: Projected) => string | undefined 
 export function foldHomes(root: Projected, choice: Projected): Projected[] {
   const displayed = slots(root);
   const panes = allPanes(root);
-  const linkOf = links(root);
   const slotFor = slotOf(displayed);
   const own = allPanes(choice);
   const members = new Set(own.map((p) => p.id));
@@ -166,15 +172,12 @@ export function foldHomes(root: Projected, choice: Projected): Projected[] {
     const s = id && !members.has(id) ? slotFor.get(id) : undefined;
     return s !== choice ? s : undefined;
   };
-  const sources = own.map((p) => outside(linkOf(p))).filter((s): s is Projected => !!s);
+  const sources = own.map((p) => outside(p.pane!.linkedTo)).filter((s): s is Projected => !!s);
   const details = panes
-    .filter((p) => !members.has(p.id) && members.has(linkOf(p) ?? ""))
+    .filter((p) => !members.has(p.id) && members.has(p.pane!.linkedTo ?? ""))
     .map((p) => slotFor.get(p.id)!);
   // Unlinked (or only linked within itself): nearest neighbour, preferring an existing automatic stack.
-  const at = displayed.indexOf(choice);
-  const near = [displayed[at - 1], displayed[at + 1]].filter((n): n is Projected => !!n);
-  const nearest = [...near].sort((a, b) => Number(b.type === "auto") - Number(a.type === "auto"));
-  return [...new Set([...sources, ...details, ...nearest, ...near])];
+  return [...new Set([...sources, ...details, ...neighbours(displayed, choice)])];
 }
 export function foldSlot(
   root: Projected,
@@ -191,17 +194,10 @@ export function foldSlot(
     return n.children.includes(choice) ? n : n.children.map(owner).find(Boolean);
   }
   const parent = owner(root)!;
-  const members = new Set(allPanes(choice).map((p) => p.id));
-  const outside = (id: string | undefined) =>
-    id && !members.has(id) ? displayed.find((s) => s !== choice && contains(s, id)) : undefined;
-  let home = explicitHome ? outside(explicitHome) : (to ?? foldHomes(root, choice)[0]);
-  if (!home) {
-    // A tuck whose home is gone: the nearest neighbour, preferring an existing automatic stack.
-    const at = displayed.indexOf(choice);
-    const near = [displayed[at - 1], displayed[at + 1]].filter((n): n is Projected => !!n);
-    near.sort((a, b) => Number(b.type === "auto") - Number(a.type === "auto"));
-    home = near[0]!;
-  }
+  const home = explicitHome
+    ? (displayed.find((s) => s !== choice && contains(s, explicitHome)) ??
+      neighbours(displayed, choice)[0]!)
+    : (to ?? foldHomes(root, choice)[0]!);
   const pair =
     displayed.indexOf(choice) < displayed.indexOf(home) ? [choice, home] : [home, choice];
   const group = auto(pair, fit, order, home, home.type === "auto" ? home.active : home.id);
@@ -211,7 +207,7 @@ export function foldSlot(
   const sameParent = parent.children.includes(home);
   root = removeSlot(root, choice.id)!;
   function replace(n: Projected): Projected {
-    if (n.id === home!.id) {
+    if (n.id === home.id) {
       if (!sameParent) {
         group.size = n.size;
         group.userSized = n.userSized;
