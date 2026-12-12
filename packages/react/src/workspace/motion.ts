@@ -37,13 +37,14 @@ export const reducedMotion = () =>
  *  reduced motion, without Web Animations, or with a token the browser can't read: a theme's typo stills it, as it
  *  would a CSS transition, rather than throwing in a commit. */
 export function play(el: HTMLElement, keyframes: PropertyIndexedKeyframes) {
-  if (!el.animate || reducedMotion()) return;
+  if (reducedMotion()) return;
   const s = getComputedStyle(el);
   const d = s.getPropertyValue("--jali-duration");
   try {
-    el.animate(keyframes, {
+    const animation = el.animate?.(keyframes, {
       duration: parseFloat(d) * (d.includes("ms") ? 1 : 1e3),
       easing: s.getPropertyValue("--jali-ease"),
     });
+    return () => animation?.cancel();
   } catch {}
 }
