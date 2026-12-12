@@ -255,10 +255,23 @@ describe("properties", () => {
           }
         },
       ),
-      // Undo a tuck after a merge changes the active tab of the restored pane.
+      // Undo a tuck after a merge changes the active tab of the restored pane. A pane opened while the room had no
+      // height, then the room grown just past a fold: the refit keeps the focused pane in front.
       {
         ...runs(150),
-        examples: [[1, "ltr", [["autoLayout"], ["tuck", 3], ["mergeInto", 0, 3], ["undo"]]]],
+        examples: [
+          [1, "ltr", [["autoLayout"], ["tuck", 3], ["mergeInto", 0, 3], ["undo"]]],
+          [
+            2,
+            "ltr",
+            [
+              ["area", 585.9999999, 0],
+              ["split", 0],
+              ["openBeside", 1293090159, 0, "left", false],
+              ["area", 600, 415.9999999],
+            ],
+          ],
+        ],
       },
     );
   }, 60_000);
