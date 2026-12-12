@@ -7,7 +7,7 @@
  * reported only, never gated.
  *
  *   node tooling/size.mjs              every scenario, with the budget check
- *   node tooling/size.mjs minimal      one scenario (the peers are named dockview, flexlayout, mosaic, resizable-panels)
+ *   node tooling/size.mjs minimal      one scenario (peers include dockview, flexlayout, mosaic, workspace, resizable-panels)
  *   node tooling/size.mjs --modules    also list the source files of @jali/* each scenario ships, largest first
  *   node tooling/size.mjs --json       the numbers as JSON
  */
@@ -47,11 +47,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Raised on 10 Dec 2026 (Phase 1 fixes, flagged for the owner): the hold that lets a Header sized in script settle,
 // its slow-echo backstop and J107 live in DocksLayer, so only `+docks` React grew (31.5 -> 32.1 shipped, budget 32.5).
 const BUDGETS = {
-  bare: { core: 64.7, react: 27.3, css: 6.8, phosphor: 0 },
+  persisted: { core: 65.1, react: 27.2, css: 6.8, phosphor: 0 },
+  bare: { core: 64.5, react: 27.1, css: 6.8, phosphor: 0 },
   minimal: { core: 69.0, react: 27.3, css: 6.8, phosphor: 0 },
   full: { core: 77.7, react: 32.1, css: 8.9, phosphor: 1.7 },
   "own-icons": { core: 70.7, react: 30.4, css: 8.9, phosphor: 0 },
-  headless: { core: 58.3 },
+  headless: { core: 58.2 },
   layout: { core: 12.2 },
   "+url": { core: 69.0, react: 27.3, css: 6.8 },
   "+palette": { core: 65.2, react: 28.3, css: 7.5 },
@@ -76,7 +77,8 @@ const FEATURE_FILES = {
   ],
   palette: ["react/src/dialogs/Palette.tsx"],
   settings: ["react/src/dialogs/Settings.tsx"],
-  chooser: ["react/src/dialogs/Chooser.tsx"],
+  chooser: ["react/src/dialogs/Chooser.tsx", "core/src/actions/merge-targets.ts"],
+  persist: ["core/src/features/persist-layout.ts"],
   rename: ["react/src/pane/RenameField.tsx", "core/src/features/rename.ts"],
   popOut: ["react/src/features/pop-out.ts", "core/src/features/pop-out.ts"],
   pressed: ["react/src/features/pressed.ts", "core/src/features/pressed.ts"],
@@ -146,6 +148,7 @@ const FEATURE_SCENARIOS = {
 const SCENARIOS = {
   // The floor: one kind, a starting layout, no feature, no curated page, no launcher.
   bare: { entry: "bare.tsx", budget: BUDGETS.bare, mustNotShip: without() },
+  persisted: { entry: "persisted.tsx", budget: BUDGETS.persisted, mustNotShip: without("persist") },
   // examples/minimal without its fonts: the floor and the address (`urlSync()`).
   minimal: { entry: "minimal.tsx", budget: BUDGETS.minimal, mustNotShip: without("url") },
   // Every feature: defaultFeatures(), rename and pop out, a curated page, presets, a launcher, host commands and hooks.
@@ -222,16 +225,17 @@ function featureEntry(name) {
   return file;
 }
 
-// The peers: the smallest real layout each library supports (two panes side by side, resizable; tabs where it has
-// them), its own stylesheet if it ships one, in tooling/size/peers/. Versions are pinned in tooling/package.json.
+// Two groups side by side, except Workspace which mirrors the persisted example.
+// Versions are pinned in tooling/package.json. Each example imports its own styles.
 // Reported, never gated: no budget, and nothing here can fail the run (docs/DECISIONS.md, "Stabilisation step 8").
 const PEERS = {
   dockview: { entry: "peers/dockview.tsx", label: "Dockview", pkg: "dockview-react" },
   flexlayout: { entry: "peers/flexlayout.tsx", label: "FlexLayout", pkg: "flexlayout-react" },
   mosaic: { entry: "peers/mosaic.tsx", label: "react-mosaic", pkg: "react-mosaic-component" },
+  workspace: { entry: "peers/workspace.tsx", label: "Workspace", pkg: "react-resizable-panels" },
   "resizable-panels": {
     entry: "peers/resizable-panels.tsx",
-    label: "react-resizable-panels",
+    label: "Panel Group",
     pkg: "react-resizable-panels",
   },
 };
@@ -380,7 +384,7 @@ if (asJson) {
 } else {
   const cols = ["core", "react", "css", "phosphor", "react_dom", "app"];
   const head = ["scenario", "jali (core)", "jali (react)", "css", "phosphor", "react-dom", "app"];
-  console.log("Minified / gzipped KB, per package (budget on gzipped, in brackets)\n");
+  console.log("Minified / gzipped KiB, per package (budget on gzipped, in brackets)\n");
   console.log(head.map((h, i) => (i ? h.padStart(20) : h.padEnd(12))).join(""));
   for (const [name, { parts, budget, over }] of Object.entries(results)) {
     const cells = cols.map((c) => {
@@ -393,14 +397,12 @@ if (asJson) {
   }
   if (Object.keys(peers).length) {
     const rows = [
-      ...["minimal", "full"]
+      ...["bare", "persisted", "minimal", "full"]
         .filter((n) => results[n])
         .map((n) => [`Jali ${n}`, "", ...jaliShare(results[n])]),
       ...Object.values(peers).map((p) => [p.label, p.version, ...peerShare(p)]),
     ];
-    console.log(
-      "\nThe same layout with each peer (not gated): gzipped KB of the library's JS and CSS",
-    );
+    console.log("\nProduction examples (different layouts), gzipped KiB of library JS and CSS");
     console.log("(its dependencies counted, React and the app's few lines not)\n");
     console.log(
       "library".padEnd(26) +

@@ -1,5 +1,5 @@
-/** Size scenario, a peer: react-resizable-panels. Two panels side by side with a draggable separator. The library
- *  has no tabs and ships no stylesheet. Reported by tooling/size.mjs, never gated. */
+/** Size scenario, a peer: react-resizable-panels. Two panels side by side with a draggable separator. This measures
+ *  Group alone. The tabbed Workspace is measured separately. Reported by tooling/size.mjs, never gated. */
 import { createRoot } from "react-dom/client";
 import { Group, Panel, Separator } from "react-resizable-panels";
 
