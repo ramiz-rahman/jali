@@ -1,7 +1,28 @@
 import type { NodeId } from "../layout/types";
-import type { Snapshot } from "../state/commit/outcome";
+import { refuse, type Snapshot } from "../state/commit/outcome";
 import { messagesOf } from "../state/messages";
-import { destinations } from "./tabs";
+import { uses, type Step } from "./step";
+
+/** Checking the command needs only ids. The chooser builds labels when it opens. */
+function destinations(m: Snapshot["m"], source: NodeId) {
+  const own = m.stackOf(source);
+  return m.flatVisible.filter((id) => id !== source && !own?.children.some((c) => c.id === id));
+}
+
+/** ⌘K "Add to tabs of…" (with `chooser()`): the chooser opens on pane `id`'s targets (default: the focused pane). */
+export const openMergeChooser: Step<[NodeId?]> = {
+  check: (x, id = x.s.view.focused) =>
+    !id
+      ? refuse("unavailable")
+      : destinations(x.m, id).length
+        ? undefined
+        : refuse("nothing-to-do"),
+  control: uses("move"),
+  run: ({ s }, id = s.view.focused!) => ({
+    op: "patch",
+    patch: { chooser: { kind: "merge", source: id } },
+  }),
+};
 
 /** A pane or stack the focused pane can join as a tab, by title. */
 export interface MergeTarget {

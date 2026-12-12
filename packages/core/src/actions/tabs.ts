@@ -8,27 +8,6 @@ import { say } from "../state/messages";
 
 const unzoomed = core.tree.unzoom;
 
-/** Checking the command needs only ids. The chooser builds labels when it opens. */
-export function destinations(m: Snapshot["m"], source: NodeId) {
-  const own = m.stackOf(source);
-  return m.flatVisible.filter((id) => id !== source && !own?.children.some((c) => c.id === id));
-}
-
-/** ⌘K "Add to tabs of…" (with `chooser()`): the chooser opens on pane `id`'s targets (default: the focused pane). */
-export const openMergeChooser: Step<[NodeId?]> = {
-  check: (x, id = x.s.view.focused) =>
-    !id
-      ? refuse("unavailable")
-      : destinations(x.m, id).length
-        ? undefined
-        : refuse("nothing-to-do"),
-  control: uses("move"),
-  run: ({ s }, id = s.view.focused!) => ({
-    op: "patch",
-    patch: { chooser: { kind: "merge", source: id } },
-  }),
-};
-
 /** Merge without dragging (WCAG 2.5.7): the pane joins `into`'s stack as a tab. Same op as a centre drop in tab mode. */
 export const mergeInto: Step<[NodeId, PaneTarget]> = {
   check(x, source, into) {

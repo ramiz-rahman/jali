@@ -13,9 +13,8 @@
  *  - `parts`: what the framework adapter renders for it (React's palette, settings panel, rename field), by name. The
  *    core never reads them: the adapter that made them reads them through its own typed map (`partsReader`).
  *
- * Steps and commands are not a feature's: the few a feature needs (`dialogs.openPalette`, `startRename`, "Rename pane",
- * "Pop out pane") stay in core's tables, at a few bytes each, so their ids, keys and order are Jali's one list. Steps
- * are refused as `"unavailable"` without their feature, and its commands are listed only with it.
+ * The central tables keep step names, arguments, command ids and ordering. A feature can supply the implementation
+ * of a step as a service. Without that feature, the step refuses with `"unavailable"` and its command is omitted.
  */
 import type { Env } from "../env";
 import type { LayoutInput } from "../layout/build";
@@ -54,6 +53,12 @@ export interface Feature {
 
 /** What features give the core itself, by name: each typed, so the core calls a service it knows the shape of. */
 export interface FeatureServices {
+  /** Restore a free layout from a link, including the app's private parameters. */
+  readonly arrive?: { run: typeof import("../url/arrive").arrive };
+  /** Open the chooser on an app's items. */
+  readonly choose?: { run: typeof import("../actions/choose").choose };
+  /** Offer other visible panes and stacks as tab destinations. */
+  readonly openMergeChooser?: typeof import("../actions/merge-targets").openMergeChooser;
   /** Pop out's window (`popOut()`): "Pop out pane" asks it whether it can, and opens and closes it. */
   readonly popOutWindow?: PopOutWindow;
   /** Local layout persistence (`persistLayout()`): the saved layout for a preset, if any. */

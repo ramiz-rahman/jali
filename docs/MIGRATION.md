@@ -1,3 +1,13 @@
+# Unreleased
+
+## Optional steps in custom adapters
+
+Apps using the standard React adapter need no changes. If you call the store through `jali-layout/adapter`,
+`store.actions.arrive` now requires `urlSync()` and `store.actions.openMergeChooser` requires `chooser()`
+(or the adapter's `chooserFeature()`). Without the corresponding feature, both `can` and the action return
+`{ ok: false, reason: "unavailable" }`. For restoring a layout from your own storage, use `jali.setLayout`.
+A custom URL writer still receives the layout with private parameters removed.
+
 # Migrating to 0.3.0
 
 From 0.2.0. Nothing changes for an app that imports `jali-layout`, `jali-layout/react` and the feature entries.
