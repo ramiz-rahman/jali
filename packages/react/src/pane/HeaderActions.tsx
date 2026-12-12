@@ -11,7 +11,7 @@ import {
   type PaneButton,
 } from "@jali/core/adapter";
 import type { NodeId } from "@jali/core";
-import type { ReactElement } from "react";
+import type { MouseEventHandler, ReactElement } from "react";
 import { useJaliIcons } from "../icons/context";
 import { useDerived, useUi } from "../state/select";
 import { useStore } from "../state/context";
@@ -146,147 +146,95 @@ export function HeaderActions() {
   // ⋯ when the menu has more than the buttons: everything allowed is always one click away, on touch too.
   const more = commands > 0 || menuMore;
   if (!buttons.length && !more) return null;
-  const button = (b: PaneButton) => {
+  function action(
+    name: "zoom" | "fullscreen" | "popout" | "close" | "menu" | "tuck",
+    Icon: typeof icon.close,
+    label: string,
+    tip: string,
+    onClick: MouseEventHandler<HTMLButtonElement>,
+    pressed?: boolean,
+  ) {
+    return (
+      <button
+        type="button"
+        key={name}
+        className={`jali-icon-btn jali-act-${name} jali-pane-action`}
+        data-action={name}
+        aria-label={label}
+        aria-pressed={pressed}
+        aria-haspopup={name === "menu" ? "menu" : undefined}
+        // Reachable when it can't tuck, so its reason can be read.
+        aria-disabled={(name === "tuck" && !home) || undefined}
+        title={tip}
+        onClick={onClick}
+      >
+        <Icon {...ICON.header} aria-hidden />
+      </button>
+    );
+  }
+  function toggle(
+    name: "zoom" | "fullscreen",
+    key: "restore" | "maximise" | "exitFullScreen" | "fullScreen",
+    on: boolean,
+    run: () => void,
+  ) {
+    const binding = on ? keymap.format(ESCAPE) : keymap.label(`pane.${name}`);
+    return action(name, icon[key], t[key](title), keys.withKeys(t[`${key}Tip`], binding), run, on);
+  }
+  const all = buttons.map((b) => {
     switch (b) {
       case "tuck":
-        return (
-          <button
-            type="button"
-            key={b}
-            className="jali-icon-btn jali-act-tuck jali-pane-action"
-            data-action="tuck"
-            aria-label={home ? tuckLabel : t.tuck(title)}
-            title={tuckLabel}
-            // Reachable when it can't tuck, so its reason (the name and tooltip) can be read.
-            aria-disabled={!home || undefined}
-            onClick={() => home && actions.tuck(id)}
-          >
-            <icon.tuck {...ICON.header} aria-hidden />
-          </button>
+        return action(
+          b,
+          icon.tuck,
+          home ? tuckLabel : t.tuck(title),
+          tuckLabel,
+          () => home && actions.tuck(id),
         );
       case "maximise":
-        return <ZoomButton key={b} id={id} title={title} zoomed={zoomed} />;
+        return toggle("zoom", zoomed ? "restore" : "maximise", zoomed, () =>
+          actions.toggleZoom(id),
+        );
       case "fullScreen":
-        return <FullScreenButton key={b} id={id} title={title} />;
+        return toggle("fullscreen", full ? "exitFullScreen" : "fullScreen", full, () =>
+          actions.toggleFullScreen(id),
+        );
       case "popOut":
-        return (
-          <button
-            type="button"
-            key={b}
-            className="jali-icon-btn jali-act-popout jali-pane-action"
-            data-action="popout"
-            aria-label={popped ? t.bringBackPane(title) : t.popOut(title)}
-            aria-pressed={popped}
-            title={popped ? t.bringBack : t.popOutTip}
-            // The menu's own action (pane/actions.ts), so the button and ⋯ can't disagree on what it does.
-            onClick={() => {
-              const item = popOutItem(store, id, pop);
-              if (item) chooseMenuItem(store, id, item);
-            }}
-          >
-            <icon.popOut {...ICON.header} aria-hidden />
-          </button>
+        return action(
+          "popout",
+          icon.popOut,
+          popped ? t.bringBackPane(title) : t.popOut(title),
+          popped ? t.bringBack : t.popOutTip,
+          () => {
+            const item = popOutItem(store, id, pop);
+            if (item) chooseMenuItem(store, id, item);
+          },
+          popped,
         );
       case "close":
-        return (
-          <button
-            type="button"
-            key={b}
-            className="jali-icon-btn jali-act-close jali-pane-action"
-            data-action="close"
-            onClick={() => actions.close(id)}
-            aria-label={t.close(title)}
-            title={keys.withKeys(closeHint, keymap.label("pane.close"))}
-          >
-            <icon.close {...ICON.header} aria-hidden />
-          </button>
+        return action(
+          b,
+          icon.close,
+          t.close(title),
+          keys.withKeys(closeHint, keymap.label("pane.close")),
+          () => actions.close(id),
         );
     }
-  };
-  const all = buttons.map(button);
-  // ⋯ sits before Close.
+  });
   if (more)
     beforeClose(
       all,
       buttons,
-      <button
-        type="button"
-        key="menu"
-        className="jali-icon-btn jali-act-menu jali-pane-action"
-        data-action="menu"
-        aria-label={t.menu(title)}
-        aria-haspopup="menu"
-        title={keys.withKeys(t.menuTip, "Shift+F10")}
-        onClick={(e) =>
-          openMenu(
-            { pane: id, ...menuAt(e.currentTarget, store.get().dir, { end: true }) },
-            e.currentTarget,
-          )
-        }
-      >
-        <icon.menu {...ICON.header} aria-hidden />
-      </button>,
+      action("menu", icon.menu, t.menu(title), keys.withKeys(t.menuTip, "Shift+F10"), (e) =>
+        openMenu(
+          { pane: id, ...menuAt(e.currentTarget, store.get().dir, { end: true }) },
+          e.currentTarget,
+        ),
+      ),
     );
   return (
     <div className="jali-pane-actions" data-count={all.length} style={style}>
       {all}
     </div>
-  );
-}
-
-function ZoomButton({ id, title, zoomed }: { id: string; title: string; zoomed: boolean }) {
-  const icon = useJaliIcons();
-  const { actions, messages } = useStore();
-  const keymap = useKeymap();
-  const { pane: t, keys } = messages;
-  return (
-    <button
-      type="button"
-      className="jali-icon-btn jali-act-zoom jali-pane-action"
-      data-action="zoom"
-      onClick={() => actions.toggleZoom(id)}
-      aria-label={zoomed ? t.restore(title) : t.maximise(title)}
-      aria-pressed={zoomed}
-      title={
-        zoomed
-          ? keys.withKeys(t.restoreTip, keymap.format(ESCAPE))
-          : keys.withKeys(t.maximiseTip, keymap.label("pane.zoom"))
-      }
-    >
-      {zoomed ? (
-        <icon.restore {...ICON.header} aria-hidden />
-      ) : (
-        <icon.maximise {...ICON.header} aria-hidden />
-      )}
-    </button>
-  );
-}
-
-function FullScreenButton({ id, title }: { id: string; title: string }) {
-  const icon = useJaliIcons();
-  const { actions, messages } = useStore();
-  const keymap = useKeymap();
-  const full = useUi((s) => s.fullScreen === id);
-  const { pane: t, keys } = messages;
-  return (
-    <button
-      type="button"
-      className="jali-icon-btn jali-act-fullscreen jali-pane-action"
-      data-action="fullscreen"
-      onClick={() => actions.toggleFullScreen(id)}
-      aria-label={full ? t.exitFullScreen(title) : t.fullScreen(title)}
-      aria-pressed={full}
-      title={
-        full
-          ? keys.withKeys(t.exitFullScreenTip, keymap.format(ESCAPE))
-          : keys.withKeys(t.fullScreenTip, keymap.label("pane.fullscreen"))
-      }
-    >
-      {full ? (
-        <icon.exitFullScreen {...ICON.header} aria-hidden />
-      ) : (
-        <icon.fullScreen {...ICON.header} aria-hidden />
-      )}
-    </button>
   );
 }

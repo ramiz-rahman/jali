@@ -5,7 +5,7 @@ import { decodeRef, encodeRef } from "../src/url/search";
 import { createKeyHandler } from "../src/commands/keyboard";
 import { commandDefsOf, runCommand } from "../src/commands/registry";
 import { formatChord, parseKeys } from "../src/commands/format";
-import { mergeTargets } from "../src/actions/tabs";
+import { mergeTargets } from "../src/actions/merge-targets";
 import { openPaneFor } from "../src/actions/open";
 import { dropText } from "../src/state/messages";
 import { POLICY } from "../src/state/commit/policy";
@@ -228,6 +228,13 @@ describe("merge and unmerge without dragging", () => {
     actions.preset("order-chain");
     actions.focus("customer");
     expect(mergeTargets(store.snapshot()).map((t) => t.id)).toEqual(["orders", "order"]);
+  });
+  it("excludes a hidden source tab's own stack from the chooser", () => {
+    actions.preset("order-chain");
+    actions.mergeInto("customer", "orders");
+    expect(mergeTargets(store.snapshot(), "orders").map((t) => t.id)).toEqual(["order"]);
+    actions.mergeInto("order", "customer");
+    expect(mergeTargets(store.snapshot(), "orders")).toEqual([]);
   });
   it("⌘K ⌘G opens the chooser; mergeInto adds the pane as a tab", () => {
     actions.preset("order-chain");

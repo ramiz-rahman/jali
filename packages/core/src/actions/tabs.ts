@@ -4,49 +4,24 @@ import type { NodeId } from "../layout/types";
 import { refuse, type Outcome, type Snapshot } from "../state/commit/outcome";
 import { paneFor, type PaneTarget } from "./public";
 import { uses, type Step } from "./step";
-import { messagesOf, say } from "../state/messages";
+import { say } from "../state/messages";
 
 const unzoomed = core.tree.unzoom;
 
-/** A pane or stack the focused pane can join as a tab, by title. */
-export interface MergeTarget {
-  id: NodeId;
-  label: string;
-  hint: string;
-}
-
-/** Panes and stacks on screen that `source` can join. Excludes itself and its own stack. */
-export function mergeTargets({ s, m, env }: Snapshot, source = s.view.focused): MergeTarget[] {
-  if (!source) return [];
+/** Checking the command needs only ids. The chooser builds labels when it opens. */
+export function destinations(m: Snapshot["m"], source: NodeId) {
   const own = m.stackOf(source);
-  return m.flat.panes.flatMap((b): MergeTarget[] => {
-    if (b.hidden || b.id === source || own?.children.some((c) => c.id === b.id)) return [];
-    const st = m.stackOf(b.id);
-    if (st)
-      return [
-        {
-          id: b.id,
-          label: st.children.map((c) => env.kinds.title(c.ref)).join(" · "),
-          hint: messagesOf(m).chooser.stackHint(st.children.length),
-        },
-      ];
-    const p = m.pane(b.id);
-    return p
-      ? [
-          {
-            id: b.id,
-            label: env.kinds.title(p.ref),
-            hint: env.kinds.isTransient(p.ref) ? messagesOf(m).chooser.newPaneHint : p.ref.kind,
-          },
-        ]
-      : [];
-  });
+  return m.flatVisible.filter((id) => id !== source && !own?.children.some((c) => c.id === id));
 }
 
 /** ⌘K "Add to tabs of…" (with `chooser()`): the chooser opens on pane `id`'s targets (default: the focused pane). */
 export const openMergeChooser: Step<[NodeId?]> = {
   check: (x, id = x.s.view.focused) =>
-    !id ? refuse("unavailable") : mergeTargets(x, id).length ? undefined : refuse("nothing-to-do"),
+    !id
+      ? refuse("unavailable")
+      : destinations(x.m, id).length
+        ? undefined
+        : refuse("nothing-to-do"),
   control: uses("move"),
   run: ({ s }, id = s.view.focused!) => ({
     op: "patch",
