@@ -73,7 +73,12 @@ function keptReportMaps(_env: Env, prev: UiState, next: UiState): UiState {
 function refitLayout(env: Env, s: UiState): UiState {
   const known = env.kinds.registry();
   if (!core.tree.panes(s.layout.root).every((p) => Object.hasOwn(known, p.ref.kind))) return s;
-  const layout = core.refit(s.layout, s.view, contextOf(env, s));
+  const ctx = contextOf(env, s);
+  const fitted = core.refit(s.layout, s.view, ctx);
+  // A refit that changed the folds leaves the focused pane in front: a pane focused while the room had no size, then
+  // folded behind another tab as it grew, would otherwise keep focus off screen.
+  const { focused } = s.view;
+  const layout = fitted !== s.layout && focused ? core.reveal(fitted, focused, ctx) : fitted;
   return layout === s.layout ? s : { ...s, layout };
 }
 
