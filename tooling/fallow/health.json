@@ -1129,11 +1129,6 @@
         "count": 1
       }
     },
-    "packages/core/src/layout/ops/tuck.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "packages/core/src/layout/test/fit-equivalence.test.ts": {
       "complexity_moderate": {
         "count": 1
