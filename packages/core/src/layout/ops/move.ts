@@ -1,6 +1,6 @@
 import { offsetToShow, scrolled } from "../geometry/scroll";
 import type { Edge, Layout, LayoutContext, PaneNode, ViewState } from "../types";
-import { activate, clone, find, nodes, parent, remove, unzoom, noFocus } from "../tree/tree";
+import { activate, clone, find, map, nodes, parent, remove, unzoom, noFocus } from "../tree/tree";
 import { beside, tab } from "../tree/insert";
 import { focus, directionalCandidates } from "./focus";
 import { fitLayout } from "../fit/refit";
@@ -15,28 +15,28 @@ function swapTree(layout: Layout, a: string, b: string): Layout {
     right = find(next.root, b);
   if (a === b || left?.type !== "pane" || right?.type !== "pane") return layout;
   forget(next, [a, b]);
-  const leftContent = { ...left, size: right.size, userSized: right.userSized };
-  const rightContent = { ...right, size: left.size, userSized: left.userSized };
-  // Simultaneous replacement also works when the panes are in the same stack.
-  for (const node of nodes(next.root))
-    if (node.type !== "pane") {
-      if (node.type === "stack") {
-        node.children = node.children.map((c) =>
-          c.id === a ? rightContent : c.id === b ? leftContent : c,
-        );
-        if (node.active === a) node.active = b;
-        else if (node.active === b) node.active = a;
-      } else
-        node.children = node.children.map((c) =>
-          c.id === a ? rightContent : c.id === b ? leftContent : c,
-        );
+  // Update the cloned stacks before descending so even two tabs in the same stack can trade places.
+  next.root = map(next.root, (node) => {
+    if (node.type === "stack") {
+      if (node.active === a) node.active = b;
+      else if (node.active === b) node.active = a;
     }
+    if (node === left) return { ...right, size: left.size, userSized: left.userSized };
+    if (node === right) return { ...left, size: right.size, userSized: right.userSized };
+    return node;
+  });
   return next;
 }
-export function swap(layout: Layout, a: string, b: string, ctx: LayoutContext): Layout {
+export function swap(
+  layout: Layout,
+  a: string,
+  b: string,
+  ctx: LayoutContext,
+  view = noFocus(),
+): Layout {
   const next = swapTree(layout, a, b);
   // Slots keep their rects; the panes trade places in them.
-  return next === layout ? layout : holdGeometry(layout, fitLayout(next, noFocus(), ctx), ctx);
+  return next === layout ? layout : holdGeometry(layout, fitLayout(next, view, ctx), ctx);
 }
 /** `zone` is a tree side ("left" is before the target, "right" after), whatever the reading direction: an action that
  *  takes a screen side converts it first (geometry/direction.ts). */
