@@ -71,7 +71,15 @@ export function fold(
 ): Projected {
   const homes = foldHomes(root, choice);
   const count = slots(root).length;
-  if (homes.length < 2 || homes.length * count > budget.left)
+  // A flat row of equally wide slots loses the same width with every fold, whichever home wins.
+  // A group keeps that minimum, so every later trial on this projection ties too. Nested splits
+  // and scrolling rows have different sizing rules and still need the search.
+  const uniform =
+    root.type === "row" &&
+    root.children.every(
+      (c) => c.type !== "row" && c.type !== "column" && c.bounds.width === choice.bounds.width,
+    );
+  if (homes.length < 2 || homes.length * count > budget.left || uniform)
     return foldSlot(root, choice, fit, order, undefined, homes[0]);
   const tryAt = (home: Projected) => {
     const trial = copy(root);

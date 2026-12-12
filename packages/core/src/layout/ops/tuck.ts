@@ -26,39 +26,24 @@ const inStrips = (root: LayoutNode) =>
       .flatMap((n) => panes(n).map((p) => p.id)),
   );
 
-interface Geometry {
-  boxes: Map<string, PaneBox>;
-  shown: Set<string>;
-}
-function geometry(layout: Layout, ctx: LayoutContext): Geometry {
-  const resolved = resolve(layout, noFocus(), ctx);
-  const boxes = resolved.panes;
-  return {
-    boxes: new Map(boxes.map((b) => [b.id, b])),
-    shown: new Set(boxes.filter((b) => !b.hidden).map((b) => b.id)),
-  };
-}
+type Geometry = PaneBox[];
+const boxOf = (boxes: Geometry, id: string) => boxes.find((b) => b.id === id);
 /** The pane on screen where `id` lives: itself, or the shown tab of its displayed group. */
 function shownFor(id: string, g: Geometry): string | undefined {
-  const box = g.boxes.get(id);
+  const box = boxOf(g, id);
   if (!box) return undefined;
   if (!box.hidden) return id;
   if (!box.stackId) return undefined;
-  return [...g.boxes.values()].find((b) => b.stackId === box.stackId && !b.hidden)?.id;
+  return g.find((b) => b.stackId === box.stackId && !b.hidden)?.id;
 }
 const centre = (b: PaneBox) => [b.rect.x + b.rect.width / 2, b.rect.y + b.rect.height / 2] as const;
 
-interface Home {
-  shown: string;
-}
 /** A home search for `pane`: where it is, and what of its own doesn't count as a home. */
 interface Search {
   pane: PaneNode;
   g: Geometry;
   /** What shows in the pane's place. */
-  own: string | undefined;
-  ownGroup: string | undefined;
-  me: Geometry["boxes"] extends Map<string, infer B> ? B | undefined : never;
+  me: PaneBox;
   /** Panes in rows that scroll sideways: never a home. */
   strips: ReadonlySet<string>;
 }
@@ -70,8 +55,8 @@ function shownOf(h: Search, slot: LayoutNode): string[] {
     .map((p) => p.id)
     .filter((id) => id !== pane.id && !h.strips.has(id));
   return [
-    ...new Set(ids.map((id) => shownFor(id, g)).filter((s): s is string => !!s && s !== h.own)),
-  ].filter((s) => !h.ownGroup || g.boxes.get(s)?.stackId !== h.ownGroup);
+    ...new Set(ids.map((id) => shownFor(id, g)).filter((s): s is string => !!s && s !== pane.id)),
+  ].filter((s) => !h.me.stackId || boxOf(g, s)?.stackId !== h.me.stackId);
 }
 
 /** The home in `slot`: the source, else the pane on screen nearest the tucked pane. */
@@ -80,10 +65,9 @@ function homeIn(h: Search, slot: LayoutNode): string | undefined {
   if (!shown.length) return undefined;
   const { pane, g, me } = h;
   if (pane.linkedTo && shown.includes(pane.linkedTo)) return pane.linkedTo;
-  if (!me) return shown[0];
   const [mx, my] = centre(me);
   const away = (id: string) => {
-    const [x, y] = centre(g.boxes.get(id)!);
+    const [x, y] = centre(boxOf(g, id)!);
     return Math.hypot(x - mx, y - my);
   };
   return shown.sort((a, b) => away(a) - away(b))[0];
@@ -119,43 +103,43 @@ function homeAt(h: Search, level: LayoutNode & { children: LayoutNode[] }, child
  * nearest the tucked pane. A slot that only shows the tucked pane's own group does not count. If no sibling qualifies,
  * the search moves out one split level.
  */
-function chooseHome(layout: Layout, pane: PaneNode, g: Geometry): Home | undefined {
-  const h: Search = {
-    pane,
-    g,
-    own: shownFor(pane.id, g),
-    ownGroup: g.boxes.get(pane.id)?.stackId,
-    me: g.boxes.get(pane.id),
-    strips: inStrips(layout.root),
-  };
+function chooseHome(layout: Layout, h: Search) {
+  const { pane } = h;
   let child: LayoutNode = pane;
   let level = parent(layout.root, pane.id);
   while (level && isSplit(level)) {
     const shown = homeAt(h, level, child);
-    if (shown) return { shown };
+    if (shown) return shown;
     child = level;
     level = parent(layout.root, level.id);
   }
   return undefined;
 }
 /** One resolve and home search serves both the guard and the operation. */
-function check(layout: Layout, paneId: string, ctx: LayoutContext): TuckCheck {
+export function checkTuck(
+  layout: Layout,
+  paneId: string,
+  ctx: LayoutContext,
+  flat?: Geometry,
+): TuckCheck {
   const node = find(layout.root, paneId);
   if (node?.type !== "pane") return { ok: false, reason: "missing" };
   const container = parent(layout.root, paneId);
   if (!container) return { ok: false, reason: "last" };
   if (container.type === "stack") return { ok: false, reason: "tab" };
-  if (inStrips(layout.root).has(paneId)) return { ok: false, reason: "strip" };
-  const g = geometry(layout, ctx);
+  const strips = inStrips(layout.root);
+  if (strips.has(paneId)) return { ok: false, reason: "strip" };
   if (layout.overlay?.tucks.some((t) => t.pane === paneId || t.home === paneId))
     return { ok: false, reason: "tab" };
-  if (!g.shown.has(paneId)) return { ok: false, reason: "hidden" };
-  if (g.shown.size <= 1) return { ok: false, reason: "last" };
-  const home = chooseHome(layout, node, g);
-  return home ? { ok: true, home: home.shown } : { ok: false, reason: "last" };
+  // The model already has the unzoomed boxes. Scrolling only moves strip panes, excluded on both sides.
+  const g = flat ?? resolve(layout, noFocus(), ctx).panes;
+  const me = boxOf(g, paneId);
+  if (!me || me.hidden) return { ok: false, reason: "hidden" };
+  const home = chooseHome(layout, { pane: node, g, me, strips });
+  return home ? { ok: true, home } : { ok: false, reason: "last" };
 }
 export function canTuck(layout: Layout, pane: string, ctx: LayoutContext): TuckCheck {
-  return check(layout, pane, ctx);
+  return checkTuck(layout, pane, ctx);
 }
 export function tuck(
   layout: Layout,
@@ -163,7 +147,7 @@ export function tuck(
   pane: string,
   ctx: LayoutContext,
 ): TuckResult {
-  const result = check(layout, pane, ctx);
+  const result = checkTuck(layout, pane, ctx);
   if (!result.ok) return result;
   const o = overlayOf(layout);
   const next = withOverlay(layout, { ...o, tucks: withTuck(o.tucks, pane, result.home) });

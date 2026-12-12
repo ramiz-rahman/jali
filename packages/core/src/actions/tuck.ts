@@ -1,3 +1,4 @@
+import { checkTuck } from "../layout/ops/tuck";
 import * as core from "../layout/engine";
 import type { NodeId, TuckRefusal } from "../layout/types";
 import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/commit/outcome";
@@ -25,8 +26,8 @@ const tuckTarget = ({ s, m }: Snapshot, id = s.view.focused) =>
   id && m.pane(id) ? id : s.view.focusHistory.find((h) => m.pane(h));
 
 /** The pane a tuck would join, for labels such as "Tuck into orders". */
-export function tuckHome({ s, ctx }: Snapshot, id: NodeId | undefined): NodeId | undefined {
-  const r = id ? core.canTuck(s.layout, id, ctx) : undefined;
+export function tuckHome({ s, ctx, m }: Snapshot, id: NodeId | undefined): NodeId | undefined {
+  const r = id ? checkTuck(s.layout, id, ctx, m.flat.panes) : undefined;
   return r?.ok ? r.home : undefined;
 }
 
@@ -41,7 +42,7 @@ export const tuck: Step<[NodeId?]> = {
     if (noLayout) return noLayout;
     const target = tuckTarget(x, id);
     if (!target) return refuse("not-found", say(x).noFocus);
-    const r = core.canTuck(x.s.layout, target, x.ctx);
+    const r = checkTuck(x.s.layout, target, x.ctx, x.m.flat.panes);
     return r.ok ? undefined : tuckRefusal(x, target, r.reason);
   },
   control: (x, id) => [["tuck", tuckTarget(x, id)]],

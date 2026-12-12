@@ -15,6 +15,8 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ### Fixes
 
+- Large workspaces open and resize faster. Pane headers reuse layout measurements and flat rows of equal minimum widths skip redundant fold searches (#127).
+
 - The focused pane stays visible when swapping panes or growing a workspace from zero height changes the tab groups. Leaving the phone switcher still restores the desktop tabs.
 - A dock's header icons are hidden from assistive technology, as a pane's are, so its buttons are read by their names alone.
 - Under reduced motion, a tab or pane that a link lands on still flashes: its flash is a fade, and fades move nothing.
