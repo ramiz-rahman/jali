@@ -62,14 +62,14 @@ function paneView(store: ReactJaliStore, page: boolean, node: PaneNode) {
 const useGrip = (id: NodeId, chrome: Chrome) => useCan("startDrag", id).ok && chrome.draggable;
 
 /** Where the pane sits: its rect in the workspace, or the whole window in full screen. */
-function paneStyle({ rect, hidden }: Frame, full: boolean): CSSProperties {
+function paneStyle({ rect, hidden, covered }: Frame, full: boolean): CSSProperties {
   if (full) return { position: "fixed", inset: 0 };
   return {
     left: rect.x,
     top: rect.y,
     width: rect.width,
     height: rect.height,
-    display: hidden ? "none" : undefined,
+    display: hidden && !covered ? "none" : undefined,
   };
 }
 
@@ -89,15 +89,16 @@ function useGrow(frame: Frame) {
     const { rect, covered } = frame;
     last.current = frame;
     const pane = el.current!;
-    if (pane.inert !== covered) pane.inert = covered;
-    if (frame.zoomed && !was.zoomed && !was.covered && !was.hidden && was.strip === undefined)
-      play(pane, {
+    pane.inert = covered;
+    if (was.covered || was.hidden || was.zoomed) return;
+    if (frame.zoomed && was.strip === undefined)
+      return play(pane, {
         clipPath: [
           `inset(${y}px ${rect.width - x - width}px ${rect.height - y - height}px ${x}px)`,
           "inset(-3rem)",
         ],
       });
-    else if (covered && !was.covered) play(pane, { visibility: ["visible", "visible"] });
+    if (covered) return play(pane, { visibility: ["visible", "visible"] });
   }, [frame]);
   return el;
 }
@@ -105,17 +106,18 @@ function useGrow(frame: Frame) {
 function paneClass(
   { focused, zoomed }: Frame,
   chrome: Chrome,
-  s: { full: boolean; isDragged: boolean; dropTarget: boolean },
+  full: boolean,
+  isDragged: boolean,
+  dropTarget: boolean,
 ) {
   return [
     "jali-pane",
-    !chrome.island && "is-bare",
+    (!chrome.island || full) && "is-bare",
     chrome.alone && "is-alone",
-    s.full && "is-bare",
     focused && "is-focused",
     zoomed && "is-zoomed",
-    s.isDragged && "is-dragged",
-    s.dropTarget && "is-drop-target",
+    isDragged && "is-dragged",
+    dropTarget && "is-drop-target",
   ]
     .filter(Boolean)
     .join(" ");
@@ -247,7 +249,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
           const at = keyMenuAt(e, store, chrome.menu);
           if (at) menu.open({ pane: node.id, ...at }, e.currentTarget);
         }}
-        className={paneClass(frame, chrome, { full, isDragged, dropTarget })}
+        className={paneClass(frame, chrome, full, isDragged, dropTarget)}
         style={paneStyle(frame, full)}
       >
         <FrameContext.Provider value={value}>

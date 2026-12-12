@@ -90,6 +90,8 @@ describe("maximising a pane", () => {
         timing: { duration: 160, easing: "ease-out" },
       },
     ]);
+    expect(section("b").style.display).not.toBe("none");
+    expect(section("b").inert).toBe(true);
     expect(playedOn(section("b"))).toEqual([
       { keyframes: { visibility: ["visible", "visible"] }, timing: expect.anything() },
     ]);
@@ -97,6 +99,18 @@ describe("maximising a pane", () => {
     animate.mockClear();
     act(() => void jali.actions.toggleZoom("a"));
     expect(animate).not.toHaveBeenCalled();
+  });
+
+  it("cancels the clip immediately on a quick restore or zoom transfer", () => {
+    const jali = renderTwo();
+    const cancel = vi.fn();
+    animate.mockReturnValue({ cancel });
+    act(() => void jali.actions.toggleZoom("b"));
+    act(() => void jali.actions.toggleZoom("b"));
+    expect(cancel).toHaveBeenCalledTimes(2);
+    act(() => void jali.actions.toggleZoom("b"));
+    act(() => void jali.actions.toggleZoom("a"));
+    expect(cancel).toHaveBeenCalledTimes(4);
   });
 
   it("reads a duration in seconds as well as in milliseconds", () => {
@@ -123,6 +137,7 @@ describe("maximising a pane", () => {
     animate.mockClear();
     act(() => void jali.actions.toggleZoom("b"));
     expect(section("b").classList.contains("is-zoomed")).toBe(true);
+    expect(section("b").style.display).not.toBe("none");
     expect(playedOn(section("b"))).toEqual([]);
   });
 
