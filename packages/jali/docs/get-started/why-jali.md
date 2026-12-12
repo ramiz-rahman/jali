@@ -50,14 +50,14 @@ Sources: [dockview](https://dockview.dev/), [FlexLayout](https://github.com/capl
 
 ## What it costs
 
-A list, a detail pane and two editor tabs with a layout saved on this device ship **91.9 KiB of JavaScript** and **6.7 KiB of CSS**. The React parts column counts Jali’s adapter. React itself, React DOM and the app’s own code are excluded.
+A list, a detail pane and two editor tabs with a layout saved on this device ship **91.5 KiB of JavaScript** and **6.7 KiB of CSS**. The React parts column counts Jali’s adapter. React itself, React DOM and the app’s own code are excluded.
 
 | What the app uses | Core | React parts | Styles |
 | --- | --- | --- | --- |
-| One kind of pane, no optional features | 64.4 KiB | 27.0 KiB | 6.7 KiB |
-| Three panes with editor tabs and `persistLayout()` | 64.9 KiB | 27.0 KiB | 6.7 KiB |
-| One kind of pane with `defaultFeatures()` | 70.4 KiB | 29.6 KiB | 7.4 KiB |
-| An instance without React | 58.1 KiB | | |
+| One kind of pane, no optional features | 64.0 KiB | 27.0 KiB | 6.7 KiB |
+| Three panes with editor tabs and `persistLayout()` | 64.5 KiB | 27.0 KiB | 6.7 KiB |
+| One kind of pane with `defaultFeatures()` | 70.5 KiB | 29.6 KiB | 7.4 KiB |
+| An instance without React | 57.7 KiB | | |
 | Layout builders, open, close, fit and serialisation | 12.2 KiB | | |
 
 We ran `pnpm size` on 12 December 2026. It minifies production builds and measures each part with gzip. Figures are rounded separately (1 KiB is 1,024 bytes). See [Features](../guides/your-app.md#choose-features) for the cost of each option.

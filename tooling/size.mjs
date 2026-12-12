@@ -47,12 +47,12 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Raised on 10 Dec 2026 (Phase 1 fixes, flagged for the owner): the hold that lets a Header sized in script settle,
 // its slow-echo backstop and J107 live in DocksLayer, so only `+docks` React grew (31.5 -> 32.1 shipped, budget 32.5).
 const BUDGETS = {
-  persisted: { core: 65.1, react: 27.2, css: 6.8, phosphor: 0 },
-  bare: { core: 64.5, react: 27.1, css: 6.8, phosphor: 0 },
+  persisted: { core: 64.7, react: 27.2, css: 6.8, phosphor: 0 },
+  bare: { core: 64.2, react: 27.1, css: 6.8, phosphor: 0 },
   minimal: { core: 69.0, react: 27.3, css: 6.8, phosphor: 0 },
   full: { core: 77.7, react: 32.1, css: 8.9, phosphor: 1.7 },
   "own-icons": { core: 70.7, react: 30.4, css: 8.9, phosphor: 0 },
-  headless: { core: 58.2 },
+  headless: { core: 57.9 },
   layout: { core: 12.2 },
   "+url": { core: 69.0, react: 27.3, css: 6.8 },
   "+palette": { core: 65.2, react: 28.3, css: 7.5 },
@@ -70,6 +70,7 @@ const BUDGETS = {
 // mapping's few bytes). Words live in one file, one export per feature, so they are checked by scenario too.
 const FEATURE_FILES = {
   url: [
+    "core/src/url/arrive.ts",
     "core/src/url/feature.ts",
     "core/src/url/search.ts",
     "core/src/url/sizes.ts",
@@ -77,7 +78,11 @@ const FEATURE_FILES = {
   ],
   palette: ["react/src/dialogs/Palette.tsx"],
   settings: ["react/src/dialogs/Settings.tsx"],
-  chooser: ["react/src/dialogs/Chooser.tsx", "core/src/actions/merge-targets.ts"],
+  chooser: [
+    "react/src/dialogs/Chooser.tsx",
+    "core/src/actions/merge-targets.ts",
+    "core/src/actions/choose.ts",
+  ],
   persist: ["core/src/features/persist-layout.ts"],
   rename: ["react/src/pane/RenameField.tsx", "core/src/features/rename.ts"],
   popOut: ["react/src/features/pop-out.ts", "core/src/features/pop-out.ts"],
