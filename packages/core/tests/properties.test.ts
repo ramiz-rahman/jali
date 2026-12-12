@@ -260,6 +260,17 @@ describe("properties", () => {
       {
         ...runs(150),
         examples: [
+          // Swapping visible panes can fold the focused pane.
+          [
+            1,
+            "ltr",
+            [
+              ["moveTab", 1227704878, 0],
+              ["autoLayout"],
+              ["mergeInto", 36328729, 823977667],
+              ["swapWithNext", 582149323],
+            ],
+          ],
           [1, "ltr", [["autoLayout"], ["tuck", 3], ["mergeInto", 0, 3], ["undo"]]],
           [
             2,

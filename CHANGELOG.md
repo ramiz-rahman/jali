@@ -15,7 +15,7 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ### Fixes
 
-- When a workspace grows from zero height, the focused pane stays visible as tab groups change. Leaving the phone switcher still restores the desktop tabs.
+- The focused pane stays visible when swapping panes or growing a workspace from zero height changes the tab groups. Leaving the phone switcher still restores the desktop tabs.
 - A dock's header icons are hidden from assistive technology, as a pane's are, so its buttons are read by their names alone.
 - Under reduced motion, a tab or pane that a link lands on still flashes: its flash is a fade, and fades move nothing.
 

@@ -111,7 +111,7 @@ export const swapWithNext: Step<[NodeId?]> = {
     const other = swapPartner(x, id)!;
     return {
       op: "swap",
-      layout: core.swap(s.layout, id, other, ctx),
+      layout: core.swap(s.layout, id, other, ctx, s.view),
       msg: say(m).swapped(m.title(id), m.title(other)),
     };
   },
