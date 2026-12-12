@@ -42,22 +42,22 @@ A feature given again takes the earlier one's place, so `[...defaultFeatures(), 
 
 ### Every feature
 
-The sizes are what each feature adds to the floor (one kind of pane, a starting layout, no features), gzipped, in a production build. They come from `pnpm size` in Jali's repo (`tooling/size.mjs`), which measures every feature on its own and fails when one grows past its budget.
+Each row shows the extra JavaScript a feature adds to an app with one kind of pane and no optional features. We measured minified production builds with gzip using `pnpm size` on 12 December 2026. Features can share code, so their individual sizes need not add up to the combined size.
 
-| Feature | Import | What the person gets | Adds (gzipped) | In `defaultFeatures()` |
+| Feature | Import | What the person gets | Extra JS (gzip) | In `defaultFeatures()` |
 |---|---|---|---|---|
-| `urlSync()` | `jali-layout/url` | The layout in the address: links reopen it, Back and Forward step through it, a reload keeps it | 3.1 KB | Yes |
-| `palette()` | `jali-layout/palette` | The ⌘K command palette | 1.5 KB | Yes |
-| `settings()` | `jali-layout/settings` | The settings panel: theme, centre drop, pane cap, keys | 1.3 KB | Yes |
-| `chooser()` | `jali-layout/chooser` | "Add to tabs of…", and `jali.dialogs.choose` for your own commands | 1.5 KB | Yes |
-| `pressed()` | `jali-layout/pressed` | `data-pressed` on Jali's controls while they are held, for a theme that draws it | 0.6 KB | Yes |
-| `rename({ run })` | `jali-layout/rename` | Renaming a pane in place: double-click or F2 on a tab | 0.6 KB | No: it needs your `run` |
-| `popOut()` | `jali-layout/pop-out` | A pane in its own floating window (Chrome and Edge on desktop) | 1.3 KB | No |
-| `defaultFeatures()` | `jali-layout/features` | The first five together | 7.1 KB | |
+| `urlSync()` | `jali-layout/url` | The layout in the address: links reopen it, Back and Forward step through it, a reload keeps it | 4.3 KiB | Yes |
+| `palette()` | `jali-layout/palette` | The ⌘K command palette | 1.5 KiB | Yes |
+| `settings()` | `jali-layout/settings` | The settings panel: theme, centre drop, pane cap, keys | 1.3 KiB | Yes |
+| `chooser()` | `jali-layout/chooser` | "Add to tabs of…", and `jali.dialogs.choose` for your own commands | 1.7 KiB | Yes |
+| `pressed()` | `jali-layout/pressed` | `data-pressed` on Jali's controls while they are held, for a theme that draws it | 0.7 KiB | Yes |
+| `rename({ run })` | `jali-layout/rename` | Renaming a pane in place: double-click or F2 on a tab | 0.6 KiB | No: it needs your `run` |
+| `popOut()` | `jali-layout/pop-out` | A pane in its own floating window (Chrome and Edge on desktop) | 1.4 KiB | No |
+| `defaultFeatures()` | `jali-layout/features` | The first five together | 8.6 KiB | |
 
-A curated page is not a feature but a value you pass as `createJali({ page })`, made with `definePage` from `jali-layout/page`. It adds about 6.1 KB, and an app without one ships none of it.
+A curated page adds about 7.5 KiB of gzipped JavaScript. Make one with `definePage` from `jali-layout/page` and pass it as `createJali({ page })`. Apps without a curated page skip that code.
 
-The floor itself is 58.4 KB of core, 24.3 KB of React parts and 8.6 KB of styles. Without React, the instance alone is 53.7 KB; the layout builders alone (`row`, `column`, `tabs`, `pane`) are 10.9 KB. These are the numbers of 27 Nov 2026; the size gate keeps them from growing unnoticed.
+See [What it costs](../get-started/why-jali.md#what-it-costs) for whole examples, including styles.
 
 ### Without a feature
 

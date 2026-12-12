@@ -2,7 +2,7 @@
 
 Jali beside dockview, FlexLayout, react-mosaic, Golden Layout and react-resizable-panels: when each is the better choice, and what Jali costs and works with.
 
-Several good libraries lay out panes on the web. They solve different problems. This page says what Jali does differently, and where another library fits better. Every claim about another library comes from its own README or site (read on 22 Nov 2026); where its docs don't say, the table says "not stated", not "no".
+Several good libraries lay out panes on the web. They solve different problems. This page says what Jali does differently, and where another library fits better. The table uses each library’s README or site (22 November 2026) and the Group and Workspace examples we built with react-resizable-panels 4.27.1. “Not stated” means the docs we read did not cover it.
 
 ## What Jali is built around
 
@@ -21,9 +21,9 @@ Most layout libraries give people a docking surface: drag tabs and groups anywhe
 | Frameworks | React (core has none) | React, Vue, Angular, plain TS | React | React | Plain JS; guides for React and Angular | React |
 | Runtime dependencies | None | "Zero dependencies" | "only dependency is React" | Built on react-dnd | Not stated | Not stated |
 | Licence | Apache-2.0 | MIT (an enterprise add-on is commercial) | MIT | Apache-2.0 | MIT | MIT |
-| Splits and tabs | Rows, columns, tab stacks | Grids, split views, tab groups | Rows, tabsets, borders | N-ary splits, tabs | Not stated in the README | Groups, panels, grids |
+| Splits and tabs | Rows, columns, tab stacks | Grids, split views, tab groups | Rows, tabsets, borders | N-ary splits, tabs | Not stated in the README | Groups, panels and tabsets in `Workspace` |
 | Drag to rearrange | Yes | Yes | Yes | Yes | Yes | Resize by dragging |
-| Floating panels | No (tiles only) | Floating groups | Floating panels | Not stated | Not stated | Not stated |
+| Floating panels | Docks can float | Floating groups | Floating panels | Not stated | Not stated | Not stated |
 | Pop out to a window | One pane, Chrome and Edge | Popout windows | Popout windows | Not stated | Native popout windows | Not stated |
 | Save and restore | Layout JSON, the URL, presets | Serialisation | `toJson` / `fromJson` | Controlled tree value | Load and save layouts | `defaultLayout`, `getLayout` |
 | Too little room | Panes fold into tabs and return | Not stated | Tab overflow menu | Not stated | Not stated | Min and max sizes; panels can collapse |
@@ -38,7 +38,7 @@ Sources: [dockview](https://dockview.dev/), [FlexLayout](https://github.com/capl
 - **Choose FlexLayout** for a React docking layout with border panels around the edges and tabs that pop out into floating panels.
 - **Choose react-mosaic** for a tiling window manager in React where you want to own the tree as controlled state.
 - **Choose Golden Layout** for a framework-free layout manager with native popout windows.
-- **Choose react-resizable-panels** when you need resizable split panels and nothing more. It is a much smaller dependency than Jali.
+- **Choose react-resizable-panels** for resizable splits with `Group` or a tree of splits and tabsets with `Workspace`.
 
 ## When Jali is the better choice
 
@@ -50,16 +50,17 @@ Sources: [dockview](https://dockview.dev/), [FlexLayout](https://github.com/capl
 
 ## What it costs
 
-Jali does more than a splitter, and it weighs more. Measured with `pnpm size` in this repo (gzipped, minified, production build):
+A list, a detail pane and two editor tabs with a layout saved on this device ship **91.9 KiB of JavaScript** and **6.7 KiB of CSS**. The React parts column counts Jali’s adapter. React itself, React DOM and the app’s own code are excluded.
 
-| What the app ships | Jali's core | Jali's React parts | Styles |
+| What the app uses | Core | React parts | Styles |
 | --- | --- | --- | --- |
-| The floor: one kind of pane, no features | 58.4 KB | 24.3 KB | 8.6 KB |
-| With `defaultFeatures()` | 62.6 KB | 27.3 KB | 8.6 KB |
-| Without React (`headless`) | 53.7 KB | | |
-| Only the layout tree (`row`, `column`, the `layout` namespace) | 10.9 KB | | |
+| One kind of pane, no optional features | 64.4 KiB | 27.0 KiB | 6.7 KiB |
+| Three panes with editor tabs and `persistLayout()` | 64.9 KiB | 27.0 KiB | 6.7 KiB |
+| One kind of pane with `defaultFeatures()` | 70.4 KiB | 29.6 KiB | 7.4 KiB |
+| An instance without React | 58.1 KiB | | |
+| Layout builders, open, close, fit and serialisation | 12.2 KiB | | |
 
-Each feature's own cost is on [Features](../guides/your-app.md#choose-features).
+We ran `pnpm size` on 12 December 2026. It minifies production builds and measures each part with gzip. Figures are rounded separately (1 KiB is 1,024 bytes). See [Features](../guides/your-app.md#choose-features) for the cost of each option.
 
 ## Before you choose
 
@@ -77,7 +78,7 @@ No. Jali renders to the DOM.
 
 ### Can panes float and overlap?
 
-No. Panes tile in rows, columns and tabs. One pane at a time can pop out into a window of its own with `popOut()` (Chrome and Edge on desktop).
+Layout panes tile in rows, columns and tabs. Docks can float over them. One pane at a time can pop out into a window of its own with `popOut()` (Chrome and Edge on desktop).
 
 ### Which versions are stable?
 

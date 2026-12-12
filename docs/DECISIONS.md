@@ -2775,3 +2775,7 @@ measurement and layout updates when a page header changes height. Other scenario
 - **The grow runs in script** (`play()`, workspace/motion.ts, with the Web Animations API, reading the two tokens), because there was no room for its keyframes in the full stylesheet's budget. Restoring is at once.
 - **Reduced motion.** Nothing moves: the motion rules sit under `prefers-reduced-motion: no-preference`, and `play()` does nothing. Fades that carry meaning stay (the peek fading in, a tab or pane a link lands on flashing), since a fade moves nothing.
 - **Left for later**, each with its bytes to find first: a pressed button giving to 0.95, menus scaling in from their trigger, and the dock's own grow.
+
+2026-12-12 · #127 · Reuse the resolved pane list for tuck checks and skip alternative fold trials on flat rows of equal minimum widths. Each fold removes the same minimum width in those rows. Other layouts keep the full search. Count layout calls in tests so the guard works across machines.
+
+2026-12-12 · #145 · Measure the list, detail and tabbed editors with local layout persistence separately from the bare example. Gate the new example at 65.1 KiB core, 27.2 KiB React, 6.8 KiB CSS and zero Phosphor. Tighten the bare and headless limits after separating chooser labels and sharing header controls. Keep the synchronous action API intact. Measure the peer’s Group and Workspace separately because only the latter example includes tabs and persistence.
