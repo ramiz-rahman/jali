@@ -54,15 +54,7 @@ import { close, closeOthers, closeTabs, remove, removeClosed, undo } from "./clo
 import { putBack, reveal, revealShelf, tuck } from "./tuck";
 import { drop, moveDirection, moveOutOfRow, startDrag, swapWithNext } from "./move";
 import { setScroll } from "./scroll";
-import {
-  mergeInto,
-  moveTab,
-  moveTabToward,
-  openMergeChooser,
-  setActiveTab,
-  setPinned,
-  unmerge,
-} from "./tabs";
+import { mergeInto, moveTab, moveTabToward, setActiveTab, setPinned, unmerge } from "./tabs";
 import {
   commitDividerDrag,
   enterResizeMode,
@@ -75,10 +67,9 @@ import {
 import { closePeek, openPeekBeside, peek, select } from "./peek";
 import { follow, setKept } from "./follow";
 import { endRename, startRename } from "./rename";
-import { choose, closeChooser, type ChooseOptions } from "./choose";
-import { closeDialog } from "./dialogs";
+import type { ChooseOptions } from "./choose";
+import { closeChooser, closeDialog } from "./dialogs";
 import {
-  arrive,
   autoLayout,
   changeSettings,
   closePalette,
@@ -119,10 +110,8 @@ type PageSteps = Pick<
   | "back"
 >;
 
-/** A step of the curated page's engine, as a step of the instance: each part is the page's own, and without a page
- *  it is refused (`"unavailable"`). */
-function pageStep<K extends keyof PageSteps>(name: K): Step<StepArgsOf<PageSteps[K]>> {
-  const of = (x: Snapshot) => x.env.pageEngine?.[name] as Step | undefined;
+/** Ask the owning feature or page for the step on this instance. Missing steps refuse before running. */
+function optionalStep<A extends unknown[]>(of: (x: Snapshot) => Step<A> | undefined): Step<A> {
   return {
     check: (x, ...a) => {
       const step = of(x);
@@ -131,6 +120,10 @@ function pageStep<K extends keyof PageSteps>(name: K): Step<StepArgsOf<PageSteps
     control: (x, ...a) => of(x)?.control?.(x, ...a) ?? [],
     run: (x, ...a) => of(x)!.run(x, ...a),
   };
+}
+
+function pageStep<K extends keyof PageSteps>(name: K): Step<StepArgsOf<PageSteps[K]>> {
+  return optionalStep((x) => x.env.pageEngine?.[name] as Step | undefined);
 }
 
 /** `o`, saying `id` is the pane it acted on unless it says another: `{ ok: true, pane }`, now or once a question it
@@ -318,7 +311,10 @@ export const STEPS = /* @__PURE__ */ (() =>
 
     // ---------- jali.dialogs ----------
     // The request's items and callback are read by `choose`, which refuses one it can't use.
-    "dialogs.choose": checked([arg.object<ChooseOptions<unknown>>()], choose),
+    "dialogs.choose": checked(
+      [arg.object<ChooseOptions<unknown>>()],
+      optionalStep((x) => serviceOf(x.env, "choose")),
+    ),
     "dialogs.openPalette": checked(NONE, openPalette),
     "dialogs.closePalette": checked(NONE, closePalette),
     "dialogs.openSettings": checked(NONE, openSettings),
@@ -349,7 +345,7 @@ export const STEPS = /* @__PURE__ */ (() =>
     arrivePage: [pageStep("open"), null],
     placeTab: [pageStep("placeTab"), null],
     popOut: [popOut, null],
-    openMergeChooser: [openMergeChooser, null],
+    openMergeChooser: [optionalStep((x) => serviceOf(x.env, "openMergeChooser")), null],
     startDrag: [startDrag, null],
     noteOpen: [noteOpen, null],
     setScroll: [setScroll, null],
@@ -365,7 +361,7 @@ export const STEPS = /* @__PURE__ */ (() =>
     enterResizeMode: [enterResizeMode, null],
     leaveResizeMode: [leaveResizeMode, null],
     follow: [follow, null],
-    arrive: [arrive, null],
+    arrive: [optionalStep((x) => serviceOf(x.env, "arrive")), null],
     setActivity: [setActivity, null],
     setUnsaved: [setUnsaved, null],
     setPaneCommands: [setPaneCommands, null],

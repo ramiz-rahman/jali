@@ -15,6 +15,8 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ### Fixes
 
+- Apps without `urlSync()` and `chooser()` skip their action implementations, saving another 0.4 KiB of gzipped JavaScript (#145). Custom adapters calling `arrive` or `openMergeChooser` directly need the corresponding feature. See [Migration](docs/MIGRATION.md).
+
 - Smaller pane headers and a lighter command check save about 0.3 KiB of gzipped JavaScript in an app without the tab chooser (#145).
 
 - Large workspaces open and resize faster. Pane headers reuse layout measurements and flat rows of equal minimum widths skip redundant fold searches (#127).

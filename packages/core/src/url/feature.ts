@@ -9,7 +9,8 @@
 import { presetById } from "../env";
 import type { JaliStore } from "../state/store";
 import type { ConfirmState } from "../state/commit/guard";
-import { arrive, preset, showableLayout } from "../actions/layout";
+import { arrive } from "./arrive";
+import { preset, showableLayout } from "../actions/layout";
 import {
   isChange,
   refuse,
@@ -153,6 +154,7 @@ function listen(store: JaliStore, sync: UrlSync): () => void {
 export function urlSync(options: Omit<UrlSyncOptions, "storage"> = {}): Feature {
   return {
     id: "urlSync",
+    services: { arrive: { run: arrive } },
     words,
     address: (storage) =>
       options.location || inBrowser ? createUrlSync({ storage, ...options }) : undefined,
