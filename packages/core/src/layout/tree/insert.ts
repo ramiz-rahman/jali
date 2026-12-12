@@ -58,6 +58,9 @@ export function intoStack(stack: StackNode, pane: PaneNode, index: number, activ
   if (active) stack.active = pane.id;
 }
 export function tab(layout: Layout, targetId: string, pane: PaneNode): void {
+  // A real tab group replaces the target’s own tuck. Other panes can still tuck into it.
+  const o = layout.overlay;
+  if (o) o.tucks = o.tucks.filter((t) => t.pane !== targetId);
   const target = find(layout.root, targetId)!;
   const container = parent(layout.root, targetId);
   if (container?.type === "stack") {

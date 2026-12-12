@@ -322,10 +322,19 @@ describe("properties", () => {
           }
         },
       ),
-      // Two panes tucked into one home, then the first closed: undo puts it back in its turn, not after the second.
       {
         ...runs(100),
         examples: [
+          // Merging into a tucked pane replaces the tuck with a real tab group before the close.
+          [
+            2,
+            [
+              ["tuck", 1],
+              ["mergeInto", 0, 1],
+            ],
+            0,
+          ],
+          // Closing the first of two tucks at one home preserves their order on undo.
           [
             1,
             [
