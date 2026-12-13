@@ -255,6 +255,7 @@ function Surface({
             }}
             onPointerDown={(e) => {
               if (e.button !== 0 || drag.current) return;
+              e.preventDefault();
               e.currentTarget.focus();
               e.currentTarget.setPointerCapture(e.pointerId);
               drag.current = {
