@@ -1,5 +1,12 @@
 # Unreleased
 
+## Fixed panes with Lite
+
+Existing imports and saved layouts continue to work. For a fixed set of panels use `LiteRoot` from
+`jali-layout/lite` and import `jali-layout/lite.css`. Supply the initial tree and a title and React content
+for each pane id. Give Lite a fresh storage key because its size and tab preferences have their own format.
+The full instance, commands, URL sync and features stay on the existing entries.
+
 ## Optional steps in custom adapters
 
 Apps using the standard React adapter need no changes. If you call the store through `jali-layout/adapter`,

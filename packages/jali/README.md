@@ -47,12 +47,43 @@ body,
 
 Without a height the panes have none either; in development a console warning says so. The [quickstart](https://jali.ramizrahman.com/get-started/quickstart) goes further: your own top bar, theming, and the CSS layers.
 
+## Fixed panes with Lite
+
+For a fixed set of resizable panes, import `LiteRoot` and its stylesheet. Each pane id needs a matching title and React content. Tabs keep their content mounted. The optional storage key remembers sizes and tab choices. Save draft text in your app.
+
+```tsx
+import { LiteRoot, pane, row, tabs } from "jali-layout/lite";
+import "jali-layout/lite.css";
+
+const slot = (id: string) => pane({ kind: "panel", params: {} }, { id });
+const initial = row(slot("list"), tabs(slot("notes"), slot("plan")));
+
+export function Notebook() {
+  return (
+    <div style={{ height: 480 }}>
+      <LiteRoot
+        initial={initial}
+        storageKey="notebook-layout"
+        panels={{
+          list: { title: "List", content: <p>Field visit</p> },
+          notes: { title: "Notes", content: <textarea aria-label="Notes" /> },
+          plan: { title: "Plan", content: <textarea aria-label="Plan" /> },
+        }}
+      />
+    </div>
+  );
+}
+```
+
+See [the Lite guide](https://jali.ramizrahman.com/get-started/quickstart#fixed-panes-with-lite) for controls and sizing. Use `JaliRoot` for adding, closing or rearranging panes.
+
 ## Entries
 
 | Import                                                                                                                                                                                                                               | What it holds                                                                                               |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | `jali-layout`                                                                                                                                                                                                                        | Kinds, layouts, `createJali`, actions, events, ports, commands. No framework.                               |
 | `jali-layout/react`                                                                                                                                                                                                                  | `<JaliRoot>`, `definePane`, the hooks and the chrome parts                                                  |
+| `jali-layout/lite`, `jali-layout/lite.css` | `LiteRoot`, layout builders and the fixed-pane stylesheet |
 | `jali-layout/page`                                                                                                                                                                                                                   | `definePage`: a curated page, opt-in                                                                        |
 | `jali-layout/features`                                                                                                                                                                                                               | `defaultFeatures()`: the address, ⌘K, Settings, the chooser and `data-pressed`                              |
 | `jali-layout/url`, `jali-layout/persist`, `jali-layout/palette`, `jali-layout/settings`, `jali-layout/chooser`, `jali-layout/rename`, `jali-layout/pop-out`, `jali-layout/pressed`, `jali-layout/docks`                              | One feature each: an app ships only the features it imports                                                 |
