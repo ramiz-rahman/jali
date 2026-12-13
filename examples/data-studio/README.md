@@ -37,3 +37,7 @@ From GCAT, the General Catalog of Artificial Space Objects, by Jonathan C. McDow
 - `src/workspace/workspace.test.ts`: the workspace in memory (`memoryLocation`, `memoryStorage`): a reload brings back the layout and a query's draft, a table's tab menu, and the words it overrides.
 - `e2e/`: Data Studio's own browser tests, on their own server: the shared quality checks on every preset in both themes (axe, a 360–2200px width sweep, nothing in the console; `examples/shared/e2e/quality.ts`), and what a link can and can't do to a query and a chart. Run them from the repository's root with `pnpm exec playwright test -c examples/data-studio`.
 - Jali's own browser tests (`e2e/` at the repository's root) also run against this app and Loan review.
+
+## Fixed panes with Lite
+
+Open [Launch notes](http://localhost:5300/lite.html) on the dev server. This separate example uses three sample records and no database. Resize a split, switch editors, then narrow the window. The layout remembers sizes and tab choices on reload. Notes last for the session only. See [src/lite.tsx](src/lite.tsx).

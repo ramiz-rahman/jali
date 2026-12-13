@@ -51,6 +51,12 @@
       "import": "./dist/react.js",
       "default": "./dist/react.js"
     },
+    "./lite": {
+      "source": "./src/lite.ts",
+      "types": "./dist/lite.d.ts",
+      "import": "./dist/lite.js",
+      "default": "./dist/lite.js"
+    },
     "./page": {
       "source": "./src/page.ts",
       "types": "./dist/page.d.ts",
@@ -139,6 +145,11 @@
       "style": "./src/base.css",
       "default": "./dist/base.css"
     },
+    "./lite.css": {
+      "source": "./src/lite.css",
+      "style": "./src/lite.css",
+      "default": "./dist/lite.css"
+    },
     "./dialogs.css": {
       "source": "./src/dialogs.css",
       "style": "./src/dialogs.css",
@@ -187,6 +198,11 @@
         "types": "./dist/react.d.ts",
         "import": "./dist/react.js",
         "default": "./dist/react.js"
+      },
+      "./lite": {
+        "types": "./dist/lite.d.ts",
+        "import": "./dist/lite.js",
+        "default": "./dist/lite.js"
       },
       "./page": {
         "types": "./dist/page.d.ts",
@@ -260,6 +276,10 @@
       "./base.css": {
         "style": "./dist/base.css",
         "default": "./dist/base.css"
+      },
+      "./lite.css": {
+        "style": "./dist/lite.css",
+        "default": "./dist/lite.css"
       },
       "./dialogs.css": {
         "style": "./dist/dialogs.css",
