@@ -198,12 +198,11 @@ export function closeMany(
   activate(next, nextView.focused!);
   const undo = record(kind, layout, next, [...closing]);
   const fitted = fitLayout(next, nextView, ctx);
-  // A pane focus moves to is shown, as opening and undo show theirs: the fit may have folded or tucked it behind a
-  // tab. Only when focus moved and something is behind a tab: a close frees room, so a pane that keeps focus stays.
+  // A cap can leave even an unchanged focus behind another tab after a close.
+  // Skip the extra resolve when no fold or tuck can hide it.
   const o = overlayOf(fitted);
-  const moved = nextView.focused !== view.focused && o.folds.length + o.tucks.length > 0;
   return {
-    layout: moved ? reveal(fitted, nextView.focused!, ctx) : fitted,
+    layout: o.folds.length || o.tucks.length ? reveal(fitted, nextView.focused!, ctx) : fitted,
     view: nextView,
     ...(undo ? { undo } : {}),
   };

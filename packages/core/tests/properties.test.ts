@@ -260,6 +260,17 @@ describe("properties", () => {
       {
         ...runs(150),
         examples: [
+          // Closing a background tab can refold the focused pane under a one-pane cap.
+          [
+            1,
+            "ltr",
+            [
+              ["paneCap", 1],
+              ["openHere", 0, 0],
+              ["openBeside", 0, 1, "bottom", true],
+              ["close", 1],
+            ],
+          ],
           // Swapping visible panes can fold the focused pane.
           [
             1,
