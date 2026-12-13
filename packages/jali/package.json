@@ -320,7 +320,8 @@
     "@jali/core": "workspace:*",
     "@jali/react": "workspace:*",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "terser": "5.51.4"
   },
   "peerDependencies": {
     "react": "^18.2.0 || ^19.0.0",

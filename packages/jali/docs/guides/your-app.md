@@ -42,11 +42,11 @@ A feature given again takes the earlier one's place, so `[...defaultFeatures(), 
 
 ### Every feature
 
-Each row shows the extra JavaScript a feature adds to an app with one kind of pane and no optional features. We measured minified production builds with gzip using `pnpm size` on 12 December 2026. Features can share code, so their individual sizes need not add up to the combined size.
+Each row shows the extra JavaScript a feature adds to an app with one kind of pane and no optional features. We measured minified production builds with gzip using `pnpm size` on 14 December 2026. Features can share code, so their individual sizes need not add up to the combined size.
 
 | Feature | Import | What the person gets | Extra JS (gzip) | In `defaultFeatures()` |
 |---|---|---|---|---|
-| `urlSync()` | `jali-layout/url` | The layout in the address: links reopen it, Back and Forward step through it, a reload keeps it | 4.6 KiB | Yes |
+| `urlSync()` | `jali-layout/url` | The layout in the address: links reopen it, Back and Forward step through it, a reload keeps it | 4.5 KiB | Yes |
 | `palette()` | `jali-layout/palette` | The ⌘K command palette | 1.5 KiB | Yes |
 | `settings()` | `jali-layout/settings` | The settings panel: theme, centre drop, pane cap, keys | 1.3 KiB | Yes |
 | `chooser()` | `jali-layout/chooser` | "Add to tabs of…", and `jali.dialogs.choose` for your own commands | 1.8 KiB | Yes |

@@ -203,7 +203,10 @@ const jali = createJali({
   size: { width: 1200, height: 800 },
 });
 const ids: string[] = jali.model().panes.map((p) => p.id);
-void ids;
+if (ids.length !== 2 || !jali.actions.close(ids[0]).ok || jali.model().panes.length !== 1)
+  throw new Error("the packed core could not close a pane");
+if (!jali.actions.undo().ok || jali.model().panes.map(p => p.id).join() !== ids.join())
+  throw new Error("the packed core could not restore the original panes");
 jali.destroy();
 `,
   );
@@ -216,7 +219,7 @@ jali.destroy();
         module: "nodenext",
         moduleResolution: "nodenext",
         strict: true,
-        noEmit: true,
+        noEmit: false,
         skipLibCheck: false,
         types: [],
       },
@@ -232,6 +235,9 @@ jali.destroy();
       `a Node program (lib: ES2023, no DOM) doesn't typecheck against the packed types (${count} errors):\n${out.split("\n").slice(0, 20).join("\n")}`,
     );
   }
+
+  // Run the emitted consumer against the compressed tarball, independently of source tests.
+  run(process.execPath, ["main.js"], headless, { ...process.env, NODE_ENV: "production" });
 
   // ---------- the build ----------
   const { build, defaultClientConditions } = await import(

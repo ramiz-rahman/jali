@@ -1,3 +1,4 @@
+import { minify } from "terser";
 import { defineConfig } from "vite-plus";
 
 // `vp pack` builds the published package, `jali-layout`, from the workspace packages @jali/core and @jali/react (private):
@@ -74,6 +75,24 @@ const domLib = {
   },
 };
 
+// Compress before the app bundles Jali. Preserve ES module exports, source maps and the
+// pure annotations a consumer needs to drop unused features.
+const compress = {
+  name: "jali:compress",
+  async renderChunk(code: string, chunk: { name: string; fileName: string }) {
+    if (!chunk.fileName.endsWith(".js") || chunk.name !== "core") return;
+    const result = await minify(code, {
+      module: true,
+      ecma: 2022,
+      mangle: false,
+      compress: { passes: 3 },
+      format: { preserve_annotations: true, beautify: true },
+      sourceMap: { asObject: true },
+    });
+    return { code: result.code!, map: result.map! };
+  },
+};
+
 export default defineConfig({
   pack: {
     entry: {
@@ -103,7 +122,7 @@ export default defineConfig({
       neverBundle: [/^react/],
       dts: { alwaysBundle: [/^@jali\//] },
     },
-    plugins: [layoutNamespace, useClient, domLib],
+    plugins: [layoutNamespace, compress, useClient, domLib],
     onSuccess: "node scripts/build-css.mjs",
   },
 });
