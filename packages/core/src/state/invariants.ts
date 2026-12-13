@@ -70,12 +70,14 @@ function keptReportMaps(_env: Env, prev: UiState, next: UiState): UiState {
 }
 
 /** `s` refitted to its room, once every kind it shows is known. */
-function refitLayout(env: Env, s: UiState): UiState {
+function refitLayout(env: Env, s: UiState, wasEmpty: boolean): UiState {
   const ctx = contextOf(env, s);
   if (!core.tree.panes(s.layout.root).every((p) => Object.hasOwn(ctx.fit.kinds, p.ref.kind)))
     return s;
   const fitted = core.refit(s.layout, s.view, ctx);
-  if (fitted === s.layout) return s;
+  // With no drawable room a new pane can take focus behind a tab. The same
+  // folds may still fit on first display, so check visibility even then.
+  if (fitted === s.layout && !wasEmpty) return s;
   // Let the phone switcher restore its saved desktop tabs. Otherwise an unfolding
   // can leave the focused pane behind another tab, especially after a zero-height start.
   const focused = !s.wide && s.view.focused;
@@ -112,7 +114,7 @@ function refitted(env: Env, prev: UiState, next: UiState, patch: Partial<UiState
   const na = areaOf(env, next);
   const resized = pa.width !== na.width || pa.height !== na.height;
   if (!resized && paneCapOf(prev) === paneCapOf(next)) return { state: next, refit: false };
-  const state = refitLayout(env, next);
+  const state = refitLayout(env, next, pa.width < 1 || pa.height < 1);
   const refit =
     state.layout !== patch.layout && state.layout !== prev.layout && pastPhone(env, state);
   return { state, refit };
