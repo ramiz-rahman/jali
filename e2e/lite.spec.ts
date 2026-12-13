@@ -43,7 +43,10 @@ test("a drag previews its change, Escape cancels, Enter resets", async ({ page }
   const drag = async () => {
     await page.mouse.move(x + 6, y + 60);
     await page.mouse.down();
-    await page.mouse.move(x + 66, y + 60, { steps: 4 });
+    // Observe the intermediate preview before sending the final movement.
+    await page.mouse.move(x + 36, y + 60);
+    await expect(grip).toHaveAttribute("aria-valuenow", "422");
+    await page.mouse.move(x + 66, y + 60);
     await expect(grip).toHaveAttribute("aria-valuenow", "452");
   };
   await drag();
