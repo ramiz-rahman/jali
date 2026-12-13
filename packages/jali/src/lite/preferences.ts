@@ -51,6 +51,20 @@ function apply(node: LayoutNode, pref: Preference) {
   if (node.type === "stack" && node.children.some((p) => p.id === active)) node.active = active!;
 }
 
+// A narrow layout can have several folded groups. Restore their choices, but let the fitter
+// decide which groups exist at the new width. Never replay fold order from another screen.
+function restoreChoices(tree: Layout, choices: Record<string, unknown>) {
+  const ids = new Set(layout.tree.panes(tree.root).map((p) => p.id));
+  const shown = Object.fromEntries(
+    Object.entries(choices).filter((entry): entry is [string, string] => {
+      const [home, id] = entry;
+      return ids.has(home) && typeof id === "string" && ids.has(id) && id !== home;
+    }),
+  );
+  tree.overlay = { tucks: [], folds: [], shown };
+  return ids;
+}
+
 // Preferences can change sizes and tab choices, never the app's tree, pane refs or content.
 export function restore(input: LayoutInput, key?: string) {
   const tree = fixedTree(input);
@@ -63,9 +77,8 @@ export function restore(input: LayoutInput, key?: string) {
     if (node.type !== "pane") node.children.forEach(visit);
   }
   visit(tree.root);
-  const selected = layout.tree.panes(tree.root).some((p) => p.id === saved.selected)
-    ? String(saved.selected)
-    : undefined;
+  const ids = restoreChoices(tree, saved.shown ?? {});
+  const selected = ids.has(saved.selected) ? String(saved.selected) : undefined;
   return { tree, selected };
 }
 
@@ -83,7 +96,13 @@ export function save(key: string | undefined, tree: Layout, selected?: string) {
   try {
     window.localStorage.setItem(
       key,
-      JSON.stringify({ version: 1, shape: layout.tree.shape(tree.root), nodes, selected }),
+      JSON.stringify({
+        version: 1,
+        shape: layout.tree.shape(tree.root),
+        nodes,
+        selected,
+        shown: tree.overlay?.shown,
+      }),
     );
   } catch {
     /* Storage can be disabled. */
