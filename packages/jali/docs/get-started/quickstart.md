@@ -1,6 +1,6 @@
 # Quickstart
 
-Build the smallest Jali app, a note whose button opens the next note beside it.
+Build a note that opens another note beside it, or use Lite for a fixed set of panes.
 
 This page builds a small app, one file at a time: a note with a button that opens the next note beside it. The finished app is [`examples/minimal`](https://github.com/ramiz-rahman/jali/tree/master/examples/minimal) in the repo, which adds a launcher and makes the panes the page's `<main>`.
 
@@ -159,6 +159,53 @@ Click the button in note 1. Note 2 opens to its right, and focus stays in note 1
 Click note 1's button again. Note 2 is already beside it, so Jali opens no copy: it lights note 2 up for a moment and says "Already open". A link never opens a second copy of a pane it opened.
 
 Keep clicking the button in the newest note. Each click opens the next note beside the one you clicked in. When the panes no longer fit at their minimum width, some fold into tabs, and the note you are working in stays on screen. Widen the window and they come back. [How a layout fits](../learn/fitting.md) explains the order, and [Opening and linking](../learn/opening-and-linking.md) explains what `openBeside` does when a pane opens several links.
+
+## Fixed panes with Lite
+
+Lite is in the development build. The 0.3.1 release does not include it.
+
+Choose `jali-layout/lite` when your app has a fixed set of panes. People can resize splits and switch tabs. When space runs out, panes fold into tabs and return when there is room. For opening, closing or dragging panes to new places, use `JaliRoot` above.
+
+Give each pane a unique id and a matching entry in `panels`. Each `LitePanel` has a text title and React content. Give the parent a height and import `jali-layout/lite.css` once.
+
+```tsx
+import { LiteRoot, pane, row, tabs } from "jali-layout/lite";
+import "jali-layout/lite.css";
+
+const slot = (id: string) => pane({ kind: "panel", params: {} }, { id });
+const initial = row(slot("list"), tabs(slot("notes"), slot("plan")));
+
+export function Notebook() {
+  return (
+    <div style={{ height: 480 }}>
+      <LiteRoot
+        initial={initial}
+        storageKey="notebook-layout"
+        panels={{
+          list: { title: "List", content: <p>Field visit</p> },
+          notes: { title: "Notes", content: <textarea aria-label="Notes" /> },
+          plan: { title: "Plan", content: <textarea aria-label="Plan" /> },
+        }}
+      />
+    </div>
+  );
+}
+```
+
+### Layout and storage
+
+Build `initial` with `row`, `column`, `tabs` and `pane`. Change the React `key` on `LiteRoot` to start a different tree. The app can update `panels` at any time. Lite keeps content mounted behind tabs. Scrolling rows, tucked panes and hidden starting panes are unsupported.
+
+The optional `storageKey` saves sizes and tab choices in local storage. Give each layout its own key. Changing it remounts the panels. Text stays in memory until reload unless your app saves it. If storage is unavailable, the layout still works.
+
+`LiteProps` sets shared minimum sizes in pixels. `minWidth` defaults to 220 and `minHeight` to 120 including the header. `paneCap` defaults to eight visible panes. Set `dir="rtl"` to mirror the layout for a right-to-left language.
+
+### Keyboard and pointer controls
+
+- Press F6 or Shift+F6 to move between visible panes.
+- On a tab, use Left and Right to switch, or Home and End to jump to the first or last tab.
+- Drag a divider or focus it and use the arrow keys. Shift takes a larger step. Home and End move to the limits.
+- Escape cancels a drag. Enter or a double-click resets a divider.
 
 ## Next
 

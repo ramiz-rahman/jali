@@ -9,7 +9,7 @@ Written from the docs site by tooling/agent-docs.mjs; don't edit these files.
 - [Introduction](get-started/introduction.md): What Jali is, the problem it solves for apps where people work on several things at once, and when not to use it.
 - [Why Jali](get-started/why-jali.md): Jali beside dockview, FlexLayout, react-mosaic, Golden Layout and react-resizable-panels: when each is the better choice, and what Jali costs and works with.
 - [Installation](get-started/installation.md): Add Jali to a React app with Vite, Next.js or another bundler, render it on the server, and set up TypeScript.
-- [Quickstart](get-started/quickstart.md): Build the smallest Jali app, a note whose button opens the next note beside it.
+- [Quickstart](get-started/quickstart.md): Build a note that opens another note beside it, or use Lite for a fixed set of panes.
 - [Key concepts](get-started/key-concepts.md): Every word Jali uses, defined in a sentence or two, most with an example or a picture.
 - [Using Jali with coding agents](get-started/coding-agents.md): The rules a coding agent, or a person, should follow when adding Jali to an app.
 - [Upgrading to 0.2.0](get-started/upgrading.md): What changes for an app moving from Jali 0.1.0 to 0.2.0, what is new, and the few calls an adapter or a hand-made store must change.
