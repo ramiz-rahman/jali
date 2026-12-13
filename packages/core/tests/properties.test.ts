@@ -260,6 +260,36 @@ describe("properties", () => {
       {
         ...runs(150),
         examples: [
+          [
+            0,
+            "ltr",
+            [
+              ["area", 646, 0],
+              ["openBeside", 0, 0, "bottom", false],
+              ["area", 600, 300],
+            ],
+          ],
+          [
+            2,
+            "ltr",
+            [
+              ["openHere", 2, 1],
+              ["openBeside", 0, 0, "left", true],
+              ["area", 646, 1],
+              ["tuck", 2],
+            ],
+          ],
+          [
+            3,
+            "ltr",
+            [
+              ["moveOutOfRow", 0],
+              ["area", 600, 300],
+              ["openBeside", 1, 0, "left", false],
+              ["move", 1, "right"],
+            ],
+          ],
+          [1, "ltr", [["openBeside", 2, 0, "left", false], ["autoLayout"], ["tuck", 5]]],
           // Closing a background tab can refold the focused pane under a one-pane cap.
           [
             1,

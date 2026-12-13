@@ -153,7 +153,7 @@ export function tuck(
   const next = withOverlay(layout, { ...o, tucks: withTuck(o.tucks, pane, result.home) });
   return {
     ok: true,
-    layout: next,
+    layout: reveal(next, result.home, ctx),
     view: focus(unzoom(view), result.home, ctx),
     home: result.home,
     undo: { kind: "tuck", tucked: pane },

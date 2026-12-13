@@ -2786,6 +2786,6 @@ measurement and layout updates when a page header changes height. Other scenario
 
 ## 14 Dec 2026 · Compress core before publishing (#145)
 
-The persisted three-pane app fell from 93,683 to 92,992 bytes of gzipped library JS with the same imports and features. Bare fell from 91.0 to 90.4 KiB. The package build runs Terser on the framework-free core chunk only. It adds about a second to a local package build and no runtime dependency. Keep source maps, identifier names and pure annotations so an app can still drop the features it omits. Applying the same pass to React moved JSX annotations onto return statements and caused bundler warnings, so React stays on the existing build path.
+The persisted three-pane app fell from 93,683 to 93,030 bytes of gzipped library JS with the same imports and features. Bare fell from 91.0 to 90.4 KiB. The package build runs Terser on the framework-free core chunk only. It adds about a second to a local package build and no runtime dependency. Keep source maps, identifier names and pure annotations so an app can still drop the features it omits. Applying the same pass to React moved JSX annotations onto return statements and caused bundler warnings, so React stays on the existing build path.
 
 The size gate lowers core ceilings for instance scenarios. The packed consumer now also runs close and undo in production. Keep #145 open while the full instance remains above the suggested 60 KiB target.

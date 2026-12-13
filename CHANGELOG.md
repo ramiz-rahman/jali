@@ -16,7 +16,7 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ### Fixes
 
-- Closing a background tab keeps the focused pane visible when the pane limit forces the layout to fold again.
+- The focused pane stays visible after closing a background tab, tucking or moving a pane, or restoring a workspace from zero height.
 
 - The three-pane example with `persistLayout()` now ships 90.8 KiB of gzipped library JavaScript, down from 91.5 KiB. The package build compresses core without changing imports or adding runtime dependencies (#145).
 

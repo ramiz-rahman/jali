@@ -1,3 +1,4 @@
+import { reveal } from "./active-tab";
 import { offsetToShow, scrolled } from "../geometry/scroll";
 import type { Edge, Layout, LayoutContext, PaneNode, ViewState } from "../types";
 import { activate, clone, find, map, nodes, parent, remove, unzoom, noFocus } from "../tree/tree";
@@ -95,10 +96,10 @@ export function drop(
   if (zone === "centre") tab(next, target, pane);
   else beside(next, target, zone, pane);
   activate(next, dragged);
-  return {
-    layout: fitLayout(next, focus(nextView, dragged, ctx), ctx),
-    view: focus(nextView, dragged, ctx),
-  };
+  const focused = focus(nextView, dragged, ctx);
+  const fitted = fitLayout(next, focused, ctx);
+  // A folded strip can still cover the newly moved pane.
+  return { layout: fitted.overlay ? reveal(fitted, dragged, ctx) : fitted, view: focused };
 }
 
 /** `dir` is a screen side: the neighbour on that side of the screen, in either reading direction. */
