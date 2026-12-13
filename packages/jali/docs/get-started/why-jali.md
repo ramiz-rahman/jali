@@ -62,8 +62,8 @@ The React parts column counts Jali’s adapter. React itself, React DOM and the 
 | One kind of pane, no optional features | 63.3 KiB | 27.0 KiB | 6.7 KiB |
 | Three panes with editor tabs and `persistLayout()` | 63.8 KiB | 27.0 KiB | 6.7 KiB |
 | One kind of pane with `defaultFeatures()` | 69.8 KiB | 29.6 KiB | 7.4 KiB |
-| An instance without React | 57.1 KiB | | |
-| Layout builders, open, close, fit and serialisation | 12.1 KiB | | |
+| An instance without React | 57.0 KiB | | |
+| Layout builders, open, close, fit and serialisation | 12.0 KiB | | |
 
 We ran `pnpm size` on 14 December 2026. It minifies production builds and measures each part with gzip. Figures are rounded separately (1 KiB is 1,024 bytes). See [Features](../guides/your-app.md#choose-features) for the cost of each option.
 
