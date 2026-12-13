@@ -13,8 +13,8 @@ const props: LiteProps = {
   },
   storageKey: "lite-state",
 };
-function sized() {
-  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(800);
+function sized(width = 800) {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
   vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
   vi.stubGlobal(
     "ResizeObserver",
@@ -74,4 +74,36 @@ it("keeps controls working when the browser denies access to storage", () => {
   const app = render(<LiteRoot {...props} />);
   fireEvent.click(app.getByRole("tab", { name: "Beta" }));
   expect(app.getByRole("tabpanel").textContent).toBe("Beta content");
+});
+
+it("remembers the active tab in each automatically folded row", () => {
+  sized(300);
+  const initial = column(
+    row(panel("a"), panel("b")),
+    row(pane({ kind: "note", params: {} }, { id: "c", kept: true }), panel("d")),
+  );
+  const panels = Object.fromEntries(
+    ["a", "b", "c", "d"].map((id) => [id, { title: id, content: id }]),
+  );
+  const root = <LiteRoot initial={initial} panels={panels} storageKey="folded" />;
+  const first = render(root);
+  fireEvent.click(first.getByRole("tab", { name: "b" }));
+  fireEvent.click(first.getByRole("tab", { name: "d" }));
+  const visible = () =>
+    Array.from(
+      document.querySelectorAll('[role="tab"][aria-selected="true"]'),
+      (tab) => tab.textContent,
+    );
+  expect(visible()).toEqual(["b", "d"]);
+  first.unmount();
+  const second = render(root);
+  expect(visible()).toEqual(["b", "d"]);
+  second.unmount();
+  const saved = JSON.parse(localStorage.getItem("folded")!);
+  localStorage.setItem(
+    "folded",
+    JSON.stringify({ ...saved, shown: { a: "unknown", c: 42 }, selected: null }),
+  );
+  render(root);
+  expect(visible()).toEqual(["a", "c"]);
 });
