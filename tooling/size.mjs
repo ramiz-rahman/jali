@@ -47,6 +47,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // Raised on 10 Dec 2026 (Phase 1 fixes, flagged for the owner): the hold that lets a Header sized in script settle,
 // its slow-echo backstop and J107 live in DocksLayer, so only `+docks` React grew (31.5 -> 32.1 shipped, budget 32.5).
 const BUDGETS = {
+  lite: { core: 8.9, react: 3.1, css: 0.8, phosphor: 0 },
   persisted: { core: 64.7, react: 27.2, css: 6.8, phosphor: 0 },
   bare: { core: 64.2, react: 27.1, css: 6.8, phosphor: 0 },
   minimal: { core: 69.0, react: 27.3, css: 6.8, phosphor: 0 },
@@ -69,6 +70,7 @@ const BUDGETS = {
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray
 // mapping's few bytes). Words live in one file, one export per feature, so they are checked by scenario too.
 const FEATURE_FILES = {
+  lite: ["jali/src/lite/Root.tsx", "jali/src/lite/preferences.ts", "jali/src/lite/keys.ts"],
   url: [
     "core/src/url/arrive.ts",
     "core/src/url/feature.ts",
@@ -151,13 +153,27 @@ const FEATURE_SCENARIOS = {
 // Scenario → entry file in tooling/size/ (or a generated one); gzipped budgets in KB (BUDGETS); and source files it
 // must not ship.
 const SCENARIOS = {
+  lite: {
+    entry: "../../examples/data-studio/src/lite.tsx",
+    budget: BUDGETS.lite,
+    mustNotShip: [
+      ...without("lite"),
+      "core/src/state/store.ts",
+      "core/src/actions/index.ts",
+      "react/src/JaliRoot.tsx",
+    ],
+  },
   // The floor: one kind, a starting layout, no feature, no curated page, no launcher.
   bare: { entry: "bare.tsx", budget: BUDGETS.bare, mustNotShip: without() },
   persisted: { entry: "persisted.tsx", budget: BUDGETS.persisted, mustNotShip: without("persist") },
   // examples/minimal without its fonts: the floor and the address (`urlSync()`).
   minimal: { entry: "minimal.tsx", budget: BUDGETS.minimal, mustNotShip: without("url") },
   // Every feature: defaultFeatures(), rename and pop out, a curated page, presets, a launcher, host commands and hooks.
-  full: { entry: "full.tsx", budget: BUDGETS.full, mustNotShip: DEV_ONLY },
+  full: {
+    entry: "full.tsx",
+    budget: BUDGETS.full,
+    mustNotShip: [...DEV_ONLY, ...FEATURE_FILES.lite],
+  },
   // examples/own-icons: the host's own icon for every name, with defaultFeatures()'s features and rename.
   "own-icons": {
     entry: "../../examples/own-icons/src/main.tsx",
@@ -402,7 +418,7 @@ if (asJson) {
   }
   if (Object.keys(peers).length) {
     const rows = [
-      ...["bare", "persisted", "minimal", "full"]
+      ...["bare", "lite", "persisted", "minimal", "full"]
         .filter((n) => results[n])
         .map((n) => [`Jali ${n}`, "", ...jaliShare(results[n])]),
       ...Object.values(peers).map((p) => [p.label, p.version, ...peerShare(p)]),
@@ -429,7 +445,7 @@ if (asJson) {
     for (const [name, { modules }] of Object.entries(results)) {
       console.log(`\n${name}: @jali source files shipped (minified bytes)`);
       const rows = Object.entries(modules)
-        .filter(([id]) => /^(core|react)[\\/]src/.test(id))
+        .filter(([id]) => /^(core|react|jali)[\\/]src/.test(id))
         .sort((a, b) => b[1] - a[1]);
       for (const [id, n] of rows) console.log(`  ${String(n).padStart(7)}  ${id}`);
     }

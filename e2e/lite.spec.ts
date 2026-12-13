@@ -1,0 +1,105 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1224, height: 720 });
+  await page.goto("/lite.html");
+  await expect(page.getByRole("separator")).toHaveCount(2);
+});
+
+test("drafts survive folding and switching tabs, and preferences survive reload", async ({
+  page,
+}) => {
+  const tab = page.getByRole("tab", { name: "Questions" });
+  const editor = page.getByRole("textbox", { name: "Questions" });
+  const divider = page.getByRole("separator").first();
+  await divider.press("ArrowRight");
+  await expect(divider).toHaveAttribute("aria-valuenow", "404");
+  await page.getByRole("tab", { name: "Notes" }).press("ArrowRight");
+  await expect(tab).toBeFocused();
+  await editor.fill("A private draft");
+  await page.setViewportSize({ width: 390, height: 720 });
+  await expect(page.getByRole("tab")).toHaveCount(4);
+  await page.getByRole("tab", { name: "Launches" }).click();
+  await page.getByRole("button", { name: "Apollo 11" }).click();
+  await page.getByRole("tab", { name: "Detail" }).click();
+  await expect(page.getByRole("heading", { name: "Apollo 11" })).toBeVisible();
+  await tab.click();
+  await expect(editor).toHaveValue("A private draft");
+  expect(await page.evaluate(() => localStorage.getItem("launch-notes-layout"))).not.toContain(
+    "A private draft",
+  );
+  await page.reload();
+  await expect(editor).toBeVisible();
+  await expect(editor).toHaveValue("");
+  await page.setViewportSize({ width: 1224, height: 720 });
+  await expect(divider).toHaveAttribute("aria-valuenow", "404");
+  await expect(tab).toHaveAttribute("aria-selected", "true");
+});
+
+test("a drag previews its change, Escape cancels, Enter resets", async ({ page }) => {
+  const grip = page.getByRole("separator").first();
+  const { x, y } = (await grip.boundingBox())!;
+  const drag = async () => {
+    await page.mouse.move(x + 6, y + 60);
+    await page.mouse.down();
+    await page.mouse.move(x + 66, y + 60, { steps: 4 });
+    await expect(grip).toHaveAttribute("aria-valuenow", "452");
+  };
+  await drag();
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(grip).toHaveAttribute("aria-valuenow", "392");
+  await drag();
+  await page.mouse.up();
+  await page.reload();
+  await expect(grip).toHaveAttribute("aria-valuenow", "452");
+  await grip.press("Enter");
+  await expect(grip).toHaveAttribute("aria-valuenow", "392");
+});
+
+test("F6 cycles visible panes and invalid preferences fall back to the supplied tree", async ({
+  page,
+}) => {
+  await page.evaluate(() => localStorage.setItem("launch-notes-layout", "{"));
+  await page.reload();
+  await page.getByRole("textbox", { name: "Notes" }).press("F6");
+  await expect(page.getByRole("region", { name: "Launches" })).toBeFocused();
+  await page.keyboard.press("Shift+F6");
+  await expect(page.getByRole("tabpanel", { name: "Notes" })).toBeFocused();
+});
+
+test("RTL reverses horizontal divider and tab keys", async ({ page }) => {
+  await page.addInitScript(() =>
+    document.addEventListener("readystatechange", () => {
+      document.documentElement.dir = "rtl";
+    }),
+  );
+  await page.reload();
+  const grip = page.getByRole("separator").first();
+  await expect(page.locator(".jali-lite")).toHaveAttribute("dir", "rtl");
+  await grip.press("ArrowLeft");
+  await expect(grip).toHaveAttribute("aria-valuenow", "404");
+  await page.getByRole("tab", { name: "Notes" }).press("ArrowLeft");
+  await expect(page.getByRole("tab", { name: "Questions" })).toBeFocused();
+});
+
+test("a focused editor stays visible when its pane folds", async ({ page }) => {
+  const editor = page.getByRole("textbox", { name: "Notes" });
+  await editor.fill("Still typing");
+  await page.setViewportSize({ width: 380, height: 720 });
+  await expect(page.getByRole("tab")).toHaveCount(4);
+  await expect(editor).toBeFocused();
+});
+
+test("tiled and folded panels pass axe checks", async ({ page }) => {
+  for (const width of [1224, 380]) {
+    await page.setViewportSize({ width, height: 720 });
+    await expect(page.getByRole("tab")).toHaveCount(width === 380 ? 4 : 2);
+    const result = await new AxeBuilder({ page })
+      .include(".jali-lite")
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(result.violations).toEqual([]);
+  }
+});

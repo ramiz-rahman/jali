@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { defineConfig, defaultClientConditions } from "vite-plus";
 import react from "@vitejs/plugin-react";
 
@@ -7,6 +8,11 @@ export default defineConfig({
   // "./": every asset is linked relative to the page, so the built site works from any path. The layout lives in
   // the query string, which any path keeps.
   base: "./",
+  build: {
+    rolldownOptions: {
+      input: { studio: resolve(__dirname, "index.html"), lite: resolve(__dirname, "lite.html") },
+    },
+  },
   // Its own dependency cache, so it can run beside the other examples' dev servers.
   cacheDir: "../../node_modules/.vite-example-data-studio",
   plugins: [react()],

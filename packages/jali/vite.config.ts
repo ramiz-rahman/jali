@@ -17,6 +17,7 @@ import { defineConfig } from "vite-plus";
 const ENTRIES = [
   "index",
   "react",
+  "lite",
   "page",
   "testing",
   "adapter",

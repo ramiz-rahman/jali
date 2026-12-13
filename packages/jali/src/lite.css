@@ -1,0 +1,101 @@
+@layer jali {
+  .jali-lite {
+    height: 100%;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    --jali-lite-line: #d7dedb;
+    --jali-lite-accent: #126559;
+    color: #193b35;
+    font:
+      14px/1.5 system-ui,
+      sans-serif;
+  }
+  .jali-lite > *,
+  .jali-lite-bar * {
+    box-sizing: border-box;
+  }
+  .jali-lite-body,
+  .jali-lite-bar,
+  .jali-lite-grip {
+    position: absolute;
+  }
+  .jali-lite-bar,
+  .jali-lite-body {
+    background: white;
+    border: 1px solid var(--jali-lite-line);
+  }
+  .jali-lite-bar {
+    border-radius: 10px 10px 0 0;
+    background: #f6f8f7;
+    display: flex;
+    align-items: center;
+    overflow: auto;
+  }
+  .jali-lite-bar strong,
+  .jali-lite-bar button {
+    padding: 0 14px;
+    font: 600 13px/36px system-ui;
+    white-space: nowrap;
+  }
+  .jali-lite-bar [role="tablist"] {
+    display: flex;
+    min-width: 100%;
+  }
+  .jali-lite-bar button {
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .jali-lite-bar button[aria-selected="true"] {
+    box-shadow: inset 0 -3px var(--jali-lite-accent);
+    background: white;
+    color: var(--jali-lite-accent);
+  }
+  .jali-lite-body {
+    overflow: auto;
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+  }
+  .jali-lite-grip {
+    cursor: col-resize;
+    touch-action: none;
+    display: grid;
+    place-items: center;
+    user-select: none;
+  }
+  .jali-lite-grip:after {
+    content: "";
+    width: 3px;
+    height: 34px;
+    border-radius: 4px;
+    background: #768984;
+  }
+  .jali-lite-grip[aria-orientation="horizontal"] {
+    cursor: row-resize;
+  }
+  .jali-lite-grip[aria-orientation="horizontal"]:after {
+    width: 34px;
+    height: 3px;
+  }
+  .jali-lite-grip:is(:hover, :focus-visible):after {
+    background: var(--jali-lite-accent);
+  }
+  .jali-lite :focus-visible {
+    outline: 2px solid var(--jali-lite-accent);
+    outline-offset: -2px;
+  }
+  .jali-lite-body[hidden] {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    .jali-lite-bar button[aria-selected="true"] {
+      text-decoration: underline;
+    }
+    .jali-lite-grip::after {
+      background: ButtonText;
+      forced-color-adjust: none;
+    }
+  }
+}

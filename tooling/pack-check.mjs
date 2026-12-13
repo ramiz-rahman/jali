@@ -135,6 +135,7 @@ try {
   writeFileSync(join(app, "package.json"), '{ "name": "pack-check-app", "type": "module" }\n');
 
   // ---------- types ----------
+  cpSync(join(root, "examples", "data-studio", "src", "lite.tsx"), join(app, "src", "lite.tsx"));
   // `Register` declared on "jali-layout" types the React hooks; jali-layout/testing's helpers take a typed workspace.
   writeFileSync(
     join(app, "src", "register.tsx"),
@@ -174,7 +175,7 @@ void loc;
         skipLibCheck: false,
         types: [],
       },
-      include: ["src/main.tsx", "src/register.tsx", "src/css.d.ts"],
+      include: ["src/lite.tsx", "src/main.tsx", "src/register.tsx", "src/css.d.ts"],
     }),
   );
   writeFileSync(join(app, "src", "css.d.ts"), 'declare module "*.css";\n');
@@ -259,6 +260,21 @@ jali.destroy();
   console.log(
     `pack-check: examples/minimal built from the tarball, ${(code.length / 1024).toFixed(1)} KB of JavaScript`,
   );
+
+  // Build Lite on its own so importing the full entry cannot hide a missing stylesheet or export.
+  const lite = await build({
+    configFile: false,
+    root: app,
+    logLevel: "error",
+    cacheDir: join(work, "vite-cache"),
+    plugins: [react()],
+    build: { write: false, rolldownOptions: { input: join(app, "src", "lite.tsx") } },
+  });
+  const files = (Array.isArray(lite) ? lite : [lite]).flatMap((o) => o.output);
+  if (!files.some((c) => c.type === "asset" && String(c.source).includes(".jali-lite-grip")))
+    fail("Lite CSS missing from the packed example");
+  if (!files.some((c) => c.type === "chunk" && c.code.includes("jali-lite-body")))
+    fail("Lite renderer missing from the packed example");
 
   // ---------- server render, then hydrate ----------
   writeFileSync(

@@ -8,6 +8,8 @@
     "tooling/*.mjs",
     // Bombadil loads its spec by path (tooling/bombadil.mjs).
     "tooling/bombadil/*.spec.ts",
+    // Launch notes is the standalone Lite page (lite.html) and the Lite size fixture.
+    "examples/data-studio/src/lite.tsx",
     "tooling/size/*.{ts,tsx}",
     "tooling/size/peers/**",
     "**/scripts/**/*.{mjs,ts}",
