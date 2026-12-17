@@ -71,7 +71,7 @@ export function allPanes(n: Projected): Projected[] {
   return out;
 }
 export const contains = (n: Projected, id?: string): boolean =>
-  !!id && allPanes(n).some((p) => p.id === id);
+  !!id && (n.pane ? n.id === id : n.children.some((c) => contains(c, id)));
 /**
  * Stable home of a slot: a pane is its own home, a deliberate stack's is its first tab (never its active tab, which a
  * click changes), and an automatic group keeps the home it formed around. Fold records and tab choices key on it.
@@ -79,7 +79,9 @@ export const contains = (n: Projected, id?: string): boolean =>
 export const homeOf = (n: Projected): string =>
   n.type === "auto" ? (n.home ?? allPanes(n)[0]!.id) : n.pane ? n.id : allPanes(n)[0]!.id;
 const orderOf = (n: Projected, order: Map<string, number>) =>
-  Math.min(...allPanes(n).map((p) => order.get(p.id) ?? Infinity));
+  n.pane
+    ? (order.get(n.id) ?? Infinity)
+    : Math.min(...allPanes(n).map((p) => order.get(p.id) ?? Infinity));
 /** Automatic stacks are named after their home pane, so the id survives the group growing or a tab being chosen. */
 export const AUTO_PREFIX = "@auto:";
 function auto(
@@ -95,8 +97,7 @@ function auto(
   if (preferred?.type === "auto") fallback = preferred.active;
   // Keep one tab group when a later fold grows an automatic stack; tabs stay in reading order.
   children = children.flatMap((c) => (c.type === "auto" ? c.children : [c]));
-  const at = new Map(children.map((c) => [c, orderOf(c, order)]));
-  children.sort((a, b) => at.get(a)! - at.get(b)!);
+  children.sort((a, b) => orderOf(a, order) - orderOf(b, order));
   const result: Projected = {
     id: `${AUTO_PREFIX}${homeId}`,
     type: "auto",
@@ -135,20 +136,18 @@ export function autos(root: Projected): Projected[] {
 export function removeSlot(node: Projected, id: string): Projected | undefined {
   if (node.id === id) return undefined;
   if (node.type !== "row" && node.type !== "column") return node;
-  node.children = node.children.flatMap((c) => {
-    const next = removeSlot(c, id);
-    return next ? [next] : [];
-  });
+  const kept: Projected[] = [];
+  for (const child of node.children) {
+    const next = removeSlot(child, id);
+    if (next) kept.push(next);
+  }
+  node.children = kept;
   if (!node.children.length) return undefined;
   return node.children.length === 1
     ? { ...node.children[0]!, size: node.size, userSized: node.userSized }
     : node;
 }
 
-export function links(root: Projected): (pane: Projected) => string | undefined {
-  const ids = new Set(allPanes(root).map((p) => p.id));
-  return (p) => (p.pane!.linkedTo && ids.has(p.pane!.linkedTo) ? p.pane!.linkedTo : undefined);
-}
 /** Adjacent slots, preferring an existing automatic group. */
 function neighbours(displayed: Projected[], choice: Projected) {
   const at = displayed.indexOf(choice);
@@ -165,19 +164,24 @@ function neighbours(displayed: Projected[], choice: Projected) {
 export function foldHomes(root: Projected, choice: Projected): Projected[] {
   const displayed = slots(root);
   const panes = allPanes(root);
+  const adjacent = neighbours(displayed, choice);
+  // A replay visits this for every fold. Independent panes need no link index.
+  if (!panes.some((p) => p.pane!.linkedTo)) return adjacent;
   const slotFor = slotOf(displayed);
-  const own = allPanes(choice);
-  const members = new Set(own.map((p) => p.id));
-  const outside = (id: string | undefined) => {
-    const s = id && !members.has(id) ? slotFor.get(id) : undefined;
-    return s !== choice ? s : undefined;
-  };
-  const sources = own.map((p) => outside(p.pane!.linkedTo)).filter((s): s is Projected => !!s);
-  const details = panes
-    .filter((p) => !members.has(p.id) && members.has(p.pane!.linkedTo ?? ""))
-    .map((p) => slotFor.get(p.id)!);
-  // Unlinked (or only linked within itself): nearest neighbour, preferring an existing automatic stack.
-  return [...new Set([...sources, ...details, ...neighbours(displayed, choice)])];
+  const homes = new Set<Projected>();
+  // Keep sources ahead of details, both in reading order. Slot identity also
+  // excludes links within the choice, including links between its own tabs.
+  for (const p of allPanes(choice)) {
+    const source = slotFor.get(p.pane!.linkedTo ?? "");
+    if (source && source !== choice) homes.add(source);
+  }
+  for (const p of panes) {
+    if (slotFor.get(p.pane!.linkedTo ?? "") !== choice) continue;
+    const detail = slotFor.get(p.id)!;
+    if (detail !== choice) homes.add(detail);
+  }
+  for (const slot of adjacent) homes.add(slot);
+  return [...homes];
 }
 export function foldSlot(
   root: Projected,
@@ -214,7 +218,8 @@ export function foldSlot(
       }
       return group;
     }
-    if (n.type === "row" || n.type === "column") n.children = n.children.map(replace);
+    if (n.type !== "row" && n.type !== "column") return n;
+    n.children = n.children.map(replace);
     refresh(n, fit);
     return n;
   }

@@ -339,8 +339,8 @@ export function resolve(layout: Layout, view: ViewState, ctx: LayoutContext): Re
   const width = Math.max(fit.width, root.bounds.width);
   draw(d, root, { x: 0, y: 0, width, height: Math.max(fit.height, root.bounds.height) });
   if (ctx.dir === "rtl") mirror(d, width);
-  addHidden(d.result, layout);
+  if (layout.overlay?.hidden?.length) addHidden(d.result, layout);
   addShelf(d.result, layout, d.folded);
-  zoomIn(d, root, view.zoomed);
+  if (view.zoomed) zoomIn(d, root, view.zoomed);
   return d.result;
 }

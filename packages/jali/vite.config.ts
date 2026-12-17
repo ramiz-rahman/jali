@@ -1,5 +1,5 @@
 import { minify } from "terser";
-import { defineConfig } from "vite-plus";
+import { defineConfig, parseSync } from "vite-plus";
 
 // `vp pack` builds the published package, `jali-layout`, from the workspace packages @jali/core and @jali/react (private):
 // ESM, declarations and source maps, one entry per subpath. The code comes from their source (the "source"
@@ -80,7 +80,11 @@ const domLib = {
 const compress = {
   name: "jali:compress",
   async renderChunk(code: string, chunk: { name: string; fileName: string }) {
-    if (!chunk.fileName.endsWith(".js") || chunk.name !== "core") return;
+    if (!chunk.fileName.endsWith(".js") || !["core", "react"].includes(chunk.name)) return;
+    // JSX calls live inside components. Terser can move their pure marker to a
+    // return statement, which bundlers reject. Blank just that generated marker
+    // at equal width for source maps. Keep module-level memo and factory markers.
+    if (chunk.name === "react") code = withoutJsxMarkers(code);
     const result = await minify(code, {
       module: true,
       ecma: 2022,
@@ -126,3 +130,19 @@ export default defineConfig({
     onSuccess: "node scripts/build-css.mjs",
   },
 });
+
+function withoutJsxMarkers(code: string) {
+  let offset = 0;
+  const parts: string[] = [];
+  for (const { start, end, value, type } of parseSync("chunk.js", code).comments) {
+    if (
+      type !== "Block" ||
+      !/^[@#]__PURE__$/.test(value.trim()) ||
+      !/^\s*jsxs?\(/.test(code.slice(end, end + 24))
+    )
+      continue;
+    parts.push(code.slice(offset, start), " ".repeat(end - start));
+    offset = end;
+  }
+  return parts.join("") + code.slice(offset);
+}

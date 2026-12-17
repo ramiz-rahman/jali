@@ -55,7 +55,8 @@ export function PaneHeader({ children }: { children: ReactNode }) {
       ) : null}
       {children}
       {tools && shown && narrow < 2 ? <div className="jali-pane-tools" ref={slot.target} /> : null}
-      {shown ? <HeaderActions /> : null}
+      {/* A hidden tab keeps its content and app controls. Only a displayed header needs Jali's buttons. */}
+      {shown && (!frame.hidden || frame.covered) ? <HeaderActions /> : null}
     </div>
   );
 }

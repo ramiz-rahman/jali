@@ -164,3 +164,7 @@ owner's approval, as a size budget does.
 - **A change that goes over a budget fails `pnpm verify`.** Make the change smaller, or move the new code behind a feature.
 - **Raising a budget needs the owner's approval.** Ask with the numbers before and after and the reason, and record the approval in docs/DECISIONS.md. Never raise a budget to make a gate pass.
 - Lowering a budget after a real saving is welcome.
+
+## Measuring large workspaces
+
+Run `pnpm build:packages` and then `node tooling/workspace-bench.mjs` with Playwright Chromium installed. Pass a different dist directory as the first argument to compare builds. Set `COUNTS=100,500` to select pane counts and `CYCLES=10` to repeat teardown. Each JSON line covers one tab stack or folding row. Compare medians across several runs on the same machine. Chromium task times include automation overhead. Heap deltas after forced collection include browser warm-up. The benchmark checks editor renders, but timing and heap values are diagnostic only.

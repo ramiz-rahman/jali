@@ -2789,3 +2789,9 @@ measurement and layout updates when a page header changes height. Other scenario
 The persisted three-pane app fell from 93,683 to 93,030 bytes of gzipped library JS with the same imports and features. Bare fell from 91.0 to 90.4 KiB. The package build runs Terser on the framework-free core chunk only. It adds about a second to a local package build and no runtime dependency. Keep source maps, identifier names and pure annotations so an app can still drop the features it omits. Applying the same pass to React moved JSX annotations onto return statements and caused bundler warnings, so React stays on the existing build path.
 
 The size gate lowers core ceilings for instance scenarios. The packed consumer now also runs close and undo in production. Keep #145 open while the full instance remains above the suggested 60 KiB target.
+
+### 2026-12-17 · Workspace performance (#145)
+
+Keep hidden editors mounted. Defer their header actions until reveal and skip redundant geometry updates except when a covered pane still draws during zoom. In five local Chromium runs with a folding row of 500 panes, median task time per resize fell from 155 to 45 ms. Use render and reveal tests in CI because browser timings vary.
+
+Compress the React chunk alongside core. Strip only generated JSX purity comments before compression to prevent invalid annotations on return statements. Keep the factory annotations used by tree shaking. The persisted example measures 90.6 KiB gzip. Keep drag capture, menu focus and layout commands synchronous. Removing those implementations in a size experiment also removed behaviour, so the result cannot establish a safe lazy-loading budget.
