@@ -62,13 +62,19 @@ const send = (res, status, file) => {
   createReadStream(file).pipe(res);
 };
 
+// Treat the request as URL segments on every OS, including Windows.
+function sitePath(path) {
+  if (/[\0\\]/.test(path) || path.split("/").includes("..")) return;
+  const file = join(root, path);
+  if (file === root || file.startsWith(root + sep)) return file;
+}
+
 function requestPath(request) {
   try {
     const url = new URL(request, "http://site");
     const path = decodeURIComponent(url.pathname);
-    if (path.includes("\0") || path.includes("\\") || path.split("/").includes("..")) return;
-    const file = join(root, path);
-    if (file !== root && !file.startsWith(root + sep)) return;
+    const file = sitePath(path);
+    if (!file) return;
     return { url, file, directory: path.endsWith("/") };
   } catch {
     return;
@@ -85,9 +91,7 @@ function pageFile(file, directory) {
   if (isFile(file + ".html")) return file + ".html";
 }
 
-createServer((req, res) => {
-  const target = requestPath(req.url ?? "/");
-  if (!target) return send(res, 404, join(root, "404.html"));
+function serve(target, res) {
   const { url, file, directory } = target;
   const redirect = redirects.get(url.pathname);
   if (redirect) {
@@ -96,9 +100,19 @@ createServer((req, res) => {
   }
   const page = pageFile(file, directory);
   if (page) return send(res, 200, page);
+  return folderRedirect(target, res);
+}
+
+function folderRedirect({ file, directory, url }, res) {
   if (!directory && isDir(file) && isFile(join(file, "index.html"))) {
     res.writeHead(301, { location: `${url.pathname}/${url.search}` });
     return res.end();
   }
   return send(res, 404, join(root, "404.html"));
+}
+
+createServer((req, res) => {
+  const target = requestPath(req.url ?? "/");
+  if (!target) return send(res, 404, join(root, "404.html"));
+  return serve(target, res);
 }).listen(port, () => console.log(`serve-site: ${root} on http://localhost:${port}`));
