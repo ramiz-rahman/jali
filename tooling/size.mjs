@@ -234,14 +234,15 @@ function featureEntry(name) {
   const dir = join(root, "tooling", "size", ".entries");
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${name}.tsx`);
+  const css = 'import "jali-layout/base.css";';
+  const start = "const jali = createJali({";
+  if (!bare.includes(css) || !bare.includes(start))
+    throw new Error("Cannot inject feature into tooling/size/bare.tsx for " + name);
   writeFileSync(
     file,
     bare
-      .replace('import "jali-layout/base.css";', `${imports}\n${cssImports}`)
-      .replace(
-        "  layout: row(note({ id: 1 }), note({ id: 2 })),\n",
-        `  layout: row(note({ id: 1 }), note({ id: 2 })),\n  features: ${features},\n`,
-      ),
+      .replace(css, imports + "\n" + cssImports)
+      .replace(start, start + "\n  features: " + features + ","),
   );
   return file;
 }
