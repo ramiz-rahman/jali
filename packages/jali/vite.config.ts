@@ -134,12 +134,10 @@ export default defineConfig({
 function withoutJsxMarkers(code: string) {
   let offset = 0;
   const parts: string[] = [];
-  for (const { start, end, value, type } of parseSync("chunk.js", code).comments) {
-    if (
-      type !== "Block" ||
-      !/^[@#]__PURE__$/.test(value.trim()) ||
-      !/^\s*jsxs?\(/.test(code.slice(end, end + 24))
-    )
+  for (const { start, end, value } of parseSync("chunk.js", code).comments.filter(
+    (c) => c.type === "Block",
+  )) {
+    if (!/^[@#]__PURE__$/.test(value.trim()) || !/^\s*jsxs?\(/.test(code.slice(end, end + 24)))
       continue;
     parts.push(code.slice(offset, start), " ".repeat(end - start));
     offset = end;
