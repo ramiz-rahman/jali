@@ -16,7 +16,7 @@ import { resetLive, useLiveStore } from "../workspace/useLiveStore";
 import { hintsFor, Tries } from "./hints";
 import { useWidth } from "./useWidth";
 
-export interface TreeViewProps {
+interface TreeViewProps {
   layout: DemoLayoutId;
   /** Height of the workspace: px, or any CSS length such as "min(76vh, 760px)". Default 360. */
   height?: number | string;

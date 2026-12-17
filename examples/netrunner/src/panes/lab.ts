@@ -26,11 +26,11 @@ export const LAB_PLACE = { id: "packet", kind: packet.kind } as const;
  *    follower of the ref's own kind (a phone shows one pane: the pick goes on to the dissection). Beside the list,
  *    the panes following it show the pick already, and a maximised list stays as it is.
  */
-export type Policy = "show" | "quiet";
+type Policy = "show" | "quiet";
 
 /** Where a source's `ref` is shown, or will be: on screen already, behind a tab or a fold, in the lab's place, beside;
  *  or, quietly, nowhere new. */
-export type Plan =
+type Plan =
   | { to: "shown" }
   | { to: "front"; pane: NodeId }
   | { to: "place"; pane: NodeId; ref: ObjectRef }

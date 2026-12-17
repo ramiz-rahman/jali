@@ -13,7 +13,7 @@ export interface TocEntry {
   entry?: boolean;
 }
 
-export interface IslandRecord {
+interface IslandRecord {
   name: string;
   props: object;
   Component: ComponentType<object>;

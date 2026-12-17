@@ -23,7 +23,7 @@ export interface KrakenTicker {
   /** ms since the epoch, or undefined when Kraken sent none we can read. */
   time: number | undefined;
 }
-export interface KrakenLevel {
+interface KrakenLevel {
   price: number;
   qty: number;
 }

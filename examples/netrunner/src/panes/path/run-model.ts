@@ -34,14 +34,14 @@ export function trendHops(rows: HopRow[]): number[] {
 
 export type GateZone = Exclude<Zone, "destination">;
 
-export type NodeKind = "gateway" | "cgnat" | "hop" | "artefact" | "silent" | "destination";
+type NodeKind = "gateway" | "cgnat" | "hop" | "artefact" | "silent" | "destination";
 
 /** The wire leading into a hop: measured, unmeasured (through a silent hop), a real jump, or real loss. */
 export type WireKind = "line" | "gap" | "jump" | "loss";
 
-export type TagTone = "signal" | "flag" | "ok" | "mute" | "accent";
+type TagTone = "signal" | "flag" | "ok" | "mute" | "accent";
 
-export interface RunTag {
+interface RunTag {
   text: string;
   tone: TagTone;
 }

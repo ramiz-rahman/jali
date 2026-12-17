@@ -4,7 +4,7 @@
  */
 
 /** What every status says: its words, and whether it is marked with a warning sign. */
-export interface StatusWords {
+interface StatusWords {
   label: string;
   warn?: boolean;
 }
@@ -61,7 +61,7 @@ const PAYMENT_STATUS = {
 } as const satisfies Record<string, StatusWords>;
 
 export type ApplicationStatus = keyof typeof APPLICATION_STATUS;
-export type MortgageStatus = keyof typeof MORTGAGE_STATUS;
+type MortgageStatus = keyof typeof MORTGAGE_STATUS;
 export type PaymentStatus = keyof typeof PAYMENT_STATUS;
 /** Any row's status. The three kinds share no value but "unknown", which says the same in each, so a status alone
  *  says what it means. */

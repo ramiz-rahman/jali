@@ -103,7 +103,7 @@ export function mergeAnswers(results: Partial<Record<Provider, DnsResult>>): Mer
  * How the two answers compare: the same records with the same TTLs ("match"), the same records cached for different
  * times ("ttl"), or different records or response codes ("differ").
  */
-export type Agreement = "match" | "ttl" | "differ";
+type Agreement = "match" | "ttl" | "differ";
 
 export function agreement(a: DnsResult, b: DnsResult): Agreement {
   if (a.status !== b.status) return "differ";

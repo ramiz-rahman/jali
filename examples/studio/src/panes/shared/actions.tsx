@@ -16,7 +16,7 @@ import { typingIn } from "../../ui/lib/input";
  * A key an action answers to: `KeyboardEvent.key` (a letter in either case), with the modifiers it needs. Any other
  * modifier makes it another key, but for Shift, which only counts when the key asks for it.
  */
-export interface PaneKey {
+interface PaneKey {
   key: string;
   /** ⌘ on a Mac, Ctrl elsewhere. */
   mod?: boolean;

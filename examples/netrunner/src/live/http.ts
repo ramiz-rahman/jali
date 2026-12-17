@@ -96,7 +96,7 @@ export async function request(
 export type Direction = "download" | "upload";
 
 /** Bytes counted at a time (ms, `performance.now()`). */
-export type OnBytes = (bytes: number, now: number) => void;
+type OnBytes = (bytes: number, now: number) => void;
 
 /**
  * Streams a download, counting each chunk as it arrives, until the body ends or `signal` aborts (which rejects).

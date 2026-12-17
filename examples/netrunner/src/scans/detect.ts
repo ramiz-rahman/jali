@@ -7,7 +7,7 @@ import { parseMtr, parseTraceroute, parseTracert } from "./path";
 import { type FormatId, type ParseResult, type ScanData, type ScanKind } from "./types";
 import { parseMacosJson, parseMacosText, parseNetsh, parseNmcli, parseNmcliTerse } from "./wifi";
 
-export interface FormatInfo {
+interface FormatInfo {
   id: FormatId;
   kind: ScanKind;
   /** What the person would call it. */

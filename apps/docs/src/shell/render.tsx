@@ -14,7 +14,7 @@ import { islandMarker } from "./island";
 import { mdxComponents } from "./mdx";
 import { NotFoundShell, PageShell, type PageShellProps } from "./Shell";
 
-export interface RenderedPage {
+interface RenderedPage {
   html: string;
   headings: TocEntry[];
 }

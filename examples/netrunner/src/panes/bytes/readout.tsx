@@ -18,7 +18,7 @@ import { pathNames, unitsIn, type Unit, type Units } from "./units";
 /** How many bytes the readout spells out before it says how many more there are. */
 const SHOWN = 8;
 
-export interface Target {
+interface Target {
   /** The lit field. */
   field: Field;
   /** Its unit, when it is in one: then the readout is the unit's, with the lit field picked out among its parts. */

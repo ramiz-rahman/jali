@@ -21,7 +21,7 @@ import { connectKraken, type SocketClass, type Stream } from "./socket";
 export { HISTORY_RETRY_MS } from "./history";
 export type { SocketLike } from "./socket";
 
-export interface KrakenOptions {
+interface KrakenOptions {
   /** Default wss://ws.kraken.com/v2. */
   url?: string;
   /** Default https://api.kraken.com. */
@@ -33,7 +33,7 @@ export interface KrakenOptions {
   now?: () => number;
 }
 
-export interface LiveMarket extends MarketData {
+interface LiveMarket extends MarketData {
   /** Resolves when every pair has its first quote (true), or after `timeoutMs` (false). */
   ready(timeoutMs?: number): Promise<boolean>;
   readonly feed: Store<FeedState>;

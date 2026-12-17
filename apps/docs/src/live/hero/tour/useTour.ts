@@ -13,9 +13,9 @@ import { createClock, Stopped, type Clock } from "./clock";
 import { createDriver, settle, type TourPanel } from "./driver";
 import { STORY, type Step } from "./story";
 
-export type TourStatus = "idle" | "playing" | "paused" | "stopped" | "done";
+type TourStatus = "idle" | "playing" | "paused" | "stopped" | "done";
 
-export interface TourOptions {
+interface TourOptions {
   store: JaliStore;
   fig: RefObject<HTMLElement | null>;
   /** The workspace's box. */

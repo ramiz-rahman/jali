@@ -46,7 +46,7 @@ export const candidatesNear = (plan: Plan, p: Place): string[] =>
     .map((q) => q.id);
 
 /** A suggestion for a day: an unplanned place, the stop it is closest to (or the hotel), and the way from there. */
-export interface Suggestion {
+interface Suggestion {
   q: Place;
   by: Place;
   way: Leg;

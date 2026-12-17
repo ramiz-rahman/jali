@@ -4,7 +4,7 @@
  */
 import type { TocEntry } from "../shell/collect";
 
-export interface SearchPage {
+interface SearchPage {
   path: string;
   title: string;
   summary: string;

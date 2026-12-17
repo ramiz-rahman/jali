@@ -22,7 +22,7 @@ const samples = import.meta.glob<string>("../../samples/**/*", {
   eager: true,
 });
 
-export interface MarkdownOptions {
+interface MarkdownOptions {
   /** Turn a site link (`/guides/theming#x`) into another: a full address, or a relative file. */
   link?: (href: string) => string;
   /** The file under src/docs the text is from, so its `?raw` imports resolve. */

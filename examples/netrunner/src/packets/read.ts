@@ -43,7 +43,7 @@ export interface RawFrame {
   iface?: string;
 }
 
-export interface RawCapture {
+interface RawCapture {
   format: "pcap" | "pcapng";
   frames: RawFrame[];
   warnings: string[];

@@ -11,7 +11,7 @@ import { useJaliState } from "jali-layout/react";
 import { createKeptStore, isRecord, useStore, type Kept } from "@jali-examples/shared/store";
 
 /** What is collapsed: the queue to a slim strip, the header to one line. */
-export interface Chrome {
+interface Chrome {
   queue: boolean;
   header: boolean;
 }

@@ -26,7 +26,7 @@ export interface Lane {
   selected: readonly SegmentData[];
 }
 
-export interface Scene {
+interface Scene {
   width: number;
   height: number;
   duration: number;

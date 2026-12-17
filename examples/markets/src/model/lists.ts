@@ -12,7 +12,7 @@ import {
 } from "@jali-examples/shared/store";
 import type { AssetClass, MarketData } from "../market/types";
 
-export interface WatchList {
+interface WatchList {
   id: string;
   name: string;
   symbols: string[];

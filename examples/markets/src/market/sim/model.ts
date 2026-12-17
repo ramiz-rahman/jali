@@ -20,7 +20,7 @@ import { bondPrice, type Member, type SimInstrument } from "./instruments";
 import { createRandom, gaussAt, hash, seedOf, STREAM } from "./random";
 
 /** One of an index's members, with its weight at the anchor. */
-export interface Weighted {
+interface Weighted {
   inst: Member;
   weight: number;
 }

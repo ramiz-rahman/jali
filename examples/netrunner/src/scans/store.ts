@@ -75,14 +75,14 @@ function loadedOf(
 
 type Backing = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-export interface ScanState {
+interface ScanState {
   /** Every loaded scan: the person's, newest first, then the samples. */
   scans: readonly LoadedScan[];
   /** False when storage was refused, so scans last only until the tab closes. */
   persisted: boolean;
 }
 
-export interface ScanStore {
+interface ScanStore {
   /** What the panes read (`useStore(scanStore.state)`). */
   state: Store<ScanState>;
   get(id: string): LoadedScan | undefined;

@@ -52,7 +52,7 @@ export const RUN = {
 export const ENOUGH = { idle: 10, loaded: 3 } as const;
 
 /** Why a direction stopped: its rate settled, or it reached the time or data limit. */
-export type StopReason = "settled" | "time" | "bytes";
+type StopReason = "settled" | "time" | "bytes";
 
 /** One direction's transfer, as it runs and once it has stopped. */
 export interface Throughput {

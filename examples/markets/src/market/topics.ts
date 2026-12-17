@@ -16,7 +16,7 @@ export const readWith =
 
 type Listener = (data: unknown) => void;
 
-export interface TopicHub {
+interface TopicHub {
   /** Follow `topic` until the function returned is called. */
   add<T extends Topic>(topic: T, onData: (data: TopicData<T>) => void): () => void;
   /** Read each followed topic that `changed` says has news, and call its listeners with it. */

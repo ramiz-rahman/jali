@@ -100,7 +100,7 @@ async function gcmKey(key: Uint8Array, use: "encrypt" | "decrypt") {
 }
 
 /** A QUIC long header's layout (RFC 9000 §17.2), up to where the packet number starts. */
-export interface LongHeader {
+interface LongHeader {
   first: number;
   version: number;
   dcid: Uint8Array;

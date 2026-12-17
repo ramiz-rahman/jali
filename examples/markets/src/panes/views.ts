@@ -11,7 +11,7 @@ import { news } from "./news";
 import { quote } from "./quote";
 import { tape } from "./tape";
 
-export interface InstrumentView {
+interface InstrumentView {
   /** Its ⌘K command's id. */
   id: string;
   /** On the launcher's button: "Order book". */

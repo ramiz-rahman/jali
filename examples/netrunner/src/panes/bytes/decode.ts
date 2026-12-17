@@ -5,9 +5,9 @@
  */
 import type { Field } from "#src/packets/types.ts";
 
-export type Reading = "decimal" | "char" | "none";
+type Reading = "decimal" | "char" | "none";
 
-export interface BitRow {
+interface BitRow {
   field: Field;
   /** How far under the unit's own fields it sits, for indenting. */
   depth: number;

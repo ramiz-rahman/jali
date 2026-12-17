@@ -107,7 +107,7 @@ export function autoMode(a: Place, b: Place, km = haversineKm(a, b)): Mode {
   return CITY[a.city].ride;
 }
 
-export interface Trip {
+interface Trip {
   mode: Mode;
   /** Along the way, in km. */
   km: number;

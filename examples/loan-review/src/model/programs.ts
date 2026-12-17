@@ -14,14 +14,14 @@ import type { Application, Occupancy, Program, Purpose } from "./book";
 type LtvLimit = "purchase" | "refinance" | "cashOut";
 
 /** Mortgage insurance a year, as a share of the loan. */
-export type Insurance =
+type Insurance =
   /** Conventional PMI: priced by LTV and score (underwriting.ts), until the loan pays down to `untilLtv`. */
   | { kind: "pmi"; untilLtv: number; label: string }
   /** A flat premium (FHA, USDA), for the life of the loan when it starts above `lifeAboveLtv`. */
   | { kind: "premium"; rate: number; label: string; lifeAboveLtv?: number };
 
 /** Where a program sits against the conforming limit: conventional loans stay within it, jumbo loans go above. */
-export type Conforming = "within" | "above";
+type Conforming = "within" | "above";
 
 export interface ProgramRules {
   /** The lowest credit score the program takes. */

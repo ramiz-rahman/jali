@@ -34,7 +34,7 @@ import {
 export type TraceId = "registry" | "dns" | "network" | "mail" | "web" | "certs" | "services";
 
 /** Not asked, waiting on a source, answered, or every source failed. */
-export type NodeState = "idle" | "loading" | "ready" | "failed";
+type NodeState = "idle" | "loading" | "ready" | "failed";
 
 export type TraceNode = {
   id: TraceId;
@@ -243,7 +243,7 @@ export function traceOf(session: ProbeSession, now = Date.now()): TraceNode[] {
 
 // ---- Readouts ---------------------------------------------------------------------------------------------------
 
-export type TraceReadoutRow = {
+type TraceReadoutRow = {
   label: string;
   value: string;
   /** Set in mono: a name or number to copy. */
@@ -254,7 +254,7 @@ export type TraceReadoutRow = {
   hint?: string;
 };
 
-export type TraceReadout = {
+type TraceReadout = {
   rows: TraceReadoutRow[];
   /** The one thing not to read into it. */
   caveat?: string;

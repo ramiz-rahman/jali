@@ -8,7 +8,7 @@ import { mustPlace, type Place } from "./places";
 import { hotelOf, type Day, type Plan } from "./plan";
 import { leg, type Leg } from "./travel";
 
-export interface Route {
+interface Route {
   /** Every place the day passes, from its first hotel to its last. */
   places: Place[];
   /** The index in `places` of the first stop (after the hotel, or after the flight on the transfer day). */

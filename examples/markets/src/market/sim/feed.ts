@@ -10,7 +10,7 @@ import { newsOf, SECTION, type Dated } from "./news";
 /** Headlines kept, newest first. */
 const MAX_NEWS = 300;
 
-export interface NewsFeed {
+interface NewsFeed {
   /** Day `day` begins at `now`: its headlines and yesterday's, those out by `now` new. */
   setDay(day: number, now: number): void;
   /** The clock is at `now`: the headlines whose time has come are out, and new. */

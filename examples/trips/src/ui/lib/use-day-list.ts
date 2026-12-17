@@ -10,7 +10,7 @@ import { dayNumberOf, dayRef } from "../../workspace/refs";
 import { useCursorList } from "./cursor-list";
 
 /** The pane's own props it reads: its node, `select`, whether it is a peek, and whether it has the keyboard. */
-export interface DayListOptions extends Pick<PaneProps, "node" | "select" | "inPeek" | "focused"> {
+interface DayListOptions extends Pick<PaneProps, "node" | "select" | "inPeek" | "focused"> {
   /** The days' numbers, in order. */
   days: readonly number[];
   /** Enter, or a press on the cursor's day. */

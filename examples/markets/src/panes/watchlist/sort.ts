@@ -9,7 +9,7 @@ export interface Sort {
 }
 export const LIST_ORDER: Sort = { by: "list", dir: 1 };
 
-export interface Row {
+interface Row {
   inst: Instrument;
   q: Quote | undefined;
 }

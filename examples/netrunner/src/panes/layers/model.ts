@@ -14,13 +14,13 @@
  */
 import type { Header, Layer, ProtoId } from "#src/packets/types.ts";
 
-export type Band = Exclude<Layer, "crypt">;
+type Band = Exclude<Layer, "crypt">;
 
 /**
  * A run of bytes on a row: the row's own header, what it carries, a sealed or plain letter, Ethernet's filler, the
  * whole frame as signal (the physical layer), or nothing (a layer the packet leaves empty).
  */
-export type SpanKind = "head" | "inside" | "sealed" | "data" | "pad" | "signal" | "absent";
+type SpanKind = "head" | "inside" | "sealed" | "data" | "pad" | "signal" | "absent";
 
 export interface Span {
   from: number;

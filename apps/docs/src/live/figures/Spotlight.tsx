@@ -5,7 +5,7 @@ import { LiveWorkspace } from "../workspace/LiveWorkspace";
 import { useLiveStore } from "../workspace/useLiveStore";
 
 /** A live workspace dimmed except one part. */
-export interface SpotlightProps {
+interface SpotlightProps {
   layout: DemoLayoutId;
   /** What to light: a named part (./Spotlight.tsx's NAMED), or any CSS selector inside the workspace. */
   target: NamedTarget | (string & {});
@@ -174,7 +174,7 @@ const NAMED = {
   divider: { selector: ".jali-divider", label: "A divider: drag it to share the room differently" },
 } satisfies Record<string, NamedPart>;
 
-export type NamedTarget = keyof typeof NAMED;
+type NamedTarget = keyof typeof NAMED;
 
 export function SpotlightPart({ layout, target, height = 320, caption, label }: SpotlightProps) {
   const store = useLiveStore(layout, caption ?? demoLayouts[layout]);

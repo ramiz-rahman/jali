@@ -51,8 +51,8 @@ function recordsOf(session: ProbeSession): Partial<Record<DnsType, string[]>> {
 
 // ---- TXT -------------------------------------------------------------------------------------------------------
 
-export type TxtKind = "spf" | "dmarc" | "dkim" | "verification" | "other";
-export type TxtReading = {
+type TxtKind = "spf" | "dmarc" | "dkim" | "verification" | "other";
+type TxtReading = {
   kind: TxtKind;
   /** For a verification token: the service it proves the domain to. */
   service?: string;
@@ -153,8 +153,8 @@ const SPF_SENDERS: readonly (readonly [string, string])[] = [
   ["freshdesk.com", "Freshdesk"],
 ];
 
-export type SpfAll = { qualifier: "+" | "-" | "~" | "?"; meaning: string };
-export type SpfReading = {
+type SpfAll = { qualifier: "+" | "-" | "~" | "?"; meaning: string };
+type SpfReading = {
   includes: { domain: string; sender?: string }[];
   all?: SpfAll;
   redirect?: string;
@@ -254,7 +254,7 @@ function operator(
 /** An MX record's host, or "." for a null MX. */
 const mxHost = (data: string) => nameKey(data.trim().split(/\s+/)[1] ?? "") || ".";
 
-export type MailReading =
+type MailReading =
   | { kind: "none" }
   | { kind: "null" }
   | { kind: "hosts"; providers: string[]; unknown: string[] };
@@ -291,7 +291,7 @@ export function readDnsHosts(
 
 // ---- CAA and certificate authorities ---------------------------------------------------------------------------
 
-export type CaaPolicy = { issue: string[]; issuewild: string[]; iodef: string[] };
+type CaaPolicy = { issue: string[]; issuewild: string[]; iodef: string[] };
 
 /** CAA records read into who may issue. An empty value (";") lists no CA: nobody may. */
 export function readCaa(records: readonly string[]): CaaPolicy {
@@ -363,7 +363,7 @@ export type Source = "DNS" | "RDAP" | "RIPEstat" | "CT";
 /** "ok" agrees or holds; "note" is worth knowing; "problem" is broken or risky. */
 export type Tone = "ok" | "note" | "problem";
 
-export type Finding = { id: string; tone: Tone; title: string; detail: string; sources: Source[] };
+type Finding = { id: string; tone: Tone; title: string; detail: string; sources: Source[] };
 
 /** What the checks read: each source's answer, or undefined while it has none. */
 export type ProbeFacts = {

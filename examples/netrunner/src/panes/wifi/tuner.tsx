@@ -42,8 +42,6 @@ import {
   WindowFill,
 } from "./tuner-svg";
 
-export type { TunerNetwork };
-
 export function ChannelTuner({
   band,
   nets,

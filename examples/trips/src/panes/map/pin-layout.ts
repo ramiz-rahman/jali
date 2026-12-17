@@ -34,7 +34,7 @@ export interface Rect {
   bottom: number;
 }
 
-export interface PinLayout {
+interface PinLayout {
   /** What shows, each with the ids of the pins it stands for too, most important first. */
   shown: Map<string, string[]>;
   /** What is off the open map: past its edge, under a control floating over it, or with nowhere clear to move. */

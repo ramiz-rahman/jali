@@ -6,7 +6,7 @@
  */
 import { createStore } from "#src/store.ts";
 
-export interface Highlight {
+interface Highlight {
   /** `capture:n`, so a pane showing another packet ignores it. */
   key: string;
   locked: string | null;

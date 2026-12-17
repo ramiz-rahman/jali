@@ -19,7 +19,7 @@ export const WIDTHS = [360, 390, 480, 600, 768, 900, 1024, 1280, 1440, 1680, 192
 /** A short screen too: a laptop's, and a phone's. */
 const HEIGHT = (width: number) => (width < 768 ? 780 : 900);
 
-export type Theme = "light" | "dark";
+type Theme = "light" | "dark";
 const THEMES: readonly Theme[] = ["light", "dark"];
 
 interface QualityOptions {
@@ -109,7 +109,7 @@ interface AxeViolation {
 }
 
 /** One violation known not to be the example's to fix (Jali's, or axe misreading a pattern): the rule and the node. */
-export interface KnownViolation {
+interface KnownViolation {
   rule: string;
   /**
    * The node: axe's selector for it as axe prints it (".jali-page-tabs"), or any selector it matches, for nodes
@@ -324,14 +324,14 @@ async function sweep(
 
 // ---------- the suite ----------
 
-export interface Layout {
+interface Layout {
   /** The layout's name, as the example's top bar shows it. */
   name: string;
   /** Opens the app on this layout, and waits until its panes have their content. */
   open(page: Page): Promise<unknown>;
 }
 
-export interface Known {
+interface Known {
   /** Why this check is known to fail, in one line. */
   reason: string;
   /** Which checks: a layout name and "axe" or "sweep"; every one when left out. */

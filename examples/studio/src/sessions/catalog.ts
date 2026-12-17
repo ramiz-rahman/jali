@@ -26,7 +26,7 @@ export const PALETTE: readonly ChannelColour[] = [
   "rose",
 ];
 
-export interface Licence {
+interface Licence {
   name: string;
   /** For a cartridge's tag. */
   short: string;

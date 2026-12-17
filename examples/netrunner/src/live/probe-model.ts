@@ -108,7 +108,7 @@ export function sameDns(a: DnsResult, b: DnsResult): boolean {
   return key(a) === key(b);
 }
 
-export type HttpsRecord = {
+type HttpsRecord = {
   alpn: string[];
   ipv4: string[];
   ipv6: string[];
@@ -259,7 +259,7 @@ export type Certificate = {
   revoked: boolean | undefined;
 };
 /** Where now falls in a certificate's validity dates. */
-export type CertWindow = "unreadable" | "not-yet" | "expired" | "valid";
+type CertWindow = "unreadable" | "not-yet" | "expired" | "valid";
 
 export const CERT_WINDOW_LABEL: Record<CertWindow, string> = {
   unreadable: "Dates not understood",

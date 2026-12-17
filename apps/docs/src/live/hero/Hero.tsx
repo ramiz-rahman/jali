@@ -17,7 +17,7 @@ import { TourBar } from "./tour/TourBar";
 import { useTour } from "./tour/useTour";
 import { useSidePanel, type SideView } from "./useSidePanel";
 
-export interface HeroProps {
+interface HeroProps {
   layout: DemoLayoutId;
   /** Height of the workspace: px, or any CSS length such as "min(70vh, 720px)". */
   height: number | string;

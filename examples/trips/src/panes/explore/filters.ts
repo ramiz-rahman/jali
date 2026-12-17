@@ -8,7 +8,7 @@ import { PLACES, type Category, type Place } from "../../trip/places";
 import { haversineKm, travel } from "../../trip/travel";
 import { finite, isRecord, oneOf } from "@jali-examples/shared/store";
 
-export type Near = "place" | "day" | "anywhere";
+type Near = "place" | "day" | "anywhere";
 export type ExploreCategory = Exclude<Category, "airport">;
 
 /** Any distance: the "Within" choice that doesn't filter. */

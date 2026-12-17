@@ -6,7 +6,7 @@
 import { createStore } from "#src/store.ts";
 
 /** What holds the link: the connection measurement, the M-Lab comparison, or nothing. */
-export type LinkHolder = "connection" | "mlab";
+type LinkHolder = "connection" | "mlab";
 
 export const linkStore = createStore<LinkHolder | null>(null);
 

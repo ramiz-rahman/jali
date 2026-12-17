@@ -41,7 +41,7 @@ import {
 import { freeLink, takeLink } from "./link";
 
 /** The stages of a run, in order. */
-export type Stage = "idle" | "download" | "upload" | "h3";
+type Stage = "idle" | "download" | "upload" | "h3";
 
 const STAGE_TITLE: Record<Stage, string> = {
   idle: `Idle latency · ${RUN.idleSamples} requests`,
@@ -67,9 +67,9 @@ export const PROBES = [
   { host: "one.one.one.one", url: "https://one.one.one.one/cdn-cgi/trace" },
   { host: "speed.cloudflare.com", url: `${SPEED}/__down?bytes=0` },
 ] as const;
-export type Probe = (typeof PROBES)[number];
+type Probe = (typeof PROBES)[number];
 
-export type RunLog = {
+type RunLog = {
   id: string;
   text: string;
   time: string;

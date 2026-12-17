@@ -234,7 +234,7 @@ const review: Kind[] = [
 ];
 
 /** Who an application is for: the sample data's rule (300 members in 24 groups, 6 field officers). */
-export function applicationFacts(id: number) {
+function applicationFacts(id: number) {
   const member = ((id * 37) % 300) + 1;
   const group = ((member - 1) % 24) + 1;
   return { id, member, group, officer: ((group - 1) % 6) + 1 };
@@ -302,8 +302,7 @@ const loanReview = definePageEngine({
   firstItem: 1,
 });
 
-export const testKinds = () =>
-  createPaneKinds([...browser, ...review, { ...launcher, transient: true }]);
+const testKinds = () => createPaneKinds([...browser, ...review, { ...launcher, transient: true }]);
 
 /**
  * The store before it boots, with nothing outside it (no address, no DOM focus unless given). `options` adds or

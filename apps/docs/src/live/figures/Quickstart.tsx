@@ -12,7 +12,7 @@ import { note } from "../../samples/concepts/quickstart/note-open-beside";
 import { embedded, useEmbeddedId } from "../workspace/embedded";
 import { NamedWorkspace } from "../workspace/LiveWorkspace";
 
-export interface QuickstartAppProps {
+interface QuickstartAppProps {
   /** The workspace's height: pixels, or any CSS length. */
   height?: number | string;
   caption?: string;

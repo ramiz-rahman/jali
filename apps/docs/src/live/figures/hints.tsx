@@ -16,7 +16,7 @@ import {
 import type { LayoutNode, PaneNode } from "jali-layout";
 import { buildDemoLayout, type DemoLayoutId } from "../shop/layouts";
 
-export interface Hint {
+interface Hint {
   icon: ReactNode;
   text: string;
   /** Needs panes side by side, so it is left out where a phone shows one pane at a time. */
@@ -24,7 +24,7 @@ export interface Hint {
 }
 
 /** What the figure shows of its tree: the map, the JSON (or both), or nothing until the reader opens it. */
-export type TreeShown = "map" | "json" | "none";
+type TreeShown = "map" | "json" | "none";
 
 const panesOf = (n: LayoutNode): PaneNode[] =>
   n.type === "pane" ? [n] : n.children.flatMap(panesOf);

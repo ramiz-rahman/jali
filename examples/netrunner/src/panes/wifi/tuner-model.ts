@@ -31,14 +31,14 @@ const RANGES: Record<Band, [number, number][]> = {
   "6": [[5945, 7125]],
 };
 
-export interface AxisSegment {
+interface AxisSegment {
   lowMHz: number;
   highMHz: number;
   x0: number;
   x1: number;
 }
 
-export interface BandAxis {
+interface BandAxis {
   segments: AxisSegment[];
   /** Pixels for a frequency, clamped into the nearest segment. */
   x: (mhz: number) => number;

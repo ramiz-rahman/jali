@@ -25,7 +25,7 @@ export interface ListAction {
   run: () => void;
 }
 
-export interface CursorListOptions<T> {
+interface CursorListOptions<T> {
   /** The rows, in order. */
   items: readonly T[];
   /** The row the cursor is on, if any. */

@@ -89,7 +89,7 @@ export function parseLocate(text: string): Server {
 }
 
 /** What one of the server's measurement messages says, in ms and bytes. */
-export interface Measurement {
+interface Measurement {
   /** Since the test began, when its TCP figures were read. */
   ms?: number;
   /** The lowest round trip the server's kernel has seen on this connection. */

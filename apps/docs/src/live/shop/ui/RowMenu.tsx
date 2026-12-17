@@ -13,7 +13,7 @@ export interface RowMenuItem {
   run(): void;
 }
 
-export interface RowMenuProps {
+interface RowMenuProps {
   /** Where it opens, in client pixels: the pointer, or under the row. */
   at: { x: number; y: number };
   label: string;

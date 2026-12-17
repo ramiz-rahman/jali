@@ -156,7 +156,7 @@ export function stepRow(
 
 /* ---- MAC addresses ---- */
 
-export interface MacParts {
+interface MacParts {
   bytes: string[];
   /** The first byte's lowest bit: the frame is for a group, not one device. */
   group: boolean;

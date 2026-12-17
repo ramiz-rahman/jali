@@ -7,7 +7,7 @@ import { day, usd } from "../ui/format";
 import type { Application, Property } from "./book";
 import { amountLabel, product } from "./words";
 
-export interface Headline {
+interface Headline {
   id: "amount" | "price" | "value" | "program" | "submitted";
   label: string;
   value: string;

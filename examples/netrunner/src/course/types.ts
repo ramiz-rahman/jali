@@ -7,7 +7,7 @@ import type { ObjectRef } from "jali-layout";
 import type { Os } from "#src/scans/commands.ts";
 
 /** A packet of a bundled capture, named by its mark ("syn-ack"), so a regenerated capture keeps the lesson right. */
-export interface PacketMark {
+interface PacketMark {
   capture: string;
   mark: string;
 }
@@ -28,7 +28,7 @@ export interface Step {
   tryIt?: TryIt;
 }
 
-export interface TryIt {
+interface TryIt {
   /** What to do and why, as blocks like a step's body. */
   body: string[];
   /** A terminal command to run, one line per OS, each shown on its own copyable line. */
@@ -38,7 +38,7 @@ export interface TryIt {
   open: Target;
 }
 
-export interface Question {
+interface Question {
   q: string;
   /** The answer, shown on demand: blocks as in a step's body. */
   a: string[];

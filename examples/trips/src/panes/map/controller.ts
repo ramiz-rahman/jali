@@ -48,7 +48,7 @@ export interface Scene {
   framing: readonly Place[];
 }
 
-export interface TripMapEvents {
+interface TripMapEvents {
   /** A pin was pressed (one that stands for no others, or with the map as close as it goes). */
   pick(id: string): void;
   /** The base map couldn't load (true), or has loaded after all (false). */
