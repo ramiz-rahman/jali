@@ -12,7 +12,7 @@ export interface Envelope {
   loudest: number;
 }
 
-export interface Bars {
+interface Bars {
   envelope: Envelope;
   /** The box to fill, in CSS pixels; bars are centred on its middle line. */
   box: { x: number; y: number; w: number; h: number };

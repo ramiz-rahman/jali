@@ -8,7 +8,7 @@ import { ipv4Octets } from "./net";
 import { analysePath } from "./path-analysis";
 import type { Device, PathScan } from "./types";
 
-export type Role = "gateway" | "likely-gateway" | "multicast" | "broadcast" | "incomplete";
+type Role = "gateway" | "likely-gateway" | "multicast" | "broadcast" | "incomplete";
 
 export interface DeviceRow {
   id: string;
@@ -33,7 +33,7 @@ const isMulticastIp = (ip: string): boolean => {
 /** Link-local multicast MAC prefixes: 01:00:5e (IPv4) and 33:33 (IPv6). */
 const isMulticastMac = (mac: string) => mac.startsWith("01:00:5e") || mac.startsWith("33:33");
 
-export interface AnalyseOptions {
+interface AnalyseOptions {
   /** The router's address, when another scan (a traceroute's first hop) says what it is. */
   gateway?: string;
 }
@@ -73,7 +73,7 @@ export function analyseDevices(devices: Device[], options: AnalyseOptions = {}):
 export const isHost = (r: DeviceRow) =>
   !r.roles.includes("multicast") && !r.roles.includes("broadcast");
 
-export interface DeviceCounts {
+interface DeviceCounts {
   hosts: number;
   randomised: number;
   special: number;

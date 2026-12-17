@@ -5,7 +5,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-export interface RowSizes {
+interface RowSizes {
   /** Row heights in px, one line when wide and two when narrow. They must match the list's CSS. */
   wide: number;
   narrow: number;

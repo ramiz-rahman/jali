@@ -39,7 +39,7 @@ export const MODES = {
   },
 } as const;
 
-export type ShellMode = (typeof MODES)[keyof typeof MODES];
+type ShellMode = (typeof MODES)[keyof typeof MODES];
 
 /** The mode the shell is in: a page while Jali shows one, else a layout. */
 export const useShellMode = (): ShellMode =>

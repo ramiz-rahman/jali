@@ -7,7 +7,7 @@ import { workerDatabase } from "./worker";
 import type { Dataset } from "./types";
 
 /** A query: its rows and its columns' names. */
-export type Call = <T extends Record<string, unknown>>(
+type Call = <T extends Record<string, unknown>>(
   sql: string,
   params?: unknown[],
 ) => Promise<{ rows: T[]; fields: { name: string }[] }>;

@@ -13,7 +13,7 @@ import { credit } from "./credit";
 import { loan } from "./loan";
 
 export type Tone = "ok" | "warn" | "risk" | "info";
-export type Area = "credit" | "capacity" | "collateral" | "loan";
+type Area = "credit" | "capacity" | "collateral" | "loan";
 /** The ratios an application qualifies on, in the order the Application view reads them. */
 export const RATIO_ORDER = ["ltv", "dti", "score", "reserves"] as const;
 export type RatioId = (typeof RATIO_ORDER)[number];

@@ -17,7 +17,7 @@ import {
   type DemoLayoutId,
 } from "../../live/embed";
 
-export interface ShopDemo<L extends LocationPort> {
+interface ShopDemo<L extends LocationPort> {
   jali: Jali;
   /** The address the workspace writes. */
   location: L;

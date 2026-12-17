@@ -9,7 +9,7 @@ import { dragAt } from "../../workspace/jali-gaps";
 import type { Clock } from "./clock";
 
 /** A point on the page, in client pixels. */
-export interface At {
+interface At {
   x: number;
   y: number;
 }
@@ -52,7 +52,7 @@ export function inside(el: Element | null, fx: number, fy: number): At | null {
 /** The drag's ease: slow off the mark, slow into the drop, as a hand moves. */
 const ease = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
 
-export interface DriverParts {
+interface DriverParts {
   store: JaliStore;
   ws: HTMLElement;
   cursor: RefObject<HTMLElement | null>;

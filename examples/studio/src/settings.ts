@@ -9,9 +9,9 @@ import { createStore, type Store } from "@jali-examples/shared/store";
 import { saved } from "./storage";
 import { setFeelSounds } from "./ui/lib/feel";
 
-export type ControlsPlace = "top" | "bottom";
+type ControlsPlace = "top" | "bottom";
 
-export interface Settings {
+interface Settings {
   /** Where the control slab (layouts, transport, tools) sits; the status line takes the other edge. Bottom unless the
    * person moved it up. */
   controls: ControlsPlace;

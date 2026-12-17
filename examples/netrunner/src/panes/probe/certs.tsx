@@ -16,7 +16,7 @@ const SOON_DAYS = 30;
 const expiringSoon = (cert: Pick<Certificate, "before" | "after">, now = Date.now()) =>
   certificateWindow(cert, now) === "valid" && Date.parse(cert.after) - now <= SOON_DAYS * DAY;
 
-export type CertTone = "valid" | "soon" | "expired" | "not-yet" | "unreadable";
+type CertTone = "valid" | "soon" | "expired" | "not-yet" | "unreadable";
 
 export function certTone(cert: Pick<Certificate, "before" | "after">, now = Date.now()): CertTone {
   const window = certificateWindow(cert, now);

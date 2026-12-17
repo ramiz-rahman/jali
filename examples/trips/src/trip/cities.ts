@@ -9,7 +9,7 @@ import type { Mode } from "./modes";
 
 export type CityId = "bkk" | "hkt";
 
-export interface City {
+interface City {
   name: string;
   /** The airport it flies from and to (a place id). */
   airport: string;

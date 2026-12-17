@@ -12,7 +12,7 @@ import { dayTotals, type DayTotals } from "./route";
 import { FLIGHT } from "./travel";
 import { CITIES, type CityId } from "./cities";
 
-export type BudgetCategory = "stay" | "sights" | "food" | "transport" | "flight";
+type BudgetCategory = "stay" | "sights" | "food" | "transport" | "flight";
 
 /** Booked ahead, for the whole trip. */
 const BOOKED: readonly BudgetCategory[] = ["stay", "flight"];

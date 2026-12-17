@@ -153,7 +153,7 @@ function gist(note: string | undefined): string | undefined {
   return !first || /^(0x[0-9a-f]+|\d+|unicast|raw .*)$/i.test(first) ? undefined : first;
 }
 
-export interface LabelLine {
+interface LabelLine {
   k: string;
   f: Field;
   value: string;

@@ -21,7 +21,7 @@ import type { Model } from "./model";
 import { createRandom, seedOf, STREAM, type Random } from "./random";
 
 /** A headline before the market numbers it. */
-export type HeadlineDraft = Omit<Headline, "id" | "time">;
+type HeadlineDraft = Omit<Headline, "id" | "time">;
 export interface Dated {
   time: number;
   draft: HeadlineDraft;
@@ -105,7 +105,7 @@ const bp = (x: number) => `${Math.abs(Math.round(x))}bp`;
 const at = (day: number, h: number, m = 0) => dayStart(day) + (h * 60 + m) * MINUTE;
 
 /** What a day's news needs of the market: its instruments and prices. */
-export interface NewsSource {
+interface NewsSource {
   model: Model;
   instruments: readonly SimInstrument[];
 }

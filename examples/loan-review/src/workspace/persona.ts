@@ -10,7 +10,7 @@
 import type { Allow } from "jali-layout";
 
 /** A persona, named as a sentence says it ("As underwriter"). */
-export type Persona = "underwriter" | "processor";
+type Persona = "underwriter" | "processor";
 
 /** The persona an address names. */
 export const personaIn = (search: string): Persona =>

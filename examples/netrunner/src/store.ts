@@ -34,7 +34,7 @@ export function createStore<T>(initial: T): Store<T> {
  * A value kept in this browser's localStorage. It is a convenience: storage can be missing, full or refused
  * (private windows, blocked site data), so every access is guarded and a refusal reads as `fallback`.
  */
-export interface Stored<T> {
+interface Stored<T> {
   read(): T;
   /** False when storage refused it: the value lasts for this visit only. */
   write(value: T): boolean;

@@ -36,7 +36,7 @@ import { LiveWorkspace } from "../workspace/LiveWorkspace";
 import { resetLive, useLiveStore } from "../workspace/useLiveStore";
 import { useWidth } from "./useWidth";
 
-export interface FrameProps {
+interface FrameProps {
   layout: DemoLayoutId;
   /** Starting width in px; the reader can drag between minWidth and the column. */
   width?: number;

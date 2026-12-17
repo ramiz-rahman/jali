@@ -9,7 +9,7 @@ import { createStore, stored } from "#src/store.ts";
  * Per lesson: the page the person was last on, and every page they have opened, in order. Only pages opened count as
  * read: jumping from the first step to the self-check reads two pages, not all of them.
  */
-export interface LessonProgress {
+interface LessonProgress {
   step: number;
   read: number[];
 }

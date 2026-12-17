@@ -193,7 +193,7 @@ function captureHost(packets: Packet[]): { mac?: string; ip?: string } {
 }
 
 /** A conversation the ladder can draw: one TCP stream or QUIC connection, or the capturing host's own traffic. */
-export interface Conversation {
+interface Conversation {
   key: string;
   label: string;
   count: number;

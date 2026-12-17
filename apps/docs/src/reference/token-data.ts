@@ -30,7 +30,7 @@ export type SwatchKind =
   | "type"
   | "tracking";
 
-export interface TokenInfo {
+interface TokenInfo {
   group: TokenGroup;
   swatch: SwatchKind;
   purpose: string;
@@ -550,7 +550,7 @@ export function partsReading(token: string): string[] {
   return found;
 }
 
-export interface BridgeRow {
+interface BridgeRow {
   token: string;
   host: string[];
   fallback: string;

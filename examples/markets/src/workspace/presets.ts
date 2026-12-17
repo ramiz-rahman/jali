@@ -19,7 +19,7 @@ import { watchlist } from "../panes/watchlist";
 const follows = { linkedTo: "watch", follows: true } as const;
 
 /** A desk: a preset, and its name in the top bar's tabs, where "desk" goes without saying. */
-export interface Desk extends PresetOptions {
+interface Desk extends PresetOptions {
   tab: string;
 }
 

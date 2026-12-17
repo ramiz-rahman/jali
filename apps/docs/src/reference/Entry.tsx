@@ -10,7 +10,7 @@ import { Children as ReactChildren, isValidElement, type ReactNode } from "react
 import { useTocEntry } from "../shell/collect";
 import { Code } from "../shell/mdx";
 
-export type EntryKind =
+type EntryKind =
   | "function"
   | "component"
   | "hook"
@@ -34,7 +34,7 @@ const KIND_LABEL: Record<EntryKind, string> = {
 /** The anchor for a name: `layout.open` stays `layout.open`, `<JaliRoot>` is `JaliRoot`. */
 const anchorOf = (name: string) => name.replace(/[<>/\s]/g, "");
 
-export interface EntryProps {
+interface EntryProps {
   /** The exported name, exactly as imported (`createJali`, `layout.open`, `JaliRoot`). */
   name: string;
   kind: EntryKind;
@@ -135,7 +135,7 @@ export function Params({
   );
 }
 
-export interface ParamProps {
+interface ParamProps {
   name: string;
   type: string;
   /** The default, as code ("8", `"local"`, "browserStorage(\"jali\")"); omit when there is none. */

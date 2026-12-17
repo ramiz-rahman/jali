@@ -5,7 +5,7 @@
  */
 import { LINK } from "../read";
 
-export interface Frame {
+interface Frame {
   /** Seconds since the Unix epoch. */
   time: number;
   data: Uint8Array;

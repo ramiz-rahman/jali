@@ -49,7 +49,7 @@ const MODULE_MAKERS = new Set([
   "Tinno",
 ]);
 
-export interface MacInfo {
+interface MacInfo {
   /** Lower-case, colon separated. */
   mac: string;
   /** Locally administered bit (0x02 of the first byte): software chose this address, a vendor did not. */

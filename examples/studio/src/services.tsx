@@ -11,7 +11,7 @@ import { createSettings, type SettingsStore } from "./settings";
 import { createSavedLayouts, type SavedLayouts } from "./workspace/savedLayouts";
 
 /** A short message for the person ("Marker added at 00:42"), with an Undo when the change can be taken back. */
-export type Notify = (text: string, options?: { undo?: () => void }) => void;
+type Notify = (text: string, options?: { undo?: () => void }) => void;
 
 export interface Services {
   engine: Engine;

@@ -14,13 +14,13 @@ export interface Customer {
   plan: "Retail" | "Wholesale";
 }
 
-export interface OrderLine {
+interface OrderLine {
   item: string;
   qty: number;
   price: number;
 }
 
-export interface Order {
+interface Order {
   id: number;
   customer: number;
   placed: string;

@@ -21,7 +21,7 @@ import { feelSlide } from "../lib/feel";
 import { keyTarget, useWheel, wheelDelta } from "../lib/input";
 
 /** The levels a fader moves through, in dB: `min` is silence, at the foot, and `max` is the top. */
-export interface FaderRange {
+interface FaderRange {
   min: number;
   max: number;
 }

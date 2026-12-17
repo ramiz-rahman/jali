@@ -165,7 +165,7 @@ const LEVEL_LABEL = {
   busy: "Busy",
   congested: "Congested",
 } as const;
-export type CongestionLabel = (typeof LEVEL_LABEL)[CongestionLevel];
+type CongestionLabel = (typeof LEVEL_LABEL)[CongestionLevel];
 export const levelLabel = (level: CongestionLevel): CongestionLabel => LEVEL_LABEL[level];
 export const congestionLabel = (congestion: number): CongestionLabel =>
   levelLabel(congestionLevel(congestion));
@@ -191,7 +191,7 @@ export function scoreBlock(block: Block, others: WifiNetwork[]): Candidate {
   return { block, load, congestion: congestionOf(load), neighbours, strongest };
 }
 
-export interface Recommendation {
+interface Recommendation {
   band: Band;
   /** The width the ranking is for: your current width, or the usual one for the band. */
   widthMHz: number;
@@ -434,8 +434,8 @@ export function analyseWifi(
   return out;
 }
 
-export type Tone = "ok" | "signal" | "flag" | "accent";
-export interface Quality {
+type Tone = "ok" | "signal" | "flag" | "accent";
+interface Quality {
   label: string;
   tone: Tone;
   note: string;

@@ -27,7 +27,7 @@ export type Stream = "book" | "trade";
 const LINGER_MS = 10_000;
 const OPEN = 1;
 
-export interface KrakenSocket {
+interface KrakenSocket {
   feed: Store<FeedState>;
   /** Stream `channel` for `pair` while anyone follows it; returns the unfollow. `onStop` runs when it stops. */
   follow(channel: Stream, pair: string, onStop: () => void): () => void;

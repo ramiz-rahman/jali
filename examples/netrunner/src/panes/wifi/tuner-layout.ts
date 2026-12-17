@@ -43,7 +43,7 @@ export interface TunerNetwork {
 }
 
 /** How a network is drawn: yours, one the window collides with, or a neighbour. */
-export type NetKind = "me" | "hit" | "net";
+type NetKind = "me" | "hit" | "net";
 
 /** A network on the drawing: its bell from `x0` to `x1`, its top at its signal. */
 export interface Placed {
@@ -62,7 +62,7 @@ interface SpanTag {
   row: number;
 }
 
-export interface TunerInput {
+interface TunerInput {
   band: Band;
   nets: TunerNetwork[];
   /** Where the window can rest, low to high, at the width chosen. */

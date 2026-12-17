@@ -47,7 +47,7 @@ export const ref = <T extends string>(table: T): Ref<T> =>
   Object.assign((v: Cell) => int(v), { refers: table });
 
 /** A table: the reviewer's word for its rows, the order a list of them reads in, and its columns. */
-export interface Table<C extends Columns> {
+interface Table<C extends Columns> {
   noun: string;
   /** How a list of its rows is ordered, as SQL says it. */
   order: string;

@@ -76,7 +76,7 @@ const NAV: NavSection[] = [
   },
 ];
 
-export interface NavItem {
+interface NavItem {
   path: string;
   title: string;
   section: string;

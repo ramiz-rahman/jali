@@ -6,7 +6,7 @@
  */
 import { REPO_BRANCH, REPO_URL } from "../site/config.ts";
 
-export interface Shows {
+interface Shows {
   /** What it shows, as a short phrase ("A list and the detail that follows it"). */
   title: string;
   /** One or two sentences: what to do, and what Jali does. */
@@ -17,7 +17,7 @@ export interface Shows {
   learn?: string;
 }
 
-export interface ExampleApp {
+interface ExampleApp {
   /** Its folder in examples/, and its path on the site (/apps/<id>/). */
   id: string;
   name: string;

@@ -25,7 +25,7 @@ function LiveStatus() {
   );
 }
 
-export interface LiveWorkspaceProps {
+interface LiveWorkspaceProps {
   jali: Jali;
   /** Height of the whole workspace (panes and status line): px, or a CSS length. */
   height: number | string;

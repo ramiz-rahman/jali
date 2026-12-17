@@ -17,7 +17,7 @@ export interface Print {
 }
 
 /** The slot in progress: its levels tick by tick, its prints and how many have printed, and its totals so far. */
-export interface Slot {
+interface Slot {
   /** Which slot of the day: -1 before the day's first. */
   k: number;
   micro: Float64Array;

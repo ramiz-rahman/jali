@@ -67,7 +67,7 @@ export type Instrument = Equity | Bond | Fx | Index | Crypto;
 export type AssetClass = Instrument["assetClass"];
 
 /** A bond's yield, beside its price. */
-export interface Yield {
+interface Yield {
   /** In %. */
   pct: number;
   /** Today's change, in bp. */
@@ -165,7 +165,7 @@ interface Channels {
 }
 
 export type Channel = keyof Channels;
-export type TopicOf<C extends Channel> = { channel: C } & Channels[C]["topic"];
+type TopicOf<C extends Channel> = { channel: C } & Channels[C]["topic"];
 /** What a pane can ask the market for. */
 export type Topic = { [C in Channel]: TopicOf<C> }[Channel];
 /** What a topic delivers. */

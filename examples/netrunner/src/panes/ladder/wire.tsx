@@ -24,7 +24,7 @@ function head(x1: number, y1: number, x2: number, y2: number) {
   return `${x2},${y2} ${p(0.45, 1)} ${p(0.45, -1)}`;
 }
 
-export interface WireProps {
+interface WireProps {
   arrows: Arrow[];
   chapters: Chapter[];
   phases: Phase[];

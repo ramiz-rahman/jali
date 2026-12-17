@@ -34,7 +34,7 @@ import {
 } from "./slot";
 import { createTodayBars, totalsOf } from "./today";
 
-export interface SimulatorOptions {
+interface SimulatorOptions {
   /** Default 1. The same seed is the same market, at every moment. */
   seed?: number;
   /** Market time when the simulation starts, ms since the epoch. Default: now, the clock of the live crypto beside

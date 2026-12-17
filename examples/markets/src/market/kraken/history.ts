@@ -17,7 +17,7 @@ const HISTORY_RETRY_MAX_MS = 5 * 60_000;
 /** Each range's bars from Kraken: its bar size, in minutes. */
 const INTERVAL: Record<Range, number> = { "1D": 5, "5D": 30, "1M": 1440, "6M": 1440, "1Y": 1440 };
 
-export interface KrakenHistory {
+interface KrakenHistory {
   /** `p`'s bars for `range`, or none while they load (`onLoaded` says when they have). */
   barsOf(p: Pair, range: Range): Bar[];
   /** Every loaded series with `last` in its latest bar, or in a new one once its interval has begun. */

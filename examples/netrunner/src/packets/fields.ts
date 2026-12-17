@@ -4,7 +4,7 @@
  */
 import type { Field, Header, Layer, Packet } from "./types";
 
-export interface ByteIndex {
+interface ByteIndex {
   /** The innermost field with bytes over each byte, by field id. */
   field: (string | undefined)[];
   layer: (Layer | undefined)[];

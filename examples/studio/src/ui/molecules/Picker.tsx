@@ -26,7 +26,7 @@ import { cx } from "../lib/cx";
 import { listMoves } from "../lib/listbox";
 import { clamp } from "../lib/numbers";
 
-export interface PickerOption {
+interface PickerOption {
   value: string;
   label: string;
 }

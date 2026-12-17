@@ -702,7 +702,7 @@ function DockToggle({ dock: d, onToggle }: { dock: DockState; onToggle(): void }
   );
 }
 
-export interface DocksDemoProps {
+interface DocksDemoProps {
   height?: number;
   caption?: string;
 }

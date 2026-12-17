@@ -4,8 +4,6 @@
  */
 import type { TocEntry } from "./collect";
 
-export type { TocEntry };
-
 function TocList({ entries }: { entries: TocEntry[] }) {
   // An h3 before the page's first h2 (a page of steps) has no section to sit under: it shows at the top level.
   const firstH2 = entries.findIndex((e) => e.level === 2);

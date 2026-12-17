@@ -5,7 +5,7 @@
 import { ipv4Octets } from "./net";
 import type { Hop, PathScan } from "./types";
 
-export type IpClass =
+type IpClass =
   | "private"
   | "cgnat"
   | "documentation"
@@ -15,7 +15,7 @@ export type IpClass =
   | "reserved"
   | "public";
 
-export interface IpInfo {
+interface IpInfo {
   cls: IpClass;
   /** Short badge text. */
   label: string;

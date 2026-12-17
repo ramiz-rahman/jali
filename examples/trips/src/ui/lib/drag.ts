@@ -16,7 +16,7 @@ export interface Drop {
   index?: number | undefined;
 }
 
-export interface StopDrag {
+interface StopDrag {
   id: string;
   fromDay: number;
   fromIndex: number;

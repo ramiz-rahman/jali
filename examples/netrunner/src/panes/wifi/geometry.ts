@@ -32,7 +32,7 @@ export function bracketPath(x0: number, y0: number, x1: number, y1: number, arm 
   ].join(" ");
 }
 
-export interface LabelBox {
+interface LabelBox {
   /** Centre x, and the baseline y the text sits on. */
   x: number;
   y: number;

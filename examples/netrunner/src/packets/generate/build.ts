@@ -291,7 +291,7 @@ function dnsName(w: W, name: string) {
   w.u8(0);
 }
 
-export type Rr =
+type Rr =
   | { name: string | number; type: "A" | "AAAA"; ttl: number; addr: string }
   | { name: string | number; type: "CNAME" | "NS"; ttl: number; target: string }
   | { name: string | number; type: "MX"; ttl: number; pref: number; target: string }
@@ -530,7 +530,7 @@ export const encryptedRecord = (r: Rng, n: number) => tlsRecord(23, r.bytes(n));
 
 // QUIC
 
-export interface QuicIds {
+interface QuicIds {
   dcid: Uint8Array;
   scid: Uint8Array;
 }

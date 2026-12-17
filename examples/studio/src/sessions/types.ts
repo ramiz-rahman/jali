@@ -5,7 +5,7 @@
  */
 import type { SessionId } from "./ids";
 
-export interface SpeakerData {
+interface SpeakerData {
   id: string;
   name: string;
   role: string;
@@ -60,7 +60,7 @@ export interface MarkerData {
   label: string;
 }
 
-export interface CreditsData {
+interface CreditsData {
   /** One line, for wherever the session is shown. */
   line: string;
   sources: string[];

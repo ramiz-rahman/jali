@@ -41,7 +41,7 @@ export function totalsOf(model: Model, l: Live): Live["cum"] {
   return cum;
 }
 
-export interface TodayBars {
+interface TodayBars {
   /** A new day: the minutes kept are yesterday's. */
   clear(): void;
   /** `l`'s bars for `range` on `day`, to the tick in progress; a daily range ends in today's bar, from its quote. */
