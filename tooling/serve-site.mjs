@@ -75,6 +75,16 @@ function requestPath(request) {
   }
 }
 
+function pageFile(file, directory) {
+  if (directory) {
+    const index = join(file, "index.html");
+    return isFile(index) ? index : undefined;
+  }
+  if (file === root) return;
+  if (isFile(file)) return file;
+  if (isFile(file + ".html")) return file + ".html";
+}
+
 createServer((req, res) => {
   const target = requestPath(req.url ?? "/");
   if (!target) return send(res, 404, join(root, "404.html"));
@@ -84,11 +94,8 @@ createServer((req, res) => {
     res.writeHead(redirect[1], { location: redirect[0] });
     return res.end();
   }
-  if (directory && isFile(join(file, "index.html")))
-    return send(res, 200, join(file, "index.html"));
-  if (file === root) return send(res, 404, join(root, "404.html"));
-  if (!directory && isFile(file)) return send(res, 200, file);
-  if (!directory && isFile(`${file}.html`)) return send(res, 200, `${file}.html`);
+  const page = pageFile(file, directory);
+  if (page) return send(res, 200, page);
   if (!directory && isDir(file) && isFile(join(file, "index.html"))) {
     res.writeHead(301, { location: `${url.pathname}/${url.search}` });
     return res.end();
