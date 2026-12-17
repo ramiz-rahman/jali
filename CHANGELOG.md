@@ -16,9 +16,10 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ### Fixes
 
+- Large workspaces do less work when folding and resizing panes. Background tabs keep their content mounted and build header actions when revealed.
 - The focused pane stays visible after closing a background tab, tucking or moving a pane, or restoring a workspace from zero height.
 
-- The three-pane example with `persistLayout()` now ships 90.8 KiB of gzipped library JavaScript, down from 91.5 KiB. The package build compresses core without changing imports or adding runtime dependencies (#145).
+- The three-pane example with `persistLayout()` now ships 90.6 KiB of gzipped library JavaScript, down from 91.5 KiB. The package build compresses core and React without changing imports or adding runtime dependencies (#145).
 
 - Apps without `urlSync()` and `chooser()` skip their action implementations, saving another 0.4 KiB of gzipped JavaScript (#145). Custom adapters calling `arrive` or `openMergeChooser` directly need the corresponding feature. See [Migration](docs/MIGRATION.md).
 
@@ -26,6 +27,7 @@ A pull request that changes something people will notice adds a line under **Unr
 
 - Large workspaces open and resize faster. Pane headers reuse layout measurements and flat rows of equal minimum widths skip redundant fold searches (#127).
 
+- Large workspaces do less work when folding and resizing panes. Background tabs keep their content mounted and build header actions when revealed.
 - The focused pane stays visible when swapping panes or growing a workspace from zero height changes the tab groups. Leaving the phone switcher still restores the desktop tabs.
 - A dock's header icons are hidden from assistive technology, as a pane's are, so its buttons are read by their names alone.
 - Under reduced motion, a tab or pane that a link lands on still flashes: its flash is a fade, and fades move nothing.

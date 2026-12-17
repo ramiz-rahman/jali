@@ -15,7 +15,7 @@
 import { createContext, memo, useContext, useMemo, type HTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import type { NodeId } from "@jali/core";
-import { hostFor, type Frame, type JaliStore, type PaneHost } from "@jali/core/adapter";
+import { sameNode, hostFor, type Frame, type JaliStore, type PaneHost } from "@jali/core/adapter";
 import { PaneBody } from "./PaneBody";
 import { createHeaderSlot, type HeaderSlot } from "./header-slot";
 import { popOutOf, usePoppedOut } from "./popped";
@@ -80,28 +80,29 @@ export function useContentHosts(store: JaliStore, on: boolean) {
 }
 
 /** A pane's content, rendered into its host (which Pop out moves into its window). */
-export const PaneContent = /* @__PURE__ */ memo(function PaneContent({
-  frame,
-  at,
-}: {
-  frame: Frame;
-  at: ContentHost;
-}) {
-  const store = useStore();
-  const { node, focused } = frame;
-  // Popped out, the element itself is in the floating window: the same portal, so nothing remounts.
-  const { out } = usePoppedOut(store, node.id);
-  return createPortal(
-    <PaneBody
-      node={node}
-      host={at.host}
-      header={at.header}
-      paused={!out && frame.paused}
-      focused={focused}
-    />,
-    at.el,
-  );
-});
+export const PaneContent = /* @__PURE__ */ memo(
+  function PaneContent({ frame, at }: { frame: Frame; at: ContentHost }) {
+    const store = useStore();
+    const { node, focused } = frame;
+    // Popped out, the element itself is in the floating window: the same portal, so nothing remounts.
+    const { out } = usePoppedOut(store, node.id);
+    return createPortal(
+      <PaneBody
+        node={node}
+        host={at.host}
+        header={at.header}
+        paused={!out && frame.paused}
+        focused={focused}
+      />,
+      at.el,
+    );
+  },
+  (a, b) =>
+    a.at === b.at &&
+    a.frame.paused === b.frame.paused &&
+    a.frame.focused === b.frame.focused &&
+    sameNode(a.frame.node, b.frame.node),
+);
 
 /** A pane's parts as its frame uses them: what its content can ask, its header slot, and its lasting host when the
  *  instance renders content once. */
@@ -116,9 +117,10 @@ export interface PaneParts {
 export function usePaneParts(id: NodeId): PaneParts {
   const store = useStore();
   const at = useContext(ContentHosts)?.(id);
-  const ownHost = useMemo(() => hostFor(store, id), [store, id]);
-  const ownHeader = useMemo(createHeaderSlot, []);
-  return { host: at?.host ?? ownHost, header: at?.header ?? ownHeader, at };
+  return useMemo(
+    () => ({ host: at?.host ?? hostFor(store, id), header: at?.header ?? createHeaderSlot(), at }),
+    [store, id, at],
+  );
 }
 
 /**

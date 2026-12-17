@@ -30,72 +30,51 @@ export function combineBounds(
   home = 0,
   scroll = false,
 ): Bounds {
-  const sum = (values: number[]) =>
-    values.reduce((a, b) => a + b, 0) + Math.max(0, children.length - 1) * gap;
-  const widths = children.map((c) => c.width),
-    heights = children.map((c) => c.height);
-  const comfortable = children.map((c) => c.comfortable),
-    maxima = children.map((c) => c.maxWidth);
-  const comfortableHeights = children.map((c) => c.comfortableHeight),
-    maxHeights = children.map((c) => c.maxHeight);
-  // Heights mirror widths: down a column they add up, across a row the slot takes the most any child needs or uses.
-  const across = {
-    comfortableHeight: Math.max(...comfortableHeights),
-    maxHeight: Math.max(...maxHeights),
+  // A fit can measure this split hundreds of times while replaying folds.
+  // Scan its children directly, without allocating six arrays of dimensions.
+  const sum = (key: keyof Bounds) => {
+    let total = 0;
+    for (const c of children) total += c[key];
+    return total + Math.max(0, children.length - 1) * gap;
   };
-  // Side by side, needs add up. Stacked, the slot can use what any of its panes can. Tabbed, every tab must fit (the
-  // minimums), and the slot is measured as its home: a fold of tables into a record's slot is still a record's slot,
-  // and choosing a tab never resizes it.
-  // A row that scrolls needs room for one child whole, at its comfortable width (it scrolls to the rest; a window
-  // narrower than that would cut even the child in view), and would like all of them at comfort, so its parent
-  // gives it what room there is. Short of that room, a neighbour folds rather than the strip.
-  if (type === "row" && scroll)
-    return {
-      width: Math.max(...comfortable),
-      height: Math.max(...heights),
-      comfortable: sum(comfortable),
-      maxWidth: sum(maxima),
-      ...across,
-    };
+  const max = (key: keyof Bounds) => {
+    let value = -Infinity;
+    for (const c of children) value = Math.max(value, c[key]);
+    return value;
+  };
+  // The window of a scrolling row must fit its widest comfortable child.
   if (type === "row")
     return {
-      width: sum(widths),
-      height: Math.max(...heights),
-      comfortable: sum(comfortable),
-      maxWidth: sum(maxima),
-      ...across,
+      width: scroll ? max("comfortable") : sum("width"),
+      height: max("height"),
+      comfortable: sum("comfortable"),
+      maxWidth: sum("maxWidth"),
+      comfortableHeight: max("comfortableHeight"),
+      maxHeight: max("maxHeight"),
     };
-  const width = Math.max(...widths);
+  const width = max("width");
   if (type === "column")
     return {
       width,
-      height: sum(heights),
-      comfortable: Math.max(...comfortable),
-      maxWidth: Math.max(...maxima),
-      comfortableHeight: sum(comfortableHeights),
-      maxHeight: sum(maxHeights),
+      height: sum("height"),
+      comfortable: max("comfortable"),
+      maxWidth: max("maxWidth"),
+      comfortableHeight: sum("comfortableHeight"),
+      maxHeight: sum("maxHeight"),
     };
-  // A tab group the person made can show any of its tabs: it is comfortable for the most demanding one, and grows as
-  // far as the most capable one uses. Its tab order says nothing about its size.
-  const own =
-    home < 0
-      ? {
-          comfortable: Math.max(...comfortable),
-          maxWidth: Math.max(...maxima),
-          comfortableHeight: Math.max(...comfortableHeights),
-          maxHeight: Math.max(...maxHeights),
-        }
-      : (children[home] ?? children[0]!);
-  const comfort = Math.max(width, own.comfortable);
-  const height = Math.max(...heights);
-  const comfortHeight = Math.max(height, own.comfortableHeight);
+  // Every tab must fit. A fold takes its preferences from its home, a deliberate
+  // tab group from its most demanding tab, regardless of which tab is active.
+  const own = home < 0 ? undefined : (children[home] ?? children[0]);
+  const height = max("height");
+  const comfortable = Math.max(width, own?.comfortable ?? max("comfortable"));
+  const comfortableHeight = Math.max(height, own?.comfortableHeight ?? max("comfortableHeight"));
   return {
     width,
     height,
-    comfortable: comfort,
-    maxWidth: Math.max(comfort, own.maxWidth),
-    comfortableHeight: comfortHeight,
-    maxHeight: Math.max(comfortHeight, own.maxHeight),
+    comfortable,
+    comfortableHeight,
+    maxWidth: Math.max(comfortable, own?.maxWidth ?? max("maxWidth")),
+    maxHeight: Math.max(comfortableHeight, own?.maxHeight ?? max("maxHeight")),
   };
 }
 export function bounds(node: LayoutNode, kinds: KindRegistry, gap: number): Bounds {

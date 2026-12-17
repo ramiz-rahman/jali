@@ -171,6 +171,9 @@ describe("Pop out, the workspace's own window", () => {
   it("keeps one window per workspace: popping out another pane brings the first back", async () => {
     const jali = make();
     const { container } = render(<JaliRoot jali={jali} />);
+    // jsdom measures zero. Give both panes visible headers before using their buttons.
+    act(() => storeOf(jali).set({ area: { width: 1200, height: 800 } }));
+    expect(storeOf(jali).model().visible).toEqual(["a", "b"]);
     await act(async () => {
       fireEvent.click(popOutButton(container, "Note 1")!);
       await Promise.resolve();

@@ -264,5 +264,11 @@ export const PaneFrame = /* @__PURE__ */ memo(
       </section>
     );
   },
-  (a, b) => a.chrome === b.chrome && a.dropTarget === b.dropTarget && sameFrame(a.frame, b.frame),
+  (a, b) => {
+    if (a.chrome !== b.chrome || a.dropTarget !== b.dropTarget) return false;
+    // Hidden frames get fresh geometry on reveal. A covered frame still draws during zoom.
+    const before =
+      a.frame.hidden && !a.frame.covered ? { ...a.frame, rect: b.frame.rect } : a.frame;
+    return sameFrame(before, b.frame);
+  },
 );

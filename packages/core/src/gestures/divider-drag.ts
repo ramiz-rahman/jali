@@ -118,7 +118,7 @@ function paintPanes(c: Canvas, r: Resolved): void {
   for (const b of r.panes) {
     const was = c.before.get(b.id),
       el = c.frames.get(b.id);
-    if (!was || !el) continue;
+    if (!was || !el || (was.hidden && b.hidden && !c.written.has(b.id))) continue;
     if (sameRect(was.rect, b.rect) && !!was.hidden === !!b.hidden && !c.written.has(b.id)) continue;
     place(el, b.rect);
     el.style.display = b.hidden ? "none" : "";

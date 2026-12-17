@@ -1,5 +1,5 @@
 import type { ViewState } from "../types";
-import { allPanes, links, slots, type Projected } from "./overlay";
+import { allPanes, slots, type Projected } from "./overlay";
 const cmp = (a: number, b: number) => (a === b ? 0 : a < b ? -1 : 1);
 /**
  * Which displayed slot to fold next. Runs only when a fold is needed (structural or size change), never on focus.
@@ -17,7 +17,7 @@ export function chooseFold(
   return rankFolds(root, view, order)[0];
 }
 
-type LinkOf = ReturnType<typeof links>;
+type LinkOf = (p: Projected) => string | undefined;
 
 /** With no focus yet (boot, a shared link), the first pane in reading order counts as focused: apps focus it first. */
 function focusedOf(view: ViewState, ids: Set<string>, order: Map<string, number>) {
@@ -104,8 +104,12 @@ export function rankFolds(
   const displayed = slots(root);
   if (displayed.length < 2) return [];
   const panes = allPanes(root);
-  const linkOf = links(root);
-  const focused = focusedOf(view, new Set(panes.map((p) => p.id)), order);
+  const ids = new Set(panes.map((p) => p.id));
+  const linkOf: LinkOf = ({ pane }) => {
+    const id = pane!.linkedTo;
+    return id && ids.has(id) ? id : undefined;
+  };
+  const focused = focusedOf(view, ids, order);
   const recency = new Map<string, number>();
   view.focusHistory.forEach((id, i) => {
     if (!recency.has(id)) recency.set(id, i);
