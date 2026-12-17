@@ -7,7 +7,7 @@
  */
 import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 
 const arg = (name, fallback) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.split("=")[1] ?? fallback;
@@ -62,21 +62,34 @@ const send = (res, status, file) => {
   createReadStream(file).pipe(res);
 };
 
+function requestPath(request) {
+  try {
+    const url = new URL(request, "http://site");
+    const path = decodeURIComponent(url.pathname);
+    if (path.includes("\0") || path.includes("\\") || path.split("/").includes("..")) return;
+    const file = join(root, path);
+    if (file !== root && !file.startsWith(root + sep)) return;
+    return { url, file, directory: path.endsWith("/") };
+  } catch {
+    return;
+  }
+}
+
 createServer((req, res) => {
-  const url = new URL(req.url ?? "/", "http://site");
+  const target = requestPath(req.url ?? "/");
+  if (!target) return send(res, 404, join(root, "404.html"));
+  const { url, file, directory } = target;
   const redirect = redirects.get(url.pathname);
   if (redirect) {
     res.writeHead(redirect[1], { location: redirect[0] });
     return res.end();
   }
-  const path = normalize(decodeURIComponent(url.pathname));
-  const file = join(root, path);
-  if (!file.startsWith(root)) return send(res, 404, join(root, "404.html"));
-  if (path.endsWith("/") && isFile(join(file, "index.html")))
+  if (directory && isFile(join(file, "index.html")))
     return send(res, 200, join(file, "index.html"));
-  if (!path.endsWith("/") && isFile(file)) return send(res, 200, file);
-  if (!path.endsWith("/") && isFile(`${file}.html`)) return send(res, 200, `${file}.html`);
-  if (!path.endsWith("/") && isDir(file) && isFile(join(file, "index.html"))) {
+  if (file === root) return send(res, 404, join(root, "404.html"));
+  if (!directory && isFile(file)) return send(res, 200, file);
+  if (!directory && isFile(`${file}.html`)) return send(res, 200, `${file}.html`);
+  if (!directory && isDir(file) && isFile(join(file, "index.html"))) {
     res.writeHead(301, { location: `${url.pathname}/${url.search}` });
     return res.end();
   }
