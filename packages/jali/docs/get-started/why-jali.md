@@ -52,15 +52,15 @@ Sources: [dockview](https://dockview.dev/), [FlexLayout](https://github.com/capl
 
 For a list, a detail pane and two editor tabs, [Lite](quickstart.md#fixed-panes-with-lite) ships **11.3 KiB of JavaScript** and **0.7 KiB of CSS**. The panes are fixed. People can switch tabs and resize splits. Lite remembers sizes and tab choices on this device.
 
-The full instance with `persistLayout()` ships **90.6 KiB of JavaScript** and **6.7 KiB of CSS** for the same arrangement. It also lets people open, close and rearrange panes.
+The full instance with `persistLayout()` ships **90.6 KiB of JavaScript** and **6.6 KiB of CSS** for the same arrangement. It also lets people open, close and rearrange panes.
 
 The React parts column counts Jali’s adapter. React itself, React DOM and the app’s own code are excluded.
 
 | What the app uses | Core | React parts | Styles |
 | --- | --- | --- | --- |
 | Fixed panes with `LiteRoot` | 8.4 KiB | 3.0 KiB | 0.7 KiB |
-| One kind of pane, no optional features | 63.4 KiB | 26.7 KiB | 6.7 KiB |
-| Three panes with editor tabs and `persistLayout()` | 63.9 KiB | 26.7 KiB | 6.7 KiB |
+| One kind of pane, no optional features | 63.4 KiB | 26.6 KiB | 6.6 KiB |
+| Three panes with editor tabs and `persistLayout()` | 63.9 KiB | 26.6 KiB | 6.6 KiB |
 | One kind of pane with `defaultFeatures()` | 69.9 KiB | 29.3 KiB | 7.4 KiB |
 | An instance without React | 57.2 KiB | | |
 | Layout builders, open, close, fit and serialisation | 12.1 KiB | | |
