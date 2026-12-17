@@ -64,7 +64,7 @@ const send = (res, status, file) => {
 
 // Treat the request as URL segments on every OS, including Windows.
 function sitePath(path) {
-  if (/[\0\\]/.test(path) || path.split("/").includes("..")) return;
+  if (/[\0\\]|(?:^|\/)\.\.(?:\/|$)/.test(path)) return;
   const file = join(root, path);
   if (file === root || file.startsWith(root + sep)) return file;
 }
@@ -82,13 +82,9 @@ function requestPath(request) {
 }
 
 function pageFile(file, directory) {
-  if (directory) {
-    const index = join(file, "index.html");
-    return isFile(index) ? index : undefined;
-  }
-  if (file === root) return;
-  if (isFile(file)) return file;
-  if (isFile(file + ".html")) return file + ".html";
+  if (file === root && !directory) return;
+  const candidates = directory ? [join(file, "index.html")] : [file, file + ".html"];
+  return candidates.find(isFile);
 }
 
 function serve(target, res) {

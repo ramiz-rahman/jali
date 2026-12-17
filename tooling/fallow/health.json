@@ -1304,11 +1304,6 @@
         "count": 1
       }
     },
-    "tooling/serve-site.mjs": {
-      "crap_critical": {
-        "count": 1
-      }
-    },
     "tooling/showcase-shots.mjs": {
       "crap_high": {
         "count": 1
