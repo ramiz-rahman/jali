@@ -165,3 +165,20 @@ const docks = {
 };
 
 export const docksEn = { docks };
+
+export const floatsEn = {
+  floats: {
+    float: "Float",
+    dock: "Dock",
+    move: "Move",
+    resize: "Resize",
+    label: (action: string, title: string) => action + " " + title,
+    handle: (action: string, title: string) => action + " floating " + title,
+    hint: "Drag or use arrows. Shift adjusts one pixel. Move to an edge to dock.",
+    last: "Keep one pane in the layout",
+    placed: (title: string, box?: import("../layout/types").Rect) =>
+      box
+        ? `${title} floating at ${box.x}, ${box.y}, ${box.width} by ${box.height}`
+        : `${title} docked`,
+  },
+};

@@ -158,7 +158,7 @@ The reading direction an instance lays its panes out in (`createJali({ dir })`, 
 *type*, from `jali-layout`
 
 ```ts
-interface Overlay { tucks; folds; shown; hidden? }
+interface Overlay { tucks; folds; shown; hidden?; floats? }
 ```
 
 What sits on top of the tree. Written by the operations; read it, don't write it.
@@ -172,6 +172,8 @@ What sits on top of the tree. Written by the operations; read it, don't write it
 - **`shown`** (`Record<NodeId, NodeId>`, required): The chosen tab of each folded or tucked group, keyed by the group's home pane.
 
 - **`hidden`** (`NodeId[]`): Panes taken off screen with no tab and no slot (a curated page's views in the tabs).
+
+- **`floats`** (`(Rect & { pane: NodeId })[]`): Floating pane rectangles in workspace pixels. Each retains a vacant slot in hidden until docked.
 
 ### TuckRecord
 

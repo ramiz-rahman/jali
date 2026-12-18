@@ -24,7 +24,7 @@ Most layout libraries give people a docking surface: drag tabs and groups anywhe
 | Licence | Apache-2.0 | MIT (an enterprise add-on is commercial) | MIT | Apache-2.0 | MIT | MIT |
 | Splits and tabs | Rows, columns, tab stacks | Grids, split views, tab groups | Rows, tabsets, borders | N-ary splits, tabs | Not stated in the README | Groups, panels and tabsets in `Workspace` |
 | Drag to rearrange | Yes | Yes | Yes | Yes | Yes | Drag tabs and tabsets |
-| Floating panels | Docks can float (unreleased) | Floating groups | Floating panels | Not stated | Not stated | Floating tabsets |
+| Floating panels | Panes and docks (unreleased) | Floating groups | Floating panels | Not stated | Not stated | Floating tabsets |
 | Pop out to a window | Multiple panes (development) | Popout windows | Popout windows | Not stated | Native popout windows | `usePopoutWindows` |
 | Save and restore | Layout JSON, the URL, presets | Serialisation | `toJson` / `fromJson` | Controlled tree value | Load and save layouts | `defaultLayout`, `getLayout` |
 | Too little room | Panes fold into tabs and return | Not stated | Tab overflow menu | Not stated | Not stated | Min and max sizes; panels can collapse |
@@ -53,7 +53,7 @@ Sources include [dockview](https://dockview.dev/), [FlexLayout](https://github.c
 
 ## What it costs
 
-These measurements use the development branch. **Unreleased** features include Lite and floating docks.
+These measurements use the development branch. **Unreleased** features include Lite, floating panes and floating docks.
 
 For a list, a detail pane and two editor tabs, [Lite](/get-started/quickstart#fixed-panes-with-lite) ships **11.3 KiB of JavaScript** and **0.7 KiB of CSS**. The panes are fixed. People can switch tabs and resize splits. Lite remembers sizes and tab choices on this device.
 
@@ -88,7 +88,7 @@ No. Jali renders to the DOM.
 
 ### Can panes float and overlap?
 
-Layout panes tile in rows, columns and tabs. Docks can float over them. In development, `popOut()` opens multiple panes in separate windows. Version 0.3.1 supports one Picture-in-Picture window on desktop Chrome and Edge.
+Layout panes tile in rows, columns and tabs. In development, add `floats()` to move individual panes over the tiles. Docks can float too. The feature `popOut()` opens multiple panes in separate windows. Version 0.3.1 supports one Picture-in-Picture window on desktop Chrome and Edge.
 
 ### Which versions are stable?
 

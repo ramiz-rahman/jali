@@ -193,17 +193,20 @@ const sameSequence = (a: KeySequence, b: KeySequence) =>
 
 type Warn = NonNullable<KeymapOptions["onInvalid"]>;
 
-/** The host's reserved sequences: one that doesn't parse is reported and left out. */
-function reservedOf(list: readonly KeyString[], warn: Warn): KeySequence[] {
-  const reserved: KeySequence[] = [];
+/** Parse default, host and reserved sequences with the same diagnostics. */
+function parseList(list: readonly KeyString[], id: string, warn: Warn, k?: Binding) {
+  const seqs: KeySequence[] = [];
   for (const b of list) {
+    let seq: KeySequence;
     try {
-      reserved.push(parseKeys(b));
-    } catch (err) {
-      warn("keyboard.reserved", b, (err as Error).message);
+      seq = parseKeys(b);
+    } catch (error) {
+      warn(id, b, (error as Error).message);
+      continue;
     }
+    if (!k || !refused(k, id, b, seq)) seqs.push(seq);
   }
-  return reserved;
+  return seqs;
 }
 
 /** The defaults under the prefix, with the host's changes over them: `null` unbinds. */
@@ -231,7 +234,7 @@ interface Binding {
   warn: Warn;
   reserved: KeySequence[];
   /** The ids the host bound (its overrides and its commands' keys). */
-  fromHost: ReadonlySet<string>;
+  fromHost: boolean;
   entries: [string, KeySequence[]][];
 }
 
@@ -264,27 +267,11 @@ function taken(k: Binding, id: string, b: KeyString, seq: KeySequence): boolean 
     warn(
       id,
       b,
-      k.fromHost.has(id)
+      k.fromHost
         ? `${formatKeys(seq, platform)} already runs ${bound}`
         : `${formatKeys(seq, platform)} runs ${bound}, which the app bound`,
     );
   return !!reserved || !!bound;
-}
-
-/** The sequences of `list` that `id` can run; the others are reported. */
-function bindOne(k: Binding, id: string, list: readonly KeyString[]): KeySequence[] {
-  const seqs: KeySequence[] = [];
-  for (const b of list) {
-    let seq: KeySequence;
-    try {
-      seq = parseKeys(b);
-    } catch (err) {
-      k.warn(id, b, (err as Error).message);
-      continue;
-    }
-    if (!refused(k, id, b, seq)) seqs.push(seq);
-  }
-  return seqs;
 }
 
 /**
@@ -298,21 +285,21 @@ function bindAll(
   overrides: KeymapOverrides,
   k: Omit<Binding, "fromHost" | "entries">,
 ): [string, KeySequence[]][] {
-  const fromHost = new Set(
-    Object.entries(overrides)
-      .filter(([, v]) => v !== undefined && v !== null)
-      .map(([id]) => id),
-  );
-  const binding: Binding = { ...k, fromHost, entries: [] };
-  const order = [...merged.keys()];
-  const hostFirst = [...merged].sort(
-    ([a], [b]) => Number(fromHost.has(b)) - Number(fromHost.has(a)),
-  );
-  for (const [id, list] of hostFirst) {
-    const seqs = bindOne(binding, id, list);
-    if (seqs.length) binding.entries.push([id, seqs]);
+  const binding: Binding = { ...k, fromHost: true, entries: [] };
+  const ordered = new Map<string, KeySequence[]>();
+  for (const id of merged.keys()) ordered.set(id, []);
+  for (const host of [true, false]) {
+    binding.fromHost = host;
+    for (const [id, list] of merged) {
+      if ((Object.hasOwn(overrides, id) && overrides[id] != null) !== host) continue;
+      const seqs = parseList(list, id, k.warn, binding);
+      if (seqs.length) {
+        binding.entries.push([id, seqs]);
+        ordered.set(id, seqs);
+      }
+    }
   }
-  return binding.entries.sort(([a], [b]) => order.indexOf(a) - order.indexOf(b));
+  return [...ordered].filter(([, seqs]) => seqs.length);
 }
 
 export function createKeymap(overrides: KeymapOverrides = {}, opts: KeymapOptions = {}): Keymap {
@@ -329,7 +316,7 @@ export function createKeymap(overrides: KeymapOverrides = {}, opts: KeymapOption
         /* no `process`: production */
       }
     });
-  const reserved = reservedOf(opts.reserved ?? [], warn);
+  const reserved = parseList(opts.reserved ?? [], "keyboard.reserved", warn);
   const merged = mergedOf(overrides, opts.prefix ?? DEFAULT_PREFIX);
   const entries = bindAll(merged, overrides, { platform, warn, reserved });
   const byId = new Map(entries);

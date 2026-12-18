@@ -161,9 +161,10 @@ const front = ({ x: { s, m, ctx }, show, opts }: Opening, id: NodeId) => {
   if (opts.focus === false || !s.view.focused) return s.view;
   // Shown in front of the focused pane (short of room, the two share one place): focus goes with it, as it does to a
   // new pane that opens as the front tab of its source, instead of staying on a pane now behind a tab.
-  const behind = core
-    .resolve(core.reveal(s.layout, id, ctx), unzoomed(s.view), ctx)
-    .panes.find((b) => b.id === s.view.focused)?.hidden;
+  const behind = core.boxFor(
+    core.resolve(core.reveal(s.layout, id, ctx), unzoomed(s.view), ctx),
+    s.view.focused,
+  )?.hidden;
   return behind ? core.focus(s.view, id, ctx) : s.view;
 };
 
@@ -313,7 +314,7 @@ export const split: Step<[NodeId?, ("right" | "bottom")?]> = {
   control: uses("open"),
   run(x, target = x.s.view.focused!, direction) {
     const { s, m, ctx } = x;
-    const box = m.resolved.panes.find((b) => b.id === target);
+    const box = core.boxFor(m.resolved, target);
     const dir = direction ?? (box && box.rect.height > box.rect.width ? "bottom" : "right");
     // `dir` is the screen's: "Split right" opens on the right in either reading direction.
     const r = core.split(

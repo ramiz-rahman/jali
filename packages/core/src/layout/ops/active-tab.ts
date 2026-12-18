@@ -1,7 +1,7 @@
 import type { Layout, LayoutContext } from "../types";
 import { find, map, noFocus } from "../tree/tree";
 import { overlayOf, withOverlay } from "../fit/overlay";
-import { resolve } from "../fit/resolve";
+import { resolve, boxFor } from "../fit/resolve";
 
 // Which tab of a stack shows. Its own module, below opening and tabs: opening reveals what it opened, and adding a tab
 // to a projected stack opens a split.
@@ -43,6 +43,6 @@ export function setActiveTab(
   return root === next.root ? next : { ...next, root };
 }
 export function reveal(layout: Layout, pane: string, ctx: LayoutContext): Layout {
-  const box = resolve(layout, noFocus(), ctx).panes.find((b) => b.id === pane);
+  const box = boxFor(resolve(layout, noFocus(), ctx), pane);
   return box?.hidden && box.stackId ? setActiveTab(layout, box.stackId, pane, ctx) : layout;
 }

@@ -40,13 +40,15 @@ interface DocumentPictureInPicture {
   window: Window | null;
 }
 
-const api = () =>
-  (globalThis as { documentPictureInPicture?: DocumentPictureInPicture }).documentPictureInPicture;
+const pipOf = (win: Window) =>
+  (win as Window & { documentPictureInPicture?: DocumentPictureInPicture })
+    .documentPictureInPicture;
 
-const can = () => typeof window !== "undefined" && (!!api() || typeof window.open === "function");
+const can = () =>
+  typeof window !== "undefined" && (!!pipOf(window) || typeof window.open === "function");
 
 function requestWindow(first: boolean) {
-  const pip = first && window.isSecureContext && api();
+  const pip = first && window.isSecureContext && pipOf(window);
   if (pip) return pip.requestWindow({ width: 480, height: 360 });
   // Open a same-origin blank document in the activation handler. It never needs an opener.
   const win = window.open("", "_blank", "popup,width=480,height=360");
@@ -242,38 +244,33 @@ export function createPopOutWindow(
     // The instance's look, kept in step while the window is open: <html>'s attributes (a host's theme class), the
     // root's theme, tokens and direction, its title, and the page's zoom (the browser's ⌘+ doesn't carry over).
     const page = document.documentElement;
-    let tokens = "";
+    const rootEl = store.dom.root() as HTMLElement;
+    // Rebuild the CSS variables only when the page or root attributes change, never on a drag frame.
+    const appearance = () => {
+      sync();
+      root.style.cssText = "";
+      for (const [k, v] of Object.entries(tokensOf(store, rootEl))) root.style.setProperty(k, v);
+    };
     const sync = () => {
       syncHtml(html, page);
-      // The root's data-theme is Jali's resolved theme (or the app's own), and none with `pageTheme: false`.
-      const el = store.dom.root() as HTMLElement;
-      put(root, "data-theme", el.getAttribute?.("data-theme") || null);
+      put(root, "data-theme", rootEl.getAttribute?.("data-theme"));
       put(root, "dir", store.env.dir ?? store.get().dir);
-      const vars = tokensOf(store, el);
-      const next = JSON.stringify(vars);
-      if (next !== tokens) {
-        tokens = next;
-        root.style.cssText = "";
-        for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
-      }
       const title = store.model().title(pane);
       if (doc.title !== title) doc.title = title;
-      syncZoom(html, win);
     };
-    const watch = new MutationObserver(sync);
+    appearance();
+    const watch = new MutationObserver(appearance);
     watch.observe(page, { attributes: true });
-    const rootEl = store.dom.root();
     if (rootEl instanceof Element)
       watch.observe(rootEl, { attributes: true, attributeFilter: ["style", "data-theme", "dir"] });
     let media: MediaQueryList | undefined;
+    const zoom = () => syncZoom(html, win);
     const onZoom = () => {
-      sync();
-      media?.removeEventListener("change", onZoom);
+      zoom();
       media = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-      media.addEventListener("change", onZoom);
+      media.addEventListener("change", onZoom, { once: true });
     };
     onZoom();
-    const offResize = listen(win, "resize", sync);
 
     // The content: its own element moved here, so it keeps its state (pane/content.tsx marks it); else rendered here
     // (`target`), in an instance that hydrated a server's HTML.
@@ -282,15 +279,16 @@ export function createPopOutWindow(
     if (moved) root.append(moved);
 
     // Jali's keys, and a person's input, in the window too: every key pressed there is this instance's.
-    const offKeys = installKeyboard(store, { target: win, root: () => html });
-    const offInput = trackInput(doc);
+    const off = [
+      installKeyboard(store, { target: win, root: () => html }),
+      trackInput(doc),
+      listen(win, "resize", zoom),
+    ];
     // The window is one of the instance's surfaces: what is in it is the instance's, and features that listen on each
     // surface's window (pressed()) listen there too.
-    const offSurface = store.dom.addSurface(root);
+    off.push(store.dom.addSurface(root));
     // The pane leaving the instance closes its window; its title, theme and settings follow.
-    const offStore = store.subscribe(() =>
-      hasPane(store, pane) ? sync() : self.close(store, pane),
-    );
+    off.push(store.subscribe(() => (hasPane(store, pane) ? sync() : self.close(store, pane))));
     const leave = () => end(store, s);
     const s: Session = {
       pane,
@@ -298,18 +296,13 @@ export function createPopOutWindow(
       root,
       moved,
       off: () => {
-        offHide();
-        offSurface();
-        offStore();
-        offKeys();
-        offInput();
+        off.forEach((stop) => stop());
         watch.disconnect();
         media?.removeEventListener("change", onZoom);
-        offResize();
       },
     };
     // The window's own close (its ×, another floating window, the page leaving) brings the pane back.
-    const offHide = listen(win, "pagehide", leave);
+    off.push(listen(win, "pagehide", leave));
     return s;
   }
 

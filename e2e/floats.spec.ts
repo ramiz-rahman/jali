@@ -54,6 +54,10 @@ test("floats keep their geometry through reload and Back returns them to the lay
   await dock.press("Enter");
   await expect(start).toBeVisible();
   await start.press("Enter");
+  await expect(move).toBeVisible();
+  await drag(move, -8 - (await move.boundingBox())!.x, 0);
+  await expect(start).toBeVisible();
+  await start.press("Enter");
   await page.setViewportSize({ width: 390, height: 730 });
   await expect(pane.locator('[data-sheet="true"]')).toBeVisible();
   await dock.click();

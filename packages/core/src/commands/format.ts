@@ -47,39 +47,56 @@ const PUNCT: Record<string, string> = {
   "-": "Minus",
   "=": "Equal",
 };
-const NAMED: Record<string, string> = {
+const NAMED = /* @__PURE__ */ new Map(
+  /* @__PURE__ */ [
+    "Escape",
+    "Enter",
+    "Tab",
+    "Backspace",
+    "Delete",
+    "Home",
+    "End",
+    "PageUp",
+    "PageDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "ArrowDown",
+  ].map((key) => [key.toLowerCase(), key] as const),
+);
+const ALIASES: Record<string, string> = {
   esc: "Escape",
-  escape: "Escape",
-  enter: "Enter",
   return: "Enter",
   space: " ",
-  tab: "Tab",
-  backspace: "Backspace",
-  delete: "Delete",
-  home: "Home",
-  end: "End",
-  pageup: "PageUp",
-  pagedown: "PageDown",
   left: "ArrowLeft",
   right: "ArrowRight",
   up: "ArrowUp",
   down: "ArrowDown",
-  arrowleft: "ArrowLeft",
-  arrowright: "ArrowRight",
-  arrowup: "ArrowUp",
-  arrowdown: "ArrowDown",
 };
 
 function parseKey(token: string): string {
   if (/^[a-z]$/i.test(token)) return `Key${token.toUpperCase()}`;
   if (/^[0-9]$/.test(token)) return `Digit${token}`;
-  if (PUNCT[token]) return PUNCT[token];
+  if (Object.hasOwn(PUNCT, token)) return PUNCT[token]!;
   if (/^F([1-9]|1[0-9]|2[0-4])$/i.test(token)) return token.toUpperCase();
   if (/^(Key[A-Z]|Digit[0-9])$/.test(token) || Object.values(PUNCT).includes(token)) return token;
-  const named = NAMED[token.toLowerCase()];
+  const lower = token.toLowerCase();
+  const named = Object.hasOwn(ALIASES, lower) ? ALIASES[lower] : NAMED.get(lower);
   if (named) return named;
   throw new Error(`Unknown key "${token}"`);
 }
+
+const MODIFIERS = /* @__PURE__ */ new Map<string, Exclude<keyof Chord, "key">>([
+  ["mod", "mod"],
+  ["meta", "mod"],
+  ["cmd", "mod"],
+  ["ctrl", "ctrl"],
+  ["control", "ctrl"],
+  ["alt", "alt"],
+  ["option", "alt"],
+  ["opt", "alt"],
+  ["shift", "shift"],
+] as const);
 
 /** "Shift+Mod+ArrowLeft" → a chord. Modifier order does not matter; the key comes last. */
 export function parseChord(text: string): Chord {
@@ -87,13 +104,11 @@ export function parseChord(text: string): Chord {
   // "Mod++" would be odd; a literal plus is written "Equal" with Shift. A trailing empty part means the key was "+".
   const keyToken = parts.pop()!;
   const c: Chord = { key: parseKey(keyToken) };
-  for (const m of parts.map((p) => p.toLowerCase())) {
-    if (m === "mod") c.mod = true;
-    else if (m === "ctrl" || m === "control") c.ctrl = true;
-    else if (m === "alt" || m === "option" || m === "opt") c.alt = true;
-    else if (m === "shift") c.shift = true;
-    else if (m === "meta" || m === "cmd") c.mod = true; // ⌘ means Mod: a Mac-only Meta binding has no Windows twin
-    else throw new Error(`Unknown modifier "${m}" in "${text}"`);
+  for (const part of parts) {
+    const m = part.toLowerCase();
+    const key = MODIFIERS.get(m);
+    if (!key) throw new Error(`Unknown modifier "${m}" in "${text}"`);
+    c[key] = true;
   }
   return c;
 }
@@ -114,7 +129,7 @@ export interface KeyWords {
   down: string;
 }
 
-const ENGLISH: KeyWords = {
+export const ENGLISH = {
   ctrl: "Ctrl",
   alt: "Alt",
   shift: "Shift",
@@ -124,7 +139,7 @@ const ENGLISH: KeyWords = {
   right: "Right",
   up: "Up",
   down: "Down",
-};
+} satisfies KeyWords;
 
 const GLYPH: Record<string, string> = {
   ArrowLeft: "←",

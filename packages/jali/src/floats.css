@@ -22,11 +22,11 @@
   .jali-float-tools button:nth-child(3) {
     cursor: nwse-resize;
   }
-  .jali-pane:has(> .jali-float-tools[data-floating]) {
+  .jali-pane:has(> .jali-float-tools[data-floating="true"]) {
     z-index: 12;
     box-shadow: 0 10px 34px #0003;
   }
-  .jali-pane.is-focused:has(> .jali-float-tools[data-floating]) {
+  .jali-pane.is-focused:has(> .jali-float-tools[data-floating="true"]) {
     z-index: 13;
     outline: 2px solid var(--jali-accent);
   }

@@ -81,6 +81,12 @@ Renaming a pane in place: double-click or F2 on a tab, or on a lone pane's title
 
 </Entry>
 
+<Entry name="floats" kind="function" from="jali-layout/floats" signature={`floats(): Feature`}>
+In development, add `floats()` to the features of a free layout and import `jali-layout/floats.css`. Select **Float** on a pane, leaving at least one tile in place. The other panes expand into its slot. Drag **Move** or **Resize**, or focus either button and use the arrows. Hold Shift for one pixel. Press Escape to cancel a drag. Drag **Move** to a workspace edge or activate **Dock** to return the pane. A tab lifted from a stack returns beside its group.
+
+The layout stores each rectangle. Use `urlSync()` for shared links and Back, or `persistLayout()` for local preferences. Narrow screens show the active floating pane as a sheet. Try [Review desk](/apps/data-studio/agents.html).
+</Entry>
+
 <Entry name="popOut" kind="function" from="jali-layout/pop-out" signature={`popOut(): Feature`}>
 
 Each pane can open in its own window. In the development version, the first uses always-on-top Document Picture-in-Picture where available. Additional panes and browsers without that API use ordinary popups. It adds a Pop out button to the header (before Close), Pop out to the pane's and the tab's menu, and **Pop out pane** (`pane.pop_out`) to ⌘K, with no key until you bind one. A kind or the instance can still turn it off (`allow: { popOut: false }`).

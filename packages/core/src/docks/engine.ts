@@ -2,6 +2,7 @@
  * The Docks engine: state transitions, personal storage, announcements, ⌘K commands, focus order and events (#100).
  * Only imported when an app imports `jali-layout/docks`, so apps without docks ship none of this code.
  */
+import { positive as isPixels } from "../layout/codec/values";
 import * as core from "../layout/engine";
 import type { Edge, NodeId, PaneNode, ViewState } from "../layout/types";
 import type { CommandDef } from "../commands/registry";
@@ -194,8 +195,6 @@ function readSavedAt(
 ): DockEdge | "float" {
   return obj && isStoredPlace(obj.at) && def.places.includes(obj.at) ? obj.at : def.at;
 }
-
-const isPixels = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v > 0;
 
 /** The stored size on each axis; anything else (such as a size from before it was per axis) is dropped. */
 function readSavedSize(obj: Record<string, unknown> | undefined): DockRecord["size"] {

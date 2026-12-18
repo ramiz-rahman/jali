@@ -8,6 +8,8 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ### New
 
+- `floats()` adds movable and resizable layout panes with keyboard controls, phone sheets and shareable positions (#143).
+
 - `jali-layout/vanilla` renders a workspace and a keyboard-accessible pane toolbar without React. Try Field notes in the examples (#146).
 
 - Jump to waiting panes and errors with ⌘K ⌘J or `jali.actions.focusNext({ activity: "needs-you" })` (#147).

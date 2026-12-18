@@ -2,8 +2,7 @@ import type { KindRegistry, Layout, ObjectRef } from "../types";
 import { AUTO_PREFIX } from "../fit/overlay";
 import { MAX_DEPTH, MAX_NODES } from "./limits";
 
-const record = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
+import { record, plain, oneSize, positive } from "./values";
 type Rec = Record<string, unknown>;
 /**
  * A node id: letters, digits, `_`, `.`, `:` and `-`, 1 to 128 of them. Every id Jali makes (`pane-3`, `split-1`, a
@@ -14,18 +13,8 @@ const NODE_ID = /^[\w.:-]{1,128}$/;
 export const UNSAFE_IDS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
 const nodeId = (value: unknown): value is string =>
   typeof value === "string" && NODE_ID.test(value) && !UNSAFE_IDS.has(value);
-const positive = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value) && value > 0;
-/** A size: exactly one finite positive px or weight. */
-const oneSize = (value: unknown) =>
-  record(value) &&
-  Object.keys(value).length === 1 &&
-  (positive(value.px) || positive(value.weight));
 /** A field that is either absent or a boolean. */
 const notFlag = (v: Rec, key: string) => v[key] !== undefined && typeof v[key] !== "boolean";
-/** A param a link can carry: a string, a boolean or a finite number. */
-const plain = (p: unknown) =>
-  typeof p === "string" || typeof p === "boolean" || (typeof p === "number" && Number.isFinite(p));
 const knownKind = (ref: unknown, kinds: KindRegistry): ref is Rec & { kind: string } =>
   record(ref) && typeof ref.kind === "string" && Object.hasOwn(kinds, ref.kind);
 
@@ -168,16 +157,16 @@ function floatRecord(v: unknown) {
   return (
     record(v) &&
     overlayId(v.pane) &&
-    [v.x, v.y, v.width, v.height].every(Number.isFinite) &&
-    Number(v.width) > 0 &&
-    Number(v.height) > 0
+    Number.isFinite(v.x) &&
+    Number.isFinite(v.y) &&
+    positive(v.width) &&
+    positive(v.height)
   );
 }
+const boundedList = (v: unknown, cap: number, check: (item: unknown) => boolean): v is unknown[] =>
+  Array.isArray(v) && v.length <= cap && v.every(check);
 const overlayChecks = (cap: number): readonly Check[] => [
-  [
-    (o) => !Array.isArray(o.folds) || o.folds.length > cap || !o.folds.every(overlayId),
-    "folds must be ids",
-  ],
+  [(o) => !boundedList(o.folds, cap, overlayId), "folds must be ids"],
   [
     (o) =>
       !record(o.shown) ||
@@ -185,20 +174,12 @@ const overlayChecks = (cap: number): readonly Check[] => [
       !Object.entries(o.shown).every(([k, v]) => overlayId(k) && overlayId(v)),
     "shown must map ids to ids",
   ],
-  [
-    (o) =>
-      o.floats !== undefined &&
-      (!Array.isArray(o.floats) || o.floats.length > cap || !o.floats.every(floatRecord)),
-    "invalid floats",
-  ],
+  [(o) => o.floats !== undefined && !boundedList(o.floats, cap, floatRecord), "invalid floats"],
   [(o) => o.hidden !== undefined && !distinctIds(o.hidden, cap), "hidden must be distinct ids"],
 ];
 
 const distinctIds = (list: unknown, cap: number) =>
-  Array.isArray(list) &&
-  list.length <= cap &&
-  list.every(overlayId) &&
-  new Set(list).size === list.length;
+  boundedList(list, cap, overlayId) && new Set(list).size === list.length;
 
 /** A tuck: a pane and its home, apart, in order, each pane tucked once. */
 const badTuck = (t: unknown, tucked: Set<string>) =>

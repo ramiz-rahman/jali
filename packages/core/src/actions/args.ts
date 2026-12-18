@@ -5,6 +5,7 @@
  * read from those checks, so the two can't drift. A value that won't do is refused as `"invalid"` before the step
  * runs: the same refusal for every caller, never a throw and never a value stored as given.
  */
+import { record as plainObject } from "../layout/codec/values";
 import type { Edge, ObjectRef } from "../layout/types";
 import type { ItemId } from "../page/definition";
 import { checkRef } from "../kinds/check-ref";
@@ -50,9 +51,6 @@ function refProblem(x: Snapshot, ref: unknown, known: boolean): RefusalStep | un
     ? refuse("invalid", say(x).unknownKind((ref as ObjectRef).kind))
     : undefined;
 }
-
-const plainObject = (v: unknown): v is Record<string, unknown> =>
-  !!v && typeof v === "object" && !Array.isArray(v);
 
 /** A pane: its id, or a ref of any kind (the pane showing that object). */
 export const target: Arg<PaneTarget> = (x, v) =>
