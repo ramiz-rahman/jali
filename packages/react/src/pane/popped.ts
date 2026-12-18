@@ -31,7 +31,7 @@ export function usePoppedOut(
   const w = popOutOf(store);
   const out = useSyncExternalStore(
     w?.subscribe ?? none,
-    () => w?.pane(store) === pane,
+    () => w?.pane(store, pane) === pane,
     () => false,
   );
   // Read again whenever `out` changes, which is when it does.

@@ -72,3 +72,20 @@ describe("pane reports", () => {
     expect(store.get().paneReports).toEqual({});
   });
 });
+
+it("cycles through waiting panes before errors, including tucked tabs", () => {
+  const jali = make();
+  const next = () => jali.actions.focusNext({ activity: "needs-you" });
+  expect(next()).toMatchObject({ ok: false, reason: "nothing-to-do" });
+  const store = storeOf(jali);
+  expect(jali.actions.tuck("b").ok).toBe(true);
+  store.actions.setActivity("a", "error");
+  store.actions.setActivity("b", "needs-you");
+  expect(next()).toEqual({ ok: true, pane: "b" });
+  expect(jali.model().isShown("b")).toBe(true);
+  expect(next()).toEqual({ ok: true, pane: "a" });
+  expect(jali.model().isShown("a")).toBe(true);
+  expect(next()).toEqual({ ok: true, pane: "b" });
+  // @ts-expect-error The runtime also rejects unknown filters from JavaScript.
+  expect(jali.actions.focusNext({ activity: "other" })).toMatchObject({ reason: "invalid" });
+});

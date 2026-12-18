@@ -37,6 +37,7 @@ export const PALETTE_ID = "palette.toggle";
 export const DEFAULT_KEYMAP = {
   [PALETTE_ID]: ["Mod+K"],
   "pane.focus.next": ["F6"],
+  "pane.nextNeedsYou": ["Mod+K Mod+J"],
   "pane.focus.previous": ["Shift+F6"],
   "pane.focus.left": ["Mod+K Mod+ArrowLeft"],
   "pane.focus.right": ["Mod+K Mod+ArrowRight"],
@@ -73,6 +74,7 @@ export const DEFAULT_KEYMAP = {
 export type DefaultKeymapId =
   | "palette.toggle"
   | "pane.focus.next"
+  | "pane.nextNeedsYou"
   | "pane.focus.previous"
   | "pane.focus.left"
   | "pane.focus.right"

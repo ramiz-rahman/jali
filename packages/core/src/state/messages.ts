@@ -36,6 +36,8 @@ const panes = (n: number) => (n === 1 ? "pane" : "panes");
 
 /** The live region: what happened, and why something did not. */
 const announcements = {
+  needsYou: (n: number, title: string) =>
+    `${n} ${panes(n)} need${n === 1 ? "s" : ""} you: ${title}`,
   // focus and zoom
   maximised: (pane: string) => `${pane} maximised · Escape to restore`,
   fullScreen: (pane: string) => `${pane} full screen · Escape to exit`,
@@ -194,6 +196,7 @@ const drop = {
 /** Command titles: ⌘K, the keyboard list in Settings, `listCommands`. Named after what the command does. */
 const commands = {
   focusNext: "Focus next pane",
+  nextNeedsYou: "Go to the next pane that needs you",
   focusPrevious: "Focus previous pane",
   focusDirection: (direction: ScreenDirection) => `Focus pane ${direction}`,
   focusIndex: (n: number) => `Focus pane ${n}`,

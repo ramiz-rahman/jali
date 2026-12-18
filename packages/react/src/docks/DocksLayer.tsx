@@ -221,6 +221,7 @@ const mountHostRef = (hostEl: HTMLDivElement | null, out: boolean) =>
     : undefined;
 
 function DockOutlet({
+  id,
   store,
   hostEl,
   out,
@@ -228,6 +229,7 @@ function DockOutlet({
   body,
 }: {
   store: JaliStore;
+  id: NodeId;
   hostEl: HTMLDivElement | null;
   out: boolean;
   target: HTMLElement | null;
@@ -246,7 +248,7 @@ function DockOutlet({
         {out ? (
           <div className="jali-popped-out" role="status">
             <span>{store.messages.pane.poppedOut}</span>
-            <button type="button" className="jali-text-btn" onClick={() => pop?.close(store)}>
+            <button type="button" className="jali-text-btn" onClick={() => pop?.close(store, id)}>
               {store.messages.pane.bringBack}
             </button>
           </div>
@@ -369,7 +371,14 @@ const DockPane = /* @__PURE__ */ memo(function DockPane({
         headerSlot={headerSlot}
         onDragStart={onDragStart}
       />
-      <DockOutlet store={store} hostEl={hostEl} out={out} target={target} body={body} />
+      <DockOutlet
+        id={node.id}
+        store={store}
+        hostEl={hostEl}
+        out={out}
+        target={target}
+        body={body}
+      />
     </aside>
   );
 });

@@ -19,3 +19,17 @@ Every orbital launch attempt since Sputnik, the satellites they carried, and the
 ## Run it yourself
 
 Run `pnpm data-studio` at the repository's root, then open http://localhost:5300.
+
+## A framework-free workspace
+
+[Open Field notes](https://jali.ramizrahman.com/apps/data-studio/vanilla.html) to try three editable notes without React. F6 and Shift+F6 move between visible notes. Use the arrow keys on the note toolbar to reveal a folded note. Open another note, copy the address or use Back to restore the previous layout. The address contains the arrangement and note IDs. Draft text stays in memory until reload.
+
+Run the Data Studio server and visit `/vanilla.html`. In development, `mountWorkspace(jali, desk, toolbar, renderPane)` from `jali-layout/vanilla` returns a cleanup function. Give it a positioned desk with a height, a labelled toolbar, and a callback that returns an element for a pane. It uses `jali-layout/adapter` for measurement, folding, keyboard navigation and focus. The renderer implements a pane toolbar and keeps editors mounted across folds. It does not implement drag handles, menus or the full React chrome.
+
+## A workspace for coding agents
+
+[Open Review desk](https://jali.ramizrahman.com/apps/data-studio/agents.html) to run three simulated sessions side by side. Choose **Next waiting** or press ⌘K ⌘J (Ctrl+K Ctrl+J) to reveal a waiting session. Ask it to show the diff and the test log, move it right, then copy the address to share the arrangement. Approval only changes the demo's local activity. No model runs and no code changes.
+
+The Data Studio server hosts the example at `/agents.html`. In `src/agents.tsx`, each chat pane reports activity with `useActivity` and the header counts waiting sessions and errors from `useJaliState`. Open **Tool definitions** in a session to inspect the JSON sent to a model.
+
+The example's `src/agent-tools.ts` builds an allowlist from the app's kinds and actions. The parameter schema provides both synchronous Standard Schema validation and a Standard JSON Schema input description. Standard Schema validation on its own cannot produce JSON Schema. Bind the tool's `inputSchema` and `execute` to your SDK. Keep permissions in Jali's `allow` rules and return the entire action result so a caller can handle `invalid`, `not-found` or `not-allowed`. Treat pane parameters as public wherever they appear in links.

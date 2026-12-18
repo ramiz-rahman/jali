@@ -9,15 +9,7 @@ test("a popped-out list still drives its following detail, and Bring back closes
   page,
   context,
 }) => {
-  test.skip(
-    test.info().project.name !== "chrome",
-    "no Document Picture-in-Picture in this browser",
-  );
   await app.open();
-  test.skip(
-    !(await page.evaluate(() => "documentPictureInPicture" in window)),
-    "no Document Picture-in-Picture in this browser",
-  );
   const list = page.locator("section[data-pane]").first();
   await list.click({ position: { x: 150, y: 220 } });
   const opened = context.waitForEvent("page");
@@ -137,4 +129,26 @@ test("the pane's content moves into the window whole and comes back whole; Jali'
       (el) => el.querySelector<HTMLElement & { mark?: string }>("[data-jali-host] > *")?.mark,
     ),
   ).toBe("kept");
+});
+
+test("two independent pop-outs return their panes on close", async ({ app, page, context }) => {
+  await app.open();
+  const panes = page.locator("section[data-pane]:visible");
+  const pop = async (index: number) => {
+    const pane = panes.nth(index);
+    await pane.locator(".jali-pane-title").click({ button: "right" });
+    const opened = context.waitForEvent("page", { timeout: 10000 });
+    await page.getByRole("menuitem", { name: "Pop out", exact: true }).click();
+    const win = await opened;
+    await expect(win.locator("[data-jali-popout]")).toBeVisible();
+    await expect(pane.locator(".jali-popped-out")).toBeVisible();
+    return win;
+  };
+  const a = await pop(0);
+  const b = await pop(1);
+  await b.close();
+  await expect(panes.nth(1).locator(".jali-popped-out")).toHaveCount(0);
+  await expect(panes.first().locator(".jali-popped-out")).toBeVisible();
+  await panes.first().getByRole("button", { name: "Bring back", exact: true }).click();
+  await expect.poll(() => a.isClosed()).toBe(true);
 });

@@ -104,6 +104,19 @@ const popOutButton = (c: HTMLElement, title: string) =>
   c.querySelector<HTMLButtonElement>(`[aria-label="Pop out ${title}"]`);
 
 describe("Pop out, the workspace's own window", () => {
+  it("keeps a pane in place if the browser blocks an ordinary popup", async () => {
+    vi.stubGlobal("documentPictureInPicture", undefined);
+    const blocked = vi.fn(() => null);
+    vi.stubGlobal("open", blocked);
+    const jali = make();
+    const { container } = render(<JaliRoot jali={jali} />);
+    await act(async () => void jali.actions.focus("a"));
+    await act(async () => void fireEvent.click(popOutButton(container, "Note 1")!));
+    expect(blocked).toHaveBeenCalledOnce();
+    expect(container.querySelector('[data-counter="a"]')).toBeTruthy();
+    expect(container.querySelector(".jali-popped-out")).toBeNull();
+  });
+
   it("moves the content into the window whole, and back: its own state survives both ways", async () => {
     const jali = make();
     const { container } = render(<JaliRoot jali={jali} />);
@@ -168,7 +181,8 @@ describe("Pop out, the workspace's own window", () => {
     expect(jali.get().view.zoomed).toBe("a");
   });
 
-  it("keeps one window per workspace: popping out another pane brings the first back", async () => {
+  it("keeps two panes in separate windows and returns only the one closed", async () => {
+    vi.stubGlobal("open", floating);
     const jali = make();
     const { container } = render(<JaliRoot jali={jali} />);
     // jsdom measures zero. Give both panes visible headers before using their buttons.
@@ -182,6 +196,9 @@ describe("Pop out, the workspace's own window", () => {
       fireEvent.click(popOutButton(container, "Note 2")!);
       await Promise.resolve();
     });
+    expect(open()).toHaveLength(2);
+    expect(open()[1]!.document.querySelector('[data-counter="b"]')).not.toBeNull();
+    act(() => open()[0]!.close());
     expect(open()).toHaveLength(1);
     expect(open()[0]!.document.querySelector('[data-counter="b"]')).not.toBeNull();
     expect(document.querySelector('[data-counter="a"]')).not.toBeNull();

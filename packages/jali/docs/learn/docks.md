@@ -67,7 +67,7 @@ Each dock lists the places the person may move it to with `places` (default `["l
 - **Corners:** side docks (`left`, `right`) always run Jali's full height and own the corners. Top and bottom docks sit between them.
 - **Shared edges:** when two or more open docks occupy the same edge, they share that edge's slot as a tab strip (`role="tablist"` with roving arrow keys).
 - **Floating (`"float"`):** a floating dock sits over the layout and can be dragged freely by its header. At most one dock floats at a time: floating a second returns the first to its edge.
-- **Pop-out (`"out"`):** when `"out"` is in `places` and `popOut()` is enabled in a browser with Document Picture-in-Picture, the person can pop the dock into its own always-on-top window. Closing that window returns the dock to its edge.
+- **Pop-out (`"out"`):** when `"out"` is in `places` and `popOut()` is enabled in a browser that allows popups or Document Picture-in-Picture, the person can pop the dock into its own window. Closing that window returns the dock to its edge.
 - **Moving:** each dock's header offers a position menu for its allowed `places`, and every dock registers ⌘K commands (`Toggle …`, `Move … to the right`, `Float …`, `Pop out …`).
 
 ## The work wins

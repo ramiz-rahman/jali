@@ -2,6 +2,7 @@
  * Explicit start-up. `boot` puts the first state in place before the first render (so the first paint is the shared
  * layout); `startUi` installs the page-lifetime listeners: keyboard, Back/Forward, theme, settings persistence.
  */
+import { listen as onWindow } from "./dom/listen";
 import * as core from "./layout/engine";
 import { installKeyboard, type KeyboardScope } from "./commands/keyboard";
 
@@ -112,7 +113,7 @@ export function startUi(
     if (store.env.confirmDiscard !== false && Object.keys(store.get().unsaved).length)
       e.preventDefault();
   };
-  window.addEventListener("beforeunload", onUnload);
+  const offUnload = onWindow(window, "beforeunload", onUnload);
   // A save still waiting when the page goes away (a reload, a closed tab, a phone switching apps) is made now, so a
   // draft typed just before is kept. `pagehide` is the page leaving; a hidden page may never come back to run a timer.
   // Whether or not a save is waiting: pane state set before this start (a pane's own mount effect runs before the
@@ -131,7 +132,7 @@ export function startUi(
   const onHidden = () => {
     if (document.visibilityState === "hidden") leaving();
   };
-  window.addEventListener("pagehide", leaving);
+  const offHide = onWindow(window, "pagehide", leaving);
   document.addEventListener("visibilitychange", onHidden);
   const offTheme = watchSystemTheme((systemDark) => store.set({ systemDark }));
   const offKeys = installKeyboard(store, keys);
@@ -144,8 +145,8 @@ export function startUi(
     offKeys();
     // Pane state still waiting to be saved is saved now, not dropped.
     saveNow();
-    window.removeEventListener("pagehide", leaving);
+    offHide();
     document.removeEventListener("visibilitychange", onHidden);
-    window.removeEventListener("beforeunload", onUnload);
+    offUnload();
   };
 }

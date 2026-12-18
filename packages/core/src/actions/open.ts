@@ -84,6 +84,9 @@ export interface OpenBesideOptions {
   focus?: false;
 }
 
+// A JavaScript caller may pass true. Only explicit false changes the default behaviour.
+type CheckedOptions = Omit<OpenBesideOptions, "focus"> & { focus?: boolean };
+
 /**
  * What a link opened beside its source does when there is no room for it (`createJali({ noRoom })`).
  *  - `"show"` (default): it shows. The panes in least use fold to make room; where even it and its source can't fit
@@ -109,7 +112,7 @@ export function openBeside(
   x: Snapshot,
   source: NodeId,
   ref: ObjectRef,
-  opts: OpenBesideOptions = {},
+  opts: CheckedOptions = {},
 ): Outcome {
   const { s, ctx } = x;
   const anchor = x.env.docks?.anchor(x, source) ?? source;
@@ -141,7 +144,7 @@ interface Opening {
   x: Snapshot;
   source: NodeId;
   ref: ObjectRef;
-  opts: OpenBesideOptions;
+  opts: CheckedOptions;
   edge: Edge;
   /** No room: it shows (`NoRoom`). */
   show: boolean;

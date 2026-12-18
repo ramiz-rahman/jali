@@ -8,6 +8,12 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ### New
 
+- `jali-layout/vanilla` renders a workspace and a keyboard-accessible pane toolbar without React. Try Field notes in the examples (#146).
+
+- Jump to waiting panes and errors with ⌘K ⌘J or `jali.actions.focusNext({ activity: "needs-you" })` (#147).
+
+- `popOut()` opens several panes independently and supports ordinary browser windows on Firefox and Safari (#144).
+
 - **Jali Lite** adds `jali-layout/lite` and `jali-layout/lite.css` for fixed panes with resizable splits, adaptive tabs, keyboard controls and optional local layout preferences (#145).
 - **Docks (`jali-layout/docks`, `jali-layout/docks.css`, #100)**: app-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), float over the layout (`float`), or pop out into their own window (`out` with `popOut()`), outside the layout tree. Docks also fit around curated pages and remember width and height separately. Includes `docks()` / `dock()`, `jali.docks` (`open`, `close`, `toggle`, `move`, `resize`, `get`, `list`), `jali.on("dock", ...)`, APG window splitters, shared-edge tabs, phone sheets, personal storage, ⌘K commands, and the "work wins" fit order (docks shrink then float before layout panes fold).
 - `createJali({ inset })`: configure the workspace's outer inset (`--jali-inset`) independently of `gap` (defaults to `gap`), allowing flush app frames (`inset: 0`).

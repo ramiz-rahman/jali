@@ -20,6 +20,7 @@
  * TanStack Router: `router.navigate({ search: Object.fromEntries(new URLSearchParams(search)), replace })` and
  * `router.subscribe("onResolved", fn)`.
  */
+import { listen as onWindow } from "./dom/listen";
 import { devMessage } from "./dev-message";
 
 declare const process: { env: { NODE_ENV?: string } };
@@ -75,8 +76,7 @@ export function browserLocation(win: Window = window): LocationPort {
       }
     },
     subscribe(fn) {
-      win.addEventListener("popstate", fn);
-      return () => win.removeEventListener("popstate", fn);
+      return onWindow(win, "popstate", fn);
     },
   };
 }

@@ -22,6 +22,7 @@ const ENTRIES = [
   "page",
   "testing",
   "adapter",
+  "vanilla",
   "url",
   "persist",
   "palette",
@@ -33,7 +34,15 @@ const ENTRIES = [
   "docks",
   "features",
 ];
-const FRAMEWORK_FREE = new Set(["index", "testing", "adapter", "url", "persist", "layout"]);
+const FRAMEWORK_FREE = new Set([
+  "index",
+  "testing",
+  "adapter",
+  "vanilla",
+  "url",
+  "persist",
+  "layout",
+]);
 const fromReact = (id: string) => /[\\/]packages[\\/]react[\\/]src[\\/]/.test(id);
 
 const layoutNamespace = {

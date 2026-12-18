@@ -1,3 +1,4 @@
+import { trackDrag } from "./listeners";
 /**
  * Header-grip drag and drop (and a curated page's tabs dragged into the panes): starts after 4px; the outer 25% of the
  * target places beside on that edge; the centre swaps or adds a tab (Settings). Esc, a cancelled pointer or a drop
@@ -289,19 +290,12 @@ function startDrag(
     frame = 0;
     edge.stop();
     document.removeEventListener("selectstart", noSelect, true);
-    window.removeEventListener("pointermove", move);
-    window.removeEventListener("pointerup", up);
-    window.removeEventListener("pointercancel", cancel);
-    window.removeEventListener("keydown", key, true);
+    stopTracking();
     if (started) store.dom.setDragging(null);
     if (store.get().dnd) store.set({ dnd: null });
   }
   document.addEventListener("selectstart", noSelect, true);
-  window.addEventListener("pointermove", move);
-  window.addEventListener("pointerup", up);
-  // The browser took the pointer (a touch became a scroll, the pen left, the system claimed the gesture): no drop.
-  window.addEventListener("pointercancel", cancel);
-  window.addEventListener("keydown", key, true);
+  const stopTracking = trackDrag(move, up, cancel, key);
   // The drag belongs to the instance: stopping or destroying it mid-drag cancels the drag, as Escape would.
   disown = store.gesture(cleanup);
   return handle;

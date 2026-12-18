@@ -1,3 +1,4 @@
+import { listen } from "../dom/listen";
 /**
  * Keyboard layer. Content first:
  *
@@ -250,20 +251,16 @@ export function installKeyboard(
   };
   // A click or leaving the window ends a chord's wait: the next key is a new one.
   const cancel = () => keys.cancel();
-  target.addEventListener("keydown", onCapture, true);
-  target.addEventListener("keydown", onBubble);
-  target.addEventListener("pointerdown", cancel, true);
-  target.addEventListener("blur", cancel);
-  if (root) {
-    target.addEventListener("focusin", onFocus, true);
-    target.addEventListener("pointerdown", onFocus, true);
-  }
-  return () => {
-    target.removeEventListener("keydown", onCapture, true);
-    target.removeEventListener("keydown", onBubble);
-    target.removeEventListener("pointerdown", cancel, true);
-    target.removeEventListener("blur", cancel);
-    target.removeEventListener("focusin", onFocus, true);
-    target.removeEventListener("pointerdown", onFocus, true);
-  };
+  const off = [
+    listen(target, "keydown", onCapture, true),
+    listen(target, "keydown", onBubble),
+    listen(target, "pointerdown", cancel, true),
+    listen(target, "blur", cancel),
+  ];
+  if (root)
+    off.push(
+      listen(target, "focusin", onFocus, true),
+      listen(target, "pointerdown", onFocus, true),
+    );
+  return () => off.forEach((stop) => stop());
 }

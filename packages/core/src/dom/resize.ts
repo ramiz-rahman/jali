@@ -1,3 +1,4 @@
+import { listen as onWindow } from "../dom/listen";
 /**
  * Calls `onResize` when the element's size changes, and returns the stop. Where there is no `ResizeObserver` (jsdom,
  * some test runners, older webviews) it falls back to the window's `resize` event, which catches the window changing
@@ -10,6 +11,5 @@ export function observeResize(el: Element, onResize: () => void): () => void {
     return () => ro.disconnect();
   }
   if (typeof window === "undefined") return () => {};
-  window.addEventListener("resize", onResize);
-  return () => window.removeEventListener("resize", onResize);
+  return onWindow(window, "resize", onResize);
 }

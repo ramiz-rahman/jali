@@ -166,7 +166,7 @@ export function PaneOutlet({
           <button
             type="button"
             className="jali-text-btn"
-            onClick={() => popOutOf(store)?.close(store)}
+            onClick={() => popOutOf(store)?.close(store, node.id)}
           >
             {store.messages.pane.bringBack}
           </button>

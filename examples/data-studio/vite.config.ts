@@ -10,7 +10,12 @@ export default defineConfig({
   base: "./",
   build: {
     rolldownOptions: {
-      input: { studio: resolve(__dirname, "index.html"), lite: resolve(__dirname, "lite.html") },
+      input: {
+        agents: resolve(__dirname, "agents.html"),
+        vanilla: resolve(__dirname, "vanilla.html"),
+        studio: resolve(__dirname, "index.html"),
+        lite: resolve(__dirname, "lite.html"),
+      },
     },
   },
   // Its own dependency cache, so it can run beside the other examples' dev servers.

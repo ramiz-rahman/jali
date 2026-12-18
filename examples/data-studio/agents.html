@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Review desk · Jali</title>
+    <style>
+      body {
+        margin: 0;
+        font: 1rem/1.5 system-ui;
+      }
+      .desk {
+        display: grid;
+        height: 100dvh;
+        grid-template-rows: auto minmax(0, 1fr);
+      }
+      .sessions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: #122e2b;
+        color: #fff;
+        padding: 12px 18px;
+      }
+      .sessions strong {
+        margin-right: auto;
+      }
+      .sessions button,
+      .desk article button {
+        border: 1px solid #216855;
+        background: #ebfff6;
+        color: #12332c;
+        border-radius: 7px;
+        padding: 9px 12px;
+        cursor: pointer;
+        margin: 3px;
+        font: inherit;
+      }
+      .desk article {
+        box-sizing: border-box;
+        padding: 20px;
+        overflow: auto;
+        height: 100%;
+        overflow-wrap: anywhere;
+      }
+      .desk article h2 {
+        margin: 4px 0 18px;
+      }
+      .desk article small {
+        font-weight: 700;
+        letter-spacing: 0.09em;
+      }
+      .desk article pre {
+        white-space: pre-wrap;
+      }
+      .desk article summary {
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/agents.tsx"></script>
+  </body>
+</html>

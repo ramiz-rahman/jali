@@ -10,7 +10,7 @@ import { reveal } from "./tuck";
 const keepsZoom = ({ s, env }: Snapshot, to: NodeId | undefined) =>
   !!s.view.zoomed && !!env.docks?.pane(to) && !env.docks?.pane(s.view.zoomed);
 
-function focusPane(x: Snapshot, id: NodeId, show: boolean): Outcome {
+function focusPane(x: Snapshot, id: NodeId, show: boolean): Change | null {
   const { s, ctx } = x;
   if (s.view.focused === id && s.view.focusHistory[0] === id) return null;
   const view = core.focus(s.view, id, ctx);
@@ -25,7 +25,7 @@ export const focus = (x: Snapshot, id: NodeId) => focusPane(x, id, false);
  * chosen, a swap: nothing else moves (reveal). While another pane is maximised, this one is maximised instead, as the
  * focus keys do.
  */
-export function focusShown(x: Snapshot, id: NodeId): Outcome {
+export function focusShown(x: Snapshot, id: NodeId): Change | null {
   const box = x.m.resolved.panes.find((b) => b.id === id);
   if (box?.hidden && box.stackId) return reveal(x, id);
   return focusPane(x, id, true);
@@ -55,6 +55,32 @@ function focusMoved(x: Snapshot, view: ViewState): Change {
 }
 
 const moved = (x: Snapshot, view: ViewState | null) => (view ? focusMoved(x, view) : null);
+
+/** Use unzoomed slots so maximising a pane does not take its neighbours out of the cycle. */
+function waiting({ m, s }: Snapshot) {
+  const pending: NodeId[] = [];
+  const errors: NodeId[] = [];
+  for (const { id, hidden } of m.flat.panes) {
+    if (hidden === "off") continue;
+    if (s.activity[id] === "needs-you") pending.push(id);
+    if (s.activity[id] === "error") errors.push(id);
+  }
+  return pending.concat(errors);
+}
+export const focusNext: Step<[{ activity: "needs-you" }]> = {
+  check: (x) => (waiting(x).length ? undefined : refuse("nothing-to-do")),
+  run(x) {
+    const list = waiting(x);
+    const id = list[(list.indexOf(x.s.view.focused ?? "") + 1) % list.length]!;
+    const change = focusShown(x, id);
+    return {
+      ...(change ?? { op: "patch" as const }),
+      msg: say(x).needsYou(list.length, x.m.title(id)),
+      focusDom: id,
+      result: id,
+    };
+  },
+};
 
 export const focusCycle = (x: Snapshot, delta: 1 | -1) =>
   moved(x, x.env.docks?.cycle(x, delta) ?? core.focusCycle(x.s.view, x.m.flat, delta, x.ctx));

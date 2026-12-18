@@ -63,6 +63,7 @@ export const COMMANDS = commandDefsOf({ env: SAMPLE_ENV });
 /** When a command does not run. "Silent" means the key is still taken (the keyboard layer never lets a bound key
  *  through) but nothing is announced; the palette shows the command greyed out. */
 export const REFUSED: Record<string, string> = {
+  "pane.nextNeedsYou": "No available pane is waiting for you or reporting an error.",
   "pane.focus.next":
     "Never. Visits every pane on screen in reading order, then the shelf (when shown) and any element marked data-pane-region, then wraps.",
   "pane.focus.previous": "Never. The same cycle backwards.",

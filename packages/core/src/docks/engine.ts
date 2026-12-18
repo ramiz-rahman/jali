@@ -485,7 +485,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     popSeq.set(id, next);
     if (closeWin) {
       const pop = serviceOf(store.env, "popOutWindow");
-      if (pop?.pane(store) === id) pop.close(store);
+      if (pop?.pane(store, id) === id) pop.close(store, id);
     }
     return next;
   };
@@ -586,13 +586,13 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     const pop = serviceOf(store.env, "popOutWindow");
     if (!pop?.can()) return store.apply(() => refuse("unavailable"));
     const cur = docksOf(store.get()).byId[id];
-    if (cur?.open && cur.poppedOut && pop.pane(store) === id) return store.apply(() => null);
+    if (cur?.open && cur.poppedOut && pop.pane(store, id) === id) return store.apply(() => null);
     const req = bumpPop(store, id);
     void Promise.resolve(pop.open(store, id))
       .then((opened) => {
         if (!opened) return;
         if (popSeq.get(id) !== req) {
-          if (pop.pane(store) === id) pop.close(store);
+          if (pop.pane(store, id) === id) pop.close(store, id);
           return;
         }
         store.apply((x) => poppedOutStep(x, id));

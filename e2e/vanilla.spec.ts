@@ -1,0 +1,32 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test("vanilla notes keep focus, drafts and their address through folding", async ({ page }) => {
+  await page.setViewportSize({ width: 1250, height: 700 });
+  await page.goto("/vanilla.html");
+  const editors = page.getByRole("textbox");
+  await expect(editors).toHaveCount(3);
+  await editors.first().fill("In progress");
+  await page.keyboard.press("F6");
+  await expect(page.getByRole("region", { name: "Note 2" })).toBeFocused();
+  await page.keyboard.press("Shift+F6");
+  await expect(page.getByRole("region", { name: "Note 1" })).toBeFocused();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 720 });
+  await expect(editors).toHaveCount(1);
+  const button = page.getByRole("button", { name: "Note 1", exact: true });
+  await button.press("ArrowRight");
+  await expect(page.getByRole("textbox", { name: "Note 2" })).toBeVisible();
+  await button.click();
+  await expect(editors).toHaveValue("In progress");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole("button", { name: "Note 3", exact: true }).click();
+  await page.getByRole("button", { name: "Open the next note beside" }).click();
+  const fourth = page.getByRole("button", { name: "Note 4", exact: true });
+  await expect(fourth).toBeVisible();
+  await expect(page).toHaveURL(/\?.+/);
+  await page.reload();
+  await expect(fourth).toBeVisible();
+  await page.goBack();
+  await expect(fourth).toHaveCount(0);
+});

@@ -10,6 +10,8 @@
     "tooling/bombadil/*.spec.ts",
     // Launch notes is the standalone Lite page (lite.html) and the Lite size fixture.
     "examples/data-studio/src/lite.tsx",
+    "examples/data-studio/src/vanilla.ts",
+    "examples/data-studio/src/agents.tsx",
     "tooling/size/*.{ts,tsx}",
     "tooling/size/peers/**",
     "**/scripts/**/*.{mjs,ts}",
