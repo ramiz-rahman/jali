@@ -1,5 +1,5 @@
 import { minify } from "terser";
-import { defineConfig, parseSync } from "vite-plus";
+import { defineConfig, parseSync, Visitor } from "vite-plus";
 
 // `vp pack` builds the published package, `jali-layout`, from the workspace packages @jali/core and @jali/react (private):
 // ESM, declarations and source maps, one entry per subpath. The code comes from their source (the "source"
@@ -48,30 +48,39 @@ const layoutNamespace = {
   },
 };
 
-const useClient = {
-  name: "jali:use-client",
-  renderChunk(
-    code: string,
-    chunk: { name: string; fileName: string; isEntry: boolean; moduleIds: string[] },
-  ) {
-    if (chunk.fileName.endsWith(".d.ts")) return;
-    const client = chunk.isEntry
-      ? !FRAMEWORK_FREE.has(chunk.name)
-      : chunk.moduleIds.some(fromReact);
-    if (client) return { code: `"use client";\n${code}`, map: null };
-  },
-};
-
-/**
- * Every declaration file names the DOM library it needs (`Window`, `KeyboardEvent`, `HTMLElement` in the ports and the
- * adapter's types), so an app that compiles without `lib: ["DOM"]` (a Node program on the framework-free entries)
- * typechecks as it runs. pack-check typechecks one.
- */
-const domLib = {
-  name: "jali:dom-lib",
+// Keep browser types local to this module. In a browser the constructor
+// prototypes give the exact platform types. A server never creates these hosts.
+const browserTypes = [
+  "HTMLElement",
+  "Element",
+  "Document",
+  "Node",
+  "EventTarget",
+  "KeyboardEvent",
+  "AbortSignal",
+  "ParentNode",
+];
+const platformTypes = {
+  name: "jali:platform-types",
   renderChunk(code: string, chunk: { fileName: string }) {
-    if (chunk.fileName.endsWith(".d.ts"))
-      return { code: `/// <reference lib="dom" />\n${code}`, map: null };
+    if (!chunk.fileName.endsWith(".d.ts") || !code.includes("ParentNode")) return;
+    const parts: string[] = [];
+    let at = 0;
+    const visitor = new Visitor({
+      TSTypeReference({ typeName: n }) {
+        if (n.type !== "Identifier") return;
+        const name = n.name;
+        if (!browserTypes.includes(name)) return;
+        const type =
+          name === "ParentNode"
+            ? "typeof globalThis extends { Node: { prototype: {parentNode: infer T} } } ? NonNullable<T> : object"
+            : `typeof globalThis extends { ${name}: { prototype: infer T } } ? T : object`;
+        parts.push(code.slice(at, n.start), "(" + type + ")");
+        at = n.end;
+      },
+    });
+    visitor.visit(parseSync("chunk.d.ts", code).program);
+    return { code: parts.join("") + code.slice(at), map: null };
   },
 };
 
@@ -89,7 +98,7 @@ const compress = {
       module: true,
       ecma: 2022,
       mangle: false,
-      compress: { passes: 3 },
+      compress: { passes: 3, directives: false },
       format: { preserve_annotations: true, beautify: true },
       sourceMap: { asObject: true },
     });
@@ -113,6 +122,14 @@ export default defineConfig({
     clean: true,
     inputOptions: { resolve: { conditionNames: ["source", "import", "default"] } },
     outputOptions: {
+      // Rolldown includes its own banner in the source map offsets.
+      banner: (chunk) => {
+        if (chunk.fileName.endsWith(".d.ts")) return "";
+        const client = chunk.isEntry
+          ? !FRAMEWORK_FREE.has(chunk.name)
+          : chunk.moduleIds.some(fromReact);
+        return client ? '"use client";' : "";
+      },
       codeSplitting: {
         groups: [
           // A group takes what its modules import too, so core's, which React imports, is matched first.
@@ -126,7 +143,7 @@ export default defineConfig({
       neverBundle: [/^react/],
       dts: { alwaysBundle: [/^@jali\//] },
     },
-    plugins: [layoutNamespace, compress, useClient, domLib],
+    plugins: [layoutNamespace, compress, platformTypes],
     onSuccess: "node scripts/build-css.mjs",
   },
 });

@@ -29,6 +29,7 @@ A pull request that changes something people will notice adds a line under **Unr
 
 - Large workspaces do less work when folding and resizing panes. Background tabs keep their content mounted and build header actions when revealed.
 - The focused pane stays visible when swapping panes or growing a workspace from zero height changes the tab groups. Leaving the phone switcher still restores the desktop tabs.
+- Client source maps account for the React directive. Framework-free types use the platform types available to the app without enabling the DOM library in server builds.
 - A dock's header icons are hidden from assistive technology, as a pane's are, so its buttons are read by their names alone.
 - Under reduced motion, a tab or pane that a link lands on still flashes: its flash is a fade, and fades move nothing.
 

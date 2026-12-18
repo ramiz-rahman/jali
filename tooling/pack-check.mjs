@@ -20,6 +20,7 @@
  * Leaves nothing behind (node_modules/.pack-check/<pid> is removed). React is the repo's own (19); the React 18 gate
  * (tooling/test-react18.sh) covers 18 against the source.
  */
+import { SourceMap } from "node:module";
 import { execFileSync } from "node:child_process";
 import {
   cpSync,
@@ -98,6 +99,17 @@ try {
       fail(`jali's peer ${peer} must be optional (peerDependenciesMeta)`);
   if (pkg.dependencies && Object.keys(pkg.dependencies).length)
     fail(`jali has runtime dependencies: ${Object.keys(pkg.dependencies).join(", ")}`);
+
+  // A banner needs its own unmapped line. Check the source of a real statement.
+  const liteFile = join(pkgDir, "dist", "lite.js");
+  const source = JSON.parse(readFileSync(liteFile + ".map", "utf8"));
+  const line = readFileSync(liteFile, "utf8")
+    .split("\n")
+    .findIndex((text) => text.includes("function tabIndex("));
+  const entry = new SourceMap(source).findEntry(line, 1);
+  const original = source.sourcesContent[source.sources.indexOf(entry.originalSource)];
+  if (!original?.split("\n")[entry.originalLine]?.includes("function tabIndex("))
+    fail("the client banner shifted the Lite source map");
 
   // ---------- "use client": on React's files only ----------
   const dist = join(pkgDir, "dist");
@@ -194,6 +206,8 @@ void loc;
     join(headless, "main.ts"),
     `import { createJali, memoryLocation, memoryStorage, row, pane } from "jali-layout";
 import { urlSync } from "jali-layout/url";
+// @ts-expect-error A headless import must not introduce browser globals.
+type UnexpectedDocument = typeof document;
 const note = { kind: "note", title: "Note", params: { id: Number } };
 const jali = createJali({
   panes: [note],
