@@ -35,11 +35,11 @@ export function popOutItem(
 ): PaneAction | undefined {
   const w = popOutOf(store);
   if (!w || !browser) return undefined;
-  const out = w.pane(store) === id;
+  const out = w.pane(store, id) === id;
   // The browser's part is `browser`'s; the app's is the step's.
   if (!out && can(store, "popOut", id).reason === "not-allowed") return undefined;
   return out
-    ? { id: "pop-out", title: store.messages.pane.bringBack, run: () => w.close(store) }
+    ? { id: "pop-out", title: store.messages.pane.bringBack, run: () => w.close(store, id) }
     : { id: "pop-out", title: store.messages.tabs.popOut, run: () => void w.open(store, id) };
 }
 

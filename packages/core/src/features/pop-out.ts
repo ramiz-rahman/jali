@@ -1,28 +1,29 @@
 /**
- * The framework-free half of `popOut()`: a pane in a floating window that stays on top. Core keeps what is the same
+ * The framework-free half of `popOut()`: a pane in a browser window. Core keeps what is the same
  * for any adapter (allowing it, the words, closing the window when the instance stops; "Pop out pane" is in core's
  * commands, through the window); the
- * adapter brings the window itself (`jali-layout/pop-out` gives React's), which is the instance's own: one per instance.
+ * adapter brings the window itself (`jali-layout/pop-out` gives React's), one per popped pane.
  */
 import type { NodeId } from "../layout/types";
 import { popOutEn } from "../state/feature-messages";
 import type { JaliStore } from "../state/store";
 import { can as gate } from "../actions";
 import { installKeyboard } from "../commands/keyboard";
+import { listen } from "../dom/listen";
 import { trackInput } from "../dom/input";
 import { spacingVars } from "../tokens";
 import type { AdapterParts, Feature } from "./feature";
 
 /** How an adapter pops a pane of an instance out, and brings it back. */
 export interface PopOutWindow {
-  /** Whether this browser can (Document Picture-in-Picture: Chrome and Edge on desktop). */
+  /** Whether the browser offers Document Picture-in-Picture or popup windows. */
   can(): boolean;
   /** Pop pane `pane` of `store`'s instance out. Resolves `false` when it can't or the browser refused. */
   open(store: JaliStore, pane: NodeId): Promise<boolean>;
-  /** Bring the instance's popped-out pane back, and close its window. Nothing when none is out. */
-  close(store: JaliStore): void;
-  /** The pane popped out of `store`'s instance, if any. */
-  pane(store: JaliStore): NodeId | undefined;
+  /** Bring one pane back, or all panes when no id is given. */
+  close(store: JaliStore, id?: NodeId): void;
+  /** The requested pane if out, or the first popped pane when no id is given. */
+  pane(store: JaliStore, id?: NodeId): NodeId | undefined;
 }
 
 export const popOutFeature = (window: PopOutWindow, parts?: AdapterParts): Feature => ({
@@ -42,8 +43,16 @@ interface DocumentPictureInPicture {
 const api = () =>
   (globalThis as { documentPictureInPicture?: DocumentPictureInPicture }).documentPictureInPicture;
 
-/** Whether this browser can pop a pane out. */
-const can = () => typeof window !== "undefined" && !!api() && window.isSecureContext;
+const can = () => typeof window !== "undefined" && (!!api() || typeof window.open === "function");
+
+function requestWindow(first: boolean) {
+  const pip = first && window.isSecureContext && api();
+  if (pip) return pip.requestWindow({ width: 480, height: 360 });
+  // Open a same-origin blank document in the activation handler. It never needs an opener.
+  const win = window.open("", "_blank", "popup,width=480,height=360");
+  if (win) win.opener = null;
+  return win;
+}
 
 /** The window an adapter gives `popOutFeature`: `PopOutWindow`, and what the chrome reads to draw a popped-out
  *  pane. */
@@ -73,14 +82,7 @@ interface Session {
   off: () => void;
 }
 
-/** An instance's place in this feature: started (a request that resolves after its instance stopped is dropped),
- *  its latest request (a newer one, or the instance stopping, makes an older one stale), and its window, if one is
- *  open. */
-interface Slot {
-  on: boolean;
-  asked: number;
-  s?: Session | undefined;
-}
+type Slot = Map<NodeId, { session?: Session }>;
 
 /** Every style the page has, into the floating window's document, so the pane looks the same there: each sheet's
  *  rules, or a link to it when it is cross-origin. */
@@ -140,52 +142,26 @@ const hasPane = (store: JaliStore, pane: NodeId) =>
 /** Whether pane `pane` may pop out now: the browser can, the pane is there, and the instance allows it (else it says
  *  why). */
 function allowed(store: JaliStore, pane: NodeId) {
-  if (!can() || !hasPane(store, pane)) return false;
   const answer = gate(store, "popOut", pane);
   if (!answer.ok && answer.message) store.announce(answer.message);
   return answer.ok;
 }
 
-/**
- * The window an adapter's `popOut()` gives the instance (`jali-layout/pop-out`): a pane's content in a floating window that stays on top of every other window, as a video call's does,
- * through Document Picture-in-Picture (Chrome and Edge on desktop, 116 and later).
- *
- * The window is the instance's own: one per instance, kept by this feature's window (no module state), closed when
- * the instance stops (its `<JaliRoot>` unmounts, `destroy()`, another instance takes the root). The pane keeps its
- * place, showing "Popped out into its own window" with Bring back.
- *
- * - **State survives:** each pane's content renders once into an element of its own (an adapter's, React's pane/content.tsx); popping out
- *   moves that element into the window, and bringing back moves it home. A portal's target never changes, so the
- *   component, its own `useState`, its subscriptions and its DOM stay. (An instance that hydrated a server's HTML keeps
- *   content in its frames: there the content renders again in the window.) Iframes and media reload when moved.
- * - **Keys:** Jali's keys work in the window: its keyboard is installed there too, and every key pressed in the window
- *   counts as this instance's, whatever `keyboard.scope`.
- * - **Looks:** the window gets the page's stylesheets, and keeps the instance's theme, `--jali-*` tokens, direction
- *   and the page's zoom while it is open; its root is the adapter's (`PopOutMarkup`).
- *
- * The browser's rules: Chrome keeps one floating window across all its tabs (another one closes this, and the pane
- * comes back), and on macOS the window doesn't appear over a full-screen app's Space.
- *
- * One window per instance: the slots of the instances this feature value is given to.
- */
+/** Each instance keeps a session per pane. The first can use Document Picture-in-Picture.
+ * Additional panes use ordinary browser windows. Content returns on close or teardown. */
 export function createPopOutWindow(
   markup: PopOutMarkup,
 ): FloatingWindow & { started(store: JaliStore): () => void } {
   const slots = new WeakMap<JaliStore, Slot>();
-  const slot = (store: JaliStore) => {
-    let x = slots.get(store);
-    if (!x) slots.set(store, (x = { on: false, asked: 0 }));
-    return x;
-  };
   const listeners = new Set<() => void>();
   const changed = () => listeners.forEach((l) => l());
 
   /** The window is gone (closed by us, its own ×, another floating window): the content comes home now, and its
    *  frame takes it back on its next render too. */
   const end = (store: JaliStore, s: Session) => {
-    const x = slot(store);
-    if (x.s !== s) return;
-    x.s = undefined;
+    const x = slots.get(store);
+    if (x?.get(s.pane)?.session !== s) return;
+    x.delete(s.pane);
     s.off();
     const frame = store.dom.pane(s.pane);
     if (s.moved && frame) markup.home(frame)?.append(s.moved);
@@ -196,52 +172,63 @@ export function createPopOutWindow(
 
   const self = {
     can,
-    pane: (store: JaliStore) => slot(store).s?.pane,
+    pane: (store: JaliStore, id?: NodeId) => {
+      const x = slots.get(store);
+      if (!x) return undefined;
+      if (id !== undefined) return x.get(id)?.session?.pane;
+      for (const { session } of x.values()) if (session) return session.pane;
+      return undefined;
+    },
     subscribe(fn: () => void) {
       listeners.add(fn);
       return () => void listeners.delete(fn);
     },
     target: (store: JaliStore, pane: NodeId) => {
-      const s = slot(store).s;
-      return s?.pane === pane && !s.moved ? s.root : null;
+      const s = slots.get(store)?.get(pane)?.session;
+      return s && !s.moved ? s.root : null;
     },
-    close(store: JaliStore) {
-      const s = slot(store).s;
-      if (!s) return;
-      end(store, s);
-      s.win.close();
+    close(store: JaliStore, id?: NodeId) {
+      const x = slots.get(store);
+      if (!x) return;
+      for (const [key, { session }] of x) {
+        if (id !== undefined && key !== id) continue;
+        if (!session) x.delete(key);
+        else {
+          end(store, session);
+          session.win.close();
+        }
+      }
     },
     started(store: JaliStore) {
-      slot(store).on = true;
+      slots.set(store, new Map());
+      const off = listen(window, "pagehide", () => self.close(store));
       return () => {
-        const x = slot(store);
-        x.on = false;
-        // A request still waiting on the browser is stale, even if the instance starts again before it answers.
-        x.asked++;
+        off();
         self.close(store);
+        slots.delete(store);
       };
     },
     async open(store: JaliStore, pane: NodeId) {
-      const pip = api();
-      if (!pip || !allowed(store, pane)) return false;
-      const x = slot(store);
-      const mine = ++x.asked;
-      let win: Window;
+      const x = slots.get(store);
+      if (!x || !allowed(store, pane)) return false;
+      const prior = x.get(pane);
+      if (prior) return !!prior.session;
+      const request: { session?: Session } = {};
+      x.set(pane, request);
+      let win: Window | null = null;
       try {
-        // Asked at once, inside the person's gesture; the browser refuses without one.
-        win = await pip.requestWindow({ width: 480, height: 360 });
+        win = await requestWindow(x.size === 1);
+        if (win && x.get(pane) === request && hasPane(store, pane)) {
+          request.session = attach(store, pane, win);
+          changed();
+          return true;
+        }
       } catch {
-        return false;
+        // Permission denied or the window closed before the content could move.
       }
-      // Stale: a newer request, the pane gone, or the instance stopped while the browser answered.
-      if (x.asked !== mine || !x.on || !hasPane(store, pane)) {
-        win.close();
-        return false;
-      }
-      self.close(store);
-      x.s = attach(store, pane, win);
-      changed();
-      return true;
+      win?.close();
+      if (x.get(pane) === request) x.delete(pane);
+      return false;
     },
   };
 
@@ -273,7 +260,6 @@ export function createPopOutWindow(
       if (doc.title !== title) doc.title = title;
       syncZoom(html, win);
     };
-    sync();
     const watch = new MutationObserver(sync);
     watch.observe(page, { attributes: true });
     const rootEl = store.dom.root();
@@ -287,7 +273,7 @@ export function createPopOutWindow(
       media.addEventListener("change", onZoom);
     };
     onZoom();
-    win.addEventListener("resize", sync);
+    const offResize = listen(win, "resize", sync);
 
     // The content: its own element moved here, so it keeps its state (pane/content.tsx marks it); else rendered here
     // (`target`), in an instance that hydrated a server's HTML.
@@ -302,24 +288,28 @@ export function createPopOutWindow(
     // surface's window (pressed()) listen there too.
     const offSurface = store.dom.addSurface(root);
     // The pane leaving the instance closes its window; its title, theme and settings follow.
-    const offStore = store.subscribe(() => (hasPane(store, pane) ? sync() : self.close(store)));
+    const offStore = store.subscribe(() =>
+      hasPane(store, pane) ? sync() : self.close(store, pane),
+    );
+    const leave = () => end(store, s);
     const s: Session = {
       pane,
       win,
       root,
       moved,
       off: () => {
+        offHide();
         offSurface();
         offStore();
         offKeys();
         offInput();
         watch.disconnect();
         media?.removeEventListener("change", onZoom);
-        win.removeEventListener("resize", sync);
+        offResize();
       },
     };
     // The window's own close (its ×, another floating window, the page leaving) brings the pane back.
-    win.addEventListener("pagehide", () => end(store, s));
+    const offHide = listen(win, "pagehide", leave);
     return s;
   }
 

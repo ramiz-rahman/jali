@@ -88,6 +88,7 @@ describe("the instance", () => {
     expect(names.sort()).toEqual(
       [
         "focus",
+        "focusNext",
         "toggleZoom",
         "toggleFullScreen",
         "openBeside",

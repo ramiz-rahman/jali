@@ -1,30 +1,38 @@
-/**
- * /llms.txt (https://llmstxt.org): the site for coding agents. What Jali is, then every page in reading order as a
- * link to its Markdown copy with its one-line summary. The same list as the README in jali's docs/.
- */
+/** A short first read. The complete manual remains available as llms-full.txt. */
 import type { APIRoute } from "astro";
 import { readingOrder } from "../site/nav";
-import { markdownUrl, pageAt } from "../site/sources";
+import { markdownUrl } from "../site/sources";
 
 export const GET: APIRoute = ({ site }) => {
+  const paths = new Set([
+    "/get-started/coding-agents",
+    "/get-started/quickstart",
+    "/guides/pane-kinds",
+    "/reference/core/types",
+    "/examples/data-studio",
+  ]);
   const lines = [
     "# Jali",
     "",
-    `> ${pageAt("/").summary}`,
+    "Start with node_modules/jali-layout/docs/README.md for the API that matches the installed version. The site can include unreleased features.",
     "",
-    "Jali is one package, `jali-layout`. Its framework-free core (the layout tree, fitting, actions and events) is `jali-layout`; React renders it from `jali-layout/react`; each optional feature has its own entry (`jali-layout/url`, `jali-layout/palette`, …). Every page below is Markdown, and all of them together are at /llms-full.txt. The same pages ship inside the package as `node_modules/jali-layout/docs/`, for the installed version.",
+    "## Build a workspace",
+    "",
+    "- Import createJali, row, column and tabs from jali-layout. React apps use definePane and JaliRoot from jali-layout/react and import jali-layout/base.css. Give the root a height.",
+    "- Register each kind once per instance. Declare typed params and the minimum usable width. Call the kind with its params to create a reference. Keep secrets out of URLs.",
+    "- Pass panes and layout to createJali. Use urlSync() from jali-layout/url for address history. Use jali.model().panes to inspect the workspace.",
+    "- Use jali.actions.focus(id), openBeside(id, ref) and move(id, edge). Check result.ok and return result.reason on refusal. Never bypass the host's allow rules.",
+    "- Claim only keys your editor handles. Let F6 move focus. Select an item before opening it, report unsaved work, pause hidden panes and share the data cache.",
+    "- Test narrow layouts, keyboard navigation, Back, reload and links before shipping.",
+    "",
+    "## Read next",
+    "",
+    ...readingOrder
+      .filter((item) => paths.has(item.path))
+      .map((item) => "- [" + item.title + "](" + new URL(markdownUrl(item.path), site).href + ")"),
+    "- [Complete manual](" + new URL("/llms-full.txt", site).href + ")",
   ];
-  let section = "";
-  for (const item of readingOrder) {
-    if (item.section !== section) {
-      section = item.section;
-      lines.push("", `## ${section}`, "");
-    }
-    lines.push(
-      `- [${item.title}](${new URL(markdownUrl(item.path), site).href}): ${pageAt(item.path).summary}`,
-    );
-  }
-  return new Response(`${lines.join("\n")}\n`, {
+  return new Response(lines.join("\n") + "\n", {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
   });
 };

@@ -51,8 +51,8 @@ describe("allow", () => {
     expect(can(store, "close", "a").ok).toBe(true);
     // Without the feature there is no window to pop out into: Jali's own rule.
     expect(can(store, "popOut", "a").reason).toBe("not-allowed");
-    // With it, only the browser (jsdom has no Picture-in-Picture) stands in the way, until the app turns it off.
-    expect(can(storeOf(make(undefined, [popOut()])), "popOut", "a").reason).toBe("unavailable");
+    // With it, ordinary windows work without Picture-in-Picture, until the app turns it off.
+    expect(can(storeOf(make(undefined, [popOut()])), "popOut", "a").ok).toBe(true);
     expect(can(storeOf(make({ popOut: false }, [popOut()])), "popOut", "a").reason).toBe(
       "not-allowed",
     );

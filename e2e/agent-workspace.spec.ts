@@ -1,0 +1,23 @@
+import { expect, test } from "@playwright/test";
+test("jump to a waiting session, approve and inspect its artifact", async ({ page }) => {
+  await page.setViewportSize({ width: 1560, height: 800 });
+  await page.goto("/agents.html");
+  const next = page.getByRole("button", { name: "Next waiting (2)" });
+  await expect(next).toBeEnabled();
+  await next.click();
+  const billing = page.locator('section[data-pane="billing"]');
+  await expect.poll(() => billing.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  await billing.getByRole("button", { name: "Approve changes" }).click();
+  await expect(page.getByRole("button", { name: "Next waiting (1)" })).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.press("ControlOrMeta+j");
+  const search = page.locator('section[data-pane="search"]');
+  await expect.poll(() => search.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  await search.getByRole("button", { name: "Show diff" }).click();
+  await expect(page.getByText("Search · changes")).toBeVisible();
+  await expect(search.getByRole("status")).toContainText('"ok":true');
+  await search.getByRole("button", { name: "Show log" }).click();
+  await expect(page.getByText("Search · checks")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Search · checks")).toBeVisible();
+});

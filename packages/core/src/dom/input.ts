@@ -1,3 +1,4 @@
+import { sharedListeners } from "./listen";
 /**
  * Where a change came from: the kind of input a person used, or the app's own code. Every event carries it
  * (`jali.on("close", ({ input }) => …)`), so an app can tell a person's close from its own.
@@ -19,8 +20,6 @@ export type JaliInput = "mouse" | "touch" | "pen" | "keyboard" | "virtual" | "co
 let noted: JaliInput | undefined;
 let clear: ReturnType<typeof setTimeout> | undefined;
 let held: JaliInput[] = [];
-/** How many started instances listen on each document (a floating window's is a document of its own). */
-const listening = /* @__PURE__ */ new WeakMap<Document, number>();
 
 /** The element the last pointer press landed on in each document, until a key is pressed there. */
 const pressed = /* @__PURE__ */ new WeakMap<Document, Element>();
@@ -86,21 +85,15 @@ const LISTENERS = [
   ["click", onClick],
 ] as [string, EventListener][];
 
-/** Listen for a person's input on `doc` while any instance is started there. Returns the stop. */
-export function trackInput(doc: Document | undefined = globalThis.document): () => void {
-  if (!doc) return () => {};
-  const n = listening.get(doc) ?? 0;
-  listening.set(doc, n + 1);
-  if (n === 0) for (const [type, fn] of LISTENERS) doc.addEventListener(type, fn, true);
-  let stopped = false;
+const observeInput = /* @__PURE__ */ sharedListeners((doc: Document) => {
+  for (const [type, fn] of LISTENERS) doc.addEventListener(type, fn, true);
   return () => {
-    if (stopped) return;
-    stopped = true;
-    const left = (listening.get(doc) ?? 1) - 1;
-    listening.set(doc, left);
-    if (left === 0) {
-      pressed.delete(doc);
-      for (const [type, fn] of LISTENERS) doc.removeEventListener(type, fn, true);
-    }
+    pressed.delete(doc);
+    for (const [type, fn] of LISTENERS) doc.removeEventListener(type, fn, true);
   };
+});
+
+/** Listen for input while any instance is started on this document. */
+export function trackInput(doc: Document | undefined = globalThis.document): () => void {
+  return doc ? observeInput(doc) : () => {};
 }

@@ -1,6 +1,6 @@
 import * as core from "../layout/engine";
 import type { NodeId, TuckRefusal } from "../layout/types";
-import { refuse, type Outcome, type RefusalStep, type Snapshot } from "../state/commit/outcome";
+import { refuse, type Change, type RefusalStep, type Snapshot } from "../state/commit/outcome";
 import { layoutNeeded, type Step } from "./step";
 import { messagesOf, say } from "../state/messages";
 import { forgetTuck, pushUndo, tuckOrder } from "../state/undo";
@@ -92,7 +92,7 @@ export const putBack: Step<[NodeId?, NodeId?]> = {
 };
 
 /** Show a pane that is off screen (tucked, folded or a tab) by selecting its tab in its home. Nothing moves. */
-export function reveal({ s, m, ctx }: Snapshot, id: NodeId): Outcome {
+export function reveal({ s, m, ctx }: Snapshot, id: NodeId): Change | null {
   if (!m.pane(id)) return null;
   const layout = core.reveal(s.layout, id, ctx);
   return {

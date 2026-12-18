@@ -3,6 +3,7 @@
  * its reading direction and a fold across it; and whether the on-screen keyboard is up. An adapter calls these once
  * its element is attached, and calls the stop they return when it goes.
  */
+import { listen as onWindow } from "../dom/listen";
 import type { JaliStore } from "../state/store";
 import { hingeOf } from "../present/stack";
 import { directionOf, watchDirection } from "./direction";
@@ -62,7 +63,7 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
   const unobserve = observeResize(el, measure);
   const unwatch = watchDirection(measure);
   // Folding and unfolding changes the segments, sometimes without changing the element's size.
-  window.addEventListener("resize", measure);
+  const offResize = onWindow(window, "resize", measure);
   const posture = (navigator as { devicePosture?: EventTarget }).devicePosture;
   posture?.addEventListener("change", measure);
   // A fold that turns from book to tabletop changes the segments alone: their media queries say so.
@@ -74,7 +75,7 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
     cancelHold?.();
     unobserve();
     unwatch();
-    window.removeEventListener("resize", measure);
+    offResize();
     posture?.removeEventListener("change", measure);
     folds.forEach((q) => q?.removeEventListener?.("change", measure));
   };

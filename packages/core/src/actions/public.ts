@@ -42,6 +42,8 @@ export interface JaliActions<R extends ObjectRef = ObjectRef> {
   /** Focus a pane, and show it: a pane that is folded, tucked or behind another tab has its tab chosen (nothing else
    *  moves), and while another pane is maximised, this one is maximised instead. */
   focus(pane: PaneTarget<R>): ActionResult;
+  /** Cycle through waiting panes, followed by errors, revealing folded and tucked tabs. */
+  focusNext(options: { activity: "needs-you" }): ActionResult;
   /** Maximise a pane (default: the focused one), or restore it. */
   toggleZoom(pane?: PaneTarget<R>): ActionResult;
   /** Put a pane (default: the focused one) on the whole screen: maximised, with the page in the browser's full

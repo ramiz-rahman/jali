@@ -1,6 +1,5 @@
 /**
- * `popOut()`: a pane's content in a floating window that stays on top of every other window, as a video call's does,
- * through Document Picture-in-Picture (Chrome and Edge on desktop, 116 and later). The window is core's
+ * `popOut()`: a pane's content in its own window, using Document Picture-in-Picture for the first pane where available. The window is core's
  * (`createPopOutWindow`, features/pop-out.ts there), given React's markup; this gives it
  * to the chrome as a part, which draws a popped-out pane from it.
  *

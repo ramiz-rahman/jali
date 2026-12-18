@@ -1,3 +1,4 @@
+import { trackDrag } from "./listeners";
 /**
  * Divider pointer drag: presentation separate from the model (Rex).
  *
@@ -292,11 +293,8 @@ export function startDividerDrag(
     try {
       landed = land(commitIt);
     } finally {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
+      stopTracking();
       sepEl.removeEventListener("lostpointercapture", onUp);
-      window.removeEventListener("keydown", onKey, true);
       disown();
     }
     // The drag owns what it previewed until its commit lands. Refused (the app's allow changed its mind), cancelled,
@@ -315,11 +313,8 @@ export function startDividerDrag(
 
   // On the window, so the drag still follows and ends where the divider couldn't capture the pointer (a captured
   // pointer's events reach the window too).
-  window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", onUp);
-  window.addEventListener("pointercancel", onCancel);
+  const stopTracking = trackDrag(onMove, onUp, onCancel, onKey);
   sepEl.addEventListener("lostpointercapture", onUp);
-  window.addEventListener("keydown", onKey, true);
   // The drag belongs to the instance: stopping or destroying it mid-drag cancels the drag, as Escape would, so its
   // listeners, the held content and the page's resize cursor never outlive it.
   disown = store.gesture(() => finish(false));

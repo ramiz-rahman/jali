@@ -10,6 +10,7 @@
  * Jali's own styles don't read it, so the default look is unchanged.
  */
 
+import { listen as onWindow, sharedListeners } from "../dom/listen";
 import type { JaliStore } from "../state/store";
 import type { Feature } from "./feature";
 
@@ -83,37 +84,18 @@ const onFocusOut = (e: FocusEvent) => {
 const onLost = () => release();
 
 /** The windows listened in (the page's, and each surface's), each with how many asked. */
-const listening = new Map<Window, number>();
-/** Listens in `win` while anyone asks; returns the stop. */
-function listen(win: Window): () => void {
-  const n = listening.get(win) ?? 0;
-  listening.set(win, n + 1);
-  if (!n) {
-    // Capture, so a control that stops its pointerdown (a tab's close button) is still marked.
-    win.addEventListener("pointerdown", onPointerDown, true);
-    win.addEventListener("pointerup", onPointerUp, true);
-    win.addEventListener("pointercancel", onPointerUp, true);
-    win.addEventListener("keydown", onKeyDown, true);
-    win.addEventListener("keyup", onKeyUp, true);
-    win.addEventListener("focusout", onFocusOut, true);
-    win.addEventListener("blur", onLost);
-  }
-  let on = true;
-  return () => {
-    if (!on) return;
-    on = false;
-    const left = listening.get(win)! - 1;
-    if (left) return void listening.set(win, left);
-    listening.delete(win);
-    win.removeEventListener("pointerdown", onPointerDown, true);
-    win.removeEventListener("pointerup", onPointerUp, true);
-    win.removeEventListener("pointercancel", onPointerUp, true);
-    win.removeEventListener("keydown", onKeyDown, true);
-    win.removeEventListener("keyup", onKeyUp, true);
-    win.removeEventListener("focusout", onFocusOut, true);
-    win.removeEventListener("blur", onLost);
-  };
-}
+const listen = /* @__PURE__ */ sharedListeners((win: Window) => {
+  const off = [
+    onWindow(win, "pointerdown", onPointerDown, true),
+    onWindow(win, "pointerup", onPointerUp, true),
+    onWindow(win, "pointercancel", onPointerUp, true),
+    onWindow(win, "keydown", onKeyDown, true),
+    onWindow(win, "keyup", onKeyUp, true),
+    onWindow(win, "focusout", onFocusOut, true),
+    onWindow(win, "blur", onLost),
+  ];
+  return () => off.forEach((stop) => stop());
+});
 
 /** Installs the listeners for `store`: in the page (once, however many instances) and in each of its surfaces'
  *  windows while they are open. Returns the uninstall. */

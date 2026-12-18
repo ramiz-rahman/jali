@@ -95,6 +95,9 @@ function buildCommands(env: Env): CommandDef[] {
       cmd(`pane.focus.${n}`, t.focusIndex(n), g.focus, "focusIndex", () => [n]),
     ),
 
+    cmd("pane.nextNeedsYou", t.nextNeedsYou, g.focus, "focusNext", () => [
+      { activity: "needs-you" },
+    ]),
     cmd("pane.zoom", t.zoom, g.pane, "toggleZoom"),
     cmd("pane.fullscreen", t.fullScreen, g.pane, "toggleFullScreen"),
     // With `popOut()`: the pane menu's Pop out, from ⌘K or a key, through the feature's window.

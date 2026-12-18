@@ -44,6 +44,7 @@ import {
   focusIndex,
   focus,
   focusShown,
+  focusNext,
   setFullScreen,
   setZoom,
   toggleFullScreen,
@@ -151,15 +152,16 @@ function onTarget<A extends unknown[]>(
   const step = asStep(given);
   // Left out (allowed only where `explicit` is false): undefined, which the step reads as its default.
   const idOf = (x: Snapshot, pane: PaneTarget | undefined) =>
-    pane === undefined && !explicit ? undefined : paneFor(x, pane!, allowDock);
-  const missing = (x: Snapshot, pane: PaneTarget | undefined) =>
-    (pane !== undefined || explicit) && !idOf(x, pane);
+    pane === undefined && !explicit ? undefined : (paneFor(x, pane!, allowDock) ?? null);
   return {
-    check: (x, pane, ...a) =>
-      missing(x, pane) ? refuse("not-found") : step.check?.(x, idOf(x, pane)!, ...a),
-    // A pane named but not there asks nothing: the check says not-found, never the focused pane's controls.
-    control: (x, pane, ...a) =>
-      missing(x, pane) ? [] : (step.control?.(x, idOf(x, pane)!, ...a) ?? []),
+    check: (x, pane, ...a) => {
+      const id = idOf(x, pane);
+      return id === null ? refuse("not-found") : step.check?.(x, id!, ...a);
+    },
+    control: (x, pane, ...a) => {
+      const id = idOf(x, pane);
+      return id === null ? [] : (step.control?.(x, id!, ...a) ?? []);
+    },
     run: (x, pane, ...a) => {
       const id = idOf(x, pane);
       return withPane(step.run(x, id!, ...a), id ?? x.s.view.focused);
@@ -205,11 +207,22 @@ const popOut: Step<[NodeId?]> = {
   run: () => null,
 };
 
+const ATTENTION = /* @__PURE__ */ arg.shape({ activity: /* @__PURE__ */ arg.oneOf("needs-you") });
 const NONE = [] as const;
 // Checks made once, here, so a step passed by name (`closeTabs`) reads its argument types from them.
 const TAB_SET = /* @__PURE__ */ arg.oneOf("others", "after");
 const MODE = /* @__PURE__ */ arg.oneOf("single", "split");
 const NO_ROOM = /* @__PURE__ */ arg.oneOf("show", "fold");
+const BESIDE_ARGS = [
+  arg.ref,
+  /* @__PURE__ */ arg.optional(
+    /* @__PURE__ */ arg.shape({
+      edge: /* @__PURE__ */ arg.optional(arg.edge),
+      noRoom: /* @__PURE__ */ arg.optional(NO_ROOM),
+      focus: /* @__PURE__ */ arg.optional(arg.bool),
+    }),
+  ),
+] as const;
 const REF_OR_NONE = /* @__PURE__ */ arg.nullable(arg.ref);
 const SELECT_OPTIONS = /* @__PURE__ */ arg.optional(
   arg.shape({ inResults: /* @__PURE__ */ arg.optional(arg.bool) }),
@@ -221,27 +234,10 @@ export const STEPS = /* @__PURE__ */ (() =>
   ({
     // ---------- jali.actions ----------
     focus: onPane(NONE, focusShown, true),
+    focusNext: checked([ATTENTION] as const, focusNext),
     toggleZoom: onFocused(NONE, toggleZoom, true),
     toggleFullScreen: onFocused(NONE, toggleFullScreen, true),
-    openBeside: onPane(
-      [
-        arg.ref,
-        arg.optional(
-          arg.shape({
-            edge: arg.optional(arg.edge),
-            noRoom: arg.optional(NO_ROOM),
-            focus: arg.optional(arg.bool),
-          }),
-        ),
-      ],
-      (x, id, ref, options) =>
-        openBeside(x, id, ref, {
-          ...(options?.edge ? { edge: options.edge } : {}),
-          ...(options?.noRoom ? { noRoom: options.noRoom } : {}),
-          ...(options?.focus === false ? { focus: false as const } : {}),
-        }),
-      true,
-    ),
+    openBeside: onPane(BESIDE_ARGS, openBeside, true),
     openHere: onPane([arg.ref], openHere),
     peek: onPane([arg.ref], (x, id, ref) => peek(x, ref, id), true),
     closePeek: checked(NONE, closePeek),

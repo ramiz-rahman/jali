@@ -25,7 +25,7 @@ Most layout libraries give people a docking surface: drag tabs and groups anywhe
 | Splits and tabs | Rows, columns, tab stacks | Grids, split views, tab groups | Rows, tabsets, borders | N-ary splits, tabs | Not stated in the README | Groups, panels and tabsets in `Workspace` |
 | Drag to rearrange | Yes | Yes | Yes | Yes | Yes | Drag tabs and tabsets |
 | Floating panels | Docks can float (unreleased) | Floating groups | Floating panels | Not stated | Not stated | Floating tabsets |
-| Pop out to a window | One pane, Chrome and Edge | Popout windows | Popout windows | Not stated | Native popout windows | `usePopoutWindows` |
+| Pop out to a window | Multiple panes (development) | Popout windows | Popout windows | Not stated | Native popout windows | `usePopoutWindows` |
 | Save and restore | Layout JSON, the URL, presets | Serialisation | `toJson` / `fromJson` | Controlled tree value | Load and save layouts | `defaultLayout`, `getLayout` |
 | Too little room | Panes fold into tabs and return | Not stated | Tab overflow menu | Not stated | Not stated | Min and max sizes; panels can collapse |
 | Layout in the URL | Yes, with `urlSync()` | Not stated | Not stated | Not stated | Not stated | Not stated |
@@ -88,7 +88,7 @@ No. Jali renders to the DOM.
 
 ### Can panes float and overlap?
 
-Layout panes tile in rows, columns and tabs. Docks can float over them. One pane at a time can pop out into a window of its own with `popOut()` (Chrome and Edge on desktop).
+Layout panes tile in rows, columns and tabs. Docks can float over them. In development, `popOut()` opens multiple panes in separate windows. Version 0.3.1 supports one Picture-in-Picture window on desktop Chrome and Edge.
 
 ### Which versions are stable?
 

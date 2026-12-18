@@ -910,6 +910,7 @@ A pane that is not there gives `reason: "not-found"`. What a refusal reads out t
 
 <Members title="Focus">
 <Member name="actions.focus" signature="focus(pane: PaneTarget)">Focus a pane and show it. A pane that is folded, tucked or behind another tab has its tab chosen; nothing else on screen moves. While another pane is maximised, this one is maximised instead.</Member>
+<Member name="actions.focusNext" signature={'focusNext({ activity: "needs-you" })'}>In development, ⌘K ⌘J (Ctrl+K Ctrl+J) cycles through panes waiting for you, then errors, including tucked or folded tabs. Bind `pane.nextNeedsYou` to change the shortcut. With no matches the action returns `nothing-to-do`.</Member>
 <Member name="actions.toggleZoom" signature="toggleZoom(pane?: PaneTarget)">Maximise or restore. Refused with `"single-view"` in a curated page's Single view, with `"blocked"` for a pane the layout hides (it has no place on screen to fill), and with `"nothing-to-do"` with one pane.</Member>
 </Members>
 

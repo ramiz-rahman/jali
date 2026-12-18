@@ -47,10 +47,17 @@ export function coreDocks(list: readonly DockDefinition[]): Feature {
         const cur = store.settled().docks;
         if (!cur || cur === last) return;
         const window = serviceOf(store.env, "popOutWindow");
-        const id = window?.pane(store);
-        const closed = id && last?.byId[id]?.poppedOut && !cur.byId[id]?.poppedOut;
+        const prev = last;
         last = cur;
-        if (closed) window?.close(store);
+        if (window && prev)
+          for (const { id } of list) {
+            if (
+              prev.byId[id]!.poppedOut &&
+              !cur.byId[id]!.poppedOut &&
+              window.pane(store, id) === id
+            )
+              window.close(store, id);
+          }
         engine.persist(store.storage, cur);
       });
     },
