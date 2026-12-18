@@ -2,6 +2,8 @@
 
 App-lifetime panes that live at Jali's edges, float over the layout or pop out into their own window, outside the layout tree.
 
+**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+
 Some panes belong to the whole app rather than to one task's layout: an assistant, an inspector, a scratchpad, a console. Putting them in the [layout tree](../get-started/key-concepts.md#layout-tree) means switching presets closes them, sharing a link sends them along, and narrowing the window folds your work behind them.
 
 **Docks** are panes of the same [kinds](../get-started/key-concepts.md#kind) (`definePane`) that sit outside the layout tree at Jali's edges (`left`, `right`, `top`, `bottom`), floating over the layout (`float`), or popped out into their own window (`out` with `popOut()`).

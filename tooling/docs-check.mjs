@@ -19,6 +19,7 @@
  *
  * The generated files go to apps/docs/node_modules/.docs-check/, so a failure can be opened and read there.
  */
+import { checkReleaseDocs } from "./check-release-docs.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -44,6 +45,7 @@ const pages = walk(pagesDir).filter((p) =>
     .split("/")
     .every((s) => !s.startsWith("_")),
 );
+checkReleaseDocs(root, pages);
 const lineAt = (text, index) => text.slice(0, index).split("\n").length;
 
 rmSync(out, { recursive: true, force: true });

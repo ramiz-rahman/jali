@@ -2,6 +2,8 @@
 
 Make Jali look like your app with its tokens and parts, speak your language, and share one theme with Chakni.
 
+**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+
 Everything Jali draws reads `--jali-*` CSS variables, called tokens. Change a token and every part that uses it follows, in light and in dark. Jali's own rules sit in a cascade layer called `jali`, so your rules can win without `!important`.
 
 ## Load the styles

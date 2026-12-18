@@ -84,7 +84,7 @@ test("the install line: the menu picks the package manager, from the pointer or 
 test("the landing takes the page's width at every window width, with nothing past the edge", async ({
   page,
 }) => {
-  for (const width of [360, 600, 768, 780, 900, 1023, 1024, 1280, 1440, 1920]) {
+  for (const width of [360, 500, 600, 768, 780, 900, 1023, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     const opening = await page.locator(".landing-opening").boundingBox();
