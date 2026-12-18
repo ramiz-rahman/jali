@@ -703,6 +703,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     return out;
   };
 
+  const reportedPlace = (rec: DockRecord): DockPlace => (rec.poppedOut ? "out" : rec.at);
   const emit: DocksEngine["emit"] = (prev, next, input, send) => {
     const a = docksOf(prev);
     const b = docksOf(next);
@@ -711,10 +712,10 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       const p = a.byId[def.id];
       const n = b.byId[def.id];
       if (!p || !n) continue;
-      if (p.open && !n.open) popSeq.delete(def.id);
-      const pPlace: DockPlace = p.poppedOut ? "out" : p.at;
-      const nPlace: DockPlace = n.poppedOut ? "out" : n.at;
+      const pPlace = reportedPlace(p);
+      const nPlace = reportedPlace(n);
       if (p.open !== n.open || pPlace !== nPlace) {
+        if (!n.open) popSeq.delete(def.id);
         send("dock", { id: def.id, open: n.open, at: nPlace, input });
       }
     }
