@@ -195,8 +195,7 @@
     outline: 2px solid var(--jali-focus-ring);
     outline-offset: -2px;
   }
-  .jali-shelf-menu button:hover,
-  .jali-shelf-menu button:focus-visible {
+  .jali-shelf-menu button:hover {
     background: var(--jali-hover);
   }
   .jali-shelf-menu small {
