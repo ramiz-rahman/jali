@@ -50,7 +50,9 @@ function resizeMode(store: JaliStore, pane: string, e: KeyboardEvent): boolean {
 function escape(store: JaliStore): boolean {
   const s = store.get();
   if (s.dnd) return false;
-  if (s.view.peek) store.actions.closePeek();
+  const sheet = store.env.docks && store.model().docks?.sheet;
+  if (sheet) store.jali.docks.close(sheet.id);
+  else if (s.view.peek) store.actions.closePeek();
   // Full screen says "Escape to exit", with or without a maximised pane (one pane alone is never maximised).
   else if (s.fullScreen) store.actions.toggleFullScreen();
   else if (s.view.zoomed) store.actions.toggleZoom(s.view.zoomed);

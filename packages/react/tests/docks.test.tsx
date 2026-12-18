@@ -224,6 +224,8 @@ describe("React docks", () => {
     const inspectorSheet = container.querySelector<HTMLElement>(
       '.jali-dock[data-pane="inspector"]',
     )!;
+    expect(container.querySelector<HTMLElement>(".jali-dock-content")!.inert).toBe(true);
+    expect(inspectorSheet.getAttribute("role")).toBe("dialog");
     // Inspector was opened last, so it is the active phone sheet and assistant is hidden visually.
     expect(inspectorSheet.style.display).not.toBe("none");
     expect(assistantSheet.style.display).toBe("none");
@@ -235,6 +237,14 @@ describe("React docks", () => {
     fireEvent.click(assistantTab);
     expect(assistantSheet.style.display).not.toBe("none");
     expect(inspectorSheet.style.display).toBe("none");
+    act(() => {
+      jali.docks.close("assistant");
+    });
+    expect(jali.get().view.focused).toBe("inspector");
+    act(() => {
+      jali.docks.close("inspector");
+    });
+    expect(container.querySelector<HTMLElement>(".jali-dock-content")!.inert).toBe(false);
   });
 
   it("mounts dock content in an imperative host element so pop-out DOM relocation preserves state and never throws", async () => {
@@ -315,6 +325,15 @@ describe("React docks", () => {
     expect(jali.docks.get("assistant")?.place).toBe("right");
     expect(screen.getByTestId("assistant-count").textContent).toBe("1");
 
+    await act(async () => {
+      jali.docks.move("assistant", "out");
+      await Promise.resolve();
+    });
+    act(() => {
+      jali.docks.open("assistant");
+    });
+    expect(win.pane(storeOf(jali))).toBeUndefined();
+    expect(content.contains(hostEl)).toBe(true);
     pipRoot.remove();
   });
 

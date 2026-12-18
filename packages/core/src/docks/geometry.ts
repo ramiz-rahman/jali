@@ -971,6 +971,7 @@ export function resolveDocks(
 
 /** Screen-order focus list: left -> top -> layout panes -> bottom -> right -> floating/sheet. */
 export function dockFocusOrder(resolved: DocksLayout, layoutVisible: readonly NodeId[]): NodeId[] {
+  if (resolved.sheet) return [resolved.sheet.id];
   const at = (edge: Edge) => resolved.slots.find((sl) => sl.edge === edge)?.active;
   const order: NodeId[] = [];
   const l = at("left");
@@ -983,7 +984,6 @@ export function dockFocusOrder(resolved: DocksLayout, layoutVisible: readonly No
   if (b) order.push(b);
   if (r) order.push(r);
   if (resolved.floating) order.push(resolved.floating.id);
-  if (resolved.sheet) order.push(resolved.sheet.id);
   return order;
 }
 

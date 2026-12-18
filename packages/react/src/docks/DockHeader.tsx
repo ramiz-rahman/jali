@@ -4,7 +4,7 @@ import { useId, type KeyboardEvent, type PointerEvent } from "react";
 import { Menu, menuAt, useMenu } from "../a11y/Menu";
 import { titleId } from "../dom/ids";
 import { flag } from "../dom/attrs";
-import { partOf } from "../features/feature-parts";
+import { useCanPopOut } from "../pane/popped";
 import { useJaliIcons } from "../icons/context";
 import { ICON } from "../icons/sized";
 import { PaneIcon, PaneMarks, usePaneFace } from "../pane/face";
@@ -146,10 +146,10 @@ interface PlaceMenuProps {
 function PlaceMenuButton({ id, title, places, current, chosen }: PlaceMenuProps) {
   const store = useStore();
   const icon = useJaliIcons();
-  const pop = partOf(store.env, "popOut");
+  const canPop = useCanPopOut(store);
   const menu = useMenu();
   const footId = useId();
-  const available = places.filter((p) => p !== "out" || !!pop?.can());
+  const available = places.filter((p) => p !== "out" || canPop);
   if (available.length <= 1) return null;
   const groups = [available.filter((p) => !detached(p)), available.filter(detached)].filter(
     (g) => g.length,

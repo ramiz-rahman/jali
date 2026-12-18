@@ -77,7 +77,10 @@ export function preset(x: Snapshot, id: string | undefined, own = false): Outcom
     { ...ctx, paneCap: Math.max(ctx.paneCap, presetPanes.length) },
   );
   const start = startPane(p, fitted);
-  const first = start ?? core.tree.panes(fitted.root)[0]?.id;
+  const first =
+    start ??
+    core.resolve(fitted, { focusHistory: [] }, ctx).panes.find((b) => !b.hidden)?.id ??
+    initial;
   const view: ViewState = first ? { focused: first, focusHistory: [first] } : { focusHistory: [] };
   // The pane people start in is on screen, not only focused: its tab is the one shown.
   const shown = start ? core.reveal(fitted, start, ctx) : fitted;
@@ -121,12 +124,20 @@ export function restoreLayout(x: Snapshot, input: LayoutInput): Outcome {
   const layout = showableLayout(input, env);
   if (!layout) return refuse("invalid");
   const { history, kept } = keptFocus(s.view, layout);
-  const focused = kept ?? core.tree.panes(layout.root)[0]?.id;
+  const focused =
+    kept ??
+    core.resolve(layout, { focusHistory: history }, ctx).panes.find((b) => !b.hidden)?.id ??
+    core.tree.panes(layout.root)[0]?.id;
   const view: ViewState = focused
     ? { focused, focusHistory: history.length ? history : [focused] }
     : { focusHistory: history };
   // A list that stays keeps its selection: it and its followers agree, the layout's word first (as for a preset).
-  const agreed = agreeWithSelection({ s, ctx, env }, core.refit(layout, view, ctx), view);
+  const fitted = core.refit(layout, view, ctx);
+  const agreed = agreeWithSelection(
+    { s, ctx, env },
+    focused ? core.reveal(fitted, focused, ctx) : fitted,
+    view,
+  );
   return landLayout(x, { op: "setLayout", view }, agreed);
 }
 

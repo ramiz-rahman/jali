@@ -256,6 +256,9 @@
     border-color: var(--jali-accent);
     color: var(--jali-on-accent);
   }
+  .jali-text-btn.is-primary:focus-visible {
+    outline-offset: 2px;
+  }
   .jali-text-btn.is-primary:hover {
     color: var(--jali-on-accent);
     filter: brightness(1.08);

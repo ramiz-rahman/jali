@@ -190,16 +190,14 @@
     cursor: pointer;
     color: var(--jali-text);
   }
+  .jali-shelf-chip-main:focus-visible,
+  .jali-shelf-menu button:focus-visible {
+    outline: 2px solid var(--jali-focus-ring);
+    outline-offset: -2px;
+  }
   .jali-shelf-menu button:hover,
   .jali-shelf-menu button:focus-visible {
     background: var(--jali-hover);
-  }
-  /* The menu's buttons are unstyled, and a background-only focus mark is dropped in forced colours. */
-  @media (forced-colors: active) {
-    .jali-shelf-menu button:focus-visible {
-      outline: 2px solid Highlight;
-      outline-offset: -2px;
-    }
   }
   .jali-shelf-menu small {
     margin-inline-start: auto;

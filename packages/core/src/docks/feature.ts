@@ -3,7 +3,7 @@
  * attach the React renderer part).
  */
 import type { NodeId, ObjectRef } from "../layout/types";
-import type { Feature } from "../features/feature";
+import { serviceOf, type Feature } from "../features/feature";
 import { docksEn } from "../state/feature-messages";
 import { createDocksEngine } from "./engine";
 import type { DockDefinition, DockOptions, DockPlace } from "./types";
@@ -46,7 +46,11 @@ export function coreDocks(list: readonly DockDefinition[]): Feature {
       return store.subscribe(() => {
         const cur = store.settled().docks;
         if (!cur || cur === last) return;
+        const window = serviceOf(store.env, "popOutWindow");
+        const id = window?.pane(store);
+        const closed = id && last?.byId[id]?.poppedOut && !cur.byId[id]?.poppedOut;
         last = cur;
+        if (closed) window?.close(store);
         engine.persist(store.storage, cur);
       });
     },

@@ -39,10 +39,10 @@ const cardStyle = (error?: boolean): CSSProperties => ({
   alignItems: "center",
   gap: 10,
   padding: "8px 12px",
-  borderRadius: "var(--jali-r, 6px)",
+  borderRadius: "var(--jali-radius, 6px)",
   border: `1px solid ${error ? "var(--jali-failed, currentColor)" : "var(--jali-border, rgba(128,128,128,.3))"}`,
   background: "var(--jali-surface, Canvas)",
-  color: "var(--jali-ink, CanvasText)",
+  color: "var(--jali-text, CanvasText)",
   boxShadow: "0 6px 20px rgba(0, 0, 0, .18)",
   fontSize: "0.875rem",
   lineHeight: 1.35,
@@ -51,7 +51,7 @@ const cardStyle = (error?: boolean): CSSProperties => ({
 const actionStyle: CSSProperties = {
   background: "transparent",
   border: "1px solid var(--jali-border, currentColor)",
-  borderRadius: "var(--jali-r-sm, 4px)",
+  borderRadius: "var(--jali-radius-control, 4px)",
   color: "inherit",
   padding: "2px 8px",
   font: "inherit",
@@ -63,7 +63,7 @@ const actionStyle: CSSProperties = {
 const dismissStyle: CSSProperties = {
   background: "transparent",
   border: 0,
-  color: "var(--jali-muted, inherit)",
+  color: "var(--jali-text-muted, inherit)",
   padding: 2,
   display: "inline-flex",
   alignItems: "center",
@@ -129,55 +129,63 @@ export function JaliToasts({
     }
   });
 
-  if (!items.length) return null;
-
   return (
     <div
       className={className ? `jali-toasts ${className}` : "jali-toasts"}
-      role="region"
-      aria-label={label}
+      role={items.length ? "region" : undefined}
+      aria-label={items.length ? label : undefined}
       style={listStyle}
     >
-      {items.map((item) => (
-        <div
-          key={item.id}
-          className="jali-toast"
-          role={item.error ? "alert" : "status"}
-          data-error={item.error ? "" : undefined}
-          style={cardStyle(item.error)}
-        >
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div>{item.title}</div>
-            {item.description ? (
+      {["status", "alert"].map((role) => (
+        <div key={role} role={role} style={{ display: "contents" }}>
+          {items
+            .filter((item) => (item.error ? role === "alert" : role === "status"))
+            .map((item) => (
               <div
-                style={{ fontSize: "0.8em", color: "var(--jali-muted, inherit)", opacity: 0.85 }}
+                key={item.id}
+                className="jali-toast"
+
+                data-error={item.error ? "" : undefined}
+                style={cardStyle(item.error)}
               >
-                {item.description}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div>{item.title}</div>
+                  {item.description ? (
+                    <div
+                      style={{
+                        fontSize: "0.8em",
+                        color: "var(--jali-text-muted, inherit)",
+                        opacity: 0.85,
+                      }}
+                    >
+                      {item.description}
+                    </div>
+                  ) : null}
+                </div>
+                {item.undo ? (
+                  <button
+                    type="button"
+                    className="jali-toast-undo"
+                    style={actionStyle}
+                    onClick={() => {
+                      dismiss(item.id);
+                      jali.actions.undo();
+                    }}
+                  >
+                    {undoLabel}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="jali-toast-dismiss"
+                  aria-label={closeLabel}
+                  style={dismissStyle}
+                  onClick={() => dismiss(item.id)}
+                >
+                  <icon.close size={14} aria-hidden />
+                </button>
               </div>
-            ) : null}
-          </div>
-          {item.undo ? (
-            <button
-              type="button"
-              className="jali-toast-undo"
-              style={actionStyle}
-              onClick={() => {
-                dismiss(item.id);
-                jali.actions.undo();
-              }}
-            >
-              {undoLabel}
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="jali-toast-dismiss"
-            aria-label={closeLabel}
-            style={dismissStyle}
-            onClick={() => dismiss(item.id)}
-          >
-            <icon.close size={14} aria-hidden />
-          </button>
+            ))}
         </div>
       ))}
     </div>

@@ -56,6 +56,17 @@ const make = (layout: LayoutInput) =>
 const tab = (name: string) => screen.getByRole("tab", { name });
 
 describe("a tab strip", () => {
+  it("keeps a tab double click out of the header maximise gesture", () => {
+    const jali = make(
+      row(
+        tabs(pane(note({ id: 1 }), { id: "a" }), pane(note({ id: 2 }), { id: "b" })),
+        pane(note({ id: 3 }), { id: "c" }),
+      ),
+    );
+    render(<JaliRoot jali={jali} />);
+    fireEvent.doubleClick(tab("Note 1"));
+    expect(jali.get().view.zoomed).toBeFalsy();
+  });
   it("keeps every control out of its tabs: siblings for the pointer, out of the tab order and the accessibility tree", () => {
     const jali = make(
       row(tabs(pane(note({ id: 1 }), { id: "a" }), pane(note({ id: 2 }), { id: "b" }))),

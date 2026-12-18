@@ -25,7 +25,10 @@ export function boot(store: JaliStore) {
   const start = s.layout === own && !s.view.focused ? store.startsIn : undefined;
   const view = start ? { ...s.view, focused: start, focusHistory: [start] } : s.view;
   const layout = core.refit(start ? core.reveal(s.layout, start, ctx) : s.layout, view, ctx);
-  const first = start ?? panes()[0]?.id;
+  const first =
+    view.focused ??
+    core.resolve(layout, view, ctx).panes.find((b) => !b.hidden)?.id ??
+    panes()[0]?.id;
   // The lists' selections agree with what their followers show (a link has done it already).
   const selection = agreeOnArrival(store.env, layout, s.selection, s.selectionOf);
   // Saved pane state is only for panes that show the object it was saved for; selections belong to their lists.
