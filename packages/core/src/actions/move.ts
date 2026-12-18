@@ -37,7 +37,7 @@ export const moveOutOfRow: Step<[NodeId?]> = {
   run(x, id = x.s.view.focused!) {
     const { s, m, ctx } = x;
     const strip = stripOf(x, id)!;
-    const box = m.resolved.panes.find((b) => b.id === id);
+    const box = core.boxFor(m.resolved, id);
     if (!box) return null;
     const clip = box.clip ?? strip.rect;
     // The part of the pane in view, so a pane half scrolled out counts by what shows of it.

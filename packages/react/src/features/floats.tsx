@@ -1,4 +1,4 @@
-import { allows, layout, type Feature, type JaliStore } from "@jali/core/adapter";
+import { floatsEn, allows, layout, type Feature, type JaliStore } from "@jali/core/adapter";
 import type { Rect, Layout, NodeId } from "@jali/core";
 import { type PointerEvent, type KeyboardEvent } from "react";
 import { useStore } from "../state/context";
@@ -23,6 +23,7 @@ function clamp(rect: Rect, area: { width: number; height: number }): Rect {
 export function floats(): Feature {
   return {
     id: "floats",
+    words: floatsEn,
     parts: { floatControls: FloatControls },
     services: {
       positionFloats(tree, view, ctx, boxes) {
@@ -49,11 +50,7 @@ function commit(store: JaliStore, id: NodeId, tree: Layout, box?: Rect) {
     else delete next.overlay.floats;
   }
   const view = layout.focus({ ...s.view, zoomed: undefined }, id, ctx);
-  const msg =
-    m.title(id) +
-    (box
-      ? " floating at " + box.x + ", " + box.y + ", " + box.width + " by " + box.height
-      : " docked");
+  const msg = store.messages.floats.placed(m.title(id), box);
   store.apply({ op: "setLayout", layout: next, view, msg }, "setLayout");
 }
 
@@ -62,10 +59,14 @@ function toggle(store: JaliStore, id: string, dock: boolean) {
   if (!dock && !allows(store.snapshot(), id, "move")) return;
   const result = (dock ? layout.show : layout.hide)(s.layout, s.view, id, ctx);
   if (!result.ok) {
-    store.announce("Keep one pane in the layout");
+    store.announce(store.messages.floats.last);
     return;
   }
-  const initial = clamp({ x: ctx.fit.width - 420, y: 32, width: 396, height: 348 }, ctx.fit);
+  const offset = ((s.layout.overlay?.floats?.length ?? 0) % 5) * 32;
+  const initial = clamp(
+    { x: ctx.fit.width - 420 - offset, y: 32 + offset, width: 396, height: 348 },
+    ctx.fit,
+  );
   commit(store, id, result.layout, dock ? undefined : initial);
   store.dom.pane(id)?.focus({ preventScroll: true });
 }
@@ -85,12 +86,19 @@ const arrows: Record<string, readonly [number, number]> = {
   ArrowDown: [0, 1],
 };
 function keyStep(e: KeyboardEvent, store: JaliStore, id: string, mode: Mode, box: Rect) {
-  const delta = arrows[e.key];
+  const delta = Object.hasOwn(arrows, e.key) ? arrows[e.key] : undefined;
   if (!delta || !allows(store.snapshot(), id, mode)) return;
   e.preventDefault();
   e.stopPropagation();
   const n = e.shiftKey ? 1 : 12;
   commit(store, id, store.get().layout, shift(box, mode, delta[0] * n, delta[1] * n, store));
+}
+
+function atEdge(frame: Element, event: globalThis.PointerEvent) {
+  const bounds = frame.parentElement?.getBoundingClientRect();
+  if (!bounds) return false;
+  const { clientX: x, clientY: y } = event;
+  return Math.min(x - bounds.left, bounds.right - x, y - bounds.top, bounds.bottom - y) <= 16;
 }
 
 function handleDrag(
@@ -121,6 +129,7 @@ function handleDrag(
   const finish = () => {
     el.onpointermove = el.onpointerup = el.onlostpointercapture = el.onpointercancel = null;
     window.removeEventListener("keydown", cancel, true);
+    if (el.hasPointerCapture(pointer)) el.releasePointerCapture(pointer);
     frame.style.cssText = css;
     release();
   };
@@ -136,8 +145,9 @@ function handleDrag(
   el.onpointerup = (ev) => {
     if (ev.pointerId !== pointer) return;
     finish();
-    if (old === store.get().layout && allows(store.snapshot(), id, mode))
-      commit(store, id, old, rect(ev));
+    if (old !== store.get().layout || !allows(store.snapshot(), id, mode)) return;
+    if (mode === "move" && atEdge(frame, ev)) toggle(store, id, true);
+    else commit(store, id, old, rect(ev));
   };
   el.onlostpointercapture = el.onpointercancel = finish;
   window.addEventListener("keydown", cancel, true);
@@ -145,7 +155,8 @@ function handleDrag(
 function Handle({ mode, box }: { mode: Mode; box: Box }) {
   const store = useStore();
   const { pane } = box;
-  const label = mode === "move" ? "Move" : "Resize";
+  const words = store.messages.floats;
+  const label = words[mode];
   const title = useModelValue((m) => m.title(pane));
   const allowed = useDerived(() => allows(store.snapshot(), pane, mode), Object.is, [
     store,
@@ -157,8 +168,8 @@ function Handle({ mode, box }: { mode: Mode; box: Box }) {
     <button
       type="button"
       disabled={!allowed}
-      aria-label={label + " floating " + title}
-      title="Drag or use arrows. Shift adjusts one pixel."
+      aria-label={words.handle(label, title)}
+      title={words.hint}
       onKeyDown={(e) => keyStep(e, store, pane, mode, shown())}
       onPointerDown={(e) => handleDrag(store, pane, mode, shown(), e)}
     >
@@ -178,17 +189,13 @@ function FloatControls({ pane }: { pane: string }) {
   ]);
   if (page) return null;
   if (!box && (!allowed || phone)) return null;
-  const action = box ? "Dock" : "Float";
+  const words = store.messages.floats;
+  const action = box ? words.dock : words.float;
   return (
-    <div
-      className="jali-float-tools"
-      data-no-drag=""
-      data-floating={box && "true"}
-      data-sheet={box && String(phone)}
-    >
+    <div className="jali-float-tools" data-no-drag="" data-floating={!!box} data-sheet={phone}>
       <button
         type="button"
-        aria-label={action + " " + title}
+        aria-label={words.label(action, title)}
         onClick={() => toggle(store, pane, !!box)}
       >
         {action}

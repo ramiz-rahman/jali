@@ -9,7 +9,7 @@ import type {
 } from "../types";
 import { activate, map, clone, find, newId, noFocus, panes, unzoom } from "../tree/tree";
 import { reveal } from "./active-tab";
-import { resolve } from "../fit/resolve";
+import { resolve, boxFor } from "../fit/resolve";
 import { beside } from "../tree/insert";
 import { focus } from "./focus";
 import { fitLayout } from "../fit/refit";
@@ -166,4 +166,4 @@ export const split = (
 ) => open(layout, view, target, edge, ref, ctx, false);
 
 const hiddenTarget = (layout: Layout, target: string, ctx: LayoutContext) =>
-  resolve(layout, noFocus(), ctx).panes.find((b) => b.id === target)?.hidden;
+  boxFor(resolve(layout, noFocus(), ctx), target)?.hidden;

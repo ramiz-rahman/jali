@@ -77,10 +77,7 @@ export function preset(x: Snapshot, id: string | undefined, own = false): Outcom
     { ...ctx, paneCap: Math.max(ctx.paneCap, presetPanes.length) },
   );
   const start = startPane(p, fitted);
-  const first =
-    start ??
-    core.resolve(fitted, { focusHistory: [] }, ctx).panes.find((b) => !b.hidden)?.id ??
-    initial;
+  const first = start ?? core.firstShown(fitted, { focusHistory: [] }, ctx) ?? initial;
   const view: ViewState = first ? { focused: first, focusHistory: [first] } : { focusHistory: [] };
   // The pane people start in is on screen, not only focused: its tab is the one shown.
   const shown = start ? core.reveal(fitted, start, ctx) : fitted;
@@ -126,7 +123,7 @@ export function restoreLayout(x: Snapshot, input: LayoutInput): Outcome {
   const { history, kept } = keptFocus(s.view, layout);
   const focused =
     kept ??
-    core.resolve(layout, { focusHistory: history }, ctx).panes.find((b) => !b.hidden)?.id ??
+    core.firstShown(layout, { focusHistory: history }, ctx) ??
     core.tree.panes(layout.root)[0]?.id;
   const view: ViewState = focused
     ? { focused, focusHistory: history.length ? history : [focused] }

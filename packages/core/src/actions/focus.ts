@@ -26,7 +26,7 @@ export const focus = (x: Snapshot, id: NodeId) => focusPane(x, id, false);
  * focus keys do.
  */
 export function focusShown(x: Snapshot, id: NodeId): Change | null {
-  const box = x.m.resolved.panes.find((b) => b.id === id);
+  const box = core.boxFor(x.m.resolved, id);
   if (box?.hidden && box.stackId) return reveal(x, id);
   return focusPane(x, id, true);
 }

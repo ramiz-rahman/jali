@@ -1,3 +1,4 @@
+import { boxFor } from "../fit/resolve";
 import type { Edge, LayoutContext, PaneBox, ResolvedLayout, ViewState } from "../types";
 
 export function focus(view: ViewState, pane: string, _ctx: LayoutContext): ViewState {
@@ -22,7 +23,7 @@ export function directionalCandidates(
   resolved: ResolvedLayout,
   dir: Edge,
 ): PaneBox[] {
-  const source = resolved.panes.find((p) => p.id === view.focused);
+  const source = boxFor(resolved, view.focused);
   if (!source) return [];
   const s = source.rect;
   const horizontal = dir === "left" || dir === "right";

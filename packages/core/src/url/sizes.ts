@@ -2,6 +2,7 @@
  * The sizes a person dragged, kept on their device rather than in a link ("local", the default): taken out of a
  * layout as it is written, and put back as it is read, keyed by the layout's structure.
  */
+import { oneSize as isSize } from "../layout/codec/values";
 import type { Layout, LayoutNode, NodeId, ObjectRef } from "../layout/types";
 import { own as ownOf } from "../own";
 
@@ -42,13 +43,6 @@ export function splitPersonalSizes(layout: Layout): { layout: Layout; sizes: Per
   };
   return { layout: { ...layout, root: copyTree(layout.root, strip) }, sizes };
 }
-
-/** One positive px or weight, as a node's size holds it. */
-const isSize = (v: unknown): v is LayoutNode["size"] => {
-  if (!v || typeof v !== "object" || Array.isArray(v) || Object.keys(v).length !== 1) return false;
-  const n = (v as { px?: unknown; weight?: unknown }).px ?? (v as { weight?: unknown }).weight;
-  return typeof n === "number" && Number.isFinite(n) && n > 0;
-};
 
 /** The part of a stored entry that is a node's sizes: `size` and `base` that are sizes, and `userSized: true`.
  *  Anything else in it (a `ref`, `children`, another type) is left out; undefined when nothing is left. */

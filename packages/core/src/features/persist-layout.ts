@@ -6,6 +6,7 @@
  *   createJali({ panes, layout, features: [persistLayout()] });
  *   createJali({ panes, presets, features: [persistLayout({ key: "desk" })] });
  */
+import { record as isRecord } from "../layout/codec/values";
 import type { Env } from "../env";
 import type { Layout } from "../layout/types";
 import type { StoragePort } from "../ports";
@@ -24,9 +25,6 @@ interface SavedLayouts {
   layout?: Layout;
   presets?: Record<string, Layout>;
 }
-
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
 
 function readPresets(value: unknown): Record<string, Layout> | undefined {
   if (!isRecord(value)) return undefined;

@@ -5,3 +5,5 @@
 export * from "./index";
 export * as tree from "./tree/tree";
 export { checkTuck } from "./ops/tuck";
+
+export { boxFor, firstShown } from "./fit/resolve";

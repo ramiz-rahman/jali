@@ -100,7 +100,7 @@ The reading direction an instance lays its panes out in (`createJali({ dir })`, 
 
 </Entry>
 
-<Entry name="Overlay" kind="type" from="jali-layout" signature={`interface Overlay { tucks; folds; shown; hidden? }`} compact>
+<Entry name="Overlay" kind="type" from="jali-layout" signature={`interface Overlay { tucks; folds; shown; hidden?; floats? }`} compact>
 
 What sits on top of the tree. Written by the operations; read it, don't write it.
 
@@ -109,6 +109,7 @@ What sits on top of the tree. Written by the operations; read it, don't write it
 <Param name="folds" type="NodeId[]" required>Slots folded for room, in order. The ids are opaque.</Param>
 <Param name="shown" type="Record<NodeId, NodeId>" required>The chosen tab of each folded or tucked group, keyed by the group's home pane.</Param>
 <Param name="hidden" type="NodeId[]">Panes taken off screen with no tab and no slot (a curated page's views in the tabs).</Param>
+<Param name="floats" type="(Rect & { pane: NodeId })[]">Floating pane rectangles in workspace pixels. Each retains a vacant slot in hidden until docked.</Param>
 </Params>
 
 </Entry>

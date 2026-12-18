@@ -111,6 +111,18 @@ rename(options: Rename): Feature
 
 Renaming a pane in place: double-click or F2 on a tab, or on a lone pane's title, opens a field there, and **Rename pane** is in ⌘K and the tab's menu. `run(pane, text)` saves the name in your app, which then shows it (`useTitle`); return `false`, throw or reject to keep the field open. `can(pane)` says which panes may be renamed (default: all). See [`Rename`](core/types.md#rename).
 
+### floats
+
+*function*, from `jali-layout/floats`
+
+```ts
+floats(): Feature
+```
+
+In development, add `floats()` to the features of a free layout and import `jali-layout/floats.css`. Select **Float** on a pane, leaving at least one tile in place. The other panes expand into its slot. Drag **Move** or **Resize**, or focus either button and use the arrows. Hold Shift for one pixel. Press Escape to cancel a drag. Drag **Move** to a workspace edge or activate **Dock** to return the pane. A tab lifted from a stack returns beside its group.
+
+The layout stores each rectangle. Use `urlSync()` for shared links and Back, or `persistLayout()` for local preferences. Narrow screens show the active floating pane as a sheet. Try [Review desk](https://jali.ramizrahman.com/apps/data-studio/agents.html).
+
 ### popOut
 
 *function*, from `jali-layout/pop-out`

@@ -3,6 +3,7 @@
  * about the object it shows (its own state, a list's selection) tied to that object: a pane id alone is reused after
  * a close, comes back with an undo, and names another object after a reload.
  */
+import { record as plain } from "../layout/codec/values";
 import type { Layout, NodeId, ObjectRef, PaneNode } from "../layout/types";
 import * as core from "../layout/engine";
 import type { PaneKinds } from "../kinds/registry";
@@ -62,9 +63,6 @@ interface PaneRecord {
   by?: string;
 }
 type PaneRecords = Record<NodeId, PaneRecord>;
-
-const plain = (v: unknown): v is Record<string, unknown> =>
-  !!v && typeof v === "object" && !Array.isArray(v);
 
 /** The records stored, each checked: anything that isn't a record of an object, values and a time is left out. */
 function readRecords(storage: StoragePort): PaneRecords {

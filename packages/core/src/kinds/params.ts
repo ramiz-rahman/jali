@@ -2,6 +2,7 @@
  * A kind's params: the types an app declares them with (`String`, `optional`, `appOnly`, `oneOf`, a standard
  * schema), and reading a ref's params with them.
  */
+import { plain as isValue } from "../layout/codec/values";
 import { own } from "../own";
 import { isStandardSchema, type StandardSchemaV1 } from "../standard-schema";
 
@@ -153,9 +154,6 @@ export interface ParamProblem {
   value?: ParamValue;
 }
 
-export const isValue = (v: unknown): v is ParamValue =>
-  typeof v === "string" || typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v));
-
 /** A number, or text that reads as one. */
 function readNumber(value: ParamValue): number | undefined {
   const n =
@@ -282,3 +280,5 @@ export const asText = (params: Params) =>
       .sort()
       .map((k) => [k, String(params[k])]),
   );
+
+export { isValue };

@@ -31,7 +31,7 @@ export function arrive(
   // shows it, not the first in the tree, which may be behind a tab. Fitted without a focus, so a reload at the same
   // size shows what the link's writer saw.
   if (!kept) {
-    const first = core.resolve(fitted, view, ctx).panes.find((b) => !b.hidden)?.id ?? panes[0]?.id;
+    const first = core.firstShown(fitted, view, ctx) ?? panes[0]?.id;
     if (first) view.focused = first;
   }
   // The lists' selections agree with the followers the layout brings (or start on them); the layout stays as it came.

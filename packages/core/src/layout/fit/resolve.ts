@@ -306,7 +306,7 @@ function addShelf(result: ResolvedLayout, layout: Layout, folded: ReadonlySet<st
  *  cover the rest: a zoom on one that is off screen (hidden) is ignored. */
 function zoomIn(d: Drawing, root: Projected, zoomed: string | undefined): void {
   const { result, fit } = d;
-  const zoom = result.panes.find((p) => p.id === zoomed);
+  const zoom = boxFor(result, zoomed);
   const selected = zoom && allPanes(root).find((p) => p.id === zoom.id);
   if (!zoom || !selected) return;
   for (const p of result.panes)
@@ -344,3 +344,11 @@ export function resolve(layout: Layout, view: ViewState, ctx: LayoutContext): Re
   if (view.zoomed) zoomIn(d, root, view.zoomed);
   return d.result;
 }
+
+/** Locate a rendered box, including one behind a tab. */
+export const boxFor = (resolved: ResolvedLayout, id: string | undefined) =>
+  resolved.panes.find((b) => b.id === id);
+
+/** First visible pane after applying the tree's active tabs and overlay. */
+export const firstShown = (layout: Layout, view: ViewState, ctx: LayoutContext) =>
+  resolve(layout, view, ctx).panes.find((b) => !b.hidden)?.id;

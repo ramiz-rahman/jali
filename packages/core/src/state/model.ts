@@ -255,7 +255,7 @@ export function buildModel({
     visible: shown(resolved),
     flatVisible: shown(flat),
     shownWith(id) {
-      const box = flat.panes.find((b) => b.id === id);
+      const box = core.boxFor(flat, id);
       return (
         (box?.hidden &&
           box.stackId &&

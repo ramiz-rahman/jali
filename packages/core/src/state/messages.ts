@@ -10,12 +10,13 @@
 import type { Edge } from "../layout/types";
 import type { PaneActivity } from "../kinds/define";
 import type { ParamProblem } from "../kinds/params";
-import type { Platform } from "../commands/format";
+import { ENGLISH, altClick } from "../commands/format";
 import type { Env } from "../env";
 import type { Toast } from "./commit/outcome";
 import { pageEn } from "../page/messages";
 import {
   chooserEn,
+  floatsEn,
   docksEn,
   paletteEn,
   popOutEn,
@@ -239,23 +240,13 @@ const commandGroups = {
 };
 
 /** Words in key labels ("Ctrl+Shift+Esc", "Alt-click"). Mac symbols (⌘ ⌥ ⇧ ↵ ←) are not words and stay. */
-const keys = {
-  ctrl: "Ctrl",
-  alt: "Alt",
-  shift: "Shift",
-  escape: "Esc",
-  space: "Space",
-  left: "Left",
-  right: "Right",
-  up: "Up",
-  down: "Down",
-  /** Click with Alt held: "⌥-click" on a Mac, "Alt-click" elsewhere. */
-  altClick: (platform: Platform) => (platform === "mac" ? "⌥-click" : "Alt-click"),
+const keys = /* @__PURE__ */ Object.assign({}, ENGLISH, {
+  altClick,
   /** A command bound to more than one key: "⌘K ⌘M or ⇧⌘↵". */
   alternatives: (keys: string[]) => keys.join(" or "),
   /** A tooltip with its shortcut: "Put back · ⌘K ⌘]". `keys` is "" when the command is unbound. */
   withKeys: (label: string, keys: string) => (keys ? `${label} · ${keys}` : label),
-};
+});
 
 /** "Discard unsaved changes?" */
 const confirmDiscard = {
@@ -479,6 +470,7 @@ const withAreas = <B extends object, M extends object>(base: B, more: M): B & M 
 export const en = /* @__PURE__ */ [
   pageEn,
   shelfEn,
+  floatsEn,
   docksEn,
   urlSyncEn,
   paletteEn,
@@ -489,6 +481,7 @@ export const en = /* @__PURE__ */ [
 ].reduce<object>(withAreas, baseEn) as typeof baseEn &
   typeof pageEn &
   typeof shelfEn &
+  typeof floatsEn &
   typeof docksEn &
   typeof urlSyncEn &
   typeof paletteEn &

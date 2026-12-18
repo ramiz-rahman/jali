@@ -5,7 +5,7 @@ import { activate, clone, find, map, nodes, parent, remove, unzoom, noFocus } fr
 import { beside, tab } from "../tree/insert";
 import { focus, directionalCandidates } from "./focus";
 import { fitLayout } from "../fit/refit";
-import { resolve } from "../fit/resolve";
+import { resolve, boxFor } from "../fit/resolve";
 import { forget } from "../fit/overlay";
 import { holdGeometry } from "../fit/hold";
 import { treeSide } from "../geometry/direction";
@@ -115,7 +115,7 @@ export function moveDirection(
   // In a row that scrolls, directions are judged as on screen with the pane in view: the strip scrolled to show it.
   // Along its content, the last pane of a week sits far right of the map beside the strip, never left of it.
   const strip = resolved.scrollers.find((s) => s.paneIds.includes(pane));
-  const box = strip && resolved.panes.find((b) => b.id === pane);
+  const box = strip && boxFor(resolved, pane);
   if (strip && box)
     resolved = scrolled(
       resolved,

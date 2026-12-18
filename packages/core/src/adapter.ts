@@ -24,7 +24,7 @@ export { type ChooserState, type DndState, type DockHold, type UiState } from ".
 export { type Model, type ModelGeometry, type TuckedEntry } from "./state/model";
 export { PANE_CAP_UI, resolveTheme } from "./state/settings";
 export { dropText } from "./state/messages";
-export { shelfEn } from "./state/feature-messages";
+export { shelfEn, floatsEn } from "./state/feature-messages";
 export { objectKey } from "./state/pane-state";
 
 // ---------- actions: the engine's steps, and what the chrome asks of them ----------
