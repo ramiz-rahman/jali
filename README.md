@@ -23,11 +23,14 @@ import "jali-layout/styles.css";
 const note = definePane("note", {
   params: { id: Number },
   title: ({ id }) => `Note ${id}`,
-  Component: ({ params, openBeside }) => (
-    <button onClick={() => openBeside(note({ id: params.id + 1 }))}>
-      Open note {params.id + 1}
-    </button>
-  ),
+  Component({ params, openBeside }) {
+    const next = params.id + 1;
+    return (
+      <div className="note">
+        <button onClick={() => openBeside(note({ id: next }))}>Open note {next}</button>
+      </div>
+    );
+  },
 });
 
 const jali = createJali({

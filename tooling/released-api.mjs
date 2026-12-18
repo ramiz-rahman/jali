@@ -12,13 +12,17 @@ function exportsOf(path) {
   const { program, errors } = parseSync("package.d.ts", code);
   if (errors.length) throw new Error(errors[0].message);
   for (const node of program.body) {
-    if (node.type !== "ExportNamedDeclaration") continue;
-    for (const spec of node.specifiers) names.add(spec.exported.name);
-    const decl = node.declaration;
-    if (decl?.id) names.add(decl.id.name);
-    for (const binding of decl?.declarations ?? []) names.add(binding.id.name);
+    if (node.type === "ExportNamedDeclaration") addExports(names, node);
   }
   return [...names].sort();
+}
+function addExports(names, node) {
+  node.specifiers.forEach((spec) => names.add(spec.exported.name));
+  const decl = node.declaration;
+  if (!decl) return;
+  if (decl.id) names.add(decl.id.name);
+  if (decl.type === "VariableDeclaration")
+    decl.declarations.forEach((binding) => names.add(binding.id.name));
 }
 const entries = Object.fromEntries(
   Object.entries(pkg.exports).map(([key, value]) => [

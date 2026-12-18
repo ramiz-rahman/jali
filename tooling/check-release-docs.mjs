@@ -14,7 +14,7 @@ export function checkReleaseDocs(root, pages) {
         throw new Error(path + " differs from quickstart/" + file);
     }
   }
-  for (const page of pages) checkPage(page);
+  pages.forEach(checkPage);
   checkImports(readFileSync(join(samples, "complete.tsx"), "utf8"), "quickstart", false);
 }
 function checkPage(page) {
@@ -28,24 +28,21 @@ function checkPage(page) {
     checkImports(readFileSync(join(dirname(page), file), "utf8"), page, preview);
 }
 function checkImports(code, page, preview) {
-  for (const item of parseSync("sample.tsx", code).program.body) {
-    if (item.type !== "ImportDeclaration") continue;
+  const imports = parseSync("sample.tsx", code).program.body.filter(
+    (item) => item.type === "ImportDeclaration" && /^jali-layout(?:\/|$)/.test(item.source.value),
+  );
+  for (const item of imports) {
     const name = item.source.value;
-    if (!/^jali-layout(?:\/|$)/.test(name)) continue;
-    const names = release.entries[name];
-    const missing = item.specifiers.find(
-      (s) => s.type === "ImportSpecifier" && !names?.includes(s.imported.name),
-    );
-    if (!preview && (!names || missing))
-      throw new Error(
-        page +
-          " imports " +
-          name +
-          " " +
-          (missing?.imported.name ?? "") +
-          " outside " +
-          release.version +
-          ". Mark unreleased examples.",
-      );
+
+    if (preview && /^jali-layout\/(?:lite|docks)(?:\.css)?$/.test(name)) continue;
+    checkEntry(item, name, page);
+  }
+}
+function checkEntry(item, name, page) {
+  const names = release.entries[name];
+  if (!names) throw new Error(page + " imports " + name + " outside " + release.version);
+  for (const spec of item.specifiers.filter((s) => s.type === "ImportSpecifier")) {
+    if (!names.includes(spec.imported.name))
+      throw new Error(page + " imports " + spec.imported.name + " outside " + release.version);
   }
 }
