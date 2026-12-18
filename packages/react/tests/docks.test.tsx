@@ -5,7 +5,7 @@
  */
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryStorage, pane, row, type Feature } from "@jali/core";
 import { popOutFeature, storeOf, type FloatingWindow } from "@jali/core/adapter";
 import {
@@ -114,6 +114,35 @@ function renderWorkspace(size = { width: 1200, height: 800 }) {
 }
 
 describe("React docks", () => {
+  it("moves focus out of the desk when a dock becomes a modal sheet", () => {
+    const { jali, container } = renderWorkspace();
+    act(() => {
+      jali.docks.open("assistant");
+    });
+    const pane = container.querySelector<HTMLElement>('section[data-pane="w1"]')!;
+    act(() => pane.focus());
+    expect(jali.get().view.focused).toBe("w1");
+    act(() => storeOf(jali).set({ area: { width: 410, height: 700 } }));
+    const sheet = screen.getByRole("dialog", { name: "Assistant" });
+    expect(sheet.contains(document.activeElement)).toBe(true);
+    expect(jali.get().view.focused).toBe("assistant");
+  });
+  it("enters the sheet on an initial phone mount", () => {
+    // jsdom has no layout. Keep the first browser measurement at phone size.
+    const width = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(390);
+    const height = vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(720);
+    try {
+      const jali = make({ width: 390, height: 720 });
+      jali.docks.open("assistant");
+      render(<JaliRoot jali={jali} />);
+      expect(
+        screen.getByRole("dialog", { name: "Assistant" }).contains(document.activeElement),
+      ).toBe(true);
+    } finally {
+      width.mockRestore();
+      height.mockRestore();
+    }
+  });
   it("renders a complementary dock aside, supports pane hooks, and keeps local state across place moves", () => {
     const { jali, container } = renderWorkspace();
 
