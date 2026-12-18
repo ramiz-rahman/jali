@@ -138,7 +138,6 @@ test.describe("curated page with docks (loan-review)", () => {
       await app.stable();
       await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
       const notes = page.locator('aside.jali-dock[data-pane="notes"]');
-      const overview = page.locator('section[data-pane="overview"]');
       const layout = page.locator(".jali-layout");
       await expect(notes).toBeVisible();
       await expect(notes).toHaveAttribute("data-dock", "right");
@@ -146,9 +145,18 @@ test.describe("curated page with docks (loan-review)", () => {
       // Check the part of the pane actually visible inside `.jali-layout` whatever the dock's place.
       const checkVisible = async (label: string, expectedEdge: "right" | "bottom") => {
         await expect(layout, `no onePane at ${label}`).not.toHaveClass(/is-one-pane/);
-        const place = await notes.getAttribute("data-dock");
-        const oBox = (await overview.boundingBox())!;
-        const lBox = (await layout.boundingBox())!;
+        // Dock placement can change in the resize observer. Read it and all three boxes
+        // in one frame, or a right edge can be compared to a later floating window.
+        const { place, oBox, lBox, nBox } = await notes.evaluate((dock) => ({
+          place: dock.getAttribute("data-dock"),
+          oBox: document
+            .querySelector('section[data-pane="overview"]')!
+            .getBoundingClientRect()
+            .toJSON() as DOMRect,
+          lBox: document.querySelector(".jali-layout")!.getBoundingClientRect().toJSON() as DOMRect,
+          nBox: dock.getBoundingClientRect().toJSON() as DOMRect,
+        }));
+        expect(place).toBeTruthy();
         const visibleW =
           Math.min(oBox.x + oBox.width, lBox.x + lBox.width) - Math.max(oBox.x, lBox.x);
         const visibleH =
@@ -159,7 +167,6 @@ test.describe("curated page with docks (loan-review)", () => {
           lBox.y + lBox.height + 1,
         );
         if (place === expectedEdge) {
-          const nBox = (await notes.boundingBox())!;
           const gap =
             expectedEdge === "right"
               ? Math.round(nBox.x - (oBox.x + oBox.width))
