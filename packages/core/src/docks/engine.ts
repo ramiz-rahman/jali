@@ -441,6 +441,11 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       (def) => ({ msg: `${dockTitle(x.env, x.s, def)} opened`, view: { focused: id }, focus: id }),
     );
 
+  const priorPane = (x: Snapshot, id: NodeId) =>
+    x.s.view.focusHistory.find((p) => p !== id && x.m.visible.includes(p)) ??
+    x.m.visible[0] ??
+    x.m.panes[0]?.id;
+
   const closeView = (x: Snapshot, id: NodeId, docks: DocksState) => {
     const view: Partial<UiState["view"]> = {};
     let focus: NodeId | undefined;
@@ -449,10 +454,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       // Back to the pane the person was in before the dock took focus (opening a dock sets `focused` only, so the
       // history still starts with it), as closing a layout pane does; else the first on screen.
       focus =
-        (sheet ? resolveFor({ ...x.s, docks }, x.env).sheet?.id : undefined) ??
-        x.s.view.focusHistory.find((p) => p !== id && x.m.visible.includes(p)) ??
-        x.m.visible[0] ??
-        x.m.panes[0]?.id;
+        (sheet ? resolveFor({ ...x.s, docks }, x.env).sheet?.id : undefined) ?? priorPane(x, id);
       view.focused = focus;
     }
     if (x.s.view.zoomed === id) view.zoomed = undefined;

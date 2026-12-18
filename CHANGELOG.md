@@ -16,6 +16,10 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ### Fixes
 
+- Opening or replacing a layout respects the active tab, and F6 can leave a maximised pane. Back and Forward work after startup and paired router writes.
+- Docks restore focus and pop-out content when closed. A size change keeps full screen active. Phone sheets keep keyboard focus inside, and dock measurements wait for hydration.
+- Keyboard activation still works after dragging a page tab. Double-clicking a tab leaves the pane size alone. Shelf controls and primary buttons show keyboard focus, and toast announcements use persistent live regions.
+
 - Large workspaces do less work when folding and resizing panes. Background tabs keep their content mounted and build header actions when revealed.
 - The focused pane stays visible after closing a background tab, tucking or moving a pane, or restoring a workspace from zero height.
 
