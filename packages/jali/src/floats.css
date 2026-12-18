@@ -1,0 +1,39 @@
+@layer jali {
+  .jali-float-tools {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 8px;
+    background: var(--jali-surface);
+  }
+  .jali-float-tools button {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--jali-border);
+    border-radius: 5px;
+    min-height: 28px;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .jali-float-tools button:nth-child(2) {
+    cursor: move;
+  }
+  .jali-float-tools button:nth-child(3) {
+    cursor: nwse-resize;
+  }
+  .jali-pane:has(> .jali-float-tools[data-floating]) {
+    z-index: 12;
+    box-shadow: 0 10px 34px #0003;
+  }
+  .jali-pane.is-focused:has(> .jali-float-tools[data-floating]) {
+    z-index: 13;
+    outline: 2px solid var(--jali-accent);
+  }
+  .jali-pane:has(> .jali-float-tools[data-sheet="true"]) {
+    top: 8% !important;
+    height: 92% !important;
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 0 0 100vmax #0004;
+  }
+}

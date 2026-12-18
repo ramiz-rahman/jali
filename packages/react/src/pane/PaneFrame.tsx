@@ -14,6 +14,7 @@ import { useCan, useUi } from "../state/select";
 import { useStore, type ReactJaliStore } from "../state/context";
 import { DropZoneLabel } from "../workspace/DropIndicator";
 import { FollowControl, NotInResults } from "./FollowControl";
+import { partOf } from "../features/feature-parts";
 import { PaneHeader } from "./PaneHeader";
 import { PaneTitle } from "./PaneTitle";
 import { TabStrip } from "../tabs/TabStrip";
@@ -215,6 +216,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
     const { role, origin, boundary, badge } = usePagePlace(store, node);
     const named = useWorkspaceLabel();
     const full = useFullScreen(node.id, hidden);
+    const FloatControls = partOf(store.env, "floatControls");
     const dom = store.dom.id;
     const enter = focusOnEnter(store, node.id);
 
@@ -252,6 +254,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
         className={paneClass(frame, chrome, full, isDragged, dropTarget)}
         style={paneStyle(frame, full)}
       >
+        {FloatControls && <FloatControls pane={node.id} />}
         <FrameContext.Provider value={value}>
           <PaneHeader>
             {group ? <GroupLead group={group} /> : <PaneTitle role={!!role} badge={badge} />}

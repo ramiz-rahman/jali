@@ -32,6 +32,7 @@ const ENTRIES = [
   "pop-out",
   "pressed",
   "docks",
+  "floats",
   "features",
 ];
 const FRAMEWORK_FREE = new Set([

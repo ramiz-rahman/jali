@@ -282,6 +282,7 @@ export function forget(layout: Layout, ids: readonly string[]): void {
     shown: Object.fromEntries(
       Object.entries(o.shown).filter(([home, pane]) => !gone.has(home) && !gone.has(pane)),
     ),
+    ...(o.floats ? { floats: o.floats.filter((f) => !gone.has(f.pane)) } : {}),
     hidden: o.hidden?.filter((id) => !gone.has(id)),
   });
   delete layout.overlay;

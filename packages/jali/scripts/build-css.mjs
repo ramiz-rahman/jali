@@ -9,4 +9,5 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 execFileSync(process.execPath, [join(root, "../react/scripts/build-css.mjs"), join(root, "dist")], {
   stdio: "inherit",
 });
+copyFileSync(join(root, "src/floats.css"), join(root, "dist/floats.css"));
 copyFileSync(join(root, "src/lite.css"), join(root, "dist/lite.css"));

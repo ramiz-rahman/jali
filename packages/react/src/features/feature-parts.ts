@@ -11,6 +11,7 @@ import { partsReader } from "@jali/core/adapter";
 import type { FloatingWindow } from "@jali/core/adapter";
 
 export interface ReactParts {
+  floatControls: ComponentType<{ pane: NodeId }>;
   /** ⌘K's palette (`palette()`). */
   palette: ComponentType;
   /** The settings panel (`settings()`); `<JaliRoot settingsExtra>` is its children. */

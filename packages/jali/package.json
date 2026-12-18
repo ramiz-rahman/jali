@@ -135,6 +135,12 @@
       "import": "./dist/docks.js",
       "default": "./dist/docks.js"
     },
+    "./floats": {
+      "source": "./src/floats.ts",
+      "types": "./dist/floats.d.ts",
+      "import": "./dist/floats.js",
+      "default": "./dist/floats.js"
+    },
     "./features": {
       "source": "./src/features.ts",
       "types": "./dist/features.d.ts",
@@ -180,6 +186,11 @@
       "source": "./src/docks.css",
       "style": "./src/docks.css",
       "default": "./dist/docks.css"
+    },
+    "./floats.css": {
+      "source": "./src/floats.css",
+      "style": "./src/floats.css",
+      "default": "./dist/floats.css"
     },
     "./theme.css": {
       "source": "./src/theme.css",
@@ -275,6 +286,11 @@
         "import": "./dist/docks.js",
         "default": "./dist/docks.js"
       },
+      "./floats": {
+        "types": "./dist/floats.d.ts",
+        "import": "./dist/floats.js",
+        "default": "./dist/floats.js"
+      },
       "./features": {
         "types": "./dist/features.d.ts",
         "import": "./dist/features.js",
@@ -311,6 +327,10 @@
       "./docks.css": {
         "style": "./dist/docks.css",
         "default": "./dist/docks.css"
+      },
+      "./floats.css": {
+        "style": "./dist/floats.css",
+        "default": "./dist/floats.css"
       },
       "./theme.css": {
         "style": "./dist/theme.css",

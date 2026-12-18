@@ -36,6 +36,7 @@ export {
   type StepArgs,
   type StepName,
 } from "./actions";
+export { allows } from "./actions/allow";
 export { openPaneFor } from "./actions/open";
 export { mergeTargets, type MergeTarget } from "./actions/merge-targets";
 export { tuckHome } from "./actions/tuck";
