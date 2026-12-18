@@ -450,7 +450,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     const view: Partial<UiState["view"]> = {};
     let focus: NodeId | undefined;
     const sheet = x.m.docks?.sheet;
-    if (x.s.view.focused === id || sheet?.id === id) {
+    if ((sheet ? sheet.id : x.s.view.focused) === id) {
       // Back to the pane the person was in before the dock took focus (opening a dock sets `focused` only, so the
       // history still starts with it), as closing a layout pane does; else the first on screen.
       focus =
@@ -478,9 +478,10 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     });
   };
 
+  let generation = 0;
   const popSeq = new Map<NodeId, number>();
   const bumpPop = (store: JaliStore, id: NodeId, closeWin = false): number => {
-    const next = (popSeq.get(id) ?? 0) + 1;
+    const next = ++generation;
     popSeq.set(id, next);
     if (closeWin) {
       const pop = serviceOf(store.env, "popOutWindow");
@@ -710,6 +711,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       const p = a.byId[def.id];
       const n = b.byId[def.id];
       if (!p || !n) continue;
+      if (p.open && !n.open) popSeq.delete(def.id);
       const pPlace: DockPlace = p.poppedOut ? "out" : p.at;
       const nPlace: DockPlace = n.poppedOut ? "out" : n.at;
       if (p.open !== n.open || pPlace !== nPlace) {

@@ -280,6 +280,33 @@ describe("Pop out, the workspace's own window", () => {
     expect(open()).toHaveLength(0);
   });
 
+  it("brings an open dock back when the root unmounts", async () => {
+    const jali = createJali({
+      panes: [note],
+      layout: row(pane(note({ n: 1 }))),
+      features: [
+        docks([
+          dock("helper", note({ n: 2 }), { at: "right", places: ["right", "out"], open: true }),
+        ]),
+        popOut(),
+      ],
+      storage: memoryStorage(),
+      size: { width: 1200, height: 800 },
+      moveFocus: false,
+    });
+    const first = render(<JaliRoot jali={jali} />);
+    await act(async () => {
+      jali.docks.move("helper", "out");
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(open()).toHaveLength(1);
+    first.unmount();
+    expect(open()).toHaveLength(0);
+    expect(jali.docks.get("helper")?.poppedOut).toBe(false);
+    render(<JaliRoot jali={jali} />);
+    expect(jali.docks.get("helper")?.place).not.toBe("out");
+  });
+
   it("pops out a closed dock: it opens in the window, as moving it to an edge opens it", async () => {
     const jali = createJali({
       panes: [note],
