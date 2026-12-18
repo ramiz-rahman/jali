@@ -854,6 +854,12 @@ function usePageArea(
   return ref;
 }
 
+function enterSheet(store: JaliStore, id: NodeId) {
+  const sheet = store.dom.pane(id);
+  if (sheet && !sheet.contains(sheet.ownerDocument.activeElement))
+    sheet.focus({ preventScroll: true });
+}
+
 /** Wraps the whole page (curated page or free layout) so docks sit around Rail, Header, PageTabs and Panes. */
 export function DockFrame({ children }: { children: ReactNode }) {
   const store = useStore();
@@ -869,7 +875,13 @@ export function DockFrame({ children }: { children: ReactNode }) {
     : "";
   const frameRef = usePageArea(store, isPage, insetKey, pageItem, docksState);
   const covered = !!m.docks?.zoomed || dockFull;
-  const contentRef = useInert(covered || !!m.docks?.sheet);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const sheet = m.docks?.sheet?.id;
+  useIsomorphicLayoutEffect(() => {
+    const content = contentRef.current!;
+    if (sheet) enterSheet(store, sheet);
+    content.inert = covered || !!sheet;
+  }, [store, sheet, covered]);
   return (
     <div ref={frameRef} className="jali-dock-frame" data-full-screen={flag(!!fullScreen)}>
       <div
