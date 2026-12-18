@@ -7,6 +7,7 @@ export { definePage } from "./page/define";
 export { type Page, type PageView } from "./define";
 export { chooser, palette, settings } from "./features/dialogs";
 export { rename } from "./features/rename";
+export { floats } from "./features/floats";
 export { popOut } from "./features/pop-out";
 export { pressed } from "./features/pressed";
 export {

@@ -81,6 +81,8 @@ export interface Overlay {
   shown: Record<NodeId, NodeId>;
   /** Panes taken off screen entirely (no tab, no slot); their neighbours absorb the space. Showing drops the id. */
   hidden?: NodeId[] | undefined;
+  /** Floating panes keep their vacant slots in hidden. Rectangles use workspace pixels. */
+  floats?: (Rect & { pane: NodeId })[] | undefined;
 }
 export interface Layout {
   version: 1;

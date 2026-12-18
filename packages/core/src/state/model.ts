@@ -1,3 +1,4 @@
+import { serviceOf } from "../features/feature";
 import { sameList } from "./equal";
 /**
  * One derived Model: what is on screen, what is in each group, what is tucked. Every component and action
@@ -155,13 +156,25 @@ export interface ModelInput {
 const indexById = <T extends { id: NodeId }>(items?: readonly T[]) =>
   new Map(items?.map((item) => [item.id, item]));
 
-function resolveViews(layout: Layout, view: ViewState, ctx: LayoutContext, docks?: DocksLayout) {
+function resolveViews(
+  layout: Layout,
+  view: ViewState,
+  ctx: LayoutContext,
+  env: Env,
+  docks?: DocksLayout,
+) {
   const lv = docks?.zoomed ? core.tree.unzoom(view) : view;
-  const content = core.resolve(layout, lv, ctx);
+  const position = layout.overlay?.floats && serviceOf(env, "positionFloats");
+  const project = (v: ViewState) => {
+    const boxes = core.resolve(layout, v, ctx);
+    position?.(layout, v, ctx, boxes);
+    return boxes;
+  };
+  const content = project(lv);
   const offsets = lv.scroll ?? {};
   const resolved = core.scrolled(content, offsets, ctx.dir);
   const flat = lv.zoomed
-    ? core.scrolled(core.resolve(layout, core.tree.unzoom(lv), ctx), offsets, ctx.dir)
+    ? core.scrolled(project(core.tree.unzoom(lv)), offsets, ctx.dir)
     : resolved;
   return { content, resolved, flat };
 }
@@ -177,7 +190,7 @@ export function buildModel({
   hinge,
   docks,
 }: ModelInput): Model {
-  const { content, resolved, flat } = resolveViews(layout, view, ctx, docks);
+  const { content, resolved, flat } = resolveViews(layout, view, ctx, env, docks);
   const outOfView = new Set(
     resolved.panes
       .filter((b) => b.clip && !b.hidden && !core.inWindow(b.rect, b.clip))

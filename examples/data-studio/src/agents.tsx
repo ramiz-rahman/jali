@@ -10,6 +10,8 @@ import {
   useJaliState,
   type PaneProps,
 } from "jali-layout/react";
+import { floats } from "jali-layout/floats";
+import "jali-layout/floats.css";
 import { palette } from "jali-layout/palette";
 import { urlSync } from "jali-layout/url";
 import "jali-layout/base.css";
@@ -101,7 +103,7 @@ const jali = createJali({
       pane(chat({ session }), { id: session.toLowerCase() }),
     ),
   ),
-  features: [palette(), urlSync()],
+  features: [palette(), urlSync(), floats()],
 });
 function Status() {
   const count = useJaliState(

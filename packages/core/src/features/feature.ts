@@ -34,6 +34,7 @@ export type FeatureId =
   | "settings"
   | "chooser"
   | "rename"
+  | "floats"
   | "popOut"
   | "pressed"
   | "docks";
@@ -53,6 +54,12 @@ export interface Feature {
 
 /** What features give the core itself, by name: each typed, so the core calls a service it knows the shape of. */
 export interface FeatureServices {
+  readonly positionFloats?: (
+    layout: import("../layout/types").Layout,
+    view: import("../layout/types").ViewState,
+    ctx: import("../layout/types").LayoutContext,
+    boxes: import("../layout/types").ResolvedLayout,
+  ) => void;
   /** Restore a free layout from a link, including the app's private parameters. */
   readonly arrive?: { run: typeof import("../url/arrive").arrive };
   /** Open the chooser on an app's items. */

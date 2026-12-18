@@ -164,6 +164,15 @@ const overlayId = (v: unknown) =>
   (typeof v === "string" && v.startsWith(AUTO_PREFIX) && nodeId(v.slice(AUTO_PREFIX.length)));
 
 /** An overlay's lists, with no more entries than the tree may hold (`cap`). */
+function floatRecord(v: unknown) {
+  return (
+    record(v) &&
+    overlayId(v.pane) &&
+    [v.x, v.y, v.width, v.height].every(Number.isFinite) &&
+    Number(v.width) > 0 &&
+    Number(v.height) > 0
+  );
+}
 const overlayChecks = (cap: number): readonly Check[] => [
   [
     (o) => !Array.isArray(o.folds) || o.folds.length > cap || !o.folds.every(overlayId),
@@ -175,6 +184,12 @@ const overlayChecks = (cap: number): readonly Check[] => [
       Object.keys(o.shown).length > cap ||
       !Object.entries(o.shown).every(([k, v]) => overlayId(k) && overlayId(v)),
     "shown must map ids to ids",
+  ],
+  [
+    (o) =>
+      o.floats !== undefined &&
+      (!Array.isArray(o.floats) || o.floats.length > cap || !o.floats.every(floatRecord)),
+    "invalid floats",
   ],
   [(o) => o.hidden !== undefined && !distinctIds(o.hidden, cap), "hidden must be distinct ids"],
 ];
