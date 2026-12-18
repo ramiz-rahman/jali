@@ -7,6 +7,7 @@
  *   pnpm bombadil                                   # the six example apps, 10 minutes each
  *   pnpm bombadil trips netrunner --minutes 3
  *   pnpm bombadil minimal --minutes 1 --headed      # watch it
+ *   pnpm bombadil lite                              # Jali Lite (Data Studio's lite.html), with its own spec
  *   pnpm bombadil trace test-results/bombadil/trips/trace.bin --state 120..125 --screenshots shots
  *
  * Options: `--minutes N` per app (10), `--headed` to show the browser, `--report-only` to exit 0 when properties were
@@ -42,6 +43,14 @@ import { parseArgs } from "node:util";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SPEC = join(ROOT, "tooling/bombadil/jali.spec.ts");
+/** A target that isn't an example's main page: the example that serves it, the page, and its spec. */
+const PAGES = {
+  lite: {
+    example: "data-studio",
+    path: "lite.html",
+    spec: join(ROOT, "tooling/bombadil/lite.spec.ts"),
+  },
+};
 const OUT = join(ROOT, "test-results/bombadil");
 
 const VERSION = "0.8.1";
@@ -58,7 +67,7 @@ const BINARY = {
 
 /** What runs with no app named: the six example apps. The others run by name. */
 const APPS = ["data-studio", "loan-review", "markets", "studio", "trips", "netrunner"];
-const ALSO = ["minimal", "own-icons"];
+const ALSO = ["minimal", "own-icons", ...Object.keys(PAGES)];
 
 /** A synthetic chord isn't a real key press: some of its focus losses don't happen with real keys. */
 const REPLAY_FIRST = new Set(["chordsKeepFocus"]);
@@ -191,7 +200,7 @@ function typecheck() {
     cwd: ROOT,
     stdio: "inherit",
   });
-  if (tsc.status !== 0) fail("tooling/bombadil/jali.spec.ts doesn't typecheck");
+  if (tsc.status !== 0) fail("a spec in tooling/bombadil doesn't typecheck");
 }
 
 function findChrome() {
@@ -272,16 +281,17 @@ async function explore(app) {
   const dir = join(OUT, app);
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
-  const url = `http://localhost:${await freePort()}/`;
+  const { example, path, spec } = PAGES[app] ?? { example: app, path: "", spec: SPEC };
+  const url = `http://localhost:${await freePort()}/${path}`;
   console.log(`\nbombadil: ${app} for ${options.minutes} min on ${url}`);
   // The app's own dev server on a free port, strictly, as the e2e suites start theirs (e2e/fixtures/server.ts).
   const server = start(
     join(ROOT, "node_modules/.bin/vp"),
-    ["dev", `examples/${app}`, "--port", new URL(url).port, "--strictPort"],
+    ["dev", `examples/${example}`, "--port", new URL(url).port, "--strictPort"],
     join(dir, "server.log"),
   );
   current = server;
-  const code = (await serving(url, server)) ? await runBombadil(app, dir, url) : undefined;
+  const code = (await serving(url, server)) ? await runBombadil(app, dir, url, spec) : undefined;
   server.stop();
   await server.exited;
   current = undefined;
@@ -304,9 +314,9 @@ async function serving(url, server) {
 }
 
 /** Bombadil's exit code: 0 when every property held, 2 when one didn't, anything else when the run went wrong. */
-async function runBombadil(app, dir, url) {
+async function runBombadil(app, dir, url, spec) {
   const log = join(dir, "log.txt");
-  const run = start(bin, bombadilArgs(dir, url), log, { ...process.env, CHROME: wrapper });
+  const run = start(bin, bombadilArgs(dir, url, spec), log, { ...process.env, CHROME: wrapper });
   const server = current;
   current = { stop: () => (run.stop(), server.stop()) };
   const tick = progress(app, log);
@@ -315,7 +325,7 @@ async function runBombadil(app, dir, url) {
   return code;
 }
 
-function bombadilArgs(dir, url) {
+function bombadilArgs(dir, url, spec) {
   const window = ["--width", "1440", "--height", "900"];
   const time = ["--time-limit", `${options.minutes}m`];
   const headless = options.headed ? [] : ["--headless"];
@@ -328,7 +338,7 @@ function bombadilArgs(dir, url) {
     "--output-path",
     join(dir, "trace.bin"),
     url,
-    SPEC,
+    spec,
   ];
 }
 

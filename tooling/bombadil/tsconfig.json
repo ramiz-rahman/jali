@@ -5,6 +5,6 @@
   "compilerOptions": {
     "types": []
   },
-  "include": ["jali.spec.ts"],
+  "include": ["jali.spec.ts", "lite.spec.ts"],
   "exclude": []
 }
