@@ -119,7 +119,7 @@ export function PageTabs() {
                 ghost(false);
               }}
               onClick={(e) => {
-                if (drag.current?.dragged()) return;
+                if (e.detail && drag.current?.dragged()) return;
                 if (e.altKey) {
                   store.set({ ghost: null });
                   actions.showViewBeside(r.id);

@@ -13,6 +13,7 @@ import {
 } from "@jali/core/adapter";
 import {
   memo,
+  useState,
   useEffect,
   useMemo,
   useRef,
@@ -23,7 +24,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { useHydrated } from "../state/ssr";
+import { paneHydration, useHydrated } from "../state/ssr";
 import { flag } from "../dom/attrs";
 import { partOf } from "../features/feature-parts";
 import { PaneBody } from "../pane/PaneBody";
@@ -183,17 +184,6 @@ function startFloatDrag(
   });
 }
 
-function useReturnPopOut(store: JaliStore, id: NodeId, out: boolean, place: DockPlace | "sheet") {
-  const wasPopped = useRef(false);
-  useEffect(() => {
-    if (out) wasPopped.current = true;
-    else if (wasPopped.current && place === "out") {
-      wasPopped.current = false;
-      store.env.docks?.returnFromPopOut(store, id);
-    }
-  }, [out, place, store, id]);
-}
-
 const dockClass = (focused: boolean, zoomed: boolean, full: boolean) =>
   ["jali-pane", "jali-dock", focused && "is-focused", zoomed && "is-zoomed", full && "is-bare"]
     .filter(Boolean)
@@ -281,9 +271,31 @@ const plainEscape = (e: KeyboardEvent<HTMLElement>) =>
   e.keyCode !== 229 &&
   !(e.shiftKey || e.metaKey || e.ctrlKey || e.altKey);
 
+function wrapSheetFocus(e: KeyboardEvent<HTMLElement>) {
+  const root = e.currentTarget;
+  const stops = Array.from(
+    root.querySelectorAll<HTMLElement>(
+      "button,input,textarea,a[href],select,[tabindex],[contenteditable]",
+    ),
+  ).filter(
+    (el) =>
+      el.tabIndex >= 0 &&
+      !el.matches(":disabled") &&
+      !el.closest("[inert]") &&
+      el.getClientRects().length,
+  );
+  const edge = e.shiftKey ? stops[0] : stops.at(-1);
+  if (e.target === root || !edge || e.target === edge) {
+    e.preventDefault();
+    ((e.shiftKey ? stops.at(-1) : stops[0]) ?? root).focus();
+  }
+}
+
 const closeOnSheetEscape =
   (store: JaliStore, id: NodeId, place: DockPlace | "sheet") => (e: KeyboardEvent<HTMLElement>) => {
-    if (place !== "sheet" || !plainEscape(e)) return;
+    if (place !== "sheet" || e.defaultPrevented) return;
+    if (e.key === "Tab") return wrapSheetFocus(e);
+    if (!plainEscape(e)) return;
     e.preventDefault();
     store.jali.docks.close(id);
   };
@@ -303,7 +315,11 @@ const DockPane = /* @__PURE__ */ memo(function DockPane({
   const enter = useMemo(() => focusOnEnter(store, node.id), [store, node.id]);
   const hostEl = useDockHostEl(hydrating, enter);
   const { out, target } = usePoppedOut(store, node.id);
-  useReturnPopOut(store, node.id, out, pres.place);
+
+  // Custom window adapters can close independently of the built-in session.
+  useEffect(() => {
+    if (pres.place === "out" && !out) store.env.docks?.returnFromPopOut(store, node.id);
+  }, [store, node.id, pres.place, out]);
   const inertRef = useInert(dockInert(pres, out));
 
   const onDragStart = pres.floatRect
@@ -324,7 +340,8 @@ const DockPane = /* @__PURE__ */ memo(function DockPane({
       ref={inertRef}
       id={paneDomId(store.dom.id, node.id)}
       className={dockClass(focused, pres.zoomed, pres.full)}
-      role="complementary"
+      role={pres.place === "sheet" ? "dialog" : "complementary"}
+      aria-modal={pres.place === "sheet" || undefined}
       aria-label={face.title}
       tabIndex={-1}
       style={pres.style}
@@ -775,6 +792,10 @@ function usePageArea(
   docksState: unknown,
 ) {
   const ref = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(useHydrated());
+  useIsomorphicLayoutEffect(() => {
+    if (!ready) return paneHydration(store).whenSettled(() => setReady(true));
+  }, [ready, store]);
   const cacheRef = useRef<ChromeCache>({
     item: undefined,
     railW: -1,
@@ -793,7 +814,7 @@ function usePageArea(
   });
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !ready) return;
     const cache = cacheRef.current;
     const measure = () => measureFrame(store, el, isPage, cache);
     measure();
@@ -810,11 +831,11 @@ function usePageArea(
       stop();
       if (cache.warnId) clearTimeout(cache.warnId);
     };
-  }, [store, isPage]);
+  }, [store, isPage, ready]);
   // Before paint: re-measure chrome and lazily probe any uncached side-dock widths on inset, item, or dock change.
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !isPage) return;
+    if (!el || !isPage || !ready) return;
     const cache = cacheRef.current;
     measureFrame(store, el, isPage, cache);
     // After measuring: the arrangement this commit paints, not the guess it rendered with before the probes.
@@ -829,7 +850,7 @@ function usePageArea(
     return () => {
       if (id) cancelAnimationFrame(id);
     };
-  }, [store, isPage, insetKey, pageItem, docksState]);
+  }, [store, isPage, insetKey, pageItem, docksState, ready]);
   return ref;
 }
 
@@ -848,7 +869,7 @@ export function DockFrame({ children }: { children: ReactNode }) {
     : "";
   const frameRef = usePageArea(store, isPage, insetKey, pageItem, docksState);
   const covered = !!m.docks?.zoomed || dockFull;
-  const contentRef = useInert(covered);
+  const contentRef = useInert(covered || !!m.docks?.sheet);
   return (
     <div ref={frameRef} className="jali-dock-frame" data-full-screen={flag(!!fullScreen)}>
       <div

@@ -189,6 +189,8 @@ export function createPopOutWindow(
     s.off();
     const frame = store.dom.pane(s.pane);
     if (s.moved && frame) markup.home(frame)?.append(s.moved);
+    if (store.get().docks?.byId[s.pane]?.poppedOut)
+      store.env.docks?.returnFromPopOut(store, s.pane);
     changed();
   };
 

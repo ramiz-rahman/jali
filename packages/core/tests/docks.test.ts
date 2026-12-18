@@ -1157,3 +1157,13 @@ describe("docks feature", () => {
     expect(store.get().announcement.text).toMatch(/moved to left/i);
   });
 });
+
+it("keeps full screen through a size-only update", () => {
+  const jali = make();
+  jali.docks.open("assistant");
+  jali.actions.toggleFullScreen("assistant");
+  expect(storeOf(jali).get().fullScreen).toBe("assistant");
+  jali.docks.resize("assistant", { width: 290 });
+  expect(storeOf(jali).get().fullScreen).toBe("assistant");
+  jali.destroy();
+});

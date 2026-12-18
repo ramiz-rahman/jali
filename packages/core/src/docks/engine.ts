@@ -364,7 +364,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
   ): boolean => {
     const full = x.s.fullScreen;
     if (!full) return false;
-    return full === id ? view?.zoomed !== id : showing;
+    return full === id ? (view ?? x.s.view).zoomed !== id : showing;
   };
 
   const dockChange = (
@@ -384,7 +384,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       ...(view ? { view } : {}),
       patch,
       ...(opts.msg ? { msg: opts.msg } : {}),
-      ...(opts.focus ? { focus: opts.focus } : {}),
+      ...(opts.focus ? { focusDom: opts.focus } : {}),
     };
   };
 
@@ -441,13 +441,15 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       (def) => ({ msg: `${dockTitle(x.env, x.s, def)} opened`, view: { focused: id }, focus: id }),
     );
 
-  const closeView = (x: Snapshot, id: NodeId) => {
+  const closeView = (x: Snapshot, id: NodeId, docks: DocksState) => {
     const view: Partial<UiState["view"]> = {};
     let focus: NodeId | undefined;
-    if (x.s.view.focused === id) {
+    const sheet = x.m.docks?.sheet;
+    if (x.s.view.focused === id || sheet?.id === id) {
       // Back to the pane the person was in before the dock took focus (opening a dock sets `focused` only, so the
       // history still starts with it), as closing a layout pane does; else the first on screen.
       focus =
+        (sheet ? resolveFor({ ...x.s, docks }, x.env).sheet?.id : undefined) ??
         x.s.view.focusHistory.find((p) => p !== id && x.m.visible.includes(p)) ??
         x.m.visible[0] ??
         x.m.panes[0]?.id;
@@ -461,20 +463,17 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     const def = byDef.get(id);
     if (!def) return refuse("not-found");
     if (!docksOf(x.s).byId[id]?.open) return null;
-    const { view, focus } = closeView(x, id);
-    return patchDock(
-      x,
-      id,
-      (rec, all) => ({
-        ...all,
-        byId: { ...all.byId, [id]: { ...rec, open: false, poppedOut: false } },
-      }),
-      {
-        msg: `${dockTitle(x.env, x.s, def)} closed`,
-        ...(view ? { view } : {}),
-        ...(focus ? { focus } : {}),
-      },
-    );
+    const all = docksOf(x.s);
+    const docks = {
+      ...all,
+      byId: { ...all.byId, [id]: { ...all.byId[id]!, open: false, poppedOut: false } },
+    };
+    const { view, focus } = closeView(x, id, docks);
+    return dockChange(x, id, docks, {
+      msg: `${dockTitle(x.env, x.s, def)} closed`,
+      ...(view ? { view } : {}),
+      ...(focus ? { focus } : {}),
+    });
   };
 
   const popSeq = new Map<NodeId, number>();
@@ -641,7 +640,11 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
 
   const api = (store: JaliStore): JaliDocks =>
     Object.freeze<JaliDocks>({
-      open: (id) => runForId(store, id, openStep),
+      open: (id) => {
+        const res = runForId(store, id, openStep);
+        if (res.ok) bumpPop(store, id, true);
+        return res;
+      },
       close: (id) =>
         typeof id === "string" && id ? closeDock(store, id) : store.apply(() => refuse("invalid")),
       toggle: (id) =>

@@ -141,7 +141,6 @@
     .jali-tab-menu-item,
     .jali-tab-folded,
     .jali-tab-more,
-    .jali-shelf-chip-main,
     .jali-follow-toggle
   ):focus-visible {
     outline: 2px solid var(--jali-focus-ring);

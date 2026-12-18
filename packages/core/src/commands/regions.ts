@@ -66,7 +66,7 @@ export function cycleRegions(store: JaliStore, back: boolean): void {
     return;
   }
   const { s, m } = store.snapshot();
-  const list = store.env.docks?.order(s, store.env, m.visible) ?? m.visible;
+  const list = store.env.docks?.order(s, store.env, m.flatVisible) ?? m.flatVisible;
   const at = list.indexOf(s.view.focused ?? "");
   if (
     stops.length &&

@@ -71,7 +71,7 @@ export function focusIndex(x: Snapshot, n: number): Outcome {
 }
 /** F6 out of the shelf or a host region: the first (or last) pane on screen, moving DOM focus back into it. */
 export function focusEnd(x: Snapshot, last: boolean): Outcome {
-  const list = x.env.docks?.order(x.s, x.env, x.m.visible) ?? x.m.visible;
+  const list = x.env.docks?.order(x.s, x.env, x.m.flatVisible) ?? x.m.flatVisible;
   const id = last ? list.at(-1) : list[0];
   return id ? { ...focusMoved(x, core.focus(x.s.view, id, x.ctx)), focusDom: id } : null;
 }

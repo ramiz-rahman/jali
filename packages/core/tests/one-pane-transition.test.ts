@@ -79,3 +79,20 @@ describe("one pane at a time", () => {
     expect(store.get().announcement.seq).toBe(seq);
   });
 });
+
+it("starts on the active tab and reveals retained focus after replacing a layout", () => {
+  const stack = (active: string) =>
+    tabs({ active }, pane(note(1), { id: "a" }), pane(note(2), { id: "b" }));
+  const jali = createJali({
+    panes: kinds,
+    layout: stack("b"),
+    storage: memoryStorage(),
+    size: { width: 1200, height: 800 },
+  });
+  const store = storeOf(jali);
+  expect(jali.get().view.focused).toBe("b");
+  expect(jali.setLayout(stack("a")).ok).toBe(true);
+  expect(store.model().visible).toContain(jali.get().view.focused);
+  expect(jali.get().view.focused).toBe("b");
+  jali.destroy();
+});

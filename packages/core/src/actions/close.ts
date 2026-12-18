@@ -151,7 +151,9 @@ export const closeOthers: Step<[NodeId?]> = {
       : core.closeOthers(s.layout, unzoomed(s.view), id, ctx);
     return closed(
       x,
-      { ...r, view: kept ? core.focus(r.view, id, ctx) : r.view },
+      kept
+        ? { ...r, layout: core.reveal(r.layout, id, ctx), view: core.focus(r.view, id, ctx) }
+        : r,
       "closeOthers",
       say(x).othersClosed,
       messagesOf(x).toasts.othersClosed(),

@@ -70,3 +70,26 @@ describe("routerLocation()", () => {
     expect(seen).toEqual(["?a=3", "?a=2"]);
   });
 });
+
+it("recognises a return to the address before the boot replace", () => {
+  const router = fakeRouter();
+  const loc = routerLocation(router);
+  loc.navigate("?boot", "replace");
+  const seen: string[] = [];
+  loc.subscribe(() => seen.push(loc.search()));
+  router.visit("");
+  expect(seen).toEqual([""]);
+});
+
+it.each([true, false])("ignores paired asynchronous writes, coalesced=%s", (coalesced) => {
+  const router = fakeRouter();
+  const loc = routerLocation({ ...router, navigate() {} });
+  const seen: string[] = [];
+  loc.subscribe(() => seen.push(loc.search()));
+  loc.navigate("?one", "replace");
+  loc.navigate("?two", "push");
+  if (!coalesced) router.visit("?one");
+  router.visit("?two");
+  router.visit("?one");
+  expect(seen).toEqual(["?one"]);
+});

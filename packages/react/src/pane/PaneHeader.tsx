@@ -43,7 +43,12 @@ export function PaneHeader({ children }: { children: ReactNode }) {
       onPointerDown={draggable ? (e) => inHeader(e) && startPaneDrag(store, e, node.id) : undefined}
       onDoubleClick={(e) => {
         if (!chrome.zoomable || !inHeader(e)) return;
-        if ((e.target as HTMLElement).closest("button")) return;
+        if (
+          (e.target as HTMLElement).closest(
+            "button, [role='tab'], input, textarea, select, [contenteditable]",
+          )
+        )
+          return;
         store.actions.toggleZoom(node.id);
       }}
     >

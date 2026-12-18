@@ -281,6 +281,12 @@ function openedView(o: Opening, r: OpenResult): ViewState {
   const { s, ctx } = o.x;
   if (goesForward(o, r)) return core.focus(r.view, r.opened, ctx);
   const stay = o.opts.focus === false ? (s.view.focused ?? o.source) : o.source;
+  if (
+    o.opts.focus === false &&
+    !o.page &&
+    core.resolve(r.layout, r.view, ctx).panes.some((b) => b.id === stay && b.hidden)
+  )
+    return core.focus(r.view, r.opened, ctx);
   return {
     ...r.view,
     focused: stay,
