@@ -13,6 +13,70 @@ cd notes
 
 *Live demo on the site: What you are building, running. Click a note's button to open the next note beside it, then drag the line between them.*
 
+## Run the example
+
+Install `jali-layout`. Replace the Vite starter’s `src/main.tsx` and create `src/app.css` with these two files. Press ⌘K on macOS or Ctrl+K on Windows and Linux to open the palette.
+
+`main.tsx`
+
+```tsx
+import { createRoot } from "react-dom/client";
+import { createJali } from "jali-layout";
+import { JaliRoot, definePane } from "jali-layout/react";
+import { defaultFeatures } from "jali-layout/features";
+import "./app.css";
+import "jali-layout/styles.css";
+
+const note = definePane("note", {
+  params: { id: Number },
+  title: ({ id }) => `Note ${id}`,
+  Component: ({ params, openBeside }) => (
+    <button onClick={() => openBeside(note({ id: params.id + 1 }))}>
+      Open note {params.id + 1}
+    </button>
+  ),
+});
+
+const jali = createJali({
+  panes: [note],
+  layout: note({ id: 1 }),
+  features: defaultFeatures(),
+});
+
+createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} className="app" />);
+```
+`app.css`
+
+```css
+/* Name the layers once. Jali's styles sit in `jali`; anything in a later layer wins without !important. */
+@layer base, jali;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+  body {
+    font-family: system-ui, sans-serif;
+    background: var(--jali-canvas);
+    color: var(--jali-text);
+  }
+}
+
+/* Jali fills whatever box you give it. */
+.app {
+  height: 100%;
+  display: grid;
+}
+.note {
+  padding: 1rem;
+}
+```
+
+## Build it step by step
+
 ### Install Jali
 
 ```sh
@@ -162,6 +226,8 @@ Keep clicking the button in the newest note. Each click opens the next note besi
 
 ## Fixed panes with Lite
 
+**Unreleased** — this example requires the development branch.
+
 Lite is in the development build. The 0.3.1 release does not include it.
 
 Choose `jali-layout/lite` when your app has a fixed set of panes. People can resize splits and switch tabs. When space runs out, panes fold into tabs and return when there is room. For opening, closing or dragging panes to new places, use `JaliRoot` above.
@@ -206,6 +272,12 @@ The optional `storageKey` saves sizes and tab choices in local storage. Give eac
 - On a tab, use Left and Right to switch, or Home and End to jump to the first or last tab.
 - Drag a divider or focus it and use the arrow keys. Shift takes a larger step. Home and End move to the limits.
 - Escape cancels a drag. Enter or a double-click resets a divider.
+
+## Troubleshooting
+
+- **Blank page** — check the height of `html`, `body`, `#root` and the workspace’s parent.
+- **Missing styles** — import `app.css` before `jali-layout/styles.css` and remove Vite’s starter styles.
+- **Module not found** — check the installed version with `npm ls jali-layout`. See [Upgrading](upgrading.md) for the entries in 0.3.1.
 
 ## Next
 

@@ -5,7 +5,8 @@
  */
 @layer docs {
   /* ---------- the frame ---------- */
-  .landing-main {
+  .landing-main,
+  .landing-main + .landing-frame {
     overflow-x: clip;
   }
   .landing-main:focus {

@@ -2,6 +2,8 @@
 
 Add Jali to a React app with Vite, Next.js or another bundler, render it on the server, and set up TypeScript.
 
+**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+
 ## Install
 
 ```sh
@@ -15,7 +17,7 @@ That is the only package. It holds the framework-free core (`jali-layout`), the 
 - **TypeScript:** optional. The types ship in the package. Jali's own code is checked with `strict`.
 - **Dependencies:** none at run time.
 
-Coming from 0.1.0? [Upgrading to 0.2.0](upgrading.md) lists what changed.
+Coming from an older release? [Upgrading to 0.3](upgrading.md) lists what changed.
 
 ## Add the styles
 

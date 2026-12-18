@@ -2,6 +2,8 @@
 
 Every public Jali token, what reads it, its light and dark values, and how the Tailwind bridge maps it.
 
+**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+
 Jali's styles read only `--jali-*` custom properties, called tokens. To retheme, set any of them on `:root` or on part of the page. The derived tokens follow the accent.
 
 ```css

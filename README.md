@@ -10,11 +10,14 @@ Jali lays out an app's panes (lists, records, editors) in rows, columns and tabs
 npm install jali-layout
 ```
 
+In a Vite React project, replace `src/main.tsx` and create `src/app.css`. Run `npm run dev`, then press ⌘K on macOS or Ctrl+K on Windows and Linux.
+
 ```tsx
 import { createRoot } from "react-dom/client";
-import { createJali, row } from "jali-layout";
+import { createJali } from "jali-layout";
 import { JaliRoot, definePane } from "jali-layout/react";
 import { defaultFeatures } from "jali-layout/features";
+import "./app.css";
 import "jali-layout/styles.css";
 
 const note = definePane("note", {
@@ -29,14 +32,42 @@ const note = definePane("note", {
 
 const jali = createJali({
   panes: [note],
-  layout: row(note({ id: 1 }), note({ id: 2 })),
-  features: defaultFeatures(), // the layout in the URL, ⌘K, Settings, the chooser
+  layout: note({ id: 1 }),
+  features: defaultFeatures(),
 });
 
-createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} />);
+createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} className="app" />);
 ```
 
-Give the root element a height, and name the CSS layers once (`@layer base, jali;`). The [Quickstart](https://jali.ramizrahman.com/get-started/quickstart) explains each line.
+```css
+/* Name the layers once. Jali's styles sit in `jali`; anything in a later layer wins without !important. */
+@layer base, jali;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+  body {
+    font-family: system-ui, sans-serif;
+    background: var(--jali-canvas);
+    color: var(--jali-text);
+  }
+}
+
+/* Jali fills whatever box you give it. */
+.app {
+  height: 100%;
+  display: grid;
+}
+.note {
+  padding: 1rem;
+}
+```
+
+Jali fills its parent. If the page is blank, check that the parent has a height. The [Quickstart](https://jali.ramizrahman.com/get-started/quickstart) explains the example.
 
 ## Links
 

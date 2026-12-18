@@ -1,11 +1,21 @@
 ---
-title: Upgrading to 0.2.0
-summary: What changes for an app moving from Jali 0.1.0 to 0.2.0, what is new, and the few calls an adapter or a hand-made store must change.
+title: Upgrading to 0.3
+summary: Update to 0.3.1, check a custom adapter and review changes for older apps.
 ---
 
-0.2.0 is the first release after 0.1.0. For most apps, upgrading is changing the version: nothing an app writes with `createJali`, `definePane` and `<JaliRoot>` was removed, and the one public name that changed keeps its old name for now.
+<Install packages="jali-layout@0.3.1" />
 
-<Install packages="jali-layout@0.2.0" />
+## From 0.2 to 0.3
+
+Apps using `createJali`, `definePane` and `JaliRoot` can keep their existing calls. Version 0.3.1 adds `persistLayout()`, `routerLocation()`, `PaneHeaderActions` and `JaliToasts`. You can keep importing `jali-layout/styles.css` or load [individual stylesheets](/get-started/installation).
+
+If you build a custom renderer, check the [adapter migration notes](https://github.com/ramiz-rahman/jali/blob/master/docs/MIGRATION.md#migrating-to-030). The adapter entry has fewer exports. Replace assignments to `store.focusHeld` with `store.holdFocus(true)` or `store.holdFocus(false)` and read the value with `store.focusHeld()`. Use `createJali({ beforeClose })` in place of the old store guard.
+
+**Unreleased** — Lite, docks and the outer `inset` option are available on the development branch. They are absent from 0.3.1.
+
+## From 0.1 to 0.2
+
+0.2.0 is the first release after 0.1.0. For most apps, upgrading is changing the version: nothing an app writes with `createJali`, `definePane` and `<JaliRoot>` was removed, and the one public name that changed keeps its old name for now.
 
 ## Check your app
 

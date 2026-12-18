@@ -2,6 +2,8 @@
 
 Every function and constant jali-layout exports, with its options, defaults and what it returns.
 
+**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+
 The framework-free part of Jali: the instance, the layouts it shows, the address and storage ports, commands and keys. Render it with [jali-layout/react](react.md). Types have their own page, [jali-layout types](core/types.md).
 
 ```sh

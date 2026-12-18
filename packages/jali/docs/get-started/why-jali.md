@@ -2,7 +2,7 @@
 
 Jali beside dockview, FlexLayout, react-mosaic, Golden Layout and react-resizable-panels: when each is the better choice, and what Jali costs and works with.
 
-Several good libraries lay out panes on the web. They solve different problems. This page says what Jali does differently, and where another library fits better. The table uses each library’s README or site (22 November 2026) and the Group and Workspace examples we built with react-resizable-panels 4.27.1. “Not stated” means the docs we read did not cover it.
+Several good libraries lay out panes on the web. They solve different problems. This page says what Jali does differently, and where another library fits better. We checked the Workspace and dockview entries on 18 December 2026. Other entries reflect the project documentation we reviewed on 22 November 2026. “Not stated” means the docs we read did not cover it.
 
 ## What Jali is built around
 
@@ -16,21 +16,23 @@ Most layout libraries give people a docking surface: drag tabs and groups anywhe
 
 ## At a glance
 
-| | Jali | dockview | FlexLayout | react-mosaic | Golden Layout | react-resizable-panels |
+| | Jali | dockview | FlexLayout | react-mosaic | Golden Layout | react-resizable-panels Workspace |
 | --- | --- | --- | --- | --- | --- | --- |
 | Frameworks | React (core has none) | React, Vue, Angular, plain TS | React | React | Plain JS; guides for React and Angular | React |
 | Runtime dependencies | None | "Zero dependencies" | "only dependency is React" | Built on react-dnd | Not stated | Not stated |
 | Licence | Apache-2.0 | MIT (an enterprise add-on is commercial) | MIT | Apache-2.0 | MIT | MIT |
 | Splits and tabs | Rows, columns, tab stacks | Grids, split views, tab groups | Rows, tabsets, borders | N-ary splits, tabs | Not stated in the README | Groups, panels and tabsets in `Workspace` |
-| Drag to rearrange | Yes | Yes | Yes | Yes | Yes | Resize by dragging |
-| Floating panels | Docks can float | Floating groups | Floating panels | Not stated | Not stated | Not stated |
-| Pop out to a window | One pane, Chrome and Edge | Popout windows | Popout windows | Not stated | Native popout windows | Not stated |
+| Drag to rearrange | Yes | Yes | Yes | Yes | Yes | Drag tabs and tabsets |
+| Floating panels | Docks can float (unreleased) | Floating groups | Floating panels | Not stated | Not stated | Floating tabsets |
+| Pop out to a window | One pane, Chrome and Edge | Popout windows | Popout windows | Not stated | Native popout windows | `usePopoutWindows` |
 | Save and restore | Layout JSON, the URL, presets | Serialisation | `toJson` / `fromJson` | Controlled tree value | Load and save layouts | `defaultLayout`, `getLayout` |
 | Too little room | Panes fold into tabs and return | Not stated | Tab overflow menu | Not stated | Not stated | Min and max sizes; panels can collapse |
 | Layout in the URL | Yes, with `urlSync()` | Not stated | Not stated | Not stated | Not stated | Not stated |
-| Keyboard and ARIA | Every command keyed; APG separators, tabs and dialogs | Not stated | ARIA roles, configurable keymap | Not stated | Not stated | Keyboard separators with ARIA |
+| Keyboard and ARIA | Every command keyed; APG separators, tabs and dialogs | Keyboard docking in Enterprise | ARIA roles, configurable keymap | Not stated | Not stated | Keyboard tab moves and announcements |
 
-Sources: [dockview](https://dockview.dev/), [FlexLayout](https://github.com/caplin/FlexLayout), [react-mosaic](https://github.com/nomcopter/react-mosaic), [Golden Layout](https://github.com/golden-layout/golden-layout), [react-resizable-panels](https://github.com/bvaughn/react-resizable-panels).
+Dockview offers layout history, keyboard docking and auto-hide edge groups in [Enterprise](https://dockview.dev/docs/overview/licence/). Jali includes undo and keyboard moves in its open-source package.
+
+Sources include [dockview](https://dockview.dev/), [FlexLayout](https://github.com/caplin/FlexLayout), [react-mosaic](https://github.com/nomcopter/react-mosaic), [Golden Layout](https://github.com/golden-layout/golden-layout), [react-resizable-panels](https://github.com/bvaughn/react-resizable-panels).
 
 ## When another library is the better choice
 
@@ -49,6 +51,8 @@ Sources: [dockview](https://dockview.dev/), [FlexLayout](https://github.com/capl
 - You want to ship only the features you use, and test layouts without a browser (`jali-layout/testing`).
 
 ## What it costs
+
+These measurements use the development branch. **Unreleased** features include Lite and floating docks.
 
 For a list, a detail pane and two editor tabs, [Lite](quickstart.md#fixed-panes-with-lite) ships **11.3 KiB of JavaScript** and **0.7 KiB of CSS**. The panes are fixed. People can switch tabs and resize splits. Lite remembers sizes and tab choices on this device.
 

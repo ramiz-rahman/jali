@@ -2,6 +2,8 @@
 
 Every type jali-layout exports, with its fields, and every instance action: the layout tree, kinds and pages, the instance, the address, commands and keys.
 
+**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+
 Import any of these with `import type { … } from "jali-layout";`. Functions that use them are on [jali-layout](../core.md).
 
 ## The layout tree

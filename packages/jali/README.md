@@ -8,11 +8,14 @@ npm install jali-layout
 
 React 18.2 or later is an optional peer: the framework-free core (`jali-layout`) needs nothing.
 
+In a Vite React project, replace `src/main.tsx` and create `src/app.css`. Run `npm run dev`, then press ⌘K on macOS or Ctrl+K on Windows and Linux.
+
 ```tsx
 import { createRoot } from "react-dom/client";
-import { createJali, row } from "jali-layout";
+import { createJali } from "jali-layout";
 import { JaliRoot, definePane } from "jali-layout/react";
-import { urlSync } from "jali-layout/url";
+import { defaultFeatures } from "jali-layout/features";
+import "./app.css";
 import "jali-layout/styles.css";
 
 const note = definePane("note", {
@@ -27,27 +30,46 @@ const note = definePane("note", {
 
 const jali = createJali({
   panes: [note],
-  layout: row(note({ id: 1 }), note({ id: 2 })),
-  features: [urlSync()], // the layout in the address; or defaultFeatures() from "jali-layout/features" for all of Jali's usual ones
+  layout: note({ id: 1 }),
+  features: defaultFeatures(),
 });
 
-createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} />);
+createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} className="app" />);
 ```
 
-Jali fills the box you give it, so that box needs a height. Here the box is the whole window:
-
 ```css
-html,
-body,
-#root {
+/* Name the layers once. Jali's styles sit in `jali`; anything in a later layer wins without !important. */
+@layer base, jali;
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+  }
+  body {
+    font-family: system-ui, sans-serif;
+    background: var(--jali-canvas);
+    color: var(--jali-text);
+  }
+}
+
+/* Jali fills whatever box you give it. */
+.app {
   height: 100%;
-  margin: 0;
+  display: grid;
+}
+.note {
+  padding: 1rem;
 }
 ```
 
-Without a height the panes have none either; in development a console warning says so. The [quickstart](https://jali.ramizrahman.com/get-started/quickstart) goes further: your own top bar, theming, and the CSS layers.
+Jali fills its parent. If the page is blank, check that the parent has a height. The [Quickstart](https://jali.ramizrahman.com/get-started/quickstart) explains the example.
 
 ## Fixed panes with Lite
+
+**Unreleased** — Lite, docks and the outer `inset` option require the development branch.
 
 For a fixed set of resizable panes, import `LiteRoot` and its stylesheet. Each pane id needs a matching title and React content. Tabs keep their content mounted. The optional storage key remembers sizes and tab choices. Save draft text in your app.
 

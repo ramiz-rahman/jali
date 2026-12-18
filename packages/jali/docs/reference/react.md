@@ -2,6 +2,8 @@
 
 Every component, hook and type jali-layout/react exports, with its props, defaults and what it returns.
 
+**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+
 React components and hooks for an instance made with [jali-layout](core.md). React 18.2 or later (18 or 19) is a peer dependency; nothing else is. Jali's icons are in the package. See [Icons](#icons).
 
 ```sh

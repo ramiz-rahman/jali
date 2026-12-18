@@ -1,0 +1,51 @@
+// Snapshot of package.json exports and dist/*.d.ts in the npm tarball.
+// Regenerate after publishing. The docs build itself needs no registry access.
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { parseSync } from "vite-plus";
+import release from "./released-api.json" with { type: "json" };
+
+export function checkReleaseDocs(root, pages) {
+  const samples = join(root, "apps/docs/src/samples/concepts/quickstart");
+  for (const path of ["README.md", "packages/jali/README.md"]) {
+    const readme = readFileSync(join(root, path), "utf8");
+    for (const file of ["complete.tsx", "app.css"]) {
+      if (!readme.includes(readFileSync(join(samples, file), "utf8").trim()))
+        throw new Error(path + " differs from quickstart/" + file);
+    }
+  }
+  for (const page of pages) checkPage(page);
+  checkImports(readFileSync(join(samples, "complete.tsx"), "utf8"), "quickstart", false);
+}
+function checkPage(page) {
+  const text = readFileSync(page, "utf8");
+  const preview = text.includes("**Unreleased**");
+  for (const [, body] of text.matchAll(
+    /^[ \t]*```(?:ts|tsx|js|jsx)\b[^\n]*\n([\s\S]*?)^[ \t]*```/gm,
+  ))
+    checkImports(body, page, preview);
+  for (const [, file] of text.matchAll(/from "([^"]+\.tsx?)\?raw"/g))
+    checkImports(readFileSync(join(dirname(page), file), "utf8"), page, preview);
+}
+function checkImports(code, page, preview) {
+  for (const item of parseSync("sample.tsx", code).program.body) {
+    if (item.type !== "ImportDeclaration") continue;
+    const name = item.source.value;
+    if (!/^jali-layout(?:\/|$)/.test(name)) continue;
+    const names = release.entries[name];
+    const missing = item.specifiers.find(
+      (s) => s.type === "ImportSpecifier" && !names?.includes(s.imported.name),
+    );
+    if (!preview && (!names || missing))
+      throw new Error(
+        page +
+          " imports " +
+          name +
+          " " +
+          (missing?.imported.name ?? "") +
+          " outside " +
+          release.version +
+          ". Mark unreleased examples.",
+      );
+  }
+}

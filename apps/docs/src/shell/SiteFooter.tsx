@@ -10,6 +10,7 @@ import { nav } from "../site/nav";
 import { Lockup } from "./brand";
 // The maker's mark and name, the same as in every example app's status line. The examples' shared code isn't a
 // dependency of the docs, so it is read from its folder.
+import pkg from "../../../../packages/jali/package.json";
 import { Maker } from "../../../../examples/shared/src/maker/maker";
 
 interface Link {
@@ -85,7 +86,7 @@ export function SiteFooter() {
           Designed and built by <Maker />
         </span>
         <span>
-          <a href={`${REPO_URL}/blob/${REPO_BRANCH}/LICENSE`}>Apache-2.0</a>
+          Jali {pkg.version} · <a href={`${REPO_URL}/blob/${REPO_BRANCH}/LICENSE`}>Apache-2.0</a>
         </span>
       </p>
     </footer>

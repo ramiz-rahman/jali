@@ -2,6 +2,8 @@
 
 What an instance does beyond laying out panes, each a value from its own entry, so an app ships only what it uses.
 
+**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+
 An instance lays out panes, fits them, focuses, undoes and follows on its own. Everything else is a feature: a value you pass in `createJali({ features })`, imported from its own entry. An app that never imports `jali-layout/palette` ships no palette, its words included.
 
 ```ts
