@@ -1,3 +1,4 @@
+import { record } from "./codec/values";
 /**
  * Layout builders: write a layout as the shape it has on screen.
  *
@@ -56,12 +57,10 @@ export type Draft = PaneDraft | SplitDraft | TabsDraft;
 export type LayoutInput = Layout | DeepReadonly<Layout> | Draft | ObjectRef;
 type Child = Draft | ObjectRef;
 
-const isRef = (v: unknown): v is ObjectRef =>
-  typeof v === "object" && v !== null && "kind" in v && "params" in v;
-const isDraft = (v: unknown): v is Draft =>
-  typeof v === "object" && v !== null && "options" in v && "type" in v;
+const isRef = (v: unknown): v is ObjectRef => record(v) && "kind" in v && "params" in v;
+const isDraft = (v: unknown): v is Draft => record(v) && "options" in v && "type" in v;
 const isLayout = (v: unknown): v is Layout | DeepReadonly<Layout> =>
-  typeof v === "object" && v !== null && "root" in v && "version" in v;
+  record(v) && "root" in v && "version" in v;
 const asDraft = (child: Child): Draft => (isRef(child) ? pane(child) : child);
 
 /** Splits the optional leading options from the children. */

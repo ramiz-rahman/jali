@@ -1,3 +1,4 @@
+import { own } from "../own";
 /**
  * Keys: one description of a shortcut, used to match a keydown and to print it.
  *
@@ -77,11 +78,12 @@ const ALIASES: Record<string, string> = {
 function parseKey(token: string): string {
   if (/^[a-z]$/i.test(token)) return `Key${token.toUpperCase()}`;
   if (/^[0-9]$/.test(token)) return `Digit${token}`;
-  if (Object.hasOwn(PUNCT, token)) return PUNCT[token]!;
+  const punct = own(PUNCT, token);
+  if (punct) return punct;
   if (/^F([1-9]|1[0-9]|2[0-4])$/i.test(token)) return token.toUpperCase();
   if (/^(Key[A-Z]|Digit[0-9])$/.test(token) || Object.values(PUNCT).includes(token)) return token;
   const lower = token.toLowerCase();
-  const named = Object.hasOwn(ALIASES, lower) ? ALIASES[lower] : NAMED.get(lower);
+  const named = own(ALIASES, lower) ?? NAMED.get(lower);
   if (named) return named;
   throw new Error(`Unknown key "${token}"`);
 }
