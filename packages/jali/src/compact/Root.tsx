@@ -44,7 +44,15 @@ export function CompactRoot({ jali, label, children }: CompactProps) {
     focused.current = view.focused;
   }, [store, view.focused]);
   const activate = (id: string) => {
-    if (jali.get().view.focused !== id) jali.actions.focus(id);
+    if (jali.get().view.focused === id) return;
+    // The toolbar and editor already own DOM focus. A delayed pane focus would steal it.
+    const held = store.focusHeld();
+    store.holdFocus(true);
+    try {
+      jali.actions.focus(id);
+    } finally {
+      store.holdFocus(held);
+    }
   };
   const domId = (id: string) => paneDomId(store.dom.id, id);
   return (
