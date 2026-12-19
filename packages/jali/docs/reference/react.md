@@ -6,6 +6,8 @@ Look up React components, props, hooks and return types.
 
 Use these components and hooks with an instance from [jali-layout](core.md). Install React 18.2 or later in the 18 or 19 series. Jali includes its own [icons](#icons).
 
+> **Note: Start with the first 10 names.** New to Jali? Start with the [API overview](overview.md). On this page, most apps begin with `JaliRoot`, `definePane`, `useJali` and `usePane` (and add `useCreateJali`, `usePaneState`, `PaneHeaderActions`, `JaliToasts` and `definePage` as needed). You can skip **Parts**, **Icons** and fine-grained state subscriptions until you build custom chrome.
+
 ```sh
 npm install jali-layout
 ```
@@ -847,7 +849,7 @@ useHydrated(): boolean
 
 ## Parts
 
-Chrome of your own goes inside `<JaliRoot>`, around `<JaliView />`: the root renders the dialogs, the live region and the full-screen layer for every way of using Jali. These parts are for that chrome; each must be inside `<JaliRoot>`, and none takes props unless shown.
+**Advanced (custom chrome and parts).** Skip this section if `<JaliRoot jali={jali} />` renders your whole layout. Chrome of your own goes inside `<JaliRoot>`, around `<JaliView />`: the root renders the dialogs, the live region and the full-screen layer for every way of using Jali. These parts are for that chrome; each must be inside `<JaliRoot>`, and none takes props unless shown.
 
 ### PageBar
 
@@ -1090,7 +1092,7 @@ The props of `JaliToasts`.
 
 ## Icons
 
-Jali draws its own chrome icons from a map of names (`JaliIcons`). Its defaults are in the package (Phosphor's regular weight, copied, so you install no icon library), and `<JaliRoot icons>` replaces any of them. A kind's icon is the kind's own (`definePane({ icon })`). The host's buttons (your top bar, ⌘K, settings, a switcher) are yours and use your icons already. See [Your own icons](../guides/theming.md#your-own-icons).
+**Advanced.** Jali draws its own chrome icons from a map of names (`JaliIcons`), so you can skip this section unless you replace them. Its defaults are in the package (Phosphor's regular weight, copied, so you install no icon library), and `<JaliRoot icons>` replaces any of them. A kind's icon is the kind's own (`definePane({ icon })`). The host's buttons (your top bar, ⌘K, settings, a switcher) are yours and use your icons already. See [Your own icons](../guides/theming.md#your-own-icons).
 
 ```ts
  // Jali's icons; icons={...} replaces any of them

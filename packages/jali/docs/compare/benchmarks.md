@@ -47,7 +47,9 @@ npm ci --ignore-scripts
 node measure.mjs
 ```
 
-Open `results.json` in that folder. It contains the package versions, browser, CPU, compressed byte counts and every sample. Compare runs on the same machine with other applications idle. The timings will vary.
+Open `results.json` in that folder. It contains the package versions, browser, CPU, compressed byte counts and every sample. Run `node measure.mjs --summary` to print a Markdown table for all six libraries. Compare runs on the same machine with other applications idle. The timings will vary.
+
+You can also run the benchmark on demand in GitHub Actions with the [Compare workflow](https://github.com/ramiz-rahman/jali/blob/master/.github/workflows/compare.yml) (**Actions → Compare → Run workflow**). It measures all six libraries on `ubuntu-latest` with Chrome, writes a summary table to the job summary and uploads `results.json` as the `compare-results` artifact for 14 days. Compare CI runner timings only with other runs on the same runner, not with the local macOS timings above.
 
 ### Shared page styles
 

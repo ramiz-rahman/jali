@@ -18,6 +18,10 @@ import iconCode from "../../samples/reference/kind-icon.tsx?raw";
 
 Use these components and hooks with an instance from [jali-layout](/reference/core). Install React 18.2 or later in the 18 or 19 series. Jali includes its own [icons](#icons).
 
+<Callout type="note" title="Start with the first 10 names">
+New to Jali? Start with the [API overview](/reference/overview). On this page, most apps begin with `JaliRoot`, `definePane`, `useJali` and `usePane` (and add `useCreateJali`, `usePaneState`, `PaneHeaderActions`, `JaliToasts` and `definePage` as needed). You can skip **Parts**, **Icons** and fine-grained state subscriptions until you build custom chrome.
+</Callout>
+
 <Install packages="jali-layout" />
 
 Styles: `jali-layout/styles.css` is Jali's default theme and all core styles; `jali-layout/base.css` is the core theme and panes/tabs/dividers styles alone, which can be paired with optional per-feature sheets (`jali-layout/dialogs.css`, `jali-layout/shelf.css`, `jali-layout/page.css`, `jali-layout/popout.css`, `jali-layout/docks.css`); `jali-layout/theme.css` is the theme alone; `jali-layout/tailwind.css` points the tokens at your Tailwind theme. See [Tokens](/reference/tokens).
@@ -383,7 +387,7 @@ Its children in the browser only: nothing on a server or while the page hydrates
 
 ## Parts
 
-Chrome of your own goes inside `<JaliRoot>`, around `<JaliView />`: the root renders the dialogs, the live region and the full-screen layer for every way of using Jali. These parts are for that chrome; each must be inside `<JaliRoot>`, and none takes props unless shown.
+**Advanced (custom chrome and parts).** Skip this section if `<JaliRoot jali={jali} />` renders your whole layout. Chrome of your own goes inside `<JaliRoot>`, around `<JaliView />`: the root renders the dialogs, the live region and the full-screen layer for every way of using Jali. These parts are for that chrome; each must be inside `<JaliRoot>`, and none takes props unless shown.
 
 <Entry name="PageBar" kind="component" from="jali-layout/react" signature={`<PageBar />`} compact>
 
@@ -523,7 +527,7 @@ The props of <Ref to="JaliToasts" />.
 
 ## Icons
 
-Jali draws its own chrome icons from a map of names (`JaliIcons`). Its defaults are in the package (Phosphor's regular weight, copied, so you install no icon library), and `<JaliRoot icons>` replaces any of them. A kind's icon is the kind's own (`definePane({ icon })`). The host's buttons (your top bar, ⌘K, settings, a switcher) are yours and use your icons already. See [Your own icons](/guides/theming#your-own-icons).
+**Advanced.** Jali draws its own chrome icons from a map of names (`JaliIcons`), so you can skip this section unless you replace them. Its defaults are in the package (Phosphor's regular weight, copied, so you install no icon library), and `<JaliRoot icons>` replaces any of them. A kind's icon is the kind's own (`definePane({ icon })`). The host's buttons (your top bar, ⌘K, settings, a switcher) are yours and use your icons already. See [Your own icons](/guides/theming#your-own-icons).
 
 ```ts
  // Jali's icons; icons={...} replaces any of them
