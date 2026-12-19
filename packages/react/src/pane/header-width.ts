@@ -168,16 +168,19 @@ function narrowStep(st: NarrowState, h: HTMLElement, at: NarrowLevel, w: number)
     st.fitW = Infinity;
     return (at + 1) as NarrowLevel;
   }
-  if (at === 0 && !st.hasTabs && w > 0) st.fitW = Math.min(st.fitW, w);
+  if (at === 0 && !st.hasTabs && st.max < 2 && w > 0) st.fitW = Math.min(st.fitW, w);
   return at;
 }
 
 function nextLevel(st: NarrowState, h: HTMLElement, observedWidth?: number): NarrowLevel | null {
   let at = Math.min(st.now, st.max) as NarrowLevel;
   st.back.length = at;
+  if (observedWidth === undefined) st.fitW = Infinity;
   const w = observedWidth ?? h.clientWidth;
-  // If the header itself resized to >= a width where `at === 0` already fit (same title, no tabs), it still fits.
-  if (observedWidth !== undefined && at === 0 && !st.hasTabs && w >= st.fitW) return null;
+  // If the header itself resized to >= a width where `at === 0` already fit (same title, no tabs, no app tools),
+  // it still fits without re-measuring.
+  if (observedWidth !== undefined && at === 0 && !st.hasTabs && st.max < 2 && w >= st.fitW)
+    return null;
   if (at > 0 && w >= st.back[at - 1]!) {
     at = (at - 1) as NarrowLevel;
     st.back.length = at;

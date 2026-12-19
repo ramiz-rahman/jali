@@ -13,12 +13,11 @@ function svgIcon(name: JaliIconName, d: string, transform?: string): JaliIcon {
       height={size}
       viewBox="0 0 256 256"
       fill="currentColor"
-      transform={transform}
       className={className}
       aria-hidden={hidden}
       data-jali-icon={name}
     >
-      <path d={d} />
+      <path d={d} transform={transform} />
     </svg>
   );
   Icon.displayName = `JaliIcon(${name})`;
@@ -27,7 +26,7 @@ function svgIcon(name: JaliIconName, d: string, transform?: string): JaliIcon {
 
 function resolveSpec(spec: DefaultIconSpec): [string, string | undefined] {
   if (typeof spec === "string") return [spec, undefined];
-  if (spec[1] === true) return [spec[0], "scale(-1, 1)"];
+  if (spec[1] === true) return [spec[0], "translate(256 0) scale(-1 1)"];
   const base = defaultIconPaths[spec[0]];
   const d = typeof base === "string" ? base : base[0];
   return [d, spec[1] ? `rotate(${spec[1]} 128 128)` : undefined];

@@ -4,9 +4,12 @@
  * and the script disagree (an edited file, or a changed SOURCES or Phosphor version): run `pnpm icons`.
  */
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vite-plus/test";
 // @ts-expect-error: a plain ES module script, without types.
 import { OUT, SOURCES, generate } from "../../../tooling/icons.mjs";
+import { defaultIcons } from "../src/icons/default";
 import type { JaliIconName } from "../src/icons/types";
 
 const words = (s: string) => s.replace(/\s+/g, "").replace(/,(?=[\]}])/g, "");
@@ -51,5 +54,19 @@ describe("default icons", () => {
       dropTab: true,
     };
     expect(Object.keys(SOURCES).sort()).toEqual(Object.keys(names).sort());
+  });
+
+  it("applies rotation and mirror transforms to the inner <path> inside viewBox 0 0 256 256", () => {
+    for (const [name, expected] of [
+      ["dropTop", 'transform="rotate(90 128 128)"'],
+      ["dropRight", 'transform="rotate(180 128 128)"'],
+      ["dropBottom", 'transform="rotate(270 128 128)"'],
+      ["openBeside", 'transform="translate(256 0) scale(-1 1)"'],
+    ] as const) {
+      const html = renderToStaticMarkup(createElement(defaultIcons[name], { size: 16 }));
+      expect(html).not.toMatch(/<svg[^>]*transform=/);
+      expect(html).toContain(`<path`);
+      expect(html).toContain(expected);
+    }
   });
 });

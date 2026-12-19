@@ -22,15 +22,15 @@ import { defaultFeatures, urlSync } from "./features";
 let room = { header: 600, title: 200, wants: 120 };
 /** The title's room once Jali's buttons have moved, so a test can stop at the first step. */
 let roomActionsMoved: number | null = null;
-const observers = new Set<() => void>();
-const resize = () => act(() => observers.forEach((fn) => fn()));
+const observers = new Set<(entries?: ResizeObserverEntry[]) => void>();
+const resize = (entries?: ResizeObserverEntry[]) => act(() => observers.forEach((fn) => fn(entries)));
 
 const props = ["clientWidth", "clientHeight", "scrollWidth"] as const;
 beforeAll(() => {
   globalThis.ResizeObserver = class {
-    fn: () => void;
-    constructor(fn: () => void) {
-      this.fn = () => fn();
+    fn: (entries?: ResizeObserverEntry[]) => void;
+    constructor(fn: (entries?: ResizeObserverEntry[]) => void) {
+      this.fn = (entries) => fn(entries);
     }
     observe() {
       observers.add(this.fn);
@@ -252,5 +252,54 @@ describe("useHeaderActions", () => {
     resize();
     expect(headerOf("pm").dataset.narrow).toBeUndefined();
     expect(headerOf("pm").querySelector(".jali-pane-tools button")?.textContent).toBe("Add");
+  });
+
+  it("re-measures when header controls widen after previously fitting at a narrower width", () => {
+    render(<JaliRoot jali={make()} />);
+    const h = headerOf("m");
+    const entry = (target: Element, width: number) =>
+      ({ target, borderBoxSize: [{ inlineSize: width }] }) as unknown as ResizeObserverEntry;
+
+    // Fits at 200px initially.
+    room = { header: 200, title: 80, wants: 120 };
+    resize([entry(h, 200)]);
+    expect(h.dataset.narrow).toBeUndefined();
+
+    // Header expands to 400px, then app controls widen (title shrinks, still fits at 400px).
+    room = { header: 400, title: 120, wants: 120 };
+    resize([entry(h, 400)]);
+    const title = h.querySelector(".jali-pane-title h2")!;
+    room = { header: 400, title: 80, wants: 120 };
+    resize([entry(title, 80)]);
+    expect(h.dataset.narrow).toBeUndefined();
+
+    // Shrinking back to 250px (> 200px) must still measure and advance to level 1.
+    room = { header: 250, title: 20, wants: 120 };
+    roomActionsMoved = 80;
+    resize([entry(h, 250)]);
+    expect(h.dataset.narrow).toBe("actions");
+  });
+
+  it("invalidates fitW on title-only resize for panes without app controls", () => {
+    render(<JaliRoot jali={make()} />);
+    const h = headerOf("n");
+    const entry = (target: Element, width: number) =>
+      ({ target, borderBoxSize: [{ inlineSize: width }] }) as unknown as ResizeObserverEntry;
+
+    room = { header: 200, title: 80, wants: 120 };
+    resize([entry(h, 200)]);
+    expect(h.dataset.narrow).toBeUndefined();
+
+    room = { header: 400, title: 120, wants: 120 };
+    resize([entry(h, 400)]);
+    // Title resizes on its own (e.g. font load / style change) while header stays at 400px.
+    const title = h.querySelector(".jali-pane-title h2")!;
+    room = { header: 400, title: 80, wants: 120 };
+    resize([entry(title, 80)]);
+
+    // Shrinking to 250px (> old 200px fitW) must re-measure instead of using stale fitW=200.
+    room = { header: 250, title: 20, wants: 120 };
+    resize([entry(h, 250)]);
+    expect(h.dataset.narrow).toBe("actions");
   });
 });
