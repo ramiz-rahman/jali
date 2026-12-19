@@ -41,6 +41,15 @@ function paintDivider(entry: DividerLive, t: ReturnType<typeof useStore>["messag
   entry.painted = next;
   if (prev?.text === next.text) return;
   el.setAttribute("aria-valuetext", next.text);
+  paintTip(el, entry, next, t);
+}
+
+function paintTip(
+  el: HTMLElement,
+  entry: DividerLive,
+  next: ReturnType<typeof dividerAria>,
+  t: ReturnType<typeof useStore>["messages"]["panes"],
+) {
   const tip = el.querySelector(".jali-divider-tip");
   if (tip?.firstChild && tip.lastChild) {
     tip.firstChild.textContent = t.dividerTip(entry.labelA, next.sizeA);
