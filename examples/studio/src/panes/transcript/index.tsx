@@ -210,7 +210,10 @@ function Transcript({
       list.ref.current?.focus();
     },
     save: () => corrections.save(),
-    rename: (seg) => setRenaming(seg.id),
+    rename: (seg) => {
+      cursor.moveTo(seg.id);
+      setRenaming(seg.id);
+    },
     renamed: (seg, newName) => {
       if (newName?.trim()) view.editor.renameSpeaker(view.speakerOf(seg), newName);
       setRenaming(null);
@@ -250,6 +253,7 @@ function Transcript({
                 seg={seg}
                 view={view}
                 on={on}
+                returnFocus={list.ref}
                 text={text}
                 time={(onGet && missionTime(session, seg.start)) || clock(seg.start)}
                 showSpeaker={

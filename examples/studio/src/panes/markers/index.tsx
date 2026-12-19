@@ -140,10 +140,10 @@ function Markers({ paused, node, focused, view, transport }: SessionPaneProps) {
                   className="mk-field"
                   label="Marker's name"
                   value={m.label}
+                  returnFocus={list.ref}
                   onDone={(label) => {
                     if (label?.trim()) view.editor.renameMarker(m.id, label.trim());
                     setRenaming(null);
-                    list.ref.current?.focus();
                   }}
                 />
               ) : (
