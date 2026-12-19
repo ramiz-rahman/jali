@@ -2,7 +2,8 @@
  * How a narrow pane header gives way before its title does, or before its tabs go behind "+N": Jali's buttons move
  * into ⋯ first, then, for the title only, the app's go.
  */
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useRef, useState, type RefObject } from "react";
+import { flushSync } from "react-dom";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 
 /** How far a narrow header has given way: 1, Jali's tuck, maximise, full screen and pop out moved into ⋯; 2, the app's controls hidden too. */
@@ -28,15 +29,112 @@ function fontSize(el: HTMLElement): number {
  * aren't one and "+1" for want of the maximise button's room. The app's controls (the second step) are not traded for
  * tabs: a tab behind "+N" is a click away, as the controls in ⋯ would be.
  */
-function shortBy(h: HTMLElement, title: HTMLElement | null, at: NarrowLevel): number {
+function shortBy(
+  h: HTMLElement,
+  title: HTMLElement | null,
+  at: NarrowLevel,
+  hasTabs: boolean,
+): number {
   if (title) {
     const tw = title.clientWidth;
-    const min = MIN_EMS * fontSize(title);
-    if (title.scrollWidth > tw + 1 && tw < min) return min - tw;
+    // Skip getComputedStyle when the title is not truncated.
+    if (title.scrollWidth > tw + 1) {
+      const min = MIN_EMS * fontSize(title);
+      if (tw < min) return min - tw;
+    }
   }
-  const tabs = at === 0 ? h.querySelector<HTMLElement>(TABS) : null;
-  const over = tabs ? tabs.scrollWidth - tabs.clientWidth : 0;
-  return over > 1 ? over : 0;
+  if (at === 0 && hasTabs) {
+    const tabs = h.querySelector<HTMLElement>(TABS);
+    const over = tabs ? tabs.scrollWidth - tabs.clientWidth : 0;
+    if (over > 1) return over;
+  }
+  return 0;
+}
+
+interface ObservedHeader {
+  measure(): NarrowLevel | null;
+  commit(level: NarrowLevel): void;
+  title: Element | null;
+}
+
+interface SharedPool {
+  ctor: typeof ResizeObserver;
+  ro: ResizeObserver;
+  /** Map from observed element (header or its title) to its header entry. */
+  byEl: Map<Element, ObservedHeader>;
+  /** All active header entries (used when a test mock invokes the callback with no entries). */
+  all: Set<ObservedHeader>;
+}
+
+let pool: SharedPool | null = null;
+
+function flushPool(entries: readonly ResizeObserverEntry[] | undefined, active: SharedPool) {
+  let targets: Iterable<ObservedHeader>;
+  if (entries && entries.length > 0) {
+    const unique = new Set<ObservedHeader>();
+    for (const e of entries) {
+      const item = active.byEl.get(e.target);
+      if (item) unique.add(item);
+    }
+    targets = unique;
+  } else {
+    targets = active.all;
+  }
+  // Phase 1 (read-only): measure all affected headers before any React state write to prevent layout thrashing.
+  const updates: [ObservedHeader, NarrowLevel][] = [];
+  for (const item of targets) {
+    const next = item.measure();
+    if (next !== null) updates.push([item, next]);
+  }
+  // Phase 2 (write-only): commit synchronously before paint when any narrow level changed,
+  // avoiding a second frame (and second Layerize/Paint pass) on resize.
+  if (updates.length > 0) {
+    flushSync(() => {
+      for (const [item, next] of updates) item.commit(next);
+    });
+  }
+}
+
+function getPool(): SharedPool | null {
+  if (typeof ResizeObserver === "undefined") return null;
+  if (pool && pool.ctor === ResizeObserver) return pool;
+  if (pool) pool.ro.disconnect();
+  const created: SharedPool = {
+    ctor: ResizeObserver,
+    ro: null as unknown as ResizeObserver,
+    byEl: new Map(),
+    all: new Set(),
+  };
+  created.ro = new ResizeObserver((entries) => flushPool(entries, created));
+  pool = created;
+  return created;
+}
+
+function watchEl(active: SharedPool, el: Element, entry: ObservedHeader, on: boolean) {
+  if (on) {
+    active.byEl.set(el, entry);
+    active.ro.observe(el);
+  } else {
+    active.byEl.delete(el);
+    active.ro.unobserve(el);
+  }
+}
+
+function resolveTitle(
+  h: HTMLElement,
+  entry: ObservedHeader | null,
+  active: SharedPool | null,
+  hasTabs: boolean,
+): HTMLElement | null {
+  const cached = (entry?.title as HTMLElement | null) ?? null;
+  if (cached && cached.isConnected && !hasTabs) return cached;
+  const found = h.querySelector<HTMLElement>(TITLE);
+  if (entry && found !== entry.title) {
+    if (entry.title && active) watchEl(active, entry.title, entry, false);
+    if (found && active) watchEl(active, found, entry, true);
+    entry.title = found;
+  }
+  return found;
 }
 
 /**
@@ -44,83 +142,87 @@ function shortBy(h: HTMLElement, title: HTMLElement | null, at: NarrowLevel): nu
  * the header width at which it would fit with the step undone, and the header takes it back past that width.
  * Measured, not a container query: what fits depends on the title, the tabs and the buttons, not on one width.
  */
-export function useNarrowHeader(ref: RefObject<HTMLElement | null>, max: NarrowLevel): NarrowLevel {
+export function useNarrowHeader(
+  ref: RefObject<HTMLElement | null>,
+  max: NarrowLevel,
+  hasTabs = false,
+  titleKey?: string,
+): NarrowLevel {
   const [level, setLevel] = useState<NarrowLevel>(0);
-  const now = useRef<NarrowLevel>(0);
-  const back = useRef<number[]>([]);
-  const cap = useRef(max);
-  cap.current = max;
-  const watched = useRef<{ ro: ResizeObserver | null; title: Element | null }>({
-    ro: null,
-    title: null,
-  });
+  const st = useRef<{
+    now: NarrowLevel;
+    back: number[];
+    max: NarrowLevel;
+    hasTabs: boolean;
+    entry: ObservedHeader | null;
+    pool: SharedPool | null;
+    mounted: boolean;
+  }>({
+    now: 0,
+    back: [],
+    max,
+    hasTabs,
+    entry: null,
+    pool: null,
+    mounted: false,
+  }).current;
+  st.max = max;
+  st.hasTabs = hasTabs;
 
-  const check = useCallback(() => {
+  const measure = useCallback((): NarrowLevel | null => {
     const h = ref.current;
-    if (!h) return;
-    let at = Math.min(now.current, cap.current) as NarrowLevel;
-    back.current.length = at;
+    if (!h) return null;
+    let at = Math.min(st.now, st.max) as NarrowLevel;
+    st.back.length = at;
     const w = h.clientWidth;
-    const t = h.querySelector<HTMLElement>(TITLE);
-    if (watched.current.title !== t) {
-      if (watched.current.title) watched.current.ro?.unobserve(watched.current.title);
-      if (t) watched.current.ro?.observe(t);
-      watched.current.title = t;
-    }
-    if (at > 0 && w >= back.current[at - 1]!) {
+    const t = resolveTitle(h, st.entry, st.pool, st.hasTabs);
+    if (at > 0 && w >= st.back[at - 1]!) {
       at = (at - 1) as NarrowLevel;
-      back.current.length = at;
-    } else if (at < cap.current) {
-      const need = shortBy(h, t, at);
+      st.back.length = at;
+    } else if (at < st.max) {
+      const need = shortBy(h, t, at, st.hasTabs);
       if (need > 0) {
-        back.current[at] = w + need + SLACK;
+        st.back[at] = w + need + SLACK;
         at = (at + 1) as NarrowLevel;
       }
     }
-    if (at !== now.current) {
-      now.current = at;
-      setLevel(at);
-    }
-  }, [ref]);
+    if (at === st.now) return null;
+    st.now = at;
+    return at;
+  }, [ref, st]);
 
-  // After a render that changed the shown title (a new title or tab: its element or its text) or the step, and whenever
-  // the header or the title changes size (the observer below: a button that comes or goes resizes the title). A render
-  // that changed none of them (the focus moved, the pane was resized) reads no widths. Without an observer, every
-  // render checks.
-  const seen = useRef<{
-    title: Element | null;
-    text: string | null;
-    at: NarrowLevel;
-    max: number;
-  } | null>(null);
+  // Observe via one shared ResizeObserver in layout effect (no forced synchronous layout on initial mount:
+  // the browser delivers the initial ResizeObserver callback right after natural layout, before paint).
   useIsomorphicLayoutEffect(() => {
-    const title = ref.current?.querySelector(TITLE) ?? null;
-    const now = { title, text: title?.textContent ?? null, at: level, max };
-    const was = seen.current;
-    seen.current = now;
-    if (
-      was &&
-      watched.current.ro &&
-      was.title === now.title &&
-      was.text === now.text &&
-      was.at === now.at &&
-      was.max === now.max
-    )
-      return;
-    check();
-  });
-  useEffect(() => {
     const h = ref.current;
-    if (!h || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver(() => check());
-    watched.current = { ro, title: null };
-    ro.observe(h);
-    check();
+    const active = h ? getPool() : null;
+    if (!h || !active) return;
+    const title = h.querySelector<HTMLElement>(TITLE);
+    const entry: ObservedHeader = { measure, commit: setLevel, title };
+    st.entry = entry;
+    st.pool = active;
+    active.all.add(entry);
+    watchEl(active, h, entry, true);
+    if (title) watchEl(active, title, entry, true);
     return () => {
-      ro.disconnect();
-      watched.current = { ro: null, title: null };
+      active.all.delete(entry);
+      watchEl(active, h, entry, false);
+      if (entry.title) watchEl(active, entry.title, entry, false);
+      st.entry = null;
+      st.pool = null;
     };
-  }, [ref, check]);
+  }, [ref, measure, st]);
+
+  // Re-check synchronously when the step (`level`), cap (`max`), tabs mode, or shown title changes after mount
+  // (e.g. stepping from actions -> tools in one frame), or on mount when there is no ResizeObserver.
+  useIsomorphicLayoutEffect(() => {
+    if (!st.mounted) {
+      st.mounted = true;
+      if (typeof ResizeObserver !== "undefined") return;
+    }
+    const next = measure();
+    if (next !== null) setLevel(next);
+  }, [level, max, hasTabs, titleKey, measure, st]);
 
   return Math.min(level, max) as NarrowLevel;
 }

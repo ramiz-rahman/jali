@@ -207,7 +207,7 @@ const frame = async () => {
 };
 
 describe("render counts", () => {
-  it("a keyboard resize commits only the two frames either side of the divider, and no pane body", () => {
+  it("a keyboard resize commits no pane frames or bodies, updating their boxes directly on the DOM", () => {
     const jali = make();
     const { container } = render(<JaliRoot jali={jali} />);
     expect(storeOf(jali).model().visible).toHaveLength(10);
@@ -220,8 +220,11 @@ describe("render counts", () => {
       `[data-divider="${first.parentId}:${first.index}"] [role="separator"], [role="separator"][data-divider="${first.parentId}:${first.index}"]`,
     )!;
     expect(handle).not.toBeNull();
-    const key = first.rect.width > first.rect.height ? "ArrowDown" : "ArrowRight";
+    const vertical = first.rect.width > first.rect.height;
+    const key = vertical ? "ArrowDown" : "ArrowRight";
+    const paneEl = (id: string) => container.querySelector<HTMLElement>(`[data-pane="${id}"]`)!;
     const before = storeOf(jali).model().resolved;
+    const beforeSizeA = parseFloat(paneEl(a!).style[vertical ? "height" : "width"]);
     const steps: string[][] = [];
     const total = { frame: 0, panes: 0, dividers: 0 };
     for (let i = 0; i < 10; i++) {
@@ -238,7 +241,49 @@ describe("render counts", () => {
       `keyboard resize, 10 steps: Panes ${total.panes}, DividerLayer ${total.dividers}, PaneFrame ${total.frame}`,
     );
     expect(storeOf(jali).model().resolved).not.toBe(before);
-    for (const ids of steps) expect(ids).toEqual([a, b].sort());
+    for (const ids of steps) expect(ids).toEqual([]);
+    const afterSizeA = parseFloat(paneEl(a!).style[vertical ? "height" : "width"]);
+    expect(afterSizeA).toBeGreaterThan(beforeSizeA);
+    const boxB = storeOf(jali)
+      .model()
+      .resolved.panes.find((p) => p.id === b)!.rect;
+    expect(parseFloat(paneEl(b!).style[vertical ? "height" : "width"])).toBe(
+      vertical ? boxB.height : boxB.width,
+    );
+  });
+
+  it("a geometry-only window resize commits no pane frames or bodies and does not re-run allow.when", () => {
+    const allowWhen = vi.fn(() => true);
+    const jali = createJali({
+      panes: [note],
+      layout: row(
+        ...[0, 1, 2, 3, 4].map((c) => column(note({ id: c * 2 + 1 }), note({ id: c * 2 + 2 }))),
+      ),
+      allow: { when: allowWhen },
+      features: [...defaultFeatures(), urlSync({ location: memoryLocation() })],
+      storage: memoryStorage(),
+      size: { width: W, height: H },
+      settings: { paneCap: 10 },
+      moveFocus: false,
+    });
+    const { container } = render(<JaliRoot jali={jali} />);
+    const store = storeOf(jali);
+    expect(store.model().visible).toHaveLength(10);
+    reset();
+    allowWhen.mockClear();
+    for (const width of [1800, 2400, 1800, 2400]) {
+      act(() => {
+        store.measure({ area: { width, height: H }, dir: "ltr", hinge: undefined });
+      });
+    }
+    expect(counts.frame).toEqual([]);
+    expect(counts.body).toEqual([]);
+    expect(allowWhen).not.toHaveBeenCalled();
+    // Verify DOM boxes reflect the final measured width.
+    const firstId = store.model().visible[0]!;
+    const expected = store.model().resolved.panes.find((p) => p.id === firstId)!.rect;
+    const el = container.querySelector<HTMLElement>(`[data-pane="${firstId}"]`)!;
+    expect(parseFloat(el.style.width)).toBe(expected.width);
   });
 
   it("a pane drag commits no pane frame or body per pointermove: only where it would land changes them", async () => {

@@ -3,6 +3,7 @@
  * whether the person is in the instance.
  */
 import { useEffect, useRef } from "react";
+import { flushSync } from "react-dom";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { watchMeasure, type JaliStore } from "@jali/core/adapter";
 import { paneHydration } from "../state/ssr";
@@ -23,7 +24,10 @@ export function useMeasure(store: JaliStore, hydrating: boolean) {
         store.endHydration();
         then();
       });
-    return watchMeasure(store, el, hydrating ? { held: { whenReady } } : {});
+    return watchMeasure(store, el, {
+      ...(hydrating ? { held: { whenReady } } : {}),
+      flush: flushSync,
+    });
     // Once per store: whether it was hydrating is read when the element attaches.
     // oxlint-disable-next-line react/exhaustive-deps
   }, [store]);

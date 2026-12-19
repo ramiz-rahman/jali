@@ -5,7 +5,7 @@
  * list, whatever frame shows it (pane/content.tsx).
  */
 import { useEffect, useRef } from "react";
-import type { NodeId, ViewState } from "@jali/core";
+import type { NodeId, Rect, ViewState } from "@jali/core";
 import {
   chromeOf,
   currentPane,
@@ -21,7 +21,10 @@ import { PaneSwitcher } from "../switcher/PaneSwitcher";
 import { Peek } from "../peek/Peek";
 import { DividerLayer } from "../dividers/DividerLayer";
 import { PaneFrame } from "../pane/PaneFrame";
+import { LiveRectsContext, type LiveRects } from "../pane/frame-context";
 import { ContentHosts, PaneContent, useContentHosts } from "../pane/content";
+import { paintRect } from "../dom/attrs";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useGeometry, useUi } from "../state/select";
 import { useStore, type ReactJaliStore } from "../state/context";
 import { useHydrated } from "../state/ssr";
@@ -64,13 +67,21 @@ const layoutClass = (single: boolean, sliding: boolean) =>
     .join(" ");
 
 /** The frames of a row or of the whole layout, each with its drop target. */
-function Frames(props: { frames: Frame[]; chrome: Chrome; dropTarget: NodeId | null | undefined }) {
+function Frames(props: {
+  frames: Frame[];
+  chrome: Chrome;
+  dropTarget: NodeId | null | undefined;
+  dragged?: NodeId | null | undefined;
+  fullScreen?: NodeId | undefined;
+}) {
   return props.frames.map((f) => (
     <PaneFrame
       key={f.node.id}
       frame={f}
       chrome={props.chrome}
       dropTarget={props.dropTarget === f.node.id}
+      isDragged={props.dragged === f.node.id}
+      fullScreen={props.fullScreen === f.node.id}
     />
   ));
 }
@@ -85,11 +96,15 @@ function TiledLayer({
   placed,
   chrome,
   zoomed,
+  dragged,
+  fullScreen,
 }: {
   m: ModelGeometry;
   placed: Placement;
   chrome: Chrome;
   zoomed: NodeId | undefined;
+  dragged: NodeId | null | undefined;
+  fullScreen: NodeId | undefined;
 }) {
   const store = useStore();
   const dropTarget = useUi((s) => s.dnd?.target);
@@ -105,6 +120,8 @@ function TiledLayer({
             frames={placed.frames.filter((f) => f.strip === s.id)}
             chrome={chrome}
             dropTarget={dropTarget}
+            dragged={dragged}
+            fullScreen={fullScreen}
           />
           <DividerLayer strip={s} />
         </Strip>
@@ -147,7 +164,7 @@ function usePlacement(store: JaliStore) {
   const view = useUi((s) => s.view);
   const area = useUi((s) => s.area);
   const page = useUi((s) => s.page?.mode);
-  useKeyboardUp(store);
+  useKeyboardUp(store, m.onePane && !page && !!m.stacked && !m.stacked.hinge);
   const keyboardUp = useUi((s) => !!s.keyboardUp);
   const share = useUi((s) => s.stackShare);
   const placed = placement(m, view, { area, page: !!page, keyboardUp, share });
@@ -171,7 +188,11 @@ function useLayoutElement(store: ReactJaliStore, where: ReturnType<typeof usePla
   useKeepFocus(store, m, view);
   useFocusIntoStrip(store);
   const hosts = useContentHosts(store, !hydrating);
-  useEffect(() => hosts.keep(new Set(placed.frames.map((f) => f.node.id))));
+  useEffect(() => {
+    hosts.keep(new Set(placed.frames.map((f) => f.node.id)));
+    // Hosts only come or go when the layout tree changes.
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [m.layout]);
   return { ref, sliding, hosts };
 }
 
@@ -201,6 +222,49 @@ function Switcher({ m, view, stacked }: { m: ModelGeometry; view: ViewState; sta
   );
 }
 
+/** Keeps a stable live-rect registry and paints changed pane boxes directly before paint. */
+function useLiveRects(frames: Frame[], fullScreenId: NodeId | undefined): LiveRects {
+  const ref = useRef<LiveRects | null>(null);
+  if (!ref.current)
+    ref.current = { next: new Map<NodeId, Rect>(), painted: new Map(), els: new Map() };
+  const live = ref.current;
+  for (const f of frames) live.next.set(f.node.id, f.rect);
+  useIsomorphicLayoutEffect(() => {
+    const seen = new Set<NodeId>();
+    for (const f of frames) {
+      const id = f.node.id;
+      seen.add(id);
+      if ((f.hidden && !f.covered) || (fullScreenId === id && !f.hidden)) continue;
+      const el = live.els.get(id);
+      if (el) live.painted.set(id, paintRect(el, f.rect, live.painted.get(id)));
+    }
+    for (const id of live.next.keys()) {
+      if (seen.has(id)) continue;
+      live.next.delete(id);
+      live.painted.delete(id);
+    }
+  });
+  return live;
+}
+
+/** The pane in full screen, when it is in the layout or an open dock. */
+function useFullScreenState(store: ReactJaliStore, m: ModelGeometry) {
+  const id = useUi((s) => s.fullScreen);
+  const inDock = useUi(
+    (s) => !!s.fullScreen && !!store.env.docks?.open(s, s.fullScreen),
+    undefined,
+    !!store.env.docks,
+  );
+  return { id, active: !!id && (!!m.pane(id) || inDock) };
+}
+
+/** Active drag state when more than one pane is on screen. */
+function useDragProps(single: boolean) {
+  const target = useUi((s) => s.dnd?.target, undefined, !single);
+  const dragged = useUi((s) => s.dnd?.dragged, undefined, !single);
+  return single ? { target: undefined, dragged: undefined } : { target, dragged };
+}
+
 /** The panes: the layout, its dividers, tabs, the peek sheet and drop previews. */
 export function Panes() {
   const store = useStore();
@@ -208,44 +272,54 @@ export function Panes() {
   const { m, view, page, placed, chrome } = where;
   const { ref, sliding, hosts } = useLayoutElement(store, where);
   const name = useLayoutName(store);
-  // The pane in full screen, when it is in the layout or an open dock.
-  const fullScreen = useUi(
-    (s) => !!s.fullScreen && (!!m.pane(s.fullScreen) || !!store.env.docks?.open(s, s.fullScreen)),
-  );
-  const dropTarget = useUi((s) => s.dnd?.target);
-  // A labelled region inside the host's page, or the page's main landmark when the host says Jali is the whole app.
-  const Landmark = store.env.landmark === "main" ? "main" : "section";
+  const full = useFullScreenState(store, m);
   // One pane on screen: no drop targets, dividers, strips or drag layer, and no zoom to say.
   const single = m.onePane;
+  const dnd = useDragProps(single);
+  // A labelled region inside the host's page, or the page's main landmark when the host says Jali is the whole app.
+  const Landmark = store.env.landmark === "main" ? "main" : "section";
   const { frames, stacked } = placed;
   const at = hosts.get;
+  const liveRects = useLiveRects(frames, full.id);
+
   return (
-    <ContentHosts.Provider value={at}>
-      <Landmark
-        className={layoutClass(single, sliding)}
-        ref={ref}
-        aria-label={name.label}
-        aria-labelledby={name.by}
-        {...layoutMarks(m, view, placed, fullScreen)}
-        data-page={page}
-      >
-        {single && !page ? <Switcher m={m} view={view} stacked={stacked} /> : null}
-        <div className="jali-layout-inner" style={placed.bleed}>
-          <Frames
-            frames={frames.filter((f) => !f.strip)}
-            chrome={chrome}
-            dropTarget={single ? undefined : dropTarget}
-          />
-          {single ? null : (
-            <TiledLayer m={m} placed={placed} chrome={chrome} zoomed={view.zoomed} />
-          )}
-          {stacked ? <StackParts m={m} placed={placed} /> : null}
-          <Peek presentation={placed.presentation} />
-        </div>
-        {at
-          ? frames.map((f) => <PaneContent key={f.node.id} frame={f} at={at(f.node.id)} />)
-          : null}
-      </Landmark>
-    </ContentHosts.Provider>
+    <LiveRectsContext.Provider value={liveRects}>
+      <ContentHosts.Provider value={at}>
+        <Landmark
+          className={layoutClass(single, sliding)}
+          ref={ref}
+          aria-label={name.label}
+          aria-labelledby={name.by}
+          {...layoutMarks(m, view, placed, full.active)}
+          data-page={page}
+        >
+          {single && !page ? <Switcher m={m} view={view} stacked={stacked} /> : null}
+          <div className="jali-layout-inner" style={placed.bleed}>
+            <Frames
+              frames={frames.filter((f) => !f.strip)}
+              chrome={chrome}
+              dropTarget={dnd.target}
+              dragged={dnd.dragged}
+              fullScreen={full.id}
+            />
+            {single ? null : (
+              <TiledLayer
+                m={m}
+                placed={placed}
+                chrome={chrome}
+                zoomed={view.zoomed}
+                dragged={dnd.dragged}
+                fullScreen={full.id}
+              />
+            )}
+            {stacked ? <StackParts m={m} placed={placed} /> : null}
+            <Peek presentation={placed.presentation} />
+          </div>
+          {at
+            ? frames.map((f) => <PaneContent key={f.node.id} frame={f} at={at(f.node.id)} />)
+            : null}
+        </Landmark>
+      </ContentHosts.Provider>
+    </LiveRectsContext.Provider>
   );
 }

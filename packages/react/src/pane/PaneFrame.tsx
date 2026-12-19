@@ -6,8 +6,16 @@ import {
   type JaliStore,
   type Chrome,
 } from "@jali/core/adapter";
-import type { NodeId, PaneNode } from "@jali/core";
-import { memo, useMemo, useRef, type CSSProperties, type KeyboardEvent } from "react";
+import type { NodeId, PaneNode, Rect } from "@jali/core";
+import {
+  memo,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import { focusOnEnter, PaneOutlet, usePaneParts } from "./content";
 import { PaneMenu, type PaneMenuAt } from "./PaneMenu";
 import { useCan, useUi } from "../state/select";
@@ -19,7 +27,7 @@ import { PaneHeader } from "./PaneHeader";
 import { PaneTitle } from "./PaneTitle";
 import { TabStrip } from "../tabs/TabStrip";
 import { usePaneFace } from "./face";
-import { FrameContext, useFrame } from "./frame-context";
+import { FrameContext, LiveRectsContext, useFrame, type LiveRects } from "./frame-context";
 import { useInert } from "./inert";
 import { useHasHeaderControls } from "./header-slot";
 import { useNarrowHeader } from "./header-width";
@@ -34,6 +42,8 @@ interface Props {
   frame: Frame;
   chrome: Chrome;
   dropTarget: boolean;
+  isDragged?: boolean;
+  fullScreen?: boolean;
 }
 
 /** The keyboard opens the pane's menu on the pane or its header (a tab opens its own), never from a field. */
@@ -63,15 +73,34 @@ function paneView(store: ReactJaliStore, page: boolean, node: PaneNode) {
 const useGrip = (id: NodeId, chrome: Chrome) => useCan("startDrag", id).ok && chrome.draggable;
 
 /** Where the pane sits: its rect in the workspace, or the whole window in full screen. */
-function paneStyle({ rect, hidden, covered }: Frame, full: boolean): CSSProperties {
+function paneStyle(
+  { rect, hidden, covered }: Frame,
+  full: boolean,
+  liveRect?: Rect,
+): CSSProperties {
   if (full) return { position: "fixed", inset: 0 };
+  const r = liveRect ?? rect;
   return {
-    left: rect.x,
-    top: rect.y,
-    width: rect.width,
-    height: rect.height,
+    left: r.x,
+    top: r.y,
+    width: r.width,
+    height: r.height,
     display: hidden && !covered ? "none" : undefined,
   };
+}
+
+function playGrow(pane: HTMLElement, was: Frame, frame: Frame, fromRect: Rect, toRect: Rect) {
+  if (was.covered || was.hidden || was.zoomed) return;
+  if (frame.zoomed && was.strip === undefined) {
+    const { x, y, width, height } = fromRect;
+    return play(pane, {
+      clipPath: [
+        `inset(${y}px ${toRect.width - x - width}px ${toRect.height - y - height}px ${x}px)`,
+        "inset(-3rem)",
+      ],
+    });
+  }
+  if (frame.covered) return play(pane, { visibility: ["visible", "visible"] });
 }
 
 /**
@@ -80,28 +109,36 @@ function paneStyle({ rect, hidden, covered }: Frame, full: boolean): CSSProperti
  * again. The panes it covers stay in sight under it until it has grown; restoring is at once. Not from a row that
  * scrolls, whose rect is along its content rather than where it shows.
  */
-function useGrow(frame: Frame) {
-  const el = useRef<HTMLElement>(null);
+function useGrow(frame: Frame, full: boolean, liveRects: LiveRects | null) {
+  const el = useRef<HTMLElement | null>(null);
   const last = useRef(frame);
+  const id = frame.node.id;
+  const setRef = useCallback(
+    (node: HTMLElement | null) => {
+      const prev = el.current;
+      el.current = node;
+      if (!liveRects) return;
+      if (node) liveRects.els.set(id, node);
+      else if (prev && liveRects.els.get(id) === prev) {
+        liveRects.els.delete(id);
+        liveRects.painted.delete(id);
+      }
+    },
+    [id, liveRects],
+  );
   useIsomorphicLayoutEffect(() => {
     // The section is always there (hidden is display: none), and on mount `was` is `frame`, which plays nothing.
     const was = last.current;
-    const { x, y, width, height } = was.rect;
-    const { rect, covered } = frame;
+    const fromRect = liveRects?.painted.get(id) ?? was.rect;
+    const toRect = liveRects?.next.get(id) ?? frame.rect;
     last.current = frame;
     const pane = el.current!;
-    pane.inert = covered;
-    if (was.covered || was.hidden || was.zoomed) return;
-    if (frame.zoomed && was.strip === undefined)
-      return play(pane, {
-        clipPath: [
-          `inset(${y}px ${rect.width - x - width}px ${rect.height - y - height}px ${x}px)`,
-          "inset(-3rem)",
-        ],
-      });
-    if (covered) return play(pane, { visibility: ["visible", "visible"] });
-  }, [frame]);
-  return el;
+    pane.inert = frame.covered;
+    // Sync painted rect whenever PaneFrame itself commits inline styles.
+    if (liveRects && !full && (!frame.hidden || frame.covered)) liveRects.painted.set(id, toRect);
+    return playGrow(pane, was, frame, fromRect, toRect);
+  }, [frame, full, id, liveRects]);
+  return setRef;
 }
 
 function paneClass(
@@ -126,8 +163,9 @@ function paneClass(
 
 /** The pane in a curated page: whether there is one, and how opened panes are told apart. */
 function usePagePlace(store: ReactJaliStore, node: PaneNode) {
-  const page = useUi((s) => !!s.page);
-  const boundary = useUi((s) => s.settings.boundary);
+  const hasPage = !!store.env.page;
+  const page = useUi((s) => !!s.page, undefined, hasPage);
+  const boundary = useUi((s) => s.settings.boundary, undefined, hasPage);
   const role = paneView(store, page, node);
   // In a curated page, a pane that isn't one of its views was opened by following a link.
   const opened = page && !node.role;
@@ -138,9 +176,6 @@ function usePagePlace(store: ReactJaliStore, node: PaneNode) {
     badge: opened && boundary === "tint" ? store.messages.pane.opened : undefined,
   };
 }
-
-/** Full screen: the pane covers the window (and the browser, asked by the instance, takes the whole screen). */
-const useFullScreen = (id: NodeId, hidden: boolean) => useUi((s) => s.fullScreen === id) && !hidden;
 
 /** Its tab's panel, when it shows for a tab strip (APG tabs): the region stays on the section. */
 const panelOf = (dom: string, id: NodeId, tab: boolean) => ({
@@ -166,7 +201,7 @@ function GroupLead({ group }: { group: NonNullable<Frame["group"]> }) {
         <TabStrip group={group} owner={node.id} />
       </div>
       {/* The shown tab's: a tab that follows a list says so, and can be kept, as a pane on its own can. */}
-      {chrome.follow ? <FollowControl node={node} compact /> : null}
+      {chrome.follow && (node.linkedTo || node.kept) ? <FollowControl node={node} compact /> : null}
     </>
   );
 }
@@ -177,7 +212,7 @@ function GroupLead({ group }: { group: NonNullable<Frame["group"]> }) {
  * (useHeaderActions), how far a narrow header has given way to keep its title, its grip, and its menu, which gives
  * focus back to what opened it (the ⋯ button, the pane for a right-click or Shift+F10), else the pane.
  */
-function useFrameValue(frame: Frame, chrome: Chrome) {
+function useFrameValue(frame: Frame, chrome: Chrome, full: boolean) {
   const { node } = frame;
   const store = useStore();
   const menu = useMenu<PaneMenuAt>(() => store.dom.pane(node.id));
@@ -185,7 +220,12 @@ function useFrameValue(frame: Frame, chrome: Chrome) {
   const parts = usePaneParts(node.id);
   const tools = useHasHeaderControls(parts.header);
   const headerRef = useRef<HTMLDivElement>(null);
-  const narrow = useNarrowHeader(headerRef, tools ? 2 : 1);
+  const narrow = useNarrowHeader(
+    headerRef,
+    tools ? 2 : 1,
+    !!frame.group,
+    frame.group ? frame.group.active : face.title,
+  );
   const draggable = useGrip(node.id, chrome);
   const value = useMemo(
     () => ({
@@ -198,24 +238,25 @@ function useFrameValue(frame: Frame, chrome: Chrome) {
       slot: parts.header,
       tools,
       draggable,
+      full,
       openMenu: menu.open,
     }),
-    [node, frame, chrome, face, narrow, parts.header, tools, draggable, menu.open],
+    [node, frame, chrome, face, narrow, parts.header, tools, draggable, full, menu.open],
   );
   return { value, menu, parts };
 }
 
 export const PaneFrame = /* @__PURE__ */ memo(
-  function PaneFrame({ frame, chrome, dropTarget }: Props) {
+  function PaneFrame({ frame, chrome, dropTarget, isDragged = false, fullScreen = false }: Props) {
     const { node, hidden, focused, zoomed, covered, group } = frame;
     const store = useStore();
-    const { value, menu, parts } = useFrameValue(frame, chrome);
+    const liveRects = useContext(LiveRectsContext);
+    const full = fullScreen && !hidden;
+    const { value, menu, parts } = useFrameValue(frame, chrome, full);
     const { face, narrow } = value;
-    const coveredRef = useGrow(frame);
-    const isDragged = useUi((s) => s.dnd?.dragged === node.id);
+    const coveredRef = useGrow(frame, full, liveRects);
     const { role, origin, boundary, badge } = usePagePlace(store, node);
     const named = useWorkspaceLabel();
-    const full = useFullScreen(node.id, hidden);
     const FloatControls = partOf(store.env, "floatControls");
     const dom = store.dom.id;
     const enter = focusOnEnter(store, node.id);
@@ -252,7 +293,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
           if (at) menu.open({ pane: node.id, ...at }, e.currentTarget);
         }}
         className={paneClass(frame, chrome, full, isDragged, dropTarget)}
-        style={paneStyle(frame, full)}
+        style={paneStyle(frame, full, liveRects?.next.get(node.id))}
       >
         {FloatControls && <FloatControls pane={node.id} />}
         <FrameContext.Provider value={value}>
@@ -262,16 +303,16 @@ export const PaneFrame = /* @__PURE__ */ memo(
         </FrameContext.Provider>
         {menu.at ? <PaneMenu at={menu.at} commands={narrow === 2} onClose={menu.close} /> : null}
         {dropTarget ? <DropZoneLabel paneId={node.id} /> : null}
-        <NotInResults node={node} />
+        {node.linkedTo ? <NotInResults node={node} /> : null}
         <PaneOutlet frame={frame} parts={parts} panel={panelOf(dom, node.id, !!group)} />
       </section>
     );
   },
-  (a, b) => {
-    if (a.chrome !== b.chrome || a.dropTarget !== b.dropTarget) return false;
-    // Hidden frames get fresh geometry on reveal. A covered frame still draws during zoom.
-    const before =
-      a.frame.hidden && !a.frame.covered ? { ...a.frame, rect: b.frame.rect } : a.frame;
-    return sameFrame(before, b.frame);
-  },
+  (a, b) =>
+    a.chrome === b.chrome &&
+    a.dropTarget === b.dropTarget &&
+    a.isDragged === b.isDragged &&
+    a.fullScreen === b.fullScreen &&
+    // Geometry-only rect updates are painted directly onto `<section>` by `Panes`, so frames stay untouched on resize.
+    sameFrame({ ...a.frame, rect: b.frame.rect }, b.frame),
 );

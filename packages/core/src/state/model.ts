@@ -196,12 +196,33 @@ export function buildModel({
       .filter((b) => b.clip && !b.hidden && !core.inWindow(b.rect, b.clip))
       .map((b) => b.id),
   );
-  const panes = core.tree.panes(layout.root);
-  const byId = indexById(panes);
+  const panes: PaneNode[] = [];
+  const byId = new Map<NodeId, PaneNode>();
+  const stackByPane = new Map<NodeId, StackNode>();
+  const stackById = new Map<NodeId, StackNode>();
+  const indexTree = (n: Layout["root"]) => {
+    if (n.type === "pane") {
+      panes.push(n);
+      byId.set(n.id, n);
+      return;
+    }
+    if (n.type === "stack") {
+      stackById.set(n.id, n);
+      for (const c of n.children) {
+        stackByPane.set(c.id, n);
+        panes.push(c);
+        byId.set(c.id, c);
+      }
+      return;
+    }
+    for (const c of n.children) indexTree(c);
+  };
+  indexTree(layout.root);
   const shown = (r: ResolvedLayout) => r.panes.filter((b) => !b.hidden).map((b) => b.id);
   const tucks = layout.overlay?.tucks ?? [];
-  const tuckOf = (id: NodeId | undefined) => tucks.find((t) => t.pane === id);
-  const stackOf = (id: NodeId | undefined) => (id ? core.tree.stackOf(layout.root, id) : undefined);
+  const tuckOf = (id: NodeId | undefined) =>
+    tucks.length ? tucks.find((t) => t.pane === id) : undefined;
+  const stackOf = (id: NodeId | undefined) => (id ? stackByPane.get(id) : undefined);
   const paneLookup = (id: NodeId | undefined) => (id ? byId.get(id) : undefined);
   const title = titleFn(env, paneLookup, titles);
 
@@ -210,8 +231,8 @@ export function buildModel({
     const id = box.stackId;
     if (!id || groups.has(id)) continue;
     const projected = resolved.stacks.find((g) => g.id === id);
-    const tree = projected ? undefined : core.tree.find(layout.root, id);
-    if (tree?.type === "stack") {
+    const tree = projected ? undefined : stackById.get(id);
+    if (tree) {
       groups.set(id, { id, kind: "stack", tabs: tree.children, active: tree.active });
       continue;
     }

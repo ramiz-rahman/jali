@@ -20,9 +20,13 @@ const SNAPS = [1 / 3, 1 / 2, 2 / 3];
 const nearest = (r: number) =>
   SNAPS.reduce((a, b) => (Math.abs(b - r) < Math.abs(a - r) ? b : a), SNAPS[1]!);
 
-/** Tells the store whether the on-screen keyboard (or anything else) takes a quarter or more of the window's height. */
-export function useKeyboardUp(store: JaliStore): void {
-  useEffect(() => watchKeyboard(store), [store]);
+/** Tells the store whether the on-screen keyboard (or anything else) takes a quarter or more of the window's height.
+ *  Active only while stacked view without a fold is in play: avoids forcing layout reads on desktop resizes. */
+export function useKeyboardUp(store: JaliStore, active: boolean): void {
+  useEffect(() => {
+    if (active) return watchKeyboard(store);
+    if (store.get().keyboardUp) store.set({ keyboardUp: false });
+  }, [store, active]);
 }
 
 /** The divider between the stacked panes: drag it, or use the arrow keys; it settles on a third, a half or two thirds. */

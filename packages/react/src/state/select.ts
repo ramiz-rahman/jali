@@ -7,6 +7,7 @@ import type { NodeId } from "@jali/core";
 import {
   can,
   type ActionResult,
+  type JaliStore,
   type Model,
   type ModelGeometry,
   type StepArgs,
@@ -22,14 +23,21 @@ declare const process: { env: { NODE_ENV?: string } };
 /** The whole snapshot: a selector that picks everything. */
 export const whole = <T>(m: T) => m;
 
+const noopSubscribe = () => () => {};
+
 /**
  * Part of the state, re-rendering only when it changes by `isEqual` (`Object.is` unless given). A selector may return
  * a new object or array: give `isEqual` (`shallow`) and it re-renders only when what it picked changed. The same
  * implementation as the public `useJaliState`. Server rendering reads the same snapshot (Next.js, Astro).
+ * Pass `active = false` to skip registering a store subscription when the feature is inactive on this instance.
  */
-export function useUi<T>(select: (s: UiState) => T, isEqual?: (a: T, b: T) => boolean): T {
+export function useUi<T>(
+  select: (s: UiState) => T,
+  isEqual?: (a: T, b: T) => boolean,
+  active = true,
+): T {
   const store = useStore();
-  return useSelected(store.subscribe, store.get, select, isEqual);
+  return useSelected(active ? store.subscribe : noopSubscribe, store.get, select, isEqual);
 }
 
 /** `value`, or the one kept from an earlier render while `same` says it is the same: an effect's dependency that changes
@@ -61,11 +69,79 @@ const sameGeometry = (a: Model, b: Model) => a.resolved === b.resolved;
  *  two. */
 export const useGeometry = (): ModelGeometry => useModelValue(whole, sameGeometry);
 
-/** The two states differ only in a drag's pointer (`dnd`). */
-function onlyDrag(a: UiState, b: UiState): boolean {
+/** The two states differ only in `dnd` (and optionally `area` / `layoutBox`). */
+function diffOnly(a: UiState, b: UiState, area = false): boolean {
   const ka = Object.keys(a) as (keyof UiState)[];
-  if (ka.length !== Object.keys(b).length) return false;
-  return ka.every((k) => k === "dnd" || a[k] === b[k]);
+  return (
+    ka.length === Object.keys(b).length &&
+    ka.every((k) => k === "dnd" || (area && (k === "area" || k === "layoutBox")) || a[k] === b[k])
+  );
+}
+
+interface StoreRev {
+  s: UiState;
+  kindsVersion: number;
+  /** Bumps on any change other than `dnd`-only. */
+  nonDrag: number;
+  /** Bumps on any change other than `dnd`-only or pure geometry (`area`/`layoutBox`) when presentation structure is unchanged. */
+  nonGeom: number;
+  /** Model snapshot recorded for the current `nonGeom` epoch (lazy: filled only on an area-only check). */
+  modelChecked: boolean;
+  onePane: boolean;
+  plain: boolean;
+}
+
+const storeRevs = new WeakMap<JaliStore, StoreRev>();
+
+function syncPresentation(store: JaliStore, r: StoreRev): boolean {
+  const m = store.model();
+  const plain = !m.stacked && !m.docks && m.content.scrollers.length === 0;
+  const unchanged = r.modelChecked && m.onePane === r.onePane && plain && r.plain;
+  r.modelChecked = true;
+  r.onePane = m.onePane;
+  r.plain = plain;
+  return unchanged;
+}
+
+function advanceRev(store: JaliStore, r: StoreRev, prev: UiState, s: UiState, sameKinds: boolean) {
+  if (sameKinds && diffOnly(prev, s)) return;
+  r.nonDrag++;
+  if (sameKinds && diffOnly(prev, s, true)) {
+    if (syncPresentation(store, r)) return;
+  } else {
+    r.modelChecked = false;
+  }
+  r.nonGeom++;
+}
+
+/**
+ * Classifies each store state transition ONCE per commit across all `useDerived` / `useCan` subscribers,
+ * so 100+ subscribers check a single integer revision instead of walking `UiState` keys or recomputing
+ * per-pane permission checks on drag frames and geometry-only window resizes.
+ */
+function revOf(store: JaliStore, s: UiState): StoreRev {
+  const kv = store.env.kinds.version();
+  let r = storeRevs.get(store);
+  if (r && r.s === s && r.kindsVersion === kv) return r;
+  if (!r) {
+    r = {
+      s,
+      kindsVersion: kv,
+      nonDrag: 0,
+      nonGeom: 0,
+      modelChecked: false,
+      onePane: false,
+      plain: false,
+    };
+    storeRevs.set(store, r);
+    return r;
+  }
+  const prev = r.s;
+  const sameKinds = r.kindsVersion === kv;
+  r.s = s;
+  r.kindsVersion = kv;
+  advanceRev(store, r, prev, s, sameKinds);
+  return r;
 }
 
 const sameDeps = (a: readonly unknown[], b: readonly unknown[]) =>
@@ -87,11 +163,6 @@ function checkDragOnly(same: () => boolean) {
 }
 
 /**
- * A value worked out from the whole instance (a pane's menu and buttons, the command list) that re-renders only when
- * it changes by `same`. It is worked out again when `deps` change or the state does, except when only a drag's pointer
- * moved: a drag writes the state every frame. So `derive` must not read `dnd`; development checks that it doesn't.
- */
-/**
  * A value read from the store as it is now, and kept, on purpose, until `deps` change: what a menu offered as it opened,
  * or a dialog's choices when it was asked. It never follows the store; to follow it, use `useUi`, `useModelValue` or
  * `useDerived`.
@@ -106,23 +177,48 @@ export function useFrozen<T>(
   return useMemo(() => read(store), [store, ...deps]);
 }
 
+/**
+ * A value worked out from the whole instance (a pane's menu and buttons, the command list) that re-renders only when
+ * it changes by `same`. It is worked out again when `deps` change or the state does, except when only a drag's pointer
+ * moved or only the workspace geometry (`area`/`layoutBox`) resized without changing layout or presentation mode.
+ */
+interface DerivedCache<T> {
+  s: UiState;
+  nonDrag: number;
+  nonGeom: number;
+  deps: readonly unknown[];
+  value: T;
+}
+
+function canReuseDerived<T>(
+  was: DerivedCache<T> | null,
+  s: UiState,
+  rev: StoreRev,
+  deps: readonly unknown[],
+): boolean {
+  return !!was && sameDeps(was.deps, deps) && (was.s === s || was.nonGeom === rev.nonGeom);
+}
+
 export function useDerived<T>(
   derive: () => T,
   same: (a: T, b: T) => boolean,
   deps: readonly unknown[],
 ): T {
   const store = useStore();
-  const last = useRef<{ s: UiState; deps: readonly unknown[]; value: T } | null>(null);
+  const last = useRef<DerivedCache<T> | null>(null);
   const read = () => {
     const s = store.get();
+    const rev = revOf(store, s);
     const was = last.current;
-    if (was && sameDeps(was.deps, deps) && (was.s === s || onlyDrag(was.s, s))) {
-      if (was.s !== s) checkDragOnly(() => same(was.value, derive()));
+    if (was && canReuseDerived(was, s, rev, deps)) {
+      if (was.s !== s && was.nonDrag === rev.nonDrag)
+        checkDragOnly(() => same(was.value, derive()));
       return was.value;
     }
     const next = derive();
+    if (!rev.modelChecked && rev.s === store.get()) syncPresentation(store, rev);
     const value = was && same(was.value, next) ? was.value : next;
-    last.current = { s, deps, value };
+    last.current = { s, nonDrag: rev.nonDrag, nonGeom: rev.nonGeom, deps, value };
     return value;
   };
   return useSyncExternalStore(store.subscribe, read, read);

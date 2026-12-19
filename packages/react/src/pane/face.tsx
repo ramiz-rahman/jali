@@ -10,9 +10,9 @@
  */
 import type { NodeId, PaneActivity, PaneNode } from "@jali/core";
 import { own, viewOf, titleOf, type PaneAttributes, type UiState } from "@jali/core/adapter";
-import { useMemo } from "react";
+import { useMemo, useRef, useSyncExternalStore } from "react";
 import { useStore } from "../state/context";
-import { shallow, useEntriesOf, useUi } from "../state/select";
+import { useEntriesOf, useUi } from "../state/select";
 import { ICON } from "../icons/sized";
 import { Activity } from "./Activity";
 import { KindIcon } from "./icons";
@@ -59,10 +59,45 @@ function faceOf(env: Parameters<typeof titleOf>[0], node: PaneNode, r: Reports):
   };
 }
 
+interface FaceCache {
+  s: UiState;
+  id: NodeId;
+  r: Reports;
+}
+
+const sameReportMaps = (a: UiState, b: UiState) =>
+  a === b ||
+  (a.titles === b.titles &&
+    a.shortTitles === b.shortTitles &&
+    a.unsaved === b.unsaved &&
+    a.activity === b.activity &&
+    a.paneAttributes === b.paneAttributes);
+
+const sameReports = (a: Reports, b: Reports) =>
+  Object.is(a.title, b.title) &&
+  Object.is(a.short, b.short) &&
+  Object.is(a.unsaved, b.unsaved) &&
+  Object.is(a.activity, b.activity) &&
+  Object.is(a.attributes, b.attributes);
+
 /** Pane `node`'s face, re-rendering when what it reports changes, and for no other pane's. */
 export function usePaneFace(node: PaneNode): PaneFace {
   const store = useStore();
-  const r = useUi((s) => reportsOf(s, node.id), shallow);
+  const id = node.id;
+  const last = useRef<FaceCache | null>(null);
+  const read = () => {
+    const s = store.get();
+    const was = last.current;
+    if (was && was.id === id && sameReportMaps(was.s, s)) {
+      was.s = s;
+      return was.r;
+    }
+    const next = reportsOf(s, id);
+    const r = was && was.id === id && sameReports(was.r, next) ? was.r : next;
+    last.current = { s, id, r };
+    return r;
+  };
+  const r = useSyncExternalStore(store.subscribe, read, read);
   // The same object while they are the same: a frame's context and a tab's effects depend on it.
   return useMemo(() => faceOf(store.env, node, r), [store, node, r]);
 }
@@ -87,7 +122,7 @@ export function usePaneFaces(ids: readonly NodeId[]): (node: PaneNode) => PaneFa
 /** A pane's icon at one of Jali's places (`ICON`): its view's while a curated page shows it as one, else its kind's. */
 export function PaneIcon({ node, at }: { node: PaneNode; at: keyof typeof ICON }) {
   const definition = useStore().env.page;
-  const page = useUi((s) => !!s.page);
+  const page = useUi((s) => !!s.page, undefined, !!definition);
   const view = page && node.role && definition ? viewOf(definition, node.role) : undefined;
   return view ? (
     <view.icon {...ICON[at]} aria-hidden />

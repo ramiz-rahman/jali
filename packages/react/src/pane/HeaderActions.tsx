@@ -32,7 +32,11 @@ function beforeClose(all: ReactElement[], buttons: PaneButton[], el: ReactElemen
 
 /** With the app's controls hidden too (`narrow` 2), the menu lists the pane's commands in their place: how many. */
 const useMenuCommands = (id: NodeId, narrow: number) =>
-  useUi((s) => (narrow === 2 ? (own(s.paneCommands, id)?.length ?? 0) : 0));
+  useUi(
+    (s) => (narrow === 2 ? (own(s.paneCommands, id)?.length ?? 0) : 0),
+    undefined,
+    narrow === 2,
+  );
 
 /** Without hover (touch), a pane's buttons show on the focused pane only: a tap on another pane's header focuses it and
  *  its buttons come, so a stray tap never lands on one it couldn't see. Hidden, not gone: nothing moves as focus does. */
@@ -121,7 +125,7 @@ function planOf(
 export function HeaderActions() {
   // How far a narrow header has given way (`narrow`, header-width.ts): 1 or more, the buttons the menu also offers
   // move into it. A header that shows a tab strip (`tabs`) has no Close of its own unless the chrome says so.
-  const { node, frame, face, chrome, narrow, openMenu } = useFrame();
+  const { node, frame, face, chrome, narrow, full, openMenu } = useFrame();
   const { id } = node;
   const { title } = face;
   const { zoomed } = frame;
@@ -131,8 +135,6 @@ export function HeaderActions() {
   const store = useStore();
   const { pane: t, keys } = store.messages;
   const { actions } = store;
-  // On the whole screen, the way back is Exit full screen; Maximise's Restore would leave half of it.
-  const full = useUi((s) => s.fullScreen === id);
   const popped = usePoppedOut(store, id).out;
   const pop = useCanPopOut(store);
   // Key labels as the server printed them until hydration, then the reader's own.

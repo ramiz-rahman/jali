@@ -24,9 +24,9 @@ export function PaneTitle({ role, badge }: { role: boolean; badge: string | unde
   const store = useStore();
   const { node, face, chrome } = useFrame();
   const { title, shows } = face;
-  const renaming = useUi((s) => s.renaming?.pane === node.id);
   // The rename field, if the instance has renaming (rename()), in the title's place while it is renamed.
   const Field = partOf(store.env, "renameField");
+  const renaming = useUi((s) => s.renaming?.pane === node.id, undefined, !!Field);
   return (
     <div className="jali-pane-title" data-activity={face.activity}>
       <PaneIcon node={node} at="title" />
@@ -43,7 +43,7 @@ export function PaneTitle({ role, badge }: { role: boolean; badge: string | unde
       </h2>
       {role && shows !== title ? <span className="jali-pane-sub">{shows}</span> : null}
       <PaneMarks face={face} labelled />
-      {chrome.follow ? <FollowControl node={node} /> : null}
+      {chrome.follow && (node.linkedTo || node.kept) ? <FollowControl node={node} /> : null}
       {badge === undefined ? null : <span className="jali-badge jali-badge-opened">{badge}</span>}
     </div>
   );
