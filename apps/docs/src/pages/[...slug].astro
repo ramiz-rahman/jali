@@ -24,13 +24,20 @@ const body = renderShell({ page, html, headings });
 
 const home = path === "/";
 const section = sectionLink(path);
-// The landing's title is the name and the summary's first sentence ("Jali: A new layout primitive for React apps"):
-// short enough for a search result to show whole; the rest of the summary is the description.
-const homeTitle = `${SITE_NAME}: ${page.summary.split(/(?<=\.)\s/)[0]!.replace(/\.$/, "")}`;
+// Keep short navigation labels while giving standalone search results enough context.
+const searchTitles: Record<string, string> = {
+  "/": page.summary.split(/(?<=\.)\s/)[0]!.replace(/\.$/, ""),
+  "/get-started/quickstart": "React quickstart: build a resizable split view",
+  "/get-started/installation": "Install jali-layout in a React app",
+  "/get-started/introduction": "How Jali adapts React panes to narrow screens",
+  "/get-started/why-jali": "Compare React layout libraries and bundle sizes",
+  "/guides/tasks": "How to arrange panes, save layouts and protect drafts",
+};
+const title = home ? `${SITE_NAME}: ${searchTitles[path]}` : `${searchTitles[path] ?? page.title} · ${SITE_NAME}`;
 ---
 
 <Document
-  title={home ? homeTitle : `${page.title} · ${SITE_NAME}`}
+  title={title}
   headline={page.title}
   description={page.summary}
   path={path}

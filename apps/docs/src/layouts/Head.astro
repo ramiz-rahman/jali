@@ -5,6 +5,7 @@
  * indexed (the 404, a draft) has no canonical address and no Markdown copy.
  */
 import { AUTHOR, LICENSE, REPO_URL, SITE_NAME } from "../site/config";
+import pkg from "../../../../packages/jali/package.json";
 import { markdownUrl } from "../site/sources";
 
 export interface Props {
@@ -24,41 +25,44 @@ const site = Astro.site!;
 const canonical = new URL(path, site).href;
 const image = new URL("/jali-social.png", site).href;
 const home = new URL("/", site).href;
-const author = { "@type": "Person", name: AUTHOR.name, url: AUTHOR.url };
+const author = { "@type": "Person", "@id": AUTHOR.url + "#person", name: AUTHOR.name, url: AUTHOR.url };
+const website = { "@type": "WebSite", "@id": home + "#website", name: SITE_NAME, url: home };
+const library = {
+  "@type": "SoftwareSourceCode",
+  "@id": home + "#library",
+  name: SITE_NAME,
+  alternateName: pkg.name,
+  url: home,
+  sameAs: `https://www.npmjs.com/package/${pkg.name}`,
+  codeRepository: REPO_URL,
+  programmingLanguage: "TypeScript",
+  runtimePlatform: ["React", "Web browser"],
+  license: LICENSE.url,
+  author,
+};
 const ld = [
   ...(path === "/"
     ? [
-        { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: home, description },
-        // What the site is about, for search and answer engines: the library itself, its code and its terms.
-        {
-          "@context": "https://schema.org",
-          "@type": "SoftwareSourceCode",
-          name: SITE_NAME,
-          description,
-          url: home,
-          codeRepository: REPO_URL,
-          programmingLanguage: "TypeScript",
-          runtimePlatform: ["React", "Web browser"],
-          license: LICENSE.url,
-          author,
-        },
+        { ...website, description, about: { "@id": library["@id"] } },
+        { ...library, description },
       ]
     : [
         {
-          "@context": "https://schema.org",
           "@type": "TechArticle",
+          "@id": canonical + "#article",
           headline,
           description,
           url: canonical,
+          mainEntityOfPage: canonical,
           ...(modified ? { dateModified: modified } : {}),
           author,
-          isPartOf: { "@type": "WebSite", name: SITE_NAME, url: home },
+          isPartOf: website,
+          about: library,
         },
       ]),
   ...(breadcrumbs && breadcrumbs.length > 1
     ? [
         {
-          "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           itemListElement: breadcrumbs.map((b, i) => ({
             "@type": "ListItem",
@@ -70,6 +74,8 @@ const ld = [
       ]
     : []),
 ];
+// Keep page text such as a literal closing script tag inside the JSON string.
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": ld }).replaceAll("<", "\\u003c");
 ---
 
 <title>{title}</title>
@@ -92,4 +98,4 @@ const ld = [
 <meta name="twitter:image" content={image} />
 <meta name="theme-color" content="#f7f5f1" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#13120f" media="(prefers-color-scheme: dark)" />
-<script type="application/ld+json" set:html={JSON.stringify(ld.length === 1 ? ld[0] : ld)} />
+{!noindex && <script type="application/ld+json" set:html={jsonLd} />}
