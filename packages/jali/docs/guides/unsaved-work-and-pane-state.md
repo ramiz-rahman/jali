@@ -1,8 +1,10 @@
 # Unsaved work and pane state
 
-Ask before a pane's unsaved work is lost, keep what a person expects back, and add a pane's commands to ⌘K.
+Keep a draft, warn before discarding it and add a Save command.
 
-A pane that holds work needs three things from Jali. It should ask before the work is lost. It should keep the draft, the sort and the scroll position when the pane folds or moves, or the page reloads. And it should list what the pane can do in ⌘K. This guide does all three for a note on a support ticket.
+Imagine writing a note on a support ticket. You switch tabs, return to the ticket and expect your draft to be there. If you close the pane by mistake, you want a chance to keep editing.
+
+Use `usePaneState` for the draft, `useUnsaved` for the warning and `useCommands` for the Save command. [Try the shorter local example](tasks.md#try-a-local-draft) or connect the editor below to your own save function.
 
 `src/panes/ticket-note.tsx`
 

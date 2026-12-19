@@ -1,10 +1,10 @@
 # jali-layout
 
-Every function and constant jali-layout exports, with its options, defaults and what it returns.
+Create a Jali instance, build layouts and control panes from JavaScript.
 
-**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+**Unreleased**. The development branch adds docks, floating panes and the outer `inset` option. [Check your version](../get-started/upgrading.md).
 
-The framework-free part of Jali: the instance, the layouts it shows, the address and storage ports, commands and keys. Render it with [jali-layout/react](react.md). Types have their own page, [jali-layout types](core/types.md).
+Use `jali-layout` to create and control a layout without a framework. To display it in React, use [jali-layout/react](react.md). For action signatures and type definitions, see [jali-layout types](core/types.md).
 
 ```sh
 npm install jali-layout

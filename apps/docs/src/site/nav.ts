@@ -38,6 +38,7 @@ const NAV: NavSection[] = [
   {
     title: "Guides",
     items: [
+      { path: "/guides/tasks" },
       { path: "/guides/pane-kinds" },
       { path: "/guides/layouts" },
       { path: "/guides/url-and-routers" },

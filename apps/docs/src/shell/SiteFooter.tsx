@@ -10,7 +10,7 @@ import { nav } from "../site/nav";
 import { Lockup } from "./brand";
 // The maker's mark and name, the same as in every example app's status line. The examples' shared code isn't a
 // dependency of the docs, so it is read from its folder.
-import pkg from "../../../../packages/jali/package.json";
+import { releaseGuide } from "../site/release";
 import { Maker } from "../../../../examples/shared/src/maker/maker";
 
 interface Link {
@@ -45,8 +45,8 @@ export function SiteFooter() {
       <div className="site-footer-cells">
         <div className="site-footer-cell site-footer-about">
           <p className="site-footer-line">
-            A new layout primitive for React apps: adaptive tiling panes your users arrange the way
-            they work, on any screen.
+            Jali puts lists, details and editors side by side in React. Panes fold into tabs on
+            smaller screens.
           </p>
         </div>
         <nav className="site-footer-nav" aria-label="Footer">
@@ -86,7 +86,8 @@ export function SiteFooter() {
           Designed and built by <Maker />
         </span>
         <span>
-          Jali {pkg.version} · <a href={`${REPO_URL}/blob/${REPO_BRANCH}/LICENSE`}>Apache-2.0</a>
+          Development docs · <a href={releaseGuide("/").href}>{releaseGuide("/").title}</a> ·{" "}
+          <a href={`${REPO_URL}/blob/${REPO_BRANCH}/LICENSE`}>Apache-2.0</a>
         </span>
       </p>
     </footer>

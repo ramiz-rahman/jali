@@ -1,10 +1,10 @@
 # jali-layout/react
 
-Every component, hook and type jali-layout/react exports, with its props, defaults and what it returns.
+Look up React components, props, hooks and return types.
 
-**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+**Unreleased**. The development branch adds docks, floating panes and the outer `inset` option. [Check your version](../get-started/upgrading.md).
 
-React components and hooks for an instance made with [jali-layout](core.md). React 18.2 or later (18 or 19) is a peer dependency; nothing else is. Jali's icons are in the package. See [Icons](#icons).
+Use these components and hooks with an instance from [jali-layout](core.md). Install React 18.2 or later in the 18 or 19 series. Jali includes its own [icons](#icons).
 
 ```sh
 npm install jali-layout

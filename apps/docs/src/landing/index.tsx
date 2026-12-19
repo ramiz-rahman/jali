@@ -190,8 +190,8 @@ export function Close({
             Start the quickstart
             <ArrowRightIcon aria-hidden size={16} />
           </a>
-          <a className="button button-quiet" href="/get-started/key-concepts">
-            Read the key concepts
+          <a className="button button-quiet" href="/guides/tasks">
+            Find a task
           </a>
         </div>
       </div>

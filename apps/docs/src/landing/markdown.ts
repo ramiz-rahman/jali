@@ -5,10 +5,12 @@
 import { liveDemo, str, type MarkdownComponent } from "../site/markdown/component";
 
 export const landingMarkdown: Record<string, MarkdownComponent> = {
-  Proof: liveDemo,
+  Opening: () =>
+    "[Quickstart](/get-started/quickstart) · [Find a task](/guides/tasks) · [Coding agents](/get-started/coding-agents)",
+  Proof: (p, inner) => liveDemo(p, inner.trim()),
   Import: (p, inner) => {
     const href = str(p, "href");
     const more = href ? `[${str(p, "more") ?? href}](${href}): ` : "";
-    return `\n\n\`\`\`ts\n${str(p, "code") ?? ""}\n\`\`\`\n\n${more}${inner}\n\n`;
+    return `\n\n\`\`\`ts\n${str(p, "code") ?? ""}\n\`\`\`\n\n${more}${inner.trim()}\n\n`;
   },
 };

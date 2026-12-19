@@ -1,12 +1,12 @@
 # Trips
 
-A map-first planner for a week in Thailand: the days, each day's stops and travel, hotels to compare, and the budget, around a big map.
+Plan a week in Thailand. Compare hotels and check each day’s route on the map.
 
 [Open Trips](https://jali.ramizrahman.com/apps/trips/?preset=plan) · [Source](https://github.com/ramiz-rahman/jali/tree/master/examples/trips)
 
 ## What it shows
 
-Each link opens Trips in the state that shows it, so you can try it at once.
+Choose a link to try that task in the app.
 
 - **[A map the other panes follow](https://jali.ramizrahman.com/apps/trips/?preset=plan)**: Pick a pin: the place pane and the day both show it. Move through the days with J and K, and the map frames each one. ([how it works](https://jali.ramizrahman.com/learn/following))
 - **[The whole week, scrolling sideways](https://jali.ramizrahman.com/apps/trips/?preset=days)**: The whole week, every day at a comfortable width, in a row that scrolls instead of folding. Drag a stop from one day to another. ([how it works](https://jali.ramizrahman.com/guides/layouts#rows-that-scroll-sideways))

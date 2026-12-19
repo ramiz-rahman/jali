@@ -1,10 +1,10 @@
 # Features
 
-What an instance does beyond laying out panes, each a value from its own entry, so an app ships only what it uses.
+Choose which features to enable and check their imports and options.
 
-**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+**Unreleased**. Docks, floating panes and multiple pop-out windows require the development branch. [Check your version](../get-started/upgrading.md).
 
-An instance lays out panes, fits them, focuses, undoes and follows on its own. Everything else is a feature: a value you pass in `createJali({ features })`, imported from its own entry. An app that never imports `jali-layout/palette` ships no palette, its words included.
+Jali already handles layout, focus, undo and following a selection. Add features through `createJali({ features })`. For example, import `palette` from `jali-layout/palette` to add a searchable command menu.
 
 ```ts
 import { createJali } from "jali-layout";
@@ -119,7 +119,7 @@ Renaming a pane in place: double-click or F2 on a tab, or on a lone pane's title
 floats(): Feature
 ```
 
-In development, add `floats()` to the features of a free layout and import `jali-layout/floats.css`. Select **Float** on a pane, leaving at least one tile in place. The other panes expand into its slot. Drag **Move** or **Resize**, or focus either button and use the arrows. Hold Shift for one pixel. Press Escape to cancel a drag. Drag **Move** to a workspace edge or activate **Dock** to return the pane. A tab lifted from a stack returns beside its group.
+In development, add `floats()` to the features of a free layout and import `jali-layout/floats.css`. Select **Float** on a pane, leaving at least one tile in place. The other panes expand into its slot. Drag **Move** or **Resize**, or focus either button and use the arrows. Hold Shift for one pixel. Press Escape to cancel a drag. Drag **Move** to an edge of the layout or activate **Dock** to return the pane. A tab lifted from a stack returns beside its group.
 
 The layout stores each rectangle. Use `urlSync()` for shared links and Back, or `persistLayout()` for local preferences. Narrow screens show the active floating pane as a sheet. Try [Review desk](https://jali.ramizrahman.com/apps/data-studio/agents.html).
 
@@ -131,11 +131,13 @@ The layout stores each rectangle. Use `urlSync()` for shared links and Back, or 
 popOut(): Feature
 ```
 
-Each pane can open in its own window. In the development version, the first uses always-on-top Document Picture-in-Picture where available. Additional panes and browsers without that API use ordinary popups. It adds a Pop out button to the header (before Close), Pop out to the pane's and the tab's menu, and **Pop out pane** (`pane.pop_out`) to ⌘K, with no key until you bind one. A kind or the instance can still turn it off (`allow: { popOut: false }`).
+**In 0.3.1**, you can open one pane in a Document Picture-in-Picture window in a supported browser. **In development**, you can open several panes. The first uses Picture-in-Picture where available. Other panes open in ordinary browser windows. Browsers without Picture-in-Picture use ordinary windows for all panes.
 
-Windows close when the page reloads, its `<JaliRoot>` unmounts, you call `destroy()`, or another instance takes the root. Reload restores the layout in the main page. Opening another popup requires a fresh user gesture. The pane's content moves into the window whole, so its own state, subscriptions and DOM survive the trip there and back (iframes and media reload when moved). Jali's keys work in the window, and it keeps the instance's theme, `--jali-*` tokens, direction and the page's zoom while it is open; its root has `[data-jali]`. A request the browser refuses (no gesture, another window in the way) does nothing. The pane keeps its place, saying "Popped out into its own window" with Bring back; closing the window brings it back too.
+Choose **Pop out** in the pane header or menu, or **Pop out pane** in the command palette. Each new window needs a separate user action. If the browser blocks the request, the pane stays in place. To disable the command for a kind or the whole app, set `allow: { popOut: false }`. The command ID is `pane.pop_out`. It has no default shortcut.
 
-The browser's rules apply: Chrome keeps one Picture-in-Picture window at a time across all its tabs, so opening another closes this one and the pane comes back; on macOS it doesn't appear over an app in full screen. An instance that hydrated a server's HTML renders the content again in the window, so its own state starts again there.
+Choose **Bring back** or close the window to return the pane. Reloading the page, unmounting `JaliRoot`, replacing the instance or calling `destroy()` closes its windows.
+
+The pane keeps its theme, shortcuts and local state when its content moves between windows. Media and iframes can reload. If the instance hydrated server-rendered HTML, Jali renders the content again in the new window and its local state starts over.
 
 ### pressed
 

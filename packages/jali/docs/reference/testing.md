@@ -1,8 +1,8 @@
 # jali-layout/testing
 
-An instance for tests, keys, and what a rendered pane would report, without the adapter's internals.
+Create a test instance, simulate input and check what a pane reports.
 
-What your app's own tests need. See [Test an instance](../guides/testing.md).
+For a complete test that runs an action and checks the result, see [Test your layouts](../guides/testing.md).
 
 ## Make an instance
 

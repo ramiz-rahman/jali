@@ -1,8 +1,8 @@
 # Opening and linking
 
-A pane opens other objects beside itself, in its own place, or in a peek, and Jali keeps a chain of links from filling the screen.
+Open a record beside the current pane, replace its contents or show a preview.
 
-A pane never builds the layout itself. It asks Jali to show an object, with one of three functions it gets as props, and Jali decides where it goes. That keeps each pane's code small, and links behave the same way in every pane.
+A ticket might link to a customer or an order. Decide where the linked record should appear. Call the corresponding function from your pane’s props and Jali will arrange the panes.
 
 `customer-tickets.tsx`
 

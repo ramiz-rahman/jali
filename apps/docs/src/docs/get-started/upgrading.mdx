@@ -3,6 +3,8 @@ title: Upgrading to 0.3
 summary: Update to 0.3.1, check a custom adapter and review changes for older apps.
 ---
 
+Check the installed version with `npm ls jali-layout` in the app folder. To install 0.3.1, run the command below.
+
 <Install packages="jali-layout@0.3.1" />
 
 ## From 0.2 to 0.3
@@ -11,7 +13,7 @@ Apps using `createJali`, `definePane` and `JaliRoot` can keep their existing cal
 
 If you build a custom renderer, check the [adapter migration notes](https://github.com/ramiz-rahman/jali/blob/master/docs/MIGRATION.md#migrating-to-030). The adapter entry has fewer exports. Replace assignments to `store.focusHeld` with `store.holdFocus(true)` or `store.holdFocus(false)` and read the value with `store.focusHeld()`. Use `createJali({ beforeClose })` in place of the old store guard.
 
-**Unreleased** — Lite, docks and the outer `inset` option are available on the development branch. They are absent from 0.3.1.
+**Unreleased**. Version 0.3.1 does not include the compact, Lite, vanilla, docks or floats entries, the outer `inset` option or multiple pop-out windows. These require the development branch.
 
 ## From 0.1 to 0.2
 

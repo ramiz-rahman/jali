@@ -71,9 +71,11 @@ export async function render() {
     const index = [
       "# Jali docs",
       "",
-      `The docs for this version of Jali (${version}), as Markdown, for people and coding agents. Start with`,
-      "[Using Jali with coding agents](get-started/coding-agents.md), then the Quickstart and Key concepts.",
-      "Written from the docs site by tooling/agent-docs.mjs; don't edit these files.",
+      `Package version: ${version}. If you are reading a source checkout, it may include unreleased features. Check the installed package exports and types before using a new API.`,
+      "",
+      "Browse [common tasks](guides/tasks.md) to save layouts, protect drafts or fix problems. Start with the [Quickstart](get-started/quickstart.md) for a runnable React example. For an existing app, read [Using Jali with coding agents](get-started/coding-agents.md) and the [action signatures](reference/core/types.md).",
+      "",
+      "Generated from the docs site by tooling/agent-docs.mjs.",
     ];
     for (const item of order) {
       if (item.section !== section) {

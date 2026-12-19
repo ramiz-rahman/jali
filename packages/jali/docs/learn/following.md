@@ -1,8 +1,8 @@
 # Following a list
 
-A list reports its selection, and a detail opened from it follows that selection, in place, until the person keeps it.
+Show the selected record beside a list. Keep a record open to compare it with another.
 
-The most common shape in a layout is a list and its detail: tickets on the left, the selected ticket on the right. The person moves down the list and expects the detail to keep up. Jali does this for you, as long as the list says what is selected.
+Select a ticket in the list on the left. Its details appear on the right. Move to another ticket and the same pane updates. To make this work, tell Jali which ticket the list has selected.
 
 *Live demo on the site: Select rows in the list with J and K: the detail beside it follows, in place.*
 

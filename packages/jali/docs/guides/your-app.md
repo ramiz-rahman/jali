@@ -1,19 +1,19 @@
 # Fit Jali into your app
 
-Choose the features you ship, put your own chrome around the panes, run two instances on one page, and let an agent arrange panes.
+Choose features, add your own controls or run two layouts on one page.
 
-Jali fits into the app around it. This page shows how to:
+Start with the part of your app you want to change.
 
-- [choose the features](#choose-features) you ship, and pay only for those;
-- put your own top bar and status line [around the panes](#build-your-own-chrome);
-- run [two instances](#two-instances-on-one-page) on one page;
-- let [an agent](#let-an-agent-arrange-panes) open panes within the limits you set.
+- [Choose which features to include](#choose-features).
+- [Add your own top bar and status line](#build-your-own-chrome).
+- Run [two instances](#two-instances-on-one-page) on one page.
+- Let [an agent](#let-an-agent-arrange-panes) open panes within the limits you set.
 
 ## Choose features
 
 Choose what Jali does beyond laying out panes, feature by feature, and see what each one adds to your bundle.
 
-Without any features, Jali lays out panes, fits them, folds them, moves focus, undoes, follows a list, and runs every command from its keys. Everything else is a feature: a value you pass in `createJali({ features })`, imported from its own entry. An app ships only the features it imports, their words included.
+Jali can arrange and fold panes, move focus, undo changes and follow a list selection without extra features. Import optional features as you need them and pass them to `createJali({ features })`.
 
 ```ts
 import { createJali } from "jali-layout";

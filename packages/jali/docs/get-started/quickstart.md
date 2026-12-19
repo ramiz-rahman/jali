@@ -1,23 +1,27 @@
 # Quickstart
 
-Build a note that opens another note beside it, or use Lite for a fixed set of panes.
+Build a React app that opens notes side by side and remembers the layout in a link.
 
-This page builds a small app, one file at a time: a note with a button that opens the next note beside it. The finished app is [`examples/minimal`](https://github.com/ramiz-rahman/jali/tree/master/examples/minimal) in the repo, which adds a launcher and makes the panes the page's `<main>`.
+*Live demo on the site: Click the button in Note 1 to open Note 2. Drag the divider to resize the notes, then narrow the window to see them fold into tabs.*
 
-You need Node and a React app. Start from a new one, or skip this step and use your own:
+## Run the example
+
+This example works with **jali-layout 0.3.1**. You need Node.js and npm. If you already have a React app, skip the Vite setup and install Jali in your project.
 
 ```sh
 npm create vite@latest notes -- --template react-ts
 cd notes
 ```
 
-*Live demo on the site: What you are building, running. Click a note's button to open the next note beside it, then drag the line between them.*
+Install Jali in the project folder.
 
-## Run the example
+```sh
+npm install jali-layout
+```
 
-Install `jali-layout`. Replace the Vite starter’s `src/main.tsx` and create `src/app.css` with these two files. Press ⌘K on macOS or Ctrl+K on Windows and Linux to open the palette.
+Replace `src/main.tsx` and create `src/app.css`. These are the only two files you need to change in the Vite starter.
 
-`main.tsx`
+`src/main.tsx`
 
 ```tsx
 import { createRoot } from "react-dom/client";
@@ -48,7 +52,7 @@ const jali = createJali({
 
 createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} className="app" />);
 ```
-`app.css`
+`src/app.css`
 
 ```css
 /* Name the layers once. Jali's styles sit in `jali`; anything in a later layer wins without !important. */
@@ -78,15 +82,17 @@ createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} classN
 }
 ```
 
-## Build it step by step
-
-### Install Jali
-
 ```sh
-npm install jali-layout
+npm run dev
 ```
 
-One package: `jali-layout` holds the model (the layout, the panes and their commands) and has no framework; `jali-layout/react` renders it. If your app links Jali from a checkout or a monorepo, see [Installation](installation.md#linked-or-in-a-monorepo).
+Open the local URL that Vite prints. Click **Open note 2**. You should see two notes side by side in a wide window. Reload the page to check that both notes return. Press **⌘K** on macOS or **Ctrl+K** on Windows and Linux to open the command palette.
+
+If the page is blank, check that `app.css` loads and that `#root` and `.app` both have a height. For Next.js or a custom setup, see [Installation](installation.md).
+
+## Build it step by step
+
+You can stop here if the example works. The next steps explain the same app by splitting it into files under `src/`. Keep `app.css` and replace the single-file version of `main.tsx` in the render step.
 
 ### Define a pane
 
@@ -115,7 +121,7 @@ export const note = definePane("note", {
 - `title` names the pane in its header, its tab and ⌘K.
 - `Component` renders the pane. It gets the params, typed, along with the functions a pane uses to open other panes.
 
-`note` is now also how you name a note: `note({ id: 1 })` is the [ref](key-concepts.md#ref) of note 1, `{ kind: "note", params: { id: 1 } }`. You use refs to open panes and to write layouts.
+Call `note({ id: 1 })` to refer to note 1. Jali uses this [reference](key-concepts.md#ref) to identify the note when you open it or save a layout.
 
 ### Create the instance
 
@@ -137,7 +143,7 @@ export const jali = createJali({
 
 The layout here is one pane, note 1. Several are written the same way: `row(note({ id: 1 }), note({ id: 2 }))` puts panes side by side, and `column(...)` one above the other. See [Lay out panes](../guides/layouts.md).
 
-`features` turns on what Jali does beyond laying out panes. `defaultFeatures()` is Jali's usual set: the layout in the address bar, the ⌘K palette, Settings and the chooser. Reload the page and the layout comes back; Back and Forward step through changes. If the address already holds a layout, that one opens instead. An app that wants less picks each feature from its own entry, and ships only those: see [Features](../reference/features.md).
+`defaultFeatures()` adds the command palette, settings, a pane chooser and URL history. When you reload, Jali reads the layout from the link. You can also [choose individual features](../reference/features.md).
 
 ### Render it
 
@@ -155,7 +161,7 @@ import { jali } from "./jali";
 createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} className="app" />);
 ```
 
-The panes fill the box you give them, so that box needs a height: here `html`, `body` and `#root` are the full window. To add your own top bar or sidebar, put it inside `<JaliRoot>` with `<JaliView />` where the panes go: the panes take the room it leaves. If the box has no height, the panes have none either, and a warning in the console says so while you develop.
+Jali fills its parent. Give the parent a height or the panes will have no room to appear. To add a toolbar, put it inside `<JaliRoot>` and use `<JaliView />` where the panes should go.
 
 Screen readers meet the panes as a region named "Panes", inside your page's own `<main>`. When Jali is the whole page and it has no `<main>` of its own, pass `landmark: "main"` to `createJali` so the panes are the page's `<main>`.
 
@@ -199,7 +205,7 @@ Run the app. You see note 1, filling the window. Press ⌘K (Ctrl+K on Windows a
 
 ### Open a pane beside
 
-A pane opens another with `openBeside`. Pass it the ref of what to open.
+Replace `src/note.tsx` with this version. The button passes a reference to the next note to `openBeside`.
 
 `note.tsx`
 
@@ -229,9 +235,7 @@ Keep clicking the button in the newest note. Each click opens the next note besi
 
 ## Fixed panes with Lite
 
-**Unreleased** — this example requires the development branch.
-
-Lite is in the development build. The 0.3.1 release does not include it.
+**Unreleased**. This section needs the development branch. The notes app above works with 0.3.1.
 
 Choose `jali-layout/lite` when your app has a fixed set of panes. People can resize splits and switch tabs. When space runs out, panes fold into tabs and return when there is room. For opening, closing or dragging panes to new places, use `JaliRoot` above.
 
@@ -283,6 +287,8 @@ The optional `storageKey` saves sizes, tab choices and the last focused panel in
 - **Module not found** — check the installed version with `npm ls jali-layout`. See [Upgrading](upgrading.md) for the entries in 0.3.1.
 
 ## Next
+
+[Add a local draft and a warning before closing](../guides/tasks.md#try-a-local-draft). You can reuse this app and its stylesheet.
 
 - [Key concepts](key-concepts.md): Every Jali word in one place, with a picture or an example.
 

@@ -1,8 +1,8 @@
 # Define a pane kind
 
-Describe one kind of pane: what it shows, how narrow it can go, the component that draws it, and what people may do with it.
+Define what a pane shows, how small it can get and which actions it allows.
 
-A [pane kind](../get-started/key-concepts.md#kind) is one sort of pane in your app: an orders list, one order, a customer. You define it once with `definePane`, and every pane of that kind uses it.
+Define a [pane kind](../get-started/key-concepts.md#kind) once for each type of content. For example, one kind might show a list of orders. Another might show a single order by ID. Use `definePane` for each.
 
 This guide builds the kinds for a small orders app. The whole file is at the end.
 

@@ -1,12 +1,12 @@
 # Markets
 
-A market terminal for shares, bonds, currencies, indices and crypto, laid out as desks.
+Track shares, bonds and currencies across a set of trading desks.
 
 [Open Markets](https://jali.ramizrahman.com/apps/markets/?preset=equities) · [Source](https://github.com/ramiz-rahman/jali/tree/master/examples/markets)
 
 ## What it shows
 
-Each link opens Markets in the state that shows it, so you can try it at once.
+Choose a link to try that task in the app.
 
 - **[Panes follow the watchlist](https://jali.ramizrahman.com/apps/markets/?preset=equities)**: Move through the watchlist with J and K. The chart, quote, order book, trades and news all follow it, each in its own way. ([how it works](https://jali.ramizrahman.com/learn/following))
 - **[Keep one chart, follow with another](https://jali.ramizrahman.com/apps/markets/?preset=compare)**: One chart is kept, the other follows the watchlist. Press Following on any pane to keep what it shows. ([how it works](https://jali.ramizrahman.com/learn/following))

@@ -1,12 +1,12 @@
 ---
 title: Parts
-summary: Every part of Jali you can style, its element, its selector, and the attributes that carry its state.
+summary: Find the CSS selectors and state attributes you can use to style each part.
 layout: wide
 ---
 
 import { PartsTable } from "../../reference";
 
-These are the parts of what Jali renders that your styles may rely on. Each has one selector, a `jali-` class or a `data-` attribute, is one kind of element, and carries its state in attributes, never in classes: select `.jali-pane[data-focused]`, `.jali-tab[aria-selected="true"]` or `.jali-pane-action[data-action="close"]`.
+Use a documented class or attribute to target a part. Add a state attribute to narrow the match. For example, `.jali-pane[data-focused]` selects the focused pane and `.jali-tab[aria-selected="true"]` selects the active tab.
 
 ## What is stable
 

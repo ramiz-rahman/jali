@@ -1,12 +1,12 @@
 # Data Studio
 
-A database browser where the person builds the layout: tables, records, related records, SQL queries and charts, each in a pane.
+Browse tables, follow related records and compare query results in panes.
 
 [Open Data Studio](https://jali.ramizrahman.com/apps/data-studio/?preset=launch-chain) · [Source](https://github.com/ramiz-rahman/jali/tree/master/examples/data-studio)
 
 ## What it shows
 
-Each link opens Data Studio in the state that shows it, so you can try it at once.
+Choose a link to try that task in the app.
 
 - **[Pick a launch, follow its rocket](https://jali.ramizrahman.com/apps/data-studio/?preset=launch-chain)**: Move through the launches with J and K. The launch beside the list follows, and its rocket follows the launch. ([how it works](https://jali.ramizrahman.com/learn/following))
 - **[SQL drafts stay with their pane](https://jali.ramizrahman.com/apps/data-studio/?preset=query-chart)**: Edit the SQL. The draft is pane state, an edit that hasn't run is unsaved work, and ⌘K gains Run query and Chart this result. ([how it works](https://jali.ramizrahman.com/guides/unsaved-work-and-pane-state))

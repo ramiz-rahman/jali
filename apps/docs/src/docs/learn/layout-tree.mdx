@@ -1,12 +1,14 @@
 ---
 title: The layout tree
-summary: A layout is a tree of rows, columns, stacks and panes, with a size on every node, and notes beside it for what is hidden.
+summary: See how rows, columns and tabs describe a layout in JSON.
 ---
 
 import { TreeView, Spotlight } from "../../live";
 import layouts from "../../samples/concepts/support/layouts.ts?raw";
 
-Every instance has one layout. It is a plain JSON tree, so it fits in the address and two of them can be compared. You write one with `row`, `column`, `tabs` and `pane`, which build the tree for you. Each live diagram on this page is a real Jali layout beside its own tree. Hover a node to see its pane, drag a divider to see the sizes change, and switch to JSON to see what goes in the link.
+Each instance stores its layout as a JSON tree. Build it with `row`, `column`, `tabs` and `pane`.
+
+Try the diagrams below. Hover over a node to find its pane. Drag a divider to see the sizes change. Switch to JSON to inspect the layout.
 
 ## Panes are the leaves
 

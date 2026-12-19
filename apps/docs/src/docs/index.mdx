@@ -1,6 +1,6 @@
 ---
 title: Jali
-summary: A new layout primitive for React apps. Split any part of your app into adaptive tiling panes; your users arrange them the way they work, on any screen.
+summary: Resizable panes for React apps. Show lists, details and editors side by side. Jali folds panes into tabs when space runs out.
 layout: landing
 ---
 
@@ -8,47 +8,47 @@ import { Hero, Frame } from "../live";
 import { ExampleShowcase } from "../examples/ExampleApp";
 import { Opening, Stage, Section, MinimalApp, Path, Proof, LinkDemo, FollowDemo, KeysDemo, Close, Imports, Import } from "../landing";
 
-<Opening title="A new layout primitive for React apps" lead="Split any part of your app into adaptive tiling panes, from two side by side to over a dozen in rows, columns and tabs. You describe each pane once; your users arrange them the way they work, on any screen." />
+<Opening title="Resizable panes for React apps" lead="Put a list, a record and an editor side by side. When the window narrows, Jali folds panes into tabs. Widen it and they return to their places." />
 
 <Stage>
   <Hero layout="desk" height="min(70vh, 720px)" />
 </Stage>
 
-<Section id="quickstart" label="Quickstart" title="The quickstart app, in three files" lead="One kind of pane, the note it opens on, and the view. The panes beside the code are that code, running: click a note's button to open the next.">
+<Section id="quickstart" label="Quickstart" title="Open a second note" lead="Try the button in Note 1. The code beside the demo shows how to define a note, choose the first one and render the layout.">
   <MinimalApp />
 </Section>
 
 <Section id="workspace" label="What you get" title="What Jali does for you">
   <Path>
     <Proof id="fold" title="Panes fold when room runs out" href="/learn/fitting" more="How a layout fits" demo={<Frame layout="crowded" height={340} />}>
-      Each kind of pane declares the narrowest width it works at. Drag the frame's edge: below that width a pane folds into a tab, and it comes back when there is room.
+      Drag the edge of the frame to make it narrower. When a pane no longer fits, it folds into a tab. Drag back to bring it back.
     </Proof>
     <Proof id="follow" title="The detail follows the list" href="/learn/following" more="Following a list" demo={<FollowDemo />}>
-      A detail opened from a list **follows** it: pick another row, and the detail shows that one in the same place. **Keep** the detail to hold it on one record, and the next row you open appears beside it, to compare.
+      Select a different row. The detail pane updates in place. Choose **Keep** to hold that record open, then open another to compare them.
     </Proof>
     <Proof id="link" title="The link reopens the layout" href="/guides/url-and-routers" more="Keep the layout in the URL" demo={<LinkDemo />}>
-      With `urlSync()`, every change is written into the address. Open, close or resize a pane and watch it change, then go Back: the layout before comes back from the address alone. Share the link, and the same panes open in the same places.
+      With `urlSync()`, a link reopens the same panes. Open a pane and use Back to undo that step. Resizing updates the link without adding a step to your history.
     </Proof>
-    <Proof id="keys" title="Every command has a key" href="/guides/commands-and-keys" more="Commands and keys" demo={<KeysDemo />}>
-      Move focus, maximise, tuck, close and undo from the keyboard, and rebind or turn off any key. Click into the panes and press one: its key lights up below.
+    <Proof id="keys" title="Control panes with the keyboard" href="/guides/commands-and-keys" more="Commands and keys" demo={<KeysDemo />}>
+      Click inside a pane and press **F6** to move focus. Try the other shortcuts below. Each key lights up as you press it.
     </Proof>
   </Path>
 </Section>
 
-<Section id="examples" label="Examples" align="center" title="Jali does the layout. The looks are all yours" lead="Keep Jali's default theme, change a few CSS variables, or restyle every surface using any styling system. Your CSS wins over Jali's, no `!important` needed.">
+<Section id="examples" label="Examples" align="center" title="See how other apps use panes" lead="Try the examples. Each app uses the same layout engine with its own colours, controls and content.">
   <ExampleShowcase />
 </Section>
 
-<Close title="One package: jali-layout" lead="One install. The core has no framework, jali-layout/react renders it, and the styles come in a layer of their own.">
+<Close title="Install jali-layout" lead="One package includes the layout engine, React components and styles.">
   <Imports>
     <Import code={`import { createJali, row, column, tabs } from "jali-layout";`} href="/reference/core" more="jali-layout">
-      The layout tree and every change to it: fitting, focus, undo, following and unsaved work.
+      Build a layout, move focus and undo changes.
     </Import>
     <Import code={`import { JaliRoot, definePane, usePane } from "jali-layout/react";`} href="/reference/react" more="jali-layout/react">
-      Panes, dividers, tabs, the shelf and the command palette, as components and hooks.
+      Render panes, dividers and tabs. Use hooks to connect them to your app.
     </Import>
     <Import code={`import "jali-layout/styles.css";`} href="/guides/theming" more="Theming">
-      A default theme read from `--jali-*` tokens, in its own cascade layer, so your Tailwind or CSS wins without `!important`.
+      Change the theme with `--jali-*` CSS variables. Jali’s styles sit in their own layer so you can override them without `!important`.
     </Import>
   </Imports>
 </Close>

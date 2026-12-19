@@ -9,6 +9,7 @@ import {
   PencilSimpleIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
+import { releaseGuide } from "../site/release";
 import { editUrl, issueUrl } from "../site/config";
 import { neighbours, sectionOf } from "../site/nav";
 import { markdownUrl, type PageSource } from "../site/sources";
@@ -17,7 +18,7 @@ function PageActions({ path, title }: { path: string; title: string }) {
   const md = markdownUrl(path);
   // The site's public address, fixed at build time (astro.config.mjs `site`), so Claude gets an address it can fetch.
   const abs = new URL(md, import.meta.env.SITE).href;
-  const prompt = `Read the Jali docs page "${title}" at ${abs} and help me with it. Jali is a layout library of panes for React apps. Answer from that page and the rest of the Jali docs.`;
+  const prompt = `Read the Jali docs page "${title}" at ${abs} and help me with it. Jali is a layout library of panes for React apps. Check my installed jali-layout version and use its bundled docs first. Flag any API that is only in development.`;
   return (
     <div className="page-actions" role="group" aria-label="Page actions">
       {/* Copies the page's Markdown copy (./page.client.ts). */}
@@ -54,9 +55,12 @@ function PageActions({ path, title }: { path: string; title: string }) {
 
 export function PageHeader({ page: { path, title, summary } }: { page: PageSource }) {
   const section = sectionOf(path);
+  const release = releaseGuide(path);
   return (
     <header className="page-header">
-      {section ? <p className="page-eyebrow">{section}</p> : null}
+      <p className="page-eyebrow">
+        {section && <>{section} · </>}Development docs · <a href={release.href}>{release.title}</a>
+      </p>
       <h1 className="page-title">{title}</h1>
       {summary ? <p className="page-summary">{summary}</p> : null}
       <PageActions path={path} title={title} />

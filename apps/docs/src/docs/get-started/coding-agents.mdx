@@ -1,31 +1,67 @@
 ---
 title: Using Jali with coding agents
-summary: The rules a coding agent, or a person, should follow when adding Jali to an app.
+summary: Give your agent a task, point it to the installed API and check the result in a browser.
 ---
 
 import list from "../../samples/concepts/support/ticket-list.tsx?raw";
 import editor from "../../samples/concepts/support/note-editor.tsx?raw";
 import paused from "../../samples/concepts/support/paused.tsx?raw";
 
-Jali does a lot for a pane: it places it, folds it, keeps its state and asks before it loses work. It can only do that if the pane's content follows a few rules. This page lists them, with the reason for each. Give it to your agent along with the task.
+## Start with the installed version
 
-<Callout type="tip" title="The docs come with the package">
-Every page of these docs is in `jali-layout` as Markdown, for the version you installed: `node_modules/jali-layout/docs/README.md` lists them, and this page is `docs/get-started/coding-agents.md`. An agent that reads them there works from docs that match its code. Each page here is also Markdown from the buttons under its title.
-</Callout>
+Check the version of `jali-layout` in your app. With npm, run `npm ls jali-layout` from the app folder. Open `node_modules/jali-layout/docs/README.md` to find the guides for that version. The website also covers features in development.
 
-To give an agent the workflow as well, add Jali's skill, `skills/jali` in Jali's repository. It tells the agent to read these rules and the installed docs first, and to check its work against them.
+**Using 0.3.1?** For React, start with `JaliRoot` from `jali-layout/react`. The compact, Lite, vanilla, docks and floats entries are unreleased. Check the package’s `exports` and TypeScript declarations before adding an import.
+
+## A task you can copy
+
+```text
+Add a ticket list and a detail pane to this React app.
+Read the installed jali-layout docs and check the existing app patterns first.
+Use a ticket ID in the link. Keep ticket data in the app's cache.
+When I select a ticket, update the detail pane in place.
+When I keep a ticket open, let me compare it with another one.
+Check the layout at desktop and phone widths, then test F6, reload and Back.
+Report the files changed, the checks you ran and anything you could not verify.
+```
+
+### Check the result
+
+1. Open ticket 101. Select 102. The same detail pane should now show 102.
+2. Choose **Following** in that pane’s header to keep ticket 102 open.
+3. Open ticket 103. In a wide window, you should see both 102 and 103.
+4. Narrow the window, then widen it. Both tickets should return. If you enabled URL history, reload and check again.
+
+## Before you write code
+
+| Task | Read first |
+| --- | --- |
+| Keep local drafts and warn before closing | [Working example](/guides/tasks#try-a-local-draft) |
+| Add Jali to a React app | [Quickstart](/get-started/quickstart) |
+| Connect a list and a detail pane | [Following a list](/learn/following) |
+| Save or share a layout | [Features](/reference/features) and [URL history](/guides/url-and-routers) |
+| Check an import, hook or action | [Core](/reference/core), [React](/reference/react) and [action signatures](/reference/core/types) |
+| Give a model tools to arrange panes | [Let an agent arrange panes](/guides/your-app#let-an-agent-arrange-panes) |
+
+For the standard React setup, import `defaultFeatures` from `jali-layout/features` and pass `features: defaultFeatures()` to `createJali`. If you select features individually, include `urlSync()` for URL history and `palette()` for the command palette.
+
+Inside a pane component, call `openBeside(ref)`. Outside it, call `jali.actions.openBeside(sourcePaneId, ref)`. Check the result. If `ok` is false, report `reason` and respect the app’s permissions.
+
+The following rules apply to panes rendered by `JaliRoot`. For a repeatable workflow, see the [Jali skill](https://github.com/ramiz-rahman/jali/tree/master/skills/jali).
 
 ## The rules
 
 ### 1. A kind is data plus a component
 
-Define each kind of pane with `definePane("kind", { params, title, width, height, Component })` in its own module, and pass the app's kinds to `createJali({ panes })`. Nothing about a kind is global, so two instances on one page never share kinds. Name objects with the kind itself, `ticket({ id: 101 })`, never with a hand-written `{ kind, params }`.
+Define a pane kind with `definePane` and register it in `createJali({ panes, layout })`. Use the kind to make a reference, such as `ticket({ id: 101 })`. This keeps the ID and other params typed.
 
-Set `width.min` to the narrowest width the content still works at once it adapts, not the width it looks best at. Jali folds a pane into a tab rather than squeeze it below its minimum, so a minimum that is too large folds panes early. Use `width.comfortable` and `width.max` for the rest ([How a layout fits](/learn/fitting)).
+Set `width.min` to the smallest width at which the content still works. A larger minimum makes the pane fold sooner. Use `width.comfortable` for the preferred width and `width.max` for the upper limit. See [How a layout fits](/learn/fitting).
 
 ### 2. Declare params, and read them typed
 
-What a pane shows arrives as `params`, read with the kind's `params` types: `params: { id: Number }` gives `params.id` as a number, so never cast it. Declare every param: one a pane may leave out is `optional(String)`, a flag is `Boolean`, a fixed choice is `oneOf("open", "closed")`. A component written apart from its kind takes `PaneProps<typeof ticketParams>`, with the params declared first, never the type written out again. Keep params small: ids, never the data itself, because they go in the address.
+Declare the params on the pane kind. For example, `params: { id: Number }` gives the component a numeric `params.id`. Use `optional(String)` for an optional string and `oneOf("open", "closed")` for a fixed choice.
+
+If you define the component separately, use `PaneProps<typeof ticketParams>` to reuse the same types. Keep secrets and record contents out of params. They can appear in a shared URL.
 
 ### 3. Claim your keys, let the rest bubble
 
@@ -39,7 +75,7 @@ Keys reach the pane's content first. Handle the keys your content uses and call 
 
 ### 4. Select before you open
 
-A list reports its selected item with `select(ref)` as the cursor moves (J/K, arrows, a click). To open a row, select it first, then call `openBeside(ref)`. Jali then knows the pane came from the selection, so it becomes a [following detail](/get-started/key-concepts#selection) that follows the list.
+Call `select(ref)` when the selection changes. When opening a row, call `select(ref)` first and then `openBeside(ref)`. This links the detail pane to the [selection](/get-started/key-concepts#selection).
 
 If the list's filter no longer shows the selected item, say so with `select(ref, { inResults: false })`. A following detail keeps the item, with a note.
 
@@ -47,13 +83,13 @@ The usual row keys are J/K or the arrows to select, Space to `peek(ref)`, and �
 
 ### 5. Report unsaved work
 
-If closing the pane would lose something the person typed, report it with `useUnsaved(dirty && "a short description")`; it clears when the work is saved or the pane goes. While it is set, closing the pane, closing others, a preset, Back and Forward, or showing another object in the pane asks the person first. Leaving the page triggers the browser's own prompt.
+Call `useUnsaved(dirty && "an unfinished note")` while the pane has edits. Set `dirty` to false after saving. By default, Jali asks before a change would discard those edits. Leaving the page uses the browser’s own prompt.
 
-Don't build your own "are you sure" for these. Moving, tabbing, folding and tucking never ask, because the content stays mounted.
+Moving a pane or folding it into a tab keeps it mounted, so these changes need no prompt.
 
 ### 6. Use `usePaneState` for what the person expects back
 
-A draft, a sort, a scroll position: keep these with `usePaneState(key, initial)` instead of `useState`. Jali keeps the value through folds, tabs, tucks and reloads, and drops it when the pane closes for good or shows another object. Values must be JSON. Use React state for everything else.
+Use `usePaneState(key, initial)` for a draft, sort order or scroll position. Store only JSON values. Jali drops this state when the pane closes for good or shows another object. Use React state for temporary UI such as an open menu.
 
 <Code code={editor} filename="note-editor.tsx" highlight="9,17,20-28" />
 
@@ -63,27 +99,30 @@ List what the pane can do in ⌘K with `useCommands([...])`, on every render. It
 
 ### 8. Pause while hidden
 
-A pane gets `paused: true` while it is out of sight: behind a tab, tucked, folded, behind a maximised pane or scrolled out of its row. Stop polling, timers and live subscriptions while paused, and keep the pane's state. The pane stays mounted, so nothing needs to reload when it comes back. A hook deeper in the pane, or one your own chrome shares, reads the same flag with `usePaused()`, which is `false` outside a pane.
+When `paused` is true, stop polling, timers and live subscriptions. A hidden pane stays mounted. Keep its state so it can resume when visible. Components inside it can read `usePaused()`.
 
 <Code code={paused} filename="clock.tsx" highlight="7-11" />
 
 ### 9. Read data through the app's shared cache
 
-Many panes can show the same object at once: a ticket in a list, in a detail and in a peek. Read data through the app's one shared cache (TanStack Query, SWR, your own store), keyed by the object's id, so every pane showing it updates together after an edit. Don't fetch in a pane around that cache.
+A list, a detail pane and a preview can show the same ticket. Read it from the same cache in all three places. Use the ticket ID as part of the cache key so an edit updates every view.
 
 With TanStack Query, pass `enabled: !paused` so hidden panes stop fetching, and leave `subscribed` on, so they still hear what other panes fetch for the same query.
 
-### 10. Theme Jali with its tokens, not with Tailwind inside it
+### 10. Style the panes
 
-Jali has no Tailwind in it. Its styles are plain CSS on `--jali-*` tokens, in the `jali` cascade layer, so it works the same in apps with and without Tailwind. Don't add Tailwind classes to Jali's parts, don't copy its parts to restyle them, and don't use `!important`. To change how Jali looks, set its tokens, or import the Tailwind bridge (below). The content inside your panes is yours: style it the way your app styles everything else.
-
-Name the layer order once, at the top of your CSS: `@layer base, jali;`, or with Tailwind `@layer theme, base, jali, components, utilities;`. Then set tokens by hand, or import `jali-layout/tailwind.css` to take your Tailwind theme. [Theming](/guides/theming) has the details.
-
-## Before you write code
-
-Turn on only the features the app uses, each from its own entry: `createJali({ features: [urlSync(), palette()] })`, or `defaultFeatures()` from `jali-layout/features` for Jali's usual set. Without `urlSync()` the layout isn't in the address; without `palette()` there is no ⌘K. See [Features](/guides/your-app#choose-features).
+Set Jali’s `--jali-*` CSS variables to match your app. Style the content inside each pane as you normally would. See [Theming](/guides/theming) for the layer order and Tailwind setup.
 
 ## A checklist for a review
+
+First, run the app’s type check and tests. Then check the behaviour in a browser.
+
+- Narrow the window until panes fold. Widen it again and check that the same draft is still there.
+- Use F6 and Shift+F6 to move focus. Check that typing in an editor still works.
+- If the app uses URL history, open a pane, reload, then use Back and Forward. Check the pane and its contents each time.
+
+Review the code against these rules.
+
 
 - Every kind is defined with `definePane` and listed in `createJali({ panes })`.
 - The features the app needs are in `createJali({ features })`, and no others.

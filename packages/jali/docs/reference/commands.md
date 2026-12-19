@@ -1,8 +1,8 @@
 # Commands
 
-Every command, its default keys on a Mac and on Windows and Linux, and when it is refused.
+Look up a command ID, its shortcuts and when you can run it.
 
-Every command has a stable id. The palette lists them all (greyed while refused); the keyboard runs the one a binding names; `runCommand(jali, id)` runs one from code. Rebind or unbind any of them with `createJali({ keyboard: { keymap } })`:
+Use a command’s ID to run it with `runCommand(jali, id)` or assign it a shortcut. The palette greys out commands that are unavailable. To change a shortcut, set its key in `keyboard.keymap`. Set it to `null` to remove the binding.
 
 ```ts
 import { createJali } from "jali-layout";
