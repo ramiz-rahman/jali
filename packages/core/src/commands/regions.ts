@@ -6,6 +6,7 @@
  * F6 always goes on.
  */
 import { focusInShelf, focusShelf, shownShelf } from "../dom/focus";
+import { focusOrder } from "../actions/focus";
 import type { JaliStore } from "../state/store";
 
 /** Host regions in document order, on screen only. */
@@ -65,9 +66,9 @@ export function cycleRegions(store: JaliStore, back: boolean): void {
     if (!enterStop(stops, inStop + step, step)) store.actions.focusEnd(back);
     return;
   }
-  const { s, m } = store.snapshot();
-  const list = store.env.docks?.order(s, store.env, m.flatVisible) ?? m.flatVisible;
-  const at = list.indexOf(s.view.focused ?? "");
+  const x = store.snapshot();
+  const list = focusOrder(x);
+  const at = list.indexOf(x.s.view.focused ?? "");
   if (
     stops.length &&
     at >= 0 &&

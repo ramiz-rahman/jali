@@ -283,6 +283,21 @@ describe("docks feature", () => {
     expect(jali.model().panes.some((p) => p.id === "assistant")).toBe(false);
   });
 
+  it.each(["assistant", "w2"])(
+    "revealing a tuck behind maximised %s only carries layout zoom (#197)",
+    (zoom) => {
+      const jali = make({ preset: "two" });
+      expect(jali.actions.tuck("w1").ok).toBe(true);
+      jali.docks.open("assistant");
+      expect(jali.actions.toggleZoom(zoom).ok).toBe(true);
+      expect(jali.actions.focus("w1").ok).toBe(true);
+      expect(jali.get().view.focused).toBe("w1");
+      expect(jali.get().view.zoomed).toBe(zoom === "assistant" ? undefined : "w1");
+      expect(jali.model().isShown("w1")).toBe(true);
+      jali.destroy();
+    },
+  );
+
   it("supports maximise and full screen on an open dock and keeps personal storage across reloads", () => {
     const storage = memoryStorage();
     const jali = make({ storage });

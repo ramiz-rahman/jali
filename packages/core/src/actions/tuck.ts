@@ -91,14 +91,18 @@ export const putBack: Step<[NodeId?, NodeId?]> = {
   },
 };
 
-/** Show a pane that is off screen (tucked, folded or a tab) by selecting its tab in its home. Nothing moves. */
+/** Show a pane that is off screen (tucked, folded or a tab) in its home, restoring a maximised dock first. */
 export function reveal({ s, m, ctx }: Snapshot, id: NodeId): Change | null {
   if (!m.pane(id)) return null;
+  // A dock covers the entire layout. Restoring it changes the available area,
+  // while switching between maximised layout panes keeps the same slot.
+  const restore = m.docks?.zoomed;
   const layout = core.reveal(s.layout, id, ctx);
   return {
     op: "reveal",
     layout,
-    view: core.focus(s.view, id, ctx),
+    geometry: restore ? "reshape" : "swap",
+    view: core.focus(restore ? unzoomed(s.view) : s.view, id, ctx),
     msg: say(m).revealed(m.title(id), m.title(m.shownWith(id))),
     focusDom: id,
   };

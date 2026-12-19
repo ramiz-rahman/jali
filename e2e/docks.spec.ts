@@ -698,3 +698,35 @@ test("F6 in either direction enters the only pane from the document body", async
     await expect(page.locator("section.jali-pane:focus-within")).toBeVisible();
   }
 });
+
+test("revealing a tucked pane restores a maximised dock without transferring its zoom", async ({
+  app,
+  page,
+}) => {
+  const warnings: string[] = [];
+  page.on("console", (m) => {
+    if (m.text().includes("J009")) warnings.push(m.text());
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await app.open({ preset: "Query + chart + inspector" });
+  await app.tuck("query").click();
+  const query = app.chipMains().first();
+  await expect(query).toContainText("Query");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page
+    .getByRole("dialog", { name: "Commands" })
+    .getByRole("combobox")
+    .fill("Toggle Scratchpad");
+  await page.keyboard.press("Enter");
+  const dock = page.locator('aside[data-pane="scratchpad"]');
+  await dock.getByRole("button", { name: /Maximise/ }).click();
+  await expect(dock).toHaveAttribute("data-zoomed", "true");
+  await query.click();
+  await expect(dock).not.toHaveAttribute("data-zoomed", "true");
+  await expect(dock).toBeVisible();
+  await expect(app.pane("query")).toBeVisible();
+  await expect(app.pane("inspector")).toBeVisible();
+  await expect(app.isZoomed("query")).toHaveCount(0);
+  await expect(page.locator('section[data-pane="query"]:focus-within')).toBeVisible();
+  expect(warnings).toEqual([]);
+});
