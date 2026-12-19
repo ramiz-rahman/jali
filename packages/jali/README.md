@@ -100,7 +100,7 @@ export function Notebook() {
 }
 ```
 
-See [the Lite guide](https://jali.ramizrahman.com/get-started/quickstart#fixed-panes-with-lite) for controls and sizing. Use `JaliRoot` for adding, closing or rearranging panes.
+See [the Lite guide](https://jali.ramizrahman.com/get-started/quickstart#fixed-panes-with-lite) for controls and sizing. Use `JaliRoot` for built-in controls to add, close and rearrange panes. The unreleased `CompactRoot` from `jali-layout/compact` uses the same instance with a smaller pane toolbar. Import `jali-layout/compact.css`, supply a label and render each pane from the child function. See [Compact editors](https://github.com/ramiz-rahman/jali/blob/master/examples/data-studio/src/compact.tsx).
 
 ## Entries
 

@@ -2795,3 +2795,9 @@ The size gate lowers core ceilings for instance scenarios. The packed consumer n
 Keep hidden editors mounted. Defer their header actions until reveal and skip redundant geometry updates except when a covered pane still draws during zoom. In five local Chromium runs with a folding row of 500 panes, median task time per resize fell from 155 to 45 ms. Use render and reveal tests in CI because browser timings vary.
 
 Compress the React chunk alongside core. Strip only generated JSX purity comments before compression to prevent invalid annotations on return statements. Keep the factory annotations used by tree shaking. The persisted example measures 90.6 KiB gzip. Keep drag capture, menu focus and layout commands synchronous. Removing those implementations in a size experiment also removed behaviour, so the result cannot establish a safe lazy-loading budget.
+
+### 2026-12-19 · Saved React workspaces under 60 KiB (#145)
+
+Keep the full instance and persistence API. Offer a separate React entry for hosts that supply their own controls. A list, detail and two tabbed editors with CompactRoot measured 59.0 KiB of library JS and 0.4 KiB of CSS on the 9fcfff60 base. The standard JaliRoot view measured 90.7 KiB and 6.6 KiB. Both include persistLayout and exclude the app, React and React DOM. The compact fixture can open and close editors, and its end-to-end test verifies the saved arrangement after reload.
+
+Cap compact core at 58.6 KiB and React at 1.3 KiB, a combined ceiling of 59.9 KiB. Check the packed example and reject full headers, menus, icon paths and JaliRoot in compact builds. Retain the existing persisted measurement and limits so any changes to the standard renderer remain visible. The full renderer still has room for improvement.
