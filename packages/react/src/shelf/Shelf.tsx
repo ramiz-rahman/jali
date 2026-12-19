@@ -6,7 +6,15 @@
 import { cssString, flashTab, observeResize, shelfEn } from "@jali/core/adapter";
 import type { Messages, NodeId, PaneNode } from "@jali/core";
 import type { JaliStore, TuckedEntry } from "@jali/core/adapter";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type RefObject,
+} from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import { useJaliShortcut } from "../state/hooks";
@@ -33,22 +41,20 @@ interface Chip {
  * pane's face and its home's title. It renders again when one of those changes, never for another pane's.
  */
 function useChips(): Chip[][] {
-  const m = useStore().model();
   const tucked = useModelValue((x) => x.shelf);
+  const nodes = useModelValue((x) => x.shelf.map((it) => x.pane(it.paneId)), shallow);
   const homes = useModelValue((x) => x.shelf.map((it) => x.title(it.homeId)), shallow);
   const faceOf = usePaneFaces(tucked.map((it) => it.paneId));
   return useMemo(() => {
     const byHome = new Map<NodeId, Chip[]>();
     tucked.forEach((it, i) => {
-      const node = m.pane(it.paneId);
+      const node = nodes[i];
       if (!node) return;
       const chip = { it, node, face: faceOf(node), home: homes[i]! };
       byHome.set(it.homeId, [...(byHome.get(it.homeId) ?? []), chip]);
     });
     return [...byHome.values()];
-    // The model is read as it is when what the shelf shows changes.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [tucked, homes, faceOf]);
+  }, [tucked, nodes, homes, faceOf]);
 }
 
 /**
@@ -59,11 +65,13 @@ function useChips(): Chip[][] {
 function useScrolledOut(
   scroller: RefObject<HTMLDivElement | null>,
   bar: RefObject<HTMLDivElement | null>,
-  shown: readonly [groups: Chip[][], ...rest: unknown[]],
+  groups: Chip[][],
+  messages: Messages,
+  icon: unknown,
 ) {
   const [out, setOut] = useState<string[]>([]);
   const last = useRef<string[]>([]);
-  const measure = () => {
+  const measure = useCallback(() => {
     const sc = scroller.current,
       b = bar.current;
     if (!sc || !b) return;
@@ -72,17 +80,16 @@ function useScrolledOut(
     const now = scrolledOut(sc, "[data-chip]").map((c) => c.dataset.chip!);
     // Set only when it changed: a functional update right after a commit renders the shelf again to find it the same.
     if (!shallow(last.current, now)) setOut((last.current = now));
-  };
-  // Measures again when the shown chips or the hidden ones change; the rest are refs and a setter.
-  // oxlint-disable-next-line react/exhaustive-deps
-  useIsomorphicLayoutEffect(measure, [...shown, out]);
-  const some = shown[0].length > 0;
+  }, [scroller, bar]);
+  useIsomorphicLayoutEffect(() => {
+    measure();
+  }, [measure, groups, messages, icon, out]);
+  const some = groups.length > 0;
   useEffect(() => {
+    if (!some) return undefined;
     const sc = scroller.current;
     return sc ? observeResize(sc, measure) : undefined;
-    // Observes once there are chips to measure; the scroller is a ref.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [some]);
+  }, [some, scroller, measure]);
   return { out, measure };
 }
 
@@ -245,7 +252,7 @@ function ShelfBar() {
   const tabStop = focusId && ids.includes(focusId) ? focusId : ids[0];
   const scroller = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const { out, measure } = useScrolledOut(scroller, bar, [groups, store.messages, icon]);
+  const { out, measure } = useScrolledOut(scroller, bar, groups, store.messages, icon);
   const focusChip = (id: string) => {
     setFocusId(id);
     requestAnimationFrame(() => {

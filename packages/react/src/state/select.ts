@@ -221,9 +221,10 @@ export function useFrozen<T>(
   deps: readonly unknown[],
 ): T {
   const store = useStore();
-  // `read` is the caller's, and `deps` say when to read again.
-  // oxlint-disable-next-line react/exhaustive-deps
-  return useMemo(() => read(store), [store, ...deps]);
+  const held = useRef<{ store: typeof store; deps: readonly unknown[]; value: T } | null>(null);
+  if (!held.current || held.current.store !== store || !sameDeps(held.current.deps, deps))
+    held.current = { store, deps, value: read(store) };
+  return held.current.value;
 }
 
 /**

@@ -9,6 +9,7 @@ import { createJali, memoryLocation, memoryStorage, pane, row, tabs } from "@jal
 import type { LayoutInput } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
 import { JaliRoot, JaliView, Shelf, definePane } from "@jali/react";
+import { Menu } from "../src/a11y/Menu";
 import { defaultFeatures, urlSync } from "./features";
 
 let room = { width: 1200, height: 600 };
@@ -189,5 +190,32 @@ describe("a menu opened from a pane's header", () => {
     const { jali, separator } = open();
     act(() => void fireEvent.doubleClick(separator));
     expect(storeOf(jali).get().view.zoomed).toBeFalsy();
+  });
+
+  it("repositions when at.lift changes while x, y and end stay the same", () => {
+    const jali = make(row(pane(note({ id: 1 }), { id: "a" })));
+    const rect = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      return { left: 0, right: 120, top: 0, bottom: 200, width: 120, height: 200 } as DOMRect;
+    };
+    try {
+      const y = window.innerHeight - 20;
+      const view = (lift: number) => (
+        <JaliRoot jali={jali}>
+          <Menu at={{ x: 40, y, lift }} onClose={() => {}}>
+            <button type="button" role="menuitem" tabIndex={-1}>
+              One
+            </button>
+          </Menu>
+        </JaliRoot>
+      );
+      const r = render(view(10));
+      const menu = screen.getByRole("menu");
+      expect(menu.style.top).toBe(`${Math.max(8, y - 200 - 10)}px`);
+      r.rerender(view(40));
+      expect(menu.style.top).toBe(`${Math.max(8, y - 200 - 40)}px`);
+    } finally {
+      Element.prototype.getBoundingClientRect = rect;
+    }
   });
 });

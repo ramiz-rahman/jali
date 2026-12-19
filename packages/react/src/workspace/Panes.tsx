@@ -56,9 +56,7 @@ function useKeepFocus(store: JaliStore, m: ModelGeometry, view: ViewState) {
   const engaged = useEngaged(store);
   useEffect(() => {
     if (!store.focusHeld()) keepPaneFocus(store.dom, view.focused, { fromBody: engaged.current });
-    // Keeps focus when the focused pane, zoom, one-pane mode (dividers unmounting, #104) or layout changes.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [view.focused, view.zoomed, m.onePane, m.layout]);
+  }, [store, engaged, view.focused, view.zoomed, m.onePane, m.layout]);
 }
 
 const layoutClass = (single: boolean, sliding: boolean) =>
@@ -182,17 +180,18 @@ function useLayoutElement(store: ReactJaliStore, where: ReturnType<typeof usePla
   const hydrating = useRef(!useHydrated()).current;
   const ref = useMeasure(store, hydrating);
   const sliding = useReshapeMotion(useUi((s) => s.reshapes));
-  useFullScreen(store, m);
+  useFullScreen(store);
   useFoldAnnouncements(store, m, area);
   useStackAnnouncement(store, m, placed.stacked);
   useKeepFocus(store, m, view);
   useFocusIntoStrip(store);
   const hosts = useContentHosts(store, !hydrating);
+  const { keep } = hosts;
+  const framesRef = useRef(placed.frames);
+  framesRef.current = placed.frames;
   useEffect(() => {
-    hosts.keep(new Set(placed.frames.map((f) => f.node.id)));
-    // Hosts only come or go when the layout tree changes.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [m.layout]);
+    keep(new Set(framesRef.current.map((f) => f.node.id)));
+  }, [keep, m.layout]);
   return { ref, sliding, hosts };
 }
 

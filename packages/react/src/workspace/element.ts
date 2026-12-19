@@ -14,6 +14,7 @@ import { paneHydration } from "../state/ssr";
  *  hydrated (state/ssr.ts). */
 export function useMeasure(store: JaliStore, hydrating: boolean) {
   const ref = useRef<HTMLElement>(null);
+  const held = useRef(hydrating);
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -25,11 +26,9 @@ export function useMeasure(store: JaliStore, hydrating: boolean) {
         then();
       });
     return watchMeasure(store, el, {
-      ...(hydrating ? { held: { whenReady } } : {}),
+      ...(held.current ? { held: { whenReady } } : {}),
       flush: flushSync,
     });
-    // Once per store: whether it was hydrating is read when the element attaches.
-    // oxlint-disable-next-line react/exhaustive-deps
   }, [store]);
   return ref;
 }

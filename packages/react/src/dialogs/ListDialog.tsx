@@ -44,16 +44,16 @@ export function ListDialog<T>(p: Props<T>) {
   );
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const { items: source, matches, rank } = p;
   const items = useMemo(() => {
     const t = q.trim().toLowerCase();
-    const found = p.items.filter((it) => !t || p.matches(it, t));
-    if (!t || !p.rank) return found;
-    const rank = p.rank;
+    const found = source.filter((it) => !t || matches(it, t));
+    if (!t || !rank) return found;
     return found
       .map((it, n) => ({ it, n, r: rank(it, t) }))
       .sort((a, b) => a.r - b.r || a.n - b.n)
       .map((e) => e.it);
-  }, [p.items, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [source, matches, rank, q]);
   const first = Math.max(
     0,
     items.findIndex((it) => !(p.disabled?.(it) ?? false)),

@@ -26,6 +26,30 @@ import { STRIP_VIEWPORT } from "../dom/port";
 
 type Store = ReturnType<typeof useStore>;
 
+// Right to left the content starts at its right end: Jali's offset counts from there, the browser's from the left.
+const fromDom = (left: number, max: number, rtl: boolean) => (rtl ? max - left : left);
+const toDom = (offset: number, max: number, rtl: boolean) => (rtl ? max - offset : offset);
+
+/** The thumb and fades, written straight onto the DOM from where the strip is now. */
+function paintStrip(
+  el: HTMLDivElement | null,
+  thumb: HTMLDivElement | null,
+  width: number,
+  contentWidth: number,
+  max: number,
+) {
+  if (!el) return;
+  const left = el.scrollLeft;
+  if (thumb && max > 0) {
+    const w = Math.max(40, (width * width) / contentWidth);
+    thumb.style.width = `${w}px`;
+    thumb.style.transform = `translateX(${(left / max) * (width - w)}px)`;
+  }
+  const host = el.parentElement!;
+  host.toggleAttribute("data-more-left", max > 0 && left > 1);
+  host.toggleAttribute("data-more-right", max > 0 && left < max - 1);
+}
+
 /**
  * A row that scrolls: its window, the content inside it that the browser scrolls, and its own chrome. `children` are
  * its pane frames and its dividers.
@@ -44,28 +68,8 @@ export function Strip({
   const view = useRef<HTMLDivElement>(null);
   const thumb = useRef<HTMLDivElement>(null);
   const max = core.maxOffset(s);
-  // Right to left the content starts at its right end: Jali's offset counts from there, the browser's from the left.
   const geometry = useRef({ s, max, rtl });
   geometry.current = { s, max, rtl };
-  const fromDom = (left: number) => (geometry.current.rtl ? geometry.current.max - left : left);
-  const toDom = (offset: number) => (rtl ? max - offset : offset);
-
-  /** The thumb and fades, written straight onto the DOM from where the strip is now. */
-  const paint = () => {
-    const el = view.current;
-    if (!el) return;
-    const { s, max } = geometry.current;
-    const left = el.scrollLeft;
-    const t = thumb.current;
-    if (t && max > 0) {
-      const w = Math.max(40, (s.rect.width * s.rect.width) / s.contentWidth);
-      t.style.width = `${w}px`;
-      t.style.transform = `translateX(${(left / max) * (s.rect.width - w)}px)`;
-    }
-    const host = el.parentElement!;
-    host.toggleAttribute("data-more-left", max > 0 && left > 1);
-    host.toggleAttribute("data-more-right", max > 0 && left < max - 1);
-  };
 
   // Where the strip comes to rest goes to the view state, once it rests (scrollend, or 120ms after the last step):
   // telling Jali on every frame would rebuild the model, and re-render every pane that reads it, while the browser
@@ -77,12 +81,13 @@ export function Strip({
     const settle = () => {
       clearTimeout(timer);
       timer = 0;
-      const { s } = geometry.current;
+      const { s, max, rtl } = geometry.current;
       // Into the view state and the link (history replaced): a reload or a shared link reopens here.
-      store.actions.setScroll(s.id, fromDom(el.scrollLeft));
+      store.actions.setScroll(s.id, fromDom(el.scrollLeft, max, rtl));
     };
     const onScroll = () => {
-      paint();
+      const { s, max } = geometry.current;
+      paintStrip(view.current, thumb.current, s.rect.width, s.contentWidth, max);
       clearTimeout(timer);
       timer = window.setTimeout(settle, 120);
     };
@@ -93,7 +98,6 @@ export function Strip({
       el.removeEventListener("scrollend", settle);
       clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
 
   // The other way: an offset Jali set (a link, a maximised pane put back) moves the element there.
@@ -101,10 +105,10 @@ export function Strip({
   useIsomorphicLayoutEffect(() => {
     const el = view.current;
     if (!el || zoomed) return;
-    if (Math.abs(el.scrollLeft - toDom(offset)) > 1) el.scrollLeft = toDom(offset);
-    paint();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offset, zoomed, s.rect.width, s.contentWidth, rtl]);
+    const target = toDom(offset, max, rtl);
+    if (Math.abs(el.scrollLeft - target) > 1) el.scrollLeft = target;
+    paintStrip(el, thumb.current, s.rect.width, s.contentWidth, max);
+  }, [offset, zoomed, max, s.rect.width, s.contentWidth, rtl]);
 
   const drag = (e: ReactPointerEvent<HTMLDivElement>) => {
     const el = view.current;
@@ -251,11 +255,16 @@ export function useFocusIntoStrip(store: Store) {
   const { s, rect, key } = scrollers.length
     ? stripTarget(m, focused, joined)
     : { s: undefined, rect: undefined, key: "" };
+  const targetRef = useRef<{ s: ScrollerBox | undefined; rect: Rect | undefined }>({
+    s: undefined,
+    rect: undefined,
+  });
+  targetRef.current = { s, rect };
   // Keyed on the strip's shape, not the model, which changes as the strip scrolls.
   const shape =
     s && rect ? `${key} ${s.id} ${s.rect.width} ${s.contentWidth} ${rect.x} ${rect.width}` : "";
   useEffect(() => {
-    if (s && rect) scrollToShow(store, s, rect, dir);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focused, shape]);
+    const { s: strip, rect: box } = targetRef.current;
+    if (strip && box) scrollToShow(store, strip, box, dir);
+  }, [store, focused, shape, dir]);
 }

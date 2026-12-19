@@ -271,7 +271,7 @@ Build `initial` with `row`, `column`, `tabs` and `pane`. Change the React `key` 
 
 The optional `storageKey` saves sizes, tab choices and the last focused panel in local storage so folding keeps it visible after reload. Give each layout its own key. Changing it remounts the panels. Text stays in memory until reload unless your app saves it. If storage is unavailable, the layout still works.
 
-`LiteProps` sets shared minimum sizes in pixels. `minWidth` defaults to 220 and `minHeight` to 120 including the header. `paneCap` defaults to eight visible panes. Set `dir="rtl"` to mirror the layout for a right-to-left language.
+`LiteProps` sets shared minimum sizes in pixels. `minWidth` defaults to 220 and `minHeight` to 120 including the header. `paneCap` defaults to at least eight visible panes (or the initial pane count if larger), and can be set explicitly to enforce a lower cap. Set `dir="rtl"` to mirror the layout for a right-to-left language.
 
 ### Keyboard and pointer controls
 

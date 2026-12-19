@@ -100,4 +100,13 @@ describe("a row that scrolls brings panes into view", () => {
       0,
     );
   });
+
+  it("re-aligns the focused pane when reading direction flips between ltr and rtl", () => {
+    const jali = make();
+    render(<JaliRoot jali={jali} />);
+    act(() => void jali.actions.focus("d6"));
+    scrolled = [];
+    act(() => storeOf(jali).set({ dir: "rtl" }));
+    expect(scrolled.length).toBeGreaterThan(0);
+  });
 });

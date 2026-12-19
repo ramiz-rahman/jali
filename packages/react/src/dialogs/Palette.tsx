@@ -24,6 +24,9 @@ function rankCommand(c: ListedCommand, t: string) {
   return 2;
 }
 
+const matchCommand = (c: ListedCommand, t: string) =>
+  c.title.toLowerCase().includes(t) || c.key.includes(t) || c.group.toLowerCase().includes(t);
+
 export function Palette() {
   const store = useStore();
   // The same array until something it lists changes: focus, the layout, what each pane reports.
@@ -43,9 +46,7 @@ export function Palette() {
       listLabel={t.listLabel}
       items={items}
       keyOf={(c) => c.key}
-      matches={(c, t) =>
-        c.title.toLowerCase().includes(t) || c.key.includes(t) || c.group.toLowerCase().includes(t)
-      }
+      matches={matchCommand}
       rank={rankCommand}
       itemClass="jali-palette-item"
       itemProps={(c) => ({ "data-command-id": c.id ?? c.key, title: c.reason })}

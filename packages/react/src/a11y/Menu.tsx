@@ -88,6 +88,7 @@ export function useMenu<T extends MenuAt = MenuAt>(fallback?: (at: T) => HTMLEle
 }
 
 const ITEMS = '[role^="menuitem"]';
+const menuItems = (el: HTMLElement | null) => [...(el?.querySelectorAll<HTMLElement>(ITEMS) ?? [])];
 // React passes events up its own tree, through the portal: the header the menu came from must never see them (a press
 // would drag the pane, a double-click maximise it).
 const stop = (e: SyntheticEvent) => e.stopPropagation();
@@ -138,27 +139,32 @@ export function Menu({ at, onClose, initial, trigger, style, children, ...rest }
   const dir = useUi((s) => s.dir);
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
-  const items = () => [...(ref.current?.querySelectorAll<HTMLElement>(ITEMS) ?? [])];
+  const initialRef = useRef(initial);
+  initialRef.current = initial;
 
+  const ax = at?.x,
+    ay = at?.y,
+    aEnd = at?.end,
+    aLift = at?.lift;
   // At the point, kept inside the window: flipped to the other side of the point when it would cross an edge.
   useIsomorphicLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !at) return;
+    if (!el || ax === undefined || ay === undefined) return;
     const { width, height } = el.getBoundingClientRect();
-    const x = (dir === "rtl") !== !!at.end ? at.x - width : at.x;
-    const left = x + width > window.innerWidth - 8 ? at.x - width : x;
-    const top = at.y + height > window.innerHeight - 8 ? at.y - height - (at.lift ?? 0) : at.y;
+    const x = (dir === "rtl") !== !!aEnd ? ax - width : ax;
+    const left = x + width > window.innerWidth - 8 ? ax - width : x;
+    const top = ay + height > window.innerHeight - 8 ? ay - height - (aLift ?? 0) : ay;
     const l = Math.max(8, left),
       t = Math.max(8, top);
     setPos((p) => (p?.left === l && p.top === t ? p : { left: l, top: t }));
-  }, [at?.x, at?.y, at?.end, dir]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ax, ay, aEnd, aLift, dir]);
   // Focus goes in once, when the menu is where it shows.
   const ready = !at || !!pos;
   useEffect(() => {
     if (!ready) return;
-    const all = items();
-    (initial?.(all) ?? all[0])?.focus();
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+    const all = menuItems(ref.current);
+    (initialRef.current?.(all) ?? all[0])?.focus();
+  }, [ready]);
   useEffect(() => {
     const off = (e: PointerEvent) => {
       const t = e.target as Node;
@@ -188,7 +194,7 @@ export function Menu({ at, onClose, initial, trigger, style, children, ...rest }
       }}
       onKeyDown={(e) => {
         e.stopPropagation();
-        if (menuKey(e, items(), onClose)) {
+        if (menuKey(e, menuItems(ref.current), onClose)) {
           e.preventDefault();
           e.nativeEvent.stopImmediatePropagation();
         }

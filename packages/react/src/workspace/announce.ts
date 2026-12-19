@@ -30,7 +30,5 @@ export function useStackAnnouncement(store: JaliStore, m: ModelGeometry, shown: 
       key && key !== was.current && stackWords(store.model(), store.messages.announcements);
     if (said) store.announce(said);
     was.current = key;
-    // Says it once per pair of panes: the key names them.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [key]);
+  }, [store, key]);
 }

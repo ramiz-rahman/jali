@@ -98,9 +98,7 @@ export const Divider = /* @__PURE__ */ memo(
     const r = g.divider.rect;
     const setEl = useCallback(
       (node: HTMLDivElement | null) => attachDivider(p.live?.get(key), node, t),
-      // `p.live` and `t` are stable for the instance; `key` identifies this divider.
-      // oxlint-disable-next-line react/exhaustive-deps
-      [p.live, key],
+      [p.live, key, t],
     );
     // The arrow that shrinks the first neighbour, and the one that grows it: the divider moves the way it points.
     const [less, more] = !row

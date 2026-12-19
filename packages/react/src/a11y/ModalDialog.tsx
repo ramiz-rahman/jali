@@ -89,6 +89,8 @@ export function ModalDialog({
 }: ModalDialogProps) {
   const store = useStore();
   const ref = useRef<HTMLDivElement>(null);
+  const initialFocusRef = useRef(initialFocus);
+  initialFocusRef.current = initialFocus;
   // Where focus was as the dialog opened: read while rendering, before anything moves it. Safari doesn't focus a button
   // it is clicked, so focus is on the page or on what had it before: the control last pressed (and no key since) is what
   // opened it, as it is in a browser that does focus it.
@@ -103,7 +105,7 @@ export function ModalDialog({
     const doc = el.ownerDocument;
     const was = back.current as HTMLElement | null;
     const first = () =>
-      (initialFocus?.current ?? tabStops(el)[0] ?? el).focus({ preventScroll: true });
+      (initialFocusRef.current?.current ?? tabStops(el)[0] ?? el).focus({ preventScroll: true });
     first();
     // A dialog that mounts again where it moves (into a pane that just went full screen) can mount before the one it
     // replaces lets go: that one's root is still inert, so focus can't come in, and its cleanup then puts focus back
@@ -148,7 +150,7 @@ export function ModalDialog({
       undo();
       giveFocusBack(store, el, was);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [store]);
   return (
     <div className={scrim} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div

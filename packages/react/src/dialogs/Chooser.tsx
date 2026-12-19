@@ -35,6 +35,11 @@ interface Choice {
   hint: string;
 }
 
+const matchChoice = (c: Choice, q: string) =>
+  c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q);
+const rankChoice = (c: Choice, q: string) => (c.label.toLowerCase().startsWith(q) ? 0 : 1);
+const matchMergeTarget = (t: MergeTarget, q: string) => t.label.toLowerCase().includes(q);
+
 function ChooseDialog({ request }: { request: ChooseOptions<unknown> }) {
   const store = useStore();
   const all = useMemo(
@@ -66,8 +71,8 @@ function ChooseDialog({ request }: { request: ChooseOptions<unknown> }) {
       listLabel={t.chooseListLabel}
       items={all}
       keyOf={(c) => String(c.index)}
-      matches={(c, q) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)}
-      rank={(c, q) => (c.label.toLowerCase().startsWith(q) ? 0 : 1)}
+      matches={matchChoice}
+      rank={rankChoice}
       itemClass="jali-palette-item"
       render={(c) => (
         <>
@@ -116,7 +121,7 @@ function MergeDialog({ chooser }: { chooser: Extract<ChooserState, { kind: "merg
       listLabel={t.listLabel}
       items={all}
       keyOf={(t) => t.id}
-      matches={(t, q) => t.label.toLowerCase().includes(q)}
+      matches={matchMergeTarget}
       itemClass="jali-palette-item jali-chooser-item"
       render={(t) => (
         <>
