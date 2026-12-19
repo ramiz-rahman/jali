@@ -92,7 +92,7 @@ If the page is blank, check that `app.css` loads and that `#root` and `.app` bot
 
 ## Build it step by step
 
-You can stop here if the example works. The next steps explain the same app by splitting it into files under `src/`. Keep `app.css` and replace the single-file version of `main.tsx` in the render step.
+You can stop here if the example works. The next steps explain the same app by splitting it into files under `src/`. Keep `app.css` and replace the single-file version of `main.tsx` in the render step. To see the ten core names this app builds on and what you can skip on day one, see the [API overview](../reference/overview.md).
 
 ### Define a pane
 
@@ -289,6 +289,8 @@ The optional `storageKey` saves sizes, tab choices and the last focused panel in
 ## Next
 
 [Add a local draft and a warning before closing](../guides/tasks.md#try-a-local-draft). You can reuse this app and its stylesheet.
+
+- [API overview](../reference/overview.md): The first ten names to learn first, common additions, and what to skip on day one.
 
 - [Key concepts](key-concepts.md): Every Jali word in one place, with a picture or an example.
 

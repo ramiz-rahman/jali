@@ -55,7 +55,11 @@ const SECTIONS = [
     href: "/get-started/introduction",
     match: (p: string) => /^\/(get-started|learn|guides)(\/|$)/.test(p),
   },
-  { title: "Reference", href: "/reference/core", match: (p: string) => p.startsWith("/reference") },
+  {
+    title: "Reference",
+    href: "/reference/overview",
+    match: (p: string) => p.startsWith("/reference"),
+  },
   { title: "Examples", href: "/examples", match: (p: string) => p.startsWith("/examples") },
 ];
 

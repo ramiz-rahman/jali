@@ -19,6 +19,7 @@ export const GET: APIRoute = ({ site }) => {
     "/guides/troubleshooting",
     "/learn/following",
     "/guides/pane-kinds",
+    "/reference/overview",
     "/reference/core",
     "/reference/react",
     "/reference/features",

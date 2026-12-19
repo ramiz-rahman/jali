@@ -58,6 +58,7 @@ Generated from the docs site by tooling/agent-docs.mjs.
 
 ## Reference
 
+- [API overview](reference/overview.md): Start with the first ten names, add common helpers as your app grows, and skip the advanced APIs until you need them.
 - [jali-layout](reference/core.md): Create a Jali instance, build layouts and control panes from JavaScript.
 - [jali-layout types](reference/core/types.md): Look up action signatures, return values and the fields of each core type.
 - [jali-layout/react](reference/react.md): Look up React components, props, hooks and return types.

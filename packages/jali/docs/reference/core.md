@@ -6,11 +6,13 @@ Create a Jali instance, build layouts and control panes from JavaScript.
 
 Use `jali-layout` to create and control a layout without a framework. To display it in React, use [jali-layout/react](react.md). For action signatures and type definitions, see [jali-layout types](core/types.md).
 
+> **Note: Start with the first 10 names.** New to Jali? Start with the [API overview](overview.md). On this page, **The instance**, **Pane params** and **Layouts** are the day-one essentials (`createJali`, `row`, `column`, `tabs`). You can skip **The address and storage**, **Commands and keys**, **Words** and `jali-layout/adapter` until you need them.
+
 ```sh
 npm install jali-layout
 ```
 
-Framework adapters import `jali-layout/adapter`: everything on this page, and, by name, what an adapter needs from inside the package, such as the `DomPort` through which the core finds the adapter's elements, the instance's store (`storeOf`), and the pure layout operations (`layout`). Apps need only what is on this page.
+**Advanced (framework adapters):** Framework adapters import `jali-layout/adapter`: everything on this page, and, by name, what an adapter needs from inside the package, such as the `DomPort` through which the core finds the adapter's elements, the instance's store (`storeOf`), and the pure layout operations (`layout`). Apps skip `jali-layout/adapter` and use only what is on this page.
 
 ## The instance
 
@@ -401,7 +403,7 @@ Whether two refs are exactly the same: the same kind and the same params, compar
 
 ## The address and storage
 
-`createJali` makes these for you from its `url` and `storage` options. Pass one yourself for a router, a test or an instance that must not touch the page.
+**Advanced.** Most apps let `createJali` and `urlSync()` manage storage and the browser address. Skip this section on day one; pass a port yourself only for a custom router, a test, server rendering or an embedded instance that must not touch the page.
 
 ### memoryLocation
 
@@ -471,6 +473,8 @@ Storage in a `Map`, for tests, server rendering and embedded instances.
 **Returns** `StoragePort`:
 
 ## Commands and keys
+
+**Advanced.** Skip this section if you use Jali's `palette()` feature and default shortcuts. Use these helpers when you build your own command menu, custom drag scrolling or shortcut hints.
 
 ### listCommands
 
@@ -621,6 +625,8 @@ A binding string printed for the platform: `keyHint("Alt+Enter")` is "⌥↵" on
 **Returns** `string`:
 
 ## Words
+
+**Advanced.** Only needed when translating Jali's built-in labels, toasts and screen-reader announcements.
 
 ### en
 

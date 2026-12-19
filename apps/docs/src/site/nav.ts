@@ -74,6 +74,7 @@ const NAV: NavSection[] = [
   {
     title: "Reference",
     items: [
+      { path: "/reference/overview" },
       { path: "/reference/core" },
       { path: "/reference/core/types", title: "jali-layout types" },
       { path: "/reference/react" },

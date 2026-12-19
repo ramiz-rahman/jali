@@ -1,0 +1,61 @@
+# Measures the two-editor React layout across all six libraries in tooling/compare (Jali, Dockview, FlexLayout,
+# Golden Layout, React Mosaic and React Resizable Panels) with headless Chrome on ubuntu-latest.
+#
+# It runs on demand: Actions → Compare → Run workflow, or `gh workflow run compare.yml` (pass `-f rounds=7` to change
+# the measured round count). A pull request that changes tooling/compare or this file runs two measured rounds to check
+# that the runner and samples still work.
+#
+# Every action is pinned to a commit (a tag can be moved; a commit can't), with its version beside it for Dependabot.
+name: Compare
+
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: Measured rounds after warm-up (1 to 20)
+        type: number
+        default: 7
+  pull_request:
+    paths:
+      - tooling/compare/**
+      - .github/workflows/compare.yml
+
+concurrency:
+  group: compare-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare layouts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - name: Install benchmark dependencies
+        working-directory: tooling/compare
+        run: npm ci --ignore-scripts
+      # Chrome is pre-installed on ubuntu-latest and launched via channel: "chrome".
+      - name: Run benchmarks
+        working-directory: tooling/compare
+        env:
+          ROUNDS: ${{ github.event_name == 'pull_request' && 2 || inputs.rounds || 7 }}
+        run: node measure.mjs --rounds "$ROUNDS"
+      - name: Write summary
+        working-directory: tooling/compare
+        run: node measure.mjs --summary >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compare-results
+          path: tooling/compare/results.json
+          retention-days: 14
+          if-no-files-found: error

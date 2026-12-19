@@ -1,11 +1,66 @@
 // Run from tooling/compare after npm ci --ignore-scripts. Chrome must be installed.
+// Options:
+//   --rounds <n>      Measured rounds after one warm-up round (1 to 20, default 7).
+//   --summary [file]  Print a Markdown summary table for a results JSON file and exit.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { cpus } from "node:os";
+import { parseArgs } from "node:util";
 import { gzipSync } from "node:zlib";
-import { build } from "esbuild";
-import { chromium } from "playwright-core";
 import pkg from "./package.json" with { type: "json" };
+
+function parseRounds(raw) {
+  const value = Number(raw);
+  assert.ok(
+    Number.isInteger(value) && value >= 1 && value <= 20,
+    `--rounds must be an integer from 1 to 20 (got ${raw})`,
+  );
+  return value;
+}
+
+function medianOf(samples) {
+  const sorted = [...samples].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+function formatSummary(data) {
+  const kib = (bytes) => (bytes / 1024).toFixed(1);
+  const unit = data.trials === 1 ? "round" : "rounds";
+  const lines = [
+    "## React layout benchmarks",
+    "",
+    `- **Environment:** Node ${data.node}, Chrome ${data.chrome}, ${data.os}, ${data.cpu}`,
+    `- **Runs:** ${data.trials} measured ${unit} (after 1 warm-up round), React baseline ${kib(data.baselineJS)} KiB gzip`,
+    "",
+    "| Library | JS (KiB) | CSS (KiB) | Total (KiB) | Median Resize (ms) | Range (ms) | Elements |",
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+  ];
+  for (const r of data.results) {
+    const min = Math.min(...r.resizeMs).toFixed(1);
+    const max = Math.max(...r.resizeMs).toFixed(1);
+    lines.push(
+      `| ${r.package} ${r.version} | ${kib(r.jsBytes)} | ${kib(r.cssBytes)} | ${kib(r.jsBytes + r.cssBytes)} | ${medianOf(r.resizeMs).toFixed(1)} | ${min}–${max} | ${Math.round(medianOf(r.elements))} |`,
+    );
+  }
+  return lines.join("\n") + "\n";
+}
+
+const { values, positionals } = parseArgs({
+  options: {
+    rounds: { type: "string", default: "7" },
+    summary: { type: "boolean", default: false },
+  },
+  allowPositionals: true,
+});
+const trials = parseRounds(values.rounds);
+if (values.summary) {
+  const file = positionals[0] ?? "results.json";
+  process.stdout.write(formatSummary(JSON.parse(readFileSync(file, "utf8"))));
+  process.exit(0);
+}
+
+const [{ build }, { chromium }] = await Promise.all([import("esbuild"), import("playwright-core")]);
 
 const { dependencies } = pkg;
 const read = (file) =>
@@ -22,7 +77,6 @@ const names = {
   "react-resizable-panels": "react-resizable-panels",
 };
 const widths = [1000, 1280, 1440, 1000, 1280, 1440];
-const trials = 7;
 const browser = await chromium.launch({ channel: "chrome" });
 const data = {
   node: process.version,
