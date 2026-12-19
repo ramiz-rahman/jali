@@ -36,6 +36,31 @@ const CHECKS: { [K in keyof Settings]: (v: unknown) => boolean } = {
 };
 const KEYS = /* @__PURE__ */ Object.keys(CHECKS) as (keyof Settings)[];
 
+const EXPECTED: { [K in keyof Settings]: string } = {
+  centreDrop: '"swap" or "tab"',
+  paneCap: `a whole number from 1 to ${PANE_CAP_MAX}`,
+  theme: '"system", "light" or "dark"',
+  boundary: '"tint" or "none"',
+};
+
+const showValue = (v: unknown) =>
+  typeof v === "number" && !Number.isFinite(v) ? String(v) : JSON.stringify(v);
+
+/** Invalid fields in the app's `createJali({ settings })` defaults (development only; production drops the caller). */
+export function invalidSettings(defaults: Partial<Settings> | undefined): string[] {
+  if (!defaults || typeof defaults !== "object" || Array.isArray(defaults)) return [];
+  const bad: string[] = [];
+  for (const k of KEYS) {
+    if (!Object.hasOwn(defaults, k)) continue;
+    const v = (defaults as Record<string, unknown>)[k];
+    if (v === undefined || CHECKS[k](v)) continue;
+    bad.push(
+      `settings.${k} is ${EXPECTED[k]}, not ${showValue(v)}; using ${JSON.stringify(DEFAULT_SETTINGS[k])}`,
+    );
+  }
+  return bad;
+}
+
 /** Each field of `value` that the setting can take, over `base`; a field it can't take keeps `base`'s. */
 function checked(base: Settings, value: unknown): Settings {
   const out = { ...base };

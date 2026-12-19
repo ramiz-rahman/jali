@@ -32,6 +32,8 @@ export type DevCode =
   | "J012"
   /** A key binding that was ignored. */
   | "J013"
+  /** An invalid value in `createJali({ settings })`. */
+  | "J014"
   /** A curated page made without `definePage`'s parts. */
   | "J101"
   /** `usePane(kind)` in a pane of another kind. */
