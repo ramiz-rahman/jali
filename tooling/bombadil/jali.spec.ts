@@ -33,7 +33,7 @@ export {
 
 // ---------------------------------------------------------------- what is read from the page (each state, as JSON)
 
-type Box = { id: string; x: number; y: number; w: number; h: number };
+type Box = { id: string; x: number; y: number; w: number; h: number; floating: boolean };
 
 /** Panes on screen: laid out, not covered by a maximised or full-screen pane, not in the peek sheet. Each is the part
  *  you can see: clipped by any scrolling row it sits in (Trips' week scrolls sideways under the map). The helpers are
@@ -71,7 +71,15 @@ const panes = extract((state): Box[] => {
   });
   const seen = (el: HTMLElement): Box => {
     const r = ancestors(el).filter(clips).map(edges).reduce(within, edges(el));
-    return { id: el.dataset.pane!, x: r.left, y: r.top, w: r.right - r.left, h: r.bottom - r.top };
+    return {
+      id: el.dataset.pane!,
+      x: r.left,
+      y: r.top,
+      w: r.right - r.left,
+      h: r.bottom - r.top,
+      // `floats()`: over the tiles, by design.
+      floating: !!el.querySelector(':scope > .jali-float-tools[data-floating="true"]'),
+    };
   };
   return [...state.document.querySelectorAll<HTMLElement>("section[data-pane]")]
     .filter(shown)
@@ -278,6 +286,14 @@ const dragPoints = extract((state) => {
     grips: [...state.document.querySelectorAll(".jali-pane-header, .jali-tablist [role=tab]")]
       .filter(shown)
       .map(centre),
+    // A floating pane's Move and Resize.
+    floatHandles: [
+      ...state.document.querySelectorAll(
+        '.jali-float-tools[data-floating="true"] button:not(:first-child)',
+      ),
+    ]
+      .filter(shown)
+      .map(centre),
     // Docks too (#100): a layout pane dropped on a dock, or a dock's header on a pane, is refused.
     targets: [...state.document.querySelectorAll("section[data-pane], aside.jali-dock[data-pane]")]
       .filter(shown)
@@ -296,10 +312,10 @@ const dragPoints = extract((state) => {
 
 // ---------------------------------------------------------------- properties
 
-/** No two panes on screen overlap (2 px of tolerance for borders and rounding). */
+/** No two tiles on screen overlap (2 px of tolerance for borders and rounding). A floating pane covers what is under it. */
 export const panesNeverOverlap = always(() => {
   if (reshaping.current) return true;
-  const p = panes.current;
+  const p = panes.current.filter((b) => !b.floating);
   for (let i = 0; i < p.length; i++)
     for (let j = i + 1; j < p.length; j++) {
       const a = p[i]!,
@@ -371,6 +387,61 @@ export const reloadKeepsAddress = always(
     if (a && typeof a === "object" && ("SetViewport" in a || "MouseDrag" in a)) return true;
     const before = room.current.search;
     return next(() => lastAction.current !== "Reload" || room.current.search === before);
+  }),
+);
+
+// ---------------------------------------------------------------- floating panes (#193)
+// Each holds trivially in an app without `floats()`.
+
+/** Every floating pane on screen, unclipped, with the layout it floats in and whether its Dock button can be pressed. */
+const floating = extract((state) =>
+  [...state.document.querySelectorAll<HTMLElement>('.jali-float-tools[data-floating="true"]')]
+    .map((tools) => tools.parentElement!)
+    .filter((el) => state.window.getComputedStyle(el).display !== "none")
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      const area = el.parentElement!.getBoundingClientRect();
+      const b = el.querySelector(".jali-float-tools button")!.getBoundingClientRect();
+      const at = state.document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+      return {
+        id: el.dataset.pane!,
+        focused: el.hasAttribute("data-focused"),
+        // A dialog over the workspace (the palette) covers it, as it does every pane.
+        dockable: el.contains(at) || !!state.document.querySelector("[role=dialog]"),
+        out: Math.max(area.x - r.x, area.y - r.y, r.right - area.right, r.bottom - area.bottom),
+      };
+    }),
+);
+
+/** A floating pane stays inside the layout (in full screen, it has the whole screen). */
+export const floatsInsideTheLayout = always(
+  () => reshaping.current || !!room.current.full || floating.current.every((f) => f.out <= 2),
+);
+
+/** The focused floating pane is on top, so its Dock button can be pressed. */
+export const focusedFloatOnTop = always(
+  () =>
+    reshaping.current ||
+    !!room.current.full ||
+    floating.current.every((f) => !f.focused || f.dockable),
+);
+
+/** A reload brings back the panes that float (they are in the address, written within 250 ms of a change). */
+export const reloadKeepsFloats = always(
+  now(() => {
+    const a = lastAction.current;
+    const ids = () =>
+      floating.current
+        .map((f) => f.id)
+        .sort()
+        .join();
+    if (booting.current || a !== "Wait") return true;
+    const before = ids();
+    return next(
+      () =>
+        lastAction.current !== "Reload" ||
+        eventually(() => !booting.current && ids() === before).within(30, "seconds"),
+    );
   }),
 );
 
@@ -569,6 +640,22 @@ const dragPanes = actions(() => {
   );
 });
 
+/** A floating pane by its Move or Resize: a little way, across the layout, and to its edges (which docks it). */
+const dragFloats = actions(() => {
+  const { floatHandles, targets, vw, vh } = dragPoints.current;
+  return floatHandles.filter(onScreen).flatMap((from) =>
+    [
+      ...targets,
+      { x: from.x + 60, y: from.y + 40 },
+      { x: from.x - 60, y: from.y - 40 },
+      { x: 3, y: vh / 2 },
+      { x: vw - 4, y: vh / 2 },
+    ].map((to): ActionTemplate => ({
+      MouseDrag: { from, to: clamp(to), steps: [4, 16], delayMillis: [0, 20] },
+    })),
+  );
+});
+
 /** Jali's keymap is mostly chords (Mod+K, then Mod+…). A PressKey sends one key with no modifiers, so a chord is sent
  *  as synthetic keydowns to whatever has focus at each step; Jali's keyboard doesn't check `isTrusted`. */
 const chord = registerCustomAction(
@@ -687,6 +774,8 @@ export const jaliActions = weighted([
   [10, keys],
   [10, dragPanes],
   [6, dragDividers],
+  [8, dragFloats],
+  [1, actions(() => ["Wait"])],
   [6, resize],
   [4, navigation],
   [8, dockCommands],

@@ -8,6 +8,7 @@
  *   pnpm bombadil trips netrunner --minutes 3
  *   pnpm bombadil minimal --minutes 1 --headed      # watch it
  *   pnpm bombadil lite                              # Jali Lite (Data Studio's lite.html), with its own spec
+ *   pnpm bombadil agents compact vanilla            # the review desk (floats), CompactRoot, mountWorkspace
  *   pnpm bombadil trace test-results/bombadil/trips/trace.bin --state 120..125 --screenshots shots
  *
  * Options: `--minutes N` per app (10), `--headed` to show the browser, `--report-only` to exit 0 when properties were
@@ -49,6 +50,17 @@ const PAGES = {
     example: "data-studio",
     path: "lite.html",
     spec: join(ROOT, "tooling/bombadil/lite.spec.ts"),
+  },
+  agents: { example: "data-studio", path: "agents.html", spec: SPEC },
+  compact: {
+    example: "data-studio",
+    path: "compact.html",
+    spec: join(ROOT, "tooling/bombadil/panels.spec.ts"),
+  },
+  vanilla: {
+    example: "data-studio",
+    path: "vanilla.html",
+    spec: join(ROOT, "tooling/bombadil/panels.spec.ts"),
   },
 };
 const OUT = join(ROOT, "test-results/bombadil");
