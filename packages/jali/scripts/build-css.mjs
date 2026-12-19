@@ -11,3 +11,4 @@ execFileSync(process.execPath, [join(root, "../react/scripts/build-css.mjs"), jo
 });
 copyFileSync(join(root, "src/floats.css"), join(root, "dist/floats.css"));
 copyFileSync(join(root, "src/lite.css"), join(root, "dist/lite.css"));
+copyFileSync(join(root, "src/compact.css"), join(root, "dist/compact.css"));

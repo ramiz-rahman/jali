@@ -19,6 +19,7 @@ const ENTRIES = [
   "index",
   "react",
   "lite",
+  "compact",
   "page",
   "testing",
   "adapter",

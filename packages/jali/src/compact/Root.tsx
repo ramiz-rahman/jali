@@ -1,0 +1,99 @@
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import {
+  storeOf,
+  keepPaneFocus,
+  paneDomId,
+  watchMeasure,
+  type AnyJali,
+  type PaneOf,
+} from "@jali/core/adapter";
+
+/** The host renders each pane and supplies any actions beyond switching panes. */
+export interface CompactProps {
+  jali: AnyJali;
+  label: string;
+  children: (pane: PaneOf) => ReactNode;
+}
+
+const useMount = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+/** A responsive workspace with a roving pane selector and the full instance action API. */
+export function CompactRoot({ jali, label, children }: CompactProps) {
+  const desk = useRef<HTMLDivElement>(null);
+  const store = storeOf(jali);
+  const { view } = useSyncExternalStore(store.subscribe, store.get, store.get);
+  const list = jali.model().panes;
+  const focused = useRef(view.focused);
+  useMount(() => {
+    const el = desk.current!;
+    const previous = store.dom.port;
+    store.dom.use({ ...previous, inPane: (node) => el.contains(node) });
+    store.dom.attach(el);
+    focused.current = store.get().view.focused;
+    const stop = jali.start();
+    const off = watchMeasure(store, el);
+    return () => {
+      off();
+      stop();
+      store.dom.attach(null);
+      store.dom.use(previous);
+    };
+  }, [store, jali]);
+  useMount(() => {
+    if (focused.current !== view.focused) keepPaneFocus(store.dom, view.focused);
+    focused.current = view.focused;
+  }, [store, view.focused]);
+  const activate = (id: string) => {
+    if (jali.get().view.focused !== id) jali.actions.focus(id);
+  };
+  const domId = (id: string) => paneDomId(store.dom.id, id);
+  return (
+    <div className="jali-compact">
+      <div role="toolbar" aria-label={label}>
+        {list.map(({ id, title, focused }, i) => (
+          <button
+            key={id}
+            type="button"
+            aria-controls={domId(id)}
+            aria-pressed={focused}
+            tabIndex={focused ? 0 : -1}
+            onClick={() => {
+              activate(id);
+              store.dom.pane(id)?.focus();
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+              event.preventDefault();
+              const next = (i + (event.key === "ArrowRight" ? 1 : -1) + list.length) % list.length;
+              activate(list[next]!.id);
+              (event.currentTarget.parentElement!.children[next] as HTMLElement).focus();
+            }}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
+      <div ref={desk}>
+        {list.map((p) => (
+          <section
+            key={p.id}
+            id={domId(p.id)}
+            hidden={!p.box}
+            tabIndex={-1}
+            aria-label={p.title}
+            data-active={p.focused || undefined}
+            onFocus={() => activate(p.id)}
+            onPointerDown={() => activate(p.id)}
+            style={
+              p.box
+                ? { left: p.box.x, top: p.box.y, width: p.box.width, height: p.box.height }
+                : undefined
+            }
+          >
+            {children(p)}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}

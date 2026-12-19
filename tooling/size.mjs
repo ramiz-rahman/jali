@@ -165,6 +165,7 @@ const SCENARIOS = {
   },
   // The floor: one kind, a starting layout, no feature, no curated page, no launcher.
   bare: { entry: "bare.tsx", budget: BUDGETS.bare, mustNotShip: without() },
+  compact: { entry: "compact.tsx", budget: {}, mustNotShip: without("persist") },
   persisted: { entry: "persisted.tsx", budget: BUDGETS.persisted, mustNotShip: without("persist") },
   // examples/minimal without its fonts: the floor and the address (`urlSync()`).
   minimal: { entry: "minimal.tsx", budget: BUDGETS.minimal, mustNotShip: without("url") },

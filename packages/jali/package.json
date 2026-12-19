@@ -57,6 +57,12 @@
       "import": "./dist/lite.js",
       "default": "./dist/lite.js"
     },
+    "./compact": {
+      "source": "./src/compact.ts",
+      "types": "./dist/compact.d.ts",
+      "import": "./dist/compact.js",
+      "default": "./dist/compact.js"
+    },
     "./page": {
       "source": "./src/page.ts",
       "types": "./dist/page.d.ts",
@@ -162,6 +168,11 @@
       "style": "./src/lite.css",
       "default": "./dist/lite.css"
     },
+    "./compact.css": {
+      "source": "./src/compact.css",
+      "style": "./src/compact.css",
+      "default": "./dist/compact.css"
+    },
     "./dialogs.css": {
       "source": "./src/dialogs.css",
       "style": "./src/dialogs.css",
@@ -220,6 +231,11 @@
         "types": "./dist/lite.d.ts",
         "import": "./dist/lite.js",
         "default": "./dist/lite.js"
+      },
+      "./compact": {
+        "types": "./dist/compact.d.ts",
+        "import": "./dist/compact.js",
+        "default": "./dist/compact.js"
       },
       "./page": {
         "types": "./dist/page.d.ts",
@@ -307,6 +323,10 @@
       "./lite.css": {
         "style": "./dist/lite.css",
         "default": "./dist/lite.css"
+      },
+      "./compact.css": {
+        "style": "./dist/compact.css",
+        "default": "./dist/compact.css"
       },
       "./dialogs.css": {
         "style": "./dist/dialogs.css",
