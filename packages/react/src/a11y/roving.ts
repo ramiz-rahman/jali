@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react";
 import { inlineStep } from "@jali/core/adapter";
-import { useUi } from "../state/select";
+import { useStore } from "../state/context";
 
 /**
  * The keys of a row with one tab stop (APG roving tabindex: a tablist or a toolbar). ← and → move along the row in
@@ -15,10 +15,10 @@ export function useRovingKeys(
   items: () => HTMLElement[],
   move: (el: HTMLElement) => void = (el) => el.focus({ preventScroll: true }),
 ) {
-  const dir = useUi((s) => s.dir);
+  const store = useStore();
   return (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-    const step = inlineStep(e.key, dir);
+    const step = inlineStep(e.key, store.get().dir);
     const list = items();
     const n = list.length;
     const i = list.indexOf(e.target as HTMLElement);

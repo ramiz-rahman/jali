@@ -26,6 +26,7 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ### Fixes
 
+- Pane header actions are now a single Tab stop (`role="toolbar"` with roving `tabIndex` and arrow/Home/End navigation), cutting keyboard Tab stops across multi-pane workspaces (#204).
 - Showing a tucked pane from the shelf restores a maximised dock to its edge and keeps the other panes visible (#197).
 - Opening or replacing a layout respects the active tab, and F6 can leave a maximised pane. Back and Forward work after startup and paired router writes.
 - Docks restore focus and pop-out content when closed. A size change keeps full screen active. Phone sheets keep keyboard focus inside, and dock measurements wait for hydration.

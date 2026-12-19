@@ -348,6 +348,8 @@ const tabs = {
 const pane = {
   /** A pane's title when there is no pane to name. */
   untitled: "pane",
+  /** The pane header's action toolbar. */
+  actions: suf("actions"),
   tuck: pre("Tuck"),
   tuckInto: pre("Tuck into"),
   cantTuck: suf("can't be tucked"),

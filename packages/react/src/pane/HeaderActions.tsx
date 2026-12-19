@@ -11,8 +11,9 @@ import {
   type PaneButton,
 } from "@jali/core/adapter";
 import type { NodeId } from "@jali/core";
-import type { MouseEventHandler, ReactElement } from "react";
+import { useRef, useState, type MouseEventHandler } from "react";
 import { useJaliIcons } from "../icons/context";
+import type { JaliIcon } from "../icons/types";
 import { useDerived, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { ESCAPE, useKeymap, useNoHover } from "../state/ssr";
@@ -20,14 +21,84 @@ import { useCanPopOut, usePoppedOut } from "./popped";
 import { paneActionsOf, popOutItem, type PaneActionId } from "./actions";
 import { ICON } from "../icons/sized";
 import { menuAt } from "../a11y/Menu";
+import { useRovingKeys } from "../a11y/roving";
 import { useFrame } from "./frame-context";
+
+type ActionName = "zoom" | "fullscreen" | "popout" | "close" | "menu" | "tuck";
+
+const ACTION_NAME: Record<PaneButton, ActionName> = {
+  tuck: "tuck",
+  maximise: "zoom",
+  fullScreen: "fullscreen",
+  popOut: "popout",
+  close: "close",
+};
 
 const HIDDEN = { visibility: "hidden" } as const;
 
-/** `el` among the buttons `all` drawn (one for each of `buttons`), before Close, so Close stays in the corner. */
-function beforeClose(all: ReactElement[], buttons: PaneButton[], el: ReactElement) {
+/** `item` among the buttons drawn (one for each of `buttons`), before Close, so Close stays in the corner. */
+function beforeClose<T>(all: T[], buttons: PaneButton[], item: T) {
   const at = buttons.indexOf("close");
-  all.splice(at < 0 ? all.length : at, 0, el);
+  all.splice(at < 0 ? all.length : at, 0, item);
+}
+
+/** One header action button with roving tabindex and focus/click tracking. */
+function actionButton(
+  name: ActionName,
+  Icon: JaliIcon,
+  label: string,
+  tip: string,
+  onClick: MouseEventHandler<HTMLButtonElement>,
+  opts: {
+    tabStop: ActionName | undefined;
+    disabled?: boolean | undefined;
+    pressed?: boolean | undefined;
+    onSelect: (name: ActionName) => void;
+  },
+) {
+  return (
+    <button
+      type="button"
+      key={name}
+      className={`jali-icon-btn jali-act-${name} jali-pane-action`}
+      data-action={name}
+      tabIndex={name === opts.tabStop ? 0 : -1}
+      aria-label={label}
+      aria-pressed={opts.pressed}
+      aria-haspopup={name === "menu" ? "menu" : undefined}
+      // Reachable when it can't tuck, so its reason can be read.
+      aria-disabled={opts.disabled || undefined}
+      title={tip}
+      onFocus={() => opts.onSelect(name)}
+      onClick={(e) => {
+        opts.onSelect(name);
+        onClick(e);
+      }}
+    >
+      <Icon {...ICON.header} aria-hidden />
+    </button>
+  );
+}
+
+/** The roving tab stop among the rendered buttons: the tracked one if still shown, else the first. */
+function tabStopOf(
+  buttons: PaneButton[],
+  more: boolean,
+  active: ActionName | null,
+): ActionName | undefined {
+  const names = buttons.map((b) => ACTION_NAME[b]);
+  if (more) beforeClose(names, buttons, "menu");
+  return active && names.includes(active) ? active : names[0];
+}
+
+/** Roving tabindex state and ←/→/Home/End key handler for the header action toolbar. */
+function useActionToolbar(buttons: PaneButton[], more: boolean) {
+  const [active, setActive] = useState<ActionName | null>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const onKeyDown = useRovingKeys(() => [
+    ...(bar.current?.querySelectorAll<HTMLElement>(".jali-pane-action") ?? []),
+  ]);
+  return { bar, onKeyDown, setActive, tabStop: tabStopOf(buttons, more, active) };
 }
 
 /** With the app's controls hidden too (`narrow` 2), the menu lists the pane's commands in their place: how many. */
@@ -147,33 +218,22 @@ export function HeaderActions() {
   const commands = useMenuCommands(id, narrow);
   // ⋯ when the menu has more than the buttons: everything allowed is always one click away, on touch too.
   const more = commands > 0 || menuMore;
+  const toolbar = useActionToolbar(buttons, more);
   if (!buttons.length && !more) return null;
-  function action(
-    name: "zoom" | "fullscreen" | "popout" | "close" | "menu" | "tuck",
+  const action = (
+    name: ActionName,
     Icon: typeof icon.close,
     label: string,
     tip: string,
     onClick: MouseEventHandler<HTMLButtonElement>,
     pressed?: boolean,
-  ) {
-    return (
-      <button
-        type="button"
-        key={name}
-        className={`jali-icon-btn jali-act-${name} jali-pane-action`}
-        data-action={name}
-        aria-label={label}
-        aria-pressed={pressed}
-        aria-haspopup={name === "menu" ? "menu" : undefined}
-        // Reachable when it can't tuck, so its reason can be read.
-        aria-disabled={(name === "tuck" && !home) || undefined}
-        title={tip}
-        onClick={onClick}
-      >
-        <Icon {...ICON.header} aria-hidden />
-      </button>
-    );
-  }
+  ) =>
+    actionButton(name, Icon, label, tip, onClick, {
+      tabStop: toolbar.tabStop,
+      disabled: name === "tuck" && !home,
+      pressed,
+      onSelect: toolbar.setActive,
+    });
   function toggle(
     name: "zoom" | "fullscreen",
     key: "restore" | "maximise" | "exitFullScreen" | "fullScreen",
@@ -235,7 +295,16 @@ export function HeaderActions() {
       ),
     );
   return (
-    <div className="jali-pane-actions" data-count={all.length} style={style}>
+    <div
+      ref={toolbar.bar}
+      role="toolbar"
+      aria-label={t.actions(title)}
+      aria-orientation="horizontal"
+      className="jali-pane-actions"
+      data-count={all.length}
+      style={style}
+      onKeyDown={toolbar.onKeyDown}
+    >
       {all}
     </div>
   );
