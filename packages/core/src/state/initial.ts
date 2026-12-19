@@ -45,7 +45,7 @@ export function developmentChecks(
           console.error(devMessage("J006", `two presets have the id "${p.id}"`));
       if (options.preset !== undefined && !presets.some((p) => p.id === options.preset))
         console.error(devMessage("J007", `there is no preset "${options.preset}"`));
-      for (const msg of invalidSettings(options.settings)) console.error(devMessage("J014", msg));
+      invalidSettings(options.settings).forEach((msg) => console.error(devMessage("J014", msg)));
       return {
         dev: true,
         paneError: (error, { pane, ref }) =>
