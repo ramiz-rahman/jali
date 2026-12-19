@@ -8,9 +8,16 @@ type Box = Rect & { pane: NodeId };
 type Mode = "move" | "resize";
 const bound = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, Math.round(value)));
-function clamp(rect: Rect, area: { width: number; height: number }): Rect {
-  const width = bound(rect.width, 240, area.width);
-  const height = bound(rect.height, 170, area.height);
+function clamp(
+  rect: Rect,
+  area: ReturnType<JaliStore["ctx"]>["fit"],
+  tree: Layout,
+  id: string,
+): Rect {
+  const node = layout.tree.find(tree.root, id);
+  const kind = node?.type === "pane" ? area.kinds[node.ref.kind] : undefined;
+  const width = bound(rect.width, Math.max(240, kind?.minWidth ?? 0), area.width);
+  const height = bound(rect.height, Math.max(170, kind?.minHeight ?? 0), area.height);
   return {
     width,
     height,
@@ -28,10 +35,12 @@ export function floats(): Feature {
     services: {
       positionFloats(tree, view, ctx, boxes) {
         for (const f of tree.overlay?.floats ?? []) {
-          const box = boxes.panes.find((b) => b.id === f.pane && b.hidden === "off");
+          // Replay keeps a slot if all remaining panes are hidden. Its float still owns that slot.
+          if (!tree.overlay?.hidden?.includes(f.pane)) continue;
+          const box = boxes.panes.find((b) => b.id === f.pane);
           if (!box) continue;
           box.hidden = view.zoomed && view.zoomed !== box.id ? "zoom" : undefined;
-          box.rect = clamp(f, ctx.fit);
+          box.rect = clamp(f, ctx.fit, tree, f.pane);
         }
       },
     },
@@ -66,17 +75,21 @@ function toggle(store: JaliStore, id: string, dock: boolean) {
   const initial = clamp(
     { x: ctx.fit.width - 420 - offset, y: 32 + offset, width: 396, height: 348 },
     ctx.fit,
+    s.layout,
+    id,
   );
   commit(store, id, result.layout, dock ? undefined : initial);
   store.dom.pane(id)?.focus({ preventScroll: true });
 }
-function shift(from: Rect, mode: Mode, dx: number, dy: number, store: JaliStore) {
+function shift(id: string, from: Rect, mode: Mode, dx: number, dy: number, store: JaliStore) {
   const { x, y, width, height } = from;
   return clamp(
     mode === "move"
       ? { x: x + dx, y: y + dy, width, height }
       : { x, y, width: width + dx, height: height + dy },
     store.ctx().fit,
+    store.get().layout,
+    id,
   );
 }
 const arrows: Record<string, readonly [number, number]> = {
@@ -91,7 +104,7 @@ function keyStep(e: KeyboardEvent, store: JaliStore, id: string, mode: Mode, box
   e.preventDefault();
   e.stopPropagation();
   const n = e.shiftKey ? 1 : 12;
-  commit(store, id, store.get().layout, shift(box, mode, delta[0] * n, delta[1] * n, store));
+  commit(store, id, store.get().layout, shift(id, box, mode, delta[0] * n, delta[1] * n, store));
 }
 
 function atEdge(frame: Element, event: globalThis.PointerEvent) {
@@ -115,7 +128,7 @@ function handleDrag(
   const css = frame.style.cssText;
   const pointer = e.pointerId;
   const rect = (ev: globalThis.PointerEvent) =>
-    shift(box, mode, ev.clientX - e.clientX, ev.clientY - e.clientY, store);
+    shift(id, box, mode, ev.clientX - e.clientX, ev.clientY - e.clientY, store);
   const move = (ev: globalThis.PointerEvent) => {
     if (ev.pointerId !== pointer) return;
     const { x, y, width, height } = rect(ev);
@@ -163,7 +176,7 @@ function Handle({ mode, box }: { mode: Mode; box: Box }) {
     pane,
     mode,
   ]);
-  const shown = () => clamp(box, store.ctx().fit);
+  const shown = () => clamp(box, store.ctx().fit, store.get().layout, pane);
   return (
     <button
       type="button"

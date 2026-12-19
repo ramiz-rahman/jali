@@ -283,12 +283,9 @@ export function createPopOutWindow(
       installKeyboard(store, { target: win, root: () => html }),
       trackInput(doc),
       listen(win, "resize", zoom),
+      store.dom.addSurface(root),
+      store.subscribe(() => (hasPane(store, pane) ? sync() : self.close(store, pane))),
     ];
-    // The window is one of the instance's surfaces: what is in it is the instance's, and features that listen on each
-    // surface's window (pressed()) listen there too.
-    off.push(store.dom.addSurface(root));
-    // The pane leaving the instance closes its window; its title, theme and settings follow.
-    off.push(store.subscribe(() => (hasPane(store, pane) ? sync() : self.close(store, pane))));
     const leave = () => end(store, s);
     const s: Session = {
       pane,

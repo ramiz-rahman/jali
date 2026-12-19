@@ -88,7 +88,8 @@ export function placement(m: ModelGeometry, view: ViewState, input: PlacementInp
     !page &&
     !view.zoomed &&
     !m.docks?.slots.length &&
-    m.resolved.panes.filter((b) => !b.hidden).length === 1;
+    !m.layout.overlay?.floats?.length &&
+    m.visible.length === 1;
   const bleed = alone ? { left: 0, top: 0, ...screenSize(area, inset) } : inner;
   // Across a fold the two halves stay whatever the keyboard does: they are two screens.
   const stacked = single && !page && !!m.stacked && (!keyboardUp || !!m.stacked.hinge);

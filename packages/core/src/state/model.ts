@@ -164,7 +164,7 @@ function resolveViews(
   docks?: DocksLayout,
 ) {
   const lv = docks?.zoomed ? core.tree.unzoom(view) : view;
-  const position = layout.overlay?.floats && serviceOf(env, "positionFloats");
+  const position = serviceOf(env, "positionFloats");
   const project = (v: ViewState) => {
     const boxes = core.resolve(layout, v, ctx);
     position?.(layout, v, ctx, boxes);
