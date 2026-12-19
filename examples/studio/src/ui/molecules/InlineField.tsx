@@ -8,7 +8,7 @@ function restoreFocus(
   input: HTMLInputElement | null,
   fallback?: RefObject<HTMLElement | null>,
 ) {
-  const pane = input?.closest(".pane-body") ?? null;
+  const pane = input?.closest(".pane-body");
   const usable =
     opener &&
     opener !== input &&
