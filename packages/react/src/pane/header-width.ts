@@ -52,7 +52,8 @@ function shortBy(
 }
 
 interface ObservedHeader {
-  measure(): NarrowLevel | null;
+  header: HTMLElement;
+  measure(observedWidth?: number): NarrowLevel | null;
   commit(level: NarrowLevel): void;
   title: Element | null;
 }
@@ -68,22 +69,30 @@ interface SharedPool {
 
 let pool: SharedPool | null = null;
 
-function flushPool(entries: readonly ResizeObserverEntry[] | undefined, active: SharedPool) {
-  let targets: Iterable<ObservedHeader>;
-  if (entries && entries.length > 0) {
-    const unique = new Set<ObservedHeader>();
-    for (const e of entries) {
-      const item = active.byEl.get(e.target);
-      if (item) unique.add(item);
-    }
-    targets = unique;
-  } else {
-    targets = active.all;
+function entryWidth(e: ResizeObserverEntry): number | undefined {
+  const w =
+    e.borderBoxSize?.[0]?.inlineSize ?? e.contentBoxSize?.[0]?.inlineSize ?? e.contentRect?.width;
+  return w && w > 0 ? w : undefined;
+}
+
+function collectWidths(entries: readonly ResizeObserverEntry[], active: SharedPool) {
+  const widths = new Map<ObservedHeader, number | undefined>();
+  for (const e of entries) {
+    const item = active.byEl.get(e.target);
+    if (!item) continue;
+    if (e.target === item.header) widths.set(item, entryWidth(e));
+    else if (!widths.has(item)) widths.set(item, undefined);
   }
+  return widths;
+}
+
+function flushPool(entries: readonly ResizeObserverEntry[] | undefined, active: SharedPool) {
+  const widths = entries?.length ? collectWidths(entries, active) : null;
+  const targets = widths ? widths.keys() : active.all;
   // Phase 1 (read-only): measure all affected headers before any React state write to prevent layout thrashing.
   const updates: [ObservedHeader, NarrowLevel][] = [];
   for (const item of targets) {
-    const next = item.measure();
+    const next = item.measure(widths?.get(item));
     if (next !== null) updates.push([item, next]);
   }
   // Phase 2 (write-only): commit synchronously before paint when any narrow level changed,
@@ -110,7 +119,8 @@ function getPool(): SharedPool | null {
   return created;
 }
 
-function watchEl(active: SharedPool, el: Element, entry: ObservedHeader, on: boolean) {
+function watchEl(active: SharedPool, el: Element | null, entry: ObservedHeader, on: boolean) {
+  if (!el) return;
   if (on) {
     active.byEl.set(el, entry);
     active.ro.observe(el);
@@ -126,15 +136,61 @@ function resolveTitle(
   active: SharedPool | null,
   hasTabs: boolean,
 ): HTMLElement | null {
-  const cached = (entry?.title as HTMLElement | null) ?? null;
-  if (cached && cached.isConnected && !hasTabs) return cached;
+  const cached = entry?.title as HTMLElement | null | undefined;
+  if (cached?.isConnected && !hasTabs) return cached;
   const found = h.querySelector<HTMLElement>(TITLE);
   if (entry && found !== entry.title) {
-    if (entry.title && active) watchEl(active, entry.title, entry, false);
-    if (found && active) watchEl(active, found, entry, true);
+    if (active) {
+      watchEl(active, entry.title, entry, false);
+      watchEl(active, found, entry, true);
+    }
     entry.title = found;
   }
   return found;
+}
+
+interface NarrowState {
+  now: NarrowLevel;
+  back: number[];
+  max: NarrowLevel;
+  hasTabs: boolean;
+  fitW: number;
+  entry: ObservedHeader | null;
+  pool: SharedPool | null;
+  mounted: boolean;
+}
+
+function narrowStep(st: NarrowState, h: HTMLElement, at: NarrowLevel, w: number): NarrowLevel {
+  const t = resolveTitle(h, st.entry, st.pool, st.hasTabs);
+  const need = shortBy(h, t, at, st.hasTabs);
+  if (need > 0) {
+    st.back[at] = w + need + SLACK;
+    st.fitW = Infinity;
+    return (at + 1) as NarrowLevel;
+  }
+  if (at === 0 && !st.hasTabs && st.max < 2 && w > 0) st.fitW = Math.min(st.fitW, w);
+  return at;
+}
+
+function nextLevel(st: NarrowState, h: HTMLElement, observedWidth?: number): NarrowLevel | null {
+  let at = Math.min(st.now, st.max) as NarrowLevel;
+  st.back.length = at;
+  if (observedWidth === undefined) st.fitW = Infinity;
+  const w = observedWidth ?? h.clientWidth;
+  // If the header itself resized to >= a width where `at === 0` already fit (same title, no tabs, no app tools),
+  // it still fits without re-measuring.
+  if (observedWidth !== undefined && at === 0 && !st.hasTabs && st.max < 2 && w >= st.fitW)
+    return null;
+  if (at > 0 && w >= st.back[at - 1]!) {
+    at = (at - 1) as NarrowLevel;
+    st.back.length = at;
+    st.fitW = Infinity;
+  } else if (at < st.max) {
+    at = narrowStep(st, h, at, w);
+  }
+  if (at === st.now) return null;
+  st.now = at;
+  return at;
 }
 
 /**
@@ -149,19 +205,12 @@ export function useNarrowHeader(
   titleKey?: string,
 ): NarrowLevel {
   const [level, setLevel] = useState<NarrowLevel>(0);
-  const st = useRef<{
-    now: NarrowLevel;
-    back: number[];
-    max: NarrowLevel;
-    hasTabs: boolean;
-    entry: ObservedHeader | null;
-    pool: SharedPool | null;
-    mounted: boolean;
-  }>({
+  const st = useRef<NarrowState>({
     now: 0,
     back: [],
     max,
     hasTabs,
+    fitW: Infinity,
     entry: null,
     pool: null,
     mounted: false,
@@ -169,27 +218,11 @@ export function useNarrowHeader(
   st.max = max;
   st.hasTabs = hasTabs;
 
-  const measure = useCallback((): NarrowLevel | null => {
-    const h = ref.current;
-    if (!h) return null;
-    let at = Math.min(st.now, st.max) as NarrowLevel;
-    st.back.length = at;
-    const w = h.clientWidth;
-    const t = resolveTitle(h, st.entry, st.pool, st.hasTabs);
-    if (at > 0 && w >= st.back[at - 1]!) {
-      at = (at - 1) as NarrowLevel;
-      st.back.length = at;
-    } else if (at < st.max) {
-      const need = shortBy(h, t, at, st.hasTabs);
-      if (need > 0) {
-        st.back[at] = w + need + SLACK;
-        at = (at + 1) as NarrowLevel;
-      }
-    }
-    if (at === st.now) return null;
-    st.now = at;
-    return at;
-  }, [ref, st]);
+  const measure = useCallback(
+    (observedWidth?: number): NarrowLevel | null =>
+      ref.current ? nextLevel(st, ref.current, observedWidth) : null,
+    [ref, st],
+  );
 
   // Observe via one shared ResizeObserver in layout effect (no forced synchronous layout on initial mount:
   // the browser delivers the initial ResizeObserver callback right after natural layout, before paint).
@@ -198,7 +231,7 @@ export function useNarrowHeader(
     const active = h ? getPool() : null;
     if (!h || !active) return;
     const title = h.querySelector<HTMLElement>(TITLE);
-    const entry: ObservedHeader = { measure, commit: setLevel, title };
+    const entry: ObservedHeader = { header: h, measure, commit: setLevel, title };
     st.entry = entry;
     st.pool = active;
     active.all.add(entry);
@@ -216,6 +249,7 @@ export function useNarrowHeader(
   // Re-check synchronously when the step (`level`), cap (`max`), tabs mode, or shown title changes after mount
   // (e.g. stepping from actions -> tools in one frame), or on mount when there is no ResizeObserver.
   useIsomorphicLayoutEffect(() => {
+    st.fitW = Infinity;
     if (!st.mounted) {
       st.mounted = true;
       if (typeof ResizeObserver !== "undefined") return;

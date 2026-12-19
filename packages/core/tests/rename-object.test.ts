@@ -8,6 +8,7 @@ import type { ObjectRef, Layout, PaneNode } from "../src/layout/types";
 import { FOLLOW_MS } from "../src/actions/follow";
 import { tree } from "../src/layout/engine";
 import { restoreLayout } from "../src/actions/layout";
+import { renameFeature } from "../src/features/rename";
 import { createTestStore } from "./fixtures/workspace";
 import type { JaliStore } from "../src/state/store";
 
@@ -17,9 +18,10 @@ const order = (id: number): ObjectRef => ({ kind: "record", params: { table: "or
 beforeEach(() => {
   vi.useFakeTimers();
   localStorage.clear();
+  const rename = { run: () => {} };
   store = createTestStore(
     { initial: { area: { width: 1600, height: 800 } } },
-    { rename: { run: () => {} } },
+    { rename, features: [renameFeature(rename)] },
   );
   store.actions.preset("order-chain");
   store.actions.focus("order");

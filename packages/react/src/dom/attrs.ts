@@ -13,9 +13,10 @@ export function paintRect(el: HTMLElement, r: Rect, prev?: Rect): Rect {
     prev.height === r.height
   )
     return prev;
-  el.style.left = `${r.x}px`;
-  el.style.top = `${r.y}px`;
-  el.style.width = `${r.width}px`;
-  el.style.height = `${r.height}px`;
+  const s = el.style;
+  if (!prev || prev.x !== r.x) s.left = `${r.x}px`;
+  if (!prev || prev.y !== r.y) s.top = `${r.y}px`;
+  if (!prev || prev.width !== r.width) s.width = `${r.width}px`;
+  if (!prev || prev.height !== r.height) s.height = `${r.height}px`;
   return r;
 }

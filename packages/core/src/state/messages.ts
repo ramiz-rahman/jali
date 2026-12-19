@@ -34,14 +34,16 @@ const dirWord = (d: Edge | "centre") =>
   d === "top" ? "up" : d === "bottom" ? "down" : d === "centre" ? "into the centre" : d;
 
 const panes = (n: number) => (n === 1 ? "pane" : "panes");
+const pre = (w: string) => (p: string) => `${w} ${p}`;
+const suf = (w: string) => (p: string) => `${p} ${w}`;
 
 /** The live region: what happened, and why something did not. */
 const announcements = {
   needsYou: (n: number, title: string) =>
     `${n} ${panes(n)} need${n === 1 ? "s" : ""} you: ${title}`,
   // focus and zoom
-  maximised: (pane: string) => `${pane} maximised · Escape to restore`,
-  fullScreen: (pane: string) => `${pane} full screen · Escape to exit`,
+  maximised: suf("maximised · Escape to restore"),
+  fullScreen: suf("full screen · Escape to exit"),
   /** An action the app doesn't allow for this pane (`allow`). */
   notAllowed: (action: string, pane: string) =>
     action === "open"
@@ -58,8 +60,8 @@ const announcements = {
             popOut: "popped out",
           }[action] ?? "changed"
         } here`,
-  fullScreenOff: (pane: string) => `${pane} left full screen`,
-  restored: (pane: string) => `${pane} restored`,
+  fullScreenOff: suf("left full screen"),
+  restored: suf("restored"),
   noFocus: "No pane focused",
 
   // open
@@ -73,15 +75,15 @@ const announcements = {
     mode === "tab"
       ? `New pane opened as a tab: not enough room beside ${source}. Choose what to show`
       : `New pane ${dir === "right" ? "right of" : "below"} ${source}. Choose what to show`,
-  alreadyOpen: (pane: string) => `Already open: focused ${pane}`,
-  alreadyOpenBeside: (pane: string) => `Already open: ${pane}`,
-  opened: (pane: string) => `${pane} opened`,
+  alreadyOpen: pre("Already open: focused"),
+  alreadyOpenBeside: pre("Already open:"),
+  opened: suf("opened"),
   newTab: (source: string) => `New tab beside ${source}. Choose what to show`,
-  launcherClosed: (focus: string) => `New pane closed. Focus is on ${focus}`,
+  launcherClosed: pre("New pane closed. Focus is on"),
 
   // linked selection: a list's detail follows its selection
-  followed: (pane: string) => `Showing ${pane}`,
-  keptUnsaved: (what: string) => `The detail stays put: it has ${what}`,
+  followed: pre("Showing"),
+  keptUnsaved: pre("The detail stays put: it has"),
 
   // unsaved work
   discarded: (count: number) =>
@@ -89,16 +91,16 @@ const announcements = {
   keptEditing: "Nothing changed. Keep editing",
   openedKept: (pane: string, source: string) =>
     `${pane} opened beside ${source}, kept: it stays on this item`,
-  kept: (pane: string) => `${pane} kept: it stays on this item`,
+  kept: suf("kept: it stays on this item"),
   released: (pane: string, list: string) => `${pane} follows the selection in ${list}`,
   /** A kept plain link let go: the next link from its source shows there again. */
-  unkept: (pane: string) => `${pane} is no longer kept`,
-  notInResults: (list: string) => `Not in the current results of ${list}`,
+  unkept: suf("is no longer kept"),
+  notInResults: pre("Not in the current results of"),
 
   // close and undo
   lastPaneStays: "The last pane stays open",
   noOtherPanes: "There are no other panes to close",
-  closed: (pane: string) => `${pane} closed · Undo available`,
+  closed: suf("closed · Undo available"),
   othersClosed: "Other panes closed · Undo available",
   /** Tabs closed together from a tab's menu (Close other tabs, Close tabs to the right). */
   tabsClosed: (count: number) => `${count} ${count === 1 ? "tab" : "tabs"} closed · Undo available`,
@@ -109,16 +111,16 @@ const announcements = {
   // tuck and the shelf
   tucked: (pane: string, home: string) => `${pane} tucked into ${home}`,
   alreadyTab: (pane: string, of: string) => `${pane} is already a tab of ${of}`,
-  notOnScreen: (pane: string) => `${pane} is not on screen`,
+  notOnScreen: suf("is not on screen"),
 
   // an app's call with a ref that can't be shown (actions/public.ts)
   unknownKind: (kind: string) => `There is no pane kind “${kind}”`,
   invalidRef: "That can’t be shown in a pane",
-  onlyOpen: (pane: string) => `${pane} is the only open pane and can't be tucked`,
-  onlyOnScreen: (pane: string) => `${pane} is the only pane on screen and can't be tucked`,
+  onlyOpen: suf("is the only open pane and can't be tucked"),
+  onlyOnScreen: suf("is the only pane on screen and can't be tucked"),
   nothingTucked: "Nothing is tucked",
-  notTucked: (pane: string) => `${pane} is not tucked`,
-  putBack: (pane: string) => `${pane} put back`,
+  notTucked: suf("is not tucked"),
+  putBack: suf("put back"),
   revealed: (pane: string, before: string) => `${pane} shown in place of ${before}`,
   shelf: "Shelf",
   shelfChoose: (count: number) => `Shelf: ${count} panes. Arrows to choose, Enter to show`,
@@ -126,20 +128,20 @@ const announcements = {
   // move and tabs
   cantMove: (pane: string, edge: Edge) => `${pane} can't move ${dirWord(edge)}`,
   moved: (pane: string, edge: Edge) => `${pane} moved ${dirWord(edge)}`,
-  movedOutOfRow: (pane: string) => `${pane} moved out of the row`,
+  movedOutOfRow: suf("moved out of the row"),
   swapped: (a: string, b: string) => `${a} swapped with ${b}`,
   addedToTabsOf: (a: string, b: string) => `${a} added to the tabs of ${b}`,
   addedToTabsWith: (a: string, b: string) => `${a} added to tabs with ${b}`,
   placed: (a: string, zone: Edge, b: string) => `${a} placed ${dirWord(zone)} of ${b}`,
-  notInTabs: (pane: string) => `${pane} is not in tabs`,
+  notInTabs: suf("is not in tabs"),
   movedOutOfTabs: (pane: string, rightOf: string) =>
     `${pane} moved out of tabs, right of ${rightOf}`,
-  tabShown: (pane: string) => `${pane} tab shown`,
+  tabShown: suf("tab shown"),
   /** A tab moved within its group: its place, counted from 1, of `count` tabs. */
   tabMoved: (pane: string, position: number, count: number) =>
     `${pane} moved to position ${position} of ${count}`,
-  tabPinned: (pane: string) => `${pane} pinned`,
-  tabUnpinned: (pane: string) => `${pane} unpinned`,
+  tabPinned: suf("pinned"),
+  tabUnpinned: suf("unpinned"),
   /** A tab can't move further that way: `edge` is "first" or "last". */
   tabAtEdge: (pane: string, edge: "first" | "last") => `${pane} is already the ${edge} tab`,
 
@@ -346,30 +348,30 @@ const tabs = {
 const pane = {
   /** A pane's title when there is no pane to name. */
   untitled: "pane",
-  tuck: (pane: string) => `Tuck ${pane}`,
-  tuckInto: (home: string) => `Tuck into ${home}`,
-  cantTuck: (pane: string) => `${pane} can't be tucked`,
-  close: (pane: string) => `Close ${pane}`,
+  tuck: pre("Tuck"),
+  tuckInto: pre("Tuck into"),
+  cantTuck: suf("can't be tucked"),
+  close: pre("Close"),
   closeTip: "Close",
-  maximise: (pane: string) => `Maximise ${pane}`,
+  maximise: pre("Maximise"),
   maximiseTip: "Maximise",
-  fullScreen: (pane: string) => `Full screen ${pane}`,
+  fullScreen: pre("Full screen"),
   fullScreenTip: "Full screen",
-  exitFullScreen: (pane: string) => `Exit full screen ${pane}`,
+  exitFullScreen: pre("Exit full screen"),
   exitFullScreenTip: "Exit full screen",
   /** The ⋯ button: everything the pane's menu offers. */
-  menu: (pane: string) => `More for ${pane}`,
+  menu: pre("More for"),
   menuTip: "More",
-  restore: (pane: string) => `Restore ${pane}`,
+  restore: pre("Restore"),
   restoreTip: "Restore",
   kept: "Kept",
   following: "Following",
   /** The follow toggle's name while it follows `list` (its visible word is `following`, which the name starts with). */
-  followingName: (list: string) => `Following ${list}`,
+  followingName: pre("Following"),
   /** The toggle's word while it follows a list whose selection it can't show, so it holds what it has. */
   holding: "Holding",
   /** Its name then, starting with that word. */
-  holdingName: (list: string) => `Holding, following ${list}`,
+  holdingName: pre("Holding, following"),
   /** The follow toggle's tooltip and description: what it does now, and what a click does. */
   keptTip: (list: string) => `Kept: stays on this item. Click to follow ${list} again`,
   followingTip: (list: string) => `Follows the selection in ${list}. Click to keep this one`,

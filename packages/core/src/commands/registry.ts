@@ -74,6 +74,15 @@ function buildCommands(env: Env): CommandDef[] {
     step: StepName,
     args?: CommandDef["args"],
   ): CommandDef => (args ? { id, title, group, step, args } : { id, title, group, step });
+  const list = (
+    group: string,
+    rows: readonly (readonly [
+      id: string,
+      title: string,
+      step: StepName,
+      args?: CommandDef["args"],
+    ])[],
+  ): CommandDef[] => rows.map(([id, title, step, args]) => cmd(id, title, group, step, args));
   const jali: CommandDef[] = [
     // F6 visits the panes, then the shelf and the host's regions (commands/regions.ts).
     {
@@ -94,12 +103,13 @@ function buildCommands(env: Env): CommandDef[] {
     ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
       cmd(`pane.focus.${n}`, t.focusIndex(n), g.focus, "focusIndex", () => [n]),
     ),
-
     cmd("pane.nextNeedsYou", t.nextNeedsYou, g.focus, "focusNext", () => [
       { activity: "needs-you" },
     ]),
-    cmd("pane.zoom", t.zoom, g.pane, "toggleZoom"),
-    cmd("pane.fullscreen", t.fullScreen, g.pane, "toggleFullScreen"),
+    ...list(g.pane, [
+      ["pane.zoom", t.zoom, "toggleZoom"],
+      ["pane.fullscreen", t.fullScreen, "toggleFullScreen"],
+    ]),
     // With `popOut()`: the pane menu's Pop out, from ⌘K or a key, through the feature's window.
     ...(popOut
       ? [
@@ -113,26 +123,30 @@ function buildCommands(env: Env): CommandDef[] {
           },
         ]
       : []),
-    cmd("pane.tuck", t.tuck, g.pane, "tuck"),
-    // A tucked tab with DOM focus is the one put back first.
-    cmd("pane.putBack", t.putBack, g.pane, "putBack", (u) => [undefined, activeTabId(u.dom)]),
+    ...list(g.pane, [
+      ["pane.tuck", t.tuck, "tuck"],
+      // A tucked tab with DOM focus is the one put back first.
+      ["pane.putBack", t.putBack, "putBack", (u) => [undefined, activeTabId(u.dom)]],
+    ]),
     { ...cmd("shelf.reveal", t.revealFromShelf, g.pane, "revealShelf"), run: revealFromShelf },
-    cmd("pane.resize_mode", t.resizeMode, g.pane, "enterResizeMode"),
-    cmd("pane.close", t.close, g.pane, "close"),
-    cmd("pane.close_others", t.closeOthers, g.pane, "closeOthers"),
-    cmd("pane.undo_close", t.undoClose, g.pane, "undo"),
     // Splits open a launcher (a "New pane" to choose an object in), never a copy of the focused object.
-    cmd("pane.split.right", t.splitRight, g.pane, "split", () => [undefined, "right"]),
-    cmd("pane.split.down", t.splitDown, g.pane, "split", () => [undefined, "bottom"]),
-    cmd("pane.split.auto", t.splitAuto, g.pane, "splitAuto"),
-
+    ...list(g.pane, [
+      ["pane.resize_mode", t.resizeMode, "enterResizeMode"],
+      ["pane.close", t.close, "close"],
+      ["pane.close_others", t.closeOthers, "closeOthers"],
+      ["pane.undo_close", t.undoClose, "undo"],
+      ["pane.split.right", t.splitRight, "split", () => [undefined, "right"]],
+      ["pane.split.down", t.splitDown, "split", () => [undefined, "bottom"]],
+      ["pane.split.auto", t.splitAuto, "splitAuto"],
+    ]),
     ...DIRS.map(([d, w]) =>
       cmd(`pane.move.${w}`, t.moveDirection(w), g.move, "moveDirection", () => [d]),
     ),
     // Out of a row that scrolls sideways, beside it: without dragging, and from the middle of the row in one step.
-    cmd("pane.move.out", t.moveOutOfRow, g.move, "moveOutOfRow"),
-    cmd("pane.swap", t.swap, g.move, "swapWithNext"),
-
+    ...list(g.move, [
+      ["pane.move.out", t.moveOutOfRow, "moveOutOfRow"],
+      ["pane.swap", t.swap, "swapWithNext"],
+    ]),
     // Merge (with the chooser, `chooser()`) and unmerge without dragging (WCAG 2.5.7).
     ...(has("chooser") ? [cmd("pane.merge", t.merge, g.tabs, "openMergeChooser")] : []),
     cmd("pane.unmerge", t.unmerge, g.tabs, "unmerge"),
@@ -141,12 +155,13 @@ function buildCommands(env: Env): CommandDef[] {
     ),
     ...(has("rename") ? [cmd("pane.rename", t.rename, g.pane, "startRename")] : []),
     cmd("stack.new-tab", t.newTab, g.tabs, "newTab"),
-
     ...env.presets.map((p) =>
       cmd(`layout.preset.${p.id}`, t.preset(p.label), g.layout, "preset", () => [p.id]),
     ),
-    cmd("layout.reset", t.resetLayout, g.layout, "resetLayout"),
-    cmd("layout.auto", t.autoLayout, g.layout, "autoLayout"),
+    ...list(g.layout, [
+      ["layout.reset", t.resetLayout, "resetLayout"],
+      ["layout.auto", t.autoLayout, "autoLayout"],
+    ]),
     {
       id: "layout.copy_link",
       title: t.copyLink,
@@ -155,10 +170,10 @@ function buildCommands(env: Env): CommandDef[] {
     },
     // A curated page's own commands, from its engine (page/engine.ts): only an instance with a page has them.
     ...(env.pageEngine?.commands(env) ?? []),
-
-    cmd("peek.close", t.peekClose, g.peek, "closePeek"),
-    cmd("peek.open_beside", t.peekOpenBeside, g.peek, "openPeekBeside"),
-
+    ...list(g.peek, [
+      ["peek.close", t.peekClose, "closePeek"],
+      ["peek.open_beside", t.peekOpenBeside, "openPeekBeside"],
+    ]),
     ...(has("settings")
       ? [cmd("settings.open", t.settingsOpen, g.settings, "dialogs.openSettings")]
       : []),
