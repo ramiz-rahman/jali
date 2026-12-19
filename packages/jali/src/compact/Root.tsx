@@ -69,7 +69,7 @@ export function CompactRoot({ jali, label, children }: CompactProps) {
   };
   const domId = (id: string) => paneDomId(scope, id);
   return (
-    <div className="jali-compact" dir={dir}>
+    <div className="jali-compact" dir={store.env.dir}>
       <span role="status">
         <span key={announcement.seq}>{announcement.text}</span>
       </span>

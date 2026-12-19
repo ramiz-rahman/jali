@@ -22,19 +22,19 @@ Run `pnpm data-studio` at the repository's root, then open http://localhost:5300
 
 ## Compact editors
 
-[Open Compact editors](https://jali.ramizrahman.com/apps/data-studio/compact.html) to try a small React workspace. Open editor 3, switch to another editor with the toolbar arrows, then reload. The layout is saved on this device. Draft text lasts until reload.
+[Open Compact editors](https://jali.ramizrahman.com/apps/data-studio/compact.html) to try a React layout with a pane toolbar. Open editor 3, switch to another editor with the toolbar arrows, then reload. The layout is saved on this device. Draft text lasts until reload.
 
 In development, import `CompactRoot` from `jali-layout/compact` and load `jali-layout/compact.css`. Give its parent a height. Pass the instance as `jali`, name the toolbar with `label`, and pass a child function that returns React content for each pane. Use the pane’s `ref` to choose the content and its `id` for actions. Hidden panes stay mounted. To reset local state when the object changes, give the content a React key based on the object’s identity.
 
 The app supplies controls for actions such as opening and closing panes. Use `JaliRoot` when you need Jali’s menus, dialogs, dividers, drag and drop, docks or pane hooks. See [the example source](https://github.com/ramiz-rahman/jali/blob/master/examples/data-studio/src/compact.tsx).
 
-## A framework-free workspace
+## Panes without a framework
 
 [Open Field notes](https://jali.ramizrahman.com/apps/data-studio/vanilla.html) to try three editable notes without React. F6 and Shift+F6 move between visible notes. Use the arrow keys on the note toolbar to reveal a folded note. Open another note, copy the address or use Back to restore the previous layout. The address contains the arrangement and note IDs. Draft text stays in memory until reload.
 
 Run the Data Studio server and visit `/vanilla.html`. In development, `mountWorkspace(jali, desk, toolbar, renderPane)` from `jali-layout/vanilla` returns a cleanup function. Give it a positioned desk with a height, a labelled toolbar, and a callback that returns an element for a pane. It uses `jali-layout/adapter` for measurement, folding, keyboard navigation and focus. The renderer implements a pane toolbar and keeps editors mounted across folds. It does not implement drag handles, menus or the full React chrome.
 
-## A workspace for coding agents
+## Panes for coding agents
 
 [Open Review desk](https://jali.ramizrahman.com/apps/data-studio/agents.html) to run three simulated sessions side by side. Choose **Next waiting** or press ⌘K ⌘J (Ctrl+K Ctrl+J) to reveal a waiting session. Ask it to show the diff and the test log, move it right, then copy the address to share the arrangement. Approval only changes the demo's local activity. No model runs and no code changes.
 
