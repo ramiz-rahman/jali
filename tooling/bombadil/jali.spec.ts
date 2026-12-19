@@ -155,11 +155,10 @@ const docks = extract((state) => {
   };
 });
 
-/** The open docks and where each shows, as one string: what a reload must bring back. A popped-out dock comes back to
- *  its place when the page reloads (its window closes), so it is left out. */
+/** Compare open dock IDs across reload. A popped-out dock returns to its saved place
+ *  when its window closes, so it belongs on both sides of the comparison. */
 const openDocks = extract((state) =>
   [...state.document.querySelectorAll<HTMLElement>("aside.jali-dock[data-pane]")]
-    .filter((el) => el.dataset.dock !== "out")
     .map((el) => el.dataset.pane!)
     .sort()
     .join(),
