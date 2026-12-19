@@ -107,3 +107,36 @@ it("remembers the active tab in each automatically folded row", () => {
   render(root);
   expect(visible()).toEqual(["a", "c"]);
 });
+
+it("keeps a nine-pane grid unfolded by default and respects an explicit paneCap", () => {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(2400);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(1600);
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  const ids = Array.from({ length: 9 }, (_, i) => `p${i + 1}`);
+  const nine = column(
+    row(panel("p1"), panel("p2"), panel("p3")),
+    row(panel("p4"), panel("p5"), panel("p6")),
+    row(panel("p7"), panel("p8"), panel("p9")),
+  );
+  const panels = Object.fromEntries(ids.map((id) => [id, { title: id, content: id }]));
+  const visibleBodies = (container: HTMLElement) =>
+    container.querySelectorAll(".jali-lite-body:not([hidden])").length;
+
+  const unfolded = render(<LiteRoot initial={nine} panels={panels} />);
+  expect(visibleBodies(unfolded.container)).toBe(9);
+  expect(unfolded.queryAllByRole("tab")).toHaveLength(0);
+  unfolded.unmount();
+
+  const capped = render(<LiteRoot initial={nine} panels={panels} paneCap={4} />);
+  expect(visibleBodies(capped.container)).toBe(4);
+  capped.unmount();
+
+  const cappedEight = render(<LiteRoot initial={nine} panels={panels} paneCap={8} />);
+  expect(visibleBodies(cappedEight.container)).toBe(8);
+});

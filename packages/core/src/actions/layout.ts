@@ -155,7 +155,10 @@ export const closeSettings = (): Outcome => ({ op: "patch", patch: { settingsOpe
  *  aren't settings are left out. */
 export function changeSettings({ s }: Snapshot, patch: Partial<Settings>): Outcome {
   const settings = settingsWith(s.settings, patch);
-  return settings ? { op: "patch", patch: { settings } } : refuse("invalid");
+  // An explicit pane cap change takes effect immediately, dropping any initial/preset layout floor.
+  return settings
+    ? { op: "patch", patch: { settings, presetPanes: patch.paneCap ? undefined : s.presetPanes } }
+    : refuse("invalid");
 }
 
 /** The panes auto layout arranges: every one in the layout but those a curated page hides. */

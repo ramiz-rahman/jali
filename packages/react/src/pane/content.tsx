@@ -12,7 +12,7 @@
  *   renders in the window instead. Which one an instance uses is fixed when it mounts: switching after hydration would
  *   itself remount every pane's content.
  */
-import { createContext, memo, useContext, useMemo, type HTMLAttributes } from "react";
+import { createContext, memo, useCallback, useContext, useMemo, type HTMLAttributes } from "react";
 import { createPortal } from "react-dom";
 import type { NodeId } from "@jali/core";
 import { sameNode, hostFor, type Frame, type JaliStore, type PaneHost } from "@jali/core/adapter";
@@ -73,9 +73,12 @@ export function useContentHosts(store: JaliStore, on: boolean) {
     [store, all],
   );
   /** Drops the hosts of panes that left. */
-  const keep = (ids: Set<string>) => {
-    for (const id of all.keys()) if (!ids.has(id)) all.delete(id);
-  };
+  const keep = useCallback(
+    (ids: Set<string>) => {
+      for (const id of all.keys()) if (!ids.has(id)) all.delete(id);
+    },
+    [all],
+  );
   return { get: on ? get : null, keep };
 }
 

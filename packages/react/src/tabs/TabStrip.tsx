@@ -1,7 +1,7 @@
 import { observeResize, tabGroups } from "@jali/core/adapter";
 import { fadeEdges, revealTab, scrolledOut } from "../dom/scroll";
 import type { NodeId } from "@jali/core";
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useJaliIcons } from "../icons/context";
 import type { Frame, JaliStore, Tab } from "@jali/core/adapter";
@@ -125,7 +125,15 @@ function useStripUi() {
  * scroll back to the shown tab: a strip you could not scroll away from it. Measured again when what the strip lays
  * out changes (`laidOut`), not on every render (a resize of the frame is the observer's).
  */
-function useOverflow(strip: Ref<HTMLDivElement>, bar: Ref<HTMLDivElement>, laidOut: unknown[]) {
+function useOverflow(
+  strip: Ref<HTMLDivElement>,
+  bar: Ref<HTMLDivElement>,
+  laidOut: string,
+  dropAt: unknown,
+  dir: unknown,
+  renaming: unknown,
+  page: boolean,
+) {
   const [overflowing, setOverflowing] = useState(false);
   const [hiddenCount, setHiddenCount] = useState(0);
   // The count as last set: an unchanged count sets no state, as a functional update right after a commit renders the
@@ -133,7 +141,7 @@ function useOverflow(strip: Ref<HTMLDivElement>, bar: Ref<HTMLDivElement>, laidO
   const counted = useRef(0);
   // The room (`roomOf`) the overflow button last came in, measured without it.
   const cameIn = useRef<string | null>(null);
-  const measure = () => {
+  const measure = useCallback(() => {
     const el = strip.current;
     if (!el) return;
     const shown = el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
@@ -147,10 +155,10 @@ function useOverflow(strip: Ref<HTMLDivElement>, bar: Ref<HTMLDivElement>, laidO
     if (bar.current) markShort(bar.current);
     // No fade while the shown tab fills the strip: it is shortened to fit, and a fade would hide its ×.
     fadeEdges(el, el, !!shown && want >= el.clientWidth - 1);
-  };
-  // Measures again when the tabs' sizes or what is hidden change; the strip and the bar are refs.
-  // oxlint-disable-next-line react/exhaustive-deps
-  useIsomorphicLayoutEffect(measure, [...laidOut, hiddenCount, overflowing]);
+  }, [strip, bar]);
+  useIsomorphicLayoutEffect(() => {
+    measure();
+  }, [measure, laidOut, dropAt, dir, renaming, page, hiddenCount, overflowing]);
   return { overflowing, hiddenCount, measure };
 }
 
@@ -194,9 +202,7 @@ function useRevealOnResize(
     const item = shown();
     if (item) offs.push(observeResize(item, resized));
     return () => offs.forEach((off) => off());
-    // Scrolls the active tab into view when it changes, not on every measure.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [active]);
+  }, [active, strip, bar, measure]);
   return onScroll;
 }
 
@@ -287,13 +293,15 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
     bar.current ? store.dom.port.tab(bar.current, at.pane) : null,
   );
   const laidOut = `${group.active} ${tabs.map((t) => `${t.node.id}:${+!!t.node.pinned}${+t.tucked}${+t.folded}`)}`;
-  const { overflowing, hiddenCount, measure } = useOverflow(strip, bar, [
+  const { overflowing, hiddenCount, measure } = useOverflow(
+    strip,
+    bar,
     laidOut,
     dropAt,
     dir,
     renaming,
     page,
-  ]);
+  );
   const onScroll = useRevealOnResize(strip, bar, group.active, measure);
   // ← → Home End move focus along the tabs; Enter, Space or a click shows one (APG tabs, manual activation).
   const tabKeys = useRovingKeys(() => [

@@ -75,6 +75,7 @@ export function restored(now: UiState, server: UiState, device: UiState): Partia
           view: device.view,
           page: device.page,
           presetId: device.presetId,
+          presetPanes: device.presetPanes,
           selection: device.selection,
           selectionOf: device.selectionOf,
         }

@@ -67,4 +67,80 @@ describe("a preset's panes and the pane cap", () => {
     store.jali.setLayout(nine);
     expect(shown(store)).toBe(8);
   });
+
+  it("folds immediately when the person explicitly changes paneCap in settings", () => {
+    const store = make("grid");
+    expect(shown(store)).toBe(9);
+    store.jali.actions.changeSettings({ theme: "dark" });
+    expect(shown(store)).toBe(9);
+    store.jali.actions.changeSettings({ paneCap: 4 });
+    expect(shown(store)).toBe(4);
+  });
+});
+
+describe("an app-provided initial layout and the pane cap", () => {
+  const makeLayout = (opts?: {
+    settings?: Parameters<typeof createJali>[0]["settings"];
+    storage?: ReturnType<typeof memoryStorage>;
+    size?: { width: number; height: number };
+  }) =>
+    storeOf(
+      createJali({
+        panes: [item],
+        layout: nine,
+        storage: opts?.storage ?? memoryStorage(),
+        size: opts?.size ?? { width: 2400, height: 1600 },
+        moveFocus: false,
+        ...(opts?.settings ? { settings: opts.settings } : {}),
+      }),
+    );
+
+  it("shows a nine-pane initial layout whole under the default cap of eight when it fits", () => {
+    const store = makeLayout();
+    expect(store.get().settings.paneCap).toBe(8);
+    expect(shown(store)).toBe(9);
+    expect(store.model().folded).toEqual([]);
+  });
+
+  it("still folds when the viewport is too small, and unfolds when room returns", () => {
+    const store = makeLayout({ size: { width: 250, height: 1600 } });
+    expect(shown(store)).toBeLessThan(9);
+    store.measure({ area: { width: 2400, height: 1600 }, dir: "ltr", hinge: undefined });
+    expect(shown(store)).toBe(9);
+  });
+
+  it("folds an added tenth pane and gives room back as initial panes close", () => {
+    const store = makeLayout();
+    store.jali.actions.openBeside("p9", ref(99));
+    expect(store.model().panes.length).toBe(10);
+    expect(shown(store)).toBe(9);
+    store.jali.actions.close("p1");
+    store.jali.actions.close("p2");
+    expect(shown(store)).toBe(8);
+  });
+
+  it("respects an explicit settings.paneCap passed to createJali", () => {
+    expect(shown(makeLayout({ settings: { paneCap: 4 } }))).toBe(4);
+    expect(shown(makeLayout({ settings: { paneCap: 8 } }))).toBe(8);
+  });
+
+  it("respects a saved non-default paneCap, but keeps nine panes after toggling another setting", () => {
+    const lowered = memoryStorage({ settings: JSON.stringify({ paneCap: 4 }) });
+    expect(shown(makeLayout({ storage: lowered }))).toBe(4);
+
+    // Changing theme saves the whole Settings object (including default paneCap: 8); reloading keeps nine panes.
+    const themed = memoryStorage();
+    const first = makeLayout({ storage: themed });
+    const stop = first.jali.start();
+    first.jali.actions.changeSettings({ theme: "dark" });
+    stop();
+    expect(shown(makeLayout({ storage: themed }))).toBe(9);
+  });
+
+  it("folds immediately when changeSettings updates paneCap", () => {
+    const store = makeLayout();
+    expect(shown(store)).toBe(9);
+    store.jali.actions.changeSettings({ paneCap: 5 });
+    expect(shown(store)).toBe(5);
+  });
 });

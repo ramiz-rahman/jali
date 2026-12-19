@@ -65,13 +65,18 @@ export function invalidSettings(defaults: Partial<Settings> | undefined): string
   return bad;
 }
 
-/** Each field of `value` that the setting can take, over `base`; a field it can't take keeps `base`'s. */
-function checked(base: Settings, value: unknown): Settings {
+/** Apply `value` over `base`, key by key. In `strict` mode any invalid field rejects the whole patch. */
+function applySettings(base: Settings, value: unknown, strict: false): Settings;
+function applySettings(base: Settings, value: unknown, strict: true): Settings | undefined;
+function applySettings(base: Settings, value: unknown, strict: boolean): Settings | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    return strict ? undefined : { ...base };
   const out = { ...base };
-  if (!value || typeof value !== "object" || Array.isArray(value)) return out;
   for (const k of KEYS) {
-    const v = Object.hasOwn(value, k) ? (value as Record<string, unknown>)[k] : undefined;
+    if (!Object.hasOwn(value, k)) continue;
+    const v = (value as Record<string, unknown>)[k];
     if (CHECKS[k](v)) (out as Record<string, unknown>)[k] = v;
+    else if (strict) return undefined;
   }
   return out;
 }
@@ -83,9 +88,9 @@ function checked(base: Settings, value: unknown): Settings {
  * example apps' showStats from older builds) are dropped.
  */
 export function loadSettings(storage: StoragePort, defaults: Partial<Settings> = {}): Settings {
-  const base = checked(DEFAULT_SETTINGS, defaults);
+  const base = applySettings(DEFAULT_SETTINGS, defaults, false);
   try {
-    return checked(base, JSON.parse(storage.get(KEY) ?? "{}"));
+    return applySettings(base, JSON.parse(storage.get(KEY) ?? "{}"), false);
   } catch {
     return base;
   }
@@ -93,17 +98,8 @@ export function loadSettings(storage: StoragePort, defaults: Partial<Settings> =
 
 /** `settings` with `patch` over them, or undefined when `patch` holds a value its setting can't take. Keys that aren't
  *  settings are left out. */
-export function settingsWith(settings: Settings, patch: Partial<Settings>): Settings | undefined {
-  if (!patch || typeof patch !== "object") return undefined;
-  const out = { ...settings };
-  for (const k of KEYS) {
-    if (!Object.hasOwn(patch, k)) continue;
-    const v = (patch as Record<string, unknown>)[k];
-    if (!CHECKS[k](v)) return undefined;
-    (out as Record<string, unknown>)[k] = v;
-  }
-  return out;
-}
+export const settingsWith = (settings: Settings, patch: Partial<Settings>): Settings | undefined =>
+  applySettings(settings, patch, true);
 
 export function saveSettings(storage: StoragePort, s: Settings) {
   storage.set(KEY, JSON.stringify(s));

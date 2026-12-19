@@ -5,9 +5,19 @@
  * The field only draws it (RenameField.tsx). Only the field imports this, so an instance without `rename()` ships none.
  */
 import type { NodeId } from "@jali/core";
-import { focusTab } from "@jali/core/adapter";
+import { focusTab, type JaliStore } from "@jali/core/adapter";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../state/context";
+
+/** Puts focus back on the tab (or the pane), into the gap the field left. */
+function refocusPane(store: JaliStore, pane: NodeId) {
+  requestAnimationFrame(() => {
+    // Only into the gap the field left: focus the person (or a field opened since) put elsewhere stays there.
+    const at = document.activeElement;
+    if (store.ended() || (at && at !== document.body)) return;
+    if (!focusTab(store.dom, pane)) store.dom.pane(pane)?.focus({ preventScroll: true });
+  });
+}
 
 export function useRenameSession(pane: NodeId, title: string) {
   const store = useStore();
@@ -22,28 +32,17 @@ export function useRenameSession(pane: NodeId, title: string) {
     live.current = true;
     return () => {
       // Still live as the field goes: the core ended it (its object changed), so focus returns to the pane.
-      if (live.current) refocus();
+      if (live.current) refocusPane(store, pane);
       live.current = false;
     };
-    // Once, from mount to unmount: the cleanup is this session's own end.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, []);
-
-  /** Puts focus back on the tab (or the pane), into the gap the field left. */
-  const refocus = () =>
-    requestAnimationFrame(() => {
-      // Only into the gap the field left: focus the person (or a field opened since) put elsewhere stays there.
-      const at = document.activeElement;
-      if (store.ended() || (at && at !== document.body)) return;
-      if (!focusTab(store.dom, pane)) store.dom.pane(pane)?.focus({ preventScroll: true });
-    });
+  }, [store, pane]);
 
   /** Ends the session, focusing the tab (or the pane) again when it ended from the keyboard. */
   const end = (focus: boolean) => {
     if (!live.current) return;
     live.current = false;
     store.actions.endRename(pane);
-    if (focus) refocus();
+    if (focus) refocusPane(store, pane);
   };
 
   /** Saves the text through the app's `rename.run`; an empty or unchanged name ends the session saving nothing. */

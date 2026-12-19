@@ -26,7 +26,7 @@ export interface LiteProps {
   minWidth?: number;
   /** Minimum pane height including the header. Default 120. */
   minHeight?: number;
-  /** Maximum number of visible panes. Default 8. */
+  /** Maximum number of visible panes. Defaults to at least 8, or the initial pane count if larger. */
   paneCap?: number;
   /** Mirrors horizontal layout, dragging and keyboard navigation. Defaults to left to right. */
   dir?: "ltr" | "rtl";
@@ -64,7 +64,7 @@ function Surface({
   storageKey,
   minWidth = 220,
   minHeight = 120,
-  paneCap = 8,
+  paneCap,
   dir = "ltr",
 }: LiteProps) {
   const uid = useId();
@@ -135,7 +135,11 @@ function Surface({
         { kind: n.ref.kind, title: () => n.ref.kind, minWidth, minHeight },
       ]),
     );
-    const ctx = { dir, fit: { ...size, gap: 12, kinds }, paneCap };
+    const ctx = {
+      dir,
+      fit: { ...size, gap: 12, kinds },
+      paneCap: paneCap ?? Math.max(8, nodes.length),
+    };
 
     const fitted = layout.refit(preview ?? tree, empty, ctx);
     const current = selected ? layout.reveal(fitted, selected, ctx) : fitted;

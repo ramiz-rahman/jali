@@ -1156,7 +1156,7 @@ interface Settings
 
 - **`centreDrop`** (`"swap" | "tab"`, required): What a drop on a pane's centre does.
 
-- **`paneCap`** (`number`, required): The most panes on screen; past it the oldest pane that is not kept or focused folds. A whole number from 1 to 64; the Settings dialog offers 2 to 16.
+- **`paneCap`** (`number`, required): The most panes on screen; past it the oldest pane that is not kept or focused folds. A whole number from 1 to 64; the Settings dialog offers 2 to 16. Under the default cap, an initial `layout` or preset keeps its own panes beside each other until panes are added or `paneCap` is set explicitly.
 
 - **`theme`** (`"system" | "light" | "dark"`, required): The theme choice.
 

@@ -10,15 +10,18 @@ import { reportMaps } from "./reports";
 import type { UiState } from "./types";
 
 /**
- * The most panes on screen in `s`: the person's setting, but never fewer than the panes of the preset they chose
- * that are still there. A preset of nine panes shows nine with the default cap of eight; once the person changes
- * the layout, what they add meets the setting's cap again (and a pane of the preset they close gives its room up).
+ * The most panes on screen in `s`: the person's setting, but never fewer than the panes of the initial layout or
+ * preset (`presetPanes`) that are still there. A nine-pane initial layout or preset shows nine with the default cap of
+ * eight (unless an explicit `paneCap` was passed or saved, or changed via `changeSettings`); once the person adds
+ * panes, what they add meets the setting's cap again (and an initial pane they close gives its room up).
  */
 function paneCapOf(s: Pick<UiState, "settings" | "presetPanes" | "layout">): number {
   const ids = s.presetPanes;
   if (!ids?.length) return s.settings.paneCap;
-  const live = new Set(core.tree.panes(s.layout.root).map((p) => p.id));
-  return Math.max(s.settings.paneCap, ids.filter((id) => live.has(id)).length);
+  return Math.max(
+    s.settings.paneCap,
+    core.tree.panes(s.layout.root).filter((p) => ids.includes(p.id)).length,
+  );
 }
 
 const areaOf = (env: Env, s: UiState) =>

@@ -1,11 +1,16 @@
-import { useEffect, useRef } from "react";
-import { can, pageTabState, paneDomId, startTabDrag } from "@jali/core/adapter";
+import { useEffect, useRef, type RefObject } from "react";
+import { can, pageTabState, paneDomId, startTabDrag, type JaliStore } from "@jali/core/adapter";
 import { useRovingKeys } from "../a11y/roving";
 import { useLandmarkName } from "../a11y/landmark";
 import { shallow, useDerived, useGeometry, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { useKeymap } from "../state/ssr";
 import { revealInList } from "../dom/scroll";
+
+function setGhost(store: JaliStore, hovered: RefObject<string | null>, alt: boolean) {
+  const g = alt ? hovered.current : null;
+  if (store.get().ghost !== g) store.set({ ghost: g });
+}
 
 /**
  * The page's tabs. Single: one is selected, the view on screen. Split view: the tabs are a palette of views; each is
@@ -27,16 +32,13 @@ export function PageTabs() {
   const drag = useRef<{ dragged(): boolean } | null>(null);
   // ⌥ over a tab previews where ⌥-click would open it beside (the instance draws it).
   const hovered = useRef<string | null>(null);
-  const ghost = (alt: boolean) => {
-    const g = alt ? hovered.current : null;
-    if (store.get().ghost !== g) store.set({ ghost: g });
-  };
   useEffect(() => {
     // Alt on its own only previews (it never takes the key); a chord with Alt in it is someone else's.
     const key = (e: globalThis.KeyboardEvent) => {
-      if (e.key === "Alt" && !e.repeat && !e.metaKey && !e.ctrlKey) ghost(e.type === "keydown");
+      if (e.key === "Alt" && !e.repeat && !e.metaKey && !e.ctrlKey)
+        setGhost(store, hovered, e.type === "keydown");
     };
-    const blur = () => ghost(false);
+    const blur = () => setGhost(store, hovered, false);
     window.addEventListener("keydown", key);
     window.addEventListener("keyup", key);
     window.addEventListener("blur", blur);
@@ -45,8 +47,6 @@ export function PageTabs() {
       window.removeEventListener("keyup", key);
       window.removeEventListener("blur", blur);
     };
-    // Once per instance: `ghost` reads only the store and a ref.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store]);
   const multi = page.mode === "split";
   const state = (role: string) => pageTabState(m, page, focused, role);
@@ -112,11 +112,11 @@ export function PageTabs() {
               }}
               onPointerEnter={(e) => {
                 hovered.current = r.id;
-                ghost(e.altKey);
+                setGhost(store, hovered, e.altKey);
               }}
               onPointerLeave={() => {
                 hovered.current = null;
-                ghost(false);
+                setGhost(store, hovered, false);
               }}
               onClick={(e) => {
                 if (e.detail && drag.current?.dragged()) return;

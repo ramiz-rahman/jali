@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { keepPaneFocus, type JaliStore, type ModelGeometry } from "@jali/core/adapter";
+import { keepPaneFocus, type JaliStore } from "@jali/core/adapter";
 import { useUi } from "../state/select";
 
 /**
@@ -7,7 +7,7 @@ import { useUi } from "../state/select";
  * screen, so the pane (fixed over the window) covers the display. Leaving the browser's full screen (Escape, the
  * browser's own controls) leaves Jali's too. Where the browser can't (an iPhone), the pane still covers the page.
  */
-export function useFullScreen(store: JaliStore, m: ModelGeometry) {
+export function useFullScreen(store: JaliStore) {
   const full = useUi((s) => s.fullScreen);
   const asked = useRef(false);
   useEffect(() => {
@@ -18,7 +18,7 @@ export function useFullScreen(store: JaliStore, m: ModelGeometry) {
     const el = full ? store.dom.pane(full) : null;
     const now = document.fullscreenElement;
     const owned = (el: Element) =>
-      m.panes.some((p) => store.dom.pane(p.id) === el) ||
+      store.model().panes.some((p) => store.dom.pane(p.id) === el) ||
       !!store.env.docks?.panes().some((p) => store.dom.pane(p.id) === el);
     if (now && !owned(now)) return;
     if (el && now !== el && el.requestFullscreen) {
@@ -44,9 +44,7 @@ export function useFullScreen(store: JaliStore, m: ModelGeometry) {
           .finally(restore);
       else restore();
     }
-    // Follows the full-screen pane only; the panes and the DOM are read as they are then.
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [full]);
+  }, [store, full]);
   useEffect(() => {
     const left = () => {
       if (!document.fullscreenElement && asked.current && store.get().fullScreen) {

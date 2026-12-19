@@ -71,7 +71,7 @@ export function initialState(o: {
   env: Env;
   storage: StoragePort;
   paneStates: PaneStateSync;
-  first: { layout: Layout; preset?: Preset };
+  first: { layout: Layout; preset?: Preset; page?: true };
   start: Preset | undefined;
   settings?: Partial<Settings> | undefined;
   dir?: Direction | undefined;
@@ -79,6 +79,10 @@ export function initialState(o: {
   area?: { width: number; height: number } | undefined;
 }): UiState {
   const { env, storage, first } = o;
+  const settings = loadSettings(storage, o.settings);
+  // Keep an initial app-provided layout or preset whole under the default cap of 8, unless the app passed an explicit
+  // `settings.paneCap` or the person saved a non-default cap on this device (invariants.ts, paneCapOf).
+  const panes = core.tree.panes(first.layout.root);
   // Nothing focused yet: boot focuses the pane the preset starts in, or the address's layout's first pane on screen.
   return {
     page: null,
@@ -90,9 +94,12 @@ export function initialState(o: {
     view: { focusHistory: [] },
     // A layout that can't be shown gave way to a preset: the instance is on that preset.
     presetId: (first.preset ?? o.start)?.id,
-    // On a preset's own layout, its panes keep their room (invariants.ts, paneCapOf).
-    ...(first.preset ? { presetPanes: core.tree.panes(first.layout.root).map((p) => p.id) } : {}),
-    settings: loadSettings(storage, o.settings),
+    // On an initial app layout or preset without an explicit pane cap, its panes keep room beside each other.
+    presetPanes:
+      !first.page && settings.paneCap === 8 && !o.settings?.paneCap && panes.length > 8
+        ? panes.map((p) => p.id)
+        : undefined,
+    settings,
     systemDark: systemPrefersDark(),
     undoStack: [],
     activity: {},

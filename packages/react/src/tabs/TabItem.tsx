@@ -45,12 +45,12 @@ export interface TabItemProps {
 function useTabFace(t: PaneNode, onLaidOut: () => void): PaneFace {
   const face = usePaneFace(t);
   const dirty = !!face.unsaved;
+  const onLaidOutRef = useRef(onLaidOut);
+  onLaidOutRef.current = onLaidOut;
   const mounted = useRef(false);
   useIsomorphicLayoutEffect(() => {
-    if (mounted.current) onLaidOut();
+    if (mounted.current) onLaidOutRef.current();
     mounted.current = true;
-    // Reports when what the tab shows changes; the parent's callback is read as it is then.
-    // oxlint-disable-next-line react/exhaustive-deps
   }, [face.title, face.short, face.attributes, dirty]);
   return face;
 }
