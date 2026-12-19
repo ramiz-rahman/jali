@@ -129,12 +129,23 @@ export function checkTuck(
   if (container.type === "stack") return { ok: false, reason: "tab" };
   const strips = inStrips(layout.root);
   if (strips.has(paneId)) return { ok: false, reason: "strip" };
-  if (layout.overlay?.tucks.some((t) => t.pane === paneId || t.home === paneId))
+  const o = layout.overlay;
+  if (o?.tucks.some((t) => t.pane === paneId || t.home === paneId))
     return { ok: false, reason: "tab" };
   // The model already has the unzoomed boxes. Scrolling only moves strip panes, excluded on both sides.
   const g = flat ?? resolve(layout, noFocus(), ctx).panes;
   const me = boxOf(g, paneId);
   if (!me || me.hidden) return { ok: false, reason: "hidden" };
+  // A revealed folded tab, or any tab sharing a group with a tucked pane, is already part of a tab group (#201).
+  if (
+    me.stackId &&
+    (o?.folds.includes(paneId) ||
+      o?.tucks.some(
+        (t) =>
+          boxOf(g, t.pane)?.stackId === me.stackId || boxOf(g, t.home)?.stackId === me.stackId,
+      ))
+  )
+    return { ok: false, reason: "tab" };
   const home = chooseHome(layout, { pane: node, g, me, strips });
   return home ? { ok: true, home } : { ok: false, reason: "last" };
 }
