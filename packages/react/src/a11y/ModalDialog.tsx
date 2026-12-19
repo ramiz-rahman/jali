@@ -70,8 +70,8 @@ interface ModalDialogProps extends HTMLAttributes<HTMLDivElement> {
 function giveFocusBack(store: ReactJaliStore, dialog: HTMLElement, was: HTMLElement | null) {
   const now = document.activeElement;
   if (now && now !== document.body && !dialog.contains(now)) return;
-  if (was?.isConnected) was.focus?.({ preventScroll: true });
-  else keepPaneFocus(store.dom, store.get().view.focused);
+  if (was?.isConnected && !was.closest("[inert]")) was.focus({ preventScroll: true });
+  else keepPaneFocus(store.dom, store.model().docks?.sheet?.id ?? store.get().view.focused);
 }
 
 /**

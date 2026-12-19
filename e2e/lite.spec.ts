@@ -106,3 +106,20 @@ test("tiled and folded panels pass axe checks", async ({ page }) => {
     expect(result.violations).toEqual([]);
   }
 });
+
+test("Lite returns focus when a splitter or folded tab disappears", async ({ page }) => {
+  await page.getByRole("separator", { name: "Resize Detail" }).focus();
+  await page.setViewportSize({ width: 640, height: 720 });
+  await expect(page.locator(".jali-lite-body:focus")).toBeVisible();
+  await page.getByRole("tab", { name: "Detail" }).focus();
+  await page.setViewportSize({ width: 1440, height: 720 });
+  await expect(page.getByRole("region", { name: "Detail" })).toBeFocused();
+});
+test("Lite remembers the focused panel across folding and reload", async ({ page }) => {
+  await page.getByRole("region", { name: "Detail" }).focus();
+  await page.setViewportSize({ width: 640, height: 720 });
+  const detail = page.getByRole("tab", { name: "Detail" });
+  await expect(detail).toHaveAttribute("aria-selected", "true");
+  await page.reload();
+  await expect(detail).toHaveAttribute("aria-selected", "true");
+});

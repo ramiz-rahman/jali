@@ -265,7 +265,7 @@ export function Notebook() {
 
 Build `initial` with `row`, `column`, `tabs` and `pane`. Change the React `key` on `LiteRoot` to start a different tree. The app can update `panels` at any time. Lite keeps content mounted behind tabs. Scrolling rows, tucked panes and hidden starting panes are unsupported.
 
-The optional `storageKey` saves sizes and tab choices in local storage. Give each layout its own key. Changing it remounts the panels. Text stays in memory until reload unless your app saves it. If storage is unavailable, the layout still works.
+The optional `storageKey` saves sizes, tab choices and the last focused panel in local storage so folding keeps it visible after reload. Give each layout its own key. Changing it remounts the panels. Text stays in memory until reload unless your app saves it. If storage is unavailable, the layout still works.
 
 `LiteProps` sets shared minimum sizes in pixels. `minWidth` defaults to 220 and `minHeight` to 120 including the header. `paneCap` defaults to eight visible panes. Set `dir="rtl"` to mirror the layout for a right-to-left language.
 

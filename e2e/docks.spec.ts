@@ -660,3 +660,41 @@ test.describe("curated page with docks (loan-review)", () => {
     await expect(page.locator('[role="status"]').first()).toContainText(/moved to left/i);
   });
 });
+
+test("the dock keeps focus after modified Enter in its position menu", async ({ app, page }) => {
+  await app.open();
+  await page.getByRole("button", { name: "Toggle Scratchpad dock" }).click();
+  const dock = page.locator('aside[data-pane="scratchpad"]');
+  await dock.getByRole("button", { name: /Dock position/ }).click();
+  await page.keyboard.press("ControlOrMeta+Shift+Enter");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(page.locator('aside[data-pane="scratchpad"]:focus-within')).toBeVisible();
+});
+test("a palette opened over the layout returns to the new phone sheet", async ({ app, page }) => {
+  await app.open();
+  await page.getByRole("button", { name: "Toggle Scratchpad dock" }).click();
+  await page.locator("section.jali-pane:visible").first().focus();
+  await page.keyboard.press("ControlOrMeta+k");
+  const palette = page.getByRole("dialog", { name: "Commands" });
+  await expect(palette).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 720 });
+  const sheet = page.locator('aside[data-dock="sheet"]');
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(palette).toBeHidden();
+  await expect(page.locator('aside[data-dock="sheet"]:focus-within')).toBeVisible();
+});
+test("F6 in either direction enters the only pane from the document body", async ({
+  app,
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 720 });
+  await app.open();
+  const pane = page.locator("section.jali-pane:visible");
+  await expect(pane).toHaveCount(1);
+  for (const key of ["F6", "Shift+F6"]) {
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+    await page.keyboard.press(key);
+    await expect(page.locator("section.jali-pane:focus-within")).toBeVisible();
+  }
+});
