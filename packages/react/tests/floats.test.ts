@@ -7,12 +7,13 @@ it("restores a floating pane from storage without an address and rejects corrupt
   const storage = memoryStorage();
   const make = () =>
     createJali({
-      panes: [{ kind: "note", title: "Note" }],
+      panes: [{ kind: "note", title: "Note", width: { min: 450 }, height: { min: 360 } }],
       layout: row(
         pane({ kind: "note", params: { id: 1 } }, { id: "a" }),
         pane({ kind: "note", params: { id: 2 } }, { id: "b" }),
       ),
       features: [persistLayout(), floats()],
+      inset: 0,
       storage,
       size: { width: 1200, height: 600 },
       moveFocus: false,
@@ -31,7 +32,11 @@ it("restores a floating pane from storage without an address and rejects corrupt
   first.destroy();
   const second = make();
   expect(second.get().layout.overlay?.floats).toEqual([box]);
-  expect(second.model().pane("b")?.box).toBeTruthy();
+  const expected = { x: 100, y: 80, width: 450, height: 360 };
+  expect(second.model().pane("b")?.box).toMatchObject(expected);
+  second.actions.close("a");
+  expect(second.model().panes.map((p) => p.id)).toEqual(["b"]);
+  expect(second.model().pane("b")?.box).toMatchObject(expected);
   const saved = second.get().layout;
   second.destroy();
   storage.set(
