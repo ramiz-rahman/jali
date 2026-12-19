@@ -18,12 +18,10 @@ export function KindIcon({
   className?: string;
 }) {
   const { defaultKind } = useJaliIcons();
-  const Icon = useStore().env.kinds.get(kind)?.icon ?? defaultKind;
+  const custom = useStore().env.kinds.get(kind)?.icon;
+  const Icon = custom ?? defaultKind;
   const at = size === undefined ? ICON.title : { size, className: undefined };
+  const el = <Icon size={at.size} className={className ?? at.className} aria-hidden />;
   // A kind's icon is the app's code: one that throws draws nothing, and the pane stays.
-  return (
-    <Guard>
-      <Icon size={at.size} className={className ?? at.className} aria-hidden />
-    </Guard>
-  );
+  return custom ? <Guard>{el}</Guard> : el;
 }

@@ -241,12 +241,16 @@ export function useFocusIntoStrip(store: Store) {
 
   // The panes each strip held last time: a pane not among them has just joined it.
   const seen = useRef(new Map<string, ReadonlySet<string>>());
-  const joined = joinedPane(m, seen.current);
+  const scrollers = m.content.scrollers;
+  const joined = scrollers.length ? joinedPane(m, seen.current) : undefined;
   useEffect(() => {
-    seen.current = new Map(m.content.scrollers.map((x) => [x.id, new Set(x.paneIds)]));
+    if (!scrollers.length && !seen.current.size) return;
+    seen.current = new Map(scrollers.map((x) => [x.id, new Set(x.paneIds)]));
   });
 
-  const { s, rect, key } = stripTarget(m, focused, joined);
+  const { s, rect, key } = scrollers.length
+    ? stripTarget(m, focused, joined)
+    : { s: undefined, rect: undefined, key: "" };
   // Keyed on the strip's shape, not the model, which changes as the strip scrolls.
   const shape =
     s && rect ? `${key} ${s.id} ${s.rect.width} ${s.contentWidth} ${rect.x} ${rect.width}` : "";

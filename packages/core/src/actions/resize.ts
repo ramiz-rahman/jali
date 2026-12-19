@@ -9,15 +9,15 @@ import { through, type ControlUse, type Step } from "./step";
  *  (a fold can put another pane beside it than the split's next child), whatever moves it: a drag, a key, a reset. */
 function divider(x: Snapshot, parentId: NodeId, index: number): readonly ControlUse[] {
   const shown = x.m.resolved.dividers.find((d) => d.parentId === parentId && d.index === index);
+  if (shown?.neighbours) return shown.neighbours.flat().map((id) => ["resize", id] as const);
   const parent = core.tree.find(x.s.layout.root, parentId);
   const sides =
     parent?.type === "row" || parent?.type === "column"
       ? [parent.children[index], parent.children[index + 1]]
       : [];
-  return (
-    shown?.neighbours?.flat() ??
-    sides.flatMap((n) => (n ? core.tree.panes(n).map((p) => p.id) : []))
-  ).map((id) => ["resize", id] as const);
+  return sides
+    .flatMap((n) => (n ? core.tree.panes(n).map((p) => p.id) : []))
+    .map((id) => ["resize", id] as const);
 }
 
 /** Sizes do not change minimums, so a divider never changes what fits: no refit. The URL follows 120ms later. */

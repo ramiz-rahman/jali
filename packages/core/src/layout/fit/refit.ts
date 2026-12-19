@@ -230,6 +230,17 @@ function shownTabs(
   return shown;
 }
 
+const plainFitCache = new WeakMap<
+  Layout["root"],
+  {
+    gap: number;
+    kinds: LayoutContext["fit"]["kinds"];
+    width: number;
+    height: number;
+    count: number;
+  }
+>();
+
 export function fitLayout(
   layout: Layout,
   view: ViewState,
@@ -238,7 +249,36 @@ export function fitLayout(
 ): Layout {
   ctx = checkContext(ctx);
   const o = overlayOf(layout);
+  const plain =
+    o.folds.length === 0 &&
+    o.tucks.length === 0 &&
+    !o.hidden?.length &&
+    Object.keys(o.shown).length === 0 &&
+    !policy.fresh &&
+    !policy.makeRoom;
+  if (plain) {
+    const cached = plainFitCache.get(layout.root);
+    if (
+      cached &&
+      cached.gap === ctx.fit.gap &&
+      cached.kinds === ctx.fit.kinds &&
+      cached.width <= ctx.fit.width + 1e-7 &&
+      cached.height <= ctx.fit.height + 1e-7 &&
+      cached.count <= ctx.paneCap
+    )
+      return layout;
+  }
   const start = startFrom(layout, ctx, policy.mode !== "fold");
+  if (plain) {
+    const root = start.full.root;
+    plainFitCache.set(layout.root, {
+      gap: ctx.fit.gap,
+      kinds: ctx.fit.kinds,
+      width: root.bounds.width,
+      height: root.bounds.height,
+      count: slots(root).length,
+    });
+  }
   const prefix = start.folds.length;
   const fitted = foldUntilFit(view, start, ctx, policy);
   const folds = fitted.folds;

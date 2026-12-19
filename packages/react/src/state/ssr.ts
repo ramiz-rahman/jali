@@ -37,19 +37,48 @@ export const useHydrated = (): boolean =>
  *  or full-screen pane. */
 export const ESCAPE: KeySequence = [{ key: "Escape" }];
 
+type HoverQuery = {
+  mm: typeof matchMedia;
+  mql: MediaQueryList;
+  matches: boolean;
+  subs: Set<() => void>;
+  onChange: () => void;
+};
+let hoverCache: HoverQuery | null = null;
+
+function hoverQuery(): HoverQuery | null {
+  if (typeof matchMedia !== "function") return null;
+  if (hoverCache && hoverCache.mm === matchMedia) return hoverCache;
+  if (hoverCache) hoverCache.mql.removeEventListener?.("change", hoverCache.onChange);
+  const mql = matchMedia("(hover: none)");
+  const subs = new Set<() => void>();
+  const entry: HoverQuery = {
+    mm: matchMedia,
+    mql,
+    matches: !!mql.matches,
+    subs,
+    onChange: () => {
+      entry.matches = !!entry.mql.matches;
+      for (const fn of entry.subs) fn();
+    },
+  };
+  mql.addEventListener?.("change", entry.onChange);
+  hoverCache = entry;
+  return entry;
+}
+
 const noHover = (on: () => void) => {
-  const q = typeof matchMedia === "function" ? matchMedia("(hover: none)") : undefined;
-  q?.addEventListener?.("change", on);
-  return () => q?.removeEventListener?.("change", on);
+  const q = hoverQuery();
+  if (!q) return () => {};
+  q.subs.add(on);
+  return () => void q.subs.delete(on);
 };
 
+const getNoHover = () => hoverQuery()?.matches ?? false;
+const serverNoHover = () => false;
+
 /** A screen without hover (touch): false on a server and while hydrating, as the server can't know. */
-export const useNoHover = (): boolean =>
-  useSyncExternalStore(
-    noHover,
-    () => typeof matchMedia === "function" && matchMedia("(hover: none)").matches,
-    () => false,
-  );
+export const useNoHover = (): boolean => useSyncExternalStore(noHover, getNoHover, serverNoHover);
 
 /** The instance's keymap for printing labels: the server's platform until the page has hydrated. */
 export function useKeymap(): Keymap {

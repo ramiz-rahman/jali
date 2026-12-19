@@ -46,26 +46,30 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // 72.6, React 31.3 -> 31.6, CSS 7.3 -> 7.4 KB).
 // Raised on 10 Dec 2026 (Phase 1 fixes, flagged for the owner): the hold that lets a Header sized in script settle,
 // its slow-echo backstop and J107 live in DocksLayer, so only `+docks` React grew (31.5 -> 32.1 shipped, budget 32.5).
+// Raised on 20 Dec 2026 (Resize & startup perf, #204): O(1) model tree index, plain-fit cache, cached divider geometry
+// and direction in core (+0.4 KB gz), plus direct DOM rect/divider painting, shared narrow-header ResizeObserver pool,
+// per-store revision classification in useDerived/useCan, shared matchMedia query and lazy divider handles in React
+// (+2.1 KB gz; 0 KB in lite/compact). Raised budgets sit at shipped + ~1% (rounded up to 0.1 KB).
 const BUDGETS = {
   lite: { core: 8.9, react: 3.1, css: 0.8, phosphor: 0 },
   compact: { core: 58.6, react: 1.3, css: 0.5, phosphor: 0 },
-  persisted: { core: 64.1, react: 26.9, css: 6.8, phosphor: 0 },
-  bare: { core: 63.6, react: 26.9, css: 6.8, phosphor: 0 },
-  minimal: { core: 68.3, react: 27, css: 6.8, phosphor: 0 },
-  full: { core: 77.1, react: 31.9, css: 8.9, phosphor: 1.7 },
-  "own-icons": { core: 70.3, react: 30.4, css: 8.9, phosphor: 0 },
-  headless: { core: 57.4 },
-  layout: { core: 12.2 },
-  "+url": { core: 68.3, react: 27, css: 6.8 },
-  "+palette": { core: 64.2, react: 28.3, css: 7.5 },
-  "+settings": { core: 64.2, react: 28.2, css: 7.5 },
-  "+chooser": { core: 64.2, react: 28.6, css: 7.5 },
-  "+rename": { core: 63.8, react: 27.8, css: 6.8 },
-  "+popOut": { core: 65, react: 27.4, css: 6.8 },
-  "+pressed": { core: 64.3, react: 27.4, css: 6.8 },
-  "+defaults": { core: 70.2, react: 29.6, css: 7.5 },
-  "+page": { core: 70.2, react: 28.3, css: 7.5 },
-  "+docks": { core: 71.6, react: 32.5, css: 7.4 },
+  persisted: { core: 65.1, react: 29.3, css: 6.8, phosphor: 0 },
+  bare: { core: 64.7, react: 29.3, css: 6.8, phosphor: 0 },
+  minimal: { core: 69.2, react: 29.3, css: 6.8, phosphor: 0 },
+  full: { core: 78.2, react: 34.2, css: 8.9, phosphor: 1.7 },
+  "own-icons": { core: 71.2, react: 32.5, css: 8.9, phosphor: 0 },
+  headless: { core: 58.3 },
+  layout: { core: 12.5 },
+  "+url": { core: 69.2, react: 29.3, css: 6.8 },
+  "+palette": { core: 65.1, react: 30.4, css: 7.5 },
+  "+settings": { core: 65.1, react: 30.2, css: 7.5 },
+  "+chooser": { core: 65.2, react: 30.7, css: 7.5 },
+  "+rename": { core: 64.8, react: 29.8, css: 6.8 },
+  "+popOut": { core: 66.1, react: 29.3, css: 6.8 },
+  "+pressed": { core: 65.2, react: 29.4, css: 6.8 },
+  "+defaults": { core: 71.1, react: 32, css: 7.5 },
+  "+page": { core: 71.2, react: 30.5, css: 7.5 },
+  "+docks": { core: 72.7, react: 34.7, css: 7.4 },
 };
 
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray

@@ -28,15 +28,6 @@ export function snap(
 export const clampSize = (size: number, min: number, max: number) =>
   Math.max(min, Math.min(max, size));
 
-function union(rects: Rect[]): Rect | null {
-  if (!rects.length) return null;
-  const x = Math.min(...rects.map((r) => r.x)),
-    y = Math.min(...rects.map((r) => r.y));
-  const x2 = Math.max(...rects.map((r) => r.x + r.width)),
-    y2 = Math.max(...rects.map((r) => r.y + r.height));
-  return { x, y, width: x2 - x, height: y2 - y };
-}
-
 export interface PairGeometry {
   divider: DividerBox;
   axis: "row" | "column";
@@ -46,30 +37,76 @@ export interface PairGeometry {
   total: number;
 }
 
+const shownBoxesOf = new WeakMap<ResolvedLayout, Map<NodeId, Rect>>();
+
+function shownBoxes(r: ResolvedLayout): Map<NodeId, Rect> {
+  let byId = shownBoxesOf.get(r);
+  if (!byId) {
+    byId = new Map();
+    for (const b of r.panes) if (!b.hidden) byId.set(b.id, b.rect);
+    shownBoxesOf.set(r, byId);
+  }
+  return byId;
+}
+
+function unionOf(ids: readonly NodeId[], byId: Map<NodeId, Rect>): Rect | null {
+  let x1 = Infinity,
+    y1 = Infinity,
+    x2 = -Infinity,
+    y2 = -Infinity;
+  for (const id of ids) {
+    const r = byId.get(id);
+    if (!r) continue;
+    if (r.x < x1) x1 = r.x;
+    if (r.y < y1) y1 = r.y;
+    if (r.x + r.width > x2) x2 = r.x + r.width;
+    if (r.y + r.height > y2) y2 = r.y + r.height;
+  }
+  return x1 === Infinity ? null : { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
+}
+
 /** The two neighbours of a divider, measured from resolved pane boxes. */
 export function geometryFor(
   m: Model,
   d: DividerBox,
   r: ResolvedLayout = m.resolved,
+  labels?: readonly [string, string],
 ): PairGeometry | null {
-  const parent = core.tree.find(m.layout.root, d.parentId);
-  const split = parent && core.tree.isSplit(parent) ? parent : undefined;
-  const under = (n: LayoutNode | undefined) => (n ? core.tree.panes(n).map((p) => p.id) : []);
-  // Prefer resolve's neighbours: the fit step can group several original siblings at one divider.
-  const idsA = d.neighbours?.[0] ?? under(split?.children[d.index]);
-  const idsB = d.neighbours?.[1] ?? under(split?.children[d.index + 1]);
-  const byId = new Map(r.panes.filter((b) => !b.hidden).map((b) => [b.id, b.rect]));
-  const rects = (ids: NodeId[]) => ids.flatMap((id) => byId.get(id) ?? []);
-  if (!union(rects(idsA)) || !union(rects(idsB))) return null;
+  let idsA: NodeId[];
+  let idsB: NodeId[];
+  if (d.neighbours) {
+    [idsA, idsB] = d.neighbours;
+  } else {
+    const parent = core.tree.find(m.layout.root, d.parentId);
+    const split = parent && core.tree.isSplit(parent) ? parent : undefined;
+    const under = (n: LayoutNode | undefined) => (n ? core.tree.panes(n).map((p) => p.id) : []);
+    idsA = under(split?.children[d.index]);
+    idsB = under(split?.children[d.index + 1]);
+  }
+  const byId = shownBoxes(r);
+  const boxA = unionOf(idsA, byId);
+  const boxB = unionOf(idsB, byId);
+  if (!boxA || !boxB) return null;
   const label = (ids: NodeId[]) => messagesOf(m).panes.dividerSide(ids.map((i) => m.title(i)));
-  const sa = core.extentIn(r, idsA, d.axis),
-    sb = core.extentIn(r, idsB, d.axis);
+  const sizeOf = (ids: NodeId[], box: Rect) =>
+    r.scrollers.length > 0
+      ? core.extentIn(r, ids, d.axis)
+      : d.axis === "row"
+        ? box.width
+        : box.height;
+  const sa = sizeOf(idsA, boxA);
+  const sb = sizeOf(idsB, boxB);
   return {
     divider: d,
     axis: d.axis,
     // DividerBox.min/max bound the first neighbour's extent (the layout clamps with them too).
-    a: { ids: idsA, size: sa, min: d.min, label: label(idsA) },
-    b: { ids: idsB, size: sb, min: Math.max(0, sa + sb - d.max), label: label(idsB) },
+    a: { ids: idsA, size: sa, min: d.min, label: labels ? labels[0] : label(idsA) },
+    b: {
+      ids: idsB,
+      size: sb,
+      min: Math.max(0, sa + sb - d.max),
+      label: labels ? labels[1] : label(idsB),
+    },
     total: sa + sb,
   };
 }

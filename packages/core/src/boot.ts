@@ -26,7 +26,13 @@ export function boot(store: JaliStore) {
   const start = s.layout === own && !s.view.focused ? store.startsIn : undefined;
   const view = start ? { ...s.view, focused: start, focusHistory: [start] } : s.view;
   const layout = core.refit(start ? core.reveal(s.layout, start, ctx) : s.layout, view, ctx);
-  const first = view.focused ?? core.firstShown(layout, view, ctx) ?? panes()[0]?.id;
+  // Reuse the store's cached model when refit kept the layout unchanged so the first render skips a second resolve().
+  const first =
+    view.focused ??
+    (layout === s.layout && view === s.view
+      ? store.model().visible[0]
+      : core.firstShown(layout, view, ctx)) ??
+    panes()[0]?.id;
   // The lists' selections agree with what their followers show (a link has done it already).
   const selection = agreeOnArrival(store.env, layout, s.selection, s.selectionOf);
   // Saved pane state is only for panes that show the object it was saved for; selections belong to their lists.

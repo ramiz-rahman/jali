@@ -3,13 +3,28 @@
  * instead of a dozen props drilled through two layers. The frame keeps the subscriptions (its face, how far its header
  * has given way, its grip), so what renders again is what rendered before (tests/render-counts.test.tsx).
  */
-import type { PaneNode } from "@jali/core";
+import type { NodeId, PaneNode, Rect } from "@jali/core";
 import type { Chrome, Frame } from "@jali/core/adapter";
 import { createContext, useContext, type Ref } from "react";
 import type { PaneFace } from "./face";
 import type { HeaderSlot } from "./header-slot";
 import type { NarrowLevel } from "./header-width";
 import type { PaneMenuAt } from "./PaneMenu";
+
+/**
+ * Live pane rects managed by `Panes`, so geometry-only resizes paint `<section>` boxes directly in a single
+ * layout effect without re-rendering every `PaneFrame` and its header subtree.
+ */
+export interface LiveRects {
+  /** Target rect for each pane from the latest `Panes` render (also read by `PaneFrame` if it re-renders internally). */
+  next: Map<NodeId, Rect>;
+  /** Rect last painted onto each pane's `<section>` (still holds the pre-zoom rect when `useGrow` runs). */
+  painted: Map<NodeId, Rect>;
+  /** Mounted `<section>` elements by pane id. */
+  els: Map<NodeId, HTMLElement>;
+}
+
+export const LiveRectsContext = /* @__PURE__ */ createContext<LiveRects | null>(null);
 
 export interface FrameValue {
   node: PaneNode;
@@ -26,6 +41,8 @@ export interface FrameValue {
   tools: boolean;
   /** The header drags the pane: Jali's chrome and the app's `allow`. */
   draggable: boolean;
+  /** Whether this pane is currently in full-screen mode. */
+  full: boolean;
   /** Opens the pane's menu at a point, giving focus back to `from` as it closes. */
   openMenu(at: PaneMenuAt, from: HTMLElement | null): void;
 }

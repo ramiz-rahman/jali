@@ -14,9 +14,11 @@ import { devMessage } from "../dev-message";
 declare const process: { env: { NODE_ENV?: string } };
 
 /** What `watchMeasure` can be told: `held`, an instance that hydrates a server's HTML, whose measuring waits for
- *  `whenReady` (its panes' boundaries hydrated), then measures at once. */
+ *  `whenReady` (its panes' boundaries hydrated), then measures at once; `flush`, optional synchronous commit wrapper
+ *  (e.g. React's `flushSync`) used on ResizeObserver callbacks so downstream observers run in the same frame. */
 export interface MeasureOptions {
   held?: { whenReady(then: () => void): () => void };
+  flush?: (fn: () => void) => void;
 }
 
 /**
@@ -27,6 +29,7 @@ export interface MeasureOptions {
 export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOptions = {}) {
   const { inset } = store.env.spacing;
   let held = !!o.held;
+  let dir = directionOf(store.env.dir, el);
   const measure = () => {
     if (held) return;
     const m = store.env.docks?.measured(el, store.model().docks, inset);
@@ -38,12 +41,17 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
     store.measure({
       area,
       ...(m?.layoutBox ? { layoutBox: m.layoutBox } : {}),
-      dir: directionOf(store.env.dir, el),
-      hinge: hingeOf(segments ?? undefined, el.getBoundingClientRect()),
+      dir,
+      hinge: segments?.length ? hingeOf(segments, el.getBoundingClientRect()) : undefined,
     });
+  };
+  const onDirection = () => {
+    dir = directionOf(store.env.dir, el);
+    measure();
   };
   const cancelHold = o.held?.whenReady(() => {
     held = false;
+    dir = directionOf(store.env.dir, el);
     measure();
   });
   measure();
@@ -60,10 +68,25 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
   } catch {
     /* no `process`: production */
   }
-  const unobserve = observeResize(el, measure);
-  const unwatch = watchDirection(measure);
-  // Folding and unfolding changes the segments, sometimes without changing the element's size.
-  const offResize = onWindow(window, "resize", measure);
+  // Folding and unfolding changes viewport segments, sometimes without changing the element's size;
+  // in environments with a no-op ResizeObserver stub (tests), the window resize listener also drives measure.
+  // Once a real ResizeObserver fires and there is no viewport.segments API, drop the duplicate window listener
+  // so every window resize measures once instead of twice.
+  let offResize: (() => void) | null = onWindow(window, "resize", measure);
+  const multiSegment = () =>
+    typeof window !== "undefined" &&
+    ((window as { viewport?: { segments?: DOMRect[] | null } }).viewport?.segments?.length ?? 0) >
+      1;
+  const onObserved = () => {
+    if (offResize && typeof ResizeObserver !== "undefined" && !multiSegment()) {
+      offResize();
+      offResize = null;
+    }
+    if (o.flush) o.flush(measure);
+    else measure();
+  };
+  const unobserve = observeResize(el, onObserved);
+  const unwatch = watchDirection(onDirection);
   const posture = (navigator as { devicePosture?: EventTarget }).devicePosture;
   posture?.addEventListener("change", measure);
   // A fold that turns from book to tabletop changes the segments alone: their media queries say so.
@@ -75,7 +98,8 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
     cancelHold?.();
     unobserve();
     unwatch();
-    offResize();
+    offResize?.();
+    offResize = null;
     posture?.removeEventListener("change", measure);
     folds.forEach((q) => q?.removeEventListener?.("change", measure));
   };
