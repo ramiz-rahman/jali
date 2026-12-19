@@ -10,3 +10,4 @@ execFileSync(process.execPath, [join(root, "../react/scripts/build-css.mjs"), jo
   stdio: "inherit",
 });
 copyFileSync(join(root, "src/lite.css"), join(root, "dist/lite.css"));
+copyFileSync(join(root, "src/compact.css"), join(root, "dist/compact.css"));

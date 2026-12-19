@@ -1,0 +1,37 @@
+@layer jali {
+  .jali-compact {
+    display: grid;
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jali-compact > [role="toolbar"] {
+    display: flex;
+    gap: 4px;
+    overflow: auto;
+    padding: 4px;
+  }
+  .jali-compact > [role="toolbar"] > button {
+    font: inherit;
+    min-height: 32px;
+    white-space: nowrap;
+  }
+  .jali-compact > [role="toolbar"] > [aria-pressed="true"] {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .jali-compact > div:last-child {
+    position: relative;
+    overflow: hidden;
+  }
+  .jali-compact > div > section {
+    position: absolute;
+    overflow: auto;
+    box-sizing: border-box;
+    border: 1px solid currentColor;
+  }
+  .jali-compact > div > section[data-active] {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+}
