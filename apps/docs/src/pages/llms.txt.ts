@@ -1,5 +1,6 @@
 /** A short first read. The complete manual remains available as llms-full.txt. */
 import type { APIRoute } from "astro";
+import { releaseGuide } from "../site/release";
 import { readingOrder } from "../site/nav";
 import { markdownUrl } from "../site/sources";
 
@@ -7,25 +8,41 @@ export const GET: APIRoute = ({ site }) => {
   const paths = new Set([
     "/get-started/coding-agents",
     "/get-started/quickstart",
+    "/guides/tasks",
+    "/guides/unsaved-work-and-pane-state",
+    "/guides/troubleshooting",
+    "/learn/following",
     "/guides/pane-kinds",
+    "/reference/core",
+    "/reference/react",
+    "/reference/features",
     "/reference/core/types",
+    "/guides/url-and-routers",
+    "/reference/testing",
     "/examples/data-studio",
   ]);
   const lines = [
     "# Jali",
     "",
-    "Start with node_modules/jali-layout/docs/README.md for the API that matches the installed version. The site can include unreleased features.",
+    "> Jali lays out panes in React apps. Panes fold into tabs on narrow screens.",
     "",
-    "## Build a workspace",
+    "## Check the version first",
     "",
-    "- Import createJali, row, column and tabs from jali-layout. React apps use definePane and JaliRoot from jali-layout/react and import jali-layout/base.css. Give the root a height.",
-    "- Register each kind once per instance. Declare typed params and the minimum usable width. Call the kind with its params to create a reference. Keep secrets out of URLs.",
-    "- Pass panes and layout to createJali. Use urlSync() from jali-layout/url for address history. Use jali.model().panes to inspect the workspace.",
-    "- Use jali.actions.focus(id), openBeside(id, ref) and move(id, edge). Check result.ok and return result.reason on refusal. Never bypass the host's allow rules.",
-    "- Claim only keys your editor handles. Let F6 move focus. Select an item before opening it, report unsaved work, pause hidden panes and share the data cache.",
-    "- Test narrow layouts, keyboard navigation, Back, reload and links before shipping.",
+    "Run `npm ls jali-layout` in the app. Read `node_modules/jali-layout/docs/README.md` and check the installed package exports and types. This site also describes unreleased features.",
     "",
-    "## Read next",
+    "In 0.3.1, use `jali-layout/react`. The compact, Lite, vanilla, docks and floats entries are unreleased.",
+    "",
+    "## Build a React layout",
+    "",
+    "- Import `createJali` from `jali-layout`, `definePane` and `JaliRoot` from `jali-layout/react`, and `jali-layout/styles.css`. Give the root a height.",
+    "- Declare typed params and a minimum width. Use IDs in links. Keep private data in the app.",
+    "- Register each kind in `createJali({ panes, layout })`. Add `defaultFeatures()` from `jali-layout/features` for URL history and the command palette.",
+    "- Inside a pane, call `openBeside(ref)`. Outside it, call `jali.actions.openBeside(sourcePaneId, ref)`. If `result.ok` is false, report `result.reason`.",
+    "- Inspect `jali.model().panes`. Test folding, F6, unsaved edits and, when enabled, reload and Back.",
+    "",
+    "## Choose a guide",
+    "",
+    "- [Released docs](" + releaseGuide("/").href + ")",
     "",
     ...readingOrder
       .filter((item) => paths.has(item.path))

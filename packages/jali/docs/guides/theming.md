@@ -1,10 +1,10 @@
 # Theme and words
 
-Make Jali look like your app with its tokens and parts, speak your language, and share one theme with Chakni.
+Change colours, icons and labels. Add a dark theme or translate the controls.
 
-**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+**Unreleased**. The dock and Lite stylesheets require the development branch. [Check your version](../get-started/upgrading.md).
 
-Everything Jali draws reads `--jali-*` CSS variables, called tokens. Change a token and every part that uses it follows, in light and in dark. Jali's own rules sit in a cascade layer called `jali`, so your rules can win without `!important`.
+Jali reads its colours and spacing from CSS variables called **tokens**. Set a `--jali-*` token once to change every part that uses it. Jali puts its styles in a CSS layer named `jali`, so you can override them without `!important`.
 
 ## Load the styles
 

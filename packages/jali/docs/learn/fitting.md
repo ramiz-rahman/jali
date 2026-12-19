@@ -1,8 +1,8 @@
 # How a layout fits
 
-Each kind says how narrow it can go, and when the panes don't fit, Jali folds them into tabs one at a time and brings them back in reverse as room returns.
+See which panes fold into tabs as the window narrows and when they return.
 
-A layout has to work in a 1920px window, a 1280px laptop and a phone, with whatever panes the person opened. Jali never squeezes a tiled pane below the width its content works at. When there is not enough room, it folds a pane into a tab of a neighbour instead, and brings it back when there is.
+Suppose a ticket and a reply editor need more room than the window allows. Jali folds one pane into a neighbouring tab so the other stays usable. When both fit again, they return to their places.
 
 *Live demo on the site: Drag the frame's edge. Panes fold into tabs one at a time as it narrows, and return in reverse as it widens.*
 

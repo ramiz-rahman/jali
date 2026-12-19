@@ -1,8 +1,10 @@
 # Why Jali
 
-Jali beside dockview, FlexLayout, react-mosaic, Golden Layout and react-resizable-panels: when each is the better choice, and what Jali costs and works with.
+Compare layout libraries by how they handle narrow screens, links, keyboard controls and bundle size.
 
-Several good libraries lay out panes on the web. They solve different problems. This page says what Jali does differently, and where another library fits better. We checked the Workspace and dockview entries on 18 December 2026. Other entries reflect the project documentation we reviewed on 22 November 2026. “Not stated” means the docs we read did not cover it.
+Choose Jali if people need to keep several records open as the window changes size. If you only need a resizable split, start with a smaller library.
+
+We checked the Workspace and dockview entries on 18 December 2026. Other entries reflect the project documentation we reviewed on 22 November 2026. “Not stated” means the docs we read did not cover it.
 
 ## What Jali is built around
 
@@ -28,7 +30,7 @@ Most layout libraries give people a docking surface: drag tabs and groups anywhe
 | Save and restore | Layout JSON, the URL, presets | Serialisation | `toJson` / `fromJson` | Controlled tree value | Load and save layouts | `defaultLayout`, `getLayout` |
 | Too little room | Panes fold into tabs and return | Not stated | Tab overflow menu | Not stated | Not stated | Min and max sizes; panels can collapse |
 | Layout in the URL | Yes, with `urlSync()` | Not stated | Not stated | Not stated | Not stated | Not stated |
-| Keyboard and ARIA | Every command keyed; APG separators, tabs and dialogs | Keyboard docking in Enterprise | ARIA roles, configurable keymap | Not stated | Not stated | Keyboard tab moves and announcements |
+| Keyboard and ARIA | Keyboard shortcuts and accessible dividers, tabs and dialogs | Keyboard docking in Enterprise | ARIA roles, configurable keymap | Not stated | Not stated | Keyboard tab moves and announcements |
 
 Dockview offers layout history, keyboard docking and auto-hide edge groups in [Enterprise](https://dockview.dev/docs/overview/licence/). Jali includes undo and keyboard moves in its open-source package.
 
@@ -54,25 +56,25 @@ Sources include [dockview](https://dockview.dev/), [FlexLayout](https://github.c
 
 These measurements use the development branch. **Unreleased** features include Lite, floating panes and floating docks.
 
-For a list, a detail pane and two editor tabs, [Lite](quickstart.md#fixed-panes-with-lite) ships **11.3 KiB of JavaScript** and **0.7 KiB of CSS**. The panes are fixed. People can switch tabs and resize splits. Lite remembers sizes and tab choices on this device.
+For a list, a detail pane and two editor tabs, [Lite](quickstart.md#fixed-panes-with-lite) ships **11.4 KiB of JavaScript** and **0.7 KiB of CSS**. The panes are fixed. People can switch tabs and resize splits. Lite remembers sizes and tab choices on this device.
 
-[Compact editors](https://jali.ramizrahman.com/apps/data-studio/compact.html) uses the full `createJali` instance with `persistLayout()` and the unreleased `CompactRoot` renderer. It ships **59.0 KiB of JavaScript** and **0.4 KiB of CSS**. People can switch panes in a toolbar. The app supplies controls to open and close editors.
+[Compact editors](https://jali.ramizrahman.com/apps/data-studio/compact.html) uses the full `createJali` instance with `persistLayout()` and the unreleased `CompactRoot` renderer. It ships **59.1 KiB of JavaScript** and **0.4 KiB of CSS**. People can switch panes in a toolbar. The app supplies controls to open and close editors.
 
-The same arrangement with `JaliRoot` and `persistLayout()` ships **90.7 KiB of JavaScript** and **6.6 KiB of CSS**. Choose it for built-in headers, menus, draggable dividers and drag-and-drop rearrangement.
+The same arrangement with `JaliRoot` and `persistLayout()` ships **90.9 KiB of JavaScript** and **6.6 KiB of CSS**. Choose it for built-in headers, menus, draggable dividers and drag-and-drop rearrangement.
 
 The React parts column counts Jali’s adapter. React itself, React DOM and the app’s own code are excluded.
 
 | What the app uses | Core | React parts | Styles |
 | --- | --- | --- | --- |
-| Fixed panes with `LiteRoot` | 8.4 KiB | 3.0 KiB | 0.7 KiB |
-| One kind of pane, no optional features | 63.5 KiB | 26.8 KiB | 6.6 KiB |
+| Fixed panes with `LiteRoot` | 8.4 KiB | 3.1 KiB | 0.7 KiB |
+| One kind of pane, no optional features | 63.6 KiB | 26.8 KiB | 6.6 KiB |
 | Three panes with editor tabs, `CompactRoot` and `persistLayout()` | 58.1 KiB | 1.0 KiB | 0.4 KiB |
 | Three panes with editor tabs, `JaliRoot` and `persistLayout()` | 64.0 KiB | 26.8 KiB | 6.6 KiB |
 | One kind of pane with `defaultFeatures()` | 69.9 KiB | 29.4 KiB | 7.4 KiB |
-| An instance without React | 57.3 KiB | | |
+| An instance without React | 57.4 KiB | | |
 | Layout builders, open, close, fit and serialisation | 12.1 KiB | | |
 
-We ran `pnpm size` on 19 December 2026 with the compact renderer added to revision `9fcfff60`. It minifies production builds and measures each part with gzip. Figures are rounded separately (1 KiB is 1,024 bytes). See [Features](../guides/your-app.md#choose-features) for the cost of each option.
+We ran `pnpm size` on 19 December 2026 at revision `9b6e69cd`. It minifies production builds and measures each part with gzip. Figures are rounded separately (1 KiB is 1,024 bytes). See [Features](../guides/your-app.md#choose-features) for the cost of each option.
 
 ## Before you choose
 

@@ -1,6 +1,6 @@
 # Key concepts
 
-Every word Jali uses, defined in a sentence or two, most with an example or a picture.
+Learn the words Jali uses for panes, layouts and actions.
 
 Jali lays out an app's panes: lists, records and editors side by side, which the person can open, move, resize and close. This page names the parts. Each term has its own link, and other pages link here the first time they use a word.
 

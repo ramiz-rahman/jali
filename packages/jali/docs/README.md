@@ -1,58 +1,61 @@
 # Jali docs
 
-The docs for this version of Jali (0.3.1), as Markdown, for people and coding agents. Start with
-[Using Jali with coding agents](get-started/coding-agents.md), then the Quickstart and Key concepts.
-Written from the docs site by tooling/agent-docs.mjs; don't edit these files.
+Package version: 0.3.1. If you are reading a source checkout, it may include unreleased features. Check the installed package exports and types before using a new API.
+
+Browse [common tasks](guides/tasks.md) to save layouts, protect drafts or fix problems. Start with the [Quickstart](get-started/quickstart.md) for a runnable React example. For an existing app, read [Using Jali with coding agents](get-started/coding-agents.md) and the [action signatures](reference/core/types.md).
+
+Generated from the docs site by tooling/agent-docs.mjs.
 
 ## Get started
 
-- [Introduction](get-started/introduction.md): What Jali is, the problem it solves for apps where people work on several things at once, and when not to use it.
-- [Why Jali](get-started/why-jali.md): Jali beside dockview, FlexLayout, react-mosaic, Golden Layout and react-resizable-panels: when each is the better choice, and what Jali costs and works with.
-- [Installation](get-started/installation.md): Add Jali to a React app with Vite, Next.js or another bundler, render it on the server, and set up TypeScript.
-- [Quickstart](get-started/quickstart.md): Build a note that opens another note beside it, or use Lite for a fixed set of panes.
-- [Key concepts](get-started/key-concepts.md): Every word Jali uses, defined in a sentence or two, most with an example or a picture.
-- [Using Jali with coding agents](get-started/coding-agents.md): The rules a coding agent, or a person, should follow when adding Jali to an app.
+- [Introduction](get-started/introduction.md): Learn how Jali handles several views on one screen and when a simpler layout will do.
+- [Why Jali](get-started/why-jali.md): Compare layout libraries by how they handle narrow screens, links, keyboard controls and bundle size.
+- [Installation](get-started/installation.md): Add Jali to an existing React app and configure styles, TypeScript and server rendering.
+- [Quickstart](get-started/quickstart.md): Build a React app that opens notes side by side and remembers the layout in a link.
+- [Key concepts](get-started/key-concepts.md): Learn the words Jali uses for panes, layouts and actions.
+- [Using Jali with coding agents](get-started/coding-agents.md): Give your agent a task, point it to the installed API and check the result in a browser.
 - [Upgrading to 0.3](get-started/upgrading.md): Update to 0.3.1, check a custom adapter and review changes for older apps.
 
 ## Learn
 
-- [The layout tree](learn/layout-tree.md): A layout is a tree of rows, columns, stacks and panes, with a size on every node, and notes beside it for what is hidden.
-- [How a layout fits](learn/fitting.md): Each kind says how narrow it can go, and when the panes don't fit, Jali folds them into tabs one at a time and brings them back in reverse as room returns.
-- [Opening and linking](learn/opening-and-linking.md): A pane opens other objects beside itself, in its own place, or in a peek, and Jali keeps a chain of links from filling the screen.
-- [Following a list](learn/following.md): A list reports its selection, and a detail opened from it follows that selection, in place, until the person keeps it.
-- [Curated pages](learn/curated-pages.md): A designed page about one item, with tabs of views, that the person can read one view at a time or lay out side by side.
-- [Docks](learn/docks.md): App-lifetime panes that live at Jali's edges, float over the layout or pop out into their own window, outside the layout tree.
-- [Accessibility](learn/accessibility.md): What Jali guarantees for keyboard, screen reader and forced-colours users, the keys it uses, and what your panes still have to do.
+- [The layout tree](learn/layout-tree.md): See how rows, columns and tabs describe a layout in JSON.
+- [How a layout fits](learn/fitting.md): See which panes fold into tabs as the window narrows and when they return.
+- [Opening and linking](learn/opening-and-linking.md): Open a record beside the current pane, replace its contents or show a preview.
+- [Following a list](learn/following.md): Show the selected record beside a list. Keep a record open to compare it with another.
+- [Curated pages](learn/curated-pages.md): Give one record several views. Show them one at a time or side by side.
+- [Docks](learn/docks.md): Keep tools such as an inspector or a console open when you switch layouts.
+- [Accessibility](learn/accessibility.md): Learn how focus moves between panes and what to check inside each pane.
 
 ## Guides
 
-- [Define a pane kind](guides/pane-kinds.md): Describe one kind of pane: what it shows, how narrow it can go, the component that draws it, and what people may do with it.
-- [Lay out panes](guides/layouts.md): Write the layouts Jali opens on, put panes in tabs and in rows that scroll sideways, and let Jali tidy them when they pile up.
-- [Keep the layout in the URL](guides/url-and-routers.md): Put the layout in the address so links reopen it and Back steps through it, with or without a router.
-- [Unsaved work and pane state](guides/unsaved-work-and-pane-state.md): Ask before a pane's unsaved work is lost, keep what a person expects back, and add a pane's commands to ⌘K.
-- [Commands and keys](guides/commands-and-keys.md): Rebind Jali's keys, share ⌘K and the keyboard with your app, let your content keep the keys it needs, and show the right shortcut.
-- [Theme and words](guides/theming.md): Make Jali look like your app with its tokens and parts, speak your language, and share one theme with Chakni.
-- [Fit Jali into your app](guides/your-app.md): Choose the features you ship, put your own chrome around the panes, run two instances on one page, and let an agent arrange panes.
-- [Test your layouts](guides/testing.md): Test your layouts and pane rules without a browser, by running Jali's actions and reading its state with jali-layout/testing.
-- [Troubleshooting](guides/troubleshooting.md): Fixes for the problems people meet first, and Jali's development warnings.
+- [Find a task](guides/tasks.md): Open a record, save a layout, protect unsaved edits or fix a blank screen.
+- [Define a pane kind](guides/pane-kinds.md): Define what a pane shows, how small it can get and which actions it allows.
+- [Lay out panes](guides/layouts.md): Arrange panes in rows, columns or tabs. Save common arrangements as presets.
+- [Keep the layout in the URL](guides/url-and-routers.md): Share a layout in a link and make Back and Forward work with your router.
+- [Unsaved work and pane state](guides/unsaved-work-and-pane-state.md): Keep a draft, warn before discarding it and add a Save command.
+- [Commands and keys](guides/commands-and-keys.md): Change shortcuts and let editors handle the keys they need.
+- [Theme and words](guides/theming.md): Change colours, icons and labels. Add a dark theme or translate the controls.
+- [Fit Jali into your app](guides/your-app.md): Choose features, add your own controls or run two layouts on one page.
+- [Test your layouts](guides/testing.md): Run actions and check the resulting layout without opening a browser.
+- [Troubleshooting](guides/troubleshooting.md): Find the cause of a blank layout, a broken link or a shortcut that does nothing.
 
 ## Reference
 
-- [jali-layout](reference/core.md): Every function and constant jali-layout exports, with its options, defaults and what it returns.
-- [jali-layout types](reference/core/types.md): Every type jali-layout exports, with its fields, and every instance action: the layout tree, kinds and pages, the instance, the address, commands and keys.
-- [jali-layout/react](reference/react.md): Every component, hook and type jali-layout/react exports, with its props, defaults and what it returns.
-- [Features](reference/features.md): What an instance does beyond laying out panes, each a value from its own entry, so an app ships only what it uses.
-- [jali-layout/testing](reference/testing.md): An instance for tests, keys, and what a rendered pane would report, without the adapter's internals.
-- [Tokens](reference/tokens.md): Every public Jali token, what reads it, its light and dark values, and how the Tailwind bridge maps it.
-- [Parts](reference/parts.md): Every part of Jali you can style, its element, its selector, and the attributes that carry its state.
-- [Commands](reference/commands.md): Every command, its default keys on a Mac and on Windows and Linux, and when it is refused.
+- [jali-layout](reference/core.md): Create a Jali instance, build layouts and control panes from JavaScript.
+- [jali-layout types](reference/core/types.md): Look up action signatures, return values and the fields of each core type.
+- [jali-layout/react](reference/react.md): Look up React components, props, hooks and return types.
+- [Features](reference/features.md): Choose which features to enable and check their imports and options.
+- [jali-layout/testing](reference/testing.md): Create a test instance, simulate input and check what a pane reports.
+- [Tokens](reference/tokens.md): Find a CSS variable, its light and dark values and its Tailwind equivalent.
+- [Parts](reference/parts.md): Find the CSS selectors and state attributes you can use to style each part.
+- [Commands](reference/commands.md): Look up a command ID, its shortcuts and when you can run it.
 
 ## Examples
 
-- [Overview](examples.md): Six real apps built on Jali, each running here: a database browser, a loan review, a market terminal, an audio editor, a trip planner and a network lab.
-- [Data Studio](examples/data-studio.md): A database browser where the person builds the layout: tables, records, related records, SQL queries and charts, each in a pane.
-- [Loan review](examples/loan-review.md): An underwriter works through a queue of mortgage applications, one curated page per application.
-- [Markets](examples/markets.md): A market terminal for shares, bonds, currencies, indices and crypto, laid out as desks.
-- [Studio](examples/studio.md): An audio session editor: a transcript that lights up word by word, a timeline, a mixer and markers, all following one playhead.
-- [Trips](examples/trips.md): A map-first planner for a week in Thailand: the days, each day's stops and travel, hotels to compare, and the budget, around a big map.
-- [Netrunner](examples/netrunner.md): A network lab with the course beside the tools: read packets layer by layer, measure your connection, and learn how it all works.
+- [Overview](examples.md): Try six apps in your browser. Each one shows a different way to arrange panes.
+- [Data Studio](examples/data-studio.md): Browse tables, follow related records and compare query results in panes.
+- [Loan review](examples/loan-review.md): Review a mortgage application with the documents and figures side by side.
+- [Markets](examples/markets.md): Track shares, bonds and currencies across a set of trading desks.
+- [Studio](examples/studio.md): Follow an audio recording across the transcript, timeline and mixer.
+- [Trips](examples/trips.md): Plan a week in Thailand. Compare hotels and check each day’s route on the map.
+- [Netrunner](examples/netrunner.md): Inspect packets and measure a connection as you work through a network lesson.

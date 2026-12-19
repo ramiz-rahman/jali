@@ -9,6 +9,7 @@
  */
 import { createProcessor } from "@mdx-js/mdx";
 import remarkGfm from "remark-gfm";
+import { releaseGuide } from "../release";
 import { frontmatterOf, type PageSource } from "../sources";
 import type { Props } from "./component";
 import { COMPONENTS } from "./components";
@@ -132,6 +133,13 @@ export function mdxToMarkdown(mdx: string, opts: MarkdownOptions = {}): string {
     .trim();
   const link = opts.link;
   return link ? out.replace(/\]\((\/[^)\s]*)\)/g, (_, href: string) => `](${link(href)})`) : out;
+}
+
+/** The online manual tracks development. Keep release links out of the installed manual. */
+export function siteMarkdown(page: PageSource, site: URL | undefined) {
+  const release = releaseGuide(page.path);
+  const md = toMarkdown(page, { link: (href) => new URL(href, site).href });
+  return md.replace("\n\n", `\n\nDevelopment docs · [${release.title}](${release.href})\n\n`);
 }
 
 /** The page as Markdown, under its title and summary. */

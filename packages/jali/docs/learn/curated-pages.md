@@ -1,10 +1,10 @@
 # Curated pages
 
-A designed page about one item, with tabs of views, that the person can read one view at a time or lay out side by side.
+Give one record several views. Show them one at a time or side by side.
 
-A free layout starts empty, or from a preset, and the person builds it. That suits work where the layout is the work: exploring data, comparing records.
+When people explore data, they often decide which records to compare as they go. A free layout lets them open and arrange those records.
 
-Much work is about one item at a time: a customer, a case, a loan application. For that, a page someone designed is better. It shows the right views in the right order, and the person can still lay them out their own way. Jali calls this a curated page. Both run on the same instance. The difference is where the person controls the layout: from the panes in a free layout, from a tab strip on a curated page.
+A loan review has a more predictable structure. Each application needs the same views, such as income, documents and a decision. A **curated page** puts those views in a tab strip. People can read one view or compare several side by side. Both kinds of layout can use the same instance.
 
 > **Note: See one working.** The [Loan review example](../examples/loan-review.md) is a curated page: a queue of applications at the left, the application's header above, and Overview, Application, Borrower, Mortgages, Property and Loan officer as tabs.
 

@@ -1,8 +1,8 @@
 # Installation
 
-Add Jali to a React app with Vite, Next.js or another bundler, render it on the server, and set up TypeScript.
+Add Jali to an existing React app and configure styles, TypeScript and server rendering.
 
-**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+**Unreleased**. The compact, Lite, vanilla, docks and floats entries require the development branch. They are absent from 0.3.1. [Check your version](upgrading.md).
 
 ## Install
 

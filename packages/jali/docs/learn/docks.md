@@ -1,10 +1,10 @@
 # Docks
 
-App-lifetime panes that live at Jali's edges, float over the layout or pop out into their own window, outside the layout tree.
+Keep tools such as an inspector or a console open when you switch layouts.
 
-**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+**Unreleased**. Docks require the development branch. Version 0.3.1 does not include `jali-layout/docks`. [Check your version](../get-started/upgrading.md).
 
-Some panes belong to the whole app rather than to one task's layout: an assistant, an inspector, a scratchpad, a console. Putting them in the [layout tree](../get-started/key-concepts.md#layout-tree) means switching presets closes them, sharing a link sends them along, and narrowing the window folds your work behind them.
+An inspector or a console may need to stay open while someone switches presets. Keep it outside the [layout tree](../get-started/key-concepts.md#layout-tree) so it stays in place and shared links leave it out.
 
 **Docks** are panes of the same [kinds](../get-started/key-concepts.md#kind) (`definePane`) that sit outside the layout tree at Jali's edges (`left`, `right`, `top`, `bottom`), floating over the layout (`float`), or popped out into their own window (`out` with `popOut()`).
 

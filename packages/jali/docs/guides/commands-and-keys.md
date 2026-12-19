@@ -1,8 +1,8 @@
 # Commands and keys
 
-Rebind Jali's keys, share ⌘K and the keyboard with your app, let your content keep the keys it needs, and show the right shortcut.
+Change shortcuts and let editors handle the keys they need.
 
-Every action on panes is a command with an id, such as `pane.close` or `pane.zoom`. A keymap binds ids to keys, and each instance has its own. With the `palette()` feature, ⌘K opens a palette that lists them all.
+Commands have IDs such as `pane.close` and `pane.zoom`. A keymap connects these IDs to shortcuts. Each instance has its own keymap. Enable `palette()` to browse commands with **⌘K** on Mac or **Ctrl+K** on Windows and Linux.
 
 Every key option lives in one group, `createJali({ keyboard })`: `scope`, `keymap`, `prefix`, `reserved`, `platform`, `onInvalid` and `words`.
 

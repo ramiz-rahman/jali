@@ -1,8 +1,8 @@
 # Lay out panes
 
-Write the layouts Jali opens on, put panes in tabs and in rows that scroll sideways, and let Jali tidy them when they pile up.
+Arrange panes in rows, columns or tabs. Save common arrangements as presets.
 
-A layout is where the panes sit: rows, columns and tabs, and the panes in them. This page is everything about shaping it:
+Start with the arrangement that best fits your content.
 
 - [Presets](#start-from-presets): the layouts your app opens on and switches between.
 - [Tabs](#tabs): several panes in one place.

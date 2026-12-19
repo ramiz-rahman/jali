@@ -394,3 +394,61 @@ for (const path of PAGE_TYPES)
       const best = await new AxeBuilder({ page }).withTags(["best-practice"]).analyze();
       expect(said(best.violations)).toEqual([]);
     });
+
+test("the agent index links to working guides and a complete Quickstart", async ({ request }) => {
+  const index = await (await request.get("/llms.txt")).text();
+  expect(index).toContain("node_modules/jali-layout/docs/README.md");
+  const paths = Array.from(index.matchAll(/\]\((https?:\/\/[^)]+)\)/g), ([, url]) => new URL(url))
+    .filter((url) => url.hostname !== "github.com")
+    .map((url) => url.pathname);
+  expect(paths).toEqual(
+    expect.arrayContaining([
+      "/get-started/quickstart.md",
+      "/get-started/coding-agents.md",
+      "/reference/core/types.md",
+      "/guides/tasks.md",
+    ]),
+  );
+  for (const path of paths) {
+    const response = await request.get(path);
+    expect(response.ok(), path).toBe(true);
+    if (path === "/get-started/quickstart.md") {
+      const guide = await response.text();
+      expect(guide).toMatch(
+        /npm create vite[\s\S]+npm install jali-layout[\s\S]+```tsx[\s\S]+```css[\s\S]+npm run dev/,
+      );
+    }
+  }
+});
+
+test("readers and agents can find the same release guide from development docs", async ({
+  page,
+}) => {
+  for (const [path, file] of [
+    ["/get-started/quickstart", "get-started/quickstart.md"],
+    ["/guides/tasks", "README.md"],
+    ["/learn/docks", "README.md"],
+  ] as const) {
+    await page.goto(path);
+    const release = page.locator(".page-eyebrow a");
+    const href = await release.getAttribute("href");
+    expect(href).toContain("/packages/jali/docs/" + file);
+    const md = await (await page.request.get(path + ".md")).text();
+    expect(md).toContain("Development docs");
+    expect(md).toContain("](" + href + ")");
+  }
+});
+
+test("task links lead to existing pages and sections", async ({ page }) => {
+  await page.goto("/guides/tasks");
+  const links = await page
+    .locator(".article .prose a[href^='/']")
+    .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")!));
+  expect(links.length).toBeGreaterThan(10);
+  for (const href of new Set(links)) {
+    const response = await page.request.get(href);
+    expect(response.ok(), href).toBe(true);
+    const hash = href.split("#")[1];
+    if (hash) expect(await response.text(), href).toContain('id="' + hash + '"');
+  }
+});

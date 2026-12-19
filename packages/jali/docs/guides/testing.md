@@ -1,8 +1,8 @@
 # Test your layouts
 
-Test your layouts and pane rules without a browser, by running Jali's actions and reading its state with jali-layout/testing.
+Run actions and check the resulting layout without opening a browser.
 
-Most of what Jali does lives in the instance, not in your components. So most of it can be tested without rendering anything: make an instance, run actions on it, and read its state. This guide uses Vitest; any test runner works the same way. The test below runs in Jali's own docs suite, so it passes as written.
+Create a test instance, run an action and check the result. You can test layout rules this way without mounting React. The example uses Vitest and runs in the docs test suite.
 
 ## An instance for tests
 

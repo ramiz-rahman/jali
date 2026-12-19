@@ -1,8 +1,8 @@
 # jali-layout types
 
-Every type jali-layout exports, with its fields, and every instance action: the layout tree, kinds and pages, the instance, the address, commands and keys.
+Look up action signatures, return values and the fields of each core type.
 
-**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+**Unreleased**. The development branch adds docks, floating panes and the outer `inset` option. [Check your version](../../get-started/upgrading.md).
 
 Import any of these with `import type { … } from "jali-layout";`. Functions that use them are on [jali-layout](../core.md).
 

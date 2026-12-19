@@ -1,8 +1,8 @@
 # Accessibility
 
-What Jali guarantees for keyboard, screen reader and forced-colours users, the keys it uses, and what your panes still have to do.
+Learn how focus moves between panes and what to check inside each pane.
 
-Jali builds its own accessible parts, with no dependencies, and tests them in a real browser on every change. This page says what it does for you and what is left to your panes' content.
+Jali handles keyboard navigation and focus between panes. Your components control what happens inside them. Test both together with the keyboard and a screen reader.
 
 ## What Jali guarantees
 

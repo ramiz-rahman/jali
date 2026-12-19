@@ -11,6 +11,10 @@
     font: 500 14px/20px var(--d-font);
     color: var(--jali-accent);
   }
+  .page-eyebrow a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
   .page-title {
     font: 600 36px/44px var(--d-font-display);
     letter-spacing: -0.024em;

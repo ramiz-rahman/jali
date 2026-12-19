@@ -1,10 +1,10 @@
 # Tokens
 
-Every public Jali token, what reads it, its light and dark values, and how the Tailwind bridge maps it.
+Find a CSS variable, its light and dark values and its Tailwind equivalent.
 
-**Unreleased** — the docks and Lite entries and the outer `inset` option require the development branch.
+**Unreleased**. Dock tokens require the development branch. [Check your version](../get-started/upgrading.md).
 
-Jali's styles read only `--jali-*` custom properties, called tokens. To retheme, set any of them on `:root` or on part of the page. The derived tokens follow the accent.
+Set a `--jali-*` variable on `:root` to change the whole page or on a container to change just that area. Changing the accent also updates the colours derived from it.
 
 ```css
 /* The whole page */

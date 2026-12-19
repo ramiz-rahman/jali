@@ -1,8 +1,8 @@
 # Troubleshooting
 
-Fixes for the problems people meet first, and Jali's development warnings.
+Find the cause of a blank layout, a broken link or a shortcut that does nothing.
 
-Each problem below starts with what you see, then says why and how to fix it. Questions to ask before choosing Jali (server rendering, other frameworks, stability) are on [Why Jali](../get-started/why-jali.md#before-you-choose); its size is under [What it costs](../get-started/why-jali.md#what-it-costs). Jali's own messages start with `Jali:`, and the development-only ones are left out of production builds.
+Start with the symptom you see. If an import fails, [check your installed version](../get-started/upgrading.md) first. For browser support and bundle size, see [Why Jali](../get-started/why-jali.md).
 
 ## Nothing shows, or every pane is collapsed
 
