@@ -48,6 +48,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // its slow-echo backstop and J107 live in DocksLayer, so only `+docks` React grew (31.5 -> 32.1 shipped, budget 32.5).
 const BUDGETS = {
   lite: { core: 8.9, react: 3.1, css: 0.8, phosphor: 0 },
+  compact: { core: 58.6, react: 1.3, css: 0.5, phosphor: 0 },
   persisted: { core: 64.1, react: 26.9, css: 6.8, phosphor: 0 },
   bare: { core: 63.6, react: 26.9, css: 6.8, phosphor: 0 },
   minimal: { core: 68.3, react: 27, css: 6.8, phosphor: 0 },
@@ -70,6 +71,7 @@ const BUDGETS = {
 // What each feature brings, by source file: no scenario without the feature may ship any of it (more than a stray
 // mapping's few bytes). Words live in one file, one export per feature, so they are checked by scenario too.
 const FEATURE_FILES = {
+  compact: ["jali/src/compact/Root.tsx"],
   lite: ["jali/src/lite/Root.tsx", "jali/src/lite/preferences.ts", "jali/src/lite/keys.ts"],
   url: [
     "core/src/url/arrive.ts",
@@ -165,7 +167,17 @@ const SCENARIOS = {
   },
   // The floor: one kind, a starting layout, no feature, no curated page, no launcher.
   bare: { entry: "bare.tsx", budget: BUDGETS.bare, mustNotShip: without() },
-  compact: { entry: "compact.tsx", budget: {}, mustNotShip: without("persist") },
+  compact: {
+    entry: "../../examples/data-studio/src/compact.tsx",
+    budget: BUDGETS.compact,
+    mustNotShip: [
+      ...without("persist", "compact"),
+      "react/src/JaliRoot.tsx",
+      "react/src/icons/default-paths.ts",
+      "react/src/pane/PaneMenu.tsx",
+      "react/src/pane/HeaderActions.tsx",
+    ],
+  },
   persisted: { entry: "persisted.tsx", budget: BUDGETS.persisted, mustNotShip: without("persist") },
   // examples/minimal without its fonts: the floor and the address (`urlSync()`).
   minimal: { entry: "minimal.tsx", budget: BUDGETS.minimal, mustNotShip: without("url") },
@@ -173,7 +185,7 @@ const SCENARIOS = {
   full: {
     entry: "full.tsx",
     budget: BUDGETS.full,
-    mustNotShip: [...DEV_ONLY, ...FEATURE_FILES.lite],
+    mustNotShip: [...DEV_ONLY, ...FEATURE_FILES.lite, ...FEATURE_FILES.compact],
   },
   // examples/own-icons: the host's own icon for every name, with defaultFeatures()'s features and rename.
   "own-icons": {
@@ -420,7 +432,7 @@ if (asJson) {
   }
   if (Object.keys(peers).length) {
     const rows = [
-      ...["bare", "lite", "persisted", "minimal", "full"]
+      ...["bare", "lite", "compact", "persisted", "minimal", "full"]
         .filter((n) => results[n])
         .map((n) => [`Jali ${n}`, "", ...jaliShare(results[n])]),
       ...Object.values(peers).map((p) => [p.label, p.version, ...peerShare(p)]),

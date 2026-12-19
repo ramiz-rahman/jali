@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Compact editors · Jali</title>
+    <style>
+      body {
+        margin: 0;
+        background: #f4f8fa;
+        color: #143141;
+        font: 1rem/1.5 system-ui;
+      }
+      main {
+        height: 100dvh;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        padding: 12px;
+        box-sizing: border-box;
+      }
+      h1,
+      h2 {
+        font-size: 1.25rem;
+        margin: 0 0 12px;
+      }
+      article {
+        padding: 16px;
+      }
+      button,
+      textarea {
+        font: inherit;
+        padding: 6px 12px;
+        margin: 2px;
+        background: white;
+        color: inherit;
+        border: 1px solid #506879;
+        border-radius: 6px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button[aria-pressed="true"] {
+        background: #164c54;
+        color: white;
+      }
+      section {
+        border-radius: 8px;
+        background: white;
+      }
+      textarea {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        height: 12rem;
+        margin: 0 0 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Compact editors</h1>
+      <div id="root"></div>
+    </main>
+    <script type="module" src="./src/compact.tsx"></script>
+  </body>
+</html>

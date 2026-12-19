@@ -11,6 +11,7 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: {
+        compact: resolve(__dirname, "compact.html"),
         agents: resolve(__dirname, "agents.html"),
         vanilla: resolve(__dirname, "vanilla.html"),
         studio: resolve(__dirname, "index.html"),

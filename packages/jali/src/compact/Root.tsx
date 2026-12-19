@@ -21,7 +21,7 @@ const useMount = typeof window === "undefined" ? useEffect : useLayoutEffect;
 export function CompactRoot({ jali, label, children }: CompactProps) {
   const desk = useRef<HTMLDivElement>(null);
   const store = storeOf(jali);
-  const { view } = useSyncExternalStore(store.subscribe, store.get, store.get);
+  const { view, announcement, dir } = useSyncExternalStore(store.subscribe, store.get, store.get);
   const list = jali.model().panes;
   const focused = useRef(view.focused);
   useMount(() => {
@@ -48,7 +48,10 @@ export function CompactRoot({ jali, label, children }: CompactProps) {
   };
   const domId = (id: string) => paneDomId(store.dom.id, id);
   return (
-    <div className="jali-compact">
+    <div className="jali-compact" dir={dir}>
+      <span role="status">
+        <span key={announcement.seq}>{announcement.text}</span>
+      </span>
       <div role="toolbar" aria-label={label}>
         {list.map(({ id, title, focused }, i) => (
           <button
@@ -64,7 +67,8 @@ export function CompactRoot({ jali, label, children }: CompactProps) {
             onKeyDown={(event) => {
               if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
               event.preventDefault();
-              const next = (i + (event.key === "ArrowRight" ? 1 : -1) + list.length) % list.length;
+              const forward = (event.key === "ArrowRight") !== (dir === "rtl");
+              const next = (i + (forward ? 1 : -1) + list.length) % list.length;
               activate(list[next]!.id);
               (event.currentTarget.parentElement!.children[next] as HTMLElement).focus();
             }}
