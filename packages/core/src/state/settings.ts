@@ -44,7 +44,11 @@ const EXPECTED: { [K in keyof Settings]: string } = {
 };
 
 const showValue = (v: unknown) =>
-  typeof v === "number" && !Number.isFinite(v) ? String(v) : JSON.stringify(v);
+  typeof v === "string"
+    ? JSON.stringify(v)
+    : v !== null && typeof v === "object"
+      ? "[object]"
+      : String(v);
 
 /** Invalid fields in the app's `createJali({ settings })` defaults (development only; production drops the caller). */
 export function invalidSettings(defaults: Partial<Settings> | undefined): string[] {

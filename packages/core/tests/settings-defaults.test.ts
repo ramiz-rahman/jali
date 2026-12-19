@@ -70,10 +70,37 @@ describe("default settings", () => {
     });
     const messages: string[] = errors.mock.calls.map((c: unknown[]) => String(c[0]));
     expect(messages).toHaveLength(4);
-    expect(messages.some((m) => /J014:.*settings\.paneCap is a whole number from 1 to 64, not 200; using 8/.test(m))).toBe(true);
-    expect(messages.some((m) => /J014:.*settings\.theme is "system", "light" or "dark", not "sepia"; using "system"/.test(m))).toBe(true);
-    expect(messages.some((m) => /J014:.*settings\.centreDrop is "swap" or "tab", not "merge"; using "swap"/.test(m))).toBe(true);
-    expect(messages.some((m) => /J014:.*settings\.boundary is "tint" or "none", not "border"; using "tint"/.test(m))).toBe(true);
+    expect(
+      messages.some((m) =>
+        /J014:.*settings\.paneCap is a whole number from 1 to 64, not 200; using 8/.test(m),
+      ),
+    ).toBe(true);
+    expect(
+      messages.some((m) =>
+        /J014:.*settings\.theme is "system", "light" or "dark", not "sepia"; using "system"/.test(
+          m,
+        ),
+      ),
+    ).toBe(true);
+    expect(
+      messages.some((m) =>
+        /J014:.*settings\.centreDrop is "swap" or "tab", not "merge"; using "swap"/.test(m),
+      ),
+    ).toBe(true);
+    expect(
+      messages.some((m) =>
+        /J014:.*settings\.boundary is "tint" or "none", not "border"; using "tint"/.test(m),
+      ),
+    ).toBe(true);
+  });
+
+  it("can report bigint and circular settings without throwing", () => {
+    errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    const jali = make(memoryStorage(), { paneCap: 8n as never, theme: circular as never });
+    expect(jali.get().settings).toMatchObject({ paneCap: 8, theme: "system" });
+    expect(errors).toHaveBeenCalledTimes(2);
   });
 
   it.each([0, -1, 1.5, NaN, Infinity])("reports invalid paneCap %s in development", (paneCap) => {
