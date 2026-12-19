@@ -38,11 +38,11 @@ test("compact follows changes to the surrounding reading direction", async ({ pa
   const detail = tools.getByRole("button", { name: "Detail" });
   const x = async (name: string) => (await page.getByRole("region", { name }).boundingBox())!.x;
   await expect(first).toBeVisible();
-  await page.locator("main").evaluate((el) => (el.dir = "rtl"));
+  await page.locator("main").evaluate((el) => el.setAttribute("dir", "rtl"));
   await expect.poll(async () => (await x("List")) > (await x("Detail"))).toBe(true);
   await first.press("ArrowLeft");
   await expect(detail).toBeFocused();
-  await page.locator("main").evaluate((el) => (el.dir = "ltr"));
+  await page.locator("main").evaluate((el) => el.setAttribute("dir", "ltr"));
   await expect.poll(async () => (await x("List")) < (await x("Detail"))).toBe(true);
   await detail.press("ArrowLeft");
   await expect(first).toBeFocused();
