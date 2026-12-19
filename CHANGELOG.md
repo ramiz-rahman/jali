@@ -12,6 +12,8 @@ A pull request that changes something people will notice adds a line under **Unr
 
 - Jump to waiting panes and errors with ⌘K ⌘J or `jali.actions.focusNext({ activity: "needs-you" })` (#147).
 
+- `CompactRoot` renders a persistent React workspace with a pane toolbar and app-supplied controls (#145).
+
 - `popOut()` opens several panes independently and supports ordinary browser windows on Firefox and Safari (#144).
 
 - **Jali Lite** adds `jali-layout/lite` and `jali-layout/lite.css` for fixed panes with resizable splits, adaptive tabs, keyboard controls and optional local layout preferences (#145).

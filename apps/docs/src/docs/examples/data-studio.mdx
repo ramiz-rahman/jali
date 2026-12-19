@@ -22,6 +22,14 @@ Each link opens Data Studio in the state that shows it, so you can try it at onc
 
 <ExampleRun id="data-studio" />
 
+## Compact editors
+
+[Open Compact editors](/apps/data-studio/compact.html) to try a small React workspace. Open editor 3, switch to another editor with the toolbar arrows, then reload. The layout is saved on this device. Draft text lasts until reload.
+
+In development, import `CompactRoot` from `jali-layout/compact` and load `jali-layout/compact.css`. Give its parent a height. Pass the instance as `jali`, name the toolbar with `label`, and pass a child function that returns React content for each pane. Use the pane’s `ref` to choose the content and its `id` for actions. Hidden panes stay mounted. To reset local state when the object changes, give the content a React key based on the object’s identity.
+
+The app supplies controls for actions such as opening and closing panes. Use `JaliRoot` when you need Jali’s menus, dialogs, dividers, drag and drop, docks or pane hooks. See [the example source](https://github.com/ramiz-rahman/jali/blob/master/examples/data-studio/src/compact.tsx).
+
 ## A framework-free workspace
 
 [Open Field notes](/apps/data-studio/vanilla.html) to try three editable notes without React. F6 and Shift+F6 move between visible notes. Use the arrow keys on the note toolbar to reveal a folded note. Open another note, copy the address or use Back to restore the previous layout. The address contains the arrangement and note IDs. Draft text stays in memory until reload.

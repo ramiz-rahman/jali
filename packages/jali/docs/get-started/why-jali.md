@@ -56,20 +56,23 @@ These measurements use the development branch. **Unreleased** features include L
 
 For a list, a detail pane and two editor tabs, [Lite](quickstart.md#fixed-panes-with-lite) ships **11.3 KiB of JavaScript** and **0.7 KiB of CSS**. The panes are fixed. People can switch tabs and resize splits. Lite remembers sizes and tab choices on this device.
 
-The full instance with `persistLayout()` ships **90.6 KiB of JavaScript** and **6.6 KiB of CSS** for the same arrangement. It also lets people open, close and rearrange panes.
+[Compact editors](https://jali.ramizrahman.com/apps/data-studio/compact.html) uses the full `createJali` instance with `persistLayout()` and the unreleased `CompactRoot` renderer. It ships **59.0 KiB of JavaScript** and **0.4 KiB of CSS**. People can switch panes in a toolbar. The app supplies controls to open and close editors.
+
+The same arrangement with `JaliRoot` and `persistLayout()` ships **90.7 KiB of JavaScript** and **6.6 KiB of CSS**. Choose it for built-in headers, menus, draggable dividers and drag-and-drop rearrangement.
 
 The React parts column counts Jali’s adapter. React itself, React DOM and the app’s own code are excluded.
 
 | What the app uses | Core | React parts | Styles |
 | --- | --- | --- | --- |
 | Fixed panes with `LiteRoot` | 8.4 KiB | 3.0 KiB | 0.7 KiB |
-| One kind of pane, no optional features | 63.4 KiB | 26.6 KiB | 6.6 KiB |
-| Three panes with editor tabs and `persistLayout()` | 63.9 KiB | 26.6 KiB | 6.6 KiB |
-| One kind of pane with `defaultFeatures()` | 69.9 KiB | 29.3 KiB | 7.4 KiB |
-| An instance without React | 57.2 KiB | | |
+| One kind of pane, no optional features | 63.5 KiB | 26.8 KiB | 6.6 KiB |
+| Three panes with editor tabs, `CompactRoot` and `persistLayout()` | 58.1 KiB | 1.0 KiB | 0.4 KiB |
+| Three panes with editor tabs, `JaliRoot` and `persistLayout()` | 64.0 KiB | 26.8 KiB | 6.6 KiB |
+| One kind of pane with `defaultFeatures()` | 69.9 KiB | 29.4 KiB | 7.4 KiB |
+| An instance without React | 57.3 KiB | | |
 | Layout builders, open, close, fit and serialisation | 12.1 KiB | | |
 
-We ran `pnpm size` on 17 December 2026. It minifies production builds and measures each part with gzip. Figures are rounded separately (1 KiB is 1,024 bytes). See [Features](../guides/your-app.md#choose-features) for the cost of each option.
+We ran `pnpm size` on 19 December 2026 with the compact renderer added to revision `9fcfff60`. It minifies production builds and measures each part with gzip. Figures are rounded separately (1 KiB is 1,024 bytes). See [Features](../guides/your-app.md#choose-features) for the cost of each option.
 
 ## Before you choose
 

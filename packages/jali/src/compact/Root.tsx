@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import {
+  useId,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import {
   storeOf,
   keepPaneFocus,
@@ -24,9 +32,13 @@ export function CompactRoot({ jali, label, children }: CompactProps) {
   const { view, announcement, dir } = useSyncExternalStore(store.subscribe, store.get, store.get);
   const list = jali.model().panes;
   const focused = useRef(view.focused);
+  const uid = useId();
+  const scope = store.dom.id === "jali" ? "jali-" + uid.replace(/[^\w-]/g, "") : store.dom.id;
   useMount(() => {
     const el = desk.current!;
     const previous = store.dom.port;
+    const base = store.dom.id;
+    store.dom.id = scope;
     store.dom.use({ ...previous, inPane: (node) => el.contains(node) });
     store.dom.attach(el);
     focused.current = store.get().view.focused;
@@ -37,8 +49,9 @@ export function CompactRoot({ jali, label, children }: CompactProps) {
       stop();
       store.dom.attach(null);
       store.dom.use(previous);
+      store.dom.id = base;
     };
-  }, [store, jali]);
+  }, [store, jali, scope]);
   useMount(() => {
     if (focused.current !== view.focused) keepPaneFocus(store.dom, view.focused);
     focused.current = view.focused;
@@ -54,7 +67,7 @@ export function CompactRoot({ jali, label, children }: CompactProps) {
       store.holdFocus(held);
     }
   };
-  const domId = (id: string) => paneDomId(store.dom.id, id);
+  const domId = (id: string) => paneDomId(scope, id);
   return (
     <div className="jali-compact" dir={dir}>
       <span role="status">
@@ -69,7 +82,7 @@ export function CompactRoot({ jali, label, children }: CompactProps) {
             aria-pressed={focused}
             tabIndex={focused ? 0 : -1}
             onClick={() => {
-              activate(id);
+              flushSync(() => activate(id));
               store.dom.pane(id)?.focus();
             }}
             onKeyDown={(event) => {

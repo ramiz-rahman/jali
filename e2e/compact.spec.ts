@@ -14,6 +14,7 @@ test("compact uses the instance to reveal, open, restore and close editors", asy
   await tab("List").click();
   await expect(editor).toBeHidden();
   await tab("Editor 2").click();
+  await expect(page.getByRole("region", { name: "Editor 2" })).toBeFocused();
   await expect(editor).toHaveValue("Keep this draft");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 1440, height: 820 });
