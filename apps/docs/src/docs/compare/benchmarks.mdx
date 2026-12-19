@@ -1,0 +1,69 @@
+---
+title: React layout benchmarks
+summary: Compare the download size and resize cost of Jali, Dockview, FlexLayout, Golden Layout, React Mosaic and React Resizable Panels.
+layout: wide
+---
+
+import { Results } from "../../compare/Results";
+import css from "../../samples/compare/app.css?raw";
+import base from "../../samples/compare/base.jsx?raw";
+
+How much does it cost to put two editable notes side by side? We built the same small React app six ways and measured each published package on 19 December 2026.
+
+**React Resizable Panels had the smallest download** at 17.7 KiB above the React baseline. Jali 0.3.1 added 101.5 KiB and had the highest median resize time in this test. For a fixed pair of editors, start with a simple splitter.
+
+## Results
+
+Choose a metric to compare all six builds. Smaller values mean fewer bytes, less main-thread work or fewer elements. The table shows all three, including the range of resize times.
+
+<Results />
+
+[Download the raw JSON](/layout-benchmark.json) or [inspect the benchmark runner](https://github.com/ramiz-rahman/jali/tree/master/tooling/compare).
+
+React Mosaic and React Resizable Panels had the lowest median task times. Their ranges overlap. A small difference in one run is a poor reason to choose between them.
+
+## What we measured
+
+- **Download.** We built each example with esbuild 0.25.12 in production mode and minified the output. We compressed the JavaScript and CSS separately with gzip level 9. We subtracted the compressed JS of the plain React app below. CSS includes imported themes and inlined images. The shared page styles are excluded. Totals use unrounded bytes. One KiB is 1,024 bytes.
+- **Resize.** We started at 1,440 × 900 pixels, then changed the width to 1,000, 1,280 and 1,440 pixels twice. We waited two animation frames after each change. Each sample is Chrome’s total main-thread task time across those six changes, measured with the DevTools `TaskDuration` counter. It includes browser automation overhead. It does not measure frame rate or time spent waiting for frames.
+- **Elements.** We counted the HTML and SVG elements inside `#root` before resizing. This gives a sense of how much UI each example creates. It does not tell you how much memory it uses.
+
+We used an Apple M4 on macOS, headless Chrome 159.0.8154.110, Node.js 26.15.1 and React 19.3.1. We discarded one warm-up round, rotated the starting library and took the median of seven fresh pages per library. We checked that both editors were visible side by side and shrank at the narrower width.
+
+## What this leaves out
+
+Each app renders two text areas. Some libraries also render tabs, menus and docking controls. React Resizable Panels uses its basic `Group` here. Its `Workspace` would be a different test. Jali uses `JaliRoot` with the base stylesheet and no optional features.
+
+The window stays wide enough for both editors. This test says nothing about folding on a phone, dragging a divider, initial load time, dozens of panes or the cost of rendering your own data. It covers the published packages in the table. Development builds can differ.
+
+## Run it yourself
+
+Use a checkout containing this page, Node.js 26, npm and Google Chrome. From the repository root, run these commands.
+
+```sh
+cd tooling/compare
+npm ci --ignore-scripts
+node measure.mjs
+```
+
+Open `results.json` in that folder. It contains the package versions, browser, CPU, compressed byte counts and every sample. Compare runs on the same machine with other applications idle. The timings will vary.
+
+### Shared page styles
+
+Each app starts with an empty `<div id="root"></div>` and these styles. In a Vite app, replace the starter CSS with this file and load it from `index.html` using `<link rel="stylesheet" href="/src/app.css" />`.
+
+<Code code={css} lang="css" filename="app.css" />
+
+### Plain React baseline
+
+<Code code={base} lang="jsx" filename="base.jsx" />
+
+## Choose a library
+
+- [Dockview](/compare/dockview) for docking tools around an editor.
+- [React Resizable Panels](/compare/react-resizable-panels) for a resizable split.
+- [FlexLayout](/compare/flexlayout) for a model of tabsets and borders.
+- [Golden Layout](/compare/golden-layout) for a layout that hosts components outside React.
+- [React Mosaic](/compare/react-mosaic) for a tiling tree you can control from React.
+
+For Jali’s approach, [try the same split](/recipes/resizable-panels) and [see how panes fold](/recipes/responsive-panes).

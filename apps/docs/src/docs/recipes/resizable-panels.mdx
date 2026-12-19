@@ -1,0 +1,35 @@
+---
+title: Build resizable panels in React
+summary: Put two editors side by side, drag the divider and check what happens in a narrow window.
+---
+
+import main from "../../samples/compare/jali.jsx?raw";
+import css from "../../samples/compare/app.css?raw";
+
+Use a `row` for a horizontal split. Jali puts a draggable divider between the two panes. You only need one pane definition because both editors do the same job.
+
+## Start a React project
+
+Use the JavaScript version of the Vite React starter for this example. If you already have an app, install Jali in it and keep your own entry point.
+
+```sh
+npm create vite@latest split-view -- --template react
+cd split-view
+npm install jali-layout@0.3.1
+```
+
+Replace `src/main.jsx` with the code below and add `import "./app.css";` at the top. Create `src/app.css` alongside it.
+
+<Code code={main} lang="jsx" filename="src/main.jsx" />
+
+<Code code={css} lang="css" filename="src/app.css" />
+
+## Check the split
+
+Run `npm run dev` and open the address Vite prints. Type a sentence in Draft and drag the divider. Both editors should change width. Narrow the window until one editor folds into a tab, then widen it. Your sentence should still be there.
+
+If the editors are blank or too short, inspect the height of `#root`. Jali needs a container with space to fill. In a page with a toolbar, give the layout the remaining height.
+
+## Choose the right amount of UI
+
+For a permanent sidebar and a content area, [compare a simpler splitter](/compare/react-resizable-panels). If you want to open files as you work, [add a file list and tabs](/recipes/editor-layout). For a vertical split, replace `row` with `column` in the import and the layout.

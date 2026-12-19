@@ -16,6 +16,10 @@ Most layout libraries give people a docking surface: drag tabs and groups anywhe
 - **Typed refusals.** Every action returns what happened, or why it didn't (`{ ok: false, reason: "unsaved" }`). Nothing throws at a person's click.
 - **A framework-free core.** The layout, fitting, actions and keys are plain TypeScript with no dependencies. React is one adapter.
 
+## Compare the same app
+
+[See the measured cost of two editors](../compare/benchmarks.md), download the data or run the test yourself. For code and trade-offs, compare Jali with [Dockview](../compare/dockview.md), [React Resizable Panels](../compare/react-resizable-panels.md), [FlexLayout](../compare/flexlayout.md), [Golden Layout](../compare/golden-layout.md) or [React Mosaic](../compare/react-mosaic.md).
+
 ## At a glance
 
 | | Jali | dockview | FlexLayout | react-mosaic | Golden Layout | react-resizable-panels Workspace |

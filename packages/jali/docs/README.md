@@ -39,6 +39,23 @@ Generated from the docs site by tooling/agent-docs.mjs.
 - [Test your layouts](guides/testing.md): Run actions and check the resulting layout without opening a browser.
 - [Troubleshooting](guides/troubleshooting.md): Find the cause of a blank layout, a broken link or a shortcut that does nothing.
 
+## Recipes
+
+- [Resizable panels](recipes/resizable-panels.md): Put two editors side by side, drag the divider and check what happens in a narrow window.
+- [Editor layout](recipes/editor-layout.md): Put files on the left, editor tabs on the right and a terminal below the editors.
+- [Keep a draft](recipes/preserve-state.md): Decide which values belong in component state, which should survive reload and when to warn before closing.
+- [Responsive panes](recipes/responsive-panes.md): Set minimum widths from the content, test folding and restore the split without tracking screen breakpoints.
+- [Save a dashboard](recipes/save-dashboard.md): Restore a dashboard on this device, share pane sizes in a link and check which layout opens first.
+
+## Compare
+
+- [Benchmarks](compare/benchmarks.md): Compare the download size and resize cost of Jali, Dockview, FlexLayout, Golden Layout, React Mosaic and React Resizable Panels.
+- [Jali vs Dockview](compare/dockview.md): Choose between a docking API for an editor and a layout that adapts as people open more records.
+- [Jali vs React Resizable Panels](compare/react-resizable-panels.md): Decide whether two adjustable panels need a splitter, a docking layout or automatic folding.
+- [Jali vs FlexLayout](compare/flexlayout.md): Compare a React docking model with a layout built from typed records and links.
+- [Jali vs Golden Layout](compare/golden-layout.md): Compare mounting components in a browser container with defining React pane kinds.
+- [Jali vs React Mosaic](compare/react-mosaic.md): Compare a tiling tree in React with panes that respond to the available space.
+
 ## Reference
 
 - [jali-layout](reference/core.md): Create a Jali instance, build layouts and control panes from JavaScript.
