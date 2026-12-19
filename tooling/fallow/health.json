@@ -27,9 +27,6 @@
       }
     },
     "apps/docs/src/client/search.tsx": {
-      "complexity_critical": {
-        "count": 1
-      },
       "crap_critical": {
         "count": 1
       },
@@ -38,7 +35,7 @@
       }
     },
     "apps/docs/src/examples/showcase.client.ts": {
-      "crap_critical": {
+      "crap_high": {
         "count": 1
       }
     },
@@ -50,21 +47,6 @@
         "count": 1
       },
       "crap_moderate": {
-        "count": 1
-      }
-    },
-    "apps/docs/src/live/figures/Spotlight.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/docs/src/live/figures/TreeView.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "apps/docs/src/live/hero/Hero.tsx": {
-      "complexity_moderate": {
         "count": 1
       }
     },
@@ -89,11 +71,6 @@
     "apps/docs/src/live/tree/LayoutMap.tsx": {
       "crap_moderate": {
         "count": 2
-      }
-    },
-    "apps/docs/src/reference/Entry.tsx": {
-      "complexity_moderate": {
-        "count": 1
       }
     },
     "apps/docs/src/reference/Tokens.tsx": {
@@ -218,9 +195,6 @@
       }
     },
     "examples/data-studio/src/panes/kinds/chart.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
       "crap_high": {
         "count": 1
       }
@@ -228,11 +202,6 @@
     "examples/data-studio/src/panes/kinds/launcher.tsx": {
       "crap_moderate": {
         "count": 2
-      }
-    },
-    "examples/data-studio/src/panes/kinds/query.tsx": {
-      "complexity_critical": {
-        "count": 1
       }
     },
     "examples/loan-review/src/data/generate.ts": {
@@ -280,22 +249,9 @@
         "count": 1
       }
     },
-    "examples/markets/src/panes/chart/Plot.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
     "examples/markets/src/panes/chart/index.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
       "crap_high": {
         "count": 2
-      }
-    },
-    "examples/markets/src/panes/quote/index.tsx": {
-      "complexity_moderate": {
-        "count": 1
       }
     },
     "examples/markets/src/shell/App.tsx": {
@@ -559,9 +515,6 @@
       }
     },
     "examples/netrunner/src/panes/bytes/matrix.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      },
       "crap_moderate": {
         "count": 1
       }
@@ -591,12 +544,12 @@
       }
     },
     "examples/netrunner/src/panes/devices/map.tsx": {
-      "complexity_high": {
+      "complexity_moderate": {
         "count": 1
       }
     },
     "examples/netrunner/src/panes/devices/readout.tsx": {
-      "complexity_critical": {
+      "complexity_high": {
         "count": 1
       },
       "crap_high": {
@@ -605,9 +558,12 @@
     },
     "examples/netrunner/src/panes/ladder/diagram.tsx": {
       "complexity_critical": {
-        "count": 2
+        "count": 1
       },
       "complexity_high": {
+        "count": 1
+      },
+      "complexity_moderate": {
         "count": 1
       },
       "crap_critical": {
@@ -621,15 +577,7 @@
       }
     },
     "examples/netrunner/src/panes/ladder/index.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
       "crap_high": {
-        "count": 1
-      }
-    },
-    "examples/netrunner/src/panes/ladder/wire.tsx": {
-      "complexity_moderate": {
         "count": 1
       }
     },
@@ -676,10 +624,10 @@
       }
     },
     "examples/netrunner/src/panes/packets/timeline.tsx": {
-      "complexity_critical": {
+      "complexity_high": {
         "count": 1
       },
-      "crap_critical": {
+      "crap_high": {
         "count": 1
       }
     },
@@ -696,7 +644,10 @@
         "count": 2
       },
       "complexity_high": {
-        "count": 2
+        "count": 1
+      },
+      "complexity_moderate": {
+        "count": 1
       },
       "crap_critical": {
         "count": 2
@@ -744,17 +695,11 @@
       }
     },
     "examples/netrunner/src/panes/scans/index.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
+      "crap_moderate": {
         "count": 1
       }
     },
     "examples/netrunner/src/panes/scans/recipe.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      },
       "crap_moderate": {
         "count": 1
       }
@@ -783,13 +728,8 @@
         "count": 1
       }
     },
-    "examples/netrunner/src/panes/wifi/tuner-readout.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
     "examples/netrunner/src/panes/wifi/tuner.tsx": {
-      "complexity_critical": {
+      "complexity_high": {
         "count": 1
       }
     },
@@ -889,17 +829,11 @@
       }
     },
     "examples/shared/src/data/entities.ts": {
-      "crap_high": {
-        "count": 1
-      },
       "crap_moderate": {
-        "count": 1
+        "count": 2
       }
     },
     "examples/shared/src/panes/grid/Grid.tsx": {
-      "complexity_moderate": {
-        "count": 1
-      },
       "crap_moderate": {
         "count": 2
       }
@@ -909,13 +843,8 @@
         "count": 1
       }
     },
-    "examples/shared/src/panes/kinds/table.tsx": {
-      "complexity_high": {
-        "count": 1
-      }
-    },
     "examples/shared/src/shell/StatusLine.tsx": {
-      "crap_critical": {
+      "crap_moderate": {
         "count": 1
       }
     },
@@ -961,15 +890,7 @@
       }
     },
     "examples/studio/src/panes/clip/index.tsx": {
-      "complexity_critical": {
-        "count": 1
-      },
-      "crap_critical": {
-        "count": 1
-      }
-    },
-    "examples/studio/src/panes/library/Cartridge.tsx": {
-      "complexity_moderate": {
+      "crap_high": {
         "count": 1
       }
     },
@@ -992,10 +913,7 @@
       }
     },
     "examples/studio/src/panes/transcript/index.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
+      "crap_moderate": {
         "count": 1
       }
     },
@@ -1021,15 +939,12 @@
       }
     },
     "examples/trips/src/panes/map/controller.ts": {
-      "crap_high": {
+      "crap_moderate": {
         "count": 1
       }
     },
     "examples/trips/src/panes/map/map.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
+      "crap_moderate": {
         "count": 1
       }
     },
@@ -1039,9 +954,6 @@
       }
     },
     "examples/trips/src/panes/place/place.tsx": {
-      "complexity_high": {
-        "count": 1
-      },
       "crap_high": {
         "count": 1
       }
@@ -1214,11 +1126,6 @@
     },
     "packages/react/src/pane/HeaderActions.tsx": {
       "crap_moderate": {
-        "count": 1
-      }
-    },
-    "packages/react/src/pane/PaneBody.tsx": {
-      "complexity_moderate": {
         "count": 1
       }
     },

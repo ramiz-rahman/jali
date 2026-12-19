@@ -236,8 +236,8 @@ describe("properties", () => {
   beforeAll(() => void vi.useFakeTimers());
   afterAll(() => void vi.useRealTimers());
 
-  it("every action leaves a sound layout, with focus on screen", () => {
-    fc.assert(
+  it("every action leaves a sound layout, with focus on screen", async () => {
+    await fc.assert(
       fc.property(
         fc.nat(START.length - 1),
         fc.constantFrom<"ltr" | "rtl">("ltr", "rtl"),
@@ -348,8 +348,8 @@ describe("properties", () => {
   };
   const notArea = act.filter((a) => a[0] !== "area" && a[0] !== "paneCap");
 
-  it("close then undo puts back the arrangement, the overlay and every pane", () => {
-    fc.assert(
+  it("close then undo puts back the arrangement, the overlay and every pane", async () => {
+    await fc.assert(
       fc.property(
         fc.nat(START.length - 1),
         fc.array(notArea, { maxLength: 15 }),
@@ -413,8 +413,8 @@ describe("properties", () => {
     );
   }, 60_000);
 
-  it("right to left mirrors left to right, and resolving is pure", () => {
-    fc.assert(
+  it("right to left mirrors left to right, and resolving is pure", async () => {
+    await fc.assert(
       fc.property(
         fc.nat(START.length - 1),
         fc.array(act, { maxLength: 15 }),
@@ -527,8 +527,8 @@ describe("properties", () => {
     return walk(t as Record<string, unknown>);
   };
 
-  it("a link decodes to the layout it encodes, and encodes again the same", () => {
-    fc.assert(
+  it("a link decodes to the layout it encodes, and encodes again the same", async () => {
+    await fc.assert(
       fc.property(tree, (t) => {
         const layout = { version: 1 as const, root: withIds(t) } as unknown as Parameters<
           typeof L.encode
@@ -544,7 +544,7 @@ describe("properties", () => {
     );
   });
 
-  it("a pane's address decodes to its object", () => {
+  it("a pane's address decodes to its object", async () => {
     // Any text, lone surrogates included; a param's name is never empty (`decodeRef` reads `=x` as no name).
     const text = fc.string({ unit: "binary", maxLength: 12 }).filter((s) => s.length > 0);
     const value = fc.oneof(
@@ -553,7 +553,7 @@ describe("properties", () => {
       fc.double({ noNaN: true, noDefaultInfinity: true }),
       fc.integer(),
     );
-    fc.assert(
+    await fc.assert(
       fc.property(text, fc.dictionary(text, value, { maxKeys: 4 }), (kind, params) => {
         const back = decodeRef(encodeRef({ kind, params }));
         expect(back?.kind).toBe(kind);
@@ -574,8 +574,8 @@ describe("properties", () => {
   }) as fc.Arbitrary<Share>;
   const mode = fc.constantFrom<"flex" | "weights">("flex", "weights");
 
-  it("shares fill the room, or the minimums where they need more, and keep every minimum", () => {
-    fc.assert(
+  it("shares fill the room, or the minimums where they need more, and keep every minimum", async () => {
+    await fc.assert(
       fc.property(
         fc.array(share, { minLength: 1, maxLength: 7 }),
         finite(0, 6000),
@@ -593,8 +593,8 @@ describe("properties", () => {
     );
   });
 
-  it("more room never makes a share smaller", () => {
-    fc.assert(
+  it("more room never makes a share smaller", async () => {
+    await fc.assert(
       fc.property(
         fc.array(share, { minLength: 1, maxLength: 6 }),
         finite(0, 6000),
