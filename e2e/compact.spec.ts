@@ -29,3 +29,21 @@ test("compact uses the instance to reveal, open, restore and close editors", asy
   await expect(tab("Editor 1")).toBeVisible();
   await expect(tab("Editor 3")).toHaveCount(0);
 });
+
+test("compact follows changes to the surrounding reading direction", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await page.goto("/compact.html");
+  const tools = page.getByRole("toolbar");
+  const first = tools.getByRole("button", { name: "List" });
+  const detail = tools.getByRole("button", { name: "Detail" });
+  const x = async (name: string) => (await page.getByRole("region", { name }).boundingBox())!.x;
+  await expect(first).toBeVisible();
+  await page.locator("main").evaluate((el) => (el.dir = "rtl"));
+  await expect.poll(async () => (await x("List")) > (await x("Detail"))).toBe(true);
+  await first.press("ArrowLeft");
+  await expect(detail).toBeFocused();
+  await page.locator("main").evaluate((el) => (el.dir = "ltr"));
+  await expect.poll(async () => (await x("List")) < (await x("Detail"))).toBe(true);
+  await detail.press("ArrowLeft");
+  await expect(first).toBeFocused();
+});
