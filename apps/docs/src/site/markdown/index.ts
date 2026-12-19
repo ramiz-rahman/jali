@@ -17,11 +17,14 @@ import { COMPONENTS } from "./components";
 export type { Props } from "./component";
 
 /** Code samples pages import with `?raw`, so the Markdown can include them. */
-const samples = import.meta.glob<string>("../../samples/**/*", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
+const samples = import.meta.glob<string>(
+  ["../../samples/**/*", "../../../../../tooling/compare/samples/*.jsx"],
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
+);
 
 interface MarkdownOptions {
   /** Turn a site link (`/guides/theming#x`) into another: a full address, or a relative file. */
@@ -58,8 +61,10 @@ const span = (n: Pick<Node, "position">) => ({
 function rawImport(file: string, spec: string): string | undefined {
   const parts = ["..", "..", "docs", ...file.split("/").slice(0, -1)];
   for (const seg of spec.replace(/\?raw$/, "").split("/")) {
-    if (seg === "..") parts.pop();
-    else if (seg !== ".") parts.push(seg);
+    if (seg === "..") {
+      if (!parts.length || parts.at(-1) === "..") parts.push(seg);
+      else parts.pop();
+    } else if (seg !== ".") parts.push(seg);
   }
   return samples[parts.join("/")];
 }
