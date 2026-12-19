@@ -325,9 +325,14 @@ export function resolve(layout: Layout, view: ViewState, ctx: LayoutContext): Re
   const { fit } = ctx;
   const root = build(layout, ctx);
   // Allocate against the same folds with every pane in its canonical slot. A tuck consumes its old gap too.
+  // Clear `shown` so switching active tabs in projected groups can never shift the reference extents (#201).
   if (layout.overlay?.tucks.length)
     allocate(
-      resolve({ ...layout, overlay: { ...overlayOf(layout), tucks: [] } }, noFocus(), ctx),
+      resolve(
+        { ...layout, overlay: { ...overlayOf(layout), tucks: [], shown: {} } },
+        noFocus(),
+        ctx,
+      ),
       root,
     );
   const d: Drawing = {
