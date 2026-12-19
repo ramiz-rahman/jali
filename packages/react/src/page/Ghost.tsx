@@ -8,7 +8,10 @@ export function Ghost({ role }: { role: string }) {
   const store = useStore();
   const m = useModel();
   // Worked out again whenever the instance changes, as the click would place it then.
-  const preview = useDerived(() => besidePreview(store.snapshot(), role), Object.is, [role]);
+  const preview = useDerived(() => besidePreview(store.snapshot(), role), Object.is, [
+    role,
+    m.resolved,
+  ]);
   if (!preview) return null;
   const p = store.env.page!;
   const name = (id: string) => viewOf(p, id)?.label ?? m.title(id);
