@@ -141,8 +141,7 @@ export function checkTuck(
     me.stackId &&
     (o?.folds.includes(paneId) ||
       o?.tucks.some(
-        (t) =>
-          boxOf(g, t.pane)?.stackId === me.stackId || boxOf(g, t.home)?.stackId === me.stackId,
+        (t) => boxOf(g, t.pane)?.stackId === me.stackId || boxOf(g, t.home)?.stackId === me.stackId,
       ))
   )
     return { ok: false, reason: "tab" };
