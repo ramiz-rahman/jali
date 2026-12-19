@@ -26,14 +26,14 @@
  *
  *   node tooling/consumers.mjs
  *
- * It reads the repo through TypeScript's own checker (typescript/unstable/sync, over the root tsconfig.json with
+ * It reads the repo through TypeScript's own checker (typescript/sync, over the root tsconfig.json with
  * Netrunner added: tooling/consumers.tsconfig.json), so a name is matched by what it resolves to, never by its spelling.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { API, SymbolFlags } from "typescript/unstable/sync";
-import { SyntaxKind } from "typescript/unstable/ast";
+import { API, SymbolFlags } from "typescript/sync";
+import { SyntaxKind } from "typescript/ast";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 // The real Data Studio's source, when this machine has it: set JALI_DATA_STUDIO to its workbench `src` folder.
@@ -42,7 +42,7 @@ const DATA_STUDIO = process.env.JALI_DATA_STUDIO ? resolve(process.env.JALI_DATA
 const api = new API({ cwd: root });
 const config = join(root, "tooling", "consumers.tsconfig.json");
 const project = api
-  .updateSnapshot({ openProjects: [config] })
+  .createSnapshot({ openProjects: [config] })
   .getProjects()
   .find((p) => resolve(p.configFileName) === config);
 const { checker, program } = project;
