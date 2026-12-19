@@ -22,7 +22,7 @@ export {
 // ---------------------------------------------------------------- what is read from the page
 
 type Rect = { x: number; y: number; w: number; h: number };
-const SECTIONS = ".jali-compact > div > section, #desk > section";
+const SECTIONS = ".jali-compact > div > section, #desk > section, [data-jali-part=desk] > section";
 const BUTTONS = "[role=toolbar] > button";
 
 const rectOf = (el: Element): Rect => {

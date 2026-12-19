@@ -11,6 +11,7 @@ A pull request that changes something people will notice adds a line under **Unr
 - **API overview and tiering** (`/reference/overview`): groups exports into the first ten names to learn first, common additions, and advanced/adapter sections marked across the core and React references (#204).
 - **On-demand layout benchmarks in CI** (`.github/workflows/compare.yml`): runs `tooling/compare/measure.mjs` across all six libraries (Jali, Dockview, FlexLayout, Golden Layout, React Mosaic and React Resizable Panels) on `workflow_dispatch` and on pull requests touching `tooling/compare`, writes a Markdown summary table to the job summary, and uploads `results.json` as the `compare-results` artifact (#204).
 
+- `defineWorkspaceElement()` (`jali-layout/vanilla`) registers `<jali-workspace>` as an SSR-safe Web Component over `mountWorkspace`, with `jali`, `renderPane` and `toolbar-label` / `toolbarLabel` for plain HTML, Vue, Angular, Svelte and Lit apps (#204).
 - `floats()` adds movable and resizable layout panes with keyboard controls, phone sheets and shareable positions (#143).
 
 - `jali-layout/vanilla` renders a workspace and a keyboard-accessible pane toolbar without React. Try Field notes in the examples (#146).

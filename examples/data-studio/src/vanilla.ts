@@ -1,6 +1,8 @@
 import { createJali, pane, row } from "jali-layout";
 import { urlSync } from "jali-layout/url";
-import { mountWorkspace } from "jali-layout/vanilla";
+import { defineWorkspaceElement, type JaliWorkspaceElement } from "jali-layout/vanilla";
+
+defineWorkspaceElement();
 
 const note = {
   kind: "note",
@@ -15,28 +17,26 @@ const jali = createJali({
   inset: 0,
   features: [urlSync()],
 });
-const dispose = mountWorkspace(
-  jali,
-  document.getElementById("desk")!,
-  document.querySelector<HTMLElement>('[role="toolbar"]')!,
-  (p) => {
-    const article = document.createElement("article");
-    const title = document.createElement("h2");
-    title.textContent = p.title;
-    const editor = document.createElement("textarea");
-    editor.setAttribute("aria-label", p.title);
-    editor.placeholder = "Write a note…";
-    const next = document.createElement("button");
-    next.textContent = "Open the next note beside";
-    next.onclick = () => {
-      jali.actions.openBeside(p.id, ref(Number(p.ref.params.id) + 1));
-    };
-    article.append(title, editor, next);
-    return article;
-  },
-);
+const workspace = document.querySelector<JaliWorkspaceElement>("jali-workspace")!;
+workspace.jali = jali;
+workspace.renderPane = (p) => {
+  const article = document.createElement("article");
+  const title = document.createElement("h2");
+  title.textContent = p.title;
+  const editor = document.createElement("textarea");
+  editor.setAttribute("aria-label", p.title);
+  editor.placeholder = "Write a note…";
+  const next = document.createElement("button");
+  next.textContent = "Open the next note beside";
+  next.onclick = () => {
+    jali.actions.openBeside(p.id, ref(Number(p.ref.params.id) + 1));
+  };
+  article.append(title, editor, next);
+  return article;
+};
 if (import.meta.hot)
   import.meta.hot.dispose(() => {
-    dispose();
+    workspace.jali = null;
+    workspace.renderPane = null;
     jali.destroy();
   });
