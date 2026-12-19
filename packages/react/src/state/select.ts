@@ -79,7 +79,7 @@ function diffOnly(a: UiState, b: UiState, area = false): boolean {
 }
 
 interface StoreRev {
-  s: UiState;
+  s: UiState | null;
   kindsVersion: number;
   /** Bumps on any change other than `dnd`-only. */
   nonDrag: number;
@@ -89,9 +89,38 @@ interface StoreRev {
   modelChecked: boolean;
   onePane: boolean;
   plain: boolean;
+  /** Multiplexed subscriber for `useDerived` / `useCan` so geometry-only resizes wake 0 subscribers. */
+  derivedSub: (on: () => void) => () => void;
 }
 
 const storeRevs = new WeakMap<JaliStore, StoreRev>();
+
+/**
+ * Multiplexes many `useSyncExternalStore` subscribers onto one `store.subscribe` listener per store, waking them only
+ * when `shouldNotify()` returns true. Returns a stable subscribe function.
+ */
+export function multiplexStore(
+  store: JaliStore,
+  shouldNotify: () => boolean,
+): (on: () => void) => () => void {
+  const subs = new Set<() => void>();
+  let off: (() => void) | null = null;
+  return (on) => {
+    subs.add(on);
+    if (!off) {
+      off = store.subscribe(() => {
+        if (shouldNotify()) for (const fn of subs) fn();
+      });
+    }
+    return () => {
+      subs.delete(on);
+      if (subs.size === 0 && off) {
+        off();
+        off = null;
+      }
+    };
+  };
+}
 
 function syncPresentation(store: JaliStore, r: StoreRev): boolean {
   const m = store.model();
@@ -114,6 +143,35 @@ function advanceRev(store: JaliStore, r: StoreRev, prev: UiState, s: UiState, sa
   r.nonGeom++;
 }
 
+function ensureRev(store: JaliStore): StoreRev {
+  let r = storeRevs.get(store);
+  if (r) return r;
+  const created: StoreRev = {
+    s: null,
+    kindsVersion: -1,
+    nonDrag: 0,
+    nonGeom: 0,
+    modelChecked: false,
+    onePane: false,
+    plain: false,
+    derivedSub: null as unknown as (on: () => void) => () => void,
+  };
+  created.derivedSub = multiplexStore(store, () => {
+    const prevGeom = created.nonGeom;
+    const prevDrag = created.nonDrag;
+    revOf(store, store.get());
+    if (created.nonGeom !== prevGeom) return true;
+    try {
+      // In development, still wake on drag-only commits so `checkDragOnly` (J105) validates selectors.
+      return process.env.NODE_ENV !== "production" && created.nonDrag === prevDrag;
+    } catch {
+      return false;
+    }
+  });
+  storeRevs.set(store, created);
+  return created;
+}
+
 /**
  * Classifies each store state transition ONCE per commit across all `useDerived` / `useCan` subscribers,
  * so 100+ subscribers check a single integer revision instead of walking `UiState` keys or recomputing
@@ -121,26 +179,13 @@ function advanceRev(store: JaliStore, r: StoreRev, prev: UiState, s: UiState, sa
  */
 function revOf(store: JaliStore, s: UiState): StoreRev {
   const kv = store.env.kinds.version();
-  let r = storeRevs.get(store);
-  if (r && r.s === s && r.kindsVersion === kv) return r;
-  if (!r) {
-    r = {
-      s,
-      kindsVersion: kv,
-      nonDrag: 0,
-      nonGeom: 0,
-      modelChecked: false,
-      onePane: false,
-      plain: false,
-    };
-    storeRevs.set(store, r);
-    return r;
-  }
+  const r = ensureRev(store);
+  if (r.s === s && r.kindsVersion === kv) return r;
   const prev = r.s;
   const sameKinds = r.kindsVersion === kv;
   r.s = s;
   r.kindsVersion = kv;
-  advanceRev(store, r, prev, s, sameKinds);
+  if (prev !== null) advanceRev(store, r, prev, s, sameKinds);
   return r;
 }
 
@@ -221,7 +266,7 @@ export function useDerived<T>(
     last.current = { s, nonDrag: rev.nonDrag, nonGeom: rev.nonGeom, deps, value };
     return value;
   };
-  return useSyncExternalStore(store.subscribe, read, read);
+  return useSyncExternalStore(ensureRev(store).derivedSub, read, read);
 }
 
 const sameAnswer = (a: ActionResult, b: ActionResult) =>
@@ -264,7 +309,7 @@ export function useEntriesOf<T>(
     if (same && Object.keys(was!).length === n) return was!;
     return (last.current = next);
   };
-  return useSyncExternalStore(store.subscribe, read, read);
+  return useSyncExternalStore(ensureRev(store).derivedSub, read, read);
 }
 
 /**

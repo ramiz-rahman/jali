@@ -32,8 +32,10 @@ function setAriaNum(
 function paintDivider(entry: DividerLive, t: ReturnType<typeof useStore>["messages"]["panes"]) {
   const el = entry.el;
   if (!el) return;
-  entry.paintedRect = paintRect(el, entry.rect, entry.paintedRect);
-  const next = dividerAria(entry, t);
+  entry.paintedRect = paintRect(el, entry.g.divider.rect, entry.paintedRect);
+  if (!entry.ariaDirty && entry.painted) return;
+  entry.ariaDirty = false;
+  const next = dividerAria(entry.g, t);
   const prev = entry.painted;
   setAriaNum(el, "aria-valuenow", next.now, prev?.now);
   setAriaNum(el, "aria-valuemin", next.min, prev?.min);
@@ -52,10 +54,18 @@ function paintTip(
 ) {
   const tip = el.querySelector(".jali-divider-tip");
   if (tip?.firstChild && tip.lastChild) {
-    tip.firstChild.textContent = t.dividerTip(entry.labelA, next.sizeA);
-    tip.lastChild.textContent = t.dividerTip(entry.labelB, next.restB);
+    tip.firstChild.textContent = t.dividerTip(entry.g.a.label, next.sizeA);
+    tip.lastChild.textContent = t.dividerTip(entry.g.b.label, next.restB);
   }
 }
+
+const sameAriaInputs = (a: DividerLive["g"], b: DividerLive["g"]) =>
+  a.a.size === b.a.size &&
+  a.a.min === b.a.min &&
+  a.divider.max === b.divider.max &&
+  a.total === b.total &&
+  a.a.label === b.a.label &&
+  a.b.label === b.b.label;
 
 function dividersFor(m: Model, strip?: ScrollerBox) {
   return strip
@@ -131,18 +141,11 @@ export const DividerLayer = /* @__PURE__ */ memo(function DividerLayer({
           controls = g.a.ids.map((id) => paneDomId(store.dom.id, id)).join(" ");
           metaMap.set(key, { controls, labels: [g.a.label, g.b.label] });
         }
-        const next = {
-          rect: d.rect,
-          sizeA: g.a.size,
-          minA: g.a.min,
-          maxA: g.divider.max,
-          total: g.total,
-          labelA: g.a.label,
-          labelB: g.b.label,
-        };
         const existing = live.get(key);
-        if (existing) Object.assign(existing, next);
-        else live.set(key, { ...next, el: null });
+        if (existing) {
+          if (!sameAriaInputs(existing.g, g)) existing.ariaDirty = true;
+          existing.g = g;
+        } else live.set(key, { g, el: null });
         return [{ d, g, key, controls }];
       });
 
@@ -163,16 +166,7 @@ export const DividerLayer = /* @__PURE__ */ memo(function DividerLayer({
       {items.map(({ d, g, key, controls }) => (
         <Divider
           key={key}
-          parentId={d.parentId}
-          index={d.index}
-          axis={g.axis}
-          rect={d.rect}
-          sizeA={g.a.size}
-          minA={g.a.min}
-          maxA={g.divider.max}
-          total={g.total}
-          labelA={g.a.label}
-          labelB={g.b.label}
+          g={g}
           controls={controls}
           rtl={rtl && g.axis === "row"}
           live={live}

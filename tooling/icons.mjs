@@ -17,7 +17,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const OUT = resolve(root, "packages/react/src/icons/default-paths.ts");
 
-/** Jali's icon name → Phosphor's icon, with its weight (regular unless said) and whether it is mirrored. */
+/** Jali's icon name → Phosphor's icon, alias/rotation of another icon, weight (regular unless said), or mirrored. */
 export const SOURCES = {
   close: "X",
   maximise: "ArrowsOutSimple",
@@ -45,15 +45,48 @@ export const SOURCES = {
   addToTabs: "Stack",
   singleView: "Square",
   splitView: "SquareSplitHorizontal",
-  back: "ArrowUUpLeft",
+  // Identical to putBack (ArrowUUpLeft): reuse its path.
+  back: { of: "putBack" },
   reset: "ArrowCounterClockwise",
   dropLeft: "ArrowLeft",
-  dropRight: "ArrowRight",
-  dropTop: "ArrowUp",
-  dropBottom: "ArrowDown",
+  // Rotated copies of dropLeft (ArrowLeft) around the 256×256 centre.
+  dropRight: { of: "dropLeft", rotate: 180 },
+  dropTop: { of: "dropLeft", rotate: 90 },
+  dropBottom: { of: "dropLeft", rotate: 270 },
   dropSwap: "ArrowsLeftRight",
   dropTab: "PlusSquare",
 };
+
+/** Round coordinates in the 256×256 box to whole units (~0.06px at 16px). */
+const compactPath = (d) => d.replace(/\d+\.\d+/g, (n) => String(Math.round(Number(n))));
+
+async function phosphorPath(icon, weight) {
+  const mod = await import(`@phosphor-icons/react/${icon}`);
+  const svg = renderToStaticMarkup(createElement(mod[`${icon}Icon`], { weight }));
+  const paths = [...svg.matchAll(/<path d="([^"]+)"><\/path>/g)].map((m) => m[1]);
+  const rest = svg.replace(/<path d="[^"]+"><\/path>/g, "").replace(/<svg[^>]*>|<\/svg>/g, "");
+  if (paths.length === 0 || rest) throw new Error(`${icon} (${weight}) is not only paths: ${svg}`);
+  return compactPath(paths.join(""));
+}
+
+async function entryLines(name, source) {
+  if (typeof source === "object" && "of" in source) {
+    const { of, rotate = 0 } = source;
+    return [
+      `  /** Same shape as ${of}${rotate ? `, rotated ${rotate}°` : ""}. */`,
+      `  ${name}: [${JSON.stringify(of)}, ${rotate}],`,
+    ];
+  }
+  const {
+    icon,
+    weight = "regular",
+    mirrored = false,
+  } = typeof source === "string" ? { icon: source } : source;
+  const label = weight === "regular" ? icon : `${icon}, ${weight}`;
+  const d = await phosphorPath(icon, weight);
+  const spec = mirrored ? `[${JSON.stringify(d)}, true]` : JSON.stringify(d);
+  return [`  /** Phosphor's ${label}${mirrored ? ", mirrored" : ""}. */`, `  ${name}: ${spec},`];
+}
 
 /** The file's text. */
 export async function generate() {
@@ -62,24 +95,8 @@ export async function generate() {
     readFileSync(require.resolve("@phosphor-icons/react/package.json"), "utf8"),
   );
   const lines = [];
-  for (const [name, source] of Object.entries(SOURCES)) {
-    const {
-      icon,
-      weight = "regular",
-      mirrored = false,
-    } = typeof source === "string" ? { icon: source } : source;
-    const mod = await import(`@phosphor-icons/react/${icon}`);
-    const svg = renderToStaticMarkup(createElement(mod[`${icon}Icon`], { weight }));
-    const paths = [...svg.matchAll(/<path d="([^"]+)"><\/path>/g)].map((m) => m[1]);
-    const rest = svg.replace(/<path d="[^"]+"><\/path>/g, "").replace(/<svg[^>]*>|<\/svg>/g, "");
-    if (paths.length === 0 || rest)
-      throw new Error(`${icon} (${weight}) is not only paths: ${svg}`);
-    const label = weight === "regular" ? icon : `${icon}, ${weight}`;
-    lines.push(
-      `  /** Phosphor's ${label}${mirrored ? ", mirrored" : ""}. */`,
-      `  ${name}: ${mirrored ? "[" : ""}${JSON.stringify(paths.join(""))}${mirrored ? ", true]" : ""},`,
-    );
-  }
+  for (const [name, source] of Object.entries(SOURCES))
+    lines.push(...(await entryLines(name, source)));
   return [
     `/**`,
     ` * Jali's default icons: Phosphor's (https://phosphoricons.com, MIT, © 2020 Phosphor Icons; see THIRD_PARTY_NOTICES),`,
@@ -88,8 +105,10 @@ export async function generate() {
     ` */`,
     `import type { JaliIconName } from "./types";`,
     ``,
-    `/** A path, or a path and \`true\` for an icon drawn mirrored. */`,
-    `export const defaultIconPaths: Record<JaliIconName, string | readonly [string, true]> = {`,
+    `/** A path, a mirrored path, or \`[otherIcon, rotateDeg]\` reusing another icon's path. */`,
+    `export type DefaultIconSpec = string | readonly [string, true] | readonly [JaliIconName, number];`,
+    ``,
+    `export const defaultIconPaths: Record<JaliIconName, DefaultIconSpec> = {`,
     ...lines,
     `};`,
     ``,

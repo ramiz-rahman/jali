@@ -92,7 +92,11 @@ const FEATURE_FILES = {
     "core/src/actions/choose.ts",
   ],
   persist: ["core/src/features/persist-layout.ts"],
-  rename: ["react/src/pane/RenameField.tsx", "core/src/features/rename.ts"],
+  rename: [
+    "react/src/pane/RenameField.tsx",
+    "core/src/features/rename.ts",
+    "core/src/actions/rename.ts",
+  ],
   popOut: ["react/src/features/pop-out.ts", "core/src/features/pop-out.ts"],
   pressed: ["react/src/features/pressed.ts", "core/src/features/pressed.ts"],
   docks: [
