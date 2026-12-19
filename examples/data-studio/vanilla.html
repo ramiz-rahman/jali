@@ -13,11 +13,17 @@
       }
       main {
         display: grid;
-        grid-template-rows: auto auto 1fr;
+        grid-template-rows: auto 1fr;
         height: 100dvh;
         padding: 16px;
         box-sizing: border-box;
         gap: 12px;
+      }
+      jali-workspace {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 12px;
+        min-height: 0;
       }
       h1,
       h2 {
@@ -51,7 +57,7 @@
         outline: 3px solid #974409;
         outline-offset: 1px;
       }
-      #desk {
+      .jali-vanilla-desk {
         position: relative;
         min-height: 0;
       }
@@ -79,8 +85,7 @@
   <body>
     <main>
       <h1>Field notes</h1>
-      <div role="toolbar" aria-label="Choose a note"></div>
-      <div id="desk"></div>
+      <jali-workspace toolbar-label="Choose a note"></jali-workspace>
     </main>
     <script type="module" src="/src/vanilla.ts"></script>
   </body>
