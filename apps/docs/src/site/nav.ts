@@ -51,6 +51,27 @@ const NAV: NavSection[] = [
     ],
   },
   {
+    title: "Recipes",
+    items: [
+      { path: "/recipes/resizable-panels", title: "Resizable panels" },
+      { path: "/recipes/editor-layout", title: "Editor layout" },
+      { path: "/recipes/preserve-state", title: "Keep a draft" },
+      { path: "/recipes/responsive-panes", title: "Responsive panes" },
+      { path: "/recipes/save-dashboard", title: "Save a dashboard" },
+    ],
+  },
+  {
+    title: "Compare",
+    items: [
+      { path: "/compare/benchmarks", title: "Benchmarks" },
+      { path: "/compare/dockview" },
+      { path: "/compare/react-resizable-panels" },
+      { path: "/compare/flexlayout" },
+      { path: "/compare/golden-layout" },
+      { path: "/compare/react-mosaic" },
+    ],
+  },
+  {
     title: "Reference",
     items: [
       { path: "/reference/core" },

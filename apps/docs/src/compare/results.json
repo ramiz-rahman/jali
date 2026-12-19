@@ -1,0 +1,77 @@
+{
+  "node": "v26.15.1",
+  "os": "darwin",
+  "cpu": "Apple M4",
+  "chrome": "159.0.8154.110",
+  "dependencies": {
+    "dockview-react": "8.11.1",
+    "esbuild": "0.25.12",
+    "flexlayout-react": "0.11.2",
+    "golden-layout": "2.6.0",
+    "jali-layout": "0.3.1",
+    "playwright-core": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-mosaic-component": "7.3.0",
+    "react-resizable-panels": "4.27.5"
+  },
+  "widths": [1000, 1280, 1440, 1000, 1280, 1440],
+  "trials": 7,
+  "results": [
+    {
+      "id": "jali",
+      "package": "jali-layout",
+      "version": "0.3.1",
+      "jsBytes": 97106,
+      "cssBytes": 6779,
+      "resizeMs": [13.6, 18.5, 21.3, 19.9, 19.5, 18.7, 16.7],
+      "elements": [64, 64, 64, 64, 64, 64, 64]
+    },
+    {
+      "id": "dockview",
+      "package": "dockview-react",
+      "version": "8.11.1",
+      "jsBytes": 101828,
+      "cssBytes": 10746,
+      "resizeMs": [12.8, 10.2, 12.4, 9.1, 12.7, 8.3, 12],
+      "elements": [60, 60, 60, 60, 60, 60, 60]
+    },
+    {
+      "id": "flexlayout",
+      "package": "flexlayout-react",
+      "version": "0.11.2",
+      "jsBytes": 50524,
+      "cssBytes": 3897,
+      "resizeMs": [14.5, 10.5, 12.7, 17, 13.7, 12.5, 18.6],
+      "elements": [67, 67, 67, 67, 67, 67, 67]
+    },
+    {
+      "id": "golden-layout",
+      "package": "golden-layout",
+      "version": "2.6.0",
+      "jsBytes": 30178,
+      "cssBytes": 2208,
+      "resizeMs": [7.2, 5.6, 9.1, 9.6, 9.1, 8.7, 9.9],
+      "elements": [36, 36, 36, 36, 36, 36, 36]
+    },
+    {
+      "id": "react-mosaic",
+      "package": "react-mosaic-component",
+      "version": "7.3.0",
+      "jsBytes": 40921,
+      "cssBytes": 3045,
+      "resizeMs": [5.2, 4.3, 8.7, 6.8, 4.3, 7.5, 5.2],
+      "elements": [53, 53, 53, 53, 53, 53, 53]
+    },
+    {
+      "id": "react-resizable-panels",
+      "package": "react-resizable-panels",
+      "version": "4.27.5",
+      "jsBytes": 18098,
+      "cssBytes": 0,
+      "resizeMs": [5.3, 5.9, 8.1, 8.1, 4.9, 7.5, 4.9],
+      "elements": [8, 8, 8, 8, 8, 8, 8]
+    }
+  ],
+  "baselineJS": 68929
+}

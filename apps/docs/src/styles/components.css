@@ -319,3 +319,39 @@
     }
   }
 }
+
+@layer docs {
+  .prose .comparison-chart {
+    margin: 0;
+    padding: 16px;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .comparison-chart > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 8px;
+    margin-top: 14px;
+  }
+  .comparison-chart > div > div {
+    grid-column: 1 / -1;
+    border-radius: 3px;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+  .comparison-chart > div > div > div {
+    border-radius: inherit;
+    height: 8px;
+    background: var(--jali-accent);
+  }
+  .comparison-table {
+    overflow-x: auto;
+    font-variant-numeric: tabular-nums;
+    margin-block: 1rem;
+  }
+  .comparison-table :is(td, th) {
+    white-space: nowrap;
+  }
+  .comparison-table caption {
+    text-align: left;
+  }
+}

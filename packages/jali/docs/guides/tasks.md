@@ -4,6 +4,14 @@ Open a record, save a layout, protect unsaved edits or fix a blank screen.
 
 New to Jali? [Open two notes side by side](../get-started/quickstart.md). Already have an app? [Install Jali](../get-started/installation.md) or [give a coding agent a task](../get-started/coding-agents.md).
 
+## Build a working example
+
+- [Resize two React panels](../recipes/resizable-panels.md) or [compare the cost of six libraries](../compare/benchmarks.md).
+- [Arrange files, editors and a terminal](../recipes/editor-layout.md).
+- [Keep a draft when panes move](../recipes/preserve-state.md).
+- [Adapt a split view to a phone](../recipes/responsive-panes.md).
+- [Save and share a dashboard](../recipes/save-dashboard.md).
+
 ## Arrange panes
 
 - [Start with a row, a column or a set of tabs](layouts.md).
