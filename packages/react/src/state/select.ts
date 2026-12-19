@@ -79,7 +79,7 @@ function diffOnly(a: UiState, b: UiState, area = false): boolean {
 }
 
 interface StoreRev {
-  s: UiState | null;
+  s: UiState;
   kindsVersion: number;
   /** Bumps on any change other than `dnd`-only. */
   nonDrag: number;
@@ -147,8 +147,8 @@ function ensureRev(store: JaliStore): StoreRev {
   let r = storeRevs.get(store);
   if (r) return r;
   const created: StoreRev = {
-    s: null,
-    kindsVersion: -1,
+    s: store.get(),
+    kindsVersion: store.env.kinds.version(),
     nonDrag: 0,
     nonGeom: 0,
     modelChecked: false,
@@ -156,11 +156,15 @@ function ensureRev(store: JaliStore): StoreRev {
     plain: false,
     derivedSub: null as unknown as (on: () => void) => () => void,
   };
+  // A render can read the new revision before this listener runs. Compare with the last notification.
+  let notified = created.nonGeom;
   created.derivedSub = multiplexStore(store, () => {
-    const prevGeom = created.nonGeom;
     const prevDrag = created.nonDrag;
     revOf(store, store.get());
-    if (created.nonGeom !== prevGeom) return true;
+    if (created.nonGeom !== notified) {
+      notified = created.nonGeom;
+      return true;
+    }
     try {
       // In development, still wake on drag-only commits so `checkDragOnly` (J105) validates selectors.
       return process.env.NODE_ENV !== "production" && created.nonDrag === prevDrag;
@@ -185,7 +189,7 @@ function revOf(store: JaliStore, s: UiState): StoreRev {
   const sameKinds = r.kindsVersion === kv;
   r.s = s;
   r.kindsVersion = kv;
-  if (prev !== null) advanceRev(store, r, prev, s, sameKinds);
+  advanceRev(store, r, prev, s, sameKinds);
   return r;
 }
 

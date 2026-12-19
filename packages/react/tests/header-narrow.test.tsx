@@ -23,7 +23,8 @@ let room = { header: 600, title: 200, wants: 120 };
 /** The title's room once Jali's buttons have moved, so a test can stop at the first step. */
 let roomActionsMoved: number | null = null;
 const observers = new Set<(entries?: ResizeObserverEntry[]) => void>();
-const resize = (entries?: ResizeObserverEntry[]) => act(() => observers.forEach((fn) => fn(entries)));
+const resize = (entries?: ResizeObserverEntry[]) =>
+  act(() => observers.forEach((fn) => fn(entries)));
 
 const props = ["clientWidth", "clientHeight", "scrollWidth"] as const;
 beforeAll(() => {
