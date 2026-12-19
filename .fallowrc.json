@@ -193,10 +193,10 @@
     ]
   },
   // What was here when fallow came in. `pnpm fallow:prune` drops what has since been fixed; nothing is ever added.
-  "audit": {
-    "deadCodeBaseline": "tooling/fallow/dead-code.json",
-    "dupesBaseline": "tooling/fallow/dupes.json",
-    "healthBaseline": "tooling/fallow/health.json"
+  "baselines": {
+    "deadCode": "tooling/fallow/dead-code.json",
+    "dupes": "tooling/fallow/dupes.json",
+    "health": "tooling/fallow/health.json"
   },
   // The layout engine's previous fitter, kept beside the tests as the oracle the new one is compared with.
   "duplicates": {

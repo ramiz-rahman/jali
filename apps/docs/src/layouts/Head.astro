@@ -25,7 +25,12 @@ const site = Astro.site!;
 const canonical = new URL(path, site).href;
 const image = new URL("/jali-social.png", site).href;
 const home = new URL("/", site).href;
-const author = { "@type": "Person", "@id": AUTHOR.url + "#person", name: AUTHOR.name, url: AUTHOR.url };
+const author = {
+  "@type": "Person",
+  "@id": AUTHOR.url + "#person",
+  name: AUTHOR.name,
+  url: AUTHOR.url,
+};
 const website = { "@type": "WebSite", "@id": home + "#website", name: SITE_NAME, url: home };
 const library = {
   "@type": "SoftwareSourceCode",
@@ -75,14 +80,24 @@ const ld = [
     : []),
 ];
 // Keep page text such as a literal closing script tag inside the JSON string.
-const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": ld }).replaceAll("<", "\\u003c");
+const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": ld }).replaceAll(
+  "<",
+  "\\u003c",
+);
 ---
 
 <title>{title}</title>
 <meta name="description" content={description} />
 {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 <link rel="sitemap" href="/sitemap-index.xml" />
-{noindex ? null : <link rel="alternate" type="text/markdown" href={markdownUrl(path)} title="This page as Markdown" />}
+{noindex ? null : (
+  <link
+    rel="alternate"
+    type="text/markdown"
+    href={markdownUrl(path)}
+    title="This page as Markdown"
+  />
+)}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

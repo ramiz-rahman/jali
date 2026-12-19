@@ -45,7 +45,9 @@ const FRAMEWORK_FREE = new Set([
   "persist",
   "layout",
 ]);
-const fromReact = (id: string) => /[\\/]packages[\\/]react[\\/]src[\\/]/.test(id);
+const isDts = (id: string) => /\.d\.[cm]?ts(\?|$)/.test(id);
+const fromCore = (id: string) => !isDts(id) && /[\\/]packages[\\/]core[\\/]src[\\/]/.test(id);
+const fromReact = (id: string) => !isDts(id) && /[\\/]packages[\\/]react[\\/]src[\\/]/.test(id);
 
 const layoutNamespace = {
   name: "jali:layout-namespace",
@@ -71,27 +73,35 @@ const browserTypes = [
   "AbortSignal",
   "ParentNode",
 ];
+const platformType = (name: string) =>
+  name === "ParentNode"
+    ? "typeof globalThis extends { Node: { prototype: {parentNode: infer T} } } ? NonNullable<T> : object"
+    : `typeof globalThis extends { ${name}: { prototype: infer T } } ? T : object`;
+
+const TYPE_DECLS = new Set(["TSTypeAliasDeclaration", "TSInterfaceDeclaration"]);
+const declaredType = (stmt: ReturnType<typeof parseSync>["program"]["body"][number]) => {
+  const decl = stmt.type === "ExportNamedDeclaration" ? stmt.declaration : stmt;
+  return decl && TYPE_DECLS.has(decl.type) ? (decl as { id: { name: string } }).id.name : "";
+};
+const localTypeNames = (body: ReturnType<typeof parseSync>["program"]["body"]) =>
+  new Set(body.map(declaredType).filter(Boolean));
+
 const platformTypes = {
   name: "jali:platform-types",
   renderChunk(code: string, chunk: { fileName: string }) {
-    if (!chunk.fileName.endsWith(".d.ts") || !code.includes("ParentNode")) return;
+    if (!chunk.fileName.endsWith(".d.ts") || !browserTypes.some((t) => code.includes(t))) return;
+    const program = parseSync("chunk.d.ts", code).program;
+    const local = localTypeNames(program.body);
     const parts: string[] = [];
     let at = 0;
-    const visitor = new Visitor({
+    new Visitor({
       TSTypeReference({ typeName: n }) {
-        if (n.type !== "Identifier") return;
-        const name = n.name;
-        if (!browserTypes.includes(name)) return;
-        const type =
-          name === "ParentNode"
-            ? "typeof globalThis extends { Node: { prototype: {parentNode: infer T} } } ? NonNullable<T> : object"
-            : `typeof globalThis extends { ${name}: { prototype: infer T } } ? T : object`;
-        parts.push(code.slice(at, n.start), "(" + type + ")");
+        if (n.type !== "Identifier" || !browserTypes.includes(n.name) || local.has(n.name)) return;
+        parts.push(code.slice(at, n.start), "(" + platformType(n.name) + ")");
         at = n.end;
       },
-    });
-    visitor.visit(parseSync("chunk.d.ts", code).program);
-    return { code: parts.join("") + code.slice(at), map: null };
+    }).visit(program);
+    return parts.length ? { code: parts.join("") + code.slice(at), map: null } : undefined;
   },
 };
 
@@ -144,7 +154,8 @@ export default defineConfig({
       codeSplitting: {
         groups: [
           // A group takes what its modules import too, so core's, which React imports, is matched first.
-          { name: "core", priority: 2, test: /[\\/]packages[\\/]core[\\/]src[\\/]/ },
+          // Keep declaration modules out of the JS groups so rolldown-plugin-dts emits its own .d.ts chunks.
+          { name: "core", priority: 2, test: fromCore },
           { name: "react", priority: 1, test: fromReact },
         ],
       },
