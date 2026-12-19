@@ -27,12 +27,26 @@ export function arrive(
   const view: ViewState = { focusHistory: history, ...arrived };
   if (kept) view.focused = kept;
   const fitted = core.refit(layout, view, ctx);
-  // Nothing focused that the layout still has (a reload, a link opened afresh): the first pane on screen, as the link
-  // shows it, not the first in the tree, which may be behind a tab. Fitted without a focus, so a reload at the same
-  // size shows what the link's writer saw.
-  if (!kept) {
-    const first = core.firstShown(fitted, view, ctx) ?? panes[0]?.id;
-    if (first) view.focused = first;
+  // Focus must land on a pane on screen, as the link shows it — never on one behind a tab (tucked, folded, a stack's
+  // inactive tab) or hidden. Fitted without a focus when nothing is kept, so a reload at the same size shows what the
+  // link's writer saw.
+  const resolved = core.resolve(fitted, view, ctx);
+  const box = view.focused ? core.boxFor(resolved, view.focused) : undefined;
+  if (!box || box.hidden) {
+    const shown =
+      (box?.stackId && resolved.panes.find((b) => b.stackId === box.stackId && !b.hidden)?.id) ||
+      history.find((id) => {
+        const b = core.boxFor(resolved, id);
+        return !!b && !b.hidden;
+      }) ||
+      resolved.panes.find((b) => !b.hidden)?.id ||
+      panes[0]?.id;
+    if (shown) {
+      view.focused = shown;
+      view.focusHistory = [shown, ...history.filter((id) => id !== shown)];
+    } else {
+      delete view.focused;
+    }
   }
   // The lists' selections agree with the followers the layout brings (or start on them); the layout stays as it came.
   const selection = agreeOnArrival(env, layout, s.selection, s.selectionOf);
