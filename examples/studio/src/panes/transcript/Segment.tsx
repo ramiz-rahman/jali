@@ -3,7 +3,7 @@
  * lit as they are spoken, and its marks. A row is one option of the list: no control sits inside it, so a screen
  * reader moves through the lines one by one; the selected line's keys sit on the toolbar above.
  */
-import { memo, type MouseEvent } from "react";
+import { memo, type MouseEvent, type RefObject } from "react";
 import type { SessionView } from "../../model/view";
 import { colourOf, isSound } from "../../sessions/derive";
 import { clock } from "../../sessions/format";
@@ -57,6 +57,7 @@ type SegmentProps = LineState & {
   seg: SegmentData;
   view: SessionView;
   on: LineHandlers;
+  returnFocus: RefObject<HTMLElement | null>;
 };
 
 /** The same row: every prop the same, `row` compared by its values (it is made afresh each render). */
@@ -67,7 +68,14 @@ const sameRow = (a: SegmentProps, b: SegmentProps) =>
       : a[k] === b[k],
   );
 
-export const Segment = memo(function Segment({ row, seg, view, on, ...line }: SegmentProps) {
+export const Segment = memo(function Segment({
+  row,
+  seg,
+  view,
+  on,
+  returnFocus,
+  ...line
+}: SegmentProps) {
   const words = view.wordsOf(seg, line.text);
   const speaker = view.speakerOf(seg);
   const name = view.speakerName(speaker);
@@ -92,6 +100,7 @@ export const Segment = memo(function Segment({ row, seg, view, on, ...line }: Se
               className="tr-speaker-field"
               label="Speaker's name"
               value={name}
+              returnFocus={returnFocus}
               onDone={(newName) => on.renamed(seg, newName)}
             />
           ) : (
