@@ -6,6 +6,9 @@
   // Scripts run by name (verify, package.json scripts), not imported: each is an entry, so what they import is used.
   "entry": [
     "tooling/*.mjs",
+    // The standalone benchmark loads each JSX example by file name.
+    "tooling/compare/measure.mjs",
+    "tooling/compare/samples/*.jsx",
     // Bombadil loads its spec by path (tooling/bombadil.mjs).
     "tooling/bombadil/*.spec.ts",
     // Launch notes is the standalone Lite page (lite.html) and the Lite size fixture.

@@ -8,7 +8,11 @@ import { chromium } from "playwright-core";
 import pkg from "./package.json" with { type: "json" };
 
 const { dependencies } = pkg;
-const read = (file) => readFileSync("../../apps/docs/src/samples/compare/" + file, "utf8");
+const read = (file) =>
+  readFileSync(
+    file === "app.css" ? "../../apps/docs/src/samples/recipes/app.css" : "samples/" + file,
+    "utf8",
+  );
 const names = {
   jali: "jali-layout",
   dockview: "dockview-react",

@@ -7,7 +7,7 @@ npm ci --ignore-scripts
 node measure.mjs
 ```
 
-This folder has its own lockfile so the benchmark uses npm releases, including Jali. The runner reads the same [JSX files](../../apps/docs/src/samples/compare) that the site displays. Playwright serves a local page from memory. Each library gets a new browser context for each round.
+This folder has its own lockfile so the benchmark uses npm releases, including Jali. The runner reads the same [JSX files](./samples) that the site displays. Playwright serves a local page from memory. Each library gets a new browser context for each round.
 
 The runner writes `results.json` here. It leaves the [published run](../../apps/docs/src/compare/results.json) alone. For a new report, review the raw measurements, update that snapshot and the date, versions and conclusions in [the comparison pages](../../apps/docs/src/docs/compare), then run `node tooling/agent-docs.mjs` from the repository root.
 
