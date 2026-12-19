@@ -9,10 +9,17 @@
  * no other pane's (DECISIONS, 21 Nov: re-render only what shows that pane; tests/render-counts.test.tsx).
  */
 import type { NodeId, PaneActivity, PaneNode } from "@jali/core";
-import { own, viewOf, titleOf, type PaneAttributes, type UiState } from "@jali/core/adapter";
+import {
+  own,
+  viewOf,
+  titleOf,
+  type JaliStore,
+  type PaneAttributes,
+  type UiState,
+} from "@jali/core/adapter";
 import { useMemo, useRef, useSyncExternalStore } from "react";
 import { useStore } from "../state/context";
-import { useEntriesOf, useUi } from "../state/select";
+import { multiplexStore, useEntriesOf, useUi } from "../state/select";
 import { ICON } from "../icons/sized";
 import { Activity } from "./Activity";
 import { KindIcon } from "./icons";
@@ -80,6 +87,23 @@ const sameReports = (a: Reports, b: Reports) =>
   Object.is(a.activity, b.activity) &&
   Object.is(a.attributes, b.attributes);
 
+const reportSubs = new WeakMap<JaliStore, (on: () => void) => () => void>();
+
+function reportSubscribeOf(store: JaliStore) {
+  let sub = reportSubs.get(store);
+  if (!sub) {
+    let last: UiState | null = null;
+    sub = multiplexStore(store, () => {
+      const next = store.get();
+      const changed = last === null || !sameReportMaps(last, next);
+      last = next;
+      return changed;
+    });
+    reportSubs.set(store, sub);
+  }
+  return sub;
+}
+
 /** Pane `node`'s face, re-rendering when what it reports changes, and for no other pane's. */
 export function usePaneFace(node: PaneNode): PaneFace {
   const store = useStore();
@@ -97,7 +121,7 @@ export function usePaneFace(node: PaneNode): PaneFace {
     last.current = { s, id, r };
     return r;
   };
-  const r = useSyncExternalStore(store.subscribe, read, read);
+  const r = useSyncExternalStore(reportSubscribeOf(store), read, read);
   // The same object while they are the same: a frame's context and a tab's effects depend on it.
   return useMemo(() => faceOf(store.env, node, r), [store, node, r]);
 }

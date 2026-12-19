@@ -67,7 +67,6 @@ import {
 } from "./resize";
 import { closePeek, openPeekBeside, peek, select } from "./peek";
 import { follow, setKept } from "./follow";
-import { endRename, startRename } from "./rename";
 import type { ChooseOptions } from "./choose";
 import { closeChooser, closeDialog } from "./dialogs";
 import {
@@ -271,7 +270,10 @@ export const STEPS = /* @__PURE__ */ (() =>
     unmerge: onFocused(NONE, unmerge),
     moveTab: onPane([arg.integer], moveTab),
     setPinned: onPane([arg.bool], setPinned),
-    startRename: onFocused(NONE, startRename),
+    startRename: onFocused(
+      NONE,
+      optionalStep((x) => serviceOf(x.env, "startRename")),
+    ),
     preset: checked([arg.text], {
       check: ({ env }, id) =>
         !env.presets.length
@@ -346,7 +348,7 @@ export const STEPS = /* @__PURE__ */ (() =>
     noteOpen: [noteOpen, null],
     setScroll: [setScroll, null],
     drop: [drop, null],
-    endRename: [endRename, null],
+    endRename: [optionalStep((x) => serviceOf(x.env, "endRename")), null],
     closeChooser: [closeChooser, null],
     closeDialog: [closeDialog, null],
     resizeDivider: [resizeDivider, null],

@@ -72,6 +72,9 @@ export interface FeatureServices {
   readonly savedLayout?: (env: Env, presetId: string) => LayoutInput | undefined;
   /** Docks (`docks()`): app-lifetime panes at the workspace's edges. */
   readonly docks?: DocksEngine;
+  /** In-place rename (`rename()`): start and finish renaming a pane. */
+  readonly startRename?: typeof import("../actions/rename").startRename;
+  readonly endRename?: { run: typeof import("../actions/rename").endRename };
 }
 
 /** What a feature's adapter renders for it, by name. Opaque to the core; an adapter reads its own through

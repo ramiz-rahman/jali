@@ -187,6 +187,20 @@ declare module "jali-layout" {
 
 Then `useJali().actions.openBeside` takes refs of your kinds only, and `jali.on("open", ({ ref }) => …)` narrows `ref.params` by `ref.kind`.
 
+## Bundle size
+
+Production bundle sizes (gzipped KiB, excluding React and app code), measured by `pnpm size`:
+
+| Entry point | JS (gzip) | CSS (gzip) | Total | What it includes |
+| --- | ---: | ---: | ---: | --- |
+| `jali-layout/lite` + `lite.css` | 11.6 KiB | 0.7 KiB | **12.2 KiB** | Splits, tabs, keyboard resize and saved sizes |
+| `jali-layout/compact` + `compact.css` | 59.5 KiB | 0.4 KiB | **59.8 KiB** | Full core instance and action API with a minimal switcher |
+| `jali-layout` + `jali-layout/react` + `base.css` | 92.9 KiB | 6.6 KiB | **99.6 KiB** | Adaptive tiling, tabs, fitting, phone mode, undo, follow, peek, keyboard and a11y |
+| + `defaultFeatures()` + `dialogs.css` | 101.9 KiB | 7.4 KiB | **109.3 KiB** | Adds URL sync, command palette (⌘K), Settings, chooser and `data-pressed` |
+| Full (`styles.css`, all features and page) | 113.0 KiB | 8.9 KiB | **121.9 KiB** | Everything including curated pages, shelf, rename and pop-out windows |
+
+Import `jali-layout/base.css` (plus only the optional sheets you use, such as `dialogs.css`, `shelf.css`, `page.css` or `docks.css`) instead of `jali-layout/styles.css` when you don't need every stylesheet.
+
 ## Linked or in a monorepo
 
 If your app gets Jali through `link:`, `file:` or `workspace:`, or from a symlinked checkout, two things can go wrong:
