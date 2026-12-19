@@ -33,7 +33,9 @@ const searchTitles: Record<string, string> = {
   "/get-started/why-jali": "Compare React layout libraries and bundle sizes",
   "/guides/tasks": "How to arrange panes, save layouts and protect drafts",
 };
-const title = home ? `${SITE_NAME}: ${searchTitles[path]}` : `${searchTitles[path] ?? page.title} · ${SITE_NAME}`;
+const title = home
+  ? `${SITE_NAME}: ${searchTitles[path]}`
+  : `${searchTitles[path] ?? page.title} · ${SITE_NAME}`;
 ---
 
 <Document
@@ -43,13 +45,15 @@ const title = home ? `${SITE_NAME}: ${searchTitles[path]}` : `${searchTitles[pat
   path={path}
   noindex={page.draft}
   modified={page.draft ? undefined : lastModified(page.file)}
-  breadcrumbs={home
-    ? undefined
-    : [
-        { name: SITE_NAME, path: "/" },
-        ...(section && section.path !== path ? [section] : []),
-        { name: page.title, path },
-      ]}
+  breadcrumbs={
+    home
+      ? undefined
+      : [
+          { name: SITE_NAME, path: "/" },
+          ...(section && section.path !== path ? [section] : []),
+          { name: page.title, path },
+        ]
+  }
 >
   <Fragment set:html={body} />
 </Document>

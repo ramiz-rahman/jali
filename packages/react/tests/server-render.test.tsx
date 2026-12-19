@@ -89,7 +89,10 @@ async function browser(html: string): Promise<{ root: HTMLElement; restore: () =
   const win = dom.window as unknown as Window & Record<string, unknown>;
   Object.defineProperty(win.navigator, "platform", { value: "Win32", configurable: true });
   Object.defineProperty(win, "isSecureContext", { value: true, configurable: true });
-  win.documentPictureInPicture = { requestWindow: async () => win, window: null };
+  Object.defineProperty(win, "documentPictureInPicture", {
+    value: { requestWindow: async () => win, window: null },
+    configurable: true,
+  });
   win.ResizeObserver = class {
     observe() {}
     unobserve() {}
