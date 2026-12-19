@@ -75,5 +75,6 @@ export function cycleRegions(store: JaliStore, back: boolean): void {
     enterStop(stops, back ? stops.length - 1 : 0, step)
   )
     return;
-  store.actions.focusCycle(step);
+  if (list.length === 1 && active === globalThis.document?.body) store.actions.focusEnd(back);
+  else store.actions.focusCycle(step);
 }

@@ -76,8 +76,19 @@ function Surface({
   );
   const [preview, setPreview] = useState<Layout>();
   const { tree, selected } = state;
+  const returnTo = useRef<string | null>(null);
   useMeasure(() => {
     const el = root.current!;
+    const doc = el.ownerDocument;
+    const id = returnTo.current;
+    returnTo.current = null;
+    if (id && doc.activeElement === doc.body) {
+      const target = doc.getElementById(id);
+      (target && !target.hidden
+        ? target
+        : el.querySelector<HTMLElement>(".jali-lite-body:not([hidden])")
+      )?.focus();
+    }
     for (const tab of el.querySelectorAll<HTMLElement>(
       ".jali-lite-bar button[aria-selected=true]",
     )) {
@@ -95,6 +106,10 @@ function Surface({
         height = el.clientHeight;
       // A temporarily hidden host keeps the mounted panels and their local state.
       if (!width || !height) return;
+      const active = el.ownerDocument.activeElement;
+      returnTo.current = el.contains(active)
+        ? (active?.getAttribute("aria-controls") ?? null)
+        : null;
       setSize((s) => (s.width === width && s.height === height ? s : { width, height }));
     };
     const observer = new ResizeObserver(measure);
@@ -200,11 +215,9 @@ function Surface({
           className="jali-lite-body"
           hidden={!!p.hidden}
           // Fit around the pane being edited even before a tab was explicitly selected.
-          onFocusCapture={() =>
-            setState((previous) =>
-              previous.selected === p.id ? previous : { ...previous, selected: p.id },
-            )
-          }
+          onFocusCapture={() => {
+            if (selected !== p.id) commit(tree, p.id);
+          }}
           role={p.stackId ? "tabpanel" : "region"}
           tabIndex={0}
           aria-labelledby={p.stackId ? tabId(p.id) : undefined}

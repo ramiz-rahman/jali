@@ -162,7 +162,7 @@ function PlaceMenuButton({ id, title, places, current, chosen }: PlaceMenuProps)
   );
 
   const choose = (place: DockPlace) => {
-    menu.close(false);
+    menu.close(true);
     store.jali.docks.move(id, place);
   };
 
