@@ -217,7 +217,7 @@ export function createPopOutWindow(
       if (prior) return !!prior.session;
       const request: { session?: Session } = {};
       x.set(pane, request);
-      let win: Window | null = null;
+      let win: Window | null | undefined;
       try {
         win = await requestWindow(x.size === 1);
         if (win && x.get(pane) === request && hasPane(store, pane)) {
@@ -263,7 +263,7 @@ export function createPopOutWindow(
     watch.observe(page, { attributes: true });
     if (rootEl instanceof Element)
       watch.observe(rootEl, { attributes: true, attributeFilter: ["style", "data-theme", "dir"] });
-    let media: MediaQueryList | undefined;
+    let media: MediaQueryList;
     const zoom = () => syncZoom(html, win);
     const onZoom = () => {
       zoom();
@@ -285,8 +285,8 @@ export function createPopOutWindow(
       listen(win, "resize", zoom),
       store.dom.addSurface(root),
       store.subscribe(() => (hasPane(store, pane) ? sync() : self.close(store, pane))),
+      listen(win, "pagehide", () => end(store, s)),
     ];
-    const leave = () => end(store, s);
     const s: Session = {
       pane,
       win,
@@ -295,11 +295,9 @@ export function createPopOutWindow(
       off: () => {
         off.forEach((stop) => stop());
         watch.disconnect();
-        media?.removeEventListener("change", onZoom);
+        media.removeEventListener("change", onZoom);
       },
     };
-    // The window's own close (its ×, another floating window, the page leaving) brings the pane back.
-    off.push(listen(win, "pagehide", leave));
     return s;
   }
 

@@ -32,8 +32,7 @@ export function focusShown(x: Snapshot, id: NodeId): Change | null {
 }
 
 /** A pane that is in the layout but has no place on screen (hidden: no slot, no tab). */
-const offScreen = (m: Snapshot["m"], id: NodeId) =>
-  m.resolved.panes.some((b) => b.id === id && b.hidden === "off");
+const offScreen = (m: Snapshot["m"], id: NodeId) => core.boxFor(m.resolved, id)?.hidden === "off";
 
 /** A focus key moved focus. While zoomed, focus keys switch which pane is zoomed (herdr), to a pane on screen. */
 function focusMoved(x: Snapshot, view: ViewState): Change {
@@ -95,9 +94,12 @@ export function focusIndex(x: Snapshot, n: number): Outcome {
   const id = x.m.flatVisible[n - 1];
   return id ? focusMoved(x, core.focus(x.s.view, id, x.ctx)) : null;
 }
+export const focusOrder = ({ env, s, m }: Snapshot) =>
+  env.docks?.order(s, env, m.flatVisible) ?? m.flatVisible;
+
 /** F6 out of the shelf or a host region: the first (or last) pane on screen, moving DOM focus back into it. */
 export function focusEnd(x: Snapshot, last: boolean): Outcome {
-  const list = x.env.docks?.order(x.s, x.env, x.m.flatVisible) ?? x.m.flatVisible;
+  const list = focusOrder(x);
   const id = last ? list.at(-1) : list[0];
   return id ? { ...focusMoved(x, core.focus(x.s.view, id, x.ctx)), focusDom: id } : null;
 }
