@@ -12,7 +12,7 @@ import type { StoragePort } from "../ports";
 import { initialArea } from "../tokens";
 import { pageDirection } from "../dom/direction";
 import type { PaneStateSync } from "./pane-state";
-import { loadSettings, systemPrefersDark, type Settings } from "./settings";
+import { invalidSettings, loadSettings, systemPrefersDark, type Settings } from "./settings";
 import type { EnvOptions, StoreOptions } from "./store";
 import type { UiState } from "./types";
 import { devMessage } from "../dev-message";
@@ -45,6 +45,7 @@ export function developmentChecks(
           console.error(devMessage("J006", `two presets have the id "${p.id}"`));
       if (options.preset !== undefined && !presets.some((p) => p.id === options.preset))
         console.error(devMessage("J007", `there is no preset "${options.preset}"`));
+      for (const msg of invalidSettings(options.settings)) console.error(devMessage("J014", msg));
       return {
         dev: true,
         paneError: (error, { pane, ref }) =>
