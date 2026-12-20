@@ -3,7 +3,6 @@
  * whether the person is in the instance.
  */
 import { useEffect, useRef } from "react";
-import { flushSync } from "react-dom";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { eventTarget, watchMeasure, type JaliStore } from "@jali/core/adapter";
 import { paneHydration } from "../state/ssr";
@@ -25,10 +24,7 @@ export function useMeasure(store: JaliStore, hydrating: boolean) {
         store.endHydration();
         then();
       });
-    return watchMeasure(store, el, {
-      ...(held.current ? { held: { whenReady } } : {}),
-      flush: flushSync,
-    });
+    return watchMeasure(store, el, held.current ? { held: { whenReady } } : {});
   }, [store]);
   return ref;
 }

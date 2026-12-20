@@ -14,11 +14,9 @@ import { devMessage } from "../dev-message";
 declare const process: { env: { NODE_ENV?: string } };
 
 /** What `watchMeasure` can be told: `held`, an instance that hydrates a server's HTML, whose measuring waits for
- *  `whenReady` (its panes' boundaries hydrated), then measures at once; `flush`, optional synchronous commit wrapper
- *  (e.g. React's `flushSync`) used on ResizeObserver callbacks so downstream observers run in the same frame. */
+ *  `whenReady` (its panes' boundaries hydrated), then measures at once. */
 export interface MeasureOptions {
   held?: { whenReady(then: () => void): () => void };
-  flush?: (fn: () => void) => void;
 }
 
 /**
@@ -34,12 +32,23 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
   let held = !!o.held;
   let dir = directionOf(store.env.dir, el);
   const dim = (px: number) => Math.max(0, Math.floor(px - inset * 2));
+  let lastW = -1;
+  let lastH = -1;
+  let raf = 0;
+  const cancelFrame = () => {
+    if (!raf) return;
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
   const measure = () => {
+    cancelFrame();
     if (held) return;
     const m = store.env.docks?.measured(el, store.model().docks, inset);
     const segments = segmentsOf();
+    lastW = el.clientWidth;
+    lastH = el.clientHeight;
     store.measure({
-      area: m?.area ?? { width: dim(el.clientWidth), height: dim(el.clientHeight) },
+      area: m?.area ?? { width: dim(lastW), height: dim(lastH) },
       ...(m?.layoutBox && { layoutBox: m.layoutBox }),
       dir,
       hinge: segments?.length ? hingeOf(segments, el.getBoundingClientRect()) : undefined,
@@ -67,25 +76,33 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
   } catch {
     /* no `process`: production */
   }
-  // Folding and unfolding changes viewport segments, sometimes without changing the element's size;
-  // in environments with a no-op ResizeObserver stub (tests), the window resize listener also drives measure.
-  // Once a real ResizeObserver fires and there is no viewport.segments API, drop the duplicate window listener
-  // so every window resize measures once instead of twice.
-  let offResize: (() => void) | null = onWindow(window, "resize", measure);
+  // Keep window.resize driving viewport resizes in step 1 of the frame (before layout and ResizeObserver) so window
+  // resizes paint in the same frame without triggering ResizeObserver loop errors. When ResizeObserver fires for a
+  // container resize without a window resize, defer out of the observer delivery via requestAnimationFrame so a
+  // commit that resizes observed elements never trips Chromium's undelivered-notifications error (#213).
+  const offResize = onWindow(window, "resize", measure);
+  // Compare client dimensions on both sides. A border can shrink the usable area without
+  // changing the border box. Docks and viewport folds also depend on other geometry.
+  const unchanged = () =>
+    !store.env.docks &&
+    (segmentsOf()?.length ?? 0) <= 1 &&
+    el.clientWidth === lastW &&
+    el.clientHeight === lastH;
   const onObserved = () => {
-    if (offResize && typeof ResizeObserver !== "undefined" && (segmentsOf()?.length ?? 0) <= 1) {
-      offResize();
-      offResize = null;
-    }
-    if (o.flush) o.flush(measure);
-    else measure();
+    if (raf || held || unchanged()) return;
+    if (typeof requestAnimationFrame !== "function") return measure();
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      measure();
+    });
   };
   // A fold that turns from book to tabletop changes the segments alone: their media queries say so.
   const stops = [
     cancelHold,
-    observeResize(el, onObserved),
+    cancelFrame,
+    typeof ResizeObserver !== "undefined" ? observeResize(el, onObserved) : undefined,
     watchDirection(onDirection, el),
-    () => offResize?.(),
+    offResize,
     ...[
       (navigator as { devicePosture?: EventTarget }).devicePosture,
       ...["horizontal", "vertical"].map((a) =>

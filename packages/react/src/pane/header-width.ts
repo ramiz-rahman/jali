@@ -3,7 +3,6 @@
  * into ⋯ first, then, for the title only, the app's go.
  */
 import { useCallback, useRef, useState, type RefObject } from "react";
-import { flushSync } from "react-dom";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 
 /** How far a narrow header has given way: 1, Jali's tuck, maximise, full screen and pop out moved into ⋯; 2, the app's controls hidden too. */
@@ -95,13 +94,8 @@ function flushPool(entries: readonly ResizeObserverEntry[] | undefined, active: 
     const next = item.measure(widths?.get(item));
     if (next !== null) updates.push([item, next]);
   }
-  // Phase 2 (write-only): commit synchronously before paint when any narrow level changed,
-  // avoiding a second frame (and second Layerize/Paint pass) on resize.
-  if (updates.length > 0) {
-    flushSync(() => {
-      for (const [item, next] of updates) item.commit(next);
-    });
-  }
+  // Phase 2 (write-only): batch all narrow-level state updates after the read pass.
+  for (const [item, next] of updates) item.commit(next);
 }
 
 function getPool(): SharedPool | null {

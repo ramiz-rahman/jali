@@ -827,7 +827,11 @@ function usePageArea(
     const el = ref.current;
     if (!el || !ready) return;
     const cache = cacheRef.current;
-    const measure = () => measureFrame(store, el, isPage, cache);
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      measureFrame(store, el, isPage, cache);
+    };
     measure();
     const stop = observeAll(watchedElements(el, isPage), (entries) => {
       // If the layout effect just measured this commit and neither the frame nor the chrome actually changed, skip the echo.
@@ -836,9 +840,14 @@ function usePageArea(
         if (entries?.every((e) => e.target !== el) && (!isPage || matchesLastMeasure(el, cache)))
           return;
       }
-      measure();
+      // Defer out of the ResizeObserver delivery so React's useSyncExternalStore commit never resizes observed
+      // elements mid-delivery (#213).
+      if (raf) return;
+      if (typeof requestAnimationFrame === "function") raf = requestAnimationFrame(measure);
+      else measure();
     });
     return () => {
+      if (raf) cancelAnimationFrame(raf);
       stop();
       if (cache.warnId) clearTimeout(cache.warnId);
     };
