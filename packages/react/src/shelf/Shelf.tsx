@@ -264,9 +264,8 @@ function ShelfBar() {
     });
   };
   // ← → Home End along the chips, in the order on screen.
-  const roving = useRovingKeys(
-    () => [...(scroller.current?.querySelectorAll<HTMLElement>(".jali-shelf-chip-main") ?? [])],
-    (el) => focusChip(el.closest<HTMLElement>("[data-chip]")!.dataset.chip!),
+  const roving = useRovingKeys(".jali-shelf-chip-main", (el) =>
+    focusChip(el.closest<HTMLElement>("[data-chip]")!.dataset.chip!),
   );
   const chipKeys = useChipKeys(ids, setFocusId);
   if (!chips.length) return null;

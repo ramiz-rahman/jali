@@ -107,7 +107,7 @@ describe("Shadow DOM: pane rendering and focus tracking", () => {
     host.attachShadow({ mode: "open" }).append(editor);
     act(() => editor.focus());
     pressKey(editor, { key: "k", code: "KeyK", ...modKey(jali) });
-    expect(jali.get().paletteOpen).toBe(false);
+    expect(storeOf(jali).get().paletteOpen).toBe(false);
     editor.addEventListener("keydown", (e) => e.stopPropagation());
     pressKey(editor, { key: "F6" });
     expect(jali.get().view.focused).toBe("b");

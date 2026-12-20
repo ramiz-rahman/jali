@@ -304,9 +304,7 @@ export function TabStrip({ group, owner }: { group: NonNullable<Frame["group"]>;
   );
   const onScroll = useRevealOnResize(strip, bar, group.active, measure);
   // ← → Home End move focus along the tabs; Enter, Space or a click shows one (APG tabs, manual activation).
-  const tabKeys = useRovingKeys(() => [
-    ...(bar.current?.querySelectorAll<HTMLElement>('.jali-tablist [role="tab"]') ?? []),
-  ]);
+  const tabKeys = useRovingKeys();
 
   const renderTab = (tab: Tab) => (
     <TabItem
