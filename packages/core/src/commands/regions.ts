@@ -5,21 +5,23 @@
  * (`[tabindex="0"]`), else its first control, else the region itself. A region focus can't enter is passed over, so
  * F6 always goes on.
  */
-import { focusInShelf, focusShelf, shownShelf } from "../dom/focus";
+import { focusShelf, shownShelf } from "../dom/focus";
+import { activeElementOf, containsNode } from "../dom/shadow";
 import { focusOrder } from "../actions/focus";
 import type { JaliStore } from "../state/store";
 
 /** Host regions in document order, on screen only. */
 function hostRegions(root: ParentNode): HTMLElement[] {
-  if (typeof document === "undefined") return [];
-  return [...root.querySelectorAll<HTMLElement>("[data-pane-region]")].filter(
-    (el) => el.getClientRects().length > 0,
-  );
+  return globalThis.document
+    ? [...root.querySelectorAll<HTMLElement>("[data-pane-region]")].filter(
+        (el) => el.getClientRects().length > 0,
+      )
+    : [];
 }
 
 /** What a person can Tab to inside a region with no roving item: a toolbar of plain buttons and links. */
 const FOCUSABLE =
-  'button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+  ':is(button,input,select,textarea):not(:disabled),a[href],[tabindex]:not([tabindex="-1"])';
 
 /** Focus into a host region; whether focus is now inside it (a region of no controls, with no tabindex, takes none). */
 function focusRegion(el: HTMLElement): boolean {
@@ -28,7 +30,7 @@ function focusRegion(el: HTMLElement): boolean {
     el.querySelector<HTMLElement>(FOCUSABLE) ??
     el
   ).focus();
-  return el.contains(document.activeElement);
+  return containsNode(el, activeElementOf(el));
 }
 
 /** Try entering the next focusable stop from `start` moving by `step`; returns whether one took focus. */
@@ -41,26 +43,23 @@ function enterStop(stops: readonly { enter(): boolean }[], start: number, step: 
 
 export function cycleRegions(store: JaliStore, back: boolean): void {
   const shelf = shownShelf(store.dom);
-  const extra = hostRegions(store.dom.root());
   const stops: { el: HTMLElement; enter(): boolean }[] = [
     ...(shelf
       ? [
           {
             el: shelf,
-            enter: () => {
-              focusShelf(store.dom, shelf);
-              store.announce(store.messages.announcements.shelf);
-              return true;
-            },
+            enter: () => (
+              focusShelf(store.dom, shelf),
+              store.announce(store.messages.announcements.shelf),
+              true
+            ),
           },
         ]
       : []),
-    ...extra.map((el) => ({ el, enter: () => focusRegion(el) })),
+    ...hostRegions(store.dom.root()).map((el) => ({ el, enter: () => focusRegion(el) })),
   ];
-  const active = typeof document !== "undefined" ? document.activeElement : null;
-  const inStop = stops.findIndex((r) =>
-    r.el === shelf ? focusInShelf(r.el) : !!active && r.el.contains(active),
-  );
+  const active = activeElementOf(store.dom.root());
+  const inStop = stops.findIndex((r) => containsNode(r.el, active));
   const step: 1 | -1 = back ? -1 : 1;
   if (inStop >= 0) {
     if (!enterStop(stops, inStop + step, step)) store.actions.focusEnd(back);

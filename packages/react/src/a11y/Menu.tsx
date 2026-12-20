@@ -1,4 +1,5 @@
 import type { Direction } from "@jali/core";
+import { activeElementOf, containsNode, eventTarget, portalTargetOf } from "@jali/core/adapter";
 import {
   useCallback,
   useEffect,
@@ -114,14 +115,15 @@ const MOVES: Partial<Record<string, (i: number, n: number) => number>> = {
 
 /** A key in the menu: moves, chooses, closes or types ahead. Says whether the menu used it. */
 function menuKey(e: KeyboardEvent, list: HTMLElement[], onClose: (refocus: boolean) => void) {
-  const i = list.indexOf(document.activeElement as HTMLElement);
+  const active = activeElementOf(e.currentTarget) as HTMLElement | null;
+  const i = active ? list.indexOf(active) : -1;
   const go = (n: number) => list[(n + list.length) % list.length]?.focus();
   const move = MOVES[e.key];
   if (move) go(move(i, list.length));
   // Escape, and Tab too: the menu sits in the dialog layer, after everything else in the page, so Tab from it
   // would leave the instance. Focus goes back to what opened it, and the next Tab goes on from there.
   else if (e.key === "Escape" || e.key === "Tab") onClose(true);
-  else if (e.key === "Enter" || e.key === " ") (document.activeElement as HTMLElement)?.click();
+  else if (e.key === "Enter" || e.key === " ") active?.click();
   else if (isTyped(e)) {
     const from = typeAhead(list, i, e.key);
     if (from >= 0) go(from);
@@ -167,8 +169,8 @@ export function Menu({ at, onClose, initial, trigger, style, children, ...rest }
   }, [ready]);
   useEffect(() => {
     const off = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (!ref.current?.contains(t) && !trigger?.current?.contains(t)) onClose(false);
+      const t = eventTarget(e) as Node | null;
+      if (!containsNode(ref.current, t) && !containsNode(trigger?.current, t)) onClose(false);
     };
     document.addEventListener("pointerdown", off, true);
     return () => document.removeEventListener("pointerdown", off, true);
@@ -204,5 +206,5 @@ export function Menu({ at, onClose, initial, trigger, style, children, ...rest }
     </div>
   );
   // Into the instance's layer, beside its dialogs, so tokens set around <JaliRoot> reach the menu too.
-  return at ? createPortal(menu, store.dom.layer() ?? document.body) : menu;
+  return at ? createPortal(menu, store.dom.layer() ?? portalTargetOf(store.dom.root())) : menu;
 }

@@ -50,7 +50,7 @@
    * Declared here only. A public palette token reads its default, which stays light-dark() until an element uses it,
    * so every scope below gets its own palette from this one declaration.
    */
-  :where(:root) {
+  :where(:root, :host) {
     /* The default palette: light-dark(light, dark). */
     --jali-default-canvas: light-dark(#efeae2, #0e0d0b);
     --jali-default-surface: light-dark(#fdfcfa, #1a1815);
@@ -196,7 +196,7 @@
    * Dialogs inherit from the element around <JaliRoot>: an accent set on the Jali root reaches its panes, not its
    * dialogs. Stronger in dark, where a faint tint disappears.
    */
-  :where(:root, [data-jali], [data-jali-layer], .jali-scrim) {
+  :where(:root, :host, [data-jali], [data-jali-layer], .jali-scrim) {
     --jali-accent-weak: light-dark(
       color-mix(in srgb, var(--jali-accent) 8%, transparent),
       color-mix(in srgb, var(--jali-accent) 14%, transparent)

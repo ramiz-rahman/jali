@@ -1,3 +1,5 @@
+import { closestAcrossRoots, eventTarget } from "../dom/shadow";
+
 const TYPING =
   'input:not([type="range"]), textarea, select, [contenteditable=""], [contenteditable="true"], [role="textbox"], [role="combobox"], [role="searchbox"]';
 const PRESSABLE =
@@ -15,6 +17,5 @@ const DIALOG = 'dialog, [role="dialog"], [role="alertdialog"]';
  *   });
  */
 export function keyBelongsToContent(event: KeyboardEvent): boolean {
-  const target = event.target instanceof Element ? event.target : null;
-  return !!target?.closest(`${TYPING}, ${PRESSABLE}, ${DIALOG}`);
+  return !!closestAcrossRoots(eventTarget(event), `${TYPING}, ${PRESSABLE}, ${DIALOG}`);
 }

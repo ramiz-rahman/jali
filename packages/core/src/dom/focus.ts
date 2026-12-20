@@ -1,14 +1,15 @@
 /** Every DOM focus move the instance makes, in one place. The store asks for them; it never touches the DOM. */
 import type { NodeId } from "../layout/types";
 import type { JaliDom } from "./scope";
+import { activeElementOf, containsNode } from "./shadow";
 
 /**
  * Focus here is in the instance's own overlays (its layer: its dialogs and menus) or any dialog: the instance never
  * pulls it into a pane.
  */
-const DIALOG = "[role=dialog], [role=alertdialog], dialog";
-const inOverlay = (dom: JaliDom, el: Element) =>
-  !!dom.layer()?.contains(el) || !!el.closest(DIALOG);
+const DIALOG = "[role=dialog],[role=alertdialog],dialog";
+const inProtected = (dom: JaliDom, el: Element, extra: string) =>
+  containsNode(dom.layer(), el) || dom.port.inDivider(el) || !!el.closest(`${DIALOG},${extra}`);
 
 /** The element a pane's focus lands on: its autofocus target, else its grid (so J/K and Space keep working), else itself. */
 function paneTarget(el: HTMLElement) {
@@ -19,22 +20,17 @@ function paneTarget(el: HTMLElement) {
   );
 }
 
+const focusTarget = (el: HTMLElement) => paneTarget(el).focus({ preventScroll: true });
+
 /** Focus a pane after the next paint, unless focus is on a divider or in a dialog, or the instance ended meanwhile
  *  (`life`: a replacement with the same id draws its panes under the same element ids). */
 export function focusPane(dom: JaliDom, id: NodeId, life?: AbortSignal) {
-  if (typeof document === "undefined" || typeof requestAnimationFrame === "undefined") return;
+  if (!globalThis.document || !globalThis.requestAnimationFrame) return;
   requestAnimationFrame(() => {
-    const active = document.activeElement;
-    if (
-      life?.aborted ||
-      (active?.closest &&
-        (active.closest("[role=separator]") ||
-          dom.port.inDivider(active) ||
-          inOverlay(dom, active)))
-    )
-      return;
+    const active = activeElementOf(dom.root());
+    if (life?.aborted || (active?.closest && inProtected(dom, active, "[role=separator]"))) return;
     const el = dom.pane(id);
-    if (el) paneTarget(el).focus({ preventScroll: true });
+    if (el) focusTarget(el);
   });
 }
 
@@ -50,39 +46,36 @@ export function keepPaneFocus(
   id: NodeId | undefined,
   { fromBody = true }: { fromBody?: boolean } = {},
 ) {
-  if (!id) return;
-  const el = dom.pane(id);
-  const active = document.activeElement;
+  const el = id ? dom.pane(id) : null;
   if (!el) return;
-  const inPane = !!active && el.contains(active);
-  const inOtherPane = !!active?.closest && dom.port.inPane(active) && !inPane;
   const root = dom.root();
-  const outside =
-    !!active && active !== document.body && root !== document && !root.contains(active);
-  const inChrome =
-    outside ||
-    (!!active?.closest &&
-      (inOverlay(dom, active) ||
-        !!active.closest("[data-jali-chrome]") ||
-        dom.port.inDivider(active)));
-  if (!inPane && !inChrome && (inOtherPane || (fromBody && (!active || active === document.body))))
-    paneTarget(el).focus({ preventScroll: true });
+  const active = activeElementOf(root);
+  if (containsNode(el, active)) return;
+  if (!active || active === document.body) {
+    if (fromBody) focusTarget(el);
+    return;
+  }
+  if (
+    (root === document || containsNode(root, active)) &&
+    dom.port.inPane(active) &&
+    !inProtected(dom, active, "[data-jali-chrome]")
+  )
+    focusTarget(el);
 }
 
 /** The tab (pane id) that holds DOM focus, if any. */
 export function activeTabId(dom: JaliDom): NodeId | undefined {
-  if (typeof document === "undefined" || !document.activeElement) return undefined;
-  return dom.port.tabOf(document.activeElement);
+  const active = activeElementOf(dom.root());
+  return active ? dom.port.tabOf(active) : undefined;
 }
+
+const shelfOf = (dom: JaliDom) => (globalThis.document ? dom.port.shelf(dom.root()) : null);
 
 /** The shelf, when it is on screen (on a phone it folds into the pane switcher). */
 export function shownShelf(dom: JaliDom): HTMLElement | null {
-  const shelf = typeof document !== "undefined" ? dom.port.shelf(dom.root()) : null;
+  const shelf = shelfOf(dom);
   return shelf && shelf.getClientRects().length > 0 ? shelf : null;
 }
-
-export const focusInShelf = (shelf: HTMLElement) =>
-  !!document.activeElement && shelf.contains(document.activeElement);
 
 /** F6 into the shelf: its roving chip, else the region. */
 export function focusShelf(dom: JaliDom, shelf: HTMLElement) {
@@ -91,32 +84,29 @@ export function focusShelf(dom: JaliDom, shelf: HTMLElement) {
 
 /** ⌘K "Show a pane from the shelf" with several panes: focus the first chip (the shelf need not be on screen). */
 export function focusShelfChip(dom: JaliDom): boolean {
-  const shelf = typeof document !== "undefined" ? dom.port.shelf(dom.root()) : null;
+  const shelf = shelfOf(dom);
   const chip = shelf && dom.port.shelfChip(shelf);
   chip?.focus();
   return !!chip;
 }
 
+const flashLater = (dom: JaliDom, find: () => HTMLElement | null) => {
+  if (globalThis.window?.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  requestAnimationFrame(() => {
+    const el = find();
+    if (el) dom.port.flash(el);
+  });
+};
+
 /**
  * A highlight on a pane, so a link that finds its object already open visibly lands somewhere instead of seeming to
  * do nothing. Skipped under reduced motion; the announcement ("Already open: …") is there either way.
  */
-export function flashPane(dom: JaliDom, paneId: NodeId) {
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  requestAnimationFrame(() => {
-    const el = dom.pane(paneId);
-    if (el) dom.port.flash(el);
-  });
-}
+export const flashPane = (dom: JaliDom, paneId: NodeId) => flashLater(dom, () => dom.pane(paneId));
 
 /** A highlight on a tab, so the eye finds where a revealed pane went. Skipped under reduced motion. */
-export function flashTab(dom: JaliDom, paneId: NodeId) {
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  requestAnimationFrame(() => {
-    const el = dom.port.tab(dom.root(), paneId);
-    if (el) dom.port.flash(el);
-  });
-}
+export const flashTab = (dom: JaliDom, paneId: NodeId) =>
+  flashLater(dom, () => dom.port.tab(dom.root(), paneId));
 
 /** Focus pane `paneId`'s tab, if a strip shows one, without scrolling (its strip reveals it); says whether it did. */
 export function focusTab(dom: JaliDom, paneId: NodeId): boolean {

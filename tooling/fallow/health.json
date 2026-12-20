@@ -988,27 +988,12 @@
         "count": 1
       }
     },
-    "packages/core/src/boot.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
-    "packages/core/src/commands/keyboard.ts": {
-      "crap_moderate": {
-        "count": 2
-      }
-    },
     "packages/core/src/create-jali.ts": {
       "complexity_moderate": {
         "count": 1
       }
     },
     "packages/core/src/dev-options.ts": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
-    "packages/core/src/dom/focus.ts": {
       "complexity_moderate": {
         "count": 1
       }

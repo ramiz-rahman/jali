@@ -26,7 +26,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { spacingVars, storeOf, devMessage } from "@jali/core/adapter";
+import { fullscreenElementOf, spacingVars, storeOf, devMessage } from "@jali/core/adapter";
 import { Announcer } from "./root/Announcer";
 import { Dialogs } from "./root/Dialogs";
 import { useHeadingLabel } from "./root/useHeadingLabel";
@@ -240,7 +240,7 @@ function useFullScreenPane(store: ReturnType<typeof storeOf>): HTMLElement | nul
   return useSyncExternalStore(
     onFullScreen,
     () => {
-      const el = document.fullscreenElement;
+      const el = fullscreenElementOf(store.dom.root());
       return el instanceof HTMLElement && el.id.startsWith(`${store.dom.id}-pane-`) ? el : null;
     },
     () => null,

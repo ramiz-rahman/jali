@@ -1,5 +1,12 @@
 import { useEffect, useRef, type HTMLAttributes, type RefObject } from "react";
-import { cssString, keepPaneFocus, lastPressedControl } from "@jali/core/adapter";
+import {
+  activeElementOf,
+  containsNode,
+  cssString,
+  elementById,
+  keepPaneFocus,
+  lastPressedControl,
+} from "@jali/core/adapter";
 import { useStore, type ReactJaliStore } from "../state/context";
 
 const TABBABLE =
@@ -68,8 +75,8 @@ interface ModalDialogProps extends HTMLAttributes<HTMLDivElement> {
  * dialog's own change: then into the focused pane, as after any change that removes what has focus, never the page.
  */
 function giveFocusBack(store: ReactJaliStore, dialog: HTMLElement, was: HTMLElement | null) {
-  const now = document.activeElement;
-  if (now && now !== document.body && !dialog.contains(now)) return;
+  const now = activeElementOf(dialog);
+  if (now && now !== now.ownerDocument.body && !containsNode(dialog, now)) return;
   if (was?.isConnected && !was.closest("[inert]")) was.focus({ preventScroll: true });
   else keepPaneFocus(store.dom, store.model().docks?.sheet?.id ?? store.get().view.focused);
 }
@@ -97,7 +104,7 @@ export function ModalDialog({
   const back = useRef(
     typeof document === "undefined"
       ? null
-      : (lastPressedControl(document) ?? document.activeElement),
+      : (lastPressedControl(document) ?? activeElementOf(store.dom.root())),
   );
   useEffect(() => {
     const el = ref.current!;
@@ -110,11 +117,11 @@ export function ModalDialog({
     // A dialog that mounts again where it moves (into a pane that just went full screen) can mount before the one it
     // replaces lets go: that one's root is still inert, so focus can't come in, and its cleanup then puts focus back
     // behind the dialog. Once both are done, focus comes in.
-    if (!el.contains(document.activeElement)) queueMicrotask(() => el.isConnected && first());
+    if (!containsNode(el, activeElementOf(el))) queueMicrotask(() => el.isConnected && first());
     const undo = inertOutside(
       store.dom.layer() ?? el,
       store.dom.root() as Element | null,
-      el.ownerDocument.getElementById(overlaysDomId(store.dom.id)),
+      elementById(el, overlaysDomId(store.dom.id)),
     );
     // Focus never leaves the dialog under Tab. The keydown handler below wraps at the ends, but where the browser's Tab
     // skips buttons (Safari's default), the last stop it would wrap from is one Tab never reaches, so Tab would go on
@@ -135,7 +142,7 @@ export function ModalDialog({
       )
         return;
       queueMicrotask(() => {
-        if (el.contains(doc.activeElement)) return;
+        if (containsNode(el, activeElementOf(el))) return;
         const stops = tabStops(el);
         (shift ? stops.at(-1) : stops[0])?.focus({ preventScroll: true });
       });
@@ -169,7 +176,7 @@ export function ModalDialog({
             const stops = tabStops(ref.current!);
             const first = stops[0],
               last = stops[stops.length - 1];
-            const at = document.activeElement;
+            const at = activeElementOf(ref.current);
             const to = e.shiftKey
               ? at === first || at === ref.current
                 ? last

@@ -96,7 +96,7 @@ export function tabDropAt(
   clientY: number,
 ): TabDrop | undefined {
   // The tab's own box, or what sits beside it in the tab (its close button): the adapter knows which.
-  const at = store.dom.port.tabAt(clientX, clientY);
+  const at = store.dom.port.tabAt(clientX, clientY, store.dom.root());
   const stack = store.model().stackOf(paneId);
   if (!at || !stack) return undefined;
   const { el, pane: over } = at;

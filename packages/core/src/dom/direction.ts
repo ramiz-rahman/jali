@@ -1,24 +1,20 @@
 /** The reading direction an element is laid out in: its computed `direction` (an ancestor's `dir="rtl"`). */
 import type { Direction } from "../layout/types";
+import { shadowRootOf } from "./shadow";
 
-function readDirection(el: Element | null | undefined): Direction {
-  if (!el || typeof getComputedStyle === "undefined") return "ltr";
-  return getComputedStyle(el).direction === "rtl" ? "rtl" : "ltr";
-}
+const readDirection = (el: Element | null | undefined): Direction =>
+  el && globalThis.window?.getComputedStyle?.(el).direction === "rtl" ? "rtl" : "ltr";
 
 /** First guess before the instance is on screen: the page's direction. */
-export const pageDirection = (): Direction =>
-  typeof document === "undefined" ? "ltr" : readDirection(document.documentElement);
+export const pageDirection = (): Direction => readDirection(globalThis.document?.documentElement);
 
-/** Calls `fn` when any element's `dir` changes on the page (a language switch). Returns the stop. */
-export function watchDirection(fn: () => void): () => void {
-  if (typeof MutationObserver === "undefined" || typeof document === "undefined") return () => {};
+/** Calls `fn` when any element's `dir` changes on the page (or in `el`'s ShadowRoot). Returns the stop. */
+export function watchDirection(fn: () => void, el?: Element | null): () => void {
+  const doc = globalThis.document;
+  if (typeof MutationObserver === "undefined" || !doc) return () => {};
   const mo = new MutationObserver(fn);
-  mo.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["dir"],
-    subtree: true,
-  });
+  const opts = { attributes: true, attributeFilter: ["dir"], subtree: true };
+  for (const r of [doc.documentElement, shadowRootOf(el)]) if (r) mo.observe(r, opts);
   return () => mo.disconnect();
 }
 

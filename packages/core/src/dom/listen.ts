@@ -1,12 +1,30 @@
-/** Keep removal paired with the original window, callback and capture phase. */
+/** Keep removal paired with the original target, callback and capture phase. */
 export function listen<K extends keyof WindowEventMap>(
   target: Window,
   type: K,
   listener: (event: WindowEventMap[K]) => void,
+  capture?: boolean,
+): () => void;
+export function listen<K extends keyof DocumentEventMap>(
+  target: Document,
+  type: K,
+  listener: (event: DocumentEventMap[K]) => void,
+  capture?: boolean,
+): () => void;
+export function listen(
+  target: EventTarget,
+  type: string,
+  listener: EventListener,
+  capture?: boolean,
+): () => void;
+export function listen(
+  target: EventTarget,
+  type: string,
+  listener: EventListener,
   capture = false,
 ) {
-  target.addEventListener(type, listener, capture);
-  return () => target.removeEventListener(type, listener, capture);
+  target.addEventListener?.(type, listener, capture);
+  return () => target.removeEventListener?.(type, listener, capture);
 }
 
 /** Install once per surface and detach when its last observer leaves. */

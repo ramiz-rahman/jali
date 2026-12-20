@@ -1,4 +1,6 @@
 import {
+  activeElementOf,
+  containsNode,
   devMessage,
   hostFor,
   paneDomId,
@@ -865,8 +867,7 @@ function usePageArea(
 
 function enterSheet(store: JaliStore, id: NodeId) {
   const sheet = store.dom.pane(id);
-  if (sheet && !sheet.contains(sheet.ownerDocument.activeElement))
-    sheet.focus({ preventScroll: true });
+  if (sheet && !containsNode(sheet, activeElementOf(sheet))) sheet.focus({ preventScroll: true });
 }
 
 /** Wraps the whole page (curated page or free layout) so docks sit around Rail, Header, PageTabs and Panes. */

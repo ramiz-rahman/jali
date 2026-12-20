@@ -1,4 +1,5 @@
-import { sharedListeners } from "./listen";
+import { listen, sharedListeners } from "./listen";
+import { eventTarget } from "./shadow";
 /**
  * Where a change came from: the kind of input a person used, or the app's own code. Every event carries it
  * (`jali.on("close", ({ input }) => …)`), so an app can tell a person's close from its own.
@@ -49,14 +50,12 @@ const note = (input: JaliInput) => {
     });
 };
 const onPointer = (e: PointerEvent) => {
-  if (e.type === "pointerdown" && e.target instanceof Element)
-    pressed.set(e.target.ownerDocument, e.target);
+  const t = eventTarget(e);
+  if (e.type === "pointerdown" && t instanceof Element) pressed.set(t.ownerDocument, t);
   note(e.pointerType === "touch" || e.pointerType === "pen" ? e.pointerType : "mouse");
 };
 const onKey = (e: KeyboardEvent) => {
-  const at = e.target;
-  const doc = at instanceof Node ? (at.ownerDocument ?? (at as Document)) : undefined;
-  if (doc) pressed.delete(doc);
+  if (e.currentTarget) pressed.delete(e.currentTarget as Document);
   note("keyboard");
 };
 /** A click is a pointer's when a press came first in this task; otherwise a key's (Enter, Space) or a virtual one. */
@@ -86,10 +85,10 @@ const LISTENERS = [
 ] as [string, EventListener][];
 
 const observeInput = /* @__PURE__ */ sharedListeners((doc: Document) => {
-  for (const [type, fn] of LISTENERS) doc.addEventListener(type, fn, true);
+  const stops = LISTENERS.map(([type, fn]) => listen(doc, type, fn, true));
   return () => {
     pressed.delete(doc);
-    for (const [type, fn] of LISTENERS) doc.removeEventListener(type, fn, true);
+    stops.forEach((s) => s());
   };
 });
 

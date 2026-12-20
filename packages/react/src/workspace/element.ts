@@ -5,7 +5,7 @@
 import { useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { watchMeasure, type JaliStore } from "@jali/core/adapter";
+import { eventTarget, watchMeasure, type JaliStore } from "@jali/core/adapter";
 import { paneHydration } from "../state/ssr";
 
 /** The instance's usable size follows the element (minus the inset), and so does its reading direction (an
@@ -39,7 +39,7 @@ export function useEngaged(store: JaliStore) {
   const engaged = useRef(false);
   useEffect(() => {
     const on = (e: Event) => {
-      const t = e.target as Node | null;
+      const t = eventTarget(e) as Node | null;
       engaged.current = !!t && store.dom.contains(t);
     };
     const listen = (doc: Document) => {

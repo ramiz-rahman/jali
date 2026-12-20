@@ -26,21 +26,21 @@ export interface MeasureOptions {
  * when any `dir` on the page changes), unless the instance was given one, and a fold across it, from the browser's
  * viewport segments (Chrome and Edge 138 and later; none elsewhere). Returns the stop.
  */
+const segmentsOf = () =>
+  (window as { viewport?: { segments?: DOMRect[] | null } }).viewport?.segments;
+
 export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOptions = {}) {
   const { inset } = store.env.spacing;
   let held = !!o.held;
   let dir = directionOf(store.env.dir, el);
+  const dim = (px: number) => Math.max(0, Math.floor(px - inset * 2));
   const measure = () => {
     if (held) return;
     const m = store.env.docks?.measured(el, store.model().docks, inset);
-    const area = m?.area ?? {
-      width: Math.max(0, Math.floor(el.clientWidth - inset * 2)),
-      height: Math.max(0, Math.floor(el.clientHeight - inset * 2)),
-    };
-    const segments = (window as { viewport?: { segments?: DOMRect[] | null } }).viewport?.segments;
+    const segments = segmentsOf();
     store.measure({
-      area,
-      ...(m?.layoutBox ? { layoutBox: m.layoutBox } : {}),
+      area: m?.area ?? { width: dim(el.clientWidth), height: dim(el.clientHeight) },
+      ...(m?.layoutBox && { layoutBox: m.layoutBox }),
       dir,
       hinge: segments?.length ? hingeOf(segments, el.getBoundingClientRect()) : undefined,
     });
@@ -51,8 +51,7 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
   };
   const cancelHold = o.held?.whenReady(() => {
     held = false;
-    dir = directionOf(store.env.dir, el);
-    measure();
+    onDirection();
   });
   measure();
   try {
@@ -73,48 +72,39 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
   // Once a real ResizeObserver fires and there is no viewport.segments API, drop the duplicate window listener
   // so every window resize measures once instead of twice.
   let offResize: (() => void) | null = onWindow(window, "resize", measure);
-  const multiSegment = () =>
-    typeof window !== "undefined" &&
-    ((window as { viewport?: { segments?: DOMRect[] | null } }).viewport?.segments?.length ?? 0) >
-      1;
   const onObserved = () => {
-    if (offResize && typeof ResizeObserver !== "undefined" && !multiSegment()) {
+    if (offResize && typeof ResizeObserver !== "undefined" && (segmentsOf()?.length ?? 0) <= 1) {
       offResize();
       offResize = null;
     }
     if (o.flush) o.flush(measure);
     else measure();
   };
-  const unobserve = observeResize(el, onObserved);
-  const unwatch = watchDirection(onDirection);
-  const posture = (navigator as { devicePosture?: EventTarget }).devicePosture;
-  posture?.addEventListener("change", measure);
   // A fold that turns from book to tabletop changes the segments alone: their media queries say so.
-  const folds = ["(horizontal-viewport-segments: 2)", "(vertical-viewport-segments: 2)"].map((q) =>
-    window.matchMedia?.(q),
-  );
-  folds.forEach((q) => q?.addEventListener?.("change", measure));
-  return () => {
-    cancelHold?.();
-    unobserve();
-    unwatch();
-    offResize?.();
-    offResize = null;
-    posture?.removeEventListener("change", measure);
-    folds.forEach((q) => q?.removeEventListener?.("change", measure));
-  };
+  const stops = [
+    cancelHold,
+    observeResize(el, onObserved),
+    watchDirection(onDirection, el),
+    () => offResize?.(),
+    ...[
+      (navigator as { devicePosture?: EventTarget }).devicePosture,
+      ...["horizontal", "vertical"].map((a) =>
+        globalThis.window?.matchMedia?.(`(${a}-viewport-segments: 2)`),
+      ),
+    ].map((t) => t && onWindow(t, "change", measure)),
+  ];
+  return () => stops.forEach((s) => s?.());
 }
 
 /** Tells the store whether the on-screen keyboard (or anything else) takes a quarter or more of the window's height,
  *  as it changes. Returns the stop. */
 export function watchKeyboard(store: JaliStore): () => void {
-  const vv = typeof window === "undefined" ? undefined : window.visualViewport;
+  const vv = globalThis.visualViewport;
   if (!vv) return () => {};
   const check = () => {
     const keyboardUp = vv.height < window.innerHeight * 0.75;
     if (!!store.get().keyboardUp !== keyboardUp) store.set({ keyboardUp });
   };
   check();
-  vv.addEventListener("resize", check);
-  return () => vv.removeEventListener("resize", check);
+  return onWindow(vv, "resize", check);
 }

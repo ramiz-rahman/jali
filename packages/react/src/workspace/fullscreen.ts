@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { keepPaneFocus, type JaliStore } from "@jali/core/adapter";
+import { fullscreenElementOf, keepPaneFocus, type JaliStore } from "@jali/core/adapter";
 import { useUi } from "../state/select";
 
 /**
@@ -16,7 +16,7 @@ export function useFullScreen(store: JaliStore) {
     // draws (a sticky top bar of any z-index). Jali's dialogs move inside it meanwhile (JaliRoot). Jali touches the
     // browser's full screen only while it is its own, read from the document now: none, or one of its panes.
     const el = full ? store.dom.pane(full) : null;
-    const now = document.fullscreenElement;
+    const now = fullscreenElementOf(store.dom.root());
     const owned = (el: Element) =>
       store.model().panes.some((p) => store.dom.pane(p.id) === el) ||
       !!store.env.docks?.panes().some((p) => store.dom.pane(p.id) === el);
@@ -47,7 +47,7 @@ export function useFullScreen(store: JaliStore) {
   }, [store, full]);
   useEffect(() => {
     const left = () => {
-      if (!document.fullscreenElement && asked.current && store.get().fullScreen) {
+      if (!fullscreenElementOf(store.dom.root()) && asked.current && store.get().fullScreen) {
         asked.current = false;
         store.actions.toggleFullScreen();
         if (!store.focusHeld()) keepPaneFocus(store.dom, store.get().view.focused);

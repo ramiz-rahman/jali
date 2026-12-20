@@ -11,6 +11,7 @@
  */
 
 import { listen as onWindow, sharedListeners } from "../dom/listen";
+import { containsNode, eventTarget } from "../dom/shadow";
 import type { JaliStore } from "../state/store";
 import type { Feature } from "./feature";
 
@@ -70,16 +71,18 @@ function release(how?: string) {
 }
 
 const onPointerDown = (e: PointerEvent) => {
-  if (e.button === 0 && e.isPrimary) press(e.target, "pointer");
+  if (e.button === 0 && e.isPrimary) press(eventTarget(e), "pointer");
 };
 const onPointerUp = () => release("pointer");
 const onKeyDown = (e: KeyboardEvent) => {
-  if ((e.key === " " || e.key === "Enter") && !e.repeat && !e.isComposing) press(e.target, e.key);
+  if ((e.key === " " || e.key === "Enter") && !e.repeat && !e.isComposing)
+    press(eventTarget(e), e.key);
 };
 const onKeyUp = (e: KeyboardEvent) => release(e.key);
 /** A key holds the control it was pressed on: focus leaving it lets go. (A pointer holds through focus moving.) */
 const onFocusOut = (e: FocusEvent) => {
-  if (by !== "pointer" && held && e.target && held.contains(e.target as Node)) release();
+  const t = eventTarget(e);
+  if (by !== "pointer" && held && t && containsNode(held, t as Node)) release();
 };
 const onLost = () => release();
 
