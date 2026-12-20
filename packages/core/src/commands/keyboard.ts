@@ -1,4 +1,5 @@
 import { listen } from "../dom/listen";
+import { closestAcrossRoots, containsNode, eventTarget } from "../dom/shadow";
 /**
  * Keyboard layer. Content first:
  *
@@ -26,12 +27,7 @@ import { PALETTE_ID } from "./keymap";
 import { commandAvailable, commandById, runDef } from "./registry";
 import { STEP, STEP_BIG } from "../present/divider-sizes";
 
-const ARROWS: Record<string, "left" | "right" | "top" | "bottom"> = {
-  ArrowLeft: "left",
-  ArrowRight: "right",
-  ArrowUp: "top",
-  ArrowDown: "bottom",
-};
+const ARROWS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
 
 /** Resize mode: arrows resize the nearest divider (Shift for bigger steps); Esc or Enter leaves. */
 function resizeMode(store: JaliStore, pane: string, e: KeyboardEvent): boolean {
@@ -40,10 +36,9 @@ function resizeMode(store: JaliStore, pane: string, e: KeyboardEvent): boolean {
     store.actions.leaveResizeMode();
     return true;
   }
-  const dir = ARROWS[e.key];
-  if (!dir) return false;
-  const step = (e.shiftKey ? STEP_BIG : STEP) * (dir === "right" || dir === "bottom" ? 1 : -1);
-  store.actions.nudgeDivider(pane, dir === "left" || dir === "right", step);
+  const i = ARROWS.indexOf(e.key);
+  if (i < 0) return false;
+  store.actions.nudgeDivider(pane, i < 2, (e.shiftKey ? STEP_BIG : STEP) * (i % 2 ? 1 : -1));
   return true;
 }
 
@@ -65,7 +60,7 @@ function escape(store: JaliStore): boolean {
 const dialogOpen = (store: JaliStore) => !!topDialog(store.get());
 
 const contentOwnsKeys = (t: EventTarget | null) =>
-  !!(t as Element | null)?.closest?.('[data-pane-keys="content"]');
+  !!closestAcrossRoots(t, '[data-pane-keys="content"]');
 
 /**
  * A key that moves focus between panes, pressed in content that owns its keys: run before the content sees it.
@@ -73,7 +68,7 @@ const contentOwnsKeys = (t: EventTarget | null) =>
  * leave (WCAG 2.1.2).
  */
 function focusOut(store: JaliStore, e: KeyboardEvent): boolean {
-  if (!contentOwnsKeys(e.target)) return false;
+  if (!contentOwnsKeys(eventTarget(e))) return false;
   const km = store.keymap;
   const id = km.find((c) => matchChord(c, e, km.platform));
   return FOCUS_MOVES.has(id) && run(store, id!);
@@ -131,14 +126,10 @@ export function createKeyHandler(store: JaliStore): KeyHandler {
   const matches = (e: KeyboardEvent) => (c: Chord) => matchChord(c, e, km().platform);
   /** A key's command runs, and the first step of a chord waits for its second. */
   const runOrWait = (id: string | undefined, m: ReturnType<typeof matches>) => {
-    if (id) {
-      run(store, id);
-      wait(km().isPrefix(m) ?? null);
-      return true;
-    }
-    const prefixOnly = km().isPrefix(m);
-    if (!prefixOnly) return false;
-    wait(prefixOnly);
+    if (id) run(store, id);
+    const next = km().isPrefix(m) ?? null;
+    if (!id && !next) return false;
+    wait(next);
     return true;
   };
   /** The palette chord: it opens or closes the palette. Closing the palette with ⌘K ends the chord too. */
@@ -173,7 +164,7 @@ export function createKeyHandler(store: JaliStore): KeyHandler {
     bubble(e) {
       if (notShortcut(e)) return false;
       // Content that owns its keys keeps every one that reaches here: the keys that move focus were taken in capture.
-      if (contentOwnsKeys(e.target)) return false;
+      if (contentOwnsKeys(eventTarget(e))) return false;
       const m = matches(e);
       const id = km().find(m);
       // The palette chord works everywhere, dialogs included, but the discard question: it is answered first, and the
@@ -211,13 +202,8 @@ export interface KeyboardScope {
   root?: () => ParentNode | null;
 }
 
-/** Whether an event's target is a DOM node (a keydown on `window` is not), in the page's realm or the target window's. */
-function isNode(t: EventTarget | null, target: Window): t is Node {
-  return (
-    !!t &&
-    (t instanceof Node || t instanceof ((target as unknown as { Node?: typeof Node }).Node ?? Node))
-  );
-}
+/** Whether an event's target is a DOM node (a keydown on `window` is not), in any realm. */
+const isNode = (t: EventTarget | null): t is Node => !!t && "nodeType" in t;
 
 export function installKeyboard(
   store: JaliStore,
@@ -225,42 +211,52 @@ export function installKeyboard(
 ): () => void {
   const keys = createKeyHandler(store);
   let active = false;
+  const inScope = (el: ParentNode, t: Node) =>
+    containsNode(el, t) || containsNode(store.dom.layer(), t);
   const mine = (e: KeyboardEvent) => {
     if (!root) return true;
     const el = root(),
-      t = e.target as Node | null;
-    if (!el) return false;
-    if (t && isNode(t, target) && (el.contains(t) || store.dom.layer()?.contains(t))) return true;
-    return active && (!t || t === target.document.body || t === target.document.documentElement);
+      t = eventTarget(e);
+    return (
+      !!el &&
+      ((isNode(t) && inScope(el, t)) ||
+        (active && (!t || t === target.document.body || t === target.document.documentElement)))
+    );
   };
   // A click on something unfocusable inside the instance counts as being there, as focus moving in does.
   const onFocus = (e: Event) => {
-    const el = root?.();
-    const t = e.target;
-    if (el && isNode(t, target)) active = el.contains(t) || !!store.dom.layer()?.contains(t);
-  };
-  const take = (e: KeyboardEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-  };
-  const onCapture = (e: KeyboardEvent) => {
-    if (mine(e) && keys.capture(e)) take(e);
-  };
-  const onBubble = (e: KeyboardEvent) => {
-    if (mine(e) && keys.bubble(e)) take(e);
+    const el = root?.(),
+      t = eventTarget(e);
+    if (el && isNode(t)) active = inScope(el, t);
   };
   // A click or leaving the window ends a chord's wait: the next key is a new one.
   const cancel = () => keys.cancel();
-  const off = [
-    listen(target, "keydown", onCapture, true),
-    listen(target, "keydown", onBubble),
-    listen(target, "pointerdown", cancel, true),
-    listen(target, "blur", cancel),
-  ];
-  if (root)
-    off.push(
-      listen(target, "focusin", onFocus, true),
-      listen(target, "pointerdown", onFocus, true),
+  const onKey = (fn: (e: KeyboardEvent) => boolean, capture?: boolean) =>
+    listen(
+      target,
+      "keydown",
+      (e) => {
+        if (mine(e) && fn(e)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      capture,
     );
+  const off = [
+    onKey(keys.capture, true),
+    onKey(keys.bubble),
+    listen(
+      target,
+      "pointerdown",
+      (e) => {
+        cancel();
+        if (root) onFocus(e);
+      },
+      true,
+    ),
+    listen(target, "blur", cancel),
+    ...(root ? [listen(target, "focusin", onFocus, true)] : []),
+  ];
   return () => off.forEach((stop) => stop());
 }

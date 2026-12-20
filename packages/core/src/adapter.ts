@@ -82,6 +82,16 @@ export { appMenuOf, paneMenuOf, chooseMenuItem, type PaneMenuId } from "./comman
 export { type DividerLine, type DomPort } from "./dom/port";
 export { flashTab, focusTab, keepPaneFocus } from "./dom/focus";
 export { cssString, paneDomId } from "./dom/ids";
+export {
+  activeElementOf,
+  closestAcrossRoots,
+  containsNode,
+  elementById,
+  elementFromPointOf,
+  eventTarget,
+  fullscreenElementOf,
+  portalTargetOf,
+} from "./dom/shadow";
 export { lastPressedControl } from "./dom/input";
 export { inlineStep, scrolledFromStart } from "./dom/direction";
 export { observeResize } from "./dom/resize";

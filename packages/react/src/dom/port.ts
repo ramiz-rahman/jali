@@ -2,7 +2,13 @@
  * @jali/react's markup, as @jali/core needs to find it (core's `DomPort`). Every class and data attribute the core
  * once queried by name is here, beside the components that render them; `StoreProvider` gives it to the instance.
  */
-import { cssString, type DividerLine, type DomPort } from "@jali/core/adapter";
+import {
+  closestAcrossRoots,
+  cssString,
+  elementFromPointOf,
+  type DividerLine,
+  type DomPort,
+} from "@jali/core/adapter";
 
 const FLASH_MS = 600;
 
@@ -42,10 +48,9 @@ function line(divider: HTMLElement): DividerLine | null {
 export const reactDom: DomPort = {
   panes: (root, from) =>
     from?.closest<HTMLElement>(".jali-layout") ?? root.querySelector<HTMLElement>(".jali-layout"),
-  tabAt(x, y) {
+  tabAt(x, y, root) {
     // The tab's own box, or its close button beside it: both sit in the tab's item.
-    const el = document
-      .elementFromPoint?.(x, y)
+    const el = elementFromPointOf(x, y, root)
       ?.closest(".jali-tab-item")
       ?.querySelector<HTMLElement>("[data-tab]");
     const pane = el?.dataset.tab;
@@ -53,7 +58,7 @@ export const reactDom: DomPort = {
   },
   tab: (root, pane) => root.querySelector<HTMLElement>(`[role="tab"][data-tab=${cssString(pane)}]`),
   tabOf: (el) => el.closest<HTMLElement>("[data-tab]")?.dataset.tab,
-  inPane: (el) => !!el.closest("[data-pane]"),
+  inPane: (el) => !!closestAcrossRoots(el, "[data-pane]"),
   inDivider: (el) => !!el.closest(".jali-divider"),
   dividers: (root) =>
     [...root.querySelectorAll<HTMLElement>(".jali-divider-layer [data-divider]")].map(
@@ -92,11 +97,11 @@ export const reactDom: DomPort = {
     // On the root, for a theme: `[data-jali][data-dragging="pane"]` (parts.ts). The body's classes are Jali's own.
     if (what) root?.setAttribute("data-dragging", what);
     else root?.removeAttribute("data-dragging");
-    const body = document.body.classList;
-    body.toggle("jali-pane-dragging", what === "pane");
-    body.toggle("jali-resizing", what === "row" || what === "column");
-    body.toggle("jali-resizing-row", what === "row");
-    body.toggle("jali-resizing-column", what === "column");
+    const body = document.body?.classList;
+    body?.toggle("jali-pane-dragging", what === "pane");
+    body?.toggle("jali-resizing", what === "row" || what === "column");
+    body?.toggle("jali-resizing-row", what === "row");
+    body?.toggle("jali-resizing-column", what === "column");
     divider?.classList.toggle("is-dragging", !!what);
   },
   flash(el) {

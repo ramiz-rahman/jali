@@ -29,7 +29,7 @@ export interface DomPort {
    *  element the drag started on, when it is inside one. */
   panes(root: ParentNode, from: Element | null): HTMLElement | null;
   /** The pane tab at a point on screen (client coordinates), and its pane. */
-  tabAt(x: number, y: number): { el: HTMLElement; pane: NodeId } | undefined;
+  tabAt(x: number, y: number, root?: ParentNode): { el: HTMLElement; pane: NodeId } | undefined;
   /** A pane's tab in `root`. */
   tab(root: ParentNode, pane: NodeId): HTMLElement | null;
   /** The pane whose tab `el` is, or is inside. */
@@ -61,21 +61,26 @@ export interface DomPort {
   flash(el: HTMLElement): void;
 }
 
+const noop = () => undefined;
+const none = () => null;
+const no = () => false;
+const empty = () => [] as const;
+
 /** The port before an adapter gives one: nothing found, nothing marked. */
 export const noDom: DomPort = {
-  panes: () => null,
-  tabAt: () => undefined,
-  tab: () => null,
-  tabOf: () => undefined,
-  inPane: () => false,
-  inDivider: () => false,
-  dividers: () => [],
-  strips: () => [],
-  stripScroller: () => null,
-  hold: () => null,
-  dividerLine: () => null,
-  shelf: () => null,
-  shelfChip: () => null,
-  dragging: () => {},
-  flash: () => {},
+  panes: none,
+  tabAt: noop,
+  tab: none,
+  tabOf: noop,
+  inPane: no,
+  inDivider: no,
+  dividers: empty,
+  strips: empty,
+  stripScroller: none,
+  hold: none,
+  dividerLine: none,
+  shelf: none,
+  shelfChip: none,
+  dragging: noop,
+  flash: noop,
 };

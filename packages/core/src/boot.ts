@@ -82,16 +82,17 @@ export function startUi(
   store: JaliStore,
   { keys = {}, pageTheme = true }: StartOptions = {},
 ): () => void {
-  if (!keys.root && typeof document !== "undefined") applyTokens(undefined, store.env.spacing);
+  if (!keys.root && globalThis.document) applyTokens(undefined, store.env.spacing);
   let prev = store.get();
   // Pane state changes with typing and scrolling: saved once things settle.
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  const flush = () => {
+    saveTimer = undefined;
+    flushPaneState(store);
+  };
   const saveSoon = () => {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-      saveTimer = undefined;
-      flushPaneState(store);
-    }, 400);
+    saveTimer = setTimeout(flush, 400);
   };
   // The person's theme from the start, even while hydrating (the server's state has neither their setting nor the
   // system's): `<html>` is not part of what hydrates.
@@ -102,10 +103,9 @@ export function startUi(
     if (s.settings !== prev.settings) saveSettings(store.storage, s.settings);
     if (s.paneState !== prev.paneState || s.paneStateOf !== prev.paneStateOf) saveSoon();
     // A curated page's mode and split layout are the person's: saved on this device, opened panes left out.
-    const p = store.env.page;
-    const engine = store.env.pageEngine;
+    const { page: p, pageEngine: engine } = store.env;
     const prefs = p && engine?.prefsToSave(s, prev, store.ctx());
-    if (p && prefs) engine?.savePrefs(store.storage, p.id, prefs);
+    if (prefs) engine?.savePrefs(store.storage, p.id, prefs);
     if (pageTheme && (s.settings.theme !== prev.settings.theme || s.systemDark !== prev.systemDark))
       applyTheme(resolveTheme(s.settings.theme, s.systemDark));
     prev = s;
@@ -116,15 +116,13 @@ export function startUi(
     if (store.env.confirmDiscard !== false && Object.keys(store.get().unsaved).length)
       e.preventDefault();
   };
-  const offUnload = onWindow(window, "beforeunload", onUnload);
   // A save still waiting when the page goes away (a reload, a closed tab, a phone switching apps) is made now, so a
   // draft typed just before is kept. `pagehide` is the page leaving; a hidden page may never come back to run a timer.
   // Whether or not a save is waiting: pane state set before this start (a pane's own mount effect runs before the
   // instance's) has no timer, and the flush writes only what changed since the last save, so it costs nothing else.
   const saveNow = () => {
     clearTimeout(saveTimer);
-    saveTimer = undefined;
-    flushPaneState(store);
+    flush();
   };
   // The address too: its replace waits up to 250 ms, and a reload within that would reopen the old one. Not when the
   // instance is stopped or destroyed: a write then would land on the next route's address.
@@ -132,24 +130,18 @@ export function startUi(
     store.url?.flush?.();
     saveNow();
   };
-  const onHidden = () => {
-    if (document.visibilityState === "hidden") leaving();
-  };
-  const offHide = onWindow(window, "pagehide", leaving);
-  document.addEventListener("visibilitychange", onHidden);
-  const offTheme = watchSystemTheme((systemDark) => store.set({ systemDark }));
-  const offKeys = installKeyboard(store, keys);
-  // Each feature's listeners for the page's lifetime (urlSync: Back and Forward).
-  const offFeatures = (store.env.features ?? []).map((f) => f.start?.(store) ?? (() => {}));
-  return () => {
-    for (const off of offFeatures) off();
-    offStore();
-    offTheme();
-    offKeys();
+  const stops = [
+    ...(store.env.features ?? []).map((f) => f.start?.(store)),
+    offStore,
+    watchSystemTheme((systemDark) => store.set({ systemDark })),
+    installKeyboard(store, keys),
     // Pane state still waiting to be saved is saved now, not dropped.
-    saveNow();
-    offHide();
-    document.removeEventListener("visibilitychange", onHidden);
-    offUnload();
-  };
+    saveNow,
+    onWindow(window, "pagehide", leaving),
+    onWindow(document, "visibilitychange", () => {
+      if (document.visibilityState === "hidden") leaving();
+    }),
+    onWindow(window, "beforeunload", onUnload),
+  ];
+  return () => stops.forEach((s) => s?.());
 }

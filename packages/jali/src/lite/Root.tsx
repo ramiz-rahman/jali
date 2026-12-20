@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { layout, type KindRegistry } from "@jali/core/adapter";
+import { activeElementOf, elementById, layout, type KindRegistry } from "@jali/core/adapter";
 import type { Layout, LayoutInput, Rect } from "@jali/core";
 import { tabIndex, movement, cycleFocus } from "./keys";
 import { restore, save } from "./preferences";
@@ -82,8 +82,9 @@ function Surface({
     const doc = el.ownerDocument;
     const id = returnTo.current;
     returnTo.current = null;
-    if (id && doc.activeElement === doc.body) {
-      const target = doc.getElementById(id);
+    const active = activeElementOf(el);
+    if (id && (!active || active === doc.body)) {
+      const target = elementById(el, id);
       (target && !target.hidden
         ? target
         : el.querySelector<HTMLElement>(".jali-lite-body:not([hidden])")
@@ -106,7 +107,7 @@ function Surface({
         height = el.clientHeight;
       // A temporarily hidden host keeps the mounted panels and their local state.
       if (!width || !height) return;
-      const active = el.ownerDocument.activeElement;
+      const active = activeElementOf(el);
       returnTo.current = el.contains(active)
         ? (active?.getAttribute("aria-controls") ?? null)
         : null;
@@ -201,7 +202,7 @@ function Surface({
                         e.preventDefault();
                         const target = ids[j]!;
                         activate(target);
-                        e.currentTarget.ownerDocument.getElementById(tabId(target))?.focus();
+                        elementById(e.currentTarget, tabId(target))?.focus();
                       }}
                     >
                       {panels[id]!.title}

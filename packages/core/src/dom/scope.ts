@@ -6,6 +6,7 @@
 import type { NodeId } from "../layout/types";
 import { cssString, paneDomId } from "./ids";
 import { noDom, type DomPort, type DragKind } from "./port";
+import { containsNode } from "./shadow";
 
 /**
  * An instance's place in the DOM: the id prefix of its elements, the element that holds it (its app shell), set
@@ -83,16 +84,12 @@ export function createDom(id: string): JaliDom {
       surfaces.set(s, new Map());
       for (const attach of attached) join(s, attach);
       return () => {
-        const undo = surfaces.get(s);
+        for (const fn of surfaces.get(s)?.values() ?? []) fn();
         surfaces.delete(s);
-        for (const fn of undo?.values() ?? []) fn();
       };
     },
     isOwn: (x) => x === el || x === layer || surfaces.has(x as HTMLElement),
-    contains: (node) =>
-      (!!el && el.contains(node)) ||
-      (!!layer && layer.contains(node)) ||
-      [...surfaces.keys()].some((s) => s.contains(node)),
+    contains: (node) => [el, layer, ...surfaces.keys()].some((s) => containsNode(s, node)),
     eachSurface: (attach) => {
       attached.add(attach);
       for (const s of surfaces.keys()) join(s, attach);
@@ -105,9 +102,9 @@ export function createDom(id: string): JaliDom {
       };
     },
     pane: (pane) =>
-      typeof document === "undefined"
-        ? null
-        : root().querySelector<HTMLElement>(`[id=${cssString(paneDomId(dom.id, pane))}]`),
+      globalThis.document
+        ? root().querySelector<HTMLElement>(`[id=${cssString(paneDomId(dom.id, pane))}]`)
+        : null,
   };
   return dom;
 }

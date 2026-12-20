@@ -68,10 +68,12 @@ const browserTypes = [
   "Element",
   "Document",
   "Node",
+  "Event",
   "EventTarget",
   "KeyboardEvent",
   "AbortSignal",
   "ParentNode",
+  "ShadowRoot",
 ];
 const platformType = (name: string) =>
   name === "ParentNode"

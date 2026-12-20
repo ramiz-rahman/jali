@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from "react";
-import type { layout } from "@jali/core/adapter";
+import { elementById, type layout } from "@jali/core/adapter";
 
 export function tabIndex(key: string, i: number, count: number, rtl: boolean) {
   const right = rtl ? -1 : 1;
@@ -33,9 +33,9 @@ export function movement(e: KeyboardEvent, d: layout.DividerBox, rtl: boolean) {
 }
 
 function cycle(e: KeyboardEvent, panes: layout.PaneBox[], prefix: string) {
-  const doc = e.currentTarget.ownerDocument;
+  const root = e.currentTarget;
   const visible = panes.filter((p) => !p.hidden);
-  const panel = (id: string) => doc.getElementById(prefix + "-panel-" + encodeURIComponent(id));
+  const panel = (id: string) => elementById(root, prefix + "-panel-" + encodeURIComponent(id));
   const index = visible.findIndex(
     (p) =>
       panel(p.id)?.contains(e.target as Node) ||

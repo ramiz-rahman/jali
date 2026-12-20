@@ -117,28 +117,18 @@ export interface StoragePort {
 /** localStorage under `prefix`. Reads and writes never throw: private mode or blocked storage just saves nothing.
  */
 export function browserStorage(prefix: string): StoragePort {
+  const k = (key: string) => `${prefix}:${key}`;
+  const run = <T>(fn: () => T, fallback?: T): T => {
+    try {
+      return fn();
+    } catch {
+      return fallback as T;
+    }
+  };
   return {
-    get(key) {
-      try {
-        return localStorage.getItem(`${prefix}:${key}`);
-      } catch {
-        return null;
-      }
-    },
-    set(key, value) {
-      try {
-        localStorage.setItem(`${prefix}:${key}`, value);
-      } catch {
-        /* nothing saved */
-      }
-    },
-    remove(key) {
-      try {
-        localStorage.removeItem(`${prefix}:${key}`);
-      } catch {
-        /* nothing removed */
-      }
-    },
+    get: (key) => run(() => localStorage.getItem(k(key)), null),
+    set: (key, value) => run(() => localStorage.setItem(k(key), value)),
+    remove: (key) => run(() => localStorage.removeItem(k(key))),
   };
 }
 

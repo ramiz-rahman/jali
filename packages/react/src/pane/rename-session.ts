@@ -5,7 +5,7 @@
  * The field only draws it (RenameField.tsx). Only the field imports this, so an instance without `rename()` ships none.
  */
 import type { NodeId } from "@jali/core";
-import { focusTab, type JaliStore } from "@jali/core/adapter";
+import { activeElementOf, focusTab, type JaliStore } from "@jali/core/adapter";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../state/context";
 
@@ -13,8 +13,8 @@ import { useStore } from "../state/context";
 function refocusPane(store: JaliStore, pane: NodeId) {
   requestAnimationFrame(() => {
     // Only into the gap the field left: focus the person (or a field opened since) put elsewhere stays there.
-    const at = document.activeElement;
-    if (store.ended() || (at && at !== document.body)) return;
+    const at = activeElementOf(store.dom.root());
+    if (store.ended() || (at && at !== at.ownerDocument.body)) return;
     if (!focusTab(store.dom, pane)) store.dom.pane(pane)?.focus({ preventScroll: true });
   });
 }

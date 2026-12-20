@@ -12,6 +12,8 @@ A pull request that changes something people will notice adds a line under **Unr
 - **On-demand layout benchmarks in CI** (`.github/workflows/compare.yml`): runs `tooling/compare/measure.mjs` across all six libraries (Jali, Dockview, FlexLayout, Golden Layout, React Mosaic and React Resizable Panels) on `workflow_dispatch` and on pull requests touching `tooling/compare`, writes a Markdown summary table to the job summary, and uploads `results.json` as the `compare-results` artifact (#204).
 
 - `defineWorkspaceElement()` (`jali-layout/vanilla`) registers `<jali-workspace>` as an SSR-safe Web Component over `mountWorkspace`, with `jali`, `renderPane` and `toolbar-label` / `toolbarLabel` for plain HTML, Vue, Angular, Svelte and Lit apps (#204).
+- **Shadow DOM support (#204)**: `<JaliRoot>`, Jali Lite, keyboard shortcuts (`scope: "page"` and `scope: "local"`), focus management, modals, context menus, `aria-labelledby`, and `:host` theme tokens work inside open shadow roots.
+
 - `floats()` adds movable and resizable layout panes with keyboard controls, phone sheets and shareable positions (#143).
 
 - `jali-layout/vanilla` renders a workspace and a keyboard-accessible pane toolbar without React. Try Field notes in the examples (#146).
