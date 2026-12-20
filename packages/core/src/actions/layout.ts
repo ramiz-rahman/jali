@@ -68,13 +68,14 @@ export function preset(x: Snapshot, id: string | undefined, own = false): Outcom
   const built = (saved && showableLayout(saved, env)) || showableLayout(p.build, env);
   if (!built) return refuse("invalid");
   // Fitted around the pane people start in (`focus`), so a phone shows that one; else the first. Its panes keep room
-  // beside each other, whatever the pane cap (paneCapOf).
-  const presetPanes = core.tree.panes(built.root).map((n) => n.id);
-  const initial = startPane(p, built) ?? presetPanes[0];
+  // beside each other under the default cap (paneCapOf).
+  const ids = core.tree.panes(built.root).map((n) => n.id);
+  const presetPanes = s.explicitPaneCap ? undefined : ids;
+  const initial = startPane(p, built) ?? ids[0];
   const fitted = core.resetLayout(
     built,
     { focused: initial, focusHistory: initial ? [initial] : [] },
-    { ...ctx, paneCap: Math.max(ctx.paneCap, presetPanes.length) },
+    { ...ctx, paneCap: Math.max(s.settings.paneCap, presetPanes?.length ?? 0) },
   );
   const start = startPane(p, fitted);
   const first = start ?? core.firstShown(fitted, { focusHistory: [] }, ctx) ?? initial;
@@ -157,7 +158,15 @@ export function changeSettings({ s }: Snapshot, patch: Partial<Settings>): Outco
   const settings = settingsWith(s.settings, patch);
   // An explicit pane cap change takes effect immediately, dropping any initial/preset layout floor.
   return settings
-    ? { op: "patch", patch: { settings, presetPanes: patch.paneCap ? undefined : s.presetPanes } }
+    ? {
+        op: "patch",
+        patch: {
+          settings,
+          ...(Object.hasOwn(patch, "paneCap")
+            ? { explicitPaneCap: true, presetPanes: undefined }
+            : {}),
+        },
+      }
     : refuse("invalid");
 }
 

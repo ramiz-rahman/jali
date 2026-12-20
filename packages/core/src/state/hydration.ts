@@ -61,6 +61,7 @@ export function restored(now: UiState, server: UiState, device: UiState): Partia
     untouched("layout") && untouched("view") && untouched("page") && untouched("presetId");
   return {
     settings: untouched("settings") ? device.settings : now.settings,
+    explicitPaneCap: !!(untouched("settings") ? device : now).explicitPaneCap,
     systemDark: device.systemDark,
     dir: device.dir,
     prefs: untouched("prefs") ? device.prefs : now.prefs,
@@ -75,7 +76,7 @@ export function restored(now: UiState, server: UiState, device: UiState): Partia
           view: device.view,
           page: device.page,
           presetId: device.presetId,
-          presetPanes: device.presetPanes,
+          presetPanes: untouched("settings") ? device.presetPanes : now.presetPanes,
           selection: device.selection,
           selectionOf: device.selectionOf,
         }
