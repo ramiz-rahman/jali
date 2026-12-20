@@ -104,3 +104,61 @@ test("responsive: single view has a pane switcher that switches panes and restor
     .poll(async () => (await app.visibleIds()).slice().sort())
     .toEqual(wide.slice().sort());
 });
+
+test("resizing across widths, narrow headers, and layout-affecting siblings never fires a ResizeObserver loop error", async ({
+  app,
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const errors: string[] = [];
+    (window as unknown as { __roErrors: string[] }).__roErrors = errors;
+    window.addEventListener("error", (e) => {
+      if (/ResizeObserver loop/i.test(e.message ?? "")) errors.push(e.message);
+    });
+  });
+
+  // Case 1: Narrow a pane header enough that header-width's ResizeObserver commits data-narrow="actions".
+  await app.open({ size: { width: 1200, height: 700 } });
+  await app.preset("Ten panes");
+  await page.evaluate(() => {
+    const h2s = document.querySelectorAll<HTMLElement>("section[data-pane] .jali-pane-title h2");
+    for (const h2 of h2s) h2.textContent = "A Very Long Pane Title That Truncates";
+    const host = document.querySelector<HTMLElement>("[data-jali]")!;
+    host.style.width = "160px";
+  });
+  await app.stable();
+  expect(await page.locator("[data-narrow]").count()).toBeGreaterThan(0);
+
+  // Case 2: A sibling row changes height in reaction to workspace mutations (like a shelf, dock, or
+  // status bar), resizing .jali-layout during both viewport and container-only resizes (#213).
+  await page.evaluate(() => {
+    const host = document.querySelector<HTMLElement>("[data-jali]")!;
+    host.style.width = "";
+    const layout = document.querySelector<HTMLElement>(".jali-layout")!;
+    const mo = new MutationObserver(() => {
+      host.style.gridTemplateRows = layout.clientWidth < 1000 ? "96px 1fr 28px" : "48px 1fr 28px";
+    });
+    mo.observe(layout, { attributes: true, subtree: true, attributeFilter: ["style"] });
+  });
+  await page.setViewportSize({ width: 850, height: 700 });
+  await app.stable();
+  expect(
+    await page.evaluate(() => document.querySelector<HTMLElement>(".jali-layout")!.clientHeight),
+  ).toBeLessThan(600);
+  await page.setViewportSize({ width: 1200, height: 700 });
+  await app.stable();
+
+  // Case 3: Container-only resize (no window resize event, e.g. sidebar toggle in Electron).
+  await page.evaluate(() => {
+    document.querySelector<HTMLElement>("[data-jali]")!.style.width = "820px";
+  });
+  await app.stable();
+  expect(
+    await page.evaluate(() => document.querySelector<HTMLElement>(".jali-layout")!.clientWidth),
+  ).toBe(820);
+
+  const roErrors = await page.evaluate(
+    () => (window as unknown as { __roErrors: string[] }).__roErrors,
+  );
+  expect(roErrors, "window error listener should see 0 ResizeObserver loop errors").toEqual([]);
+});

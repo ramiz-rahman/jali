@@ -35,6 +35,7 @@ A pull request that changes something people will notice adds a line under **Unr
 - Pane header actions are now a single Tab stop (`role="toolbar"` with roving `tabIndex` and arrow/Home/End navigation), cutting keyboard Tab stops across multi-pane workspaces (#204).
 - App-provided initial layouts (`createJali({ layout })`) and `LiteRoot` now keep all of their initial panes visible under the default `paneCap` of 8 unless an explicit `paneCap` is passed or saved, and `actions.changeSettings({ paneCap })` applies immediately over any initial or preset pane floor (#204).
 - Fixed stale React hook dependency closures across `packages/react` (`Menu` lift positioning, `ListDialog` dynamic `matches`/`rank`, `Scroller` RTL direction flips) and eliminated all 22 `exhaustive-deps` lint disables (#204).
+- Avoid Chromium `ResizeObserver loop completed with undelivered notifications` window error events during window, container, and narrow-header resizes by removing `flushSync` inside `ResizeObserver` callbacks and deferring observer-triggered workspace measures to `requestAnimationFrame` (#213).
 - Showing a tucked pane from the shelf restores a maximised dock to its edge and keeps the other panes visible (#197).
 - Opening or replacing a layout respects the active tab, and F6 can leave a maximised pane. Back and Forward work after startup and paired router writes.
 - Docks restore focus and pop-out content when closed. A size change keeps full screen active. Phone sheets keep keyboard focus inside, and dock measurements wait for hydration.
