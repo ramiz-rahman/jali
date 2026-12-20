@@ -1,5 +1,5 @@
 /**
- * A preset shows all its panes, whatever the pane cap: while its layout is the one shown, the cap is at least its pane
+ * A preset shows all its panes, under the default cap: while its layout is the one shown, the cap is at least its pane
  * count (state/invariants.ts, paneCapOf). Once the person changes the layout, what they add meets the setting's cap
  * again. No option: the preset the app wrote is the layout it meant.
  */
@@ -17,7 +17,7 @@ const nine = column(
 );
 const two = row(pane(ref(20), { id: "a" }), pane(ref(21), { id: "b" }));
 
-const make = (preset: "grid" | "two") =>
+const make = (preset: "grid" | "two", paneCap?: number) =>
   storeOf(
     createJali({
       panes: [item],
@@ -26,6 +26,7 @@ const make = (preset: "grid" | "two") =>
         { id: "two", label: "Two", layout: two },
       ],
       preset,
+      ...(paneCap ? { settings: { paneCap } } : {}),
       storage: memoryStorage(),
       size: { width: 2400, height: 1600 },
       moveFocus: false,
@@ -34,6 +35,19 @@ const make = (preset: "grid" | "two") =>
 const shown = (store: ReturnType<typeof make>) => store.model().visible.length;
 
 describe("a preset's panes and the pane cap", () => {
+  it.each([4, 8])("keeps an explicit cap of %i across preset changes and resets", (cap) => {
+    const store = make("grid", cap);
+    expect(shown(store)).toBe(cap);
+    store.jali.actions.resetLayout();
+    expect(shown(store)).toBe(cap);
+    store.jali.actions.preset("two");
+    store.jali.actions.preset("grid");
+    expect(shown(store)).toBe(cap);
+    store.jali.actions.changeSettings({ paneCap: 5 });
+    store.jali.actions.resetLayout();
+    expect(shown(store)).toBe(5);
+  });
+
   it("shows a nine-pane preset whole under the default cap of eight", () => {
     const store = make("grid");
     expect(store.get().settings.paneCap).toBe(8);
@@ -94,6 +108,19 @@ describe("an app-provided initial layout and the pane cap", () => {
         ...(opts?.settings ? { settings: opts.settings } : {}),
       }),
     );
+
+  it.each([4, 8])("keeps an explicit cap of %i across preset changes and resets", (cap) => {
+    const store = make("grid", cap);
+    expect(shown(store)).toBe(cap);
+    store.jali.actions.resetLayout();
+    expect(shown(store)).toBe(cap);
+    store.jali.actions.preset("two");
+    store.jali.actions.preset("grid");
+    expect(shown(store)).toBe(cap);
+    store.jali.actions.changeSettings({ paneCap: 5 });
+    store.jali.actions.resetLayout();
+    expect(shown(store)).toBe(5);
+  });
 
   it("shows a nine-pane initial layout whole under the default cap of eight when it fits", () => {
     const store = makeLayout();

@@ -107,6 +107,8 @@ export interface UiState {
    *  are still there keep room beside each other (`paneCapOf`, state/invariants.ts), until `setLayout` or an explicit
    *  `changeSettings({ paneCap })` clears it. */
   presetPanes?: readonly NodeId[] | undefined;
+  /** An explicit limit takes precedence even when it equals the default. */
+  explicitPaneCap?: boolean;
   settings: Settings;
   /** The system's colour preference, for the "system" theme. */
   systemDark: boolean;
