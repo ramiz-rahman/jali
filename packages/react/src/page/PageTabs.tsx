@@ -27,7 +27,6 @@ export function PageTabs() {
   const page = useUi((s) => s.page)!;
   const focused = useUi((s) => s.view.focused);
   const m = useGeometry();
-  const strip = useRef<HTMLDivElement>(null);
   // The drag a pointer-down started: a click that ends a drag is not a click.
   const drag = useRef<{ dragged(): boolean } | null>(null);
   // ⌥ over a tab previews where ⌥-click would open it beside (the instance draws it).
@@ -62,9 +61,7 @@ export function PageTabs() {
     shallow,
     [store, p],
   );
-  const keys = useRovingKeys(() => [
-    ...(strip.current?.querySelectorAll<HTMLElement>("[role=tab]") ?? []),
-  ]);
+  const keys = useRovingKeys();
   // A landmark of its own, so a screen-reader user who moves by landmarks reaches the views.
   return (
     <nav className="jali-page-nav" aria-label={landmarkName(t.tabsLabel(p.name))}>
@@ -72,7 +69,6 @@ export function PageTabs() {
         className="jali-page-tabs"
         role="tablist"
         aria-label={t.tabsLabel(p.name)}
-        ref={strip}
         onKeyDown={keys}
       >
         {p.roles.map((r, i) => {

@@ -1,7 +1,7 @@
 /** Every DOM focus move the instance makes, in one place. The store asks for them; it never touches the DOM. */
 import type { NodeId } from "../layout/types";
 import type { JaliDom } from "./scope";
-import { activeElementOf, containsNode } from "./shadow";
+import { activeElementOf, closestAcrossRoots, containsNode } from "./shadow";
 
 /**
  * Focus here is in the instance's own overlays (its layer: its dialogs and menus) or any dialog: the instance never
@@ -9,7 +9,9 @@ import { activeElementOf, containsNode } from "./shadow";
  */
 const DIALOG = "[role=dialog],[role=alertdialog],dialog";
 const inProtected = (dom: JaliDom, el: Element, extra: string) =>
-  containsNode(dom.layer(), el) || dom.port.inDivider(el) || !!el.closest(`${DIALOG},${extra}`);
+  containsNode(dom.layer(), el) ||
+  dom.port.inDivider(el) ||
+  !!closestAcrossRoots(el, `${DIALOG},${extra}`);
 
 /** The element a pane's focus lands on: its autofocus target, else its grid (so J/K and Space keep working), else itself. */
 function paneTarget(el: HTMLElement) {

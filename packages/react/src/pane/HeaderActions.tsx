@@ -11,7 +11,7 @@ import {
   type PaneButton,
 } from "@jali/core/adapter";
 import type { NodeId } from "@jali/core";
-import { useRef, useState, type MouseEventHandler } from "react";
+import { useState, type MouseEventHandler } from "react";
 import { useJaliIcons } from "../icons/context";
 import type { JaliIcon } from "../icons/types";
 import { useDerived, useUi } from "../state/select";
@@ -94,11 +94,8 @@ function tabStopOf(
 /** Roving tabindex state and ←/→/Home/End key handler for the header action toolbar. */
 function useActionToolbar(buttons: PaneButton[], more: boolean) {
   const [active, setActive] = useState<ActionName | null>(null);
-  const bar = useRef<HTMLDivElement>(null);
-  const onKeyDown = useRovingKeys(() => [
-    ...(bar.current?.querySelectorAll<HTMLElement>(".jali-pane-action") ?? []),
-  ]);
-  return { bar, onKeyDown, setActive, tabStop: tabStopOf(buttons, more, active) };
+  const onKeyDown = useRovingKeys(".jali-pane-action");
+  return { onKeyDown, setActive, tabStop: tabStopOf(buttons, more, active) };
 }
 
 /** With the app's controls hidden too (`narrow` 2), the menu lists the pane's commands in their place: how many. */
@@ -296,7 +293,6 @@ export function HeaderActions() {
     );
   return (
     <div
-      ref={toolbar.bar}
       role="toolbar"
       aria-label={t.actions(title)}
       aria-orientation="horizontal"

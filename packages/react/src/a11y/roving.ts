@@ -12,14 +12,14 @@ import { useStore } from "../state/context";
  * or a click selects). A row that selects as you go passes its own.
  */
 export function useRovingKeys(
-  items: () => HTMLElement[],
+  selector = "[role=tab]",
   move: (el: HTMLElement) => void = (el) => el.focus({ preventScroll: true }),
 ) {
   const store = useStore();
   return (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
     const step = inlineStep(e.key, store.get().dir);
-    const list = items();
+    const list = [...e.currentTarget.querySelectorAll<HTMLElement>(selector)];
     const n = list.length;
     const i = list.indexOf(e.target as HTMLElement);
     if (i < 0 || (!step && e.key !== "Home" && e.key !== "End")) return;
