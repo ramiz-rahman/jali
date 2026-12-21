@@ -298,6 +298,34 @@ describe("dividerPreview", () => {
     }
   });
 
+  it("falls back when folding crosses the canonical split", () => {
+    const tree = layout({
+      id: "root",
+      type: "column",
+      size: { weight: 1 },
+      children: [
+        {
+          id: "top",
+          type: "column",
+          size: { weight: 1 },
+          children: [pane("a", "list"), pane("b", "small")],
+        },
+        {
+          id: "bottom",
+          type: "row",
+          size: { weight: 1 },
+          children: [pane("c", "record"), pane("d", "wide"), pane("e", "list")],
+        },
+      ],
+    });
+    const c = ctx(fit(1000, 600));
+    const initial = core.resolve(tree, view(), c);
+    const divider = initial.dividers.find((d) => d.parentId === "root")!;
+    expect(initial.stacks.length).toBeGreaterThan(0);
+    // A direct 100px drag would show 254px, but the full resize resolves to about 351px.
+    expect(dividerPreview(tree, c, divider)).toBeUndefined();
+  });
+
   it("returns undefined for tucked layouts, scrolling rows, or missing splits", () => {
     const c = ctx(fit(1206, 800));
     const tucked = core.tuck(layout(pane("a"), pane("b"), pane("c")), view(), "a", c);
