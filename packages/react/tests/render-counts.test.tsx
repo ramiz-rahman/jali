@@ -252,6 +252,43 @@ describe("render counts", () => {
     );
   });
 
+  it("moves a folded tab to its new group even when the same panes stay folded", () => {
+    const kind = (name: string, width: number, height: number) =>
+      definePane(name, {
+        title: name,
+        width: { min: width },
+        height: { min: height },
+        Component: () => null,
+      });
+    const small = kind("small", 100, 80);
+    const list = kind("list", 320, 120);
+    const wide = kind("wide", 640, 240);
+    const inspector = kind("inspector", 280, 100);
+    const jali = createJali({
+      panes: [small, list, wide, inspector],
+      layout: column(small(), row(list(), column(list(), wide(), inspector())), wide()),
+      storage: memoryStorage(),
+      moveFocus: false,
+    });
+    const { container } = render(<JaliRoot jali={jali} />);
+    const store = storeOf(jali);
+    const resize = (height: number) =>
+      act(() => {
+        store.measure({ area: { width: 800, height }, dir: "ltr", hinge: undefined });
+      });
+    resize(700);
+    // A second step enters the direct-paint path after folding.
+    resize(701);
+    const before = store.model();
+    const tabs = () =>
+      Array.from(container.querySelectorAll('[role="tablist"]'), (el) => el.textContent);
+    expect(tabs()).toEqual(["list", "wide"]);
+    resize(1000);
+    expect(store.model().folded).toEqual(before.folded);
+    expect(store.model().resolved.stacks).not.toEqual(before.resolved.stacks);
+    expect(tabs()).toEqual(["small", "wide"]);
+  });
+
   it("a geometry-only window resize commits no workspace, dividers, frames, bodies or chrome and does not re-run allow.when", () => {
     const allowWhen = vi.fn(() => true);
     const jali = createJali({
