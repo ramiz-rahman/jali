@@ -16,6 +16,8 @@ import {
   DONE,
   isChange,
   refuse,
+  refused,
+  UNAVAILABLE,
   type ActionResult,
   type Outcome,
   type RefusalStep,
@@ -23,7 +25,7 @@ import {
 } from "../state/commit/outcome";
 import type { Settings } from "../state/settings";
 import type { JaliStore } from "../state/store";
-import { serviceOf } from "../features/feature";
+import { serviceOf, type FeatureServices } from "../features/feature";
 import { own } from "../own";
 import {
   paneFor,
@@ -124,6 +126,19 @@ function optionalStep<A extends unknown[]>(of: (x: Snapshot) => Step<A> | undefi
 
 function pageStep<K extends keyof PageSteps>(name: K): Step<StepArgsOf<PageSteps[K]>> {
   return optionalStep((x) => x.env.pageEngine?.[name] as Step | undefined);
+}
+type FeatureStepName = NonNullable<
+  {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    [K in keyof FeatureServices]-?: NonNullable<FeatureServices[K]> extends Step<any> ? K : never;
+  }[keyof FeatureServices]
+>;
+function featureStep<K extends FeatureStepName>(
+  name: K,
+): Step<StepArgsOf<NonNullable<FeatureServices[K]>>> {
+  return optionalStep(
+    (x) => serviceOf(x.env, name) as Step<StepArgsOf<NonNullable<FeatureServices[K]>>> | undefined,
+  );
 }
 
 /** `o`, saying `id` is the pane it acted on unless it says another: `{ ok: true, pane }`, now or once a question it
@@ -270,10 +285,7 @@ export const STEPS = /* @__PURE__ */ (() =>
     unmerge: onFocused(NONE, unmerge),
     moveTab: onPane([arg.integer], moveTab),
     setPinned: onPane([arg.bool], setPinned),
-    startRename: onFocused(
-      NONE,
-      optionalStep((x) => serviceOf(x.env, "startRename")),
-    ),
+    startRename: onFocused(NONE, featureStep("startRename")),
     preset: checked([arg.text], {
       check: ({ env }, id) =>
         !env.presets.length
@@ -309,10 +321,7 @@ export const STEPS = /* @__PURE__ */ (() =>
 
     // ---------- jali.dialogs ----------
     // The request's items and callback are read by `choose`, which refuses one it can't use.
-    "dialogs.choose": checked(
-      [arg.object<ChooseOptions<unknown>>()],
-      optionalStep((x) => serviceOf(x.env, "choose")),
-    ),
+    "dialogs.choose": checked([arg.object<ChooseOptions<unknown>>()], featureStep("choose")),
     "dialogs.openPalette": checked(NONE, openPalette),
     "dialogs.closePalette": checked(NONE, closePalette),
     "dialogs.openSettings": checked(NONE, openSettings),
@@ -343,12 +352,12 @@ export const STEPS = /* @__PURE__ */ (() =>
     arrivePage: [pageStep("open"), null],
     placeTab: [pageStep("placeTab"), null],
     popOut: [popOut, null],
-    openMergeChooser: [optionalStep((x) => serviceOf(x.env, "openMergeChooser")), null],
+    openMergeChooser: [featureStep("openMergeChooser"), null],
     startDrag: [startDrag, null],
     noteOpen: [noteOpen, null],
     setScroll: [setScroll, null],
     drop: [drop, null],
-    endRename: [optionalStep((x) => serviceOf(x.env, "endRename")), null],
+    endRename: [featureStep("endRename"), null],
     closeChooser: [closeChooser, null],
     closeDialog: [closeDialog, null],
     resizeDivider: [resizeDivider, null],
@@ -359,7 +368,7 @@ export const STEPS = /* @__PURE__ */ (() =>
     enterResizeMode: [enterResizeMode, null],
     leaveResizeMode: [leaveResizeMode, null],
     follow: [follow, null],
-    arrive: [optionalStep((x) => serviceOf(x.env, "arrive")), null],
+    arrive: [featureStep("arrive"), null],
     setActivity: [setActivity, null],
     setUnsaved: [setUnsaved, null],
     setPaneCommands: [setPaneCommands, null],
@@ -468,7 +477,7 @@ export function can<N extends StepName>(
   name: N,
   ...args: StepArgs<N>
 ): ActionResult {
-  if (store.ended()) return { ok: false, reason: "unavailable" };
+  if (store.ended()) return UNAVAILABLE;
   const no = refusalIn(store.snapshot(), name, ...args);
-  return no ? { ok: false, reason: no.reason, ...(no.msg ? { message: no.msg } : {}) } : DONE;
+  return no ? refused(no.reason, no.msg) : DONE;
 }

@@ -178,7 +178,7 @@ export function createKeyHandler(store: JaliStore): KeyHandler {
 }
 
 /** The keys that move focus between panes. */
-const FOCUS_MOVES: ReadonlySet<string | undefined> = new Set([
+const FOCUS_MOVES: ReadonlySet<string | undefined> = /* @__PURE__ */ new Set([
   "pane.focus.next",
   "pane.focus.previous",
 ]);

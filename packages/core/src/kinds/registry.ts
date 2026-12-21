@@ -82,6 +82,26 @@ const isSize = (v: unknown): v is number => typeof v === "number" && Number.isFi
  * clamped to them, as before).
  * Each is a development error: before, `min: NaN` put panes at NaN px.
  */
+function warnInvalidSizes(
+  kind: string,
+  axis: "width" | "height",
+  given: PaneWidth,
+  out: { min?: number; comfortable?: number; max?: number },
+) {
+  for (const key of ["min", "comfortable", "max"] as const) {
+    const v = given[key as keyof PaneWidth] as unknown;
+    if (v !== undefined && !isSize(v))
+      console.error(devMessage("J003", `kind "${kind}": ${axis}.${key} ${String(v)} is left out`));
+  }
+  if (out.max !== undefined && out.min !== undefined && out.max < out.min)
+    console.error(
+      devMessage(
+        "J003",
+        `kind "${kind}": ${axis}.max ${out.max} (below its min ${out.min}) is left out`,
+      ),
+    );
+}
+
 function sizesOf(
   kind: string,
   axis: "width" | "height",
@@ -90,23 +110,16 @@ function sizesOf(
 ) {
   const out: { min?: number; comfortable?: number; max?: number } = {};
   if (!given || typeof given !== "object") return out;
-  const bad = (what: string, value: unknown) => {
-    try {
-      if (process.env.NODE_ENV !== "production" && dev)
-        console.error(devMessage("J003", `kind "${kind}": ${axis}.${what} ${value} is left out`));
-    } catch {
-      /* no `process`: production */
-    }
-  };
   for (const key of ["min", "comfortable", "max"] as const) {
     const v = given[key as keyof PaneWidth] as unknown;
     if (isSize(v)) out[key] = v;
-    else if (v !== undefined) bad(key, String(v));
   }
-  if (out.max !== undefined && out.min !== undefined && out.max < out.min) {
-    bad("max", `${out.max} (below its min ${out.min})`);
-    delete out.max;
+  try {
+    if (process.env.NODE_ENV !== "production" && dev) warnInvalidSizes(kind, axis, given, out);
+  } catch {
+    /* no `process`: production */
   }
+  if (out.max! < out.min!) delete out.max;
   return out;
 }
 
@@ -147,10 +160,10 @@ export function createPaneKinds<D extends PaneKindBase = PaneKindBase>(
 ): PaneKinds<D> {
   // Two definitions of one kind: the last wins, as it always has, and development says so. Behind a literal
   // `NODE_ENV` test, so a production build drops it (dev.ts).
-  let dev = false;
+  let reported: WeakSet<D> | undefined;
   try {
     if (process.env.NODE_ENV !== "production") {
-      dev = true;
+      reported = new WeakSet<D>();
       const seen = new Set<string>();
       for (const d of defs) {
         if (seen.has(d.kind))
@@ -166,8 +179,6 @@ export function createPaneKinds<D extends PaneKindBase = PaneKindBase>(
   const listeners = new Set<() => void>();
   let version = 0;
   let cached: { version: number; value: KindRegistry } | null = null;
-  // Definitions whose sizes development has checked already: each is reported once, not at every registration.
-  const reported = new WeakSet<D>();
 
   const parsed = (ref: ObjectRef) => parseParams(kinds.get(ref.kind)?.params, ref.params);
   const params = (ref: ObjectRef) => parsed(ref).params;
@@ -190,14 +201,14 @@ export function createPaneKinds<D extends PaneKindBase = PaneKindBase>(
     const def = kinds.get(ref.kind);
     if (def?.scratch) return undefined;
     const identity = def?.identity as Fn<unknown>;
+    const fallback = () => asText(without(ref.params, appOnlyParams(def?.params)));
     // An app-only param says how the pane opens, not what it shows.
-    if (!identity || problems(ref).length)
-      return asText(without(ref.params, appOnlyParams(def?.params)));
+    if (!identity || problems(ref).length) return fallback();
     // A host's function is guarded like `title` and `follow`, its answer written as JSON inside the guard: one that
     // throws, or gives what JSON can't write (a bigint, a cycle, a function), makes the pane the object its params
     // name, as for a kind without `identity`, so `open` and `sameObject` keep working.
     const text = identityText(identity, params(ref));
-    return text === null ? asText(without(ref.params, appOnlyParams(def?.params))) : text;
+    return text === null ? fallback() : text;
   };
 
   const objectType = (ref: ObjectRef) => kinds.get(ref.kind)?.shows ?? ref.kind;
@@ -219,9 +230,17 @@ export function createPaneKinds<D extends PaneKindBase = PaneKindBase>(
       // No prototype: a kind called `constructor` or `toString` is one only if it was registered.
       const value: KindRegistry = Object.create(null);
       for (const d of kinds.values()) {
-        const w = sizesOf(d.kind, "width", d.width, dev && !reported.has(d)),
-          h = sizesOf(d.kind, "height", d.height, dev && !reported.has(d));
-        reported.add(d);
+        let warn = false;
+        try {
+          if (process.env.NODE_ENV !== "production" && reported && !reported.has(d)) {
+            warn = true;
+            reported.add(d);
+          }
+        } catch {
+          /* no `process`: production */
+        }
+        const w = sizesOf(d.kind, "width", d.width, warn),
+          h = sizesOf(d.kind, "height", d.height, warn);
         value[d.kind] = withParams(sizedKind(d.kind, title, w, h), d);
       }
       cached = { version, value };

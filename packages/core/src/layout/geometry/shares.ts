@@ -30,11 +30,17 @@ export function shares(
   available: number,
   mode: "flex" | "weights" = "flex",
 ): number[] {
-  const minimum = items.reduce((sum, item) => sum + item.min, 0);
+  let minimum = 0;
+  const values: number[] = [],
+    fixed: number[] = [],
+    weighted: number[] = [];
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i]!;
+    minimum += item.min;
+    values.push(item.min);
+    ("px" in item.size ? fixed : weighted).push(i);
+  }
   const budget = Math.max(available, minimum);
-  const values = items.map((item) => item.min);
-  const fixed = items.flatMap((item, i) => ("px" in item.size ? [i] : []));
-  const weighted = items.flatMap((item, i) => ("weight" in item.size ? [i] : []));
   for (const i of fixed)
     values[i] = Math.max(
       Math.min((items[i]!.size as { px: number }).px, LENGTH_MAX),
@@ -63,16 +69,18 @@ export function shares(
   }
   fill(values, weighted, () => Infinity, weightOf, spare());
   // Never leave a void: with no weighted child to take it, fixed children grow in proportion to their length.
-  const proportional = (i: number) => Math.max(values[i]!, 1);
-  const lengths = fixed.map((i) => values[i]!);
-  fill(
-    values,
-    fixed,
-    (i) => Math.max(lengths[fixed.indexOf(i)]!, useful(i)),
-    proportional,
-    spare(),
-  );
-  fill(values, fixed, () => Infinity, proportional, spare());
+  if (fixed.length) {
+    const proportional = (i: number) => Math.max(values[i]!, 1);
+    const lengths = fixed.map((i) => values[i]!);
+    fill(
+      values,
+      fixed,
+      (i) => Math.max(lengths[fixed.indexOf(i)]!, useful(i)),
+      proportional,
+      spare(),
+    );
+    fill(values, fixed, () => Infinity, proportional, spare());
+  }
   return values;
 }
 
@@ -87,29 +95,28 @@ function fill(
   weight: (i: number) => number,
   spare: number,
 ): void {
-  if (spare <= 1e-9) return;
-  const floor = new Map(members.map((i) => [i, values[i]!]));
+  if (spare <= 1e-9 || !members.length) return;
   let pending = members.filter((i) => values[i]! < cap(i) - 1e-9 && weight(i) > 0);
   let total = spare + pending.reduce((sum, i) => sum + values[i]!, 0);
   while (pending.length) {
     const sum = pending.reduce((s, i) => s + weight(i), 0);
-    const raw = new Map(pending.map((i) => [i, (total * weight(i)) / sum]));
+    const raw = pending.map((i) => (total * weight(i)) / sum);
     const bounded = pending.reduce(
-      (s, i) => s + Math.min(cap(i), Math.max(floor.get(i)!, raw.get(i)!)),
+      (s, i, k) => s + Math.min(cap(i), Math.max(values[i]!, raw[k]!)),
       0,
     );
     const low = bounded > total + 1e-7;
-    const freeze = pending.filter((i) =>
-      low ? raw.get(i)! < floor.get(i)! : raw.get(i)! > cap(i),
-    );
-    if (!freeze.length) {
-      for (const i of pending) values[i] = Math.min(cap(i), Math.max(floor.get(i)!, raw.get(i)!));
+    const frozen = (i: number, r: number) => (low ? r < values[i]! : r > cap(i));
+    const next = pending.filter((i, k) => !frozen(i, raw[k]!));
+    if (next.length === pending.length) {
+      pending.forEach((i, k) => (values[i] = Math.min(cap(i), Math.max(values[i]!, raw[k]!))));
       return;
     }
-    for (const i of freeze) {
-      values[i] = low ? floor.get(i)! : cap(i);
+    pending.forEach((i, k) => {
+      if (!frozen(i, raw[k]!)) return;
+      values[i] = low ? values[i]! : cap(i);
       total -= values[i];
-    }
-    pending = pending.filter((i) => !freeze.includes(i));
+    });
+    pending = next;
   }
 }

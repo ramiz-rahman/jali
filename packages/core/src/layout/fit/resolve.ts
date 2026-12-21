@@ -117,13 +117,15 @@ function drawStack(
   scroller: ScrollerBox | undefined,
 ): void {
   const selected = n.children.find((c) => c.id === n.active) ?? n.children[0]!;
-  if (n.type === "auto" && !stackId)
+  if (n.type === "auto" && !stackId) {
+    const ids = paneIds(n);
     d.result.stacks.push({
       id: n.id,
       kind: n.kind ?? "fold",
-      homeId: n.home ?? allPanes(n)[0]!.id,
-      paneIds: allPanes(n).map((p) => p.id),
+      homeId: n.home ?? ids[0]!,
+      paneIds: ids,
     });
+  }
   const folds = n.kind === "fold";
   n.children.forEach((c) =>
     draw(
@@ -155,20 +157,15 @@ function ownWidths(n: Projected, mins: number[], available: number): number[] | 
 /** Each child's length along the split: the share rule for splits nobody has sized; exact proportions once the person
  *  sized one of its children. */
 function sharedLengths(n: Projected, mins: number[], available: number, horizontal: boolean) {
-  const mode = n.children.some((c) => c.userSized) ? "weights" : "flex";
   return shares(
-    n.children.map((c, i) =>
-      horizontal
-        ? { size: c.size, min: mins[i]!, comfortable: c.bounds.comfortable, max: c.bounds.maxWidth }
-        : {
-            size: c.size,
-            min: mins[i]!,
-            comfortable: c.bounds.comfortableHeight,
-            max: c.bounds.maxHeight,
-          },
-    ),
+    n.children.map((c, i) => ({
+      size: c.size,
+      min: mins[i]!,
+      comfortable: horizontal ? c.bounds.comfortable : c.bounds.comfortableHeight,
+      max: horizontal ? c.bounds.maxWidth : c.bounds.maxHeight,
+    })),
     available,
-    mode,
+    n.children.some((c) => c.userSized) ? "weights" : "flex",
   );
 }
 
@@ -234,6 +231,12 @@ function scrollerOf(d: Drawing, n: Projected, input: Rect, lengths: number[]): S
   return strip;
 }
 
+function paneIds(n: Projected, out: string[] = []): string[] {
+  if (n.pane) out.push(n.id);
+  else for (const c of n.children) paneIds(c, out);
+  return out;
+}
+
 /**
  * The divider after child `index`. A drag may take a pane past its max: the person's size wins over the kind's
  * preference. In a row that scrolls, a divider widens only the child before it: the content grows, so no max.
@@ -253,10 +256,7 @@ function dividerOf(
     min: mins[index]!,
     max: g.scrolls ? Infinity : extent + lengths[index + 1]! - mins[index + 1]!,
     value: extent,
-    neighbours: [
-      allPanes(n.children[index]!).map((p) => p.id),
-      allPanes(n.children[index + 1]!).map((p) => p.id),
-    ],
+    neighbours: [paneIds(n.children[index]!), paneIds(n.children[index + 1]!)],
     rect,
   };
 }
@@ -288,16 +288,16 @@ function addHidden(result: ResolvedLayout, layout: Layout): void {
 
 /** The panes behind another in their group, each with why: tucked, folded or a tab. */
 function addShelf(result: ResolvedLayout, layout: Layout, folded: ReadonlySet<string>): void {
-  const tucked = new Set(layout.overlay?.tucks.map((t) => t.pane));
-  const reason = (id: string) => (tucked.has(id) ? "tucked" : folded.has(id) ? "folded" : "tab");
+  let tucked: Set<string> | undefined;
   for (const box of result.panes) {
     if (!box.hidden || !box.stackId) continue;
+    tucked ??= new Set(layout.overlay?.tucks.map((t) => t.pane));
     const shown = result.panes.find((b) => b.stackId === box.stackId && !b.hidden);
     result.shelf.push({
       paneId: box.id,
       homeId: shown?.id ?? box.stackId,
       stackId: box.stackId,
-      reason: reason(box.id),
+      reason: tucked.has(box.id) ? "tucked" : folded.has(box.id) ? "folded" : "tab",
     });
   }
 }

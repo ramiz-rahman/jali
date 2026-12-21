@@ -1,5 +1,5 @@
 import { serviceOf } from "../features/feature";
-import { sameList } from "./equal";
+import { sameList, sameRect } from "./equal";
 /**
  * One derived Model: what is on screen, what is in each group, what is tucked. Every component and action
  * reads it instead of re-walking the tree or re-resolving. Memoised on what resolve depends on: layout, zoom, area,
@@ -367,10 +367,6 @@ export function modelCache() {
     return last.model;
   };
 }
-
-const sameRect = (a: Readonly<Rect> | null, b: Readonly<Rect> | null) =>
-  a === b ||
-  (!!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height);
 
 /** Every field the same: the box by its numbers, a ref by `sameRef`, the rest by value. */
 const samePane = (a: PaneOf, b: PaneOf) =>

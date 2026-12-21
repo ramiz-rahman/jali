@@ -42,14 +42,22 @@ const sameDnd = (d: DndState | null | undefined, next: DndState) =>
 export function zoneFor(r: Rect, x: number, y: number): Edge | "centre" {
   const rx = (x - r.x) / r.width,
     ry = (y - r.y) / r.height;
-  const dists: [Edge, number][] = [
-    ["left", rx],
-    ["right", 1 - rx],
-    ["top", ry],
-    ["bottom", 1 - ry],
-  ];
-  const inZone = dists.filter(([, d]) => d < EDGE_ZONE).sort((a, b) => a[1] - b[1]);
-  return inZone[0]?.[0] ?? "centre";
+  let best: Edge | "centre" = "centre",
+    min = EDGE_ZONE;
+  if (rx < min) {
+    min = rx;
+    best = "left";
+  }
+  if (1 - rx < min) {
+    min = 1 - rx;
+    best = "right";
+  }
+  if (ry < min) {
+    min = ry;
+    best = "top";
+  }
+  if (1 - ry < min) best = "bottom";
+  return best;
 }
 
 /** The part of a pane a drop in `zone` fills: a half, or all of it for the centre. */
@@ -224,10 +232,14 @@ function startDrag(
    * which lags behind a scroll that is still going.
    */
   const shownBoxes = (m: ReturnType<JaliStore["model"]>) =>
-    m.resolved.panes.map((b) => {
-      const el = b.clip && !b.hidden ? store.dom.pane(b.id) : null;
-      return el ? { ...b, rect: { ...b.rect, x: local(el.getBoundingClientRect().left, 0).x } } : b;
-    });
+    m.resolved.scrollers.length
+      ? m.resolved.panes.map((b) => {
+          const el = b.clip && !b.hidden ? store.dom.pane(b.id) : null;
+          return el
+            ? { ...b, rect: { ...b.rect, x: local(el.getBoundingClientRect().left, 0).x } }
+            : b;
+        })
+      : m.resolved.panes;
   /** The pane under `p`, other than the one dragged. Only within a strip's window: past its edge it is hidden, and the
    *  pointer is over whatever is beside it. */
   const targetAt = (boxes: PaneBox[], p: { x: number; y: number }) => {

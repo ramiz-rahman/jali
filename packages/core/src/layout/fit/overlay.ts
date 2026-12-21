@@ -60,14 +60,9 @@ export function project(node: LayoutNode, fit: FitOptions): Projected {
   return result;
 }
 /** The panes under `n`, in reading order. */
-export function allPanes(n: Projected): Projected[] {
-  if (n.pane) return [n];
-  const out: Projected[] = [];
-  const walk = (m: Projected) => {
-    if (m.pane) out.push(m);
-    else for (const c of m.children) walk(c);
-  };
-  walk(n);
+export function allPanes(n: Projected, out: Projected[] = []): Projected[] {
+  if (n.pane) out.push(n);
+  else for (const c of n.children) allPanes(c, out);
   return out;
 }
 export const contains = (n: Projected, id?: string): boolean =>
@@ -114,13 +109,10 @@ function auto(
   return result;
 }
 /** The slots the fit folds among. A row that scrolls is one: its children are never folded to make room. */
-export function slots(root: Projected): Projected[] {
-  const out: Projected[] = [];
-  const walk = (n: Projected) => {
-    if ((n.type === "row" && !n.scroll) || n.type === "column") for (const c of n.children) walk(c);
-    else out.push(n);
-  };
-  walk(root);
+export function slots(root: Projected, out: Projected[] = []): Projected[] {
+  if ((root.type === "row" && !root.scroll) || root.type === "column")
+    for (const c of root.children) slots(c, out);
+  else out.push(root);
   return out;
 }
 /** The displayed slot each pane is in (the slots split the panes between them). */
