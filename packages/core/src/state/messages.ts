@@ -66,15 +66,17 @@ const announcements = {
 
   // open
   openedBeside: (mode: "beside" | "replaced" | "tab", pane: string, source: string) =>
-    mode === "replaced"
-      ? `${pane} shown beside ${source}`
-      : mode === "tab"
-        ? `${pane} opened as a tab: not enough room beside ${source}`
-        : `${pane} opened beside ${source}`,
+    `${pane} ${
+      mode === "replaced" ? "shown" : mode === "tab" ? "opened as a tab: not enough room" : "opened"
+    } beside ${source}`,
   split: (mode: "beside" | "replaced" | "tab", dir: "right" | "bottom", source: string) =>
-    mode === "tab"
-      ? `New pane opened as a tab: not enough room beside ${source}. Choose what to show`
-      : `New pane ${dir === "right" ? "right of" : "below"} ${source}. Choose what to show`,
+    `New pane ${
+      mode === "tab"
+        ? "opened as a tab: not enough room beside"
+        : dir === "right"
+          ? "right of"
+          : "below"
+    } ${source}. Choose what to show`,
   alreadyOpen: pre("Already open: focused"),
   alreadyOpenBeside: pre("Already open:"),
   opened: suf("opened"),
@@ -189,11 +191,7 @@ const drop = {
   swapWith: (target: string) => `Swap with ${target}`,
   addAsTabTo: (target: string) => `Add as tab to ${target}`,
   place: (edge: Edge, target: string) =>
-    edge === "top"
-      ? `Place above ${target}`
-      : edge === "bottom"
-        ? `Place below ${target}`
-        : `Place ${edge} of ${target}`,
+    `Place ${edge === "top" ? "above" : edge === "bottom" ? "below" : `${edge} of`} ${target}`,
 };
 
 /** Command titles: ⌘K, the keyboard list in Settings, `listCommands`. Named after what the command does. */
@@ -254,9 +252,7 @@ const keys = /* @__PURE__ */ Object.assign({}, ENGLISH, {
 const confirmDiscard = {
   title: "Discard unsaved changes?",
   body: (count: number) =>
-    count === 1
-      ? "This pane has work that is not saved. It will be lost."
-      : "These panes have work that is not saved. It will be lost.",
+    `${count === 1 ? "This pane has" : "These panes have"} work that is not saved. It will be lost.`,
   /** One pane in the list: its title and what is unsaved (what `useUnsaved` reported). */
   item: <T>(pane: string, what: string, bold: (text: string) => T): (string | T)[] => [
     bold(pane),
@@ -284,17 +280,16 @@ const tabs = {
   foldedChip: (count: number) => `${count} folded`,
   /** `activity` is the most pressing of the folded panes' (`useActivity`), so the chip can say one is working. */
   foldedChipLabel: (count: number, activity?: PaneActivity) => {
-    const word =
-      activity === "loading" || activity === "working"
-        ? "working"
-        : activity === "live"
-          ? "live"
-          : activity === "needs-you"
-            ? "one needs you"
-            : activity === "error"
-              ? "one failed"
-              : "";
-    return `${count} folded ${count === 1 ? "pane" : "panes"}${word ? `, ${word}` : ""}`;
+    const word = (
+      {
+        loading: "working",
+        working: "working",
+        live: "live",
+        "needs-you": "one needs you",
+        error: "one failed",
+      } as Record<string, string | undefined>
+    )[activity ?? ""];
+    return `${count} folded ${panes(count)}${word ? `, ${word}` : ""}`;
   },
   foldedChipTip: "Folded: not enough room to show these side by side",
   /** The folded chip's menu, as assistive technology describes it: why the panes are there, and what picking does. */
@@ -311,11 +306,13 @@ const tabs = {
    * is the put back shortcut on a tucked tab ("⌘K ⌘]"), "" otherwise or when it is unbound.
    */
   description: (reason: "folded" | "tucked" | undefined, putBackKeys: string) =>
-    reason === "folded"
-      ? "Folded: returns when there's room. Delete closes it."
-      : reason === "tucked"
-        ? `Tucked here. ${putBackKeys ? `${putBackKeys} puts it back` : "Put back to restore its place"}. Delete closes it.`
-        : "Delete closes it.",
+    `${
+      reason === "folded"
+        ? "Folded: returns when there's room. "
+        : reason === "tucked"
+          ? `Tucked here. ${putBackKeys ? `${putBackKeys} puts it back` : "Put back to restore its place"}. `
+          : ""
+    }Delete closes it.`,
   all: (count: number, outOfView: number) =>
     `All ${count} tabs${outOfView ? `, ${outOfView} out of view` : ""}`,
   allTip: "All tabs",

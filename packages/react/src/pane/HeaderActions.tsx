@@ -23,6 +23,7 @@ import { ICON } from "../icons/sized";
 import { menuAt } from "../a11y/Menu";
 import { useRovingKeys } from "../a11y/roving";
 import { useFrame } from "./frame-context";
+import type { NarrowLevel } from "./header-width";
 
 type ActionName = "zoom" | "fullscreen" | "popout" | "close" | "menu" | "tuck";
 
@@ -36,17 +37,14 @@ function beforeClose<T>(all: T[], buttons: PaneButton[], item: T) {
 
 /** One header action button with roving tabindex and focus/click tracking. */
 function actionButton(
+  toolbar: { tabStop: ActionName | undefined; setActive: (name: ActionName) => void },
   name: ActionName,
   Icon: JaliIcon,
   label: string,
   tip: string,
   onClick: MouseEventHandler<HTMLButtonElement>,
-  opts: {
-    tabStop: ActionName | undefined;
-    disabled?: boolean | undefined;
-    pressed?: boolean | undefined;
-    onSelect: (name: ActionName) => void;
-  },
+  disabled?: boolean,
+  pressed?: boolean,
 ) {
   return (
     <button
@@ -54,16 +52,16 @@ function actionButton(
       key={name}
       className={`jali-icon-btn jali-act-${name} jali-pane-action`}
       data-action={name}
-      tabIndex={name === opts.tabStop ? 0 : -1}
+      tabIndex={name === toolbar.tabStop ? 0 : -1}
       aria-label={label}
-      aria-pressed={opts.pressed}
+      aria-pressed={pressed}
       aria-haspopup={name === "menu" ? "menu" : undefined}
       // Reachable when it can't tuck, so its reason can be read.
-      aria-disabled={opts.disabled || undefined}
+      aria-disabled={disabled || undefined}
       title={tip}
-      onFocus={() => opts.onSelect(name)}
+      onFocus={() => toolbar.setActive(name)}
       onClick={(e) => {
-        opts.onSelect(name);
+        toolbar.setActive(name);
         onClick(e);
       }}
     >
@@ -173,10 +171,10 @@ function planOf(
  * The header's buttons (`buttons`: Jali's choice unless the app's), then ⋯ for the rest of the pane's menu: 26px
  * targets, 4px apart. Tuck is a plain minus: it puts the pane behind the pane it would join.
  */
-export function HeaderActions() {
+export function HeaderActions({ narrow }: { narrow: NarrowLevel }) {
   // How far a narrow header has given way (`narrow`, header-width.ts): 1 or more, the buttons the menu also offers
   // move into it. A header that shows a tab strip (`tabs`) has no Close of its own unless the chrome says so.
-  const { node, frame, face, chrome, narrow, full, openMenu } = useFrame();
+  const { node, frame, face, chrome, full, openMenu } = useFrame();
   const { id } = node;
   const { title } = face;
   const { zoomed } = frame;
@@ -207,13 +205,7 @@ export function HeaderActions() {
     tip: string,
     onClick: MouseEventHandler<HTMLButtonElement>,
     pressed?: boolean,
-  ) =>
-    actionButton(name, Icon, label, tip, onClick, {
-      tabStop: toolbar.tabStop,
-      disabled: name === "tuck" && !home,
-      pressed,
-      onSelect: toolbar.setActive,
-    });
+  ) => actionButton(toolbar, name, Icon, label, tip, onClick, name === "tuck" && !home, pressed);
   function toggle(
     name: "zoom" | "fullscreen",
     key: "restore" | "maximise" | "exitFullScreen" | "fullScreen",

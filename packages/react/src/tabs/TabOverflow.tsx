@@ -25,26 +25,33 @@ function buttonWords(
   n: number,
   hidden: number,
   behind?: PaneActivity,
-) {
+): {
+  className: string;
+  label: string;
+  description?: string;
+  title: string;
+  hiddenCount?: number;
+} {
   if (folded)
     return {
       className: "jali-tab-folded",
       label: tw.foldedChipLabel(n, behind),
       description: tw.foldedDescription,
       title: tw.foldedChipTip,
-      hiddenCount: undefined,
     };
   return {
     className: "jali-tab-more",
     label: tw.all(n, hidden),
-    description: undefined,
     title: tw.allTip,
     hiddenCount: hidden,
   };
 }
 
 /** The menu's class, name and description: the folded chip's, with its note, or every tab's. */
-const menuWords = (words: Messages, folded: boolean) =>
+const menuWords = (
+  words: Messages,
+  folded: boolean,
+): { className: string; label: string; description?: string } =>
   folded
     ? {
         className: "jali-tab-menu jali-tab-menu-folded",
@@ -52,7 +59,7 @@ const menuWords = (words: Messages, folded: boolean) =>
         label: words.shelf?.menuFolded ?? "Folded panes",
         description: words.tabs.foldedNote,
       }
-    : { className: "jali-tab-menu", label: words.tabs.menuLabel, description: undefined };
+    : { className: "jali-tab-menu", label: words.tabs.menuLabel };
 
 /** What the button shows: the folded chip's mark, words, count and activity, or the "+N". */
 function ButtonFace(props: {

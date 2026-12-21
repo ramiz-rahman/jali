@@ -23,7 +23,7 @@ import { paneView, usePaneFace } from "./face";
 import { FrameContext, LiveRectsContext, useFrame, type LiveRects } from "./frame-context";
 import { useInert } from "./inert";
 import { useHasHeaderControls } from "./header-slot";
-import { useNarrowHeader } from "./header-width";
+import type { NarrowLevel } from "./header-width";
 import { useWorkspaceLabel } from "../a11y/landmark";
 import { isMenuKey, menuAt, useMenu } from "../a11y/Menu";
 import { panelId, tabId, titleId } from "../dom/ids";
@@ -204,13 +204,7 @@ function useFrameValue(frame: Frame, chrome: Chrome, full: boolean) {
   const face = usePaneFace(node);
   const parts = usePaneParts(node.id);
   const tools = useHasHeaderControls(parts.header);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const narrow = useNarrowHeader(
-    headerRef,
-    tools ? 2 : 1,
-    !!frame.group,
-    frame.group ? frame.group.active : face.title,
-  );
+  const narrowRef = useRef<NarrowLevel>(0);
   const draggable = useGrip(node.id, chrome);
   const value = useMemo(
     () => ({
@@ -218,15 +212,14 @@ function useFrameValue(frame: Frame, chrome: Chrome, full: boolean) {
       frame,
       chrome,
       face,
-      headerRef,
-      narrow,
+      narrowRef,
       slot: parts.header,
       tools,
       draggable,
       full,
       openMenu: menu.open,
     }),
-    [node, frame, chrome, face, narrow, parts.header, tools, draggable, full, menu.open],
+    [node, frame, chrome, face, parts.header, tools, draggable, full, menu.open],
   );
   return { value, menu, parts };
 }
@@ -238,7 +231,7 @@ export const PaneFrame = /* @__PURE__ */ memo(
     const liveRects = useContext(LiveRectsContext);
     const full = fullScreen && !hidden;
     const { value, menu, parts } = useFrameValue(frame, chrome, full);
-    const { face, narrow } = value;
+    const { face, narrowRef } = value;
     const coveredRef = useGrow(frame, full, liveRects);
     const { role, origin, boundary, badge } = usePagePlace(store, node);
     const named = useWorkspaceLabel();
@@ -286,7 +279,9 @@ export const PaneFrame = /* @__PURE__ */ memo(
             {group ? <GroupLead group={group} /> : <PaneTitle role={!!role} badge={badge} />}
           </PaneHeader>
         </FrameContext.Provider>
-        {menu.at ? <PaneMenu at={menu.at} commands={narrow === 2} onClose={menu.close} /> : null}
+        {menu.at ? (
+          <PaneMenu at={menu.at} commands={narrowRef.current === 2} onClose={menu.close} />
+        ) : null}
         {dropTarget ? <DropZoneLabel paneId={node.id} /> : null}
         {node.linkedTo ? <NotInResults node={node} /> : null}
         <PaneOutlet frame={frame} parts={parts} panel={panelOf(dom, node.id, !!group)} />

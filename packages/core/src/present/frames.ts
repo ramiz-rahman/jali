@@ -63,20 +63,21 @@ function acrossFold(
   size: { width: number; height: number },
   origin: { x: number; y: number },
 ): readonly [Rect, Rect] {
-  if (hinge.axis === "row") {
-    const a = Math.max(0, Math.min(size.width, Math.round(hinge.start - origin.x)));
-    const b = Math.max(a, Math.min(size.width, Math.round(hinge.start + hinge.size - origin.x)));
-    return [
-      { x: 0, y: 0, width: a, height: size.height },
-      { x: b, y: 0, width: size.width - b, height: size.height },
-    ];
-  }
-  const a = Math.max(0, Math.min(size.height, Math.round(hinge.start - origin.y)));
-  const b = Math.max(a, Math.min(size.height, Math.round(hinge.start + hinge.size - origin.y)));
-  return [
-    { x: 0, y: 0, width: size.width, height: a },
-    { x: 0, y: b, width: size.width, height: size.height - b },
-  ];
+  const row = hinge.axis === "row";
+  const span = row ? size.width : size.height;
+  const from = row ? origin.x : origin.y;
+  const a = Math.max(0, Math.min(span, Math.round(hinge.start - from)));
+  const b = Math.max(a, Math.min(span, Math.round(hinge.start + hinge.size - from)));
+  const full = { x: 0, y: 0, ...size };
+  return row
+    ? [
+        { ...full, width: a },
+        { ...full, x: b, width: span - b },
+      ]
+    : [
+        { ...full, height: a },
+        { ...full, y: b, height: span - b },
+      ];
 }
 
 /** The least room between the two panes of stacked view, in px. The divider's whole touch target is this room, so it
@@ -121,51 +122,43 @@ export function frames(
   /** Where this box sits in the layout, which a fold's hinge is measured in. */
   origin: { x: number; y: number } = { x: 0, y: 0 },
 ): Frame[] {
-  if (mode === "onePane" && m.stacked && (stack !== false || m.stacked.hinge)) {
-    const { top, bottom, hinge } = m.stacked;
-    const { gap } = m.env.spacing;
-    const ratio = stack === false ? 0.5 : (stack ?? defaultStackShare(m, size.height));
-    const rects = hinge
-      ? acrossFold(hinge, size, origin)
-      : (() => {
-          const band = stackSplit(size.height, ratio, gap);
-          return [
-            { x: 0, y: 0, width: size.width, height: band.y },
-            {
-              x: 0,
-              y: band.y + band.height,
-              width: size.width,
-              height: size.height - band.y - band.height,
-            },
-          ] as const;
-        })();
-    // The two panes by id; a pane id is anything ("toString" too), so not a property lookup.
-    const rectOf = (id: NodeId) => (id === top ? rects[0] : id === bottom ? rects[1] : undefined);
-    return m.panes.map((node) => ({
+  if (mode === "onePane") {
+    const full = { x: 0, y: 0, ...size };
+    const flat = (node: PaneNode, rect: Rect, hidden: boolean, focused: boolean): Frame => ({
       node,
-      rect: rectOf(node.id) ?? { x: 0, y: 0, ...size },
-      hidden: !rectOf(node.id),
-      focused: node.id === view.focused,
+      rect,
+      hidden,
+      focused,
       zoomed: false,
       covered: false,
-      paused: !rectOf(node.id),
-    }));
-  }
-  if (mode === "onePane") {
-    const current = currentPane(m, view);
-    const rect = { x: 0, y: 0, ...size };
-    return m.panes.map((node) => {
-      const hidden = node.id !== current || m.off.includes(node.id);
-      return {
-        node,
-        rect,
-        hidden,
-        focused: node.id === current && !m.env.docks?.pane(view.focused),
-        zoomed: false,
-        covered: false,
-        paused: hidden,
-      };
+      paused: hidden,
     });
+    if (m.stacked && (stack !== false || m.stacked.hinge)) {
+      const { top, bottom, hinge } = m.stacked;
+      const ratio = stack === false ? 0.5 : (stack ?? defaultStackShare(m, size.height));
+      const band = hinge ? null : stackSplit(size.height, ratio, m.env.spacing.gap);
+      const rects = hinge
+        ? acrossFold(hinge, size, origin)
+        : [
+            { ...full, height: band!.y },
+            { ...full, y: band!.y + band!.height, height: size.height - band!.y - band!.height },
+          ];
+      // The two panes by id; a pane id is anything ("toString" too), so not a property lookup.
+      return m.panes.map((node) => {
+        const rect = node.id === top ? rects[0] : node.id === bottom ? rects[1] : undefined;
+        return flat(node, rect ?? full, !rect, node.id === view.focused);
+      });
+    }
+    const current = currentPane(m, view);
+    const dockFocused = !!m.env.docks?.pane(view.focused);
+    return m.panes.map((node) =>
+      flat(
+        node,
+        full,
+        node.id !== current || m.off.includes(node.id),
+        node.id === current && !dockFocused,
+      ),
+    );
   }
   const stripOf = new Map(
     m.content.scrollers.flatMap((s) => s.paneIds.map((id) => [id, s.id] as const)),

@@ -49,20 +49,18 @@ function shownBoxes(r: ResolvedLayout): Map<NodeId, Rect> {
   return byId;
 }
 
-function unionOf(ids: readonly NodeId[], byId: Map<NodeId, Rect>): Rect | null {
-  let x1 = Infinity,
-    y1 = Infinity,
-    x2 = -Infinity,
-    y2 = -Infinity;
+function spanOf(ids: readonly NodeId[], byId: Map<NodeId, Rect>, row: boolean): number | null {
+  let min = Infinity,
+    max = -Infinity;
   for (const id of ids) {
     const r = byId.get(id);
     if (!r) continue;
-    if (r.x < x1) x1 = r.x;
-    if (r.y < y1) y1 = r.y;
-    if (r.x + r.width > x2) x2 = r.x + r.width;
-    if (r.y + r.height > y2) y2 = r.y + r.height;
+    const a = row ? r.x : r.y;
+    const z = a + (row ? r.width : r.height);
+    if (a < min) min = a;
+    if (z > max) max = z;
   }
-  return x1 === Infinity ? null : { x: x1, y: y1, width: x2 - x1, height: y2 - y1 };
+  return min === Infinity ? null : max - min;
 }
 
 /** The two neighbours of a divider, measured from resolved pane boxes. */
@@ -84,18 +82,13 @@ export function geometryFor(
     idsB = under(split?.children[d.index + 1]);
   }
   const byId = shownBoxes(r);
-  const boxA = unionOf(idsA, byId);
-  const boxB = unionOf(idsB, byId);
-  if (!boxA || !boxB) return null;
+  const row = d.axis === "row";
+  const spanA = spanOf(idsA, byId, row);
+  const spanB = spanOf(idsB, byId, row);
+  if (spanA === null || spanB === null) return null;
   const label = (ids: NodeId[]) => messagesOf(m).panes.dividerSide(ids.map((i) => m.title(i)));
-  const sizeOf = (ids: NodeId[], box: Rect) =>
-    r.scrollers.length > 0
-      ? core.extentIn(r, ids, d.axis)
-      : d.axis === "row"
-        ? box.width
-        : box.height;
-  const sa = sizeOf(idsA, boxA);
-  const sb = sizeOf(idsB, boxB);
+  const sa = r.scrollers.length ? core.extentIn(r, idsA, d.axis) : spanA;
+  const sb = r.scrollers.length ? core.extentIn(r, idsB, d.axis) : spanB;
   return {
     divider: d,
     axis: d.axis,

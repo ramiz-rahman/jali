@@ -45,14 +45,9 @@ export type PaneReportPatch = {
 };
 
 type Field = keyof PaneReportPatch;
-const FIELDS: readonly Field[] = [
-  "activity",
-  "unsaved",
-  "commands",
-  "title",
-  "shortTitle",
-  "attributes",
-];
+const FIELDS = /* @__PURE__ */ "activity,unsaved,commands,title,shortTitle,attributes".split(
+  ",",
+) as readonly Field[];
 /** The fields about the object a pane shows: they go when it shows another. */
 const OF_OBJECT: readonly Field[] = ["title", "shortTitle", "attributes"];
 
@@ -155,47 +150,12 @@ export function discardedReports(reports: Reports, panes: readonly NodeId[]): Re
 
 /** The data-* names Jali's own parts carry or look for: a pane's attributes never take them. */
 const JALI_DATA = /* @__PURE__ */ new Set(
-  /* @__PURE__ */ [
-    "activity",
-    "autofocus",
-    "boundary",
-    "chip",
-    "command-id",
-    "divider",
-    "drag-ok",
-    "drop-zone",
-    "fade-l",
-    "fade-r",
-    "focused",
-    "folded",
-    "follow",
-    "ghost",
-    "hidden-count",
-    "item",
-    "kind",
-    "no-drag",
-    "origin",
-    "page",
-    "pane",
-    "pane-keys",
-    "pane-region",
-    "reason",
-    "role",
-    "shape",
-    "shelf",
-    "short",
-    "single",
-    "state",
-    "summary",
-    "tab",
-    "testid",
-    "theme",
-    "tucked",
-    "zoomed",
-  ].map((n) => `data-${n}`),
+  /* @__PURE__ */ "activity,autofocus,boundary,chip,command-id,divider,drag-ok,drop-zone,fade-l,fade-r,focused,folded,follow,ghost,hidden-count,item,kind,no-drag,origin,page,pane,pane-keys,pane-region,reason,role,shape,shelf,short,single,state,summary,tab,testid,theme,tucked,zoomed".split(
+    ",",
+  ),
 );
 const ownName = (name: string) =>
-  name.startsWith("data-") && !name.startsWith("data-jali") && !JALI_DATA.has(name);
+  name.startsWith("data-") && !name.startsWith("data-jali") && !JALI_DATA.has(name.slice(5));
 
 /** A pane's `data-*` attributes as Jali puts them on its parts: a name that is not `data-*`, or that Jali's own parts
  *  use (`data-pane`, `data-tab`, `data-jali-*`, …), is dropped, as is a value that isn't text. Undefined when none
@@ -234,32 +194,25 @@ function mapOf<T>(
 export function reportMaps(reports: Reports, prev: ReportMaps): ReportMaps {
   const ids = Object.keys(reports);
   const merged = new Map(ids.map((id) => [id, mergeReports(Object.values(reports[id]!))]));
-  const gave = (id: NodeId, f: Field) =>
-    Object.values(reports[id]!).some((r) => r[f] !== undefined);
   const is = <T>(a: T, b: T) => a === b;
+  type Merged = ReturnType<typeof mergeReports>;
+  const field = <T>(
+    of: (m: Merged, id: NodeId) => T | undefined,
+    prior: Record<NodeId, T>,
+    same: (a: T, b: T) => boolean = is,
+  ) => mapOf(ids, (id) => of(merged.get(id)!, id), prior, same);
   return {
     // Only a pane some caller reports an activity for has one; "idle" then is what it said.
-    activity: mapOf(
-      ids,
-      (id) => (gave(id, "activity") ? merged.get(id)!.activity : undefined),
+    activity: field(
+      (m, id) =>
+        Object.values(reports[id]!).some((r) => r.activity !== undefined) ? m.activity : undefined,
       prev.activity,
-      is,
     ),
-    unsaved: mapOf(ids, (id) => merged.get(id)!.unsaved ?? undefined, prev.unsaved, is),
-    paneCommands: mapOf(
-      ids,
-      (id) => merged.get(id)!.commands ?? undefined,
-      prev.paneCommands,
-      sameList,
-    ),
-    titles: mapOf(ids, (id) => merged.get(id)!.title ?? undefined, prev.titles, is),
-    shortTitles: mapOf(ids, (id) => merged.get(id)!.shortTitle ?? undefined, prev.shortTitles, is),
-    paneAttributes: mapOf(
-      ids,
-      (id) => ownAttributes(merged.get(id)!.attributes),
-      prev.paneAttributes,
-      sameRecord,
-    ),
+    unsaved: field((m) => m.unsaved ?? undefined, prev.unsaved),
+    paneCommands: field((m) => m.commands ?? undefined, prev.paneCommands, sameList),
+    titles: field((m) => m.title ?? undefined, prev.titles),
+    shortTitles: field((m) => m.shortTitle ?? undefined, prev.shortTitles),
+    paneAttributes: field((m) => ownAttributes(m.attributes), prev.paneAttributes, sameRecord),
   };
 }
 

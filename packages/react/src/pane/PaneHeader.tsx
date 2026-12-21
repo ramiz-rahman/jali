@@ -1,10 +1,10 @@
 import { startPaneDrag } from "@jali/core/adapter";
-import type { ReactNode, SyntheticEvent } from "react";
+import { useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { useJaliIcons } from "../icons/context";
 import { ICON } from "../icons/sized";
 import { useStore } from "../state/context";
 import { useFrame } from "./frame-context";
-import type { NarrowLevel } from "./header-width";
+import { useNarrowHeader, type NarrowLevel } from "./header-width";
 import { HeaderActions } from "./HeaderActions";
 
 /** The event happened in the element's own DOM, not in something a control in it portalled elsewhere. */
@@ -22,8 +22,18 @@ const narrowName = (narrow: NarrowLevel) =>
 export function PaneHeader({ children }: { children: ReactNode }) {
   const store = useStore();
   const icon = useJaliIcons();
-  const { node, frame, chrome, headerRef, narrow, slot, tools, draggable, openMenu } = useFrame();
+  const { node, frame, face, chrome, narrowRef, slot, tools, draggable, openMenu } = useFrame();
   const tabs = !!frame.group;
+  const headerRef = useRef<HTMLDivElement>(null);
+  const narrow = useNarrowHeader(
+    headerRef,
+    tools ? 2 : 1,
+    tabs,
+    frame.group ? frame.group.active : face.title,
+  );
+  narrowRef.current = narrow;
+  // Mount the hover-only grip SVG lazily so idle panes in large grids avoid extra SVG DOM nodes.
+  const [gripShown, setGripShown] = useState(false);
   // A curated page's Single view: the header is visually hidden and offers nothing.
   const shown = chrome.header === "shown";
   return (
@@ -31,6 +41,7 @@ export function PaneHeader({ children }: { children: ReactNode }) {
       ref={headerRef}
       className="jali-pane-header"
       data-narrow={narrowName(narrow)}
+      onPointerEnter={draggable && !gripShown ? () => setGripShown(true) : undefined}
       // Right-click on the header (not a tab: its strip has its own) opens the pane's menu. The content below is
       // the app's, so its right-click stays the app's. Each handler takes only events from inside the header's
       // DOM: React also passes up events from what a header control portalled elsewhere (a menu, an app's
@@ -55,13 +66,13 @@ export function PaneHeader({ children }: { children: ReactNode }) {
       {/* A grip only where the pane may be dragged (Jali's chrome, and the app's `allow`). */}
       {draggable ? (
         <span className="jali-grip" aria-hidden>
-          <icon.grip {...ICON.header} />
+          {gripShown ? <icon.grip {...ICON.header} /> : null}
         </span>
       ) : null}
       {children}
       {tools && shown && narrow < 2 ? <div className="jali-pane-tools" ref={slot.target} /> : null}
       {/* A hidden tab keeps its content and app controls. Only a displayed header needs Jali's buttons. */}
-      {shown && (!frame.hidden || frame.covered) ? <HeaderActions /> : null}
+      {shown && (!frame.hidden || frame.covered) ? <HeaderActions narrow={narrow} /> : null}
     </div>
   );
 }

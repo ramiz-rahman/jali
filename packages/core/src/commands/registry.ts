@@ -183,17 +183,14 @@ function buildCommands(env: Env): CommandDef[] {
   // The host's own, last. One with a Jali id replaces Jali's command: ⌘K lists the host's, and the id's keys run it.
   return [
     ...jali.filter((c) => !replaced.has(c.id)),
-    ...host.map((c): CommandDef => {
-      const { disabled } = c;
-      return {
-        id: c.id,
-        title: c.title,
-        group: c.group,
-        run: (u) => c.run(u.jali),
-        ...(c.keys !== undefined ? { keys: c.keys } : {}),
-        ...(disabled ? { disabled: (u: JaliStore) => disabled(u.jali) } : {}),
-      };
-    }),
+    ...host.map(({ id, title, group, run, keys, disabled }): CommandDef => ({
+      id,
+      title,
+      group,
+      run: (u) => run(u.jali),
+      ...(keys !== undefined ? { keys } : {}),
+      ...(disabled ? { disabled: (u: JaliStore) => disabled(u.jali) } : {}),
+    })),
   ];
 }
 
@@ -234,7 +231,7 @@ const ran = (r: ActionResult | void) =>
   !r || r.ok || r.reason === "pending" || r.reason === "unsaved";
 
 /** Whether command `c` can run now: what its step's gate says (`can`), with the arguments as they are now. */
-export function commandAvailable(store: JaliStore, c: CommandDef): ActionResult {
+function commandAvailable(store: JaliStore, c: CommandDef): ActionResult {
   if (!c.step) {
     if (store.ended()) return UNAVAILABLE;
     const no = c.disabled?.(store);
@@ -245,15 +242,16 @@ export function commandAvailable(store: JaliStore, c: CommandDef): ActionResult 
 }
 
 /** Run command `c` (adapters: after `commandAvailable` said it can). */
-export function runDef(store: JaliStore, c: CommandDef): ActionResult | void {
+function runDef(store: JaliStore, c: CommandDef): ActionResult | void {
   if (c.run) return c.run(store);
   const args = (c.args?.(store) ?? []) as StepArgs<StepName>;
   return store.run(c.step!, ...args);
 }
 
-function runById(store: JaliStore, id: string): boolean {
+/** Runs command `id` if available, else announces why. Returns `undefined` if unknown, else whether it ran. */
+export function dispatchCommand(store: JaliStore, id: string): boolean | undefined {
   const c = forEnv(store.env).byId.get(id);
-  if (!c) return false;
+  if (!c) return undefined;
   const answer = commandAvailable(store, c);
   // As a key does: a command that can't run says why, when Jali has words for it.
   if (answer.message) store.announce(answer.message);
@@ -261,7 +259,8 @@ function runById(store: JaliStore, id: string): boolean {
 }
 
 /** Runs a command if it can run now, else says why (when Jali says). Returns whether it ran. */
-export const runCommand = (jali: AnyJali, id: string): boolean => runById(storeOf(jali), id);
+export const runCommand = (jali: AnyJali, id: string): boolean =>
+  dispatchCommand(storeOf(jali), id) === true;
 
 export const commandById = (store: Pick<JaliStore, "env">, id: string) =>
   forEnv(store.env).byId.get(id);
@@ -357,7 +356,7 @@ export function listCommands(jali: AnyJali): readonly ListedCommand[] {
     ...commandDefsOf(store).map((c): ListedCommand => {
       const answer = commandAvailable(store, c);
       let run = runs.get(c.id);
-      if (!run) runs.set(c.id, (run = () => void runById(store, c.id)));
+      if (!run) runs.set(c.id, (run = () => void dispatchCommand(store, c.id)));
       return {
         key: c.id,
         id: c.id,

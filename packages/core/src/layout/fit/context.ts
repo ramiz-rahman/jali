@@ -9,10 +9,10 @@ const tallest = (n: Projected) => Math.max(0, ...slots(n).map((slot) => slot.bou
  * column beside the tall pane still folds what the room can't show, and panes side by side stay side by side.
  */
 const tooTall = (n: Projected, height: number): boolean =>
-  n.type === "column"
-    ? n.bounds.height > Math.max(height, tallest(n)) + 1e-7 ||
-      n.children.some((c) => tooTall(c, height))
-    : n.type === "row" && !n.scroll && n.children.some((c) => tooTall(c, height));
+  n.bounds.height > height + 1e-7 &&
+  (n.type === "column"
+    ? n.bounds.height > tallest(n) + 1e-7 || n.children.some((c) => tooTall(c, height))
+    : n.type === "row" && !n.scroll && n.children.some((c) => tooTall(c, height)));
 export const tooSmall = (root: Projected, fit: FitOptions) =>
   root.bounds.width > fit.width + 1e-7 || tooTall(root, fit.height);
 export const misfit = (root: Projected, fit: FitOptions, paneCap: number) =>

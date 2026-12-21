@@ -11,19 +11,22 @@ export const shadowRootOf = (n?: Node | null): ShadowRoot | null => {
   return r?.nodeType === 11 && "host" in r ? (r as ShadowRoot) : null;
 };
 
-/** The deepest active element, piercing open Shadow DOM boundaries from `n`'s document. */
-export function activeElementOf(n?: Node | null): Element | null {
-  let el = docOf(n)?.activeElement ?? null;
-  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+function deepest(
+  start: Element | null | undefined,
+  prop: "activeElement" | "fullscreenElement",
+): Element | null {
+  let el = start ?? null;
+  while (el?.shadowRoot?.[prop]) el = el.shadowRoot[prop];
   return el;
 }
 
+/** The deepest active element, piercing open Shadow DOM boundaries from `n`'s document. */
+export const activeElementOf = (n?: Node | null): Element | null =>
+  deepest(docOf(n)?.activeElement, "activeElement");
+
 /** The deepest fullscreen element, checking `n`'s ShadowRoot first so a fullscreen pane in a shadow tree is found. */
-export function fullscreenElementOf(n?: Node | null): Element | null {
-  let el = shadowRootOf(n)?.fullscreenElement ?? docOf(n)?.fullscreenElement ?? null;
-  while (el?.shadowRoot?.fullscreenElement) el = el.shadowRoot.fullscreenElement;
-  return el;
-}
+export const fullscreenElementOf = (n?: Node | null): Element | null =>
+  deepest(shadowRootOf(n)?.fullscreenElement ?? docOf(n)?.fullscreenElement, "fullscreenElement");
 
 /**
  * The originating target of a DOM event, piercing open Shadow DOM boundaries when listeners are attached on `window`
