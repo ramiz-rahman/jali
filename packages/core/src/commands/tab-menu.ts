@@ -106,15 +106,26 @@ function offer(
   if (!hide(answer)) u.items.push({ ...item, disabled: answer.message ?? true });
 }
 
+function offerAction(
+  u: Menu,
+  id: PaneMenuId,
+  title: string,
+  step: "close" | "startRename" | "unmerge" | "moveOutOfRow" | "tuck",
+  cmd: string,
+  hide?: (r: ActionResult) => boolean,
+): void {
+  offer(
+    u,
+    can(u.store, step, u.id),
+    { id, title, keys: u.keys(cmd), run: () => void u.a[step](u.id) },
+    hide,
+  );
+}
+
 /** Close, and closing the other tabs: that needs tabs, and a pane on its own (its header's menu) has none. */
 function closeItems(u: Menu): PaneMenuItem[] {
-  const { store, id, t, a } = u;
-  offer(u, can(store, "close", id), {
-    id: "close",
-    title: t.closeTab,
-    keys: u.keys("pane.close"),
-    run: () => void a.close(id),
-  });
+  const { store, id, t } = u;
+  offerAction(u, "close", t.closeTab, "close", "pane.close");
   if (u.st)
     for (const which of ["others", "after"] as const)
       offer(
@@ -134,17 +145,7 @@ function closeItems(u: Menu): PaneMenuItem[] {
 function moveItems(u: Menu): PaneMenuItem[] {
   if (!u.st) return u.items.splice(0);
   const { store, id, t, a, pinned } = u;
-  offer(
-    u,
-    can(store, "startRename", id),
-    {
-      id: "rename",
-      title: t.rename,
-      keys: u.keys("pane.rename"),
-      run: () => void a.startRename(id),
-    },
-    leftOut,
-  );
+  offerAction(u, "rename", t.rename, "startRename", "pane.rename", leftOut);
   // Pin and Unpin set what the menu showed: chosen after the tab was pinned elsewhere, Pin changes nothing.
   offer(u, can(store, "setPinned", id, !pinned), {
     id: "pin",
@@ -164,12 +165,7 @@ function moveItems(u: Menu): PaneMenuItem[] {
       },
       (r) => r.reason === "not-allowed",
     );
-  offer(u, can(store, "unmerge", id), {
-    id: "unmerge",
-    title: t.moveOutOfTabs,
-    keys: u.keys("pane.unmerge"),
-    run: () => void a.unmerge(id),
-  });
+  offerAction(u, "unmerge", t.moveOutOfTabs, "unmerge", "pane.unmerge");
   return u.items.splice(0);
 }
 
@@ -193,46 +189,35 @@ function splitItems(u: Menu): void {
 
 /** Where the pane is: out of its row, split, maximised, full screen, tucked. */
 function arrangeItems(u: Menu): PaneMenuItem[] {
-  const { store, id, t, a, zoomed, fullScreen } = u;
+  const { store, id, t, zoomed, fullScreen } = u;
   // A pane in a row that scrolls sideways can leave it from here, whichever pane of the row it is.
-  offer(u, can(store, "moveOutOfRow", id), {
-    id: "move-out-of-row",
-    title: t.moveOutOfRow,
-    keys: u.keys("pane.move.out"),
-    run: () => void a.moveOutOfRow(id),
-  });
+  offerAction(u, "move-out-of-row", t.moveOutOfRow, "moveOutOfRow", "pane.move.out");
   splitItems(u);
-  offer(
-    u,
-    can(store, "toggleZoom", id),
-    {
-      id: "zoom",
-      title: zoomed ? t.restore : t.maximise,
-      keys: u.keys("pane.zoom"),
-      // What the menu showed, set: never a toggle of whatever is maximised by the time it is chosen.
-      run: () => void store.run("setZoom", id, !zoomed),
-    },
-    leftOut,
-  );
-  offer(
-    u,
-    can(store, "toggleFullScreen", id),
-    {
-      id: "full-screen",
-      title: fullScreen ? t.exitFullScreen : t.fullScreen,
-      keys: u.keys("pane.fullscreen"),
-      run: () => void store.run("setFullScreen", id, !fullScreen),
-    },
-    leftOut,
-  );
-  // A pane on its own (no tabs) can be tucked from its menu; a tab's group is already its neighbour.
-  if (!u.st && !zoomed)
+  for (const [itemId, title, key, check, setStep, on] of [
+    ["zoom", zoomed ? t.restore : t.maximise, "pane.zoom", "toggleZoom", "setZoom", zoomed],
+    [
+      "full-screen",
+      fullScreen ? t.exitFullScreen : t.fullScreen,
+      "pane.fullscreen",
+      "toggleFullScreen",
+      "setFullScreen",
+      fullScreen,
+    ],
+  ] as const)
     offer(
       u,
-      can(store, "tuck", id),
-      { id: "tuck", title: t.tuck, keys: u.keys("pane.tuck"), run: () => void a.tuck(id) },
+      can(store, check, id),
+      {
+        id: itemId,
+        title,
+        keys: u.keys(key),
+        // What the menu showed, set: never a toggle of whatever is maximised by the time it is chosen.
+        run: () => void store.run(setStep, id, !on),
+      },
       leftOut,
     );
+  // A pane on its own (no tabs) can be tucked from its menu; a tab's group is already its neighbour.
+  if (!u.st && !zoomed) offerAction(u, "tuck", t.tuck, "tuck", "pane.tuck", leftOut);
   return u.items.splice(0);
 }
 

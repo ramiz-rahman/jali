@@ -87,21 +87,29 @@ export function remove(x: Snapshot, id: NodeId): Outcome {
   if (!p) return refuse("not-found");
   if (s.page && p.role) return refuse("unavailable");
   const patch = s.peekSource === id ? { peekSource: undefined } : undefined;
+  let r: { layout: typeof s.layout; view: typeof s.view };
+  let result: NodeId | undefined;
   if (m.panes.length <= 1) {
     if (!env.launcher) return refuse("last-pane");
-    const ref = { kind: env.launcher, params: {} };
-    return {
-      op: "remove",
-      layout: core.setRef(s.layout, s.view, id, ref, ctx, { hold: false }),
+    r = {
+      layout: core.setRef(s.layout, s.view, id, { kind: env.launcher, params: {} }, ctx, {
+        hold: false,
+      }),
       view: core.focus(unzoomed(s.view), id, ctx),
-      allowed: true,
-      unsaved: "ignore",
-      patch,
-      result: id,
     };
+    result = id;
+  } else {
+    r = core.close(s.layout, unzoomed(s.view), id, ctx);
   }
-  const r = core.close(s.layout, unzoomed(s.view), id, ctx);
-  return { op: "remove", layout: r.layout, view: r.view, allowed: true, unsaved: "ignore", patch };
+  return {
+    op: "remove",
+    layout: r.layout,
+    view: r.view,
+    allowed: true,
+    unsaved: "ignore",
+    patch,
+    ...(result ? { result } : {}),
+  };
 }
 
 /**

@@ -5,7 +5,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, row, type JaliOptions } from "@jali/core";
 import { flashTab, isDividerDragging, storeOf, tabDropAt, type DomPort } from "@jali/core/adapter";
@@ -152,5 +152,75 @@ describe("a workspace's DomPort", () => {
     expect(document.body.classList.contains("jali-resizing-column")).toBe(true);
     reactDom.dragging(null);
     expect(document.body.className).not.toMatch(/jali-/);
+  });
+
+  it("holds holdWhileResizing panes across window resizes and releases once resizing settles", () => {
+    const heavy = definePane("heavy", {
+      title: () => "Heavy",
+      holdWhileResizing: true,
+      Component: () => <p>Heavy</p>,
+    });
+    const jali = createJali({
+      panes: [heavy, note],
+      layout: row(heavy(), note({ id: 1 })),
+      features: [...defaultFeatures(), urlSync({ location: memoryLocation() })],
+      storage: memoryStorage(),
+      size: { width: 1200, height: 800 },
+      moveFocus: false,
+    });
+    let width = 1200;
+    const height = 800;
+    const prevW = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+    const prevH = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get: () => width,
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get: () => height,
+    });
+    vi.useFakeTimers();
+    try {
+      render(<JaliRoot jali={jali} />);
+      const store = storeOf(jali);
+      const [heavyId, noteId] = jali.model().panes.map((p) => p.id);
+      const heavyFrame = store.dom.pane(heavyId!)!;
+      const noteFrame = store.dom.pane(noteId!)!;
+      expect(heavyFrame.querySelector("[data-holding]")).toBeNull();
+      expect(noteFrame.querySelector("[data-holding]")).toBeNull();
+
+      width = 1000;
+      act(() => {
+        window.dispatchEvent(new Event("resize"));
+      });
+      expect(heavyFrame.querySelector("[data-holding]")).not.toBeNull();
+      expect(noteFrame.querySelector("[data-holding]")).toBeNull();
+
+      // Another resize resets the settle timer so the hold stays active.
+      act(() => {
+        vi.advanceTimersByTime(80);
+      });
+      width = 900;
+      act(() => {
+        window.dispatchEvent(new Event("resize"));
+      });
+      act(() => {
+        vi.advanceTimersByTime(80);
+      });
+      expect(heavyFrame.querySelector("[data-holding]")).not.toBeNull();
+
+      // Once resizing settles for 120 ms, the hold releases.
+      act(() => {
+        vi.advanceTimersByTime(50);
+      });
+      expect(heavyFrame.querySelector("[data-holding]")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+      if (prevW) Object.defineProperty(HTMLElement.prototype, "clientWidth", prevW);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientWidth;
+      if (prevH) Object.defineProperty(HTMLElement.prototype, "clientHeight", prevH);
+      else delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientHeight;
+    }
   });
 });

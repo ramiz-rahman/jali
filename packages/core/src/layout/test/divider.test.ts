@@ -1,6 +1,7 @@
 import { context as ctx, stripBase, fit, freeze, layout, pane, view } from "./fixtures";
 import { describe, expect, it } from "vite-plus/test";
 import * as core from "..";
+import { dividerPreview } from "../engine";
 import { find } from "../tree/tree";
 import type { Layout, PaneNode, ResolvedLayout } from "../types";
 
@@ -235,5 +236,91 @@ describe("a divider beside a tucked stack", () => {
       box(open, "a").width / box(open, "b").width,
       2,
     );
+  });
+});
+
+describe("dividerPreview", () => {
+  it("matches full resizeDivider + resolve for nested row and column splits in LTR and RTL", () => {
+    const nested: Layout = {
+      version: 1,
+      root: {
+        id: "root",
+        type: "row",
+        size: { weight: 1 },
+        children: [
+          {
+            id: "left",
+            type: "column",
+            size: { weight: 1 },
+            children: [pane("a"), pane("b")],
+          },
+          pane("c"),
+          pane("d"),
+        ],
+      },
+    };
+    for (const dir of ["ltr", "rtl"] as const) {
+      const c = { ...ctx(fit(1212, 806)), dir };
+      const initial = core.resolve(nested, view(), c);
+      const d0 = initial.dividers.find((d) => d.parentId === "root" && d.index === 0)!;
+      const preview = dividerPreview(nested, c, d0)!;
+      expect(preview).toBeTypeOf("function");
+
+      for (const delta of [-120, 0, 80, -10000, 10000]) {
+        const sub = preview(d0.value + delta);
+        const full = core.resolve(core.resizeDivider(nested, "root", 0, delta, c), view(), c);
+        expect(sub.panes.map((p) => p.id)).toEqual(["a", "b", "c"]);
+        for (const box of sub.panes) {
+          const expected = full.panes.find((p) => p.id === box.id)!;
+          expect(box.rect.x).toBeCloseTo(expected.rect.x, 6);
+          expect(box.rect.y).toBeCloseTo(expected.rect.y, 6);
+          expect(box.rect.width).toBeCloseTo(expected.rect.width, 6);
+          expect(box.rect.height).toBeCloseTo(expected.rect.height, 6);
+        }
+        const dragged = sub.dividers.find((d) => d.parentId === "root" && d.index === 0)!;
+        const expectedDivider = full.dividers.find((d) => d.parentId === "root" && d.index === 0)!;
+        expect(dragged.value).toBeCloseTo(expectedDivider.value, 6);
+        expect(dragged.rect.x).toBeCloseTo(expectedDivider.rect.x, 6);
+        expect(dragged.rect.width).toBeCloseTo(expectedDivider.rect.width, 6);
+      }
+
+      // Column divider inside the left branch also matches full resolution.
+      const colD0 = initial.dividers.find((d) => d.parentId === "left" && d.index === 0)!;
+      const colPreview = dividerPreview(nested, c, colD0)!;
+      const colSub = colPreview(colD0.value + 50);
+      const colFull = core.resolve(core.resizeDivider(nested, "left", 0, 50, c), view(), c);
+      expect(colSub.panes.map((p) => p.id)).toEqual(["a", "b"]);
+      for (const box of colSub.panes) {
+        const expected = colFull.panes.find((p) => p.id === box.id)!;
+        expect(box.rect.y).toBeCloseTo(expected.rect.y, 6);
+        expect(box.rect.height).toBeCloseTo(expected.rect.height, 6);
+      }
+    }
+  });
+
+  it("returns undefined for tucked layouts, scrolling rows, or missing splits", () => {
+    const c = ctx(fit(1206, 800));
+    const tucked = core.tuck(layout(pane("a"), pane("b"), pane("c")), view(), "a", c);
+    if (!tucked.ok) throw new Error("expected a tuck");
+    const td = core.resolve(tucked.layout, tucked.view, c).dividers[0]!;
+    expect(dividerPreview(tucked.layout, c, td)).toBeUndefined();
+
+    const strip: Layout = {
+      version: 1,
+      root: {
+        id: "s",
+        type: "row",
+        scroll: "x",
+        size: { weight: 1 },
+        children: [pane("a", "list"), pane("b", "record"), pane("c", "record")],
+      },
+    };
+    const sd = core.resolve(strip, view(), c).dividers[0]!;
+    expect(dividerPreview(strip, c, sd)).toBeUndefined();
+
+    const plain = layout(pane("a"), pane("b"));
+    const pd = core.resolve(plain, view(), c).dividers[0]!;
+    expect(dividerPreview(plain, c, { ...pd, parentId: "missing" })).toBeUndefined();
+    expect(dividerPreview(plain, c, { ...pd, index: 99 })).toBeUndefined();
   });
 });

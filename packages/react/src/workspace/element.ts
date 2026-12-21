@@ -4,9 +4,29 @@
  */
 import { useEffect, useRef } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { eventTarget, watchMeasure, type JaliStore } from "@jali/core/adapter";
+import { eventTarget, holdHeavyPanes, watchMeasure, type JaliStore } from "@jali/core/adapter";
 import { listen } from "../dom/attrs";
 import { paneHydration } from "../state/ssr";
+
+const HOLD_SETTLE_MS = 120;
+
+/** Holds visible `holdWhileResizing` panes across burst container/window resizes until resizing settles. */
+function resizeHold(store: JaliStore) {
+  let held: (() => void)[] = [];
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const release = () => {
+    clearTimeout(timer);
+    for (const stop of held.splice(0)) stop();
+  };
+  const onResize = () => {
+    if (store.dom.dragging()) return;
+    if (!held.length) held = holdHeavyPanes(store, store.model().visible);
+    if (!held.length) return;
+    clearTimeout(timer);
+    timer = setTimeout(release, HOLD_SETTLE_MS);
+  };
+  return { onResize, release };
+}
 
 /** The instance's usable size follows the element (minus the inset), and so does its reading direction (an
  *  ancestor's `dir`, read again when any `dir` on the page changes), unless the instance was given one.
@@ -25,7 +45,15 @@ export function useMeasure(store: JaliStore, hydrating: boolean) {
         store.endHydration();
         then();
       });
-    return watchMeasure(store, el, held.current ? { held: { whenReady } } : {});
+    const heavy = resizeHold(store);
+    const stop = watchMeasure(store, el, {
+      ...(held.current ? { held: { whenReady } } : {}),
+      onResize: heavy.onResize,
+    });
+    return () => {
+      heavy.release();
+      stop();
+    };
   }, [store]);
   return ref;
 }

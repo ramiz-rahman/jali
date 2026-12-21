@@ -79,22 +79,21 @@ const isAppOnly = (t: ParamType | OptionalParam): boolean =>
 const oneByOne = (types: ParamsDeclaration | undefined) =>
   isStandardSchema(types) ? undefined : (types as ParamTypes | undefined);
 
-/** The params of `types` that only the app sets (`appOnly`). */
-export const appOnlyParams = (declared: ParamsDeclaration | undefined): string[] => {
+const filterParams = (
+  declared: ParamsDeclaration | undefined,
+  keep: (t: ParamType | OptionalParam) => boolean,
+): string[] => {
   const types = oneByOne(declared);
-  return types ? Object.keys(types).filter((k) => isAppOnly(types[k]!)) : [];
+  return types ? Object.keys(types).filter((k) => keep(types[k]!)) : [];
 };
 
+/** The params of `types` that only the app sets (`appOnly`). */
+export const appOnlyParams = (declared: ParamsDeclaration | undefined): string[] =>
+  filterParams(declared, isAppOnly);
+
 /** The params of `types` kept out of the address but not out of what the pane shows (`link: false`). */
-export const unlinkedParams = (declared: ParamsDeclaration | undefined): string[] => {
-  const types = oneByOne(declared);
-  return types
-    ? Object.keys(types).filter((k) => {
-        const t = types[k]!;
-        return typeof t !== "function" && t.link === false && !isAppOnly(t);
-      })
-    : [];
-};
+export const unlinkedParams = (declared: ParamsDeclaration | undefined): string[] =>
+  filterParams(declared, (t) => typeof t !== "function" && t.link === false && !isAppOnly(t));
 
 /** A param that is one of a few values: `oneOf("open", "closed")` gives `"open" | "closed"`. */
 export type OneOf<V extends string | number> = ((value: ParamValue) => V | undefined) & {
@@ -166,10 +165,12 @@ function readNumber(value: ParamValue): number | undefined {
 }
 
 /** A link can carry a flag as text, and older links as 1 or 0. */
-const TRUE: ReadonlySet<ParamValue> = new Set<ParamValue>([true, "true", 1, "1"]);
-const FALSE: ReadonlySet<ParamValue> = new Set<ParamValue>([false, "false", 0, "0"]);
-const readBoolean = (value: ParamValue) =>
-  TRUE.has(value) ? true : FALSE.has(value) ? false : undefined;
+const readBoolean = (v: ParamValue) =>
+  v === true || v === "true" || v === 1 || v === "1"
+    ? true
+    : v === false || v === "false" || v === 0 || v === "0"
+      ? false
+      : undefined;
 
 /** One value read with its type, or undefined when the type can't read it. */
 function readOne(type: ParamType, value: ParamValue): ParamValue | undefined {

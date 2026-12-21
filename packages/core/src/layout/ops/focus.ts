@@ -25,20 +25,16 @@ export function directionalCandidates(
 ): PaneBox[] {
   const source = boxFor(resolved, view.focused);
   if (!source) return [];
-  const s = source.rect;
   const horizontal = dir === "left" || dir === "right";
   const positive = dir === "right" || dir === "bottom";
-  const start = horizontal ? s.x : s.y;
-  const length = horizontal ? s.width : s.height;
-  const cross = horizontal ? s.y : s.x;
-  const crossLength = horizontal ? s.height : s.width;
+  const axes = (r: PaneBox["rect"]) =>
+    horizontal
+      ? ([r.x, r.width, r.y, r.height] as const)
+      : ([r.y, r.height, r.x, r.width] as const);
+  const [start, length, cross, crossLength] = axes(source.rect);
   const candidates = visible(resolved).flatMap((pane, order) => {
     if (pane.id === source.id) return [];
-    const r = pane.rect;
-    const p = horizontal ? r.x : r.y;
-    const len = horizontal ? r.width : r.height;
-    const c = horizontal ? r.y : r.x;
-    const cl = horizontal ? r.height : r.width;
+    const [p, len, c, cl] = axes(pane.rect);
     const distance = positive ? p - (start + length) : start - (p + len);
     const overlap = Math.min(cross + crossLength, c + cl) - Math.max(cross, c);
     if (distance < -1e-7 || overlap <= 0) return [];

@@ -1016,11 +1016,6 @@
         "count": 2
       }
     },
-    "packages/core/src/layout/ops/focus.ts": {
-      "crap_moderate": {
-        "count": 1
-      }
-    },
     "packages/core/src/layout/ops/move.ts": {
       "complexity_moderate": {
         "count": 1

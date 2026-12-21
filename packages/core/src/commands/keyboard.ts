@@ -24,7 +24,7 @@ import type { JaliStore } from "../state/store";
 import { topDialog } from "../state/dialogs";
 import { isModifierKey, matchChord, type Chord } from "./format";
 import { PALETTE_ID } from "./keymap";
-import { commandAvailable, commandById, runDef } from "./registry";
+import { dispatchCommand } from "./registry";
 import { STEP, STEP_BIG } from "../present/divider-sizes";
 
 const ARROWS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"];
@@ -80,12 +80,7 @@ function run(store: JaliStore, id: string): boolean {
     store.run(store.get().paletteOpen ? "dialogs.closePalette" : "dialogs.openPalette");
     return true;
   }
-  const command = commandById(store, id);
-  if (!command) return false;
-  const answer = commandAvailable(store, command);
-  if (answer.message) store.announce(answer.message);
-  if (answer.ok) runDef(store, command);
-  return true;
+  return dispatchCommand(store, id) !== undefined;
 }
 
 export interface KeyHandler {
