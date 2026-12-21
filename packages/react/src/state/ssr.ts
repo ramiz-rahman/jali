@@ -19,19 +19,9 @@
  */
 import { useSyncExternalStore } from "react";
 import { SERVER_PLATFORM, type KeySequence, type Keymap } from "@jali/core/adapter";
-import { useStore } from "./context";
+import { useHydrated, useStore } from "./context";
+export { useHydrated };
 export { paneHydration, type PaneHydration } from "./pane-hydration";
-
-const noSubscribe = () => () => {};
-
-/** False on a server and while hydrating; true after, and on every render of a page rendered in the browser. Public:
- *  a part of the app that must not render on a server (or must render the same there) asks it. */
-export const useHydrated = (): boolean =>
-  useSyncExternalStore(
-    noSubscribe,
-    () => true,
-    () => false,
-  );
 
 /** The Escape key, as a tooltip names it (`keymap.format(ESCAPE)`): what closes a dialog, the peek, or a maximised
  *  or full-screen pane. */

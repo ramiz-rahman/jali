@@ -14,7 +14,7 @@ import type { NodeId } from "@jali/core";
 import { useState, type MouseEventHandler } from "react";
 import { useJaliIcons } from "../icons/context";
 import type { JaliIcon } from "../icons/types";
-import { useDerived, useUi } from "../state/select";
+import { shallow, useDerived, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { ESCAPE, useKeymap, useNoHover } from "../state/ssr";
 import { useCanPopOut, usePoppedOut } from "./popped";
@@ -25,14 +25,6 @@ import { useRovingKeys } from "../a11y/roving";
 import { useFrame } from "./frame-context";
 
 type ActionName = "zoom" | "fullscreen" | "popout" | "close" | "menu" | "tuck";
-
-const ACTION_NAME: Record<PaneButton, ActionName> = {
-  tuck: "tuck",
-  maximise: "zoom",
-  fullScreen: "fullscreen",
-  popOut: "popout",
-  close: "close",
-};
 
 const HIDDEN = { visibility: "hidden" } as const;
 
@@ -86,7 +78,7 @@ function tabStopOf(
   more: boolean,
   active: ActionName | null,
 ): ActionName | undefined {
-  const names = buttons.map((b) => ACTION_NAME[b]);
+  const names = buttons.map((b) => COVERS[b].replace("-", "") as ActionName);
   if (more) beforeClose(names, buttons, "menu");
   return active && names.includes(active) ? active : names[0];
 }
@@ -119,14 +111,6 @@ const COVERS: Record<PaneButton, PaneActionId> = {
   popOut: "pop-out",
 };
 
-/** What a narrow header moves into ⋯; Close and ⋯ itself stay. */
-const MOVES: ReadonlySet<PaneButton> = /* @__PURE__ */ new Set([
-  "tuck",
-  "maximise",
-  "fullScreen",
-  "popOut",
-]);
-
 /** What the header shows, worked out from the whole instance: compared by value, so a change elsewhere (a divider
  *  moved, another pane's title) doesn't re-render every pane's header. */
 interface Plan {
@@ -142,8 +126,7 @@ const samePlan = (a: Plan, b: Plan) =>
   a.tuckLabel === b.tuckLabel &&
   a.closeHint === b.closeHint &&
   a.menuMore === b.menuMore &&
-  a.buttons.length === b.buttons.length &&
-  a.buttons.every((x, i) => x === b.buttons[i]);
+  shallow(a.buttons, b.buttons);
 
 /** What the header shows, from the instance as it is now (`useDerived` keeps it while it is the same). */
 function planOf(
@@ -178,7 +161,7 @@ function planOf(
   const buttons = buttonsOf(x, id, { chrome, zoomed, full, tabs, popped }).filter(
     (b) =>
       (b !== "popOut" || pop) &&
-      !(narrow && MOVES.has(b) && (inMenu.has(COVERS[b]) || (b === "tuck" && !home))),
+      !(narrow && b !== "close" && (inMenu.has(COVERS[b]) || (b === "tuck" && !home))),
   );
   const shown = new Set(buttons.map((b) => COVERS[b]));
   // The app's items are asked for only when Jali's alone don't already show ⋯.

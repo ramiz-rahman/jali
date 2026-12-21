@@ -5,6 +5,9 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    /* Every pane has explicit inline dimensions or fixed inset and clips descendants via overflow: hidden;
+       strict containment isolates per-pane style, layout, and paint work during viewport resizes. */
+    contain: strict;
     background: var(--jali-surface);
     /* The pane's surface tokens are read here with their defaults, not declared on the root: a value set anywhere
        wins, and the colours they default to resolve on the pane (an accent set around one workspace reaches it). */
@@ -76,11 +79,11 @@
     display: grid;
     place-items: center;
     color: var(--jali-text-faint);
-    opacity: 0;
     cursor: grab;
   }
-  .jali-pane-header:hover .jali-grip {
-    opacity: 1;
+  /* Skip layout and paint of idle grip icons (avoiding per-pane opacity effect layers) until hovered. */
+  .jali-pane-header:not(:hover) .jali-grip > * {
+    display: none;
   }
   .jali-pane-title {
     display: flex;
@@ -129,19 +132,16 @@
   .jali-pane-actions .jali-icon-btn {
     width: 1.625rem;
     height: 1.625rem;
-  }
-  .jali-pane .jali-pane-actions .jali-icon-btn {
     min-width: 1.625rem;
-    opacity: 0.55;
   }
-  .jali-pane:is(.is-focused, :hover, :focus-within) .jali-pane-actions .jali-icon-btn {
-    opacity: 1;
+  .jali-pane:not(.is-focused, :hover, :focus-within) .jali-pane-action {
+    color: var(--jali-text-faint);
   }
-  .jali-pane .jali-pane-actions .jali-icon-btn:is(:disabled, [aria-disabled="true"]) {
+  .jali-pane-actions .jali-icon-btn:is(:disabled, [aria-disabled="true"]) {
     opacity: 0.35;
     cursor: not-allowed;
   }
-  .jali-pane .jali-pane-actions .jali-icon-btn:is(:disabled, [aria-disabled="true"]):hover {
+  .jali-pane-actions .jali-icon-btn:is(:disabled, [aria-disabled="true"]):hover {
     background: none;
     color: var(--jali-text-subtle);
   }
@@ -184,6 +184,7 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
+    contain: strict;
   }
   .jali-pane-content-inner {
     position: absolute;

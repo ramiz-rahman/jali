@@ -1,11 +1,4 @@
-import {
-  paneDomId,
-  viewOf,
-  sameFrame,
-  type Frame,
-  type JaliStore,
-  type Chrome,
-} from "@jali/core/adapter";
+import { paneDomId, sameFrame, type Frame, type JaliStore, type Chrome } from "@jali/core/adapter";
 import type { NodeId, PaneNode, Rect } from "@jali/core";
 import {
   memo,
@@ -26,7 +19,7 @@ import { partOf } from "../features/feature-parts";
 import { PaneHeader } from "./PaneHeader";
 import { PaneTitle } from "./PaneTitle";
 import { TabStrip } from "../tabs/TabStrip";
-import { usePaneFace } from "./face";
+import { paneView, usePaneFace } from "./face";
 import { FrameContext, LiveRectsContext, useFrame, type LiveRects } from "./frame-context";
 import { useInert } from "./inert";
 import { useHasHeaderControls } from "./header-slot";
@@ -34,7 +27,7 @@ import { useNarrowHeader } from "./header-width";
 import { useWorkspaceLabel } from "../a11y/landmark";
 import { isMenuKey, menuAt, useMenu } from "../a11y/Menu";
 import { panelId, tabId, titleId } from "../dom/ids";
-import { flag } from "../dom/attrs";
+import { cx, flag } from "../dom/attrs";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { play } from "../workspace/motion";
 
@@ -61,12 +54,6 @@ function keyMenuAt(e: KeyboardEvent<HTMLElement>, store: JaliStore, menu: boolea
   e.preventDefault();
   const under = e.currentTarget.querySelector<HTMLElement>(".jali-act-menu") ?? header;
   return under ? menuAt(under, store.get().dir, { end: true }) : null;
-}
-
-/** The view the pane is in a curated page, if it is one. */
-function paneView(store: ReactJaliStore, page: boolean, node: PaneNode) {
-  const definition = store.env.page;
-  return page && node.role && definition ? viewOf(definition, node.role) : undefined;
 }
 
 /** A grip only where the pane may be dragged: Jali's chrome (never a page's Single view), and the app's `allow`. */
@@ -148,7 +135,7 @@ function paneClass(
   isDragged: boolean,
   dropTarget: boolean,
 ) {
-  return [
+  return cx(
     "jali-pane",
     (!chrome.island || full) && "is-bare",
     chrome.alone && "is-alone",
@@ -156,9 +143,7 @@ function paneClass(
     zoomed && "is-zoomed",
     isDragged && "is-dragged",
     dropTarget && "is-drop-target",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  );
 }
 
 /** The pane in a curated page: whether there is one, and how opened panes are told apart. */

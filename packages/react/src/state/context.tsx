@@ -18,6 +18,9 @@ import { reactDom } from "../dom/port";
 import { paneHydration } from "./pane-hydration";
 import { devMessage } from "@jali/core/adapter";
 
+/** Subscription callback that never fires (inactive hooks and SSR-only snapshots). */
+export const noopSubscribe = () => () => {};
+
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
 declare const process: { env: { NODE_ENV?: string } };
 
@@ -27,7 +30,7 @@ export const StoreContext = /* @__PURE__ */ createContext<JaliStore | null>(null
 const bases = new WeakMap<JaliStore, string>();
 const owners = new WeakMap<JaliStore, string>();
 /** The DOM ids of the mounted instances, to catch two with the same one. */
-const mounted = new Map<string, number>();
+const mounted = /* @__PURE__ */ new Map<string, number>();
 
 /**
  * The instance's DOM scope. An instance the host gave no `id` ("jali") scopes its ids with this mount's `useId()`, so
@@ -47,32 +50,43 @@ function useDomScope(store: JaliStore) {
     if (!owners.has(store)) owners.set(store, uid);
     if (owners.get(store) !== uid) return;
     const id = store.dom.id;
-    const n = mounted.get(id) ?? 0;
     try {
-      if (process.env.NODE_ENV !== "production" && n)
-        console.error(
-          devMessage(
-            "J104",
-            `two Jali roots on this page share the id "${id}", so their elements' ids repeat. Give each its own ` +
-              "createJali({ id, label })",
-          ),
-        );
+      if (process.env.NODE_ENV !== "production") {
+        const n = mounted.get(id) ?? 0;
+        if (n)
+          console.error(
+            devMessage(
+              "J104",
+              `two Jali roots on this page share the id "${id}", so their elements' ids repeat. Give each its own ` +
+                "createJali({ id, label })",
+            ),
+          );
+        mounted.set(id, n + 1);
+      }
     } catch {
       /* no `process`: production */
     }
-    mounted.set(id, n + 1);
     return () => {
       owners.delete(store);
-      const left = (mounted.get(id) ?? 1) - 1;
-      if (left) mounted.set(id, left);
-      else mounted.delete(id);
+      try {
+        if (process.env.NODE_ENV !== "production") {
+          const left = (mounted.get(id) ?? 1) - 1;
+          if (left) mounted.set(id, left);
+          else mounted.delete(id);
+        }
+      } catch {
+        /* no `process`: production */
+      }
     };
   }, [store, uid]);
 }
 
-const noSubscribe = () => () => {};
 const isClient = () => true;
 const isServer = () => false;
+
+/** False on a server and while hydrating; true after, and on every render of a page rendered in the browser. Public:
+ *  a part of the app that must not render on a server (or must render the same there) asks it. */
+export const useHydrated = (): boolean => useSyncExternalStore(noopSubscribe, isClient, isServer);
 
 export function StoreProvider({ store, children }: { store: JaliStore; children?: ReactNode }) {
   // The core finds React's elements through this port (dom/port.ts). Giving it is idempotent, so it is safe in render, and
@@ -82,7 +96,7 @@ export function StoreProvider({ store, children }: { store: JaliStore; children?
   // Hydrating a server's HTML (React reads the server's snapshot only then, and on a server): every part renders the
   // server's state, then what this device kept comes back once the panes have hydrated (workspace/element.ts; here
   // too, for a provider with no view). Idempotent, so safe in render; a page rendered in the browser never holds.
-  const hydrating = !useSyncExternalStore(noSubscribe, isClient, isServer);
+  const hydrating = !useHydrated();
   if (hydrating && typeof window !== "undefined") store.beginHydration();
   useEffect(() => paneHydration(store).whenSettled(() => store.endHydration()), [store]);
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;

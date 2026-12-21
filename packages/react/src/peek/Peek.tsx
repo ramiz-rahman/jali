@@ -16,21 +16,18 @@ import { usePaneFaces } from "../pane/face";
 import { shallow, useCan, useDerived, useModelValue, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { ESCAPE, useKeymap } from "../state/ssr";
+import { listen } from "../dom/attrs";
 import { ICON } from "../icons/sized";
 import { useLandmarkName } from "../a11y/landmark";
 
 const PEEK_WIDTH = 480;
-
-const NONE: NodeId[] = [];
-const sameIds = (a: NodeId[], b: NodeId[]) =>
-  a.length === b.length && a.every((id, i) => id === b[i]);
 
 /**
  * Which object the sheet shows, as a number that changes only when it shows another one by `sameRef` (a ref read back
  * with its params in another order is the same object), or opens or closes. What belongs to one object (its content,
  * the title it gave) is keyed by it.
  */
-function useShown(ref: ObjectRef | undefined): number {
+function useShown(ref: ObjectRef): number {
   const [held, setHeld] = useState({ ref, n: 0 });
   if (held.ref === ref || sameRef(held.ref, ref)) return held.n;
   const next = { ref, n: held.n + 1 };
@@ -40,13 +37,6 @@ function useShown(ref: ObjectRef | undefined): number {
 }
 
 type Store = ReturnType<typeof useStore>;
-
-/** The peek's object and the room it opens in. */
-function usePeekUi() {
-  const ref = useUi((s) => s.view.peek);
-  const areaW = useUi((s) => s.area.width);
-  return { ref, areaW };
-}
 
 /** The sheet's own content may name its object (useTitle), for this object only: a new object starts unnamed. */
 function usePeekHost(store: Store, shows: number) {
@@ -73,16 +63,14 @@ function usePeekHost(store: Store, shows: number) {
  * The panes showing the sheet's object, in tree order: it stands for them, and hears what they report and no other
  * pane's. Compared item by item, so the list is the same value until a pane starts or stops showing it.
  */
-function usePeekPanes(store: Store, ref: ObjectRef | undefined) {
+function usePeekPanes(store: Store, ref: ObjectRef) {
   const ids = useDerived(
     (): NodeId[] =>
-      ref
-        ? store
-            .model()
-            .panes.filter((p) => sameRef(p.ref, ref))
-            .map((p) => p.id)
-        : NONE,
-    sameIds,
+      store
+        .model()
+        .panes.filter((p) => sameRef(p.ref, ref))
+        .map((p) => p.id),
+    shallow,
     [store, ref],
   );
   const faceOf = usePaneFaces(ids);
@@ -102,13 +90,11 @@ function usePeekPanes(store: Store, ref: ObjectRef | undefined) {
 function useOpenedBy() {
   const openedBy = useRef<"pointer" | "keyboard">("keyboard");
   useEffect(() => {
-    const onDown = () => (openedBy.current = "pointer");
-    const onKey = () => (openedBy.current = "keyboard");
-    window.addEventListener("pointerdown", onDown, true);
-    window.addEventListener("keydown", onKey, true);
+    const offDown = listen(window, "pointerdown", () => (openedBy.current = "pointer"), true);
+    const offKey = listen(window, "keydown", () => (openedBy.current = "keyboard"), true);
     return () => {
-      window.removeEventListener("pointerdown", onDown, true);
-      window.removeEventListener("keydown", onKey, true);
+      offDown();
+      offKey();
     };
   }, []);
   return openedBy;
@@ -159,20 +145,25 @@ function PeekActions(props: {
   );
 }
 
-/** A sheet over the right of main. Not part of the tree; the list stays usable. Animates only on pointer open. */
-export function Peek({ presentation }: { presentation: Presentation }) {
+function PeekSheet({
+  refObj: ref,
+  presentation,
+  animated,
+}: {
+  refObj: ObjectRef;
+  presentation: Presentation;
+  animated: boolean;
+}) {
   const icon = useJaliIcons();
   const store = useStore();
   const landmarkName = useLandmarkName();
   const keymap = useKeymap();
-  const { ref, areaW } = usePeekUi();
+  const areaW = useUi((s) => s.area.width, undefined, "live");
   // Open beside's own answer: a peek open, a pane it may open from, and a layout to open in (not Single view).
   const canPin = useCan("openPeekBeside").ok;
   const shows = useShown(ref);
   const { host, ownTitle } = usePeekHost(store, shows);
   const { marks, dirty, named } = usePeekPanes(store, ref);
-  const openedBy = useOpenedBy();
-  if (!ref) return null;
   // The sheet's content is not a pane in the layout: it has a node of its own, outside the tree.
   const node: PaneNode = { id: "peek", type: "pane", size: { weight: 1 }, ref };
   const title = peekTitle(store, ref, shows, ownTitle, named);
@@ -180,7 +171,7 @@ export function Peek({ presentation }: { presentation: Presentation }) {
   return (
     <aside
       {...marks}
-      className={`jali-peek${openedBy.current === "pointer" ? " is-animated" : ""}`}
+      className={`jali-peek${animated ? " is-animated" : ""}`}
       style={{ width: presentation === "onePane" ? "100%" : Math.min(PEEK_WIDTH, areaW) }}
       role="complementary"
       aria-label={landmarkName(t.label(title))}
@@ -202,4 +193,13 @@ export function Peek({ presentation }: { presentation: Presentation }) {
       </div>
     </aside>
   );
+}
+
+/** A sheet over the right of main. Not part of the tree; the list stays usable. Animates only on pointer open. */
+export function Peek({ presentation }: { presentation: Presentation }) {
+  const ref = useUi((s) => s.view.peek);
+  const openedBy = useOpenedBy();
+  return ref ? (
+    <PeekSheet refObj={ref} presentation={presentation} animated={openedBy.current === "pointer"} />
+  ) : null;
 }

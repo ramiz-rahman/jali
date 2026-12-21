@@ -1,4 +1,5 @@
 import type { JaliStore } from "@jali/core/adapter";
+import { listen } from "../dom/attrs";
 
 /** Start a window-level pointer drag registered with `store.gesture` so `destroy()` cleans up listeners. */
 export function startPointerDrag(
@@ -6,13 +7,13 @@ export function startPointerDrag(
   onMove: (ev: globalThis.PointerEvent) => void,
 ): void {
   const stop = () => {
-    window.removeEventListener("pointermove", onMove);
-    window.removeEventListener("pointerup", stop);
-    window.removeEventListener("pointercancel", stop);
+    offMove();
+    offUp();
+    offCancel();
     off();
   };
   const off = store.gesture(stop);
-  window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", stop);
-  window.addEventListener("pointercancel", stop);
+  const offMove = listen(window, "pointermove", onMove);
+  const offUp = listen(window, "pointerup", stop);
+  const offCancel = listen(window, "pointercancel", stop);
 }

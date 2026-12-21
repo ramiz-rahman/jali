@@ -41,6 +41,20 @@ export const focusOnEnter = (store: JaliStore, id: NodeId) => ({
   },
 });
 
+/** Creates a lasting `.jali-pane-content-inner` host element that focuses `id` on press or focusin. */
+export function createHostEl(store: JaliStore, id: NodeId): HTMLDivElement {
+  const el = document.createElement("div");
+  el.className = "jali-pane-content-inner";
+  // Pop out moves this element into its window (features/pop-out.ts), and finds it by this mark.
+  el.setAttribute("data-jali-host", "");
+  // The frame's own handlers don't hear what happens in content rendered elsewhere: a press or focus in it
+  // focuses the pane, as a press anywhere in the frame does.
+  const enter = focusOnEnter(store, id);
+  el.addEventListener("pointerdown", enter.press, true);
+  el.addEventListener("focusin", enter.focus, true);
+  return el;
+}
+
 /** Each instance's content hosts, by pane id: they go with the instance. */
 const hostsOf = new WeakMap<JaliStore, Map<string, ContentHost>>();
 
@@ -57,16 +71,14 @@ export function useContentHosts(store: JaliStore, on: boolean) {
     () => (id: string) => {
       let h = all.get(id);
       if (!h) {
-        const el = document.createElement("div");
-        el.className = "jali-pane-content-inner";
-        // Pop out moves this element into its window (features/pop-out.ts), and finds it by this mark.
-        el.setAttribute("data-jali-host", "");
-        // The frame's own handlers don't hear what happens in content rendered elsewhere: a press or focus in it
-        // focuses the pane, as a press anywhere in the frame does.
-        const enter = focusOnEnter(store, id);
-        el.addEventListener("pointerdown", enter.press, true);
-        el.addEventListener("focusin", enter.focus, true);
-        all.set(id, (h = { el, header: createHeaderSlot(), host: hostFor(store, id) }));
+        all.set(
+          id,
+          (h = {
+            el: createHostEl(store, id),
+            header: createHeaderSlot(),
+            host: hostFor(store, id),
+          }),
+        );
       }
       return h;
     },
@@ -144,6 +156,7 @@ export function PaneOutlet({
   const { node, focused } = frame;
   const { at, host, header } = parts;
   const { out, target } = usePoppedOut(store, node.id);
+  const t = store.messages.pane;
   const body = (paused: boolean) => (
     <div className="jali-pane-content-inner">
       <PaneBody node={node} host={host} header={header} paused={paused} focused={focused} />
@@ -165,13 +178,13 @@ export function PaneOutlet({
     >
       {out ? (
         <div className="jali-popped-out" role="status">
-          <span>{store.messages.pane.poppedOut}</span>
+          <span>{t.poppedOut}</span>
           <button
             type="button"
             className="jali-text-btn"
             onClick={() => popOutOf(store)?.close(store, node.id)}
           >
-            {store.messages.pane.bringBack}
+            {t.bringBack}
           </button>
         </div>
       ) : null}

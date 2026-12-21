@@ -27,10 +27,10 @@ import {
 import { createPortal } from "react-dom";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { paneHydration, useHydrated } from "../state/ssr";
-import { flag } from "../dom/attrs";
+import { cx, flag, listen } from "../dom/attrs";
 import { partOf } from "../features/feature-parts";
 import { PaneBody } from "../pane/PaneBody";
-import { focusOnEnter } from "../pane/content";
+import { createHostEl, focusOnEnter } from "../pane/content";
 import { usePaneFace } from "../pane/face";
 import { createHeaderSlot } from "../pane/header-slot";
 import { useInert } from "../pane/inert";
@@ -187,9 +187,7 @@ function startFloatDrag(
 }
 
 const dockClass = (focused: boolean, zoomed: boolean, full: boolean) =>
-  ["jali-pane", "jali-dock", focused && "is-focused", zoomed && "is-zoomed", full && "is-bare"]
-    .filter(Boolean)
-    .join(" ");
+  cx("jali-pane", "jali-dock", focused && "is-focused", zoomed && "is-zoomed", full && "is-bare");
 
 interface DockPaneProps {
   def: DockDefinition;
@@ -199,20 +197,11 @@ interface DockPaneProps {
   focused: boolean;
 }
 
-function useDockHostEl(
-  hydrating: boolean,
-  enter: { press: () => void; focus: () => void },
-): HTMLDivElement | null {
-  return useMemo(() => {
-    if (hydrating || typeof document === "undefined") return null;
-    const el = document.createElement("div");
-    el.className = "jali-pane-content-inner";
-    // Pop out moves this imperative element into its floating window without conflicting with React's DOM children.
-    el.setAttribute("data-jali-host", "");
-    el.addEventListener("pointerdown", enter.press, true);
-    el.addEventListener("focusin", enter.focus, true);
-    return el;
-  }, [hydrating, enter]);
+function useDockHostEl(hydrating: boolean, store: JaliStore, id: NodeId): HTMLDivElement | null {
+  return useMemo(
+    () => (hydrating || typeof document === "undefined" ? null : createHostEl(store, id)),
+    [hydrating, store, id],
+  );
 }
 
 const mountHostRef = (hostEl: HTMLDivElement | null, out: boolean) =>
@@ -317,7 +306,7 @@ const DockPane = /* @__PURE__ */ memo(function DockPane({
   const host = useMemo(() => hostFor(store, node.id), [store, node.id]);
   const headerSlot = useMemo(createHeaderSlot, []);
   const enter = useMemo(() => focusOnEnter(store, node.id), [store, node.id]);
-  const hostEl = useDockHostEl(hydrating, enter);
+  const hostEl = useDockHostEl(hydrating, store, node.id);
   const { out, target } = usePoppedOut(store, node.id);
 
   // Custom window adapters can close independently of the built-in session.
@@ -391,7 +380,7 @@ function DocksLayer({ docks }: { docks: DocksLayout }) {
   const engine = store.env.docks;
   const docksState = useUi((s) => s.docks);
   const view = useUi((s) => s.view);
-  const area = useUi((s) => s.pageArea ?? s.area);
+  const area = useUi((s) => s.pageArea ?? s.area, undefined, "live");
   const fullScreen = useUi((s) => s.fullScreen);
   if (!engine || !docksState) return null;
 
@@ -718,9 +707,7 @@ function observeAll(
     return () => ro.disconnect();
   }
   if (typeof window === "undefined") return () => {};
-  const onWin = () => onResize();
-  window.addEventListener("resize", onWin);
-  return () => window.removeEventListener("resize", onWin);
+  return listen(window, "resize", () => onResize());
 }
 
 function measureFrame(store: JaliStore, frameEl: HTMLElement, isPage: boolean, cache: ChromeCache) {

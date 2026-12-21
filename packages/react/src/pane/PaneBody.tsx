@@ -23,8 +23,10 @@ interface BodyProps {
 export const PaneBody = /* @__PURE__ */ memo(
   function PaneBody({ node, host, paused, focused, inPeek = false, header }: BodyProps) {
     const store = useStore();
-    const { kinds } = useStore().env;
-    const { messages } = useStore();
+    const {
+      env: { kinds },
+      messages,
+    } = store;
     const def = kinds.get(node.ref.kind);
     const params = useMemo(() => kinds.params(node.ref), [kinds, node.ref]);
     // The object it shows, the same in any key order: a new one clears a failure.
@@ -54,24 +56,16 @@ export const PaneBody = /* @__PURE__ */ memo(
       }),
       [inPeek, node.id, host, props, header],
     );
-    if (!def) {
-      return (
-        <div className="jali-pane-missing" role="alert">
-          <strong>{messages.pane.unknownKind(node.ref.kind)}</strong>
-          <UnknownKindHelp />
-        </div>
-      );
-    }
-    // A ref its kind can't read (a required param missing, a value of the wrong type) never reaches the component:
-    // the kind's Missing shows instead, or Jali's own message.
-    const problems = kinds.problems(node.ref);
+    const problems = def ? kinds.problems(node.ref) : [];
     const close = () => (inPeek ? store.actions.closePeek() : store.actions.close(node.id));
-    const Missing = problems.length ? def.Missing : undefined;
-    if (problems.length && !Missing) {
+    const Missing = problems.length ? def?.Missing : undefined;
+    if (!def || (problems.length && !Missing)) {
       return (
         <div className="jali-pane-missing" role="alert">
-          <strong>{messages.pane.cantOpen(node.ref.kind)}</strong>
-          <span>{messages.pane.cantOpenHelp(problems)}</span>
+          <strong>
+            {def ? messages.pane.cantOpen(node.ref.kind) : messages.pane.unknownKind(node.ref.kind)}
+          </strong>
+          {def ? <span>{messages.pane.cantOpenHelp(problems)}</span> : <UnknownKindHelp />}
         </div>
       );
     }

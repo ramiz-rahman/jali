@@ -18,8 +18,8 @@ import {
   type UiState,
 } from "@jali/core/adapter";
 import { useMemo, useRef, useSyncExternalStore } from "react";
-import { useStore } from "../state/context";
-import { multiplexStore, useEntriesOf, useUi } from "../state/select";
+import { useStore, type ReactJaliStore } from "../state/context";
+import { multiplexStore, shallow, useEntriesOf, useUi } from "../state/select";
 import { ICON } from "../icons/sized";
 import { Activity } from "./Activity";
 import { KindIcon } from "./icons";
@@ -80,13 +80,6 @@ const sameReportMaps = (a: UiState, b: UiState) =>
     a.activity === b.activity &&
     a.paneAttributes === b.paneAttributes);
 
-const sameReports = (a: Reports, b: Reports) =>
-  Object.is(a.title, b.title) &&
-  Object.is(a.short, b.short) &&
-  Object.is(a.unsaved, b.unsaved) &&
-  Object.is(a.activity, b.activity) &&
-  Object.is(a.attributes, b.attributes);
-
 const reportSubs = new WeakMap<JaliStore, (on: () => void) => () => void>();
 
 function reportSubscribeOf(store: JaliStore) {
@@ -117,7 +110,7 @@ export function usePaneFace(node: PaneNode): PaneFace {
       return was.r;
     }
     const next = reportsOf(s, id);
-    const r = was && was.id === id && sameReports(was.r, next) ? was.r : next;
+    const r = was && was.id === id && shallow(was.r, next) ? was.r : next;
     last.current = { s, id, r };
     return r;
   };
@@ -143,11 +136,17 @@ export function usePaneFaces(ids: readonly NodeId[]): (node: PaneNode) => PaneFa
   }, [store, titles, shortTitles, unsaved, activity, attributes]);
 }
 
+/** The view the pane is in a curated page, if it is one. */
+export function paneView(store: ReactJaliStore, page: boolean, node: PaneNode) {
+  const definition = store.env.page;
+  return page && node.role && definition ? viewOf(definition, node.role) : undefined;
+}
+
 /** A pane's icon at one of Jali's places (`ICON`): its view's while a curated page shows it as one, else its kind's. */
 export function PaneIcon({ node, at }: { node: PaneNode; at: keyof typeof ICON }) {
-  const definition = useStore().env.page;
-  const page = useUi((s) => !!s.page, undefined, !!definition);
-  const view = page && node.role && definition ? viewOf(definition, node.role) : undefined;
+  const store = useStore();
+  const page = useUi((s) => !!s.page, undefined, !!store.env.page);
+  const view = paneView(store, page, node);
   return view ? (
     <view.icon {...ICON[at]} aria-hidden />
   ) : (

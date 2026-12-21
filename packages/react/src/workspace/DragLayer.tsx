@@ -57,7 +57,7 @@ function DragChip({ x, y, label, rtl }: { x: number; y: number; label: string; r
  * that hears every move of the drag (`dnd`); the instance and its frames hear only where it would land.
  */
 export function DragLayer({ m }: { m: ModelGeometry }) {
-  const dnd = useUi((s) => s.dnd);
+  const dnd = useUi((s) => s.dnd, undefined, "live");
   const rtl = useUi((s) => s.dir === "rtl");
   const name = useModelValue((x) => (dnd ? x.title(dnd.dragged) : ""));
   if (!dnd) return null;

@@ -5,6 +5,7 @@
 import { useEffect, useRef } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { eventTarget, watchMeasure, type JaliStore } from "@jali/core/adapter";
+import { listen } from "../dom/attrs";
 import { paneHydration } from "../state/ssr";
 
 /** The instance's usable size follows the element (minus the inset), and so does its reading direction (an
@@ -38,17 +39,17 @@ export function useEngaged(store: JaliStore) {
       const t = eventTarget(e) as Node | null;
       engaged.current = !!t && store.dom.contains(t);
     };
-    const listen = (doc: Document) => {
-      doc.addEventListener("focusin", on, true);
-      doc.addEventListener("pointerdown", on, true);
+    const watch = (doc: Document) => {
+      const offFocus = listen(doc, "focusin", on, true);
+      const offDown = listen(doc, "pointerdown", on, true);
       return () => {
-        doc.removeEventListener("focusin", on, true);
-        doc.removeEventListener("pointerdown", on, true);
+        offFocus();
+        offDown();
       };
     };
-    const offPage = listen(document);
+    const offPage = watch(document);
     const offSurfaces = store.dom.eachSurface((el) =>
-      el.ownerDocument !== document ? listen(el.ownerDocument) : undefined,
+      el.ownerDocument !== document ? watch(el.ownerDocument) : undefined,
     );
     return () => {
       offSurfaces();

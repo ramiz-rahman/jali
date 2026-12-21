@@ -36,9 +36,13 @@ const INSET: Record<Edge | "centre", string> = {
 
 /** Centred inside the part of the target pane that the drop will fill: icon plus the outcome in words. */
 export function DropZoneLabel({ paneId }: { paneId: string }) {
-  const zone = useUi((s) => (s.dnd?.target === paneId ? s.dnd.zone : undefined));
+  const zone = useUi((s) => (s.dnd?.target === paneId ? s.dnd.zone : undefined), undefined, "live");
   // A view dragged from a page's tabs always joins the group in the centre.
-  const centreDrop = useUi((s) => (s.dnd?.label ? "tab" : s.settings.centreDrop));
+  const centreDrop = useUi(
+    (s) => (s.dnd?.label ? "tab" : s.settings.centreDrop),
+    undefined,
+    "live",
+  );
   const title = useModelValue((m) => (zone ? m.title(paneId) : ""));
   const words = useStore().messages.drop;
   const icons = useJaliIcons();

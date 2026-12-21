@@ -252,7 +252,7 @@ describe("render counts", () => {
     );
   });
 
-  it("a geometry-only window resize commits no pane frames or bodies and does not re-run allow.when", () => {
+  it("a geometry-only window resize commits no workspace, dividers, frames, bodies or chrome and does not re-run allow.when", () => {
     const allowWhen = vi.fn(() => true);
     const jali = createJali({
       panes: [note],
@@ -269,21 +269,46 @@ describe("render counts", () => {
     const { container } = render(<JaliRoot jali={jali} />);
     const store = storeOf(jali);
     expect(store.model().visible).toHaveLength(10);
+    const firstId = store.model().visible[0]!;
+    const secondId = store.model().visible[1]!;
+    const inner = container.querySelector<HTMLElement>(".jali-layout-inner")!;
+    const el = container.querySelector<HTMLElement>(`[data-pane="${firstId}"]`)!;
+    const divider = container.querySelector<HTMLElement>('.jali-divider-row[role="separator"]')!;
+    const initialAriaText = divider.getAttribute("aria-valuetext");
     reset();
     allowWhen.mockClear();
-    for (const width of [1800, 2400, 1800, 2400]) {
+    for (const width of [1800, 2400, 1800]) {
       act(() => {
         store.measure({ area: { width, height: H }, dir: "ltr", hinge: undefined });
       });
     }
+    expect(counts.panes).toBe(0);
+    expect(counts.dividers).toBe(0);
     expect(counts.frame).toEqual([]);
     expect(counts.body).toEqual([]);
+    expect(counts.chrome).toEqual([]);
     expect(allowWhen).not.toHaveBeenCalled();
-    // Verify DOM boxes reflect the final measured width.
-    const firstId = store.model().visible[0]!;
-    const expected = store.model().resolved.panes.find((p) => p.id === firstId)!.rect;
-    const el = container.querySelector<HTMLElement>(`[data-pane="${firstId}"]`)!;
-    expect(parseFloat(el.style.width)).toBe(expected.width);
+    // Verify DOM boxes, inner container, and divider geometry/ARIA reflect the 1800px width.
+    const expected1800 = store.model().resolved.panes.find((p) => p.id === firstId)!.rect;
+    const expectedDiv1800 = store.model().resolved.dividers.find((d) => d.axis === "row")!.rect;
+    expect(parseFloat(inner.style.width)).toBe(1800);
+    expect(parseFloat(el.style.width)).toBe(expected1800.width);
+    expect(parseFloat(divider.style.left)).toBe(expectedDiv1800.x);
+    expect(divider.getAttribute("aria-valuetext")).not.toBe(initialAriaText);
+    // A subsequent non-geometry update (focus) renders with the fresh 1800px geometry, never stale 2400px.
+    act(() => void store.actions.focus(secondId));
+    expect(parseFloat(inner.style.width)).toBe(1800);
+    expect(parseFloat(el.style.width)).toBe(expected1800.width);
+    expect(parseFloat(divider.style.left)).toBe(expectedDiv1800.x);
+
+    // Narrowing enough to fold panes leaves the direct-DOM fast path and renders the folded tabs.
+    reset();
+    act(() => {
+      store.measure({ area: { width: 700, height: H }, dir: "ltr", hinge: undefined });
+    });
+    expect(store.model().folded.length).toBeGreaterThan(0);
+    expect(counts.panes).toBeGreaterThan(0);
+    expect(container.querySelectorAll('[role="tab"]').length).toBeGreaterThan(0);
   });
 
   it("a pane drag commits no pane frame or body per pointermove: only where it would land changes them", async () => {

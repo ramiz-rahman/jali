@@ -7,6 +7,7 @@ import {
   keepPaneFocus,
   lastPressedControl,
 } from "@jali/core/adapter";
+import { listen } from "../dom/attrs";
 import { useStore, type ReactJaliStore } from "../state/context";
 
 const TABBABLE =
@@ -147,13 +148,12 @@ export function ModalDialog({
         (shift ? stops.at(-1) : stops[0])?.focus({ preventScroll: true });
       });
     };
-    const out = (e: FocusEvent) => keep(e.relatedTarget);
-    doc.addEventListener("keydown", note, true);
-    el.addEventListener("focusout", out);
+    const offKey = listen(doc, "keydown", note, true);
+    const offOut = listen(el, "focusout", (e) => keep(e.relatedTarget));
     return () => {
       open.get(doc)!.delete(el);
-      doc.removeEventListener("keydown", note, true);
-      el.removeEventListener("focusout", out);
+      offKey();
+      offOut();
       undo();
       giveFocusBack(store, el, was);
     };
