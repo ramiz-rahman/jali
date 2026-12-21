@@ -124,8 +124,8 @@ interface StoreRev {
   nonDrag: number;
   /** Bumps on any change other than `dnd`-only or pure geometry (`area`/`layoutBox`) when presentation structure is unchanged. */
   nonGeom: number;
-  /** Cached plain-tiled presentation signature (`onePane` + `folded`), or `null` until checked. */
-  pres: string | null;
+  /** One-pane mode for plain tiles, undefined for complex layouts, null until checked. */
+  pres: boolean | undefined | null;
   /** Multiplexed subscriber for `useDerived` / `useCan` so geometry-only resizes wake 0 subscribers. */
   derivedSub: (on: () => void) => () => void;
 }
@@ -161,11 +161,13 @@ export function multiplexStore(
 
 function syncPresentation(store: JaliStore, r: StoreRev): boolean {
   const m = store.model();
+  // A folded tab can move to another group while the folded IDs stay the same.
+  // React owns the tab strips. Direct painting can only move existing boxes.
   const key =
-    !m.stacked && !m.docks && !m.content.scrollers.length
-      ? `${+m.onePane}:${m.folded.join("\0")}`
-      : "";
-  const unchanged = r.pres !== null && key !== "" && r.pres === key;
+    !m.stacked && !m.docks && !m.content.scrollers.length && !m.resolved.stacks.length
+      ? m.onePane
+      : undefined;
+  const unchanged = key !== undefined && r.pres === key;
   r.pres = key;
   return unchanged;
 }
