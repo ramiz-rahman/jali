@@ -8,16 +8,17 @@ export function useFoldAnnouncements(
   store: JaliStore,
   m: ModelGeometry,
   area: { width: number; height: number },
+  roomBox: { room: string | null },
 ) {
-  const prev = useRef<{ folded: string[]; room: string } | null>(null);
+  const prev = useRef<string[] | null>(null);
   useEffect(() => {
     const room = `${area.width}x${area.height}`;
-    const was = prev.current;
-    if (was !== null && area.width > 0 && was.room !== room) {
-      const said = foldWords(was.folded, store.model(), store.messages.announcements);
+    if (prev.current !== null && area.width > 0 && roomBox.room !== room) {
+      const said = foldWords(prev.current, store.model(), store.messages.announcements);
       if (said) store.announce(said);
     }
-    prev.current = { folded: m.folded, room };
+    prev.current = m.folded;
+    roomBox.room = room;
   });
 }
 

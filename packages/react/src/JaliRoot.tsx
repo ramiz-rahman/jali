@@ -41,6 +41,7 @@ import { PartsContext, type JaliParts } from "./ui/parts";
 import { partOf } from "./features/feature-parts";
 import { Panes } from "./workspace/Panes";
 import { PAGE_PARTS } from "./page/contract";
+import { listen } from "./dom/attrs";
 import { overlaysDomId } from "./a11y/ModalDialog";
 import { LabelContext } from "./a11y/landmark";
 
@@ -230,10 +231,7 @@ export function JaliProvider({
 
 const NO_PARTS: JaliParts = {};
 
-const onFullScreen = (l: () => void) => {
-  document.addEventListener("fullscreenchange", l);
-  return () => document.removeEventListener("fullscreenchange", l);
-};
+const onFullScreen = (l: () => void) => listen(document, "fullscreenchange", l);
 
 /** This instance's pane that is the browser's full-screen element, if one is. */
 function useFullScreenPane(store: ReturnType<typeof storeOf>): HTMLElement | null {

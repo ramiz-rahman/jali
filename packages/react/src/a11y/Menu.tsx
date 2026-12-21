@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { createPortal } from "react-dom";
+import { listen } from "../dom/attrs";
 import { useStore } from "../state/context";
 import { useUi } from "../state/select";
 
@@ -167,14 +168,19 @@ export function Menu({ at, onClose, initial, trigger, style, children, ...rest }
     const all = menuItems(ref.current);
     (initialRef.current?.(all) ?? all[0])?.focus();
   }, [ready]);
-  useEffect(() => {
-    const off = (e: PointerEvent) => {
-      const t = eventTarget(e) as Node | null;
-      if (!containsNode(ref.current, t) && !containsNode(trigger?.current, t)) onClose(false);
-    };
-    document.addEventListener("pointerdown", off, true);
-    return () => document.removeEventListener("pointerdown", off, true);
-  }, [onClose, trigger]);
+  useEffect(
+    () =>
+      listen(
+        document,
+        "pointerdown",
+        (e) => {
+          const t = eventTarget(e) as Node | null;
+          if (!containsNode(ref.current, t) && !containsNode(trigger?.current, t)) onClose(false);
+        },
+        true,
+      ),
+    [onClose, trigger],
+  );
 
   const menu = (
     <div

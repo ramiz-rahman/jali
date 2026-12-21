@@ -2,7 +2,8 @@
  * Jali's own selectors over the store: each subscribes to exactly what a component reads, and re-renders only when
  * that changes. The public hooks (hooks.ts) are built on the same one (`useSelected`).
  */
-import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useIsomorphicLayoutEffect } from "../layout-effect";
 import type { NodeId } from "@jali/core";
 import {
   can,
@@ -15,15 +16,13 @@ import {
   type UiState,
   devMessage,
 } from "@jali/core/adapter";
-import { useStore } from "./context";
+import { noopSubscribe, useStore } from "./context";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
 declare const process: { env: { NODE_ENV?: string } };
 
 /** The whole snapshot: a selector that picks everything. */
 export const whole = <T>(m: T) => m;
-
-const noopSubscribe = () => () => {};
 
 /**
  * Part of the state, re-rendering only when it changes by `isEqual` (`Object.is` unless given). A selector may return
@@ -34,10 +33,12 @@ const noopSubscribe = () => () => {};
 export function useUi<T>(
   select: (s: UiState) => T,
   isEqual?: (a: T, b: T) => boolean,
-  active = true,
+  active: boolean | "live" = true,
 ): T {
   const store = useStore();
-  return useSelected(active ? store.subscribe : noopSubscribe, store.get, select, isEqual);
+  const sub =
+    active === "live" ? store.subscribe : active ? ensureRev(store).derivedSub : noopSubscribe;
+  return useSelected(sub, store.get, select, isEqual);
 }
 
 /** `value`, or the one kept from an earlier render while `same` says it is the same: an effect's dependency that changes
@@ -69,6 +70,44 @@ const sameGeometry = (a: Model, b: Model) => a.resolved === b.resolved;
  *  two. */
 export const useGeometry = (): ModelGeometry => useModelValue(whole, sameGeometry);
 
+/**
+ * Subscribes to `{ m, area }` for tiled layout rendering. Pure tiled geometry resizes paint directly via `onPaint`
+ * without waking React; structural or presentation changes bump React so it renders normally.
+ */
+export function useDirectGeometry(onPaint: (s: UiState, m: Model) => boolean): {
+  m: Model;
+  area: UiState["area"];
+} {
+  const store = useStore();
+  const [, bump] = useState(0);
+  const s0 = store.get(),
+    m0 = store.model(),
+    r0 = revOf(store, s0);
+  if (r0.pres === null) syncPresentation(store, r0);
+  const cur = useRef({ rev: r0.nonGeom, res: m0.resolved, paint: onPaint }).current;
+  cur.rev = r0.nonGeom;
+  cur.res = m0.resolved;
+  cur.paint = onPaint;
+
+  useIsomorphicLayoutEffect(() => {
+    const sync = () => {
+      const s = store.get(),
+        m = store.model();
+      if (cur.res === m.resolved) return;
+      cur.res = m.resolved;
+      const rev = revOf(store, s).nonGeom;
+      if (rev === cur.rev && cur.paint(s, m)) return;
+      cur.rev = rev;
+      bump((n) => n + 1);
+    };
+    const off = store.subscribe(sync);
+    sync();
+    return off;
+  }, [store, cur]);
+
+  return { m: m0, area: s0.area };
+}
+
 /** The two states differ only in `dnd` (and optionally `area` / `layoutBox`). */
 function diffOnly(a: UiState, b: UiState, area = false): boolean {
   const ka = Object.keys(a) as (keyof UiState)[];
@@ -85,10 +124,8 @@ interface StoreRev {
   nonDrag: number;
   /** Bumps on any change other than `dnd`-only or pure geometry (`area`/`layoutBox`) when presentation structure is unchanged. */
   nonGeom: number;
-  /** Model snapshot recorded for the current `nonGeom` epoch (lazy: filled only on an area-only check). */
-  modelChecked: boolean;
-  onePane: boolean;
-  plain: boolean;
+  /** Cached plain-tiled presentation signature (`onePane` + `folded`), or `null` until checked. */
+  pres: string | null;
   /** Multiplexed subscriber for `useDerived` / `useCan` so geometry-only resizes wake 0 subscribers. */
   derivedSub: (on: () => void) => () => void;
 }
@@ -124,11 +161,12 @@ export function multiplexStore(
 
 function syncPresentation(store: JaliStore, r: StoreRev): boolean {
   const m = store.model();
-  const plain = !m.stacked && !m.docks && m.content.scrollers.length === 0;
-  const unchanged = r.modelChecked && m.onePane === r.onePane && plain && r.plain;
-  r.modelChecked = true;
-  r.onePane = m.onePane;
-  r.plain = plain;
+  const key =
+    !m.stacked && !m.docks && !m.content.scrollers.length
+      ? `${+m.onePane}:${m.folded.join("\0")}`
+      : "";
+  const unchanged = r.pres !== null && key !== "" && r.pres === key;
+  r.pres = key;
   return unchanged;
 }
 
@@ -138,7 +176,7 @@ function advanceRev(store: JaliStore, r: StoreRev, prev: UiState, s: UiState, sa
   if (sameKinds && diffOnly(prev, s, true)) {
     if (syncPresentation(store, r)) return;
   } else {
-    r.modelChecked = false;
+    r.pres = null;
   }
   r.nonGeom++;
 }
@@ -151,9 +189,7 @@ function ensureRev(store: JaliStore): StoreRev {
     kindsVersion: store.env.kinds.version(),
     nonDrag: 0,
     nonGeom: 0,
-    modelChecked: false,
-    onePane: false,
-    plain: false,
+    pres: null,
     derivedSub: null as unknown as (on: () => void) => () => void,
   };
   // A render can read the new revision before this listener runs. Compare with the last notification.
@@ -193,9 +229,6 @@ function revOf(store: JaliStore, s: UiState): StoreRev {
   return r;
 }
 
-const sameDeps = (a: readonly unknown[], b: readonly unknown[]) =>
-  a.length === b.length && a.every((d, i) => Object.is(d, b[i]));
-
 /** In development, says so when a value worked out again for a drag's pointer alone came out different. */
 function checkDragOnly(same: () => boolean) {
   try {
@@ -222,7 +255,7 @@ export function useFrozen<T>(
 ): T {
   const store = useStore();
   const held = useRef<{ store: typeof store; deps: readonly unknown[]; value: T } | null>(null);
-  if (!held.current || held.current.store !== store || !sameDeps(held.current.deps, deps))
+  if (!held.current || held.current.store !== store || !shallow(held.current.deps, deps))
     held.current = { store, deps, value: read(store) };
   return held.current.value;
 }
@@ -246,7 +279,7 @@ function canReuseDerived<T>(
   rev: StoreRev,
   deps: readonly unknown[],
 ): boolean {
-  return !!was && sameDeps(was.deps, deps) && (was.s === s || was.nonGeom === rev.nonGeom);
+  return !!was && shallow(was.deps, deps) && (was.s === s || was.nonGeom === rev.nonGeom);
 }
 
 export function useDerived<T>(
@@ -266,7 +299,7 @@ export function useDerived<T>(
       return was.value;
     }
     const next = derive();
-    if (!rev.modelChecked && rev.s === store.get()) syncPresentation(store, rev);
+    if (rev.pres === null && rev.s === store.get()) syncPresentation(store, rev);
     const value = was && same(was.value, next) ? was.value : next;
     last.current = { s, nonDrag: rev.nonDrag, nonGeom: rev.nonGeom, deps, value };
     return value;
@@ -354,13 +387,16 @@ export function useSelected<S, T>(
 export function shallow<T>(a: T, b: T): boolean {
   if (Object.is(a, b)) return true;
   if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
-  if (Array.isArray(a) !== Array.isArray(b)) return false;
-  const ka = Object.keys(a),
-    kb = Object.keys(b);
-  if (ka.length !== kb.length) return false;
-  return ka.every(
-    (k) =>
-      Object.hasOwn(b, k) &&
-      Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]),
+  if (Array.isArray(a))
+    return Array.isArray(b) && a.length === b.length && a.every((x, i) => Object.is(x, b[i]));
+  if (Array.isArray(b)) return false;
+  const ka = Object.keys(a);
+  return (
+    ka.length === Object.keys(b).length &&
+    ka.every(
+      (k) =>
+        Object.hasOwn(b, k) &&
+        Object.is((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]),
+    )
   );
 }

@@ -4,7 +4,7 @@
  * has given way, its grip), so what renders again is what rendered before (tests/render-counts.test.tsx).
  */
 import type { NodeId, PaneNode, Rect } from "@jali/core";
-import type { Chrome, Frame } from "@jali/core/adapter";
+import type { Chrome, Frame, Model } from "@jali/core/adapter";
 import { createContext, useContext, type Ref } from "react";
 import type { PaneFace } from "./face";
 import type { HeaderSlot } from "./header-slot";
@@ -22,6 +22,12 @@ export interface LiveRects {
   painted: Map<NodeId, Rect>;
   /** Mounted `<section>` elements by pane id. */
   els: Map<NodeId, HTMLElement>;
+  /** Mounted `.jali-layout-inner` element for direct-DOM geometry resizes. */
+  inner: HTMLDivElement | null;
+  /** Last painted workspace area (`WxH`), kept in sync for fold announcements. */
+  room: string | null;
+  /** Direct-DOM divider painter registered by the tiled `DividerLayer`. */
+  paintDividers?: ((m: Model) => boolean) | undefined;
 }
 
 export const LiveRectsContext = /* @__PURE__ */ createContext<LiveRects | null>(null);

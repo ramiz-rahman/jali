@@ -4,7 +4,7 @@
  * one pane at a time, the switcher and stacked view's divider or fold. Each pane's content renders once, in a flat
  * list, whatever frame shows it (pane/content.tsx).
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { NodeId, Rect, ViewState } from "@jali/core";
 import {
   chromeOf,
@@ -14,18 +14,22 @@ import {
   type Chrome,
   type Frame,
   type JaliStore,
+  type Model,
   type ModelGeometry,
   type Placement,
+  type UiState,
 } from "@jali/core/adapter";
+
+type LayoutBox = Placement["bleed"];
 import { PaneSwitcher } from "../switcher/PaneSwitcher";
 import { Peek } from "../peek/Peek";
 import { DividerLayer } from "../dividers/DividerLayer";
 import { PaneFrame } from "../pane/PaneFrame";
 import { LiveRectsContext, type LiveRects } from "../pane/frame-context";
 import { ContentHosts, PaneContent, useContentHosts } from "../pane/content";
-import { paintRect } from "../dom/attrs";
+import { cx, paintRect } from "../dom/attrs";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { useGeometry, useUi } from "../state/select";
+import { useDirectGeometry, useUi } from "../state/select";
 import { useStore, type ReactJaliStore } from "../state/context";
 import { useHydrated } from "../state/ssr";
 import { PAGE_PARTS } from "../page/contract";
@@ -60,9 +64,7 @@ function useKeepFocus(store: JaliStore, m: ModelGeometry, view: ViewState) {
 }
 
 const layoutClass = (single: boolean, sliding: boolean) =>
-  ["jali-layout", single && "is-one-pane", sliding && !single && "is-reshaping"]
-    .filter(Boolean)
-    .join(" ");
+  cx("jali-layout", single && "is-one-pane", sliding && !single && "is-reshaping");
 
 /** The frames of a row or of the whole layout, each with its drop target. */
 function Frames(props: {
@@ -94,6 +96,7 @@ function TiledLayer({
   placed,
   chrome,
   zoomed,
+  dropTarget,
   dragged,
   fullScreen,
 }: {
@@ -101,17 +104,16 @@ function TiledLayer({
   placed: Placement;
   chrome: Chrome;
   zoomed: NodeId | undefined;
+  dropTarget: NodeId | null | undefined;
   dragged: NodeId | null | undefined;
   fullScreen: NodeId | undefined;
 }) {
   const store = useStore();
-  const dropTarget = useUi((s) => s.dnd?.target);
-  const dragging = useUi((s) => !!s.dnd);
-  const ghost = useUi((s) => s.ghost);
   const Ghost = store.env.page?.[PAGE_PARTS]?.Ghost;
+  const ghost = useUi((s) => s.ghost, undefined, !!Ghost);
   return (
     <>
-      <DividerLayer />
+      <DividerLayer resolved={m.resolved} />
       {m.content.scrollers.map((s) => (
         <Strip key={s.id} strip={s} zoomed={!!zoomed && s.paneIds.includes(zoomed)}>
           <Frames
@@ -121,11 +123,11 @@ function TiledLayer({
             dragged={dragged}
             fullScreen={fullScreen}
           />
-          <DividerLayer strip={s} />
+          <DividerLayer resolved={m.resolved} strip={s} />
         </Strip>
       ))}
-      <DragLayer m={m} />
-      {Ghost && ghost && !dragging ? <Ghost role={ghost} /> : null}
+      {dragged ? <DragLayer m={m} /> : null}
+      {Ghost && ghost && !dragged ? <Ghost role={ghost} /> : null}
     </>
   );
 }
@@ -157,10 +159,31 @@ function StackParts({ m, placed }: { m: ModelGeometry; placed: Placement }) {
  * top one's share once the person moves the divider; both the store's, so the public model places the panes as they
  * are drawn). Then every frame's final rect, its chrome and stacked view's divider, from one calculation.
  */
-function usePlacement(store: JaliStore) {
-  const m = useGeometry();
+function paintLivePane(live: LiveRects, id: NodeId, rect: Rect) {
+  const el = live.els.get(id);
+  if (el) live.painted.set(id, paintRect(el, rect, live.painted.get(id)));
+}
+
+function canPaintTiled(s: UiState, m: Model, live: LiveRects): boolean {
+  if (s.view.zoomed || m.onePane || m.visible.length < 2 || !live.inner) return false;
+  return m.resolved.panes.every((b) => b.hidden || live.els.has(b.id));
+}
+
+function paintTiledPanes(s: UiState, m: Model, live: LiveRects): boolean {
+  if (!canPaintTiled(s, m, live) || (live.paintDividers && !live.paintDividers(m))) return false;
+  const { inset } = m.env.spacing;
+  paintRect(live.inner!, { x: inset, y: inset, width: s.area.width, height: s.area.height });
+  for (const b of m.resolved.panes) {
+    live.next.set(b.id, b.rect);
+    if (!b.hidden && s.fullScreen !== b.id) paintLivePane(live, b.id, b.rect);
+  }
+  live.room = `${s.area.width}x${s.area.height}`;
+  return true;
+}
+
+function usePlacement(store: JaliStore, onPaint: (s: UiState, m: Model) => boolean) {
+  const { m, area } = useDirectGeometry(onPaint);
   const view = useUi((s) => s.view);
-  const area = useUi((s) => s.area);
   const page = useUi((s) => s.page?.mode);
   useKeyboardUp(store, m.onePane && !page && !!m.stacked && !m.stacked.hinge);
   const keyboardUp = useUi((s) => !!s.keyboardUp);
@@ -175,16 +198,20 @@ function usePlacement(store: JaliStore) {
  * says, focus kept on the focused pane and brought into its row. Each pane's content renders once in a flat list
  * (content.tsx), but not while hydrating, when it is inside the frames.
  */
-function useLayoutElement(store: ReactJaliStore, where: ReturnType<typeof usePlacement>) {
+function useLayoutElement(
+  store: ReactJaliStore,
+  where: ReturnType<typeof usePlacement>,
+  live: LiveRects,
+) {
   const { m, view, area, placed } = where;
   const hydrating = useRef(!useHydrated()).current;
   const ref = useMeasure(store, hydrating);
   const sliding = useReshapeMotion(useUi((s) => s.reshapes));
   useFullScreen(store);
-  useFoldAnnouncements(store, m, area);
+  useFoldAnnouncements(store, m, area, live);
   useStackAnnouncement(store, m, placed.stacked);
   useKeepFocus(store, m, view);
-  useFocusIntoStrip(store);
+  useFocusIntoStrip(store, m);
   const hosts = useContentHosts(store, !hydrating);
   const { keep } = hosts;
   const framesRef = useRef(placed.frames);
@@ -221,29 +248,37 @@ function Switcher({ m, view, stacked }: { m: ModelGeometry; view: ViewState; sta
   );
 }
 
+const skipPaint = (f: Frame, fullScreenId: NodeId | undefined) =>
+  (f.hidden && !f.covered) || (fullScreenId === f.node.id && !f.hidden);
+
 /** Keeps a stable live-rect registry and paints changed pane boxes directly before paint. */
-function useLiveRects(frames: Frame[], fullScreenId: NodeId | undefined): LiveRects {
-  const ref = useRef<LiveRects | null>(null);
-  if (!ref.current)
-    ref.current = { next: new Map<NodeId, Rect>(), painted: new Map(), els: new Map() };
-  const live = ref.current;
+function useLiveRects(
+  live: LiveRects,
+  frames: Frame[],
+  fullScreenId: NodeId | undefined,
+  bleed: LayoutBox,
+): void {
   for (const f of frames) live.next.set(f.node.id, f.rect);
   useIsomorphicLayoutEffect(() => {
+    if (live.inner)
+      paintRect(live.inner, {
+        x: bleed.left,
+        y: bleed.top,
+        width: bleed.width,
+        height: bleed.height,
+      });
     const seen = new Set<NodeId>();
     for (const f of frames) {
-      const id = f.node.id;
-      seen.add(id);
-      if ((f.hidden && !f.covered) || (fullScreenId === id && !f.hidden)) continue;
-      const el = live.els.get(id);
-      if (el) live.painted.set(id, paintRect(el, f.rect, live.painted.get(id)));
+      seen.add(f.node.id);
+      if (!skipPaint(f, fullScreenId)) paintLivePane(live, f.node.id, f.rect);
     }
     for (const id of live.next.keys()) {
-      if (seen.has(id)) continue;
-      live.next.delete(id);
-      live.painted.delete(id);
+      if (!seen.has(id)) {
+        live.next.delete(id);
+        live.painted.delete(id);
+      }
     }
   });
-  return live;
 }
 
 /** The pane in full screen, when it is in the layout or an open dock. */
@@ -259,27 +294,36 @@ function useFullScreenState(store: ReactJaliStore, m: ModelGeometry) {
 
 /** Active drag state when more than one pane is on screen. */
 function useDragProps(single: boolean) {
-  const target = useUi((s) => s.dnd?.target, undefined, !single);
-  const dragged = useUi((s) => s.dnd?.dragged, undefined, !single);
+  const mode = single ? false : "live";
+  const target = useUi((s) => s.dnd?.target, undefined, mode);
+  const dragged = useUi((s) => s.dnd?.dragged, undefined, mode);
   return single ? { target: undefined, dragged: undefined } : { target, dragged };
 }
 
 /** The panes: the layout, its dividers, tabs, the peek sheet and drop previews. */
 export function Panes() {
   const store = useStore();
-  const where = usePlacement(store);
+  const [liveRects] = useState<LiveRects>(() => ({
+    next: new Map(),
+    painted: new Map(),
+    els: new Map(),
+    inner: null,
+    room: null,
+  }));
+  const where = usePlacement(store, (s, m) => paintTiledPanes(s, m, liveRects));
   const { m, view, page, placed, chrome } = where;
-  const { ref, sliding, hosts } = useLayoutElement(store, where);
-  const name = useLayoutName(store);
   const full = useFullScreenState(store, m);
+  const { frames, stacked } = placed;
+  // Sync initial painted rects before `useMeasure` runs so an immediate mount measurement isn't overwritten.
+  useLiveRects(liveRects, frames, full.id, placed.bleed);
+  const { ref, sliding, hosts } = useLayoutElement(store, where, liveRects);
+  const name = useLayoutName(store);
   // One pane on screen: no drop targets, dividers, strips or drag layer, and no zoom to say.
   const single = m.onePane;
   const dnd = useDragProps(single);
   // A labelled region inside the host's page, or the page's main landmark when the host says Jali is the whole app.
   const Landmark = store.env.landmark === "main" ? "main" : "section";
-  const { frames, stacked } = placed;
   const at = hosts.get;
-  const liveRects = useLiveRects(frames, full.id);
 
   return (
     <LiveRectsContext.Provider value={liveRects}>
@@ -293,7 +337,13 @@ export function Panes() {
           data-page={page}
         >
           {single && !page ? <Switcher m={m} view={view} stacked={stacked} /> : null}
-          <div className="jali-layout-inner" style={placed.bleed}>
+          <div
+            className="jali-layout-inner"
+            ref={(el) => {
+              liveRects.inner = el;
+            }}
+            style={placed.bleed}
+          >
             <Frames
               frames={frames.filter((f) => !f.strip)}
               chrome={chrome}
@@ -307,6 +357,7 @@ export function Panes() {
                 placed={placed}
                 chrome={chrome}
                 zoomed={view.zoomed}
+                dropTarget={dnd.target}
                 dragged={dnd.dragged}
                 fullScreen={full.id}
               />

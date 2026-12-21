@@ -20,8 +20,9 @@ import {
   type ReactNode,
 } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
-import { useGeometry, useUi } from "../state/select";
+import { useUi } from "../state/select";
 import { useStore } from "../state/context";
+import { listen } from "../dom/attrs";
 import { STRIP_VIEWPORT } from "../dom/port";
 
 type Store = ReturnType<typeof useStore>;
@@ -91,11 +92,11 @@ export function Strip({
       clearTimeout(timer);
       timer = window.setTimeout(settle, 120);
     };
-    el.addEventListener("scroll", onScroll, { passive: true });
-    el.addEventListener("scrollend", settle);
+    const offScroll = listen(el, "scroll", onScroll, { passive: true });
+    const offEnd = listen(el, "scrollend", settle);
     return () => {
-      el.removeEventListener("scroll", onScroll);
-      el.removeEventListener("scrollend", settle);
+      offScroll();
+      offEnd();
       clearTimeout(timer);
     };
   }, [store]);
@@ -120,17 +121,16 @@ export function Strip({
     const x0 = e.clientX,
       l0 = el.scrollLeft;
     const perPx = max / Math.max(1, s.rect.width - t.offsetWidth);
-    const move = (ev: PointerEvent) => {
+    const offMove = listen(t, "pointermove", (ev) => {
       el.scrollLeft = l0 + (ev.clientX - x0) * perPx;
-    };
+    });
     const up = () => {
-      t.removeEventListener("pointermove", move);
-      t.removeEventListener("pointerup", up);
-      t.removeEventListener("pointercancel", up);
+      offMove();
+      offUp();
+      offCancel();
     };
-    t.addEventListener("pointermove", move);
-    t.addEventListener("pointerup", up);
-    t.addEventListener("pointercancel", up);
+    const offUp = listen(t, "pointerup", up);
+    const offCancel = listen(t, "pointercancel", up);
   };
   // A press on the track pages towards it, most of a window at a time.
   const page = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -238,8 +238,7 @@ function scrollToShow(store: Store, s: ScrollerBox, rect: Rect, dir: "ltr" | "rt
  * undo. A pane that joins a strip (opened beside a pane in it, or dropped there) comes into view too, with the
  * focused pane when both fit, else on its own. The browser glides there (at once with reduced motion).
  */
-export function useFocusIntoStrip(store: Store) {
-  const m = useGeometry();
+export function useFocusIntoStrip(store: Store, m: ModelGeometry) {
   const focused = useUi((s) => s.view.focused);
   const dir = useUi((s) => s.dir) === "rtl" ? "rtl" : "ltr";
 

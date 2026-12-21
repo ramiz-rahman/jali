@@ -230,11 +230,11 @@ export function useNarrowHeader(
     st.pool = active;
     active.all.add(entry);
     watchEl(active, h, entry, true);
-    if (title) watchEl(active, title, entry, true);
+    watchEl(active, title, entry, true);
     return () => {
       active.all.delete(entry);
       watchEl(active, h, entry, false);
-      if (entry.title) watchEl(active, entry.title, entry, false);
+      watchEl(active, entry.title, entry, false);
       st.entry = null;
       st.pool = null;
     };

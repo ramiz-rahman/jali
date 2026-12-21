@@ -6,8 +6,7 @@ import type { NodeId } from "@jali/core";
 import type { JaliStore } from "@jali/core/adapter";
 import { useSyncExternalStore } from "react";
 import { partOf } from "../features/feature-parts";
-
-const none = () => () => {};
+import { noopSubscribe } from "../state/context";
 
 /** The instance's floating window, if it has the `popOut()` feature. */
 export const popOutOf = (store: JaliStore) => partOf(store.env, "popOut");
@@ -17,7 +16,7 @@ export const popOutOf = (store: JaliStore) => partOf(store.env, "popOut");
 export function useCanPopOut(store: JaliStore): boolean {
   const w = popOutOf(store);
   return useSyncExternalStore(
-    none,
+    noopSubscribe,
     () => !!w?.can(),
     () => false,
   );
@@ -30,7 +29,7 @@ export function usePoppedOut(
 ): { out: boolean; target: HTMLElement | null } {
   const w = popOutOf(store);
   const out = useSyncExternalStore(
-    w?.subscribe ?? none,
+    w?.subscribe ?? noopSubscribe,
     () => w?.pane(store, pane) === pane,
     () => false,
   );

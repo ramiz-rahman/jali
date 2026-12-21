@@ -15,6 +15,8 @@ import { ICON } from "../icons/sized";
 import { useRovingKeys } from "../a11y/roving";
 import { useMenu } from "../a11y/Menu";
 
+const SHOWN_TAB = '[role="tab"][aria-selected="true"]';
+
 type Ref<T> = RefObject<T | null>;
 
 /**
@@ -113,7 +115,7 @@ function useStripUi() {
   // A curated page, or an instance without a launcher: no "+" (its views come from the page's tabs).
   const page = useUi((s) => !!s.page);
   // A tab dragged over this strip: the line shows where it would go.
-  const dropAt = useUi((s) => s.dnd?.tabAt);
+  const dropAt = useUi((s) => s.dnd?.tabAt, undefined, "live");
   const dir = useUi((s) => s.dir);
   const renaming = useUi((s) => s.renaming?.pane);
   return { page, dropAt, dir, renaming };
@@ -144,7 +146,7 @@ function useOverflow(
   const measure = useCallback(() => {
     const el = strip.current;
     if (!el) return;
-    const shown = el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    const shown = el.querySelector<HTMLElement>(SHOWN_TAB);
     const want = keepShownRoom(el, shown);
     let n = scrolledOut(el, "[data-tab]").length;
     const over = overflows(el, bar.current, shown, cameIn);
@@ -191,13 +193,13 @@ function useRevealOnResize(
     const resized = () => {
       const w = bar.current?.clientWidth ?? 0;
       if (placed.current !== null || w !== barWidth.current) {
-        revealTab(el.querySelector<HTMLDivElement>('[role="tab"][aria-selected="true"]'));
+        revealTab(el.querySelector<HTMLDivElement>(SHOWN_TAB));
         placed.current = el.scrollLeft;
         barWidth.current = w;
       }
       measure();
     };
-    const shown = () => el.querySelector('[role="tab"][aria-selected="true"]')?.parentElement;
+    const shown = () => el.querySelector(SHOWN_TAB)?.parentElement;
     const offs = [observeResize(el, resized)];
     const item = shown();
     if (item) offs.push(observeResize(item, resized));

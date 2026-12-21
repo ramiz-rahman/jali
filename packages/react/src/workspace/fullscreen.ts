@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { fullscreenElementOf, keepPaneFocus, type JaliStore } from "@jali/core/adapter";
+import { listen } from "../dom/attrs";
 import { useUi } from "../state/select";
 
 /**
@@ -45,15 +46,15 @@ export function useFullScreen(store: JaliStore) {
       else restore();
     }
   }, [store, full]);
-  useEffect(() => {
-    const left = () => {
-      if (!fullscreenElementOf(store.dom.root()) && asked.current && store.get().fullScreen) {
-        asked.current = false;
-        store.actions.toggleFullScreen();
-        if (!store.focusHeld()) keepPaneFocus(store.dom, store.get().view.focused);
-      }
-    };
-    document.addEventListener("fullscreenchange", left);
-    return () => document.removeEventListener("fullscreenchange", left);
-  }, [store]);
+  useEffect(
+    () =>
+      listen(document, "fullscreenchange", () => {
+        if (!fullscreenElementOf(store.dom.root()) && asked.current && store.get().fullScreen) {
+          asked.current = false;
+          store.actions.toggleFullScreen();
+          if (!store.focusHeld()) keepPaneFocus(store.dom, store.get().view.focused);
+        }
+      }),
+    [store],
+  );
 }

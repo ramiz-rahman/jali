@@ -2,7 +2,7 @@
  * The dividers. The pointer drag is ours (`drag.ts`: pointer capture, one rAF per frame, direct DOM writes, one
  * commit on release); keys commit per keypress; double-click resets; the URL is written 120ms after the last change.
  */
-import { memo, useRef } from "react";
+import { memo, useContext, useState } from "react";
 import type { Model, ScrollerBox } from "@jali/core/adapter";
 import {
   paneDomId,
@@ -12,8 +12,9 @@ import {
   geometryFor,
   can,
 } from "@jali/core/adapter";
-import { shallow, useDerived, useModel, useUi } from "../state/select";
+import { shallow, useDerived, useUi } from "../state/select";
 import { useStore } from "../state/context";
+import { LiveRectsContext } from "../pane/frame-context";
 import { paintRect } from "../dom/attrs";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { Divider, dividerAria, type DividerLive } from "./Divider";
@@ -52,6 +53,8 @@ function paintTip(
   next: ReturnType<typeof dividerAria>,
   t: ReturnType<typeof useStore>["messages"]["panes"],
 ) {
+  // Unfocused dividers only mount `.jali-divider-line`; skip querying `.jali-divider-tip`.
+  if (el.childElementCount < 2) return;
   const tip = el.querySelector(".jali-divider-tip");
   if (tip?.firstChild && tip.lastChild) {
     tip.firstChild.textContent = t.dividerTip(entry.g.a.label, next.sizeA);
@@ -76,113 +79,117 @@ function dividersFor(m: Model, strip?: ScrollerBox) {
     : m.resolved.dividers.filter((d) => !d.clip);
 }
 
+function setLive(entry: DividerLive, g: DividerLive["g"]) {
+  if (!sameAriaInputs(entry.g, g)) entry.ariaDirty = true;
+  entry.g = g;
+}
+
+function paintTiledDividers(
+  m: Model,
+  live: Map<string, DividerLive>,
+  t: ReturnType<typeof useStore>["messages"]["panes"],
+): boolean {
+  const divs = m.resolved.dividers;
+  if (live.size !== divs.length) return false;
+  return divs.every((d) => {
+    const entry = live.get(dividerKey(d));
+    const g = entry?.el ? geometryFor(m, d, m.resolved, [entry.g.a.label, entry.g.b.label]) : null;
+    if (!g || !entry) return false;
+    setLive(entry, g);
+    paintDivider(entry, t);
+    return true;
+  });
+}
+
 /**
  * The instance's dividers, or with `strip`, the ones inside that row that scrolls (drawn in it, by Scroller).
- * Memoised: it reads the model itself, so the instance re-rendering (a drag's target changing) leaves it alone.
+ * Memoised: pure tiled geometry resizes paint directly through `liveRects.paintDividers` without re-rendering.
  */
-export const DividerLayer = /* @__PURE__ */ memo(function DividerLayer({
-  strip,
-}: { strip?: ScrollerBox } = {}) {
-  const store = useStore();
-  const m = useModel();
-  const zoomed = useUi((s) => s.view.zoomed);
-  const rtl = useUi((s) => s.dir === "rtl");
-  const dividers = dividersFor(m, strip);
-  // A divider beside a pane the app doesn't let resize (`allow: { resize: false }`) isn't drawn: no handle.
-  const stripId = strip?.id;
-  const resizes = useDerived(
-    () => {
-      const cur = store.model();
-      const box = stripId ? cur.content.scrollers.find((s) => s.id === stripId) : undefined;
-      return dividersFor(cur, box).map((d) => can(store, "resetDivider", d.parentId, d.index).ok);
-    },
-    shallow,
-    [store, stripId],
-  );
-  const liveRef = useRef<Map<string, DividerLive> | null>(null);
-  if (!liveRef.current) liveRef.current = new Map();
-  const live = liveRef.current;
+export const DividerLayer = /* @__PURE__ */ memo(
+  function DividerLayer({
+    resolved,
+    strip,
+  }: {
+    resolved?: Model["resolved"];
+    strip?: ScrollerBox;
+  }) {
+    const store = useStore();
+    const liveRects = useContext(LiveRectsContext);
+    const [live] = useState(() => new Map<string, DividerLive>());
+    const m = useDerived(() => store.model(), Object.is, [store, resolved]);
+    const zoomed = useUi((s) => s.view.zoomed);
+    const rtl = useUi((s) => s.dir === "rtl");
+    const dividers = dividersFor(m, strip);
+    // A divider beside a pane the app doesn't let resize (`allow: { resize: false }`) isn't drawn: no handle.
+    const stripId = strip?.id;
+    const resizes = useDerived(
+      () => {
+        const cur = store.model();
+        const box = stripId ? cur.content.scrollers.find((s) => s.id === stripId) : undefined;
+        return dividersFor(cur, box).map((d) => can(store, "resetDivider", d.parentId, d.index).ok);
+      },
+      shallow,
+      [store, stripId],
+    );
 
-  // Cache divider controls & side labels per (layout, titles, kindsVersion, stripId) so geometry-only resizes
-  // skip rebuilding hundreds of pane titles and aria-controls strings on every resize.
-  const titles = useUi((s) => s.titles);
-  const kindsVersion = store.env.kinds.version();
-  const metaCache = useRef<{
-    layout: typeof m.layout | null;
-    titles: typeof titles | null;
-    kindsVersion: number;
-    stripId: string | undefined;
-    map: Map<string, { controls: string; labels: readonly [string, string] }>;
-  }>({ layout: null, titles: null, kindsVersion: -1, stripId: undefined, map: new Map() });
-  if (
-    metaCache.current.layout !== m.layout ||
-    metaCache.current.titles !== titles ||
-    metaCache.current.kindsVersion !== kindsVersion ||
-    metaCache.current.stripId !== stripId
-  ) {
-    metaCache.current = { layout: m.layout, titles, kindsVersion, stripId, map: new Map() };
-  }
-  const metaMap = metaCache.current.map;
+    const activeKeys: string[] = [];
+    const items = zoomed
+      ? []
+      : dividers.flatMap((d, i) => {
+          if (!resizes[i]) return [];
+          const g = geometryFor(m, d);
+          if (!g) return [];
+          const key = dividerKey(d);
+          activeKeys.push(key);
+          const controls = g.a.ids.map((id) => paneDomId(store.dom.id, id)).join(" ");
+          const existing = live.get(key);
+          if (existing) setLive(existing, g);
+          else live.set(key, { g, el: null });
+          return [{ d, g, key, controls }];
+        });
 
-  const activeKeys: string[] = [];
-  const items = zoomed
-    ? []
-    : dividers.flatMap((d, i) => {
-        if (!resizes[i]) return [];
-        const key = dividerKey(d);
-        const cached = metaMap.get(key);
-        const g = geometryFor(m, d, m.resolved, cached?.labels);
-        if (!g) return [];
-        activeKeys.push(key);
-        let controls: string;
-        if (cached) {
-          controls = cached.controls;
-        } else {
-          controls = g.a.ids.map((id) => paneDomId(store.dom.id, id)).join(" ");
-          metaMap.set(key, { controls, labels: [g.a.label, g.b.label] });
-        }
-        const existing = live.get(key);
-        if (existing) {
-          if (!sameAriaInputs(existing.g, g)) existing.ariaDirty = true;
-          existing.g = g;
-        } else live.set(key, { g, el: null });
-        return [{ d, g, key, controls }];
-      });
+    const t = store.messages.panes;
+    useIsomorphicLayoutEffect(() => {
+      const active = new Set(activeKeys);
+      for (const key of activeKeys) {
+        const entry = live.get(key);
+        if (entry) paintDivider(entry, t);
+      }
+      for (const key of live.keys()) if (!active.has(key)) live.delete(key);
+      if (!liveRects || strip) return;
+      const paint = (nextM: Model) => paintTiledDividers(nextM, live, t);
+      liveRects.paintDividers = paint;
+      return () => {
+        if (liveRects.paintDividers === paint) liveRects.paintDividers = undefined;
+      };
+    });
 
-  const t = store.messages.panes;
-  useIsomorphicLayoutEffect(() => {
-    const active = new Set(activeKeys);
-    for (const key of activeKeys) {
-      const entry = live.get(key);
-      if (entry) paintDivider(entry, t);
-    }
-    for (const key of live.keys()) if (!active.has(key)) live.delete(key);
-  });
-
-  if (zoomed) return null;
-  const { actions } = store;
-  return (
-    <div className="jali-divider-layer">
-      {items.map(({ d, g, key, controls }) => (
-        <Divider
-          key={key}
-          g={g}
-          controls={controls}
-          rtl={rtl && g.axis === "row"}
-          live={live}
-          onDragStart={(e) => startDividerDrag(store, e, d.parentId, d.index)}
-          setSizeA={(size) =>
-            isDividerDragging(store.dom) || actions.setDividerSize(d.parentId, d.index, size)
-          }
-          onReset={() => actions.resetDivider(d.parentId, d.index)}
-        />
-      ))}
-      {/* The line shown while dragging: drawn by drag.ts straight onto the DOM (reactDom.dividerLine), never by
-          React. */}
-      <div className="jali-divider-visual" data-testid="divider-preview" hidden aria-hidden>
-        <span className="jali-divider-line" />
-        <span className="jali-divider-tick" hidden />
+    if (zoomed) return null;
+    const { actions } = store;
+    return (
+      <div className="jali-divider-layer">
+        {items.map(({ d, g, key, controls }) => (
+          <Divider
+            key={key}
+            g={g}
+            controls={controls}
+            rtl={rtl && g.axis === "row"}
+            live={live}
+            onDragStart={(e) => startDividerDrag(store, e, d.parentId, d.index)}
+            setSizeA={(size) =>
+              isDividerDragging(store.dom) || actions.setDividerSize(d.parentId, d.index, size)
+            }
+            onReset={() => actions.resetDivider(d.parentId, d.index)}
+          />
+        ))}
+        {/* The line shown while dragging: drawn by drag.ts straight onto the DOM (reactDom.dividerLine), never by
+            React. */}
+        <div className="jali-divider-visual" data-testid="divider-preview" hidden aria-hidden>
+          <span className="jali-divider-line" />
+          <span className="jali-divider-tick" hidden />
+        </div>
       </div>
-    </div>
-  );
-});
+    );
+  },
+  (a, b) => a.strip === b.strip && a.resolved === b.resolved,
+);
