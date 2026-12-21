@@ -56,18 +56,16 @@
     pointer-events: none;
   }
   .jali-divider-row .jali-divider-line {
-    top: 0.5rem;
-    bottom: 0.5rem;
-    left: 50%;
+    inset-block: 0.5rem;
+    inset-inline: 0;
+    margin-inline: auto;
     width: 1px;
-    transform: translateX(-0.5px);
   }
   .jali-divider-column .jali-divider-line {
-    left: 0.5rem;
-    right: 0.5rem;
-    top: 50%;
+    inset-inline: 0.5rem;
+    inset-block: 0;
+    margin-block: auto;
     height: 1px;
-    transform: translateY(-0.5px);
   }
   .jali-divider:hover .jali-divider-line {
     background: var(--jali-border-strong);
@@ -151,11 +149,9 @@
   }
   .jali-divider-row.jali-divider-visual .jali-divider-line {
     width: 2px;
-    transform: translateX(-1px);
   }
   .jali-divider-column.jali-divider-visual .jali-divider-line {
     height: 2px;
-    transform: translateY(-1px);
   }
   .jali-divider-tick {
     position: absolute;

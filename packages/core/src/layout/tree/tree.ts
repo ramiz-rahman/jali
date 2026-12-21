@@ -2,13 +2,9 @@ import type { Layout, LayoutNode, NodeId, PaneNode, SplitNode, StackNode } from 
 
 export const clone = <T>(value: T): T => structuredClone(value);
 export const isSplit = (n: LayoutNode): n is SplitNode => n.type === "row" || n.type === "column";
-export function nodes(root: LayoutNode): LayoutNode[] {
-  const out: LayoutNode[] = [];
-  const visit = (n: LayoutNode) => {
-    out.push(n);
-    if (n.type !== "pane") for (const child of n.children) visit(child);
-  };
-  visit(root);
+export function nodes(root: LayoutNode, out: LayoutNode[] = []): LayoutNode[] {
+  out.push(root);
+  if (root.type !== "pane") for (const child of root.children) nodes(child, out);
   return out;
 }
 export const panes = (root: LayoutNode): PaneNode[] =>

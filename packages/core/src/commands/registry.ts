@@ -10,7 +10,7 @@ import { hasFeature, serviceOf, type FeatureId } from "../features/feature";
 import { activeTabId, focusShelfChip } from "../dom/focus";
 import type { Env } from "../env";
 import { can, type StepArgs, type StepName } from "../actions";
-import { DONE, type ActionResult } from "../state/commit/outcome";
+import { DONE, refused, UNAVAILABLE, type ActionResult } from "../state/commit/outcome";
 import { messagesOf, type ScreenDirection } from "../state/messages";
 import type { JaliStore } from "../state/store";
 import { storeOf, type AnyJali, type Jali } from "../state/instance";
@@ -236,12 +236,9 @@ const ran = (r: ActionResult | void) =>
 /** Whether command `c` can run now: what its step's gate says (`can`), with the arguments as they are now. */
 export function commandAvailable(store: JaliStore, c: CommandDef): ActionResult {
   if (!c.step) {
-    if (store.ended()) return { ok: false, reason: "unavailable" };
+    if (store.ended()) return UNAVAILABLE;
     const no = c.disabled?.(store);
-    if (!no) return DONE;
-    return typeof no === "string"
-      ? { ok: false, reason: "unavailable", message: no }
-      : { ok: false, reason: "unavailable" };
+    return no ? refused("unavailable", typeof no === "string" ? no : undefined) : DONE;
   }
   const args = (c.args?.(store) ?? []) as StepArgs<StepName>;
   return can(store, c.step, ...args);

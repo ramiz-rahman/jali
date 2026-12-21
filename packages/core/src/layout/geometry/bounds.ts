@@ -43,25 +43,20 @@ export function combineBounds(
     return value;
   };
   // The window of a scrolling row must fit its widest comfortable child.
-  if (type === "row")
+  if (type === "row" || type === "column") {
+    const row = type === "row",
+      w = row ? sum : max,
+      h = row ? max : sum;
     return {
-      width: scroll ? max("comfortable") : sum("width"),
-      height: max("height"),
-      comfortable: sum("comfortable"),
-      maxWidth: sum("maxWidth"),
-      comfortableHeight: max("comfortableHeight"),
-      maxHeight: max("maxHeight"),
+      width: row && scroll ? max("comfortable") : w("width"),
+      height: h("height"),
+      comfortable: w("comfortable"),
+      maxWidth: w("maxWidth"),
+      comfortableHeight: h("comfortableHeight"),
+      maxHeight: h("maxHeight"),
     };
+  }
   const width = max("width");
-  if (type === "column")
-    return {
-      width,
-      height: sum("height"),
-      comfortable: max("comfortable"),
-      maxWidth: max("maxWidth"),
-      comfortableHeight: sum("comfortableHeight"),
-      maxHeight: sum("maxHeight"),
-    };
   // Every tab must fit. A fold takes its preferences from its home, a deliberate
   // tab group from its most demanding tab, regardless of which tab is active.
   const own = home < 0 ? undefined : (children[home] ?? children[0]);

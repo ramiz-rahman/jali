@@ -10,19 +10,14 @@
 import type { Model } from "../model";
 import type { CloseReason, Geometry, HistoryMode, Op } from "./outcome";
 
-export const CLOSE_REASON: Partial<Record<Op, CloseReason>> = {
-  close: "close",
-  closeOthers: "close",
-  dismiss: "close",
-  hide: "close",
-  openHere: "show",
-  focusExisting: "show",
-  follow: "show",
-  page: "show",
-  activate: "show",
+const mapOps = <V>(names: string, value: V): Record<string, V> =>
+  Object.fromEntries(names.split(",").map((k) => [k, value]));
+
+export const CLOSE_REASON: Partial<Record<Op, CloseReason>> = /* @__PURE__ */ (() => ({
+  ...mapOps("close,closeOthers,dismiss,hide,dock", "close"),
+  ...mapOps("openHere,focusExisting,follow,page,activate", "show"),
   arrive: "address",
-  dock: "close",
-};
+}))();
 
 export interface Policy {
   /** "view" ops only touch the view (and patch); "layout" ops commit layout and view together. */
@@ -46,64 +41,24 @@ const layout = (
   announceWhen: "layout" | "change" | "always" = "layout",
 ): Policy => ({ writes: "layout", history, announceWhen, geometry });
 
-const viewNone = view("none");
-const viewReplace = view("replace");
-const pushSwap = layout("push", "swap");
-const replaceSwap = layout("replace", "swap");
-const pushReshape = layout("push", "reshape");
-const replaceReshape = layout("replace", "reshape");
-
-export const POLICY: Record<Op, Policy> = {
-  focus: viewNone,
-  patch: viewNone,
-  dock: layout("none", "direct", "always"),
-  zoom: view("replace", "reshape"),
-  // Where a row that scrolls sideways came to rest: in the link, but Back doesn't step through every swipe.
-  scroll: viewReplace,
-  // The peek is never in the address (a reload closes it): nothing to write.
-  peek: viewNone,
-  select: viewReplace,
-  // swap: content changes in place
-  openHere: pushSwap,
-  focusExisting: layout("push", "swap", "change"),
-  reveal: replaceSwap,
-  tab: replaceSwap,
-  // A tab's place in its strip: the group keeps its rect.
-  moveTab: pushSwap,
-  pinTab: pushSwap,
-  swap: pushSwap,
-  activate: pushSwap,
-  page: layout("push", "swap", "change"),
-  // A list's detail follows its selection in place; history is replaced, so Back skips the rows passed through.
-  follow: replaceSwap,
-  // Keep or release a linked detail: a flag on the pane, nothing moves.
-  keep: layout("replace", "focus"),
-  // reshape: deliberate gestures
-  open: pushReshape,
-  split: pushReshape,
-  dismiss: pushReshape,
-  newTab: pushReshape,
-  close: pushReshape,
-  closeOthers: pushReshape,
-  undo: pushReshape,
-  tuck: pushReshape,
-  putBack: pushReshape,
-  merge: pushReshape,
-  unmerge: pushReshape,
-  move: pushReshape,
-  drop: pushReshape,
-  preset: pushReshape,
-  resetSizes: replaceReshape,
-  wide: replaceReshape,
-  arrive: layout("none", "reshape"),
-  setLayout: pushReshape,
-  // The host closed the pane's object elsewhere: Back never returns to it.
-  remove: replaceReshape,
-  hide: pushReshape,
-  mode: pushReshape,
-  // direct: follows the pointer
-  resize: layout("debounce", "direct"),
-};
+export const POLICY: Record<Op, Policy> = /* @__PURE__ */ (() =>
+  ({
+    ...mapOps("focus,patch,peek", view("none")),
+    ...mapOps("scroll,select", view("replace")),
+    dock: layout("none", "direct", "always"),
+    zoom: view("replace", "reshape"),
+    ...mapOps("openHere,moveTab,pinTab,swap,activate", layout("push", "swap")),
+    ...mapOps("focusExisting,page", layout("push", "swap", "change")),
+    ...mapOps("reveal,tab,follow", layout("replace", "swap")),
+    keep: layout("replace", "focus"),
+    ...mapOps(
+      "open,split,dismiss,newTab,close,closeOthers,undo,tuck,putBack,merge,unmerge,move,drop,preset,setLayout,hide,mode",
+      layout("push", "reshape"),
+    ),
+    ...mapOps("resetSizes,wide,remove", layout("replace", "reshape")),
+    arrive: layout("none", "reshape"),
+    resize: layout("debounce", "direct"),
+  }) as Record<Op, Policy>)();
 
 /**
  * Ops that never move anything, by contract: a tab chosen or moved in its strip, a pane revealed or pinned, a linked

@@ -1,4 +1,5 @@
 import type { StoragePort } from "../ports";
+import { listen } from "../dom/listen";
 /** Settings: defaults, persistence, and the theme (one mechanism: `data-theme` on <html> is always the resolved theme). */
 
 export type ThemeChoice = "system" | "light" | "dark";
@@ -28,11 +29,15 @@ const PANE_CAP_MAX = 64;
 export const PANE_CAP_UI = { min: 2, max: 16 } as const;
 
 /** What each setting may hold. Anything else, from storage or a call, is not used. */
+const isOne =
+  (...allowed: unknown[]) =>
+  (v: unknown) =>
+    allowed.includes(v);
 const CHECKS: { [K in keyof Settings]: (v: unknown) => boolean } = {
-  centreDrop: (v) => v === "swap" || v === "tab",
+  centreDrop: isOne("swap", "tab"),
   paneCap: (v) => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= PANE_CAP_MAX,
-  theme: (v) => v === "system" || v === "light" || v === "dark",
-  boundary: (v) => v === "tint" || v === "none",
+  theme: isOne("system", "light", "dark"),
+  boundary: isOne("tint", "none"),
 };
 const KEYS = /* @__PURE__ */ Object.keys(CHECKS) as (keyof Settings)[];
 
@@ -121,7 +126,5 @@ export const systemPrefersDark = () => !!darkQuery()?.matches;
 /** Calls back with the system preference whenever it changes. */
 export function watchSystemTheme(cb: (dark: boolean) => void): () => void {
   const q = darkQuery();
-  const on = () => cb(!!q?.matches);
-  q?.addEventListener("change", on);
-  return () => q?.removeEventListener("change", on);
+  return q ? listen(q, "change", () => cb(q.matches)) : () => {};
 }

@@ -100,7 +100,7 @@ export { pressedFeature } from "./features/pressed";
 export { foldWords, stackWords } from "./state/room-words";
 
 // ---------- drags, dividers and the instance's geometry ----------
-export { isDividerDragging, startDividerDrag } from "./gestures/divider-drag";
+export { isDividerDragging, paintRect, startDividerDrag } from "./gestures/divider-drag";
 export { STEP, STEP_BIG, dividerKey, geometryFor } from "./present/divider-sizes";
 export {
   startPaneDrag,

@@ -4,6 +4,7 @@ import type { ModelGeometry } from "../state/model";
 import type { Presentation } from "./chrome";
 import { stackShare, type Hinge } from "./stack";
 import { sameRef } from "../layout/ops/ref";
+import { sameRect } from "../state/equal";
 
 /**
  * Why a pane is a tab. Made by the person: a tab they merged or opened (neither flag), or one they tucked (`tucked`).
@@ -199,8 +200,6 @@ export function frames(
   });
 }
 
-const sameRect = (a: Rect, b: Rect) =>
-  a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 /** Fields of a pane node that are its size in its split: the frame's rect says that, so they don't count. */
 const SIZE_FIELDS = new Set(["size", "base", "userSized"]);
 /**

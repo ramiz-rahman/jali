@@ -8,7 +8,9 @@ import {
   elementFromPointOf,
   type DividerLine,
   type DomPort,
+  type Rect,
 } from "@jali/core/adapter";
+import { paintRect } from "./attrs";
 
 const FLASH_MS = 600;
 
@@ -22,15 +24,15 @@ function line(divider: HTMLElement): DividerLine | null {
     ?.querySelector<HTMLElement>(":scope > .jali-divider-visual");
   if (!el) return null;
   const tick = el.querySelector<HTMLElement>(".jali-divider-tick");
-  const place = (r: { x: number; y: number; width: number; height: number }) => {
-    el.style.left = `${r.x}px`;
-    el.style.top = `${r.y}px`;
-    el.style.width = `${r.width}px`;
-    el.style.height = `${r.height}px`;
+  let prev: Rect | undefined;
+  const place = (r: Rect) => {
+    prev = paintRect(el, r, prev);
   };
   return {
     show(axis, rect) {
       el.className = `jali-divider-visual jali-divider-${axis}`;
+      if (tick) tick.hidden = true;
+      prev = undefined;
       place(rect);
       el.hidden = false;
     },

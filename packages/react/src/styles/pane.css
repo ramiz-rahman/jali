@@ -71,9 +71,9 @@
   }
   .jali-grip {
     position: absolute;
-    left: 50%;
+    inset-inline: 0;
     top: 0;
-    transform: translateX(-50%);
+    margin-inline: auto;
     height: 0.75rem;
     width: 2.25rem;
     display: grid;

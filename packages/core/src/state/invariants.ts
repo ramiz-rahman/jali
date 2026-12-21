@@ -3,11 +3,15 @@
  * ends with its pane ends), then a refit when the room or the pane cap changed. Pure.
  */
 import * as core from "../layout/engine";
-import type { LayoutContext } from "../layout/types";
+import type { Layout, LayoutContext } from "../layout/types";
 import { PHONE_BELOW, type Env } from "../env";
 import { objectKey } from "./pane-state";
 import { reportMaps } from "./reports";
 import type { UiState } from "./types";
+
+let capKey: Layout | undefined;
+let capIds: readonly string[] | undefined;
+let capCount = 0;
 
 /**
  * The most panes on screen in `s`: the person's setting, but never fewer than the panes of the initial layout or
@@ -18,10 +22,11 @@ import type { UiState } from "./types";
 function paneCapOf(s: Pick<UiState, "settings" | "presetPanes" | "layout">): number {
   const ids = s.presetPanes;
   if (!ids?.length) return s.settings.paneCap;
-  return Math.max(
-    s.settings.paneCap,
-    core.tree.panes(s.layout.root).filter((p) => ids.includes(p.id)).length,
-  );
+  if (s.layout !== capKey || ids !== capIds) {
+    const set = new Set((capIds = ids));
+    capCount = core.tree.panes((capKey = s.layout).root).filter((p) => set.has(p.id)).length;
+  }
+  return Math.max(s.settings.paneCap, capCount);
 }
 
 const areaOf = (env: Env, s: UiState) =>

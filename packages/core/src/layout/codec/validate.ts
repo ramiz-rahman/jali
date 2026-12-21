@@ -14,7 +14,10 @@ export const UNSAFE_IDS: ReadonlySet<string> = new Set(["__proto__", "constructo
 const nodeId = (value: unknown): value is string =>
   typeof value === "string" && NODE_ID.test(value) && !UNSAFE_IDS.has(value);
 /** A field that is either absent or a boolean. */
-const notFlag = (v: Rec, key: string) => v[key] !== undefined && typeof v[key] !== "boolean";
+const flagCheck = (key: string): Check => [
+  (v) => v[key] !== undefined && typeof v[key] !== "boolean",
+  `${key} must be boolean`,
+];
 const knownKind = (ref: unknown, kinds: KindRegistry): ref is Rec & { kind: string } =>
   record(ref) && typeof ref.kind === "string" && Object.hasOwn(kinds, ref.kind);
 
@@ -29,15 +32,15 @@ const NODE_CHECKS: readonly Check[] = [
   ],
   [(v) => v.base !== undefined && !oneSize(v.base), "invalid reset size"],
   [(v) => !oneSize(v.size), "size must have exactly one finite positive px or weight"],
-  [(v) => notFlag(v, "userSized"), "userSized must be boolean"],
+  flagCheck("userSized"),
 ];
 
 /** A pane's checks, after its ref. */
 const PANE_CHECKS: readonly Check[] = [
   [(v) => v.linkedTo !== undefined && !nodeId(v.linkedTo), "invalid linkedTo"],
-  [(v) => notFlag(v, "kept"), "kept must be boolean"],
-  [(v) => notFlag(v, "pinned"), "pinned must be boolean"],
-  [(v) => notFlag(v, "follows"), "follows must be boolean"],
+  flagCheck("kept"),
+  flagCheck("pinned"),
+  flagCheck("follows"),
   [
     (v) => v.born !== undefined && !(Number.isInteger(v.born) && (v.born as number) >= 0),
     "born must be a nonnegative integer",

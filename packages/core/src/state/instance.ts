@@ -124,16 +124,9 @@ function publicState() {
           });
     if (last && view === lv && SAME.every((k) => last![k] === s[k])) return last;
     return (last = Object.freeze({
-      layout: s.layout,
-      page: s.page,
+      ...Object.fromEntries(SAME.map((k) => [k, s[k]])),
       view,
-      presetId: s.presetId,
-      selection: s.selection,
-      settings: s.settings,
-      unsaved: s.unsaved,
-      activity: s.activity,
-      resizeMode: s.resizeMode,
-    }));
+    }) as unknown as JaliState);
   };
 }
 
@@ -251,7 +244,7 @@ const group = (store: JaliStore, prefix: string) =>
   });
 
 const noDock = () => UNAVAILABLE;
-const NO_DOCKS: JaliDocks = Object.freeze({
+const NO_DOCKS: JaliDocks = /* @__PURE__ */ Object.freeze({
   open: noDock,
   close: noDock,
   toggle: noDock,
@@ -279,16 +272,16 @@ export function createInstance(store: JaliStore): Jali {
     getLayout: () => store.get().layout,
     setLayout: (layout) => store.run("setLayout", layout),
     kinds: Object.freeze({
-      get: (kind: string) => store.env.kinds.get(kind),
-      title: (ref: ObjectRef) => store.env.kinds.title(ref),
-      follow: (kind: string, selected: ObjectRef) => store.env.kinds.follow(kind, selected),
+      get: store.env.kinds.get,
+      title: store.env.kinds.title,
+      follow: store.env.kinds.follow,
     }),
     keymap: store.keymap,
     presets: Object.freeze(store.env.presets.map(({ id, label }) => Object.freeze({ id, label }))),
     messages: store.messages,
     href: store.href,
-    start: () => store.start(),
-    destroy: () => store.destroy(),
+    start: store.start,
+    destroy: store.destroy,
   };
   Object.freeze(jali);
   stores.set(jali, store);

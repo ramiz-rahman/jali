@@ -138,13 +138,21 @@ export interface Replayed {
 /** The projection before any tuck or fold, hidden panes already gone. */
 function start(layout: Layout, fit: FitOptions): Replayed {
   const projected = project(layout.root, fit);
-  const order = new Map(allPanes(projected).map((p, i) => [p.id, i]));
-  return {
-    root: withoutHidden(projected, layout.overlay?.hidden ?? [], fit),
-    order,
+  const hidden = layout.overlay?.hidden ?? [];
+  let order: Map<string, number> | undefined;
+  const r: Replayed = {
+    root: projected,
+    get order() {
+      return (order ??= new Map(allPanes(projected).map((p, i) => [p.id, i])));
+    },
     applied: [],
     budget: { left: LOOKAHEAD },
   };
+  if (hidden.length) {
+    order = r.order;
+    r.root = withoutHidden(projected, hidden, fit);
+  }
+  return r;
 }
 /** A copy to fold on without touching `r`. */
 function fork(r: Replayed): Replayed {

@@ -49,21 +49,9 @@ const PUNCT: Record<string, string> = {
   "=": "Equal",
 };
 const NAMED = /* @__PURE__ */ new Map(
-  /* @__PURE__ */ [
-    "Escape",
-    "Enter",
-    "Tab",
-    "Backspace",
-    "Delete",
-    "Home",
-    "End",
-    "PageUp",
-    "PageDown",
-    "ArrowLeft",
-    "ArrowRight",
-    "ArrowUp",
-    "ArrowDown",
-  ].map((key) => [key.toLowerCase(), key] as const),
+  /* @__PURE__ */ "Escape,Enter,Tab,Backspace,Delete,Home,End,PageUp,PageDown,ArrowLeft,ArrowRight,ArrowUp,ArrowDown"
+    .split(",")
+    .map((key) => [key.toLowerCase(), key] as const),
 );
 const ALIASES: Record<string, string> = {
   esc: "Escape",
@@ -88,17 +76,17 @@ function parseKey(token: string): string {
   throw new Error(`Unknown key "${token}"`);
 }
 
-const MODIFIERS = /* @__PURE__ */ new Map<string, Exclude<keyof Chord, "key">>([
-  ["mod", "mod"],
-  ["meta", "mod"],
-  ["cmd", "mod"],
-  ["ctrl", "ctrl"],
-  ["control", "ctrl"],
-  ["alt", "alt"],
-  ["option", "alt"],
-  ["opt", "alt"],
-  ["shift", "shift"],
-] as const);
+const MODIFIERS: Record<string, Exclude<keyof Chord, "key">> = {
+  mod: "mod",
+  meta: "mod",
+  cmd: "mod",
+  ctrl: "ctrl",
+  control: "ctrl",
+  alt: "alt",
+  option: "alt",
+  opt: "alt",
+  shift: "shift",
+};
 
 /** "Shift+Mod+ArrowLeft" → a chord. Modifier order does not matter; the key comes last. */
 export function parseChord(text: string): Chord {
@@ -108,7 +96,7 @@ export function parseChord(text: string): Chord {
   const c: Chord = { key: parseKey(keyToken) };
   for (const part of parts) {
     const m = part.toLowerCase();
-    const key = MODIFIERS.get(m);
+    const key = own(MODIFIERS, m);
     if (!key) throw new Error(`Unknown modifier "${m}" in "${text}"`);
     c[key] = true;
   }

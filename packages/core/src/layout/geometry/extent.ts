@@ -1,11 +1,17 @@
 import type { Axis, PaneBox, ResolvedLayout } from "../types";
 /** Extent of the shown members of a slot along an axis, including any internal gaps. */
 export function extentAlong(boxes: readonly PaneBox[], ids: readonly string[], axis: Axis): number {
-  const rects = boxes.filter((b) => ids.includes(b.id) && !b.hidden).map((b) => b.rect);
-  if (!rects.length) return 0;
-  return axis === "row"
-    ? Math.max(...rects.map((r) => r.x + r.width)) - Math.min(...rects.map((r) => r.x))
-    : Math.max(...rects.map((r) => r.y + r.height)) - Math.min(...rects.map((r) => r.y));
+  const want = new Set(ids);
+  let min = Infinity,
+    max = -Infinity;
+  for (const { id, hidden, rect } of boxes) {
+    if (hidden || !want.has(id)) continue;
+    const a = axis === "row" ? rect.x : rect.y;
+    const z = a + (axis === "row" ? rect.width : rect.height);
+    if (a < min) min = a;
+    if (z > max) max = z;
+  }
+  return min === Infinity ? 0 : max - min;
 }
 
 /**
