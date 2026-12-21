@@ -12,7 +12,7 @@ import { LENGTH_MAX, shares } from "../geometry/shares";
 import { extentIn } from "../geometry/extent";
 import { mirrorRect } from "../geometry/direction";
 import { noFocus, panes } from "../tree/tree";
-import { allPanes, choose, overlayOf, type Projected } from "./overlay";
+import { allPanes, choose, overlayOf, slots, type Projected } from "./overlay";
 import { fold, replay } from "./replay";
 import { chooseFold } from "./priority";
 import { checkContext, misfit } from "./context";
@@ -372,6 +372,9 @@ export function dividerPreview(
   ctx = checkContext(ctx);
   const { fit } = ctx;
   const root = build(layout, ctx);
+  // A fold can move a pane across the split. Preview with the same full resize
+  // used on release when the projected neighbours no longer match the tree.
+  if (slots(root).some((slot) => slot.type === "auto")) return undefined;
   const n = findSplit(root, d0.parentId);
   if (!n || d0.index < 0 || d0.index + 1 >= n.children.length) return undefined;
   const horizontal = n.type === "row";
