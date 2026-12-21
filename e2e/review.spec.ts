@@ -410,6 +410,64 @@ test.describe("Loan review: design polish", () => {
     await expect(page.getByRole("dialog", { name: "Queue" })).toHaveCount(0);
     await expect(page).toHaveURL(/item=3/);
   });
+
+  test("a card's table sizes its columns to its own card, never overflowing when the pane resizes", async ({
+    app,
+    page,
+  }) => {
+    await app.open({ path: at("officer"), size: { width: 1495, height: 835 } });
+    const table = app.pane("officer").getByRole("table", { name: "Applications in underwriting" });
+    await expect(table).toBeVisible();
+
+    const read = () =>
+      table.evaluate((t) => {
+        const wrap = t.parentElement as HTMLElement;
+        const card = t.closest(".rv-sec") as HTMLElement;
+        const tr = t.getBoundingClientRect();
+        const wr = wrap.getBoundingClientRect();
+        const cr = card.getBoundingClientRect();
+        const cols = [...t.querySelectorAll("thead th")]
+          .filter((th) => getComputedStyle(th).display !== "none")
+          .map((th) => th.textContent.trim());
+        return {
+          wrapOverflow: wr.right - cr.right,
+          tableOverflow: tr.right - cr.right,
+          scrollOverflow: wrap.scrollWidth - wrap.clientWidth,
+          cols,
+        };
+      });
+
+    // Wide card (>= 720px): all 6 columns fit inside the card.
+    const wide = await read();
+    expect(wide.cols).toEqual(["Borrower", "Program", "Purpose", "Amount", "Submitted", "Status"]);
+    expect(wide.tableOverflow).toBeLessThanOrEqual(1);
+    expect(wide.scrollOverflow).toBeLessThanOrEqual(1);
+
+    // Two-column pane (~800px) where the side column squeezes the main card below 520px (#220):
+    // priority-2 and priority-3 columns drop instead of overflowing the card.
+    await page.setViewportSize({ width: 1100, height: 835 });
+    await expect.poll(async () => (await read()).cols).toEqual(["Borrower", "Amount", "Status"]);
+    const squeezed = await read();
+    expect(squeezed.wrapOverflow).toBeLessThanOrEqual(1);
+    expect(squeezed.tableOverflow).toBeLessThanOrEqual(1);
+    expect(squeezed.scrollOverflow).toBeLessThanOrEqual(1);
+
+    // Medium card (520–719px): priority-2 column returns, priority-3 stays in the brief.
+    await page.setViewportSize({ width: 1300, height: 835 });
+    await expect
+      .poll(async () => (await read()).cols)
+      .toEqual(["Borrower", "Program", "Amount", "Status"]);
+    const medium = await read();
+    expect(medium.tableOverflow).toBeLessThanOrEqual(1);
+    expect(medium.scrollOverflow).toBeLessThanOrEqual(1);
+
+    // Narrow mobile width: table stays contained within its card bounds.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(async () => (await read()).cols).toEqual(["Borrower", "Amount", "Status"]);
+    const narrow = await read();
+    expect(narrow.wrapOverflow).toBeLessThanOrEqual(1);
+    expect(narrow.tableOverflow).toBeLessThanOrEqual(1);
+  });
 });
 
 test.describe("Loan review: following links and placing views at 1440", () => {

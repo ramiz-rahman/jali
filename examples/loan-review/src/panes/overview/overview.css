@@ -180,6 +180,7 @@
 /* A section card: its title and a way to the full view, a lead figure with a line under it, then its body. */
 .ov-sec {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   align-content: start;
 }
