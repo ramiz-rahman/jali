@@ -52,7 +52,7 @@ function dividerAt(store: JaliStore, e: DownEvent, parentId: NodeId, index: numb
     r0 = m0.content;
   const d0 = r0.dividers.find((d) => d.parentId === parentId && d.index === index);
   const g0 = d0 && geometryFor(m0, d0, r0);
-  return d0 && g0 ? { sepEl, m0, r0, d0, g0 } : undefined;
+  return d0 && g0 ? { sepEl, r0, d0, g0 } : undefined;
 }
 
 interface PaneSlot {
@@ -96,38 +96,31 @@ function canvasOf(store: JaliStore, r0: Resolved, dragged: string): Canvas {
       el = dividerEls.get(k);
     if (el) dividers.set(k, { before: d.rect, el });
   }
+  const strips: Canvas["strips"] = new Map();
+  for (const [id, frame, content] of port.strips(store.dom.root()))
+    strips.set(id, { frame, content });
   return {
     dragged,
     panes,
     dividers,
-    strips: new Map(
-      [...port.strips(store.dom.root())].map(([id, frame, content]) => [id, { frame, content }]),
-    ),
+    strips,
     dirty: false,
   };
 }
 
-/** Heavy panes hold their content at its current size; the frame around it still moves with the pointer. Returns
- *  their releases. */
-function holdHeavy(
+/** Heavy panes hold their content at its current size while frames resize around them. */
+export function holdHeavyPanes(
   store: JaliStore,
-  c: Canvas,
-  m0: ReturnType<JaliStore["model"]>,
-  neighbours: Iterable<NodeId>,
+  ids: Iterable<NodeId>,
+  elOf: (id: NodeId) => HTMLElement | null | undefined = (id) => store.dom.pane(id),
 ): (() => void)[] {
+  const m = store.model();
   const held: (() => void)[] = [];
-  for (const id of neighbours) {
-    const slot = c.panes.get(id);
-    const node = m0.pane(id);
-    if (
-      !slot ||
-      slot.before.hidden ||
-      !node ||
-      !store.env.kinds.get(node.ref.kind)?.holdWhileResizing
-    )
-      continue;
-    const release = store.dom.port.hold(slot.el);
-    if (release) held.push(release);
+  for (const id of ids) {
+    const node = m.pane(id);
+    const el = node && store.env.kinds.get(node.ref.kind)?.holdWhileResizing && elOf(id);
+    const stop = el && store.dom.port.hold(el);
+    if (stop) held.push(stop);
   }
   return held;
 }
@@ -209,7 +202,7 @@ export function startDividerDrag(
 ) {
   const at = dividerAt(store, e, parentId, index);
   if (!at) return;
-  const { sepEl, m0, r0, d0, g0 } = at;
+  const { sepEl, r0, d0, g0 } = at;
   const ctx0 = store.ctx();
   const { layout: layout0, view: view0 } = store.get();
   const row = g0.axis === "row";
@@ -228,10 +221,10 @@ export function startDividerDrag(
   }
 
   const c = canvasOf(store, r0, dividerKey(d0));
-  const held = holdHeavy(store, c, m0, [
-    ...(d0.neighbours?.[0] ?? g0.a.ids),
-    ...(d0.neighbours?.[1] ?? g0.b.ids),
-  ]);
+  const held = holdHeavyPanes(store, [...g0.a.ids, ...g0.b.ids], (id) => {
+    const slot = c.panes.get(id);
+    return slot && !slot.before.hidden ? slot.el : null;
+  });
   store.dom.setDragging(g0.axis, sepEl);
   c.line = store.dom.port.dividerLine(sepEl);
   c.line?.show(g0.axis, d0.rect);
@@ -241,8 +234,8 @@ export function startDividerDrag(
   let shownSnapped = false;
   let shownSize = g0.a.size;
   let preview: Layout = layout0;
-  // The committed layout, resolved once for the whole drag: each frame then resolves only its preview.
-  const plain0 = core.resolve(layout0, core.tree.noFocus(), ctx0);
+  // Subtree-only preview for plain splits: draws only the two adjacent subtrees per frame and builds `preview` once on release.
+  const fast = core.dividerPreview(layout0, ctx0, d0);
   let raf = 0;
 
   /** The first neighbour's size for the pointer: clamped at both minimums, and snapped to the centre. */
@@ -256,20 +249,19 @@ export function startDividerDrag(
     snapped = s.snapped;
     return snapped ? s.size : size;
   };
+  const resize = (delta: number) =>
+    Math.abs(delta) < 0.01
+      ? layout0
+      : core.resizeDivider(layout0, parentId, index, delta, ctx0, r0);
   const render = () => {
     raf = 0;
     const size = sizeNow();
-    if (snapped !== shownSnapped) {
-      shownSnapped = snapped;
-      c.line?.snap(snapped);
-    }
+    if (snapped !== shownSnapped) c.line?.snap((shownSnapped = snapped));
     if (Math.abs(size - shownSize) < 0.01) return;
     shownSize = size;
     const delta = size - g0.a.size;
-    preview =
-      Math.abs(delta) < 0.01
-        ? layout0
-        : core.resizeDivider(layout0, parentId, index, delta, ctx0, plain0);
+    if (fast) return paint(c, Math.abs(delta) < 0.01 ? r0 : fast(size));
+    preview = resize(delta);
     paint(c, preview === layout0 ? r0 : core.resolve(preview, view0, ctx0));
   };
 
@@ -281,14 +273,22 @@ export function startDividerDrag(
     if (!raf) raf = requestAnimationFrame(render);
   };
 
+  const commitPreview = () => {
+    const next = fast ? resize(shownSize - g0.a.size) : preview;
+    return (
+      next !== layout0 &&
+      store.get().layout === layout0 &&
+      store.actions.commitDividerDrag(next, parentId, index).ok
+    );
+  };
+
   /** The last frame drawn and the pointer let go: the line, the held panes and the commit. Whether the commit landed. */
   const land = (commitIt: boolean) => {
-    if (commitIt) render(); // flush the last pointer position, so the commit equals what was last shown
-    else {
+    if (!commitIt) {
       pointer = start;
       snapped = false;
-      render();
     }
+    render(); // flush the last pointer position, so the commit equals what was last shown
     try {
       sepEl.releasePointerCapture(e.pointerId);
     } catch {
@@ -299,12 +299,7 @@ export function startDividerDrag(
     for (const release of held) release();
     // One commit, one URL write (120ms after the drag settles, once the gesture ends). React re-renders only the
     // frames whose rect changed, with the values already on screen.
-    return (
-      commitIt &&
-      preview !== layout0 &&
-      store.get().layout === layout0 &&
-      store.actions.commitDividerDrag(preview, parentId, index).ok
-    );
+    return commitIt && commitPreview();
   };
   let done = false;
   let disown = () => {};

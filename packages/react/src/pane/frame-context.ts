@@ -5,7 +5,7 @@
  */
 import type { NodeId, PaneNode, Rect } from "@jali/core";
 import type { Chrome, Frame, Model } from "@jali/core/adapter";
-import { createContext, useContext, type Ref } from "react";
+import { createContext, useContext } from "react";
 import type { PaneFace } from "./face";
 import type { HeaderSlot } from "./header-slot";
 import type { NarrowLevel } from "./header-width";
@@ -37,11 +37,8 @@ export interface FrameValue {
   frame: Frame;
   chrome: Chrome;
   face: PaneFace;
-  /** The header element, which the frame measures to see how far it has given way (`narrow`). React's own Ref: its
-   *  18 and 19 types differ on whether a RefObject's `current` may be null. */
-  headerRef: Ref<HTMLDivElement>;
-  /** How far a narrow header has given way (header-width.ts). */
-  narrow: NarrowLevel;
+  /** Latest narrow level owned by `PaneHeader`, read by `PaneMenu` without re-rendering `PaneFrame`. */
+  narrowRef: { current: NarrowLevel };
   /** The slot the content's own controls go in (useHeaderActions), and whether it has given some. */
   slot: HeaderSlot;
   tools: boolean;

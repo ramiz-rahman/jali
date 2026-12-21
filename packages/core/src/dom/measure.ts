@@ -13,10 +13,10 @@ import { devMessage } from "../dev-message";
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
 declare const process: { env: { NODE_ENV?: string } };
 
-/** What `watchMeasure` can be told: `held`, an instance that hydrates a server's HTML, whose measuring waits for
- *  `whenReady` (its panes' boundaries hydrated), then measures at once. */
+/** What `watchMeasure` can be told: `held` (hydration wait) and `onResize` (called before a non-initial resize). */
 export interface MeasureOptions {
   held?: { whenReady(then: () => void): () => void };
+  onResize?: () => void;
 }
 
 /**
@@ -26,6 +26,11 @@ export interface MeasureOptions {
  */
 const segmentsOf = () =>
   (window as { viewport?: { segments?: DOMRect[] | null } }).viewport?.segments;
+
+const hingeFor = (el: HTMLElement) => {
+  const s = segmentsOf();
+  return s?.length ? hingeOf(s, el.getBoundingClientRect()) : undefined;
+};
 
 export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOptions = {}) {
   const { inset } = store.env.spacing;
@@ -40,18 +45,22 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
     cancelAnimationFrame(raf);
     raf = 0;
   };
+  const didResize = (w: number, h: number) =>
+    Math.min(lastW, lastH, w, h) > 0 && (w !== lastW || h !== lastH);
   const measure = () => {
     cancelFrame();
     if (held) return;
     const m = store.env.docks?.measured(el, store.model().docks, inset);
-    const segments = segmentsOf();
-    lastW = el.clientWidth;
-    lastH = el.clientHeight;
+    const w = el.clientWidth,
+      h = el.clientHeight;
+    if (didResize(w, h)) o.onResize?.();
+    lastW = w;
+    lastH = h;
     store.measure({
       area: m?.area ?? { width: dim(lastW), height: dim(lastH) },
       ...(m?.layoutBox && { layoutBox: m.layoutBox }),
       dir,
-      hinge: segments?.length ? hingeOf(segments, el.getBoundingClientRect()) : undefined,
+      hinge: hingeFor(el),
     });
   };
   const onDirection = () => {
@@ -105,9 +114,7 @@ export function watchMeasure(store: JaliStore, el: HTMLElement, o: MeasureOption
     offResize,
     ...[
       (navigator as { devicePosture?: EventTarget }).devicePosture,
-      ...["horizontal", "vertical"].map((a) =>
-        globalThis.window?.matchMedia?.(`(${a}-viewport-segments: 2)`),
-      ),
+      ...["horizontal", "vertical"].map((a) => window.matchMedia?.(`(${a}-viewport-segments: 2)`)),
     ].map((t) => t && onWindow(t, "change", measure)),
   ];
   return () => stops.forEach((s) => s?.());

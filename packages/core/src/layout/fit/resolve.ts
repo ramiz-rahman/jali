@@ -63,7 +63,20 @@ interface Drawing {
   folded: Set<string>;
   /** What each row that scrolls holds, so right to left can mirror it within its own content. */
   inScroller: Map<object, ScrollerBox>;
+  hasHidden?: boolean;
 }
+
+const drawing = (fit: LayoutContext["fit"]): Drawing => ({
+  fit,
+  result: { panes: [], dividers: [], stacks: [], shelf: [], scrollers: [] },
+  folded: new Set(),
+  inScroller: new Map(),
+});
+
+const band = (rect: Rect, horizontal: boolean, at: number, ext: number): Rect =>
+  horizontal
+    ? { x: at, y: rect.y, width: ext, height: rect.height }
+    : { x: rect.x, y: at, width: rect.width, height: ext };
 
 function draw(
   d: Drawing,
@@ -96,6 +109,7 @@ function drawPane(
   scroller: ScrollerBox | undefined,
 ): void {
   if (isFolded) d.folded.add(n.id);
+  if (hidden) d.hasHidden = true;
   const box = {
     id: n.id,
     rect,
@@ -170,12 +184,12 @@ function sharedLengths(n: Projected, mins: number[], available: number, horizont
 }
 
 /** A split's geometry: along which axis, its children's minimums and lengths, and whether it scrolls. */
-function splitGeometry(d: Drawing, n: Projected, rect: Rect, scroller: ScrollerBox | undefined) {
+function splitGeometry(gap: number, n: Projected, rect: Rect, scroller: ScrollerBox | undefined) {
   const axis: Axis = n.type === "row" ? "row" : "column";
   const horizontal = axis === "row";
   const length = horizontal ? rect.width : rect.height;
   const mins = n.children.map((c) => (horizontal ? c.bounds.width : c.bounds.height));
-  const available = length - d.fit.gap * (n.children.length - 1);
+  const available = length - gap * (n.children.length - 1);
   const scrolls = horizontal && !!n.scroll && !scroller;
   const lengths =
     (scrolls && ownWidths(n, mins, available)) || sharedLengths(n, mins, available, horizontal);
@@ -192,27 +206,17 @@ function drawSplit(
   isFolded: boolean,
   scroller: ScrollerBox | undefined,
 ): void {
-  const g = splitGeometry(d, n, rect, scroller);
+  const g = splitGeometry(d.fit.gap, n, rect, scroller);
   const { horizontal, lengths } = g;
   const strip = g.scrolls ? scrollerOf(d, n, input, lengths) : scroller;
   const { gap } = d.fit;
   let offset = horizontal ? rect.x : rect.y;
   n.children.forEach((child, index) => {
     const extent = lengths[index]!;
-    const childRect = horizontal
-      ? { x: offset, y: rect.y, width: extent, height: rect.height }
-      : { x: rect.x, y: offset, width: rect.width, height: extent };
-    draw(d, child, childRect, stackId, hidden, isFolded, strip);
+    draw(d, child, band(rect, horizontal, offset, extent), stackId, hidden, isFolded, strip);
     offset += extent;
     if (index === n.children.length - 1) return;
-    const divider = dividerOf(
-      n,
-      g,
-      index,
-      horizontal
-        ? { x: offset, y: rect.y, width: gap, height: rect.height }
-        : { x: rect.x, y: offset, width: rect.width, height: gap },
-    );
+    const divider = dividerOf(n, g, index, band(rect, horizontal, offset, gap));
     d.result.dividers.push(divider);
     if (strip) d.inScroller.set(divider, strip);
     offset += gap;
@@ -335,19 +339,64 @@ export function resolve(layout: Layout, view: ViewState, ctx: LayoutContext): Re
       ),
       root,
     );
-  const d: Drawing = {
-    fit,
-    result: { panes: [], dividers: [], stacks: [], shelf: [], scrollers: [] },
-    folded: new Set(),
-    inScroller: new Map(),
-  };
+  const d = drawing(fit);
   const width = Math.max(fit.width, root.bounds.width);
   draw(d, root, { x: 0, y: 0, width, height: Math.max(fit.height, root.bounds.height) });
   if (ctx.dir === "rtl") mirror(d, width);
   if (layout.overlay?.hidden?.length) addHidden(d.result, layout);
-  addShelf(d.result, layout, d.folded);
+  if (d.hasHidden) addShelf(d.result, layout, d.folded);
   if (view.zoomed) zoomIn(d, root, view.zoomed);
   return d.result;
+}
+
+function findSplit(n: Projected, id: string): Projected | undefined {
+  if (n.scroll || (n.type !== "row" && n.type !== "column")) return undefined;
+  if (n.id === id) return n;
+  for (const c of n.children) {
+    const hit = findSplit(c, id);
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
+/**
+ * Fast subtree-only preview for a non-scrolling, untucked divider drag: locates the dragged split once at pointer
+ * down, then each frame re-draws only the two adjacent subtrees and the dragged divider.
+ */
+export function dividerPreview(
+  layout: Layout,
+  ctx: LayoutContext,
+  d0: DividerBox,
+): ((size: number) => ResolvedLayout) | undefined {
+  if (layout.overlay?.tucks.length || !Number.isFinite(d0.max)) return undefined;
+  ctx = checkContext(ctx);
+  const { fit } = ctx;
+  const root = build(layout, ctx);
+  const n = findSplit(root, d0.parentId);
+  if (!n || d0.index < 0 || d0.index + 1 >= n.children.length) return undefined;
+  const horizontal = n.type === "row";
+  const a = n.children[d0.index]!,
+    b = n.children[d0.index + 1]!;
+  const total = d0.max + (horizontal ? b.bounds.width : b.bounds.height);
+  const minA = Math.max(d0.min, 1),
+    maxA = Math.min(d0.max, total - 1);
+  if (minA > maxA) return undefined;
+  const rootWidth = Math.max(fit.width, root.bounds.width);
+  const base = ctx.dir === "rtl" ? mirrorRect(d0.rect, rootWidth) : d0.rect;
+  const start = (horizontal ? base.x : base.y) - d0.value;
+  return (size: number) => {
+    const extA = Math.max(minA, Math.min(maxA, size));
+    const d = drawing(fit);
+    draw(d, a, band(base, horizontal, start, extA));
+    d.result.dividers.push({
+      ...d0,
+      value: extA,
+      rect: band(base, horizontal, start + extA, fit.gap),
+    });
+    draw(d, b, band(base, horizontal, start + extA + fit.gap, total - extA));
+    if (ctx.dir === "rtl") mirror(d, rootWidth);
+    return d.result;
+  };
 }
 
 /** Locate a rendered box, including one behind a tab. */

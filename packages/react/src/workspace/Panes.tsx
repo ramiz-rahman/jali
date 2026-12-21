@@ -324,6 +324,12 @@ export function Panes() {
   // A labelled region inside the host's page, or the page's main landmark when the host says Jali is the whole app.
   const Landmark = store.env.landmark === "main" ? "main" : "section";
   const at = hosts.get;
+  const frameProps = {
+    chrome,
+    dropTarget: dnd.target,
+    dragged: dnd.dragged,
+    fullScreen: full.id,
+  };
 
   return (
     <LiveRectsContext.Provider value={liveRects}>
@@ -344,23 +350,9 @@ export function Panes() {
             }}
             style={placed.bleed}
           >
-            <Frames
-              frames={frames.filter((f) => !f.strip)}
-              chrome={chrome}
-              dropTarget={dnd.target}
-              dragged={dnd.dragged}
-              fullScreen={full.id}
-            />
+            <Frames frames={frames.filter((f) => !f.strip)} {...frameProps} />
             {single ? null : (
-              <TiledLayer
-                m={m}
-                placed={placed}
-                chrome={chrome}
-                zoomed={view.zoomed}
-                dropTarget={dnd.target}
-                dragged={dnd.dragged}
-                fullScreen={full.id}
-              />
+              <TiledLayer m={m} placed={placed} zoomed={view.zoomed} {...frameProps} />
             )}
             {stacked ? <StackParts m={m} placed={placed} /> : null}
             <Peek presentation={placed.presentation} />

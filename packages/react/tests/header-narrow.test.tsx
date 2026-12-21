@@ -303,4 +303,43 @@ describe("useHeaderActions", () => {
     resize([entry(h, 250)]);
     expect(h.dataset.narrow).toBe("actions");
   });
+
+  it("mounts the hover grip SVG lazily on pointerEnter without re-rendering pane content on narrow transitions", () => {
+    let bodyRenders = 0;
+    const tracked = definePane("tracked", {
+      title: () => "Tracked long session title",
+      Component: () => {
+        bodyRenders++;
+        return <p>body</p>;
+      },
+    });
+    const jali = createJali({
+      panes: [tracked, note],
+      layout: row(pane(tracked(), { id: "t" }), pane(note(), { id: "n" })),
+      features: [...defaultFeatures(), urlSync({ location: memoryLocation() })],
+      storage: memoryStorage(),
+      size: { width: 1200, height: 600 },
+      moveFocus: false,
+      phone: { below: 0 },
+    });
+    render(<JaliRoot jali={jali} />);
+    const h = headerOf("t");
+    // Grip SVG stays unmounted while idle, then mounts on first pointerEnter.
+    const grip = h.querySelector(".jali-grip")!;
+    expect(grip.querySelector("svg")).toBeNull();
+    fireEvent.pointerEnter(h);
+    expect(grip.querySelector("svg")).not.toBeNull();
+    fireEvent.pointerLeave(h);
+    expect(grip.querySelector("svg")).not.toBeNull();
+
+    // Narrow transitions live inside PaneHeader and must not re-render the pane's body component.
+    const rendersBefore = bodyRenders;
+    room = { header: 200, title: 20, wants: 120 };
+    resize();
+    expect(h.dataset.narrow).toBe("actions");
+    room = { header: 600, title: 200, wants: 120 };
+    resize();
+    expect(h.dataset.narrow).toBeUndefined();
+    expect(bodyRenders).toBe(rendersBefore);
+  });
 });

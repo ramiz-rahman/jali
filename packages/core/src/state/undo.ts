@@ -52,8 +52,7 @@ export function pruneUndo(
 }
 
 /** The host removed an object (`remove`): no entry brings it back, and the other panes of its batch stay. */
-export const forgetObject = (stack: UndoEntry[], match: (p: PaneNode) => boolean) =>
-  without(stack, match);
+export const forgetObject = without;
 
 export const forgetTuck = (stack: UndoEntry[], pane: NodeId) =>
   stack.filter((e) => e.kind !== "tuck" || e.tucked !== pane);

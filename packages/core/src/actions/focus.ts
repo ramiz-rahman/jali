@@ -104,11 +104,24 @@ export function focusEnd(x: Snapshot, last: boolean): Outcome {
   return id ? { ...focusMoved(x, core.focus(x.s.view, id, x.ctx)), focusDom: id } : null;
 }
 
-/** Check whether `id` (a dock or a layout pane) can enter maximise / full screen (`missing` says which refusal). */
+/** Check whether `id` (a dock or a layout pane) exists in a layout (`missing` says which refusal). */
 function checkTarget(x: Snapshot, id: NodeId | undefined, missing: "nothing-to-do" | "not-found") {
   const dockCheck = x.env.docks?.zoom(x, id);
   if (dockCheck !== undefined) return dockCheck ?? undefined;
   return layoutNeeded(x) ?? (!id || !x.m.pane(id) ? refuse(missing) : undefined);
+}
+
+/** Check whether `id` is on screen and eligible for maximise / full screen. */
+function checkScreen(
+  x: Snapshot,
+  id: NodeId | undefined,
+  missing: "nothing-to-do" | "not-found",
+  zoom?: boolean,
+) {
+  const stop = checkTarget(x, id, missing);
+  if (stop || x.env.docks?.pane(id)) return stop;
+  if (zoom && x.m.panes.length <= 1 && !x.s.view.zoomed) return refuse("nothing-to-do");
+  return offScreen(x.m, id!) ? refuse("blocked", say(x.m).notOnScreen(x.m.title(id))) : undefined;
 }
 
 /**
@@ -117,13 +130,10 @@ function checkTarget(x: Snapshot, id: NodeId | undefined, missing: "nothing-to-d
  * (not a page's Single view) and the app's `allow`.
  */
 export const toggleZoom: Step<[NodeId?]> = {
-  check(x, id = x.s.view.focused) {
-    const { s, m } = x;
-    const stop = checkTarget(x, id, "nothing-to-do");
-    if (stop || s.view.zoomed === id || x.env.docks?.pane(id)) return stop;
-    if (m.panes.length <= 1 && !s.view.zoomed) return refuse("nothing-to-do");
-    return offScreen(m, id!) ? refuse("blocked", say(m).notOnScreen(m.title(id))) : undefined;
-  },
+  check: (x, id = x.s.view.focused) =>
+    x.s.view.zoomed === id
+      ? checkTarget(x, id, "nothing-to-do")
+      : checkScreen(x, id, "nothing-to-do", true),
   // Restoring is a way out: whatever `allow` says now.
   control: ({ s }, id = s.view.focused) => (s.view.zoomed === id ? [] : [["maximise", id]]),
   run(x, id = x.s.view.focused!) {
@@ -142,20 +152,14 @@ export const toggleZoom: Step<[NodeId?]> = {
   },
 };
 
-/** What putting pane `id` on the whole screen needs: a layout (not a page's Single view) and the pane on screen. */
-function canEnter(x: Snapshot, id: NodeId | undefined) {
-  const stop = checkTarget(x, id, "not-found");
-  if (stop || x.env.docks?.pane(id)) return stop;
-  return offScreen(x.m, id!) ? refuse("blocked", say(x.m).notOnScreen(x.m.title(id))) : undefined;
-}
-
 /**
  * Full screen: the pane maximised, and the page on the whole screen (the adapter asks the browser), so the pane covers
  * the display. Again, or Escape, or leaving the browser's full screen, puts it back as it was. Leaving is always
  * possible; entering needs a pane on screen, a layout (not a page's Single view) and the app's `allow`.
  */
 export const toggleFullScreen: Step<[NodeId?]> = {
-  check: (x, id = x.s.view.focused) => (x.s.fullScreen ? undefined : canEnter(x, id)),
+  check: (x, id = x.s.view.focused) =>
+    x.s.fullScreen ? undefined : checkScreen(x, id, "not-found"),
   control: ({ s }, id = s.view.focused) => (s.fullScreen ? [] : [["fullScreen", id]]),
   run(x, id = x.s.view.focused!) {
     const { s, m, ctx } = x;
@@ -193,7 +197,11 @@ export const setZoom: Step<[NodeId, boolean]> = {
 /** See `setZoom`: another pane on the whole screen leaves it first. */
 export const setFullScreen: Step<[NodeId, boolean]> = {
   check: (x, id, on) =>
-    (x.s.fullScreen === id) === on ? refuse("nothing-to-do") : on ? canEnter(x, id) : undefined,
+    (x.s.fullScreen === id) === on
+      ? refuse("nothing-to-do")
+      : on
+        ? checkScreen(x, id, "not-found")
+        : undefined,
   control: (x, id, on) => (on ? [["fullScreen", id]] : []),
   run: (x, id, on) =>
     on && x.s.fullScreen

@@ -363,25 +363,15 @@ export function openHere(x: Snapshot, id: NodeId, ref: ObjectRef): Outcome {
   // Choosing in a launcher fills a placeholder: the chosen object settles to its own measure (a reshape), not the
   // placeholder's slot. Replacing a real object keeps the slot (a swap).
   // The pane is focused, so it is shown: one behind another tab has its tab chosen, as `focus` does.
-  if (x.env.kinds.isTransient(p.ref)) {
-    const layout = core.reveal(
-      core.setRef(s.layout, s.view, id, ref, ctx, { hold: false }),
-      id,
-      ctx,
-    );
-    return {
-      op: "openHere",
-      geometry: "reshape",
-      layout,
-      view: core.focus(s.view, id, ctx),
-      msg: say(m).opened(x.env.kinds.title(ref)),
-      patch,
-      result: id,
-    };
-  }
-  const layout = core.reveal(core.setRef(s.layout, s.view, id, ref, ctx), id, ctx);
+  const transient = x.env.kinds.isTransient(p.ref);
+  const layout = core.reveal(
+    core.setRef(s.layout, s.view, id, ref, ctx, transient ? { hold: false } : undefined),
+    id,
+    ctx,
+  );
   return {
     op: "openHere",
+    ...(transient ? { geometry: "reshape" as const } : {}),
     layout,
     view: core.focus(s.view, id, ctx),
     msg: say(m).opened(x.env.kinds.title(ref)),
