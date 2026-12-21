@@ -92,9 +92,9 @@ export function Facts({ rows, cols }: { rows: Fact[]; cols?: 1 | 2 }) {
 }
 
 /**
- * A reviewer's table. Each column has a priority: 1 always shows; 2 and 3 drop as the view narrows (container
- * queries in layout.css), and what a dropped column says as `brief` moves under the first cell's line, so nothing is
- * lost.
+ * A reviewer's table. Each column has a priority: 1 always shows; 2 and 3 drop as the table's container narrows
+ * (container queries in layout.css), and what a dropped column says as `brief` moves under the first cell's line, so
+ * nothing is lost.
  */
 export interface Col<T> {
   key: string;
@@ -123,29 +123,31 @@ export function Table<T extends TableRow>({
 }) {
   const droppable = cols.flatMap((c) => (c.pri > 1 && c.brief ? [{ ...c, brief: c.brief }] : []));
   return (
-    <table className="rv-table" aria-label={label}>
-      <thead>
-        <tr>
-          {cols.map((c) => (
-            <th key={c.key} scope="col" data-pri={c.pri} className={c.num ? "num" : undefined}>
-              {c.head}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.id} data-status={r.status}>
-            {cols.map((c, i) => (
-              <td key={c.key} data-pri={c.pri} className={c.num ? "num" : undefined}>
-                {c.cell(r)}
-                {i === 0 ? <Brief row={r} cols={droppable} /> : null}
-              </td>
+    <div className="rv-table-wrap">
+      <table className="rv-table" aria-label={label}>
+        <thead>
+          <tr>
+            {cols.map((c) => (
+              <th key={c.key} scope="col" data-pri={c.pri} className={c.num ? "num" : undefined}>
+                {c.head}
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.id} data-status={r.status}>
+              {cols.map((c, i) => (
+                <td key={c.key} data-pri={c.pri} className={c.num ? "num" : undefined}>
+                  {c.cell(r)}
+                  {i === 0 ? <Brief row={r} cols={droppable} /> : null}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

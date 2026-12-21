@@ -239,11 +239,12 @@
   font-weight: 600;
 }
 
-/* A reviewer's table: priority columns. 1 always; 2 from 520px; 3 from 720px. Below, the first cell carries them. */
+/* A reviewer's table: priority columns, sized to the table's own container (its card, or the view). 1 always;
+   2 from 520px; 3 from 720px. Below, the first cell carries them. */
 /* A list view: its figures and its table, each a white card under the head. The table's rows run to the card's
    edges, with the card's padding at either end. */
 .rv > .rv-stats-strip,
-.rv > .rv-table {
+.rv > .rv-table-wrap {
   background: var(--island);
   border-radius: var(--lr-radius-card);
   box-shadow:
@@ -255,24 +256,34 @@
   margin: 0 0 16px;
   padding: 18px 20px;
 }
-.rv > .rv-table {
+.rv-table-wrap {
+  container: rv-table / inline-size;
+  min-width: 0;
+  overflow-x: auto;
+}
+/* Inside a card: slight bleed keeps focus rings on first/last-cell links from clipping without changing inner width. */
+.rv-sec > .rv-table-wrap,
+.ov-sec > .rv-table-wrap {
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+.rv > .rv-table-wrap .rv-table {
   border-collapse: separate;
   border-spacing: 0;
-  overflow: hidden;
 }
-.rv > .rv-table :is(th, td):first-child {
+.rv > .rv-table-wrap :is(th, td):first-child {
   padding-left: 20px;
 }
-.rv > .rv-table :is(th, td):last-child {
+.rv > .rv-table-wrap :is(th, td):last-child {
   padding-right: 20px;
 }
-.rv > .rv-table th {
+.rv > .rv-table-wrap th {
   padding-top: 12px;
 }
-.rv > .rv-table tr:last-child td {
+.rv > .rv-table-wrap tr:last-child td {
   border-bottom: 0;
 }
-.rv > .rv-table tr[data-status="overdue"] :is(th, td):first-child {
+.rv > .rv-table-wrap tr[data-status="overdue"] :is(th, td):first-child {
   padding-left: 18px;
 }
 .rv-table {
@@ -331,7 +342,7 @@
 .rv-stack > [data-pri] {
   display: inline;
 }
-@container rv (min-width: 520px) {
+@container rv-table (min-width: 520px) {
   .rv-table [data-pri="2"] {
     display: table-cell;
   }
@@ -339,7 +350,7 @@
     display: none;
   }
 }
-@container rv (min-width: 720px) {
+@container rv-table (min-width: 720px) {
   .rv-table [data-pri="3"] {
     display: table-cell;
   }
