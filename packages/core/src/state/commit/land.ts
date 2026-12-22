@@ -170,11 +170,13 @@ const historyOf = ({ o, p }: Making, d: Changed): HistoryMode =>
 
 /** Write a layout op's change into the proposal, with what it discards and what it says. */
 function commit(c: Run, m: Making, d: Changed): void {
-  const { o, s, p } = m;
-  const geometry = o.geometry ?? p.geometry;
-  const check = d.layoutChanged ? measuredBefore(c, geometry) : null;
+  const { o, s, p, next } = m;
+  // Whatever the op, panes move when a maximised one is restored.
+  const restored = s.view.zoomed && !next.view.zoomed;
+  const geometry = d.layoutChanged && (o.geometry ?? (restored ? "reshape" : p.geometry));
+  const check = measuredBefore(c, geometry);
   // A reshape is counted, so the instance can let panes slide to their new place.
-  const motion = d.layoutChanged && geometry === "reshape" ? { reshapes: s.reshapes + 1 } : {};
+  const motion = geometry === "reshape" ? { reshapes: s.reshapes + 1 } : {};
   set(c, landing(c, m, d, motion));
   if (d.layoutChanged) fx(c, () => c.io.committed?.(o.op, c.action));
   if (check !== null) measured(c, o.op, check);
@@ -186,7 +188,7 @@ const announced = ({ p }: Making, d: Changed) =>
   p.announceWhen === "always" || d.layoutChanged || (p.announceWhen === "change" && d.viewChanged);
 
 /** A focus or swap op's geometry is measured: what it shows can change rects. Only then is the model built for it. */
-const measuredBefore = (c: Run, geometry: Geometry) =>
+const measuredBefore = (c: Run, geometry: Geometry | false) =>
   geometry === "focus" || geometry === "swap" ? geometryOf(snap(c).m) : null;
 
 /** The state a layout op commits: its layout, view and patch, and what goes with the panes it changed. */

@@ -66,16 +66,15 @@ function openTab(x: Snapshot, viewId: string): Outcome {
   }
   const view = unzoomed(x.s.view);
   if (!x.m.pane(viewId)) return refuse("not-found");
-  if (x.m.visible.includes(viewId))
-    return { op: "focus", view: core.focus(view, viewId, x.ctx), patch, focusDom: viewId };
+  const shown = { view: core.focus(view, viewId, x.ctx), patch, focusDom: viewId };
+  // Leaving a maximised view is a zoom, so the address stops holding it.
+  if (x.m.visible.includes(viewId)) return { op: x.s.view.zoomed ? "zoom" : "focus", ...shown };
   if (!x.m.off.includes(viewId))
     return {
       op: "reveal",
       layout: core.reveal(x.s.layout, viewId, x.ctx),
-      view: core.focus(view, viewId, x.ctx),
       msg: say(x).viewing(label(p, viewId)),
-      patch,
-      focusDom: viewId,
+      ...shown,
     };
   const slot = slotFor(x);
   // One view is always on screen (closing): a tab click never succeeds without doing something.
@@ -90,7 +89,6 @@ function openTab(x: Snapshot, viewId: string): Outcome {
     msg: rep.reshaped
       ? say(x).replacedNeedsRoom(label(p, viewId), label(p, slot))
       : say(x).replaced(label(p, viewId), label(p, slot)),
-    ...(rep.reshaped ? { geometry: "reshape" as const } : {}),
   };
 }
 

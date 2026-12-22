@@ -119,6 +119,39 @@ describe("Undo never puts a pane back beside a view the page hid since", () => {
   });
 });
 
+describe("a tab click while a view is maximised restores the layout", () => {
+  it("for a view behind another's tab, without reporting a pane that moved (J009)", () => {
+    const said = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const { jali } = split();
+      expect(jali.actions.mergeInto("history", "borrower").ok).toBe(true);
+      expect(jali.actions.toggleZoom("application").ok).toBe(true);
+      expect(jali.page!.showView("borrower").ok).toBe(true);
+      expect(jali.get().view.zoomed).toBeUndefined();
+      expect(where(jali, "borrower")).toBe("shown");
+      expect(said).not.toHaveBeenCalled();
+    } finally {
+      said.mockRestore();
+    }
+  });
+
+  it("and the address no longer says maximised, for the maximised view's own tab too", () => {
+    vi.useFakeTimers();
+    try {
+      const { jali, location } = split();
+      expect(jali.actions.toggleZoom("borrower").ok).toBe(true);
+      vi.runAllTimers();
+      expect(location.search()).toContain("zoom=borrower");
+      expect(jali.page!.showView("borrower").ok).toBe(true);
+      vi.runAllTimers();
+      expect(jali.get().view.zoomed).toBeUndefined();
+      expect(location.search()).not.toContain("zoom=");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("the last view on screen stays, whatever opened panes are beside it", () => {
   it("closing every view one by one stops at the last, and a tab click then still works", () => {
     const { jali } = split();
