@@ -125,11 +125,14 @@ CI runs it on demand: Actions → **Bombadil** → Run workflow, or `gh workflow
 
 ## Releases
 
+Before tagging, review the quickstart, upgrading guide, package README and `llms.txt` for features becoming available. Keep benchmark version labels tied to the build that was measured. Run `pnpm agent-docs` after changing the package version or guides and include the generated manual in the release commit.
+
 1. On a branch, set the version in `packages/jali/package.json`, turn CHANGELOG.md's "Unreleased" into `## <version> · <date>` (with an empty "Unreleased" above it), and merge it.
 2. Tag master's commit and push the tag: `git tag v<version> && git push origin v<version>`.
 3. The Release workflow (`.github/workflows/release.yml`) checks that the tag, the package's version, master and the changelog agree, runs every gate, and packs `jali-layout`. It then waits in the `npm` environment for the owner's approval.
 4. Approved, it stages that tarball on npm by trusted publishing, with provenance (no npm token exists anywhere), and makes the GitHub Release from the changelog's section. A version with a hyphen (`0.2.0-rc.1`) goes to npm's `next` tag.
 5. The owner approves the staged version on npm (npmjs.com, or `npm stage approve <stage-id>` with 2FA), and only then is it published.
+6. After a stable release is available on npm, update the `jali-release` alias in `apps/playground/package.json` and the lockfile to match that release. Then unpack the published tarball and run `node tooling/released-api.mjs <unpacked-package-directory>` from the repository root. Run `pnpm exec vp fmt tooling/released-api.json` and `node tooling/docs-check.mjs`. Commit the snapshot so the site links to the new guides and checks imports against that release.
 
 Tags `v*` can't be moved or deleted once pushed: a mistake is fixed by the next version, never by retagging.
 
