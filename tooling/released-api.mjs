@@ -1,5 +1,5 @@
 // Run with the unpacked npm tarball after a release, then format released-api.json.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseSync } from "vite-plus";
 
@@ -30,7 +30,12 @@ const entries = Object.fromEntries(
     value.types ? exportsOf(value.types) : [],
   ]),
 );
+// New pages on master should link to the release index until their guide ships.
+const guides = readdirSync(join(dir, "docs"), { recursive: true, encoding: "utf8" })
+  .filter((file) => file.endsWith(".md") && file !== "README.md")
+  .map((file) => "/" + file.replaceAll("\\", "/").slice(0, -3))
+  .sort();
 writeFileSync(
   new URL("./released-api.json", import.meta.url),
-  JSON.stringify({ version: pkg.version, entries }, null, 2) + "\n",
+  JSON.stringify({ version: pkg.version, guides, entries }, null, 2) + "\n",
 );
