@@ -12,11 +12,11 @@ Select a ticket in the list on the left. Its details appear on the right. Move t
 
 ## The list reports its selection
 
-The selection is the one item the list's cursor is on: what J and K, or the arrow keys, move. It is not focus, and it is not a set of checked rows. A list reports it with `select(ref)` every time it moves, and `select(null)` when nothing is selected.
+Call `select(ref)` whenever the list cursor moves to a different record, including when someone presses J, K or an arrow key. Call `select(null)` to clear it. The selection identifies one record even if several rows are checked or keyboard focus moves to a different pane.
 
 <Code code={list} filename="ticket-list.tsx" highlight="11-16,17-21" />
 
-Opening a row selects it first. That order matters: when `openBeside` is called with the list's selected item, Jali knows the new pane came from the selection.
+When someone opens a row, call `select(ref)` before `openBeside`. Jali matches the ref to the current selection so the new pane can follow the list.
 
 ## The following detail
 

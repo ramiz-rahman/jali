@@ -4,6 +4,8 @@ Put files on the left, editor tabs on the right and a terminal below the editors
 
 Start with the outer split. A row puts the file list beside the editing area. Inside the editing area, a column puts the tabs above the terminal. This keeps the file list at full height when you resize the terminal.
 
+[Edit in Playground](https://jali.ramizrahman.com/apps/playground/?example=editor). Change the file list width or move the terminal above the tabs.
+
 ## Arrange the tools
 
 Use the [React TypeScript Quickstart](../get-started/quickstart.md) with `jali-layout@0.3.1`. Replace both files below. The text areas stand in for a code editor and the terminal shows sample output.

@@ -6,6 +6,8 @@ Start with the narrowest width at which each pane still works. A ticket list mig
 
 *Live demo on the site: Drag the edge of the frame. Watch the panes turn into tabs, then widen the frame to bring them back.*
 
+[Edit in Playground](https://jali.ramizrahman.com/apps/playground/?example=fold). Drag the preview divider to see when two 400-pixel editors fold.
+
 ## Find a useful minimum
 
 1. Open the [two-editor app](resizable-panels.md) in a wide window.

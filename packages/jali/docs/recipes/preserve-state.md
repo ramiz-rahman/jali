@@ -4,6 +4,8 @@ Decide which values belong in component state, which should survive reload and w
 
 A draft and an open menu have different lifetimes. If a note folds into a tab, its text should stay. If you reopen the app tomorrow, you probably want the menu closed.
 
+[Edit in Playground](https://jali.ramizrahman.com/apps/playground/?example=draft). Type a draft and try closing the pane. Download the project to test persistence across reloads.
+
 ## Choose where to keep a value
 
 | Value | Where to keep it | When to clear it |

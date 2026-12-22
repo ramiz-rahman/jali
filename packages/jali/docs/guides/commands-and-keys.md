@@ -2,13 +2,17 @@
 
 Change shortcuts and let editors handle the keys they need.
 
-Commands have IDs such as `pane.close` and `pane.zoom`. A keymap connects these IDs to shortcuts. Each instance has its own keymap. Enable `palette()` to browse commands with **⌘K** on Mac or **Ctrl+K** on Windows and Linux.
+A command names an action, such as `pane.close`. A shortcut tells Jali which keys should run it. Each instance has its own shortcuts under `createJali({ keyboard })`.
 
-Every key option lives in one group, `createJali({ keyboard })`: `scope`, `keymap`, `prefix`, `reserved`, `platform`, `onInvalid` and `words`.
+- [Change or remove a shortcut](#rebind-and-unbind) with `keyboard.keymap`.
+- [Give your editor priority](#content-first) when it needs the same keys.
+- [Register app commands](#your-apps-own-commands) or [show the current shortcut](#show-the-right-shortcut) in your UI.
+
+[Edit shortcuts in Playground](https://jali.ramizrahman.com/apps/playground/?example=keys). Focus the preview before trying a shortcut.
 
 ## The default keys
 
-⌘K (Ctrl+K on Windows and Linux) starts a two-step chord, and opens the palette when it has one: hold ⌘, press K, then the second key. Most pane commands are ⌘K then a second key with ⌘ still held, so the second key never types into the palette's search.
+Press **⌘K** on Mac or **Ctrl+K** on Windows and Linux to start a two-step shortcut. Keep ⌘ or Ctrl held and press the second key. If you enable `palette()`, the first step also opens the command palette.
 
 | Command | Keys on a Mac | Elsewhere |
 |---|---|---|

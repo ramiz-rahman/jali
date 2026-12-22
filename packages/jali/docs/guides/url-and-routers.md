@@ -4,9 +4,11 @@ Share a layout in a link and make Back and Forward work with your router.
 
 Use `urlSync()` to let someone copy a link to the open panes and step through layout changes with Back and Forward. To [remember a layout on this device](tasks.md#save-a-layout-or-a-draft) without changing the URL, use `persistLayout()`.
 
+[Edit the dashboard in Playground](https://jali.ramizrahman.com/apps/playground/?example=dashboard). Download it to test Back, Forward and shared URLs in a full browser tab.
+
 ## Turn it on
 
-Pass `urlSync()`, from `jali-layout/url`, in `features`. It is in `defaultFeatures()` too.
+Add `urlSync()` from `jali-layout/url` to `features`. If you already use `defaultFeatures()`, URL sync is enabled.
 
 `src/jali.ts`
 
@@ -33,12 +35,16 @@ export const jali = createJali({
 
 `createJali` reads the address before it returns, so the first render already shows the linked layout. Jali follows Back and Forward while its `<JaliRoot>` is mounted.
 
-When the page opens:
+For a short link you can write by hand, use `?preset=compare`. This opens the recipient’s saved arrangement for that preset if they have one. To share the arrangement on your screen, copy the full URL instead.
 
-- an address with a layout opens that layout, fitted to this window;
-- an address that names only a preset (`?preset=compare`) opens that preset, as choosing it does. It's the link to write by hand, in docs or an email: short, readable, and it opens the layout the person saved for that preset, if any;
-- an address without either opens the preset, or the starting `layout`;
-- a link that can't be read (damaged, or naming a kind this app doesn't have) opens the preset instead. Jali keeps a copy of the code in storage and tells the person, with a screen reader announcement and a `toast` event for your app to show (`jali.on("toast", show)`).
+| Incoming link | What opens |
+|---|---|
+| A layout | The linked panes, fitted to the current window |
+| A preset ID alone | The preset, just as if the recipient had selected it |
+| Neither | The configured preset or starting layout |
+| A damaged layout or an unknown kind | The fallback layout |
+
+For an unreadable layout, Jali saves the original code in storage, announces the problem to screen readers and emits a `toast` event. [Render a notification](../reference/react.md#jalitoasts) so everyone can see what happened.
 
 ## What goes in the address
 

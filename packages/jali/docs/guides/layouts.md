@@ -2,31 +2,32 @@
 
 Arrange panes in rows, columns or tabs. Save common arrangements as presets.
 
-Start with the arrangement that best fits your content.
+To show an order list beside order 12, pass `layout: row(orderList(), orderKind({ id: 12 }))` to `createJali`. Import `row` from `jali-layout` and register both [pane kinds](pane-kinds.md) in `panes`.
 
-- [Presets](#start-from-presets): the layouts your app opens on and switches between.
-- [Tabs](#tabs): several panes in one place.
-- [Rows that scroll sideways](#rows-that-scroll-sideways): more panes than fit.
-- [Auto layout](#auto-layout): tidy the panes when they have piled up.
+[Edit a nested layout in Playground](https://jali.ramizrahman.com/apps/playground/?example=editor). Try moving the terminal into a tab.
+
+If people need several arrangements, offer [presets](#start-from-presets). When space runs out, group panes in [tabs](#tabs) or let a [row scroll sideways](#rows-that-scroll-sideways). [Auto layout](#auto-layout) rearranges the panes people already have open.
 
 ## Start from presets
 
-Give Jali named layouts to open on and switch between.
-
-A preset is a named layout: "Orders", "Orders and detail", "Customer desk". Jali opens on one, ⌘K lists them all, and the person can switch at any time. Your app can switch too.
+A preset gives a layout an ID and a label. In the orders app, “Orders” shows the list alone and “Orders and detail” adds a pane that follows the selection. People can switch presets from the command palette if you enable `palette()`. You can also build your own menu.
 
 ### Write a layout
 
-A [layout](../get-started/key-concepts.md#layout-tree) is a tree of rows, columns, tabs and panes. Write it the way it looks:
+Combine these builders to form a [layout tree](../get-started/key-concepts.md#layout-tree).
 
-- `row(a, b)` puts its children side by side; `column(a, b)` stacks them top to bottom.
-- `tabs(a, b)` puts panes as tabs in one place, the first shown.
-- A child is a ref (`orderKind({ id: 12 })`), or `pane(ref, options)` when the pane needs options, or another row, column or tabs.
-- Options go first: `column({ weight: 2 }, a, b)`. `weight` shares the room with siblings (default 1); `px: 480` asks for a fixed length.
+| Builder | Result |
+|---|---|
+| `row(a, b)` | Place `a` to the left of `b` in a left-to-right layout. |
+| `column(a, b)` | Place `a` above `b`. |
+| `tabs(a, b)` | Share one space and show `a` first. |
+| `pane(ref, { px: 480 })` | Request a fixed size for a pane. |
 
-Every node gets an id, named after what it holds (`"orders"`, `"row"`, `"order-2"`). Give one yourself with `id` when something refers to it: a pane that another one links to, or one your code focuses.
+Pass a ref like `orderKind({ id: 12 })` directly when you need no pane options. Nest rows and columns to divide the space further. For a group, put options first. In `column({ weight: 2 }, a, b)` the column gets twice the share of a sibling with the default weight of 1.
 
-A pane opened from a list can follow it. Give it `linkedTo` (the list's pane id) and `follows: true`, and it shows whatever the list's cursor is on.
+Jali generates node IDs such as `"orders"` and `"order-2"`. Set a stable `id` yourself if your code needs to focus a pane or another pane links to it.
+
+In the example below, `linkedTo: "orders"` points to the list pane. With `follows: true`, the detail pane updates as the selection moves. [See how following works](../learn/following.md).
 
 ### Write the presets
 

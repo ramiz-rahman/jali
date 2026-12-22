@@ -16,7 +16,11 @@ import overrides from "../../samples/guides/translating/overrides.ts?raw";
 import french from "../../samples/guides/translating/french.ts?raw";
 import translatedApp from "../../samples/guides/translating/app.tsx?raw";
 
-Jali reads its colours and spacing from CSS variables called **tokens**. Set a `--jali-*` token once to change every part that uses it. Jali puts its styles in a CSS layer named `jali`, so you can override them without `!important`.
+Change colours and spacing with [CSS tokens](#set-tokens-by-hand). A single `--jali-*` variable updates every part that uses it. To target a specific element, [style a part](#style-the-parts). Jali puts its styles in the `jali` layer so you can override them without `!important`.
+
+For app-wide changes, see [dark mode](#dark-mode), [Tailwind](#from-your-tailwind-theme), [custom icons](#your-own-icons) and [translation](#translate-jali).
+
+[Edit the theme in Playground](/apps/playground/?example=theme). Open `app.css` to change the accent.
 
 ## Load the styles
 

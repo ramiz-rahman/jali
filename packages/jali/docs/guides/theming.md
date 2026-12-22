@@ -4,7 +4,11 @@ Change colours, icons and labels. Add a dark theme or translate the controls.
 
 **Unreleased**. The dock and Lite stylesheets require the development branch. [Check your version](../get-started/upgrading.md).
 
-Jali reads its colours and spacing from CSS variables called **tokens**. Set a `--jali-*` token once to change every part that uses it. Jali puts its styles in a CSS layer named `jali`, so you can override them without `!important`.
+Change colours and spacing with [CSS tokens](#set-tokens-by-hand). A single `--jali-*` variable updates every part that uses it. To target a specific element, [style a part](#style-the-parts). Jali puts its styles in the `jali` layer so you can override them without `!important`.
+
+For app-wide changes, see [dark mode](#dark-mode), [Tailwind](#from-your-tailwind-theme), [custom icons](#your-own-icons) and [translation](#translate-jali).
+
+[Edit the theme in Playground](https://jali.ramizrahman.com/apps/playground/?example=theme). Open `app.css` to change the accent.
 
 ## Load the styles
 
