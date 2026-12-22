@@ -220,20 +220,17 @@ main {
 }
 /* Lite supplies the tab order, folded groups and the 38px bar geometry. */
 .jali-lite {
-  --jali-lite-accent: var(--accent);
-  --jali-lite-line: var(--line);
-  color: inherit;
+  --jali-text: var(--ink);
+  --jali-surface: var(--surface);
+  --jali-border: var(--line);
+  --jali-accent: var(--accent);
+  --jali-control: light-dark(#b3b8c9, #666b80);
+  --jali-radius: 12px;
 }
-.jali-lite-body,
 .jali-lite-bar {
-  background: var(--surface);
-}
-.jali-lite-bar {
-  border-radius: 12px 12px 0 0;
   scrollbar-width: none;
 }
 .jali-lite-body {
-  border-radius: 0 0 12px 12px;
   box-shadow: 0 3px 7px #17204006;
 }
 .jali-lite-bar strong,
@@ -314,11 +311,7 @@ main {
 .jali-lite-grip {
   z-index: 1;
 }
-.jali-lite-grip::after {
-  height: 40px;
-  background: light-dark(#b3b8c9, #666b80);
-}
-.jali-lite-grip:is(:active, :hover)::after {
+.jali-lite-grip:active::after {
   background: var(--accent);
 }
 .jali-lite:has(.jali-lite-grip:active) iframe {

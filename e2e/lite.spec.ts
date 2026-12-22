@@ -123,3 +123,66 @@ test("Lite remembers the focused panel across folding and reload", async ({ page
   await page.reload();
   await expect(detail).toHaveAttribute("aria-selected", "true");
 });
+
+test("Lite follows the page's theme: dark mode, a light scope, and the app's own tokens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/lite.html");
+  /** Whether a pane is dark: its background darker than its text. */
+  const dark = () =>
+    page
+      .locator(".jali-lite-body")
+      .first()
+      .evaluate((el) => {
+        const { backgroundColor, color } = getComputedStyle(el);
+        const light = (c: string) =>
+          (c.match(/[\d.]+/g) ?? []).slice(0, 3).reduce((n, v) => n + +v, 0);
+        return light(backgroundColor) < light(color);
+      });
+  const contrast = async () =>
+    (await new AxeBuilder({ page }).withRules(["color-contrast"]).analyze()).violations;
+  expect(await dark()).toBe(true);
+  expect(await contrast()).toEqual([]);
+  await page.evaluate(() => document.documentElement.classList.add("light"));
+  expect(await dark()).toBe(false);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.evaluate(() => (document.documentElement.className = "dark"));
+  expect(await dark()).toBe(true);
+  await page.evaluate(() => (document.documentElement.className = ""));
+  expect(await dark()).toBe(false);
+  expect(await contrast()).toEqual([]);
+
+  // A token set on any ancestor reaches it, as it does the full workspace.
+  await page.evaluate(() => {
+    document.body.style.setProperty("--jali-surface", "rgb(1, 2, 3)");
+    document.body.style.setProperty("--jali-accent", "rgb(4, 5, 6)");
+  });
+  await expect(page.locator(".jali-lite-body").first()).toHaveCSS(
+    "background-color",
+    "rgb(1, 2, 3)",
+  );
+  await expect(page.getByRole("tab", { selected: true }).first()).toHaveCSS(
+    "color",
+    "rgb(4, 5, 6)",
+  );
+});
+
+test("Lite's dividers and selected tab show in forced colours", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium emulates forced colours");
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/lite.html");
+  const [mark, behind] = await page
+    .getByRole("separator")
+    .first()
+    .evaluate((el) => [
+      getComputedStyle(el, "::after").backgroundColor,
+      getComputedStyle(document.body).backgroundColor,
+    ]);
+  expect(mark).not.toBe(behind);
+  await expect(page.getByRole("tab", { selected: true }).first()).toHaveCSS(
+    "text-decoration-line",
+    "underline",
+  );
+});
