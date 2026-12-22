@@ -31,6 +31,7 @@ import type { Feature } from "./features/feature";
 import { warnUnknown } from "./dev-options";
 import type { MessageOverrides } from "./state/messages";
 import type { Settings } from "./state/settings";
+import { SERVER_AREA } from "./tokens";
 
 /** A layout the person can switch to from ⌘K ("Layout: Triage"), and "Reset layout" rebuilds. */
 export interface PresetOptions {
@@ -295,7 +296,7 @@ export function resolveOptions(options: JaliOptions): { env: EnvOptions; store: 
 /**
  * The state a server renders for these options, for hydrating its HTML (`store.beginHydration`): the same options
  * booted as a server boots them, with storage in memory (nothing this device kept), the address read but never
- * written, no system dark theme and the direction given or left to right. Worked out once, when first asked for.
+ * written, no system dark theme, the size given or the server's guess, and the direction given or left to right. Worked out once, when first asked for.
  */
 function serverStateOf(env: EnvOptions, own: StoreOptions): () => UiState {
   let state: UiState | undefined;
@@ -308,6 +309,7 @@ function serverStateOf(env: EnvOptions, own: StoreOptions): () => UiState {
     const quiet = { write() {}, flush() {}, cancel() {}, drop() {} };
     const server = createJaliStore(env, {
       ...own,
+      initial: { area: SERVER_AREA, ...own.initial },
       storage,
       url: undefined,
       sync: reader ? { ...reader, ...quiet } : undefined,

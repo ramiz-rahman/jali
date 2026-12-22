@@ -8,8 +8,8 @@ import { act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { createJali, memoryStorage, pane, row, type StoragePort } from "@jali/core";
 import { storeOf } from "@jali/core/adapter";
-import { JaliRoot, definePane } from "@jali/react";
-import { dock, docks } from "../src/docks/feature";
+import { JaliRoot, JaliView, definePane } from "@jali/react";
+import { dock, docks, useDock } from "../src/docks/feature";
 
 const note = definePane("note", {
   params: { id: Number },
@@ -122,14 +122,63 @@ describe("docks and server rendering", () => {
       const recoverable = vi.fn();
       const errors = vi.spyOn(console, "error").mockImplementation(() => {});
       const client = make(kept);
-      await act(async () => {
-        hydrateRoot(root, <JaliRoot jali={client} />, { onRecoverableError: recoverable });
-      });
+      const page = await act(async () =>
+        hydrateRoot(root, <JaliRoot jali={client} />, { onRecoverableError: recoverable }),
+      );
       expect(recoverable).not.toHaveBeenCalled();
       expect(errors).not.toHaveBeenCalled();
       errors.mockRestore();
       // After hydration, what the device kept: the dock is open again.
       expect(root.querySelector('[data-testid="assistant"]')).not.toBeNull();
+      await act(async () => page.unmount());
+      client.destroy();
+    } finally {
+      restore();
+    }
+  });
+
+  it("hydrates on a phone, where the dock is a sheet, with a button that says where it is", async () => {
+    const phone = () =>
+      createJali({
+        panes: [note, assistant],
+        layout: row(pane(note({ id: 1 }), { id: "n1" }), pane(note({ id: 2 }), { id: "n2" })),
+        features: [docks([dock("assistant", assistant({}), { at: "right", open: true })])],
+        storage: memoryStorage(),
+      });
+    const Button = () => <button type="button">Assistant: {useDock("assistant")?.place}</button>;
+    const app = (jali: ReturnType<typeof phone>) => (
+      <JaliRoot jali={jali}>
+        <Button />
+        <JaliView />
+      </JaliRoot>
+    );
+    const html = renderToString(app(phone()));
+    expect(html).toContain("right</button>");
+
+    const { root, restore } = await browser(html);
+    try {
+      Object.defineProperty(window, "innerWidth", { value: 390, configurable: true });
+      Object.defineProperty(window, "innerHeight", { value: 780, configurable: true });
+      const { hydrateRoot } = await import("react-dom/client");
+      const recoverable = vi.fn();
+      const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+      const client = phone();
+      const page = await act(async () =>
+        hydrateRoot(root, app(client), { onRecoverableError: recoverable }),
+      );
+      expect(recoverable).not.toHaveBeenCalled();
+      expect(errors.mock.calls.map((c) => String(c[0]))).toEqual([]);
+      errors.mockRestore();
+      await act(async () => {
+        storeOf(client).measure({
+          area: { width: 378, height: 768 },
+          dir: "ltr",
+          hinge: undefined,
+        });
+        storeOf(client).measurePage({ width: 378, height: 768 });
+      });
+      expect(root.querySelector("button")!.textContent).toBe("Assistant: sheet");
+      await act(async () => page.unmount());
       client.destroy();
     } finally {
       restore();
