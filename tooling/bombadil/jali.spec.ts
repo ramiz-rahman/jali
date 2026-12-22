@@ -78,7 +78,7 @@ const panes = extract((state): Box[] => {
       w: r.right - r.left,
       h: r.bottom - r.top,
       // `floats()`: over the tiles, by design.
-      floating: !!el.querySelector(':scope > .jali-float-tools[data-floating="true"]'),
+      floating: !!el.querySelector('.jali-act-float[aria-pressed="true"]:not([data-sheet])'),
     };
   };
   return [...state.document.querySelectorAll<HTMLElement>("section[data-pane]")]
@@ -287,11 +287,7 @@ const dragPoints = extract((state) => {
       .filter(shown)
       .map(centre),
     // A floating pane's Move and Resize.
-    floatHandles: [
-      ...state.document.querySelectorAll(
-        '.jali-float-tools[data-floating="true"] button:not(:first-child)',
-      ),
-    ]
+    floatHandles: [...state.document.querySelectorAll(".jali-float-handle")]
       .filter(shown)
       .map(centre),
     // Docks too (#100): a layout pane dropped on a dock, or a dock's header on a pane, is refused.
@@ -393,15 +389,20 @@ export const reloadKeepsAddress = always(
 // ---------------------------------------------------------------- floating panes (#193)
 // Each holds trivially in an app without `floats()`.
 
-/** Every floating pane on screen, unclipped, with the layout it floats in and whether its Dock button can be pressed. */
+/** Every floating pane on screen, unclipped, with the layout it floats in and whether its Dock button can be pressed.
+ *  Its Float button is pressed; on a phone (`data-sheet`) the pane waits as a tile. */
 const floating = extract((state) =>
-  [...state.document.querySelectorAll<HTMLElement>('.jali-float-tools[data-floating="true"]')]
-    .map((tools) => tools.parentElement!)
-    .filter((el) => state.window.getComputedStyle(el).display !== "none")
-    .map((el) => {
+  [
+    ...state.document.querySelectorAll<HTMLElement>(
+      '.jali-act-float[aria-pressed="true"]:not([data-sheet])',
+    ),
+  ]
+    .map((button) => ({ button, el: button.closest<HTMLElement>("section[data-pane]")! }))
+    .filter(({ el }) => state.window.getComputedStyle(el).display !== "none")
+    .map(({ button, el }) => {
       const r = el.getBoundingClientRect();
       const area = el.parentElement!.getBoundingClientRect();
-      const b = el.querySelector(".jali-float-tools button")!.getBoundingClientRect();
+      const b = button.getBoundingClientRect();
       const at = state.document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
       return {
         id: el.dataset.pane!,
