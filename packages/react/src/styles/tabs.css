@@ -16,26 +16,27 @@
   /* The tablist: pinned tabs, which never scroll, then the strip that does. */
   .jali-tablist {
     display: flex;
-    align-items: stretch;
     gap: 2px;
     min-width: 0;
-    flex: 0 1 auto;
     height: 100%;
+  }
+  .jali-tabs,
+  .jali-tabs-pinned {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
   /* When room is short the scrolling tabs give way first, down to about one tab, so the shown tab stays on screen; then
    the pinned tabs, down to about one collapsed tab. Past both, each part scrolls. */
   .jali-tabs-pinned {
-    display: flex;
-    align-items: stretch;
-    gap: 2px;
     flex: 0 0.0001 auto;
     min-width: min(var(--jali-tab-pinned-collapsed, 3rem), 40%);
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-  }
-  .jali-tabs-pinned::-webkit-scrollbar {
-    display: none;
   }
   .jali-tabs-pinned + .jali-tabs:has(> .jali-tab-item) {
     flex: 1 1 auto;
@@ -51,18 +52,7 @@
     border-inline-end: 1px solid var(--jali-border);
   }
   .jali-tabs {
-    display: flex;
-    align-items: stretch;
-    gap: 2px;
-    min-width: 0;
-    flex: 0 1 auto;
     height: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    scrollbar-width: none;
-  }
-  .jali-tabs::-webkit-scrollbar {
-    display: none;
   }
   /* Edge fades: a mask, so it works on any header background (unprefixed in every browser Jali supports). */
   .jali-tabs[data-fade-r] {
@@ -101,8 +91,11 @@
     display: flex;
     flex: none;
   }
-  .jali-tab-space {
+  /* Only the title gives way when a tab is squeezed: its icon keeps its size. */
+  .jali-tab > :not(.jali-tab-label) {
     flex: none;
+  }
+  .jali-tab-space {
     width: 1.5rem;
     margin-inline-start: -2px;
   }
@@ -138,10 +131,6 @@
     color: var(--jali-text);
   }
   /* The shown tab's underline: one per strip, under the tab and its close button as one (tabs/TabIndicator.tsx). */
-  .jali-tabs,
-  .jali-tabs-pinned {
-    position: relative;
-  }
   .jali-tab-indicator {
     position: absolute;
     z-index: 1;

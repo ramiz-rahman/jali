@@ -257,9 +257,15 @@ test.describe("tab overflow and marks", () => {
     // The loop React stops with "Maximum update depth exceeded", which its error boundary turns into a blank pane.
     const loops: string[] = [];
     page.on("console", (m) => {
-      if (/Maximum update depth/.test(m.text())) loops.push(m.text());
+      if (/Maximum update depth|ResizeObserver loop/.test(m.text())) loops.push(m.text());
     });
     page.on("pageerror", (e) => loops.push(e.message));
+    // A strip that corrects its own width in a resize observer: only WebKit reports it as a page error.
+    await page.addInitScript(() =>
+      window.addEventListener("error", (e) => {
+        if (/ResizeObserver loop/.test(e.message)) console.warn(e.message);
+      }),
+    );
     await app.open({ preset: "Ten panes", size: { width: 1280, height: 900 } });
     await page.evaluate(() => {
       const shown = [...document.querySelectorAll<HTMLElement>("section[data-pane]")].filter(
@@ -296,7 +302,9 @@ test.describe("tab overflow and marks", () => {
           worst = Math.max(worst, flips);
         }
         seen.disconnect();
+        // All its room back at once, as when the pane beside it closes.
         style.remove();
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
         return worst;
       }, tabStyle);
     // Tabs drawn narrower than the button: giving the button's room back overstated the strip's, so the button went,
