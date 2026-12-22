@@ -40,9 +40,10 @@
   "ignoreBinaries": ["cwebp", "vips"],
   // The theming guide's Tailwind sample shows an app's `@import "tailwindcss"`; the docs don't build it. Bombadil's spec
   // imports its package, which tooling/bombadil.mjs fetches when it runs rather than every install carrying 46 MB.
+  // The Next.js samples import `next`, which the docs don't install (apps/docs/src/samples/next.d.ts).
   // The sandbox bundles this npm alias separately. Fallow reports it unused despite
   // the direct imports in apps/playground/src/preview.ts.
-  "ignoreDependencies": ["tailwindcss", "@antithesishq/bombadil", "jali-release"],
+  "ignoreDependencies": ["tailwindcss", "@antithesishq/bombadil", "jali-release", "next"],
   // agent-docs.mjs loads the docs' site modules through Vite's server, by their path from the docs root.
   "ignoreUnresolvedImports": ["/src/site/**"],
   // The rules that hold the packages' layering by import name: core never imports React.
