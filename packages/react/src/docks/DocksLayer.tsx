@@ -529,6 +529,26 @@ function warnScriptHeader(cache: ChromeCache, w: number, from: number, to: numbe
   }
 }
 
+/** Without `docks.css` the frame takes no height, and the panes collapse with nothing to say why. */
+function warnNoStyles(frameEl: HTMLElement): void {
+  try {
+    if (
+      process.env.NODE_ENV !== "production" &&
+      frameEl.clientWidth > 0 &&
+      getComputedStyle(frameEl).position === "static"
+    )
+      console.warn(
+        devMessage(
+          "J108",
+          'docks have no styles, so the panes collapse. Add import "jali-layout/docks.css" beside "jali-layout/styles.css"',
+        ),
+        frameEl,
+      );
+  } catch {
+    /* no `process`: production */
+  }
+}
+
 /**
  * Sync the per-width chrome height cache: clear it on an item, rail or direction change, or when the live height at
  * a known width changed. Returns that change in px (0: none), or `null` for a new context.
@@ -820,6 +840,7 @@ function usePageArea(
       measureFrame(store, el, isPage, cache);
     };
     measure();
+    warnNoStyles(el);
     const stop = observeAll(watchedElements(el, isPage), (entries) => {
       // If the layout effect just measured this commit and neither the frame nor the chrome actually changed, skip the echo.
       if (cache.skipRo) {

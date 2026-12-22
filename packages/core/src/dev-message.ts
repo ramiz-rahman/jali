@@ -49,7 +49,9 @@ export type DevCode =
   /** Two instances with one name. */
   | "J106"
   /** A curated page's Header got shorter right after docks gave it room, as a Header sized in script does. */
-  | "J107";
+  | "J107"
+  /** Docks without `docks.css`. */
+  | "J108";
 
 /** Where each code is explained. */
 const TROUBLESHOOTING = "https://jali.ramizrahman.com/guides/troubleshooting";
