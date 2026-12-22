@@ -42,21 +42,21 @@ A feature given again takes the earlier one's place, so `[...defaultFeatures(), 
 
 ### Every feature
 
-Each row shows the extra JavaScript a feature adds to an app with one kind of pane and no optional features. We measured minified production builds with gzip using `pnpm size` on 22 December 2026 at development revision `90ac8a07`. Features can share code, so their individual sizes need not add up to the combined size.
+Each row shows the extra JavaScript a feature adds to an app with one kind of pane and no optional features. We measured minified production builds with gzip using `pnpm size` for 0.4.0 on 23 December 2026. Features can share code, so their individual sizes need not add up to the combined size.
 
 | Feature | Import | What the person gets | Extra JS (gzip) | In `defaultFeatures()` |
 |---|---|---|---|---|
 | `urlSync()` | `jali-layout/url` | The layout in the address: links reopen it, Back and Forward step through it, a reload keeps it | 4.6 KiB | Yes |
 | `palette()` | `jali-layout/palette` | The ⌘K command palette | 1.5 KiB | Yes |
-| `settings()` | `jali-layout/settings` | The settings panel: theme, centre drop, pane cap, keys | 1.3 KiB | Yes |
-| `chooser()` | `jali-layout/chooser` | "Add to tabs of…", and `jali.dialogs.choose` for your own commands | 1.8 KiB | Yes |
+| `settings()` | `jali-layout/settings` | The settings panel: theme, centre drop, pane cap, keys | 1.4 KiB | Yes |
+| `chooser()` | `jali-layout/chooser` | "Add to tabs of…", and `jali.dialogs.choose` for your own commands | 1.9 KiB | Yes |
 | `pressed()` | `jali-layout/pressed` | `data-pressed` on Jali's controls while they are held, for a theme that draws it | 0.6 KiB | Yes |
-| `rename({ run })` | `jali-layout/rename` | Renaming a pane in place: double-click or F2 on a tab | 0.7 KiB | No: it needs your `run` |
+| `rename({ run })` | `jali-layout/rename` | Renaming a pane in place: double-click or F2 on a tab | 0.8 KiB | No: it needs your `run` |
 | `popOut()` | `jali-layout/pop-out` | A window per pane | 1.5 KiB | No |
 | `docks(…)` | `jali-layout/docks` | One docked pane | 13.1 KiB | No |
-| `defaultFeatures()` | `jali-layout/features` | The first five together | 9.0 KiB | |
+| `defaultFeatures()` | `jali-layout/features` | The first five together | 8.9 KiB | |
 
-A curated page adds about 7.5 KiB of gzipped JavaScript. Make one with `definePage` from `jali-layout/page` and pass it as `createJali({ page })`. Apps without a curated page skip that code.
+A curated page adds about 7.6 KiB of gzipped JavaScript. Make one with `definePage` from `jali-layout/page` and pass it as `createJali({ page })`. Apps without a curated page skip that code.
 
 See [What it costs](../get-started/why-jali.md#what-it-costs) for whole examples, including styles.
 
