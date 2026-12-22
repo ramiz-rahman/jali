@@ -6,7 +6,7 @@
  */
 export function ownStyles(): void {
   for (const el of document.querySelectorAll<HTMLElement>(
-    "[class^=jali-],[data-jali],[data-jali-layer],[data-jali-overlays]",
+    ":is([class^=jali-],[data-jali],[data-jali-layer],[data-jali-overlays])[style]",
   ))
     if (!el.style.length) el.style.cssText = el.getAttribute("style")!;
 }
