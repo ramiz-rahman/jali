@@ -61,6 +61,8 @@ const SECTIONS = [
     match: (p: string) => p.startsWith("/reference"),
   },
   { title: "Examples", href: "/examples", match: (p: string) => p.startsWith("/examples") },
+  // An app of its own beside the site, so never the page being read.
+  { title: "Playground", href: "/apps/playground/", match: () => false },
 ];
 
 /** `frame`: the edges the bar keeps to, the docs' columns or (on the landing) the full window. */
