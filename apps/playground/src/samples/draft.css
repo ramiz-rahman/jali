@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light dark;
+}
+.note {
+  max-width: 480px;
+  margin: auto;
+  padding: clamp(18px, 5vw, 40px);
+}
+.note label {
+  font:
+    32px Georgia,
+    serif;
+}
+.note textarea {
+  margin: 18px 0;
+  width: 100%;
+  height: 48vh;
+  resize: none;
+  display: block;
+  border: 0;
+  border-radius: 4px;
+  background: repeating-linear-gradient(transparent 0 31px, var(--jali-border) 31px 32px);
+  font:
+    16px/32px Georgia,
+    serif;
+  color: inherit;
+}
+.note button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: var(--jali-accent);
+  color: var(--jali-on-accent);
+  font: 600 14px system-ui;
+}

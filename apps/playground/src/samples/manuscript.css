@@ -1,0 +1,84 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  box-sizing: border-box;
+  max-width: 520px;
+  margin: auto;
+  padding: clamp(18px, 4vw, 36px);
+}
+.page svg {
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+.page small {
+  font: 650 10px/1.5 system-ui;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--jali-accent);
+}
+.page h1 {
+  margin: 9px 0 16px;
+  font:
+    32px/1.06 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.byline {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--jali-border);
+  font: 550 13px system-ui;
+}
+.byline b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--jali-accent-soft);
+  color: var(--jali-accent);
+  font-size: 10px;
+}
+.page:has(svg) b {
+  color: #803620;
+  background: #ffddc6;
+}
+.byline span {
+  color: var(--muted);
+  font-weight: 400;
+}
+.page blockquote {
+  margin: 20px 0 0;
+  padding: 16px;
+  border-radius: 0 8px 8px 0;
+  background: var(--jali-accent-soft);
+  border-left: 3px solid var(--jali-accent);
+  font:
+    italic 18px/1.5 Georgia,
+    serif;
+}
+.page textarea {
+  flex: 1;
+  min-height: 16em;
+  margin: 12px -6px 0;
+  padding: 6px;
+  border: none;
+  border-radius: 5px;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font:
+    16px/1.7 Georgia,
+    serif;
+  caret-color: var(--jali-accent);
+}
+.page textarea:focus-visible {
+  outline: 2px solid var(--jali-accent);
+}
+.action {
+  margin: 16px 0 0 18px;
+}

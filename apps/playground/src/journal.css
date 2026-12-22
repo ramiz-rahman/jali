@@ -1,0 +1,82 @@
+body {
+  margin: 0;
+  font:
+    15px/1.6 system-ui,
+    sans-serif;
+}
+#root {
+  display: grid;
+  height: 100dvh;
+}
+.jali-pane {
+  background: light-dark(#f5f5f9, #202330);
+  color: light-dark(#192343, #f4f4ff);
+}
+article {
+  max-width: 400px;
+  margin: clamp(12px, 6vh, 64px) auto;
+  padding: 0 20px;
+}
+article svg {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+article[data-id="2"] svg {
+  filter: hue-rotate(-50deg);
+}
+article[data-id="3"] svg {
+  filter: hue-rotate(38deg);
+}
+small {
+  color: light-dark(#545fa1, #abb9ff);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font: 600 11px system-ui;
+}
+h1 {
+  margin: 8px 0;
+  font:
+    42px/1.12 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+p {
+  color: light-dark(#525971, #c8ccde);
+  margin: 12px 0 24px;
+  max-width: 36ch;
+  text-wrap: pretty;
+}
+article button {
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #343f99;
+  color: white;
+  cursor: pointer;
+  font: 600 14px system-ui;
+}
+article button:hover {
+  background: #222d81;
+}
+article button span {
+  margin-left: 8px;
+}
+
+@media (max-height: 590px) {
+  article {
+    margin-block: 16px;
+  }
+  article svg {
+    max-height: 32vh;
+    object-fit: cover;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 34px;
+  }
+  p {
+    margin: 6px 0 16px;
+  }
+}

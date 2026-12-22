@@ -1,0 +1,58 @@
+/* A stack of sheets above the action for each note. */
+.note {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  text-align: center;
+  min-height: 85vh;
+}
+.note::before {
+  content: "";
+  margin-bottom: 22px;
+  width: 76px;
+  height: 92px;
+  border: 1px solid var(--jali-border);
+  border-radius: 9px;
+  background:
+    linear-gradient(#6978de 0 0) 14px 18px / 26px 5px no-repeat,
+    repeating-linear-gradient(#9fa9de 0 2px, transparent 2px 11px) 14px 36px / 46px 35px no-repeat,
+    #f7f8ff;
+  transform: rotate(6deg);
+  box-shadow:
+    -6px 5px #d2d7ff,
+    -12px 10px #9099df;
+}
+.note button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 18px;
+  font: 600 14px system-ui;
+  color: white;
+  background: #454fc2;
+  cursor: pointer;
+}
+.note button:hover {
+  background: #353d9a;
+}
+
+.note h1 {
+  font:
+    32px Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.note p {
+  color: var(--jali-text-muted);
+  max-width: 32ch;
+  margin: 0 0 12px;
+  font: 14px/1.8 system-ui;
+}
+.note kbd {
+  font: 12px monospace;
+  white-space: nowrap;
+  padding: 2px 5px;
+  border: 1px solid var(--jali-border);
+  border-radius: 5px;
+}
