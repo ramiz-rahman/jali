@@ -11,7 +11,7 @@ import { can as gate } from "../actions";
 import { installKeyboard } from "../commands/keyboard";
 import { listen } from "../dom/listen";
 import { trackInput } from "../dom/input";
-import { spacingVars } from "../tokens";
+import { applyTokens } from "../tokens";
 import type { AdapterParts, Feature } from "./feature";
 
 /** How an adapter pops a pane of an instance out, and brings it back. */
@@ -86,61 +86,35 @@ interface Session {
 
 type Slot = Map<NodeId, { session?: Session }>;
 
-/** A sheet's rules as text, its addresses in full: they are relative to the sheet, and the text goes in a document
- *  that has another address. Throws for a cross-origin sheet, whose rules the page may not read. */
-function rulesOf(sheet: CSSStyleSheet, from: Document) {
-  const css = Array.from(sheet.cssRules, (r) => r.cssText).join("\n");
-  return css.replace(/url\((["']?)(?!#|data:)(.*?)\1\)/g, (as, _quote, url: string) => {
+/** A sheet's rules as text, for a document at another address: imported sheets in place, and each `url()` in full, since
+ *  it is relative to its own sheet. Throws for a cross-origin sheet, whose rules the page may not read. */
+function rulesOf(sheet: CSSStyleSheet): string {
+  const base = sheet.href ?? document.baseURI;
+  return Array.from(sheet.cssRules, (rule) => {
+    const { styleSheet, layerName } = rule as CSSImportRule;
+    if (!styleSheet) return rule.cssText;
+    const css = rulesOf(styleSheet);
+    return layerName == null ? css : `@layer ${layerName}{${css}}`;
+  })
+    .join("")
+    .replace(/url\("(?!#)(.*?)"\)/g, (as, url: string) =>
+      URL.canParse(url, base) ? `url("${new URL(url, base)}")` : as,
+    );
+}
+
+/** Every style the page has, into the floating window's document, so the pane looks the same there. As sheets made from
+ *  script: the window has the page's content policy, and a strict `style-src` blocks a `<style>`. */
+function copyStyles(to: Document) {
+  for (const sheet of [...document.styleSheets, ...(document.adoptedStyleSheets ?? [])]) {
+    const { href, media } = sheet;
     try {
-      return `url("${new URL(url, sheet.href ?? from.baseURI).href}")`;
+      const copy = new to.defaultView!.CSSStyleSheet({ media });
+      copy.replaceSync(rulesOf(sheet));
+      to.adoptedStyleSheets.push(copy);
     } catch {
-      return as;
+      if (href)
+        to.head.append(Object.assign(to.createElement("link"), { rel: "stylesheet", href, media }));
     }
-  });
-}
-
-/** Puts `css` in `to` as a `<style>`; false when a strict `style-src`, which the window has from the page, blocks it. */
-function addStyle(to: Document, css: string, media: string) {
-  const el = to.createElement("style");
-  el.textContent = css;
-  el.media = media;
-  to.head.append(el);
-  if (!el.sheet) el.remove();
-  return !!el.sheet;
-}
-
-/** The same as a sheet a script makes, which such a policy allows. */
-function adoptStyle(to: Document, css: string, media: string) {
-  const sheet = new to.defaultView!.CSSStyleSheet({ media });
-  sheet.replaceSync(css);
-  to.adoptedStyleSheets.push(sheet);
-}
-
-/** Every style the page has, into the floating window's document, so the pane looks the same there: each sheet's
- *  rules, or a link to it when it is cross-origin. */
-function copyStyles(from: Document, to: Document) {
-  let add: (css: string, media: string) => void = (css, media) => {
-    if (addStyle(to, css, media)) return;
-    // Blocked, and each try says so in the console: the rest go straight the other way.
-    add = (...style) => adoptStyle(to, ...style);
-    add(css, media);
-  };
-  for (const sheet of [...from.styleSheets, ...(from.adoptedStyleSheets ?? [])]) {
-    let css: string;
-    try {
-      css = rulesOf(sheet, from);
-    } catch {
-      if (sheet.href)
-        to.head.append(
-          Object.assign(to.createElement("link"), {
-            rel: "stylesheet",
-            href: sheet.href,
-            media: sheet.media.mediaText,
-          }),
-        );
-      continue;
-    }
-    add(css, sheet.media.mediaText);
   }
 }
 
@@ -156,18 +130,8 @@ const put = (on: Element, name: string, value: string | null | undefined) => {
 
 /** The window's <html> takes the page's copied attributes, and drops the ones the page no longer has. */
 function syncHtml(html: HTMLElement, page: HTMLElement) {
-  for (const a of Array.from(html.attributes))
-    if (a.name !== "style" && !(copied(a.name) && page.hasAttribute(a.name)))
-      html.removeAttribute(a.name);
-  for (const a of page.attributes) if (copied(a.name)) put(html, a.name, a.value);
-}
-
-/** The instance root's spacing and --jali-* tokens. */
-function tokensOf(store: JaliStore, el: HTMLElement) {
-  const vars: Record<string, string> = { ...spacingVars(store.env.spacing) };
-  for (const k of el.style ?? [])
-    if (k.startsWith("--jali-")) vars[k] = el.style.getPropertyValue(k);
-  return vars;
+  for (const { name } of [...html.attributes, ...page.attributes])
+    if (copied(name)) put(html, name, page.getAttribute(name));
 }
 
 /** The page's zoom, which the browser's ⌘+ doesn't carry over to the window. */
@@ -278,7 +242,7 @@ export function createPopOutWindow(
   function attach(store: JaliStore, pane: NodeId, win: Window): Session {
     const doc = win.document;
     const html = doc.documentElement;
-    copyStyles(document, doc);
+    copyStyles(doc);
     const root = markup.root(doc);
     doc.body.append(root);
 
@@ -290,7 +254,9 @@ export function createPopOutWindow(
     const appearance = () => {
       sync();
       root.style.cssText = "";
-      for (const [k, v] of Object.entries(tokensOf(store, rootEl))) root.style.setProperty(k, v);
+      applyTokens(root, store.env.spacing);
+      for (const k of rootEl.style ?? [])
+        if (k.startsWith("--jali-")) root.style.setProperty(k, rootEl.style.getPropertyValue(k));
     };
     const sync = () => {
       syncHtml(html, page);
