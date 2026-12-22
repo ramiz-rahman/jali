@@ -86,20 +86,15 @@ const checkAll = (w: Walk, path: string, v: Rec, checks: readonly Check[]) => {
 
 /** The node itself, before what it holds: `undefined` when the walk goes no further into it. */
 function nodeAt(w: Walk, value: unknown, path: string, depth: number): Rec | undefined {
-  if (w.limits && (++w.count > MAX_NODES || depth > MAX_DEPTH)) {
+  if (w.limits && (++w.count > MAX_NODES || depth > MAX_DEPTH))
     w.error(path, "tree is too large or deep");
-    return undefined;
+  else if (!record(value)) w.error(path, "expected a node");
+  else if (w.seen.has(value)) w.error(path, "cyclic or shared node");
+  else {
+    w.seen.add(value);
+    return value;
   }
-  if (!record(value)) {
-    w.error(path, "expected a node");
-    return undefined;
-  }
-  if (w.seen.has(value)) {
-    w.error(path, "cyclic or shared node");
-    return undefined;
-  }
-  w.seen.add(value);
-  return value;
+  return undefined;
 }
 
 function checkId(w: Walk, path: string, id: unknown): void {

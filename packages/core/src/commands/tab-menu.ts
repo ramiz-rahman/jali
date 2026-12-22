@@ -132,7 +132,7 @@ function closeItems(u: Menu): PaneMenuItem[] {
         u,
         can(store, "closeTabs", id, which),
         {
-          id: which === "others" ? "close-others" : "close-after",
+          id: `close-${which}`,
           title: which === "others" ? t.closeOtherTabs : t.closeTabsAfter(u.rtl ? "left" : "right"),
           run: () => void store.run("closeTabs", id, which),
         },
@@ -158,7 +158,7 @@ function moveItems(u: Menu): PaneMenuItem[] {
       u,
       can(store, "moveTabToward", side, id),
       {
-        id: side === "left" ? "move-left" : "move-right",
+        id: `move-${side}`,
         title: t.moveTab(side),
         keys: u.keys(`tab.move.${side}`),
         run: () => void a.moveTabToward(side, id),
@@ -171,20 +171,21 @@ function moveItems(u: Menu): PaneMenuItem[] {
 
 /** Splitting beside it: right, or down. */
 function splitItems(u: Menu): void {
-  for (const dir of ["right", "bottom"] as const) {
-    const right = dir === "right";
+  for (const [dir, to, title] of [
+    ["right", "right", u.t.splitRight],
+    ["bottom", "down", u.t.splitDown],
+  ] as const)
     offer(
       u,
       can(u.store, "split", u.id, dir),
       {
-        id: right ? "split-right" : "split-down",
-        title: right ? u.t.splitRight : u.t.splitDown,
-        keys: u.keys(right ? "pane.split.right" : "pane.split.down"),
+        id: `split-${to}`,
+        title,
+        keys: u.keys(`pane.split.${to}`),
         run: () => void u.a.split(u.id, dir),
       },
       leftOut,
     );
-  }
 }
 
 /** Where the pane is: out of its row, split, maximised, full screen, tucked. */
