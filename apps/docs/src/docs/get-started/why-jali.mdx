@@ -1,95 +1,86 @@
 ---
 title: Why Jali
-summary: Compare layout libraries by how they handle narrow screens, links, keyboard controls and bundle size.
+summary: Decide whether your app needs an adaptive workspace, a docking layout or a simple splitter.
 ---
 
-Choose Jali if people need to keep several records open as the window changes size. If you only need a resizable split, start with a smaller library.
+**Choose Jali when people need to open related views without losing their place.** A support agent can open an order beside a list, then pull up an earlier order to compare the two. On a wide screen, all three panes fit side by side. On a phone, the agent can switch between them.
 
-We checked the Workspace and dockview entries on 18 December 2026. Other entries reflect the project documentation we reviewed on 22 November 2026. “Not stated” means the docs we read did not cover it.
+If your app only needs a draggable divider between two fixed panels, a [simple splitter](/compare/react-resizable-panels) is a smaller starting point.
+
+[Try the order demo](/#follow) · [Check bundle sizes](#what-it-costs) · [Migrate an existing app](/migrate)
 
 ## What Jali is built around
 
-Most layout libraries give people a docking surface: drag tabs and groups anywhere, and save the result. Jali starts from a different question: **what should the app show when there isn't room for everything?**
+You define a pane once. Its **kind** tells Jali what to render. Its **parameters** identify the record. For example, `order({ id: 1048 })` identifies one order wherever it appears in the workspace.
 
-- **Fold, never squeeze.** Each kind of pane declares its minimum width and height. When the window is too small, Jali folds panes into tabs of their neighbours, in an order that protects the pane you are working in. When room returns, they come back to their exact place. See [How a layout fits](/learn/fitting).
-- **Panes show objects.** A pane is a kind plus params (`order({ id: 7 })`), not a component instance. That is what makes a layout fit in a link, lets a detail follow a list's selection, and lets one object have one pane.
-- **The address is the layout.** With `urlSync()`, a link reopens the same panes in the same places, and Back and Forward step through deliberate changes. See [Keep the layout in the URL](/guides/url-and-routers).
-- **Typed refusals.** Every action returns what happened, or why it didn't (`{ ok: false, reason: "unsaved" }`). Nothing throws at a person's click.
-- **A framework-free core.** The layout, fitting, actions and keys are plain TypeScript with no dependencies. React is one adapter.
-
-## Compare the same app
-
-[See the measured cost of two editors](/compare/benchmarks), download the data or run the test yourself. For code and trade-offs, compare Jali with [Dockview](/compare/dockview), [React Resizable Panels](/compare/react-resizable-panels), [FlexLayout](/compare/flexlayout), [Golden Layout](/compare/golden-layout) or [React Mosaic](/compare/react-mosaic).
-
-## At a glance
-
-| | Jali | dockview | FlexLayout | react-mosaic | Golden Layout | react-resizable-panels Workspace |
-| --- | --- | --- | --- | --- | --- | --- |
-| Frameworks | React (core has none) | React, Vue, Angular, plain TS | React | React | Plain JS; guides for React and Angular | React |
-| Runtime dependencies | None | "Zero dependencies" | "only dependency is React" | Built on react-dnd | Not stated | Not stated |
-| Licence | Apache-2.0 | MIT (an enterprise add-on is commercial) | MIT | Apache-2.0 | MIT | MIT |
-| Splits and tabs | Rows, columns, tab stacks | Grids, split views, tab groups | Rows, tabsets, borders | N-ary splits, tabs | Not stated in the README | Groups, panels and tabsets in `Workspace` |
-| Drag to rearrange | Yes | Yes | Yes | Yes | Yes | Drag tabs and tabsets |
-| Floating panels | Panes and docks (unreleased) | Floating groups | Floating panels | Not stated | Not stated | Floating tabsets |
-| Pop out to a window | Multiple panes (development) | Popout windows | Popout windows | Not stated | Native popout windows | `usePopoutWindows` |
-| Save and restore | Layout JSON, the URL, presets | Serialisation | `toJson` / `fromJson` | Controlled tree value | Load and save layouts | `defaultLayout`, `getLayout` |
-| Too little room | Panes fold into tabs and return | Not stated | Tab overflow menu | Not stated | Not stated | Min and max sizes; panels can collapse |
-| Layout in the URL | Yes, with `urlSync()` | Not stated | Not stated | Not stated | Not stated | Not stated |
-| Keyboard and ARIA | Keyboard shortcuts and accessible dividers, tabs and dialogs | Keyboard docking in Enterprise | ARIA roles, configurable keymap | Not stated | Not stated | Keyboard tab moves and announcements |
-
-Dockview offers layout history, keyboard docking and auto-hide edge groups in [Enterprise](https://dockview.dev/docs/overview/licence/). Jali includes undo and keyboard moves in its open-source package.
-
-Sources include [dockview](https://dockview.dev/), [FlexLayout](https://github.com/caplin/FlexLayout), [react-mosaic](https://github.com/nomcopter/react-mosaic), [Golden Layout](https://github.com/golden-layout/golden-layout), [react-resizable-panels](https://github.com/bvaughn/react-resizable-panels).
-
-## When another library is the better choice
-
-- **Choose dockview** for an IDE-style docking surface with floating groups, or if your app is built with Vue or Angular.
-- **Choose FlexLayout** for a React docking layout with border panels around the edges and tabs that pop out into floating panels.
-- **Choose react-mosaic** for a tiling window manager in React where you want to own the tree as controlled state.
-- **Choose Golden Layout** for a framework-free layout manager with native popout windows.
-- **Choose react-resizable-panels** for resizable splits with `Group` or a tree of splits and tabsets with `Workspace`.
+That gives you a choice when someone clicks a new row. Let the detail pane [follow the selection](/learn/following), or let the person choose **Keep** and open the next order beside it. The same React component handles both orders.
 
 ## When Jali is the better choice
 
-- People open records from other records, and the layout must stay usable as they do: on a laptop, on a large screen, and on a phone.
-- A link should reopen exactly what someone was looking at, and Back should undo a layout change.
-- A detail pane should follow the selection in a list.
-- You want keyboard access, screen reader announcements and focus handling done for you, and checked by tests.
-- You want to ship only the features you use, and test layouts without a browser (`jali-layout/testing`).
+| What people need | What you provide |
+| --- | --- |
+| Keep working as the window narrows | Set a minimum size for each pane. Jali [folds panes into tabs](/learn/fitting) and restores them when space returns. |
+| Send a colleague the same view | Enable [`urlSync()`](/guides/url-and-routers). The link identifies the open records. Your app loads the data and checks access. |
+| Move between panes without a mouse | Give panes clear titles. Jali handles [F6 navigation, keyboard resizing and announcements](/learn/accessibility). |
+| Avoid losing an edit | [Report a draft as unsaved](/recipes/preserve-state). Jali asks before a change would discard it. Your app decides how to save it. |
+
+The layout engine is dependency-free TypeScript. You can [test opening, closing and folding](/guides/testing) without rendering a React component.
+
+## When another library is the better choice
+
+Start with the interaction your app depends on. Each comparison shows the same two editors in both libraries.
+
+| If you need… | Compare |
+| --- | --- |
+| A fixed sidebar and content area with a draggable divider | [React Resizable Panels](/compare/react-resizable-panels) |
+| Precise placement relative to named editor groups | [Dockview](/compare/dockview) |
+| A saved model of tabsets and border panels | [FlexLayout](/compare/flexlayout) |
+| A docking manager that hosts existing DOM widgets | [Golden Layout](/compare/golden-layout) |
+| A tiling tree managed by your own React state | [React Mosaic](/compare/react-mosaic) |
+
+## Compare the same app
+
+In our [two-editor benchmark](/compare/benchmarks), **Jali 0.3.1 added 101.5 KiB** above a plain React app. React Resizable Panels’ `Group` added 17.7 KiB. Jali also used the most main-thread time during window resizing in that test.
+
+The benchmark measures a fixed split. To see what the extra code does, [open Data Studio](/apps/data-studio/?preset=launch-chain), select a launch and narrow the window. Watch how the launch list, selected launch and rocket share the space.
 
 ## What it costs
 
-These measurements use the development branch. **Unreleased** features include Lite, floating panes and floating docks.
+These measurements use the **development branch**. Lite and CompactRoot are absent from 0.3.1. The examples below have different controls and styles from the published benchmark.
 
-For a list, a detail pane and two editor tabs, [Lite](/get-started/quickstart#fixed-panes-with-lite) ships **11.4 KiB of JavaScript** and **0.7 KiB of CSS**. The panes are fixed. People can switch tabs and resize splits. Lite remembers sizes and tab choices on this device.
+| Choose | Use it when | Gzipped JS + CSS |
+| --- | --- | ---: |
+| [LiteRoot](/get-started/quickstart#fixed-panes-with-lite) | The set of panes is fixed. People resize splits and switch tabs. | 12.5 KiB |
+| [CompactRoot](/apps/data-studio/compact.html) | You want a pane switcher and supply your own controls to open and close editors. | 59.8 KiB |
+| [JaliRoot](/get-started/quickstart) | You want headers, menus, draggable dividers and drag-and-drop rearrangement. | 100.7 KiB |
 
-[Compact editors](/apps/data-studio/compact.html) uses the full `createJali` instance with `persistLayout()` and the unreleased `CompactRoot` renderer. It ships **59.1 KiB of JavaScript** and **0.4 KiB of CSS**. People can switch panes in a toolbar. The app supplies controls to open and close editors.
+The CompactRoot and JaliRoot examples both use `persistLayout()`. The [installation guide](/get-started/installation#bundle-size) also measures JaliRoot with no optional features and with `defaultFeatures()`.
 
-The same arrangement with `JaliRoot` and `persistLayout()` ships **90.9 KiB of JavaScript** and **6.6 KiB of CSS**. Choose it for built-in headers, menus, draggable dividers and drag-and-drop rearrangement.
+## At a glance
 
-The React parts column counts Jali’s adapter. React itself, React DOM and the app’s own code are excluded.
+These are gzipped sizes. The adapter column counts Jali’s React bindings. The figures exclude React, React DOM and app code.
 
-| What the app uses | Core | React parts | Styles |
+| What the app uses | Core | Adapter | Styles |
 | --- | --- | --- | --- |
-| Fixed panes with `LiteRoot` | 8.4 KiB | 3.1 KiB | 0.7 KiB |
-| One kind of pane, no optional features | 63.6 KiB | 26.8 KiB | 6.6 KiB |
-| Three panes with editor tabs, `CompactRoot` and `persistLayout()` | 58.1 KiB | 1.0 KiB | 0.4 KiB |
-| Three panes with editor tabs, `JaliRoot` and `persistLayout()` | 64.0 KiB | 26.8 KiB | 6.6 KiB |
-| One kind of pane with `defaultFeatures()` | 69.9 KiB | 29.4 KiB | 7.4 KiB |
-| An instance without React | 57.4 KiB | | |
-| Layout builders, open, close, fit and serialisation | 12.1 KiB | | |
+| Fixed panes with `LiteRoot` | 8.8 KiB | 3.0 KiB | 0.7 KiB |
+| One kind of pane, no optional features | 64.5 KiB | 29.2 KiB | 6.7 KiB |
+| Three panes with editor tabs, `CompactRoot` and `persistLayout()` | 58.5 KiB | 1.0 KiB | 0.4 KiB |
+| Three panes with editor tabs, `JaliRoot` and `persistLayout()` | 64.9 KiB | 29.2 KiB | 6.7 KiB |
+| One kind of pane with `defaultFeatures()` | 70.8 KiB | 31.8 KiB | 7.4 KiB |
+| An instance without React | 57.6 KiB | | |
+| Layout builders, open, close, fit and serialisation | 12.3 KiB | | |
 
-We ran `pnpm size` on 19 December 2026 at revision `9b6e69cd`. It minifies production builds and measures each part with gzip. Figures are rounded separately (1 KiB is 1,024 bytes). See [Features](/guides/your-app#choose-features) for the cost of each option.
+We ran `pnpm size` on 22 December 2026 at revision `90ac8a07`. It minifies production builds and measures each part with gzip. Figures are rounded separately (1 KiB is 1,024 bytes). See [Features](/guides/your-app#choose-features) for the cost of each option.
 
 ## Before you choose
 
 ### Does it work with server rendering and Next.js?
 
-Yes. `jali-layout/react` is marked `"use client"`. Jali measures its box to fit its panes, so on a page a server renders it mounts in the browser, in `<ClientOnly>`; it can also render on the server and hydrate without a mismatch when both sides get the same inputs. See [Server rendering](/get-started/installation#server-rendering-next-astro-remix).
+Yes. In Next.js, create the workspace in a client component. Wrap it in `<ClientOnly>` to wait for the browser to measure the available space. To include pane content in the server HTML, [give the first render matching inputs on both sides](/get-started/installation#server-rendering-next-astro-remix).
 
 ### Does it work with Vue, Svelte or Solid?
 
-Not yet. The core (`jali-layout`) has no framework, and `jali-layout/adapter` holds what an adapter needs, but only the React adapter exists.
+React has a dedicated adapter. On the development branch, [Field notes](/examples/data-studio#panes-without-a-framework) shows how to register `<jali-workspace>` with `defineWorkspaceElement()` from `jali-layout/vanilla`. You can use that custom element in other frameworks. It is absent from 0.3.1.
 
 ### Does it work with React Native?
 
@@ -101,4 +92,4 @@ Layout panes tile in rows, columns and tabs. In development, add `floats()` to m
 
 ### Which versions are stable?
 
-Jali hasn't reached 1.0 yet. The public entries (`jali-layout`, `jali-layout/react`, the feature entries, `jali-layout/page` and `jali-layout/testing`) are the API being stabilised for 1.0. `jali-layout/adapter`, for framework adapters, is outside that promise: it may change in any minor version.
+Jali is pre-1.0. The public core, React, feature, page and testing APIs are being stabilised. The `jali-layout/adapter` entry for framework authors can change in any minor release. [Check your installed version](/get-started/upgrading) before using an example from the development branch.
