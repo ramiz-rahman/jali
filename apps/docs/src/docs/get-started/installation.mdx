@@ -3,8 +3,6 @@ title: Installation
 summary: Add Jali to an existing React app and configure styles, TypeScript and server rendering.
 ---
 
-**Unreleased**. The compact, Lite, vanilla, docks and floats entries require the development branch. They are absent from 0.3.1. [Check your version](/get-started/upgrading).
-
 import panes from "../../samples/get-started/installation/panes.tsx?raw";
 import page from "../../samples/get-started/installation/page.tsx?raw";
 
@@ -19,7 +17,7 @@ That is the only package. It holds the framework-free core (`jali-layout`), the 
 - **TypeScript:** optional. The types ship in the package. Jali's own code is checked with `strict`.
 - **Dependencies:** none at run time.
 
-Coming from an older release? [Upgrading to 0.3](/get-started/upgrading) lists what changed.
+**Unreleased**. The compact, Lite, vanilla, docks and floats entries require the development branch. They are absent from 0.3.1. [Check your version and prepare for 0.4.0](/get-started/upgrading).
 
 ## Add the styles
 
@@ -136,15 +134,15 @@ Then `useJali().actions.openBeside` takes refs of your kinds only, and `jali.on(
 
 ## Bundle size
 
-Production bundle sizes (gzipped KiB, excluding React and app code), measured by `pnpm size`:
+We measured production builds of development revision `90ac8a07` with `pnpm size` on 22 December 2026. Sizes exclude React and app code. Each column is rounded independently.
 
 | Entry point | JS (gzip) | CSS (gzip) | Total | What it includes |
 | --- | ---: | ---: | ---: | --- |
-| `jali-layout/lite` + `lite.css` | 11.6 KiB | 0.7 KiB | **12.2 KiB** | Splits, tabs, keyboard resize and saved sizes |
+| `jali-layout/lite` + `lite.css` | 11.8 KiB | 0.7 KiB | **12.5 KiB** | Splits, tabs, keyboard resize and saved sizes |
 | `jali-layout/compact` + `compact.css` | 59.5 KiB | 0.4 KiB | **59.8 KiB** | Full core instance and action API with a minimal switcher |
-| `jali-layout` + `jali-layout/react` + `base.css` | 92.9 KiB | 6.6 KiB | **99.6 KiB** | Adaptive tiling, tabs, fitting, phone mode, undo, follow, peek, keyboard and a11y |
-| + `defaultFeatures()` + `dialogs.css` | 101.9 KiB | 7.4 KiB | **109.3 KiB** | Adds URL sync, command palette (⌘K), Settings, chooser and `data-pressed` |
-| Full (`styles.css`, all features and page) | 113.0 KiB | 8.9 KiB | **121.9 KiB** | Everything including curated pages, shelf, rename and pop-out windows |
+| `jali-layout` + `jali-layout/react` + `base.css` | 93.6 KiB | 6.7 KiB | **100.3 KiB** | Adaptive tiling, tabs, fitting, phone mode, undo, follow, peek, keyboard and a11y |
+| + `defaultFeatures()` + `dialogs.css` | 102.6 KiB | 7.4 KiB | **110.0 KiB** | Adds URL sync, command palette (⌘K), Settings, chooser and `data-pressed` |
+| Full example with `styles.css` | 113.8 KiB | 8.9 KiB | **122.7 KiB** | Default features, curated page, rename, pop-out windows and example icons |
 
 Import `jali-layout/base.css` (plus only the optional sheets you use, such as `dialogs.css`, `shelf.css`, `page.css` or `docks.css`) instead of `jali-layout/styles.css` when you don't need every stylesheet.
 

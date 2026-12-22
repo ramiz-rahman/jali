@@ -1,6 +1,6 @@
-# Upgrading to 0.3
+# Upgrading Jali
 
-Update to 0.3.1, check a custom adapter and review changes for older apps.
+Check your installed version, prepare for 0.4.0 and review changes for older apps.
 
 Check the installed version with `npm ls jali-layout` in the app folder. To install 0.3.1, run the command below.
 
@@ -8,13 +8,21 @@ Check the installed version with `npm ls jali-layout` in the app folder. To inst
 npm install jali-layout@0.3.1
 ```
 
+## Preparing for 0.4.0
+
+**Unreleased**. The following changes are on the development branch. The outer `inset` option and multiple pop-out windows also require this branch. Keep using `jali-layout/react` for the full React workspace. Existing React apps can keep their imports and saved layouts.
+
+- **Fixed panels**. Try [Lite](quickstart.md#fixed-panes-with-lite) for a sidebar and editor that are always available. Give Lite a fresh storage key for its sizes and tabs.
+- **Your own controls**. [CompactRoot](../examples/data-studio.md#compact-editors) keeps the full instance and lets your app supply the editor controls. For a custom element without React, try [Field notes](../examples/data-studio.md#panes-without-a-framework).
+- **Tools around the workspace**. Use [docks](../learn/docks.md) for a persistent inspector or console. Use [floats](../reference/features.md#floats) to detach an existing pane.
+- **Keyboard and layout tests**. Tab now reaches the header actions once per pane. Use the arrow keys within the toolbar. Check large initial layouts at a wide viewport. If you rely on a limit of eight panes, set `settings.paneCap` explicitly.
+- **Custom adapters**. If your adapter calls `store.actions.arrive`, enable `urlSync()`. For `store.actions.openMergeChooser`, enable `chooser()` or its adapter equivalent. Otherwise the action reports `unavailable`. See [the adapter notes](https://github.com/ramiz-rahman/jali/blob/master/docs/MIGRATION.md#optional-steps-in-custom-adapters).
+
 ## From 0.2 to 0.3
 
 Apps using `createJali`, `definePane` and `JaliRoot` can keep their existing calls. Version 0.3.1 adds `persistLayout()`, `routerLocation()`, `PaneHeaderActions` and `JaliToasts`. You can keep importing `jali-layout/styles.css` or load [individual stylesheets](installation.md).
 
 If you build a custom renderer, check the [adapter migration notes](https://github.com/ramiz-rahman/jali/blob/master/docs/MIGRATION.md#migrating-to-030). The adapter entry has fewer exports. Replace assignments to `store.focusHeld` with `store.holdFocus(true)` or `store.holdFocus(false)` and read the value with `store.focusHeld()`. Use `createJali({ beforeClose })` in place of the old store guard.
-
-**Unreleased**. Version 0.3.1 does not include the compact, Lite, vanilla, docks or floats entries, the outer `inset` option or multiple pop-out windows. These require the development branch.
 
 ## From 0.1 to 0.2
 

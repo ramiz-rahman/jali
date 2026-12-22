@@ -6,7 +6,13 @@ Imagine a support agent reading a ticket. They need the order history beside the
 
 You decide what goes in each pane and how much room it needs. People can open, resize and rearrange panes as they work. Jali fits them into the available space.
 
-[Build the notes app](quickstart.md) to try this in React. If you know what you want to build, [find a task](../guides/tasks.md). If you are choosing a library, [compare Jali with other options](why-jali.md).
+- [Evaluate Jali](why-jali.md): Compare layouts, see bundle sizes and decide whether Jali fits your app.
+
+- [Build your first app](quickstart.md): Open two notes side by side, resize them and share the layout in a link.
+
+- [Look up an API](../reference/overview.md): Start with ten common names or go straight to the React and core references.
+
+[Try the example apps](../examples.md) · [Find a task](../guides/tasks.md) · [Troubleshoot a problem](../guides/troubleshooting.md) · [Migrate an existing app](../migrate.md)
 
 ## What it gives you
 

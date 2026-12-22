@@ -1,6 +1,6 @@
 ---
 title: Jali
-summary: Resizable panes for React apps. Show lists, details and editors side by side. Jali folds panes into tabs when space runs out.
+summary: A new layout primitive for React. Build with resizable panes that fold into tabs when space runs out and return when the window widens.
 layout: landing
 ---
 
@@ -8,38 +8,40 @@ import { Hero, Frame } from "../live";
 import { ExampleShowcase } from "../examples/ExampleApp";
 import { Opening, Stage, Section, MinimalApp, Path, Proof, LinkDemo, FollowDemo, KeysDemo, Close, Imports, Import } from "../landing";
 
-<Opening title="Resizable panes for React apps" lead="Put a list, a record and an editor side by side. When the window narrows, Jali folds panes into tabs. Widen it and they return to their places." />
+<Opening title="A new layout primitive for React" lead="Define an order pane once. Let people open two orders side by side. Jali folds the panes into tabs when space runs out and restores them when the window widens." />
 
 <Stage>
   <Hero layout="desk" height="min(70vh, 720px)" />
 </Stage>
 
-<Section id="quickstart" label="Quickstart" title="Open a second note" lead="Try the button in Note 1. The code beside the demo shows how to define a note, choose the first one and render the layout.">
+<Section id="quickstart" label="Quickstart" title="Open a second note" lead="Choose `Open note 2`, then `Open note 3`. Each note uses the same React component with a different ID.">
   <MinimalApp />
+
+  [Edit the notes app in Playground](/apps/playground/?example=notes)
 </Section>
 
-<Section id="workspace" label="What you get" title="What Jali does for you">
+<Section id="workspace" label="Live demos" title="Try it yourself">
   <Path>
-    <Proof id="fold" title="Panes fold when room runs out" href="/learn/fitting" more="How a layout fits" demo={<Frame layout="crowded" height={340} />}>
-      Drag the edge of the frame to make it narrower. When a pane no longer fits, it folds into a tab. Drag back to bring it back.
+    <Proof id="fold" title="Make room for the active pane" href="/learn/fitting" more="How a layout fits" demo={<Frame layout="crowded" height={340} />}>
+      Drag the frame inward until a pane folds into a tab. Drag it back out to see the pane return to its place.
     </Proof>
-    <Proof id="follow" title="The detail follows the list" href="/learn/following" more="Following a list" demo={<FollowDemo />}>
-      Select a different row. The detail pane updates in place. Choose **Keep** to hold that record open, then open another to compare them.
+    <Proof id="follow" title="Compare two orders" href="/learn/following" more="Following a list" demo={<FollowDemo />}>
+      Select an order to see its details. Choose **Keep**, then select another order. Both stay open for comparison.
     </Proof>
-    <Proof id="link" title="The link reopens the layout" href="/guides/url-and-routers" more="Keep the layout in the URL" demo={<LinkDemo />}>
-      With `urlSync()`, a link reopens the same panes. Open a pane and use Back to undo that step. Resizing updates the link without adding a step to your history.
+    <Proof id="link" title="Share the layout in a link" href="/guides/url-and-routers" more="Keep the layout in the URL" demo={<LinkDemo />}>
+      Open a pane and watch the address change. Use **Back** and **Forward** in the demo to revisit each layout. The `urlSync()` feature connects your app to browser history.
     </Proof>
     <Proof id="keys" title="Control panes with the keyboard" href="/guides/commands-and-keys" more="Commands and keys" demo={<KeysDemo />}>
-      Click inside a pane and press **F6** to move focus. Try the other shortcuts below. Each key lights up as you press it.
+      Click inside a pane. Press **F6** to move to the next pane or **Shift+F6** to go back. Watch the keys light up as you try each shortcut.
     </Proof>
   </Path>
 </Section>
 
-<Section id="examples" label="Examples" align="center" title="See how other apps use panes" lead="Try the examples. Each app uses the same layout engine with its own colours, controls and content.">
+<Section id="examples" label="Examples" align="center" title="Explore six example apps" lead="Follow a rocket launch in Data Studio, compare charts in Markets or plan a day in Trips.">
   <ExampleShowcase />
 </Section>
 
-<Close title="Install jali-layout" lead="One package includes the layout engine, React components and styles.">
+<Close title="Install jali-layout" lead="Start with the notes app or pick a task for your existing project.">
   <Imports>
     <Import code={`import { createJali, row, column, tabs } from "jali-layout";`} href="/reference/core" more="jali-layout">
       Build a layout, move focus and undo changes.

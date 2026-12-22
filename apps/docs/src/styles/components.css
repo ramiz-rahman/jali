@@ -101,6 +101,14 @@
     gap: 12px;
     margin: 24px 0 32px;
   }
+  .cards:has(> .card:nth-child(3):last-child) {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .cards:has(> .card:nth-child(3):last-child) .card {
+    padding: 12px 16px;
+    gap: 2px;
+  }
   .card {
     display: flex;
     flex-direction: column;
