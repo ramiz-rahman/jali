@@ -210,7 +210,7 @@ Now open note 3 from note 2. Keep going until a pane folds into a tab. See [how 
 
 **New in 0.4.0.** [Check your version](upgrading.md).
 
-Use `LiteRoot` for a fixed set of panes that people can resize and switch between. Keep `JaliRoot` if people need to open, close or rearrange panes.
+Use `LiteRoot` for a fixed set of panes that people can resize and switch between. Keep `JaliRoot` if people need to open, close or rearrange panes. [Compare every starting point](choose.md).
 
 Give the parent a height. Match each ID in the starting layout to an entry in `panels` with a title and React content.
 

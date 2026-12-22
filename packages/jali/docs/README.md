@@ -10,6 +10,7 @@ Generated from the docs site by tooling/agent-docs.mjs.
 
 - [Introduction](get-started/introduction.md): Learn how Jali handles several views on one screen and when a simpler layout will do.
 - [Why Jali](get-started/why-jali.md): Decide whether your app needs an adaptive workspace, a docking layout or a simple splitter.
+- [Choose a starting point](get-started/choose.md): Pick the smallest part of Jali that does what your app needs, and move up when it needs more.
 - [Installation](get-started/installation.md): Add Jali to an existing React app and configure styles, TypeScript and server rendering.
 - [Quickstart](get-started/quickstart.md): Build a React app that opens notes side by side and remembers the layout in a link.
 - [Key concepts](get-started/key-concepts.md): Learn the words Jali uses for panes, layouts and actions.
@@ -71,6 +72,7 @@ Generated from the docs site by tooling/agent-docs.mjs.
 - [jali-layout types](reference/core/types.md): Look up action signatures, return values and the fields of each core type.
 - [jali-layout/react](reference/react.md): Look up React components, props, hooks and return types.
 - [Features](reference/features.md): Choose which features to enable and check their imports and options.
+- [Lite, Compact and vanilla](reference/lite-compact-vanilla.md): The smaller ways to render a Jali layout. Fixed panels, your own controls, or no React at all.
 - [jali-layout/testing](reference/testing.md): Create a test instance, simulate input and check what a pane reports.
 - [Tokens](reference/tokens.md): Find a CSS variable, its light and dark values and its Tailwind equivalent.
 - [Parts](reference/parts.md): Find the CSS selectors and state attributes you can use to style each part.
