@@ -49,8 +49,8 @@ function createStudioJali(services: Services, options: Options = {}): Jali {
     features: [...defaultFeatures(), ...(options.features ?? [])],
     keyboard: {
       ...options.keyboard,
-      // Bound like Jali's own commands: ⌘K then ⌘P plays, ⌘K then ⌘J goes to a segment.
-      keymap: { "studio.play": "Mod+K Mod+P", "studio.segment": "Mod+K Mod+J" },
+      // Bound like Jali's own commands: ⌘K then ⌘P plays, ⌘K then ⌘S goes to a segment.
+      keymap: { "studio.play": "Mod+K Mod+P", "studio.segment": "Mod+K Mod+S" },
       // Space is the transport's (shell/keys.ts). Jali binds nothing to it; this keeps it that way.
       reserved: ["Space"],
     },
