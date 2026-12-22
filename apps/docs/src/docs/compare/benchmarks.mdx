@@ -8,33 +8,35 @@ import { Results } from "../../compare/Results";
 import css from "../../samples/recipes/app.css?raw";
 import base from "../../../../../tooling/compare/samples/base.jsx?raw";
 
-How much does it cost to put two editable notes side by side? We built the same small React app six ways and measured each published package on 19 December 2026.
+How much does a resizable split add to a React app? We put Draft and Review side by side in six published packages on 19 December 2026. Each editor is a text area. The window stays wide enough to show both throughout the test.
 
-**React Resizable Panels had the smallest download** at 17.7 KiB above the React baseline. Jali 0.3.1 added 101.5 KiB and had the highest median resize time in this test. For a fixed pair of editors, start with a simple splitter.
+**For a fixed split, start with React Resizable Panels.** Its `Group` example added 17.7 KiB above plain React, the smallest download in this test. Jali 0.3.1 added 101.5 KiB and used the most main-thread time during resizing.
+
+If people open more records as they work, [try keeping two orders open](/#follow) and [narrow a layout](/recipes/responsive-panes). Those interactions fall outside this benchmark. For Lite and CompactRoot, see the [separate development build sizes](/get-started/why-jali#what-it-costs).
 
 ## Results
 
-Choose a metric to compare all six builds. Smaller values mean fewer bytes, less main-thread work or fewer elements. The table shows all three, including the range of resize times.
+Choose **Download**, **Resize** or **Elements** to sort the chart. The table includes the lowest and highest resize samples for each library. The times cover all six width changes in a run.
 
 <Results />
 
 [Download the raw JSON](/layout-benchmark.json) or [inspect the benchmark runner](https://github.com/ramiz-rahman/jali/tree/master/tooling/compare).
 
-React Mosaic and React Resizable Panels had the lowest median task times. Their ranges overlap. A small difference in one run is a poor reason to choose between them.
+React Mosaic and React Resizable Panels had the two lowest median resize times. Their sample ranges overlap. To choose between them, consider whether your app needs a [tree of tiles](/compare/react-mosaic) or a [split defined in JSX](/compare/react-resizable-panels).
 
 ## What we measured
 
-- **Download.** We built each example with esbuild 0.25.12 in production mode and minified the output. We compressed the JavaScript and CSS separately with gzip level 9. We subtracted the compressed JS of the plain React app below. CSS includes imported themes and inlined images. The shared page styles are excluded. Totals use unrounded bytes. One KiB is 1,024 bytes.
+- **Download.** We used esbuild 0.25.12 to minify each production build and compressed JavaScript and CSS separately with gzip level 9. We subtracted the compressed JavaScript of the [plain React app](#plain-react-baseline) from each JavaScript bundle. CSS includes imported themes and inlined images. We excluded shared page styles and rounded only after adding the bytes. One KiB is 1,024 bytes.
 - **Resize.** We started at 1,440 × 900 pixels, then changed the width to 1,000, 1,280 and 1,440 pixels twice. We waited two animation frames after each change. Each sample is Chrome’s total main-thread task time across those six changes, measured with the DevTools `TaskDuration` counter. It includes browser automation overhead. It does not measure frame rate or time spent waiting for frames.
 - **Elements.** We counted the HTML and SVG elements inside `#root` before resizing. This gives a sense of how much UI each example creates. It does not tell you how much memory it uses.
 
-We used an Apple M4 on macOS, headless Chrome 159.0.8154.110, Node.js 26.15.1 and React 19.3.1. We discarded one warm-up round, rotated the starting library and took the median of seven fresh pages per library. We checked that both editors were visible side by side and shrank at the narrower width.
+We used an Apple M4 on macOS, headless Chrome 159.0.8154.110 with reduced motion, Node.js 26.15.1 and React 19.3.1. During warm-up we checked that both editors appeared side by side and shrank when we narrowed the window. We discarded that round, rotated the starting library and took the median of seven fresh pages per library.
 
 ## What this leaves out
 
-Each app renders two text areas. Some libraries also render tabs, menus and docking controls. React Resizable Panels uses its basic `Group` here. Its `Workspace` would be a different test. Jali uses `JaliRoot` with the base stylesheet and no optional features.
+The examples share the same editing task. Their controls differ. React Resizable Panels uses `Group` with a single separator. React Mosaic includes `MosaicWindow`. Jali uses `JaliRoot` with the base stylesheet and no optional features. The download includes everything those examples import.
 
-The window stays wide enough for both editors. This test says nothing about folding on a phone, dragging a divider, initial load time, dozens of panes or the cost of rendering your own data. It covers the published packages in the table. Development builds can differ.
+A low resize time here tells you little about dragging a divider in a busy app. Before choosing, repeat a common task with your own data, editor components and typical number of panes. Check initial load, keyboard focus and how the layout handles a smaller screen.
 
 ## Run it yourself
 
@@ -48,7 +50,7 @@ node measure.mjs
 
 Open `results.json` in that folder. It contains the package versions, browser, CPU, compressed byte counts and every sample. Run `node measure.mjs --summary` to print a Markdown table for all six libraries. Compare runs on the same machine with other applications idle. The timings will vary.
 
-You can also run the benchmark on demand in GitHub Actions with the [Compare workflow](https://github.com/ramiz-rahman/jali/blob/master/.github/workflows/compare.yml) (**Actions → Compare → Run workflow**). It measures all six libraries on `ubuntu-latest` with Chrome, writes a summary table to the job summary and uploads `results.json` as the `compare-results` artifact for 14 days. Compare CI runner timings only with other runs on the same runner, not with the local macOS timings above.
+To run on GitHub, open [Compare](https://github.com/ramiz-rahman/jali/blob/master/.github/workflows/compare.yml) under **Actions** and choose **Run workflow**. The workflow uses Chrome on `ubuntu-latest`. It adds a table to the job summary and keeps `results.json` in the `compare-results` artifact for 14 days. Compare timings from similar runners separately from the macOS results above.
 
 ### Shared page styles
 
@@ -62,10 +64,13 @@ Each app starts with an empty `<div id="root"></div>` and these styles. In a Vit
 
 ## Choose a library
 
-- [Dockview](/compare/dockview) for docking tools around an editor.
-- [React Resizable Panels](/compare/react-resizable-panels) for a resizable split.
-- [FlexLayout](/compare/flexlayout) for a model of tabsets and borders.
-- [Golden Layout](/compare/golden-layout) for a layout that hosts components outside React.
-- [React Mosaic](/compare/react-mosaic) for a tiling tree you can control from React.
+| If the main interaction is… | Start with |
+| --- | --- |
+| Moving a divider between fixed panels | [React Resizable Panels](/compare/react-resizable-panels) |
+| Arranging tools around an editor | [Dockview](/compare/dockview) |
+| Restoring tabsets and border panels | [FlexLayout](/compare/flexlayout) |
+| Mounting existing DOM widgets in a docking layout | [Golden Layout](/compare/golden-layout) |
+| Managing a tree of tiles in React state | [React Mosaic](/compare/react-mosaic) |
+| Opening related records and keeping them reachable as space changes | [Jali](/get-started/why-jali) |
 
-For Jali’s approach, [try the same split](/recipes/resizable-panels) and [see how panes fold](/recipes/responsive-panes).
+Already have a layout library? [Plan a migration one screen at a time](/migrate).
