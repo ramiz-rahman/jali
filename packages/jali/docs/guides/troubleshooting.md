@@ -128,6 +128,7 @@ Each message starts with a code and ends with a link to it here: `Jali J103: the
 | <span id="j012">J012</span> | `the browser refused a history write` | Too many writes too fast; the address catches up at the next one |
 | <span id="j013">J013</span> | `the key "…" for … is ignored` | A binding in `keyboard.keymap` that can't be parsed or is taken; pass `keyboard.onInvalid` to handle these yourself |
 | <span id="j014">J014</span> | `settings.… is …, not …; using …` | A value in `createJali({ settings })` that the setting can't take (for instance `paneCap` outside 1–64); pass a valid value |
+| <span id="j015">J015</span> | `pane "…" has linkedTo: "…", and no pane has that id` | Give the list pane that `id`, or link to the one it has: `pane(orders(), { id: "orders" })`, then `linkedTo: "orders"`. `follows: true` needs a `linkedTo` too |
 | <span id="j101">J101</span> | `this page has no parts to render it` | Make the page with `definePage` from `jali-layout/page` |
 | <span id="j102">J102</span> | `usePane(…) is called in a pane of kind` | Call `usePane(kind)` with the kind of the pane it renders in, or `usePane()` |
 | <span id="j103">J103</span> | `the panes measure 0 pixels high` | Give `<JaliRoot>` (or what holds `<JaliView />`) a height; see [Nothing shows](#nothing-shows-or-every-pane-is-collapsed) |

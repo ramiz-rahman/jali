@@ -34,6 +34,8 @@ export type DevCode =
   | "J013"
   /** An invalid value in `createJali({ settings })`. */
   | "J014"
+  /** A pane in a layout linked to no pane there. */
+  | "J015"
   /** A curated page made without `definePage`'s parts. */
   | "J101"
   /** `usePane(kind)` in a pane of another kind. */
