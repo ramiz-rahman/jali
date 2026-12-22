@@ -99,7 +99,7 @@ CI runs it on demand: Actions → **Bombadil** → Run workflow, or `gh workflow
 **Reading a run.** `test-results/bombadil/<app>/log.txt` has each violation, with the state's values and the actions around it. `pnpm bombadil trace test-results/bombadil/<app>/trace.bin --state 120..125 --screenshots shots` prints those states and saves their screenshots, and each state's address reopens it. A violation is a lead, not a finding: reproduce it on its own (a Playwright script with real key presses) before filing it. Some are known not to be bugs:
 
 - `chordsKeepFocus`: chords are synthetic keydowns (Bombadil's key presses carry no modifiers), and some focus losses with them don't happen with real keys. Two are by design: a pane popped out takes focus to its own window, and closing the palette puts focus back where it was, even on the page.
-- The address trails a resize, a maximise or a restore by up to 250 ms (`url/sync.ts`), so a reload in that window reopens the address before it.
+- The address trails a change that adds no history entry (a resize, a maximise, a tab chosen) by up to 250 ms (`url/sync.ts`), so a reload in that window reopens the address before it, and tabs clicked faster than that trip `sameRoomSamePanes`.
 - At phone width the switcher moves focus and leaves the address alone, and a curated page's Single or Split view is the person's saved choice: neither is in the link.
 - Tab past the last control leaves the page.
 - Listener and node counts in the trace rise with what is open, and with garbage not yet collected: judge a leak by repeating the same actions with a forced collection, not from the trace.
