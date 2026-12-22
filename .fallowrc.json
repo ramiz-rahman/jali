@@ -6,6 +6,8 @@
   // Scripts run by name (verify, package.json scripts), not imported: each is an entry, so what they import is used.
   "entry": [
     "tooling/*.mjs",
+    // Bundled separately by the playground Vite plugin for the sandboxed iframe.
+    "apps/playground/src/preview.ts",
     // The standalone benchmark loads each JSX example by file name.
     "tooling/compare/measure.mjs",
     "tooling/compare/samples/*.jsx",
@@ -27,12 +29,18 @@
   "ignorePatterns": ["examples/netrunner/src/vendor/**"],
   // The docs' samples are shown on the pages as written (imported `?raw`, which fallow can't follow): their exports are
   // the reader's code, whether or not anything imports them.
-  "ignoreExports": [{ "file": "apps/docs/src/samples/**", "exports": ["*"] }],
+  "ignoreExports": [
+    // This component is appended as raw source to the editable examples.
+    { "file": "apps/playground/src/samples/manuscript.tsx", "exports": ["Manuscript"] },
+    { "file": "apps/docs/src/samples/**", "exports": ["*"] }
+  ],
   // The photo and screenshot scripts call these from the system, not from npm.
   "ignoreBinaries": ["cwebp", "vips"],
   // The theming guide's Tailwind sample shows an app's `@import "tailwindcss"`; the docs don't build it. Bombadil's spec
   // imports its package, which tooling/bombadil.mjs fetches when it runs rather than every install carrying 46 MB.
-  "ignoreDependencies": ["tailwindcss", "@antithesishq/bombadil"],
+  // The sandbox bundles this npm alias separately. Fallow reports it unused despite
+  // the direct imports in apps/playground/src/preview.ts.
+  "ignoreDependencies": ["tailwindcss", "@antithesishq/bombadil", "jali-release"],
   // agent-docs.mjs loads the docs' site modules through Vite's server, by their path from the docs root.
   "ignoreUnresolvedImports": ["/src/site/**"],
   // The rules that hold the packages' layering by import name: core never imports React.

@@ -1,0 +1,31 @@
+{
+  "name": "@jali/playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-javascript": "^6.2.4",
+    "@codemirror/theme-one-dark": "^6.1.3",
+    "@codemirror/view": "^6.38.1",
+    "@jali-examples/shared": "workspace:*",
+    "@phosphor-icons/react": "^2.1.10",
+    "codemirror": "^6.0.2",
+    "fflate": "^0.8.2",
+    "jali-layout": "workspace:*",
+    "jali-release": "npm:jali-layout@0.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sucrase": "^3.35.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "0.25.12",
+    "vite-plus": "catalog:"
+  }
+}

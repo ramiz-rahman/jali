@@ -1,0 +1,40 @@
+.report {
+  padding: 24px;
+  --bar: var(--jali-accent);
+}
+[data-report="Revenue"] {
+  --bar: light-dark(#15806b, #55c7ac);
+}
+[data-report="Refunds"] {
+  --bar: light-dark(#c65c35, #ffa27e);
+}
+.report small,
+footer {
+  font: 500 12px system-ui;
+  color: var(--muted);
+}
+.report h1 {
+  margin: 6px 0 28px;
+  font: 600 clamp(24px, 5vw, 40px) system-ui;
+  letter-spacing: -0.05em;
+}
+.chart {
+  height: clamp(100px, 28vh, 260px);
+  display: flex;
+  align-items: end;
+  gap: 3%;
+  background: repeating-linear-gradient(to top, var(--jali-border) 0 1px, transparent 1px 25%);
+}
+.chart i {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
+  background: var(--bar);
+}
+footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.action {
+  margin: 0 24px 20px;
+}

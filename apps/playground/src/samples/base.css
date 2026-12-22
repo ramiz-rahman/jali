@@ -1,0 +1,32 @@
+:root {
+  color-scheme: light dark;
+  font:
+    14px/1.55 system-ui,
+    sans-serif;
+  background: light-dark(#f1f2f7, #14161e);
+  color: var(--jali-text);
+  --jali-surface: light-dark(#fff, #20232e);
+  --jali-text: light-dark(#222536, #f0f1fa);
+  --jali-border: light-dark(#dfe1eb, #393e4e);
+  --muted: light-dark(#62697c, #adb4ca);
+}
+body {
+  margin: 0;
+}
+#root {
+  position: relative;
+  display: grid;
+  height: 100dvh;
+}
+.action {
+  border: 0;
+  border-radius: 8px;
+  background: var(--jali-accent);
+  color: var(--jali-on-accent);
+  font: 600 13px system-ui;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.action:hover {
+  filter: brightness(1.1);
+}

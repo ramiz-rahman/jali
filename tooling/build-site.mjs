@@ -45,6 +45,10 @@ mkdirSync(out, { recursive: true });
 run("pnpm", ["--filter", "@jali/docs", "build"], "docs");
 cpSync(join(root, "apps/docs/dist"), out, { recursive: true });
 
+// A separate app keeps CodeMirror and the preview compiler off the docs pages.
+run("pnpm", ["--filter", "@jali/playground", "build"], "playground");
+cpSync(join(root, "apps/playground/dist"), join(out, "apps/playground"), { recursive: true });
+
 for (const name of HOSTED) {
   const dist = join(root, "node_modules/.site", name);
   run("pnpm", ["exec", "vp", "build", `examples/${name}`, "--outDir", dist, "--emptyOutDir"], name);

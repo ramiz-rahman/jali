@@ -1,0 +1,27 @@
+:root {
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+  background: light-dark(#f4f5fa, #161923);
+  font: 14px system-ui;
+}
+main {
+  max-width: 340px;
+  margin: 10vh auto;
+  padding: 24px;
+}
+h2 {
+  color: light-dark(#147755, #66dfad);
+  font-size: 24px;
+}
+h2::before {
+  content: "✓";
+  margin-right: 10px;
+}
+p + p {
+  padding: 16px;
+  border-radius: 10px;
+  background: light-dark(white, #252938);
+  font: 14px monospace;
+}
