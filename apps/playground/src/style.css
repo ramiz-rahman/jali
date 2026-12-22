@@ -244,15 +244,6 @@ main {
     sans-serif;
   letter-spacing: -0.01em;
 }
-.jali-lite-bar strong:before,
-.jali-lite-bar button[id$="-preview"]:before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #2ca57e;
-  box-shadow: 0 0 0 3px #38b2861c;
-}
 .jali-lite-bar:has([role="tablist"]) {
   background: #141722;
   border-color: #141722;
