@@ -136,6 +136,9 @@ const MODULES = [
   "jali-layout/pop-out",
   "jali-layout/pressed",
   "jali-layout/docks",
+  "jali-layout/lite",
+  "jali-layout/compact",
+  "jali-layout/vanilla",
 ];
 const alias = (mod) => `$${mod.replace(/[^a-z]/g, "_")}`;
 

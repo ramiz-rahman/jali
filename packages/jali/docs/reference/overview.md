@@ -75,8 +75,9 @@ The last column says which version a name came in. [Check your version](../get-s
 | [`definePage`](react.md#definepage) | `jali-layout/page` | Build a curated page with Single view and Split view tabs centred on one record. | 0.3.1 |
 | [`docks`](features.md#docks) | `jali-layout/docks` | Keep app-lifetime tools (such as a console or inspector) at the edges or floating over the layout. | 0.4.0 |
 | [`floats`](features.md#floats) | `jali-layout/floats` | Let people detach tiled panes into movable, resizable floating boxes. | 0.4.0 |
-| `LiteRoot` | `jali-layout/lite` | Render a fixed set of panes with resizable splits and folding tabs, without opening or closing panes. | 0.4.0 |
-| `CompactRoot` | `jali-layout/compact` | Render a persistent React layout with a pane toolbar and app-supplied controls. | 0.4.0 |
+| [`LiteRoot`](lite-compact-vanilla.md#literoot) | `jali-layout/lite` | Render a fixed set of panes with resizable splits and folding tabs, without opening or closing panes. | 0.4.0 |
+| [`CompactRoot`](lite-compact-vanilla.md#compactroot) | `jali-layout/compact` | Render a persistent React layout with a pane toolbar and app-supplied controls. | 0.4.0 |
+| [`defineWorkspaceElement`](lite-compact-vanilla.md#defineworkspaceelement) | `jali-layout/vanilla` | Render panes without React, in `<jali-workspace>`. | 0.4.0 |
 
 Also in React once your panes get richer: [`useUnsaved`](react.md#useunsaved) warns before closing a pane with edits, [`useTitle`](react.md#usetitle) updates a pane's title once data loads, [`useActivity`](react.md#useactivity) marks loading or errors, [`useCommands`](react.md#usecommands) adds pane commands to ⌘K, and [`usePaused`](react.md#usepaused) pauses polling while a pane is out of sight.
 

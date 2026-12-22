@@ -16,6 +16,7 @@ const NAV: NavSection[] = [
     items: [
       { path: "/get-started/introduction" },
       { path: "/get-started/why-jali" },
+      { path: "/get-started/choose" },
       { path: "/get-started/installation" },
       { path: "/get-started/quickstart" },
       { path: "/get-started/key-concepts" },
@@ -89,6 +90,7 @@ const NAV: NavSection[] = [
       { path: "/reference/core/types", title: "jali-layout types" },
       { path: "/reference/react" },
       { path: "/reference/features" },
+      { path: "/reference/lite-compact-vanilla" },
       { path: "/reference/testing" },
       { path: "/reference/tokens" },
       { path: "/reference/parts" },

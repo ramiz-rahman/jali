@@ -1,0 +1,98 @@
+---
+title: "Lite, Compact and vanilla"
+summary: The smaller ways to render a Jali layout. Fixed panels, your own controls, or no React at all.
+layout: wide
+---
+
+import { Entry, Params, Param, Members, Member, Ref } from "../../reference";
+
+**New in 0.4.0.** [Check your version](/get-started/upgrading). To decide between them, see [Choose a starting point](/get-started/choose).
+
+## Lite
+
+<Entry name="LiteRoot" kind="component" from="jali-layout/lite" signature={`<LiteRoot initial={layout} panels={panels} storageKey? minWidth? minHeight? paneCap? dir? />`}>
+
+A fixed set of panels with resizable splits and tabs that fold. It fills its parent, which needs a height. Import `jali-layout/lite.css`, and `row`, `column`, `tabs` and `pane` from `jali-layout/lite`. [Try it in the quickstart](/get-started/quickstart#fixed-panes-with-lite).
+
+</Entry>
+
+<Entry name="LiteProps" kind="type" from="jali-layout/lite" signature={`interface LiteProps`} compact>
+
+What <Ref to="LiteRoot" /> takes.
+
+<Params title="Fields">
+<Param name="initial" type="LayoutInput" required>The starting rows, columns and tabs. Give `LiteRoot` a new React `key` to start another.</Param>
+<Param name="panels" type="Record<string, LitePanel>" required>A title and content for each pane id in `initial`. It may change at any time.</Param>
+<Param name="storageKey" type="string">Remembers sizes, tab choices and the last focused panel in local storage under this key.</Param>
+<Param name="minWidth" type="number" default="220">The narrowest a panel gets before it folds, in pixels.</Param>
+<Param name="minHeight" type="number" default="120">The shortest a panel gets before it folds, in pixels, header included.</Param>
+<Param name="paneCap" type="number" default="8, or the starting count if larger">The most panels on screen at once.</Param>
+<Param name="dir" type={`"ltr" | "rtl"`} default={`"ltr"`}>`"rtl"` mirrors the layout, dragging and the arrow keys.</Param>
+</Params>
+
+</Entry>
+
+<Entry name="LitePanel" kind="type" from="jali-layout/lite" signature={`type LitePanel = { title: string; content: ReactNode }`} compact>
+
+One panel of <Ref to="LiteProps" />'s `panels`. Its content stays mounted while another tab is shown.
+
+</Entry>
+
+## Compact
+
+<Entry name="CompactRoot" kind="component" from="jali-layout/compact" signature={`<CompactRoot jali={jali} label="Notes">{(pane) => content}</CompactRoot>`}>
+
+An instance's panes with a row of buttons to switch between them. Your app supplies the controls that open and close panes. It fills its parent, which needs a height. Import `jali-layout/compact.css`. [See an example](/get-started/choose#your-own-controls).
+
+Left and Right move along the buttons. Panes that are folded stay mounted.
+
+</Entry>
+
+<Entry name="CompactProps" kind="type" from="jali-layout/compact" signature={`interface CompactProps`} compact>
+
+What <Ref to="CompactRoot" /> takes.
+
+<Params title="Fields">
+<Param name="jali" type="Jali" required>The instance, from `createJali`.</Param>
+<Param name="label" type="string" required>What a screen reader calls the row of buttons.</Param>
+<Param name="children" type="(pane: PaneOf) => ReactNode" required>Returns a pane's content. `pane.ref` says what it shows and `pane.id` is what actions take. Give the content a React `key` made from the ref to reset it when the pane shows something else.</Param>
+</Params>
+
+</Entry>
+
+## Vanilla
+
+<Entry name="defineWorkspaceElement" kind="function" from="jali-layout/vanilla" signature={`defineWorkspaceElement(tagName?: string): (new () => JaliWorkspaceElement) | undefined`}>
+
+Registers <Ref to="JaliWorkspaceElement" /> as a custom element. Calling it again is safe, and so is calling it on a server, where it does nothing and returns `undefined`. [See an example](/get-started/choose#without-react).
+
+<Params>
+<Param name="tagName" type="string" default={`"jali-workspace"`}>The element's name.</Param>
+</Params>
+
+</Entry>
+
+<Entry name="JaliWorkspaceElement" kind="type" from="jali-layout/vanilla" signature={`interface JaliWorkspaceElement extends HTMLElement`} compact>
+
+The `<jali-workspace>` element. It mounts once it is on the page and has both `jali` and `renderPane`. It adds a toolbar, `.jali-vanilla-tools`, and a container for the panes, `.jali-vanilla-desk`, and clears both when it leaves the page.
+
+<Members>
+<Member name="element.jali" signature="jali: Jali | null">The instance. `null` clears the workspace.</Member>
+<Member name="element.renderPane" signature="renderPane: ((pane: PaneOf) => HTMLElement) | null">Returns the element for a pane. It runs again only when the pane shows something else.</Member>
+<Member name="element.toolbarLabel" signature="toolbarLabel: string">What a screen reader calls the toolbar, also as the `toolbar-label` attribute. Default: `"Workspace panes"`.</Member>
+</Members>
+
+</Entry>
+
+<Entry name="mountWorkspace" kind="function" from="jali-layout/vanilla" signature={`mountWorkspace(jali: Jali, desk: HTMLElement, tools: HTMLElement, render: (pane: PaneOf) => HTMLElement): () => void`}>
+
+What `<jali-workspace>` uses, for elements of your own. Returns a function that stops the instance and empties both elements.
+
+<Params>
+<Param name="jali" type="Jali" required>The instance, from `createJali`.</Param>
+<Param name="desk" type="HTMLElement" required>Where the panes go: one `<section>` each, placed with `left`, `top`, `width` and `height`. Give the desk a height and `position: relative`, and its sections `position: absolute`.</Param>
+<Param name="tools" type="HTMLElement" required>Where the buttons that switch panes go. Give it `role="toolbar"` and an `aria-label`.</Param>
+<Param name="render" type="(pane: PaneOf) => HTMLElement" required>Returns the element for a pane.</Param>
+</Params>
+
+</Entry>
