@@ -8,6 +8,7 @@ import { SquaresFourIcon } from "@phosphor-icons/react/dist/csr/SquaresFour";
 import { IconButton, useJaliShortcut, useJali, useJaliState, PageBar } from "jali-layout/react";
 import { useShellMode } from "./mode";
 import { copyLink } from "jali-layout";
+import { useDock } from "jali-layout/docks";
 import { JaliLockup } from "./JaliLockup";
 import type { AppChrome } from "./App";
 
@@ -81,24 +82,15 @@ function LayoutsMenu() {
 
 /** Toggles the workspace's first declared dock (e.g. Data Studio's SQL Scratchpad). */
 function DockToggle() {
-  const store = useJali();
-  const first = store.docks.list()[0];
-  const id = first?.id;
-  const [open, setOpen] = useState(() => !!first?.open);
-  useEffect(() => {
-    if (!id) return;
-    setOpen(!!store.docks.get(id)?.open);
-    return store.on("dock", (e) => {
-      if (e.id === id) setOpen(e.open);
-    });
-  }, [store, id]);
-  if (!id || !first) return null;
+  const jali = useJali();
+  const dock = useDock(jali.docks.list()[0]?.id);
+  if (!dock) return null;
   return (
     <IconButton
-      onClick={() => store.docks.toggle(id)}
-      label={`Toggle ${first.label} dock`}
-      title={`${first.label} dock`}
-      aria-pressed={open}
+      onClick={() => jali.docks.toggle(dock.id)}
+      label={`Toggle ${dock.label} dock`}
+      title={`${dock.label} dock`}
+      aria-pressed={dock.open}
     >
       <SidebarSimpleIcon size={16} aria-hidden />
     </IconButton>
