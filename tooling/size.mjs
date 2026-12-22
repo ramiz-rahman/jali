@@ -125,8 +125,9 @@ const FEATURE_FILES = {
     "react/src/page/PageSettings.tsx",
   ],
 };
-// Development-only code, which no production build ships (dev-options.ts: unknown options and where they went).
-const DEV_ONLY = ["core/src/dev-options.ts"];
+// Development-only code, which no production build ships (dev-options.ts: unknown options and where they went;
+// dev-links.ts: links in a layout that go nowhere).
+const DEV_ONLY = ["core/src/dev-options.ts", "core/src/layout/dev-links.ts"];
 const without = (...have) =>
   Object.entries(FEATURE_FILES)
     .filter(([name]) => !have.includes(name))

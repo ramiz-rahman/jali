@@ -10,6 +10,8 @@ import { record } from "./codec/values";
  */
 declare const process: { env: { NODE_ENV?: string } };
 import { UNSAFE_IDS } from "./codec/validate";
+import { warnBadLinks } from "./dev-links";
+import { panes } from "./tree/tree";
 import type {
   DeepReadonly,
   Axis,
@@ -202,5 +204,10 @@ export function toLayout(input: LayoutInput): Layout {
 
   const layout: Layout = { version: 1, root: build(root) };
   if (hidden.length) layout.overlay = { tucks: [], folds: [], shown: {}, hidden };
+  try {
+    if (process.env.NODE_ENV !== "production") warnBadLinks(panes(layout.root));
+  } catch {
+    /* no `process`: production */
+  }
   return layout;
 }
