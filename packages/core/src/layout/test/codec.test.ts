@@ -173,10 +173,22 @@ describe("validation", () => {
       }
     },
   );
+  it("names an unknown kind, and never throws on one that isn't a name", () => {
+    const errors = (kind: unknown) => {
+      const node = { id: "a", type: "pane", size: { weight: 1 }, ref: { kind, params: {} } };
+      const result = core.validate({ version: 1, root: node } as never, kinds);
+      return result.ok ? "" : result.errors.join(" ");
+    };
+    expect(errors("ghost")).toContain('unknown pane kind "ghost"');
+    expect(errors("toString")).toContain('unknown pane kind "toString"');
+    for (const kind of [JSON.parse('{"toString":1,"valueOf":1}'), Symbol("x"), null, undefined, 7])
+      expect(errors(kind)).toContain("unknown pane kind");
+  });
+
   it("reports duplicate IDs and unknown kinds together", () => {
     const result = core.validate(layout(pane("a"), pane("a", "missing")), kinds);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.errors.join(" ")).toMatch(/duplicate id.*unknown pane kind/);
+    if (!result.ok) expect(result.errors.join(" ")).toMatch(/duplicate id.*unknown pane kind "/);
   });
   it.each([
     null,

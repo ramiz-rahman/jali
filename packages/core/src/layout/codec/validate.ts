@@ -1,5 +1,6 @@
 import type { KindRegistry, Layout, ObjectRef } from "../types";
 import { AUTO_PREFIX } from "../fit/overlay";
+import { own } from "../../own";
 import { MAX_DEPTH, MAX_NODES } from "./limits";
 
 import { record, plain, oneSize, positive } from "./values";
@@ -18,8 +19,6 @@ const flagCheck = (key: string): Check => [
   (v) => v[key] !== undefined && typeof v[key] !== "boolean",
   `${key} must be boolean`,
 ];
-const knownKind = (ref: unknown, kinds: KindRegistry): ref is Rec & { kind: string } =>
-  record(ref) && typeof ref.kind === "string" && Object.hasOwn(kinds, ref.kind);
 
 /** What is wrong with a node, as a test and its message, in the order they are said. */
 type Check = readonly [wrong: (v: Rec) => boolean, message: string];
@@ -108,13 +107,16 @@ function checkId(w: Walk, path: string, id: unknown): void {
 }
 
 function checkRef(w: Walk, path: string, ref: unknown): void {
-  const known = knownKind(ref, w.kinds);
-  if (!known) w.error(path, "unknown pane kind");
-  if (!record(ref) || !record(ref.params) || !Object.values(ref.params).every(plain))
+  const { kind, params }: Rec = record(ref) ? ref : {};
+  // Named only when it is a name: anything can arrive here, also an object that can't be written as text.
+  const name = typeof kind === "string" ? kind : "";
+  const known = own(w.kinds, name);
+  if (!known) w.error(path, `unknown pane kind "${name}"`);
+  if (!record(params) || !Object.values(params).every(plain))
     w.error(path, "invalid object params");
   else if (w.params && known) {
-    const problem = w.kinds[ref.kind]!.checkParams?.(ref.params as ObjectRef["params"]);
-    if (problem) w.error(path, `invalid params for ${ref.kind}: ${problem}`);
+    const problem = known.checkParams?.(params as ObjectRef["params"]);
+    if (problem) w.error(path, `invalid params for ${name}: ${problem}`);
   }
 }
 
