@@ -3,7 +3,7 @@
  * allowed is in the pane's menu (right-click, ⋯, Shift+F10) and ⌘K; the header shows a few of those as buttons.
  *
  * Leave `buttons` out and Jali chooses: Tuck, Maximise, Pop out and Close, with Full screen in Maximise's place where
- * there is nothing to maximise over (a lone pane). Pop out shows only where `allow.popOut` turns it on. An instance (`createJali({ buttons })`) and then a kind
+ * there is nothing to maximise over (a lone pane). Pop out shows only with the `popOut()` feature. An instance (`createJali({ buttons })`) and then a kind
  * (`definePane({ buttons })`) can replace the list, or adjust it with a function given the defaults. `allow` and Jali's
  * own rules still filter it, and the way out of a state (Restore, Exit full screen, Bring back) shows whatever the list
  * says.
@@ -32,7 +32,7 @@ export type PaneButtons =
   | readonly PaneButton[]
   | ((defaults: readonly PaneButton[], ctx: ButtonsContext) => readonly PaneButton[]);
 
-/** Jali's choice, where maximise is possible. Pop out is filtered out unless `allow.popOut` turns it on. */
+/** Jali's choice, where maximise is possible. Pop out is filtered out without the `popOut()` feature. */
 const DEFAULT_BUTTONS: readonly PaneButton[] = ["tuck", "maximise", "popOut", "close"];
 
 /** What the pane is doing, as the header sees it. */
