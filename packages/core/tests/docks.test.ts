@@ -512,6 +512,41 @@ describe("docks feature", () => {
     expect(jali.docks.get("assistant")?.open).toBe(false);
   });
 
+  it("popping out the dock the person is in hands focus to the pane they were in before, as closing it does", async () => {
+    let popped: string | undefined;
+    const win: PopOutWindow = {
+      can: () => true,
+      open: async (_store, id) => {
+        popped = id;
+        return true;
+      },
+      close: () => {
+        popped = undefined;
+      },
+      pane: () => popped,
+    };
+    const jali = make({
+      features: [
+        coreDocks([dock("assistant", assistant({}), { at: "right", places: ["right", "out"] })]),
+        popOutFeature(win),
+      ],
+    });
+    const before = storeOf(jali).model().visible.at(-1)!;
+    jali.actions.focus(before);
+    jali.docks.open("assistant");
+    expect(jali.get().view.focused).toBe("assistant");
+
+    jali.docks.move("assistant", "out");
+    await Promise.resolve();
+    expect(jali.docks.get("assistant")?.place).toBe("out");
+    expect(jali.get().view.focused).toBe(before);
+
+    // Its window closes: the dock is back at its edge, and the person is still where they were.
+    storeOf(jali).env.docks!.returnFromPopOut(storeOf(jali), "assistant");
+    expect(jali.docks.get("assistant")?.place).toBe("right");
+    expect(jali.get().view.focused).toBe(before);
+  });
+
   it("refuses split, newTab, and addTab on a focused dock without throwing (#121)", () => {
     const jali = make({
       launcher: definePane("launcher", { params: {}, title: "New", Component: Nothing }),
