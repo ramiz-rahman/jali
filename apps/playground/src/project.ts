@@ -33,7 +33,7 @@ export function download(files: Files) {
     name: "jali-playground",
     private: true,
     type: "module",
-    scripts: { dev: "vite", build: "vite build" },
+    scripts: { dev: "vite", build: "tsc && vite build" },
     dependencies: { "jali-layout": version, react: "^19.0.0", "react-dom": "^19.0.0" },
     devDependencies: {
       vite: "^7.0.0",
@@ -43,10 +43,25 @@ export function download(files: Files) {
       typescript: "^5.9.0",
     },
   };
+  const tsconfig = {
+    compilerOptions: {
+      target: "ES2022",
+      lib: ["ES2022", "DOM", "DOM.Iterable"],
+      module: "ESNext",
+      moduleResolution: "bundler",
+      jsx: "react-jsx",
+      types: ["vite/client"],
+      strict: true,
+      skipLibCheck: true,
+      noEmit: true,
+    },
+    include: ["src"],
+  };
   const zip = zipSync({
     "src/main.tsx": strToU8(files.code),
     "src/app.css": strToU8(files.css),
     "package.json": strToU8(JSON.stringify(pkg, null, 2)),
+    "tsconfig.json": strToU8(JSON.stringify(tsconfig, null, 2)),
     "index.html": strToU8(
       '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8"><title>Jali</title><div id="root"></div><script type="module" src="/src/main.tsx"></script></html>',
     ),
