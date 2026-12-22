@@ -11,12 +11,11 @@ import { can as gate } from "../actions";
 import { installKeyboard } from "../commands/keyboard";
 import { listen } from "../dom/listen";
 import { trackInput } from "../dom/input";
-import { applyTokens } from "../tokens";
 import type { AdapterParts, Feature } from "./feature";
 
 /** How an adapter pops a pane of an instance out, and brings it back. */
 export interface PopOutWindow {
-  /** Whether the browser offers Document Picture-in-Picture or popup windows. */
+  /** Whether there are windows to open: false on a server. */
   can(): boolean;
   /** Pop pane `pane` of `store`'s instance out. Resolves `false` when it can't or the browser refused. */
   open(store: JaliStore, pane: NodeId): Promise<boolean>;
@@ -40,16 +39,13 @@ interface DocumentPictureInPicture {
   window: Window | null;
 }
 
-const pipOf = (win: Window) =>
-  (win as Window & { documentPictureInPicture?: DocumentPictureInPicture })
-    .documentPictureInPicture;
-
-const can = () =>
-  typeof window !== "undefined" && (!!pipOf(window) || typeof window.open === "function");
+/** Every browser opens windows; a server has none. */
+const can = () => typeof window !== "undefined";
 
 function requestWindow(first: boolean) {
-  const pip = first && window.isSecureContext && pipOf(window);
-  if (pip) return pip.requestWindow({ width: 480, height: 360 });
+  const pip = (window as Window & { documentPictureInPicture?: DocumentPictureInPicture })
+    .documentPictureInPicture;
+  if (first && window.isSecureContext && pip) return pip.requestWindow({ width: 480, height: 360 });
   // Open a same-origin blank document in the activation handler. It never needs an opener.
   const win = window.open("", "_blank", "popup,width=480,height=360");
   if (win) win.opener = null;
@@ -104,11 +100,12 @@ function rulesOf(sheet: CSSStyleSheet): string {
 
 /** Every style the page has, into the floating window's document, so the pane looks the same there. As sheets made from
  *  script: the window has the page's content policy, and a strict `style-src` blocks a `<style>`. */
-function copyStyles(to: Document) {
+function copyStyles(win: Window & typeof globalThis) {
+  const to = win.document;
   for (const sheet of [...document.styleSheets, ...(document.adoptedStyleSheets ?? [])]) {
     const { href, media } = sheet;
     try {
-      const copy = new to.defaultView!.CSSStyleSheet({ media });
+      const copy = new win.CSSStyleSheet({ media });
       copy.replaceSync(rulesOf(sheet));
       to.adoptedStyleSheets.push(copy);
     } catch {
@@ -132,13 +129,6 @@ const put = (on: Element, name: string, value: string | null | undefined) => {
 function syncHtml(html: HTMLElement, page: HTMLElement) {
   for (const { name } of [...html.attributes, ...page.attributes])
     if (copied(name)) put(html, name, page.getAttribute(name));
-}
-
-/** The page's zoom, which the browser's ⌘+ doesn't carry over to the window. */
-function syncZoom(html: HTMLElement, win: Window) {
-  const ratio = window.devicePixelRatio / (win.devicePixelRatio || 1);
-  const zoom = Math.abs(ratio - 1) < 0.01 ? "" : String(ratio);
-  if (html.style.zoom !== zoom) html.style.zoom = zoom;
 }
 
 /** Whether `pane` is the instance's: a pane in the layout tree, or one of its docks, open or not. Popping out a closed
@@ -179,11 +169,9 @@ export function createPopOutWindow(
 
   const self = {
     can,
-    pane: (store: JaliStore, id?: NodeId) => {
-      const x = slots.get(store);
-      if (!x) return undefined;
-      if (id !== undefined) return x.get(id)?.session?.pane;
-      for (const { session } of x.values()) if (session) return session.pane;
+    pane(store: JaliStore, id?: NodeId) {
+      for (const [key, { session }] of slots.get(store) ?? [])
+        if (session && key === (id ?? key)) return key;
       return undefined;
     },
     subscribe(fn: () => void) {
@@ -195,16 +183,13 @@ export function createPopOutWindow(
       return s && !s.moved ? s.root : null;
     },
     close(store: JaliStore, id?: NodeId) {
-      const x = slots.get(store);
-      if (!x) return;
-      for (const [key, { session }] of x) {
-        if (id !== undefined && key !== id) continue;
-        if (!session) x.delete(key);
-        else {
-          end(store, session);
-          session.win.close();
+      for (const [key, { session }] of slots.get(store) ?? [])
+        if (key === (id ?? key)) {
+          if (session) {
+            end(store, session);
+            session.win.close();
+          } else slots.get(store)!.delete(key);
         }
-      }
     },
     started(store: JaliStore) {
       slots.set(store, new Map());
@@ -242,36 +227,40 @@ export function createPopOutWindow(
   function attach(store: JaliStore, pane: NodeId, win: Window): Session {
     const doc = win.document;
     const html = doc.documentElement;
-    copyStyles(doc);
+    copyStyles(win as Window & typeof globalThis);
     const root = markup.root(doc);
     doc.body.append(root);
 
     // The instance's look, kept in step while the window is open: <html>'s attributes (a host's theme class), the
     // root's theme, tokens and direction, its title, and the page's zoom (the browser's ⌘+ doesn't carry over).
+    // With no root of its own, an instance's tokens are on <html> (boot.ts).
     const page = document.documentElement;
-    const rootEl = store.dom.root() as HTMLElement;
+    const at = store.dom.root();
+    const look = at === document ? page : (at as HTMLElement);
     // Rebuild the CSS variables only when the page or root attributes change, never on a drag frame.
     const appearance = () => {
       sync();
       root.style.cssText = "";
-      applyTokens(root, store.env.spacing);
-      for (const k of rootEl.style ?? [])
-        if (k.startsWith("--jali-")) root.style.setProperty(k, rootEl.style.getPropertyValue(k));
+      for (const k of look.style)
+        if (k.startsWith("--jali-")) root.style.setProperty(k, look.style.getPropertyValue(k));
     };
     const sync = () => {
       syncHtml(html, page);
-      put(root, "data-theme", rootEl.getAttribute?.("data-theme"));
+      put(root, "data-theme", look.getAttribute("data-theme"));
       put(root, "dir", store.env.dir ?? store.get().dir);
       const title = store.model().title(pane);
       if (doc.title !== title) doc.title = title;
     };
     appearance();
     const watch = new MutationObserver(appearance);
+    watch.observe(look, { attributes: true, attributeFilter: ["style", "data-theme", "dir"] });
+    // Last: where they are one element, all of its attributes count.
     watch.observe(page, { attributes: true });
-    if (rootEl instanceof Element)
-      watch.observe(rootEl, { attributes: true, attributeFilter: ["style", "data-theme", "dir"] });
     let media: MediaQueryList;
-    const zoom = () => syncZoom(html, win);
+    const zoom = () => {
+      const ratio = window.devicePixelRatio / (win.devicePixelRatio || 1);
+      html.style.zoom = Math.abs(ratio - 1) < 0.01 ? "" : String(ratio);
+    };
     const onZoom = () => {
       zoom();
       media = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
