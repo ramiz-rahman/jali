@@ -1,7 +1,6 @@
 import type { Rect } from "@jali/core";
 import { dividerKey, STEP, STEP_BIG, type geometryFor } from "@jali/core/adapter";
 import { memo, useCallback, useState, type KeyboardEvent } from "react";
-import { ownStyle, paintRect } from "../dom/attrs";
 import { useStore } from "../state/context";
 
 type PairGeometry = NonNullable<ReturnType<typeof geometryFor>>;
@@ -79,8 +78,7 @@ function attachDivider(
   if (!entry) return;
   entry.el = node;
   if (!node) return;
-  ownStyle(node);
-  entry.paintedRect = paintRect(node, entry.g.divider.rect);
+  entry.paintedRect = entry.g.divider.rect;
   entry.painted = dividerAria(entry.g, t);
   entry.ariaDirty = false;
 }

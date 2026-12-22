@@ -95,6 +95,7 @@ export {
 export { lastPressedControl } from "./dom/input";
 export { inlineStep, scrolledFromStart } from "./dom/direction";
 export { observeResize } from "./dom/resize";
+export { ownStyles } from "./dom/own-styles";
 export { watchKeyboard, watchMeasure } from "./dom/measure";
 export { pressedFeature } from "./features/pressed";
 export { foldWords, stackWords } from "./state/room-words";
