@@ -712,7 +712,7 @@ useCreateJali<T extends AnyJali>(create: () => T): T
 
 Keep one instance across renders of a mounted component. Pass a factory as in the [React example](overview.md#your-first-layout). Each server render gets its own instance.
 
-Keep the factory free of side effects. React Strict Mode can call it twice during development. The hook defers `jali.destroy()` so the development remount can reuse the instance. A real unmount destroys it.
+Keep the factory free of side effects. React Strict Mode can call it twice during development. The hook defers `jali.destroy()` so the development remount can reuse the instance. A real unmount destroys it. Hiding the component with React's `<Activity>` keeps it, as Next.js does with a route people leave.
 
 ### useJali
 
