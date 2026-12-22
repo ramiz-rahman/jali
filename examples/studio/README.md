@@ -39,7 +39,7 @@ What was changed, for each: excerpted, levelled, faded and encoded to mono MP3; 
 
 - Press Space to play and pause, wherever you are, except in a text field or on a button. The transcript lights each word as it is spoken, the timeline and the library draw the playhead, the markers light the one just passed.
 - Move through the library with J and K. The transcript, the timeline, the mixer and the markers follow it, and the transport loads that session.
-- Click a word or a time in the transcript to play from there. Drag across the timeline, or turn the scrub dial in the top bar (one turn is 10 seconds), to scrub. The speed dial beside it snaps between 0.75× and 2×; double-click it for 1×. Press / (or ⌘K ⌘J) for "Go to segment…", and type a word.
+- Click a word or a time in the transcript to play from there. Drag across the timeline, or turn the scrub dial in the top bar (one turn is 10 seconds), to scrub. The speed dial beside it snaps between 0.75× and 2×; double-click it for 1×. Press / (or ⌘K ⌘S) for "Go to segment…", and type a word.
 - With the transcript focused, J and K move between segments, and the segment detail beside it follows. Press L to loop a segment. "auto-scroll" moves the selection with the voice.
 - The selected segment's keys sit above the transcript: play, correct, loop, detail and rename. Nothing sits inside a row, so every row is one option a screen reader can move through.
 - Press E on a segment to correct it, then Esc. The correction is unsaved work: the tab shows a dot, and choosing Mix (which has no transcript) asks first. Choose Review instead: the transcript and its draft come along. ⌘S saves.
@@ -58,7 +58,7 @@ What was changed, for each: excerpted, levelled, faded and encoded to mono MP3; 
 | ------------------ | -------------------------------- | ------------------------------------------------------------ |
 | Space              | anywhere but a field or a button | Play or pause                                                |
 | /                  | anywhere but a field             | Go to segment…                                               |
-| ⌘K ⌘P, ⌘K ⌘J       | anywhere                         | Play or pause; Go to segment… (Jali's keymap)                |
+| ⌘K ⌘P, ⌘K ⌘S       | anywhere                         | Play or pause; Go to segment… (Jali's keymap)                |
 | J, K, arrows       | a list                           | Move                                                         |
 | Enter              | library, transcript, markers     | Open the transcript; play from the segment; go to the marker |
 | ⌥Enter             | transcript                       | Open the segment's detail beside it                          |

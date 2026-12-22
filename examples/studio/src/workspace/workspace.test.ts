@@ -255,9 +255,18 @@ describe("the studio workspace", () => {
     const { jali } = await testJali();
     const listed = listCommands(jali);
     expect(listed.find((c) => c.id === "studio.play")?.keys).toBe("⌘K ⌘P");
-    expect(listed.find((c) => c.id === "studio.segment")?.keys).toBe("⌘K ⌘J");
+    expect(listed.find((c) => c.id === "studio.segment")?.keys).toBe("⌘K ⌘S");
     expect(listed.some((c) => c.title === "Jump to marker…")).toBe(true);
     expect(listed.some((c) => c.title === "Layout: Mix")).toBe(true);
+  });
+
+  // Jali gains default keys: one that Studio already bound is dropped with a warning (J013), and people lose it.
+  it("binds no key Jali's own commands have", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { jali } = await testJali();
+    listCommands(jali);
+    expect(warn.mock.calls.flat().filter((m) => String(m).includes("J013"))).toEqual([]);
+    warn.mockRestore();
   });
 
   it("asks for a segment in Jali's chooser, then goes there and selects it in the transcript", async () => {
