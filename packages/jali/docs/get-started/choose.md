@@ -4,12 +4,12 @@ Pick the smallest part of Jali that does what your app needs, and move up when i
 
 Start with what people should be able to do. Everything here lays panes out the same way: they fold into tabs when space runs out and come back when it returns.
 
-| People need to… | Use | You write |
-| --- | --- | --- |
-| Resize a fixed set of panels and switch tabs | [`LiteRoot`](#a-fixed-set-of-panels) | The panels |
-| Open and close panes with controls you design | [`CompactRoot`](#your-own-controls) | The panels and the buttons |
-| Open, move, resize and close panes themselves | [`JaliRoot`](#the-full-workspace) | The panels |
-| Do any of this without React | [`<jali-workspace>`](#without-react) | The panels, the buttons and the styles |
+| People need to… | Use |
+| --- | --- |
+| Resize a fixed set of panels and switch tabs | [`LiteRoot`](#a-fixed-set-of-panels) |
+| Open and close panes with controls you design | [`CompactRoot`](#your-own-controls) |
+| Open, move, resize and close panes themselves | [`JaliRoot`](#the-full-workspace) |
+| Open and close panes in an app without React | [`<jali-workspace>`](#without-react) |
 
 If you aren't sure, use `JaliRoot`. The [quickstart](quickstart.md) does. The others are smaller: [compare their sizes](why-jali.md#what-it-costs).
 
