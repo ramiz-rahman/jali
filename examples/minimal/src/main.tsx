@@ -16,14 +16,15 @@ const note = definePane("note", {
   params: { id: Number },
   title: ({ id }) => `Note ${id}`,
 
-  Component: ({ params, openBeside }) => (
-    <article className="note">
-      <h3>Note {params.id}</h3>
-      <button onClick={() => openBeside(note({ id: params.id + 1 }))}>
-        Open the next note beside
-      </button>
-    </article>
-  ),
+  Component({ params, openBeside }) {
+    const next = params.id + 1;
+    return (
+      <article className="note">
+        <h3>Note {params.id}</h3>
+        <button onClick={() => openBeside(note({ id: next }))}>Open the next note beside</button>
+      </article>
+    );
+  },
 });
 
 // What Split (⌘\) and a stack's "+" open until the person chooses what to show. Without a launcher, those

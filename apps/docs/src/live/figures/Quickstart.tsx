@@ -1,5 +1,5 @@
 /**
- * The quickstart's own app, running: the `note` kind with its "Open the next note beside" button, starting from
+ * The quickstart's own app, running: the `note` kind with its numbered button, starting from
  * note 1, as the Quickstart page builds it (samples/concepts/quickstart). On the Quickstart page, as what the reader is
  * building, and on the landing, beside its code.
  */
