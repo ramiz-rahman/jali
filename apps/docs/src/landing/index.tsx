@@ -8,15 +8,15 @@
  * The page around it (its frame and the site footer) is the landing layout (src/shell/Shell.tsx).
  */
 import { Children, isValidElement, type ReactNode } from "react";
-import { ArrowRightIcon, GithubLogoIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CodeIcon } from "@phosphor-icons/react";
 import { QuickstartApp } from "../live";
-import { REPO_URL } from "../site/config";
 import { withCode } from "../ui/lib/with-code";
 import { island } from "../shell/island";
 import { Code, CodeBody, Install, Tab, Tabs } from "../shell/mdx";
 import { FollowDemoPart } from "./demos/FollowDemo";
 import { KeysDemoPart } from "./demos/KeysDemo";
 import { LinkDemoPart } from "./demos/LinkDemo";
+import appCss from "../samples/concepts/quickstart/app.css?raw";
 import noteCode from "../samples/concepts/quickstart/note-open-beside.tsx?raw";
 import jaliCode from "../samples/concepts/quickstart/jali.ts?raw";
 import mainCode from "../samples/concepts/quickstart/main.tsx?raw";
@@ -46,12 +46,12 @@ export function Opening({ title, lead }: { title: string; lead: string }) {
         <Install packages="jali-layout" />
         <div className="landing-buttons landing-buttons-hero">
           <a className="button button-primary" href="/get-started/quickstart">
-            Start the quickstart
+            Quickstart
             <ArrowRightIcon aria-hidden size={16} />
           </a>
-          <a className="button button-quiet" href={REPO_URL} target="_blank" rel="noreferrer">
-            <GithubLogoIcon aria-hidden size={16} weight="fill" />
-            View the source
+          <a className="button button-quiet" href="/apps/playground/">
+            <CodeIcon aria-hidden size={16} weight="fill" />
+            Open playground
           </a>
         </div>
       </div>
@@ -112,6 +112,9 @@ export function MinimalApp() {
           </Tab>
           <Tab label="main.tsx">
             <Code code={mainCode} lang="tsx" />
+          </Tab>
+          <Tab label="app.css">
+            <Code code={appCss} lang="css" />
           </Tab>
         </Tabs>
       </div>
@@ -187,7 +190,7 @@ export function Close({
         <Install packages="jali-layout" />
         <div className="landing-buttons">
           <a className="button button-primary" href="/get-started/quickstart">
-            Start the quickstart
+            Quickstart
             <ArrowRightIcon aria-hidden size={16} />
           </a>
           <a className="button button-quiet" href="/guides/tasks">

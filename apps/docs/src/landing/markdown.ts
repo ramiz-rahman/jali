@@ -6,7 +6,7 @@ import { liveDemo, str, type MarkdownComponent } from "../site/markdown/componen
 
 export const landingMarkdown: Record<string, MarkdownComponent> = {
   Opening: () =>
-    "[Quickstart](/get-started/quickstart) · [Find a task](/guides/tasks) · [Coding agents](/get-started/coding-agents)",
+    "[Evaluate Jali](/get-started/why-jali) · [Quickstart](/get-started/quickstart) · [API overview](/reference/overview) · [Migrate](/migrate) · [Coding agents](/get-started/coding-agents)",
   Proof: (p, inner) => liveDemo(p, inner.trim()),
   Import: (p, inner) => {
     const href = str(p, "href");

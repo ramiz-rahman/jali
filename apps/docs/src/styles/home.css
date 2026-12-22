@@ -364,7 +364,7 @@
   }
 
   /* ---------- the quickstart beside its result ---------- */
-  /* Every split sits on one 12-column grid with its right column at column 6 (the code and its result, each reason and its proof, the close). */
+  /* The quickstart gives the source and live result equal space. The other sections use a 5/7 split. */
   .landing-split,
   .prose .landing-proof,
   .landing-close {
@@ -375,12 +375,13 @@
   .landing-split {
     height: 520px;
   }
-  .landing-split > :first-child,
+  .landing-split > * {
+    grid-column: span 6;
+  }
   .landing-proof > :first-child,
   .landing-close > :first-child {
     grid-column: 1 / span 5;
   }
-  .landing-split > :last-child,
   .landing-proof > :last-child,
   .landing-close > :last-child {
     grid-column: 6 / -1;
@@ -1367,7 +1368,8 @@
       height: 420px;
     }
     .landing-result {
-      height: 360px;
+      grid-row: 1;
+      height: 300px;
     }
     .site-footer-cells {
       grid-template-columns: minmax(0, 1fr);

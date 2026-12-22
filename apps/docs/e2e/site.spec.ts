@@ -187,7 +187,7 @@ test("the quickstart starts on note 1; its button opens note 2, and again lights
   });
   const notes = page.locator(".landing-split section[data-pane]");
   await expect(notes).toHaveCount(1);
-  const open = notes.first().getByRole("button", { name: "Open the next note beside" });
+  const open = notes.first().getByRole("button", { name: "Open note 2" });
   await open.click();
   await expect(notes).toHaveCount(2);
   await expect(notes.nth(1).getByRole("heading", { name: "Note 2", level: 3 })).toBeVisible();
