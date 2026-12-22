@@ -14,7 +14,7 @@ import type { PaneKinds } from "../kinds/registry";
 import { refuse, type Change, type Outcome, type Snapshot } from "../state/commit/outcome";
 import type { Model } from "../state/model";
 import { say } from "../state/messages";
-import { follow, followLater, sameRef, setKept } from "./follow";
+import { follow, followLater, followerOnScreen, sameRef, setKept } from "./follow";
 import { own } from "../own";
 import { allows } from "./allow";
 import { layoutNeeded, uses, type Step } from "./step";
@@ -130,13 +130,12 @@ export function openBeside(
     ref,
     opts,
     edge,
-    show: (opts.noRoom ?? x.env.noRoom ?? "show") === "show",
+    show: !!page || (opts.noRoom ?? x.env.noRoom) !== "fold",
     page,
     selected,
     fromSelection: !!selected && sameRef(x.env.kinds.follow(ref.kind, selected), ref),
   };
-  const shown = shownAlready(o);
-  return shown ? shown.out : openNew(o);
+  return shownAlready(o) ?? openNew(o);
 }
 
 /** A link being opened beside its source, on a curated page (`page`) or in the free layout. */
@@ -146,7 +145,7 @@ interface Opening {
   ref: ObjectRef;
   opts: CheckedOptions;
   edge: Edge;
-  /** No room: it shows (`NoRoom`). */
+  /** No room: it shows (`NoRoom`), as it always does on a curated page. */
   show: boolean;
   page: Exclude<PageOpening, { instead: Outcome }> | undefined;
   /** The source's selected item, and whether the link opens it. */
@@ -155,8 +154,7 @@ interface Opening {
 }
 
 /** A phone shows one pane at a time (two stacked, at most): an opened pane is on screen only once it is focused. */
-const front = ({ x: { s, m, ctx }, show, opts }: Opening, id: NodeId) => {
-  if (!show) return s.view;
+const front = ({ x: { s, m, ctx }, opts }: Opening, id: NodeId) => {
   if (m.onePane) return core.focus(s.view, id, ctx);
   if (opts.focus === false || !s.view.focused) return s.view;
   // Shown in front of the focused pane (short of room, the two share one place): focus goes with it, as it does to a
@@ -168,51 +166,57 @@ const front = ({ x: { s, m, ctx }, show, opts }: Opening, id: NodeId) => {
   return behind ? core.focus(s.view, id, ctx) : s.view;
 };
 
-/** What a link does with a pane that shows its object already, instead of a copy. Boxed: that may be nothing. */
-type Shown = { out: Outcome } | undefined;
-
-const shownAlready = (o: Opening): Shown =>
-  (o.fromSelection ? (followerShows(o) ?? keptShows(o)) : undefined) ?? chainShows(o);
+/** What a link does with a pane that shows its object already, instead of a copy; nothing when there is none. */
+const shownAlready = (o: Opening): Outcome | undefined =>
+  (o.fromSelection ? (followerShows(o) ?? detailShows(o)) : undefined) ?? chainShows(o);
 
 /**
- * The list already has a following detail: opening its row keeps that detail in place when it shows the row (keep
- * it, browse on: the next open makes a new follower), or shows the row there now. Never a second copy of a row.
+ * The list already has a following detail. Opening its row shows the row there now, never a second copy. One on screen
+ * that shows the row already is kept on it (keep it, browse on: the next open makes a new follower). One off screen (on
+ * a phone, or behind a tab) comes to the front, still following: opening asked to see it, not to keep it.
  */
-function followerShows({ x, source, ref, selected }: Opening): Shown {
+function followerShows(o: Opening): Outcome | undefined {
+  const { x, source, ref, selected } = o;
   const showing = core.follower(x.s.layout, source, ref.kind);
   if (!showing) return undefined;
-  if (sameRef(showing.ref, ref)) return { out: setKept(x, showing.id, true) };
-  return {
-    out: [
-      { op: "select", defer: followLater(source, null) },
-      (y: Snapshot) => follow(y, source, selected!),
-    ],
-  };
+  const { id } = showing;
+  const seen = followerOnScreen(x, source, ref.kind);
+  // Off screen, on the row already: `detailShows` brings it to the front.
+  if (sameRef(showing.ref, ref)) return seen ? setKept(x, id, true) : undefined;
+  return [
+    { op: "select", defer: followLater(source, null) },
+    (y) => follow(y, source, selected!),
+    seen ? null : (y) => showInstead({ ...o, x: y }, id, ""),
+  ];
 }
 
-/** A detail of this list already shows the row (one kept earlier, with no follower now): show that one, focus stays. */
-function keptShows(o: Opening): Shown {
+/** A detail of this list already shows the row (one kept earlier, or its follower, off screen): show that one. */
+function detailShows(o: Opening): Outcome | undefined {
   const { m } = o.x;
-  const kept = m.panes.find((p) => p.linkedTo === o.source && sameRef(p.ref, o.ref));
-  if (!kept) return undefined;
-  const msg = say(o.x).alreadyOpenBeside(m.title(kept.id));
-  return { out: showExisting(o.x, kept.id, msg, front(o, kept.id)) };
+  const detail = m.panes.find((p) => p.linkedTo === o.source && sameRef(p.ref, o.ref));
+  return detail && showInstead(o, detail.id);
 }
+
+/** Pane `id` instead of a copy: brought to the front, or, where links fold, left where it is. */
+const showInstead = (
+  o: Opening,
+  id: NodeId,
+  msg = say(o.x).alreadyOpenBeside(o.x.m.title(id)),
+): Change => (o.show ? showExisting(o.x, id, msg, front(o, id)) : { op: "focus", msg, result: id });
 
 /**
  * A link never copies a pane of its own chain: the source itself, a pane it came from (up the chain), or a pane it
  * opened. That pane is shown instead and focus stays. Another chain may show the same object: the person may want
  * two customers' orders side by side.
  */
-function chainShows(o: Opening): Shown {
-  const { s, m } = o.x;
+function chainShows(o: Opening): Outcome | undefined {
+  const { s } = o.x;
   const inChain = !o.page ? chainPaneFor(o.x, o.source, o.ref) : undefined;
   if (!inChain) return undefined;
-  const msg = say(o.x).alreadyOpenBeside(m.title(inChain));
-  const shown = showExisting(o.x, inChain, msg, front(o, inChain));
+  const shown = showInstead(o, inChain);
   // Already on screen, nothing changes but what is said.
   const same = shown.layout === s.layout && shown.view === s.view;
-  return { out: same ? { op: "focus", msg, result: inChain } : shown };
+  return same ? { ...shown, op: "focus" } : shown;
 }
 
 /** A new pane for the link. In a curated page nothing the person placed gives way for an opened pane: short of room,
@@ -283,13 +287,10 @@ function goesForward({ x: { s, m }, opts, source, show, page }: Opening, r: Open
  */
 function openedView(o: Opening, r: OpenResult): ViewState {
   const { s, ctx } = o.x;
-  if (goesForward(o, r)) return core.focus(r.view, r.opened, ctx);
-  const stay = o.opts.focus === false ? (s.view.focused ?? o.source) : o.source;
-  if (
-    o.opts.focus === false &&
-    !o.page &&
-    core.resolve(r.layout, r.view, ctx).panes.some((b) => b.id === stay && b.hidden)
-  )
+  const still = o.opts.focus === false;
+  const stay = still ? (s.view.focused ?? o.source) : o.source;
+  const covered = () => core.boxFor(core.resolve(r.layout, r.view, ctx), stay)?.hidden;
+  if (goesForward(o, r) || (still && !o.page && covered()))
     return core.focus(r.view, r.opened, ctx);
   return {
     ...r.view,
