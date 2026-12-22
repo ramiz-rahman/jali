@@ -197,14 +197,13 @@ type Warn = NonNullable<KeymapOptions["onInvalid"]>;
 function parseList(list: readonly KeyString[], id: string, warn: Warn, k?: Binding) {
   const seqs: KeySequence[] = [];
   for (const b of list) {
-    let seq: KeySequence;
     try {
-      seq = parseKeys(b);
+      const seq = parseKeys(b);
+      if (k) check(k, seq);
+      seqs.push(seq);
     } catch (error) {
       warn(id, b, (error as Error).message);
-      continue;
     }
-    if (!k || !refused(k, id, b, seq)) seqs.push(seq);
   }
   return seqs;
 }
@@ -231,7 +230,6 @@ function mergedOf(
 /** Binding the keymap: what it was given, and what it has bound so far. */
 interface Binding {
   platform: Platform;
-  warn: Warn;
   reserved: KeySequence[];
   /** The ids the host bound (its overrides and its commands' keys). */
   fromHost: boolean;
@@ -246,32 +244,20 @@ const clash = (k: Binding, seq: KeySequence) =>
 const owner = (k: Binding, seq: KeySequence) =>
   k.entries.find(([, seqs]) => seqs.some((s) => sameSequence(s, seq)))?.[0];
 
-/** Whether `seq` can't run `id`: too long, a single character, reserved or bound already. Reported when it can't. */
-function refused(k: Binding, id: string, b: KeyString, seq: KeySequence): boolean {
-  const { warn } = k;
-  if (seq.length > 2) warn(id, b, "a binding has at most two steps");
-  else if (seq.length === 1 && isCharacterKey(seq[0]!))
-    warn(id, b, "a single character key belongs to the focused content (WCAG 2.1.4)");
-  else return taken(k, id, b, seq);
-  return true;
-}
-
-/** Whether `seq` is reserved by the host or runs another command already. Reported when it is. */
-function taken(k: Binding, id: string, b: KeyString, seq: KeySequence): boolean {
-  const { warn, platform } = k;
+/** Throws, saying why, when `seq` can't run a command: too long, a single character, reserved or bound already. */
+function check(k: Binding, seq: KeySequence): void {
+  if (seq.length > 2) throw new Error("a binding has at most two steps");
+  if (seq.length === 1 && isCharacterKey(seq[0]!))
+    throw new Error("a single character key belongs to the focused content (WCAG 2.1.4)");
   const reserved = clash(k, seq);
-  const bound = reserved ? undefined : owner(k, seq);
   if (reserved)
-    warn(id, b, `the host reserves ${formatKeys(reserved, platform)} (keyboard.reserved)`);
-  else if (bound)
-    warn(
-      id,
-      b,
-      k.fromHost
-        ? `${formatKeys(seq, platform)} already runs ${bound}`
-        : `${formatKeys(seq, platform)} runs ${bound}, which the app bound`,
-    );
-  return !!reserved || !!bound;
+    throw new Error(`the host reserves ${formatKeys(reserved, k.platform)} (keyboard.reserved)`);
+  const bound = owner(k, seq);
+  if (!bound) return;
+  const keys = formatKeys(seq, k.platform);
+  throw new Error(
+    k.fromHost ? `${keys} already runs ${bound}` : `${keys} runs ${bound}, which the app bound`,
+  );
 }
 
 /**
@@ -283,6 +269,7 @@ function taken(k: Binding, id: string, b: KeyString, seq: KeySequence): boolean 
 function bindAll(
   merged: Map<string, readonly KeyString[]>,
   overrides: KeymapOverrides,
+  warn: Warn,
   k: Omit<Binding, "fromHost" | "entries">,
 ): [string, KeySequence[]][] {
   const binding: Binding = { ...k, fromHost: true, entries: [] };
@@ -292,7 +279,7 @@ function bindAll(
     binding.fromHost = host;
     for (const [id, list] of merged) {
       if ((Object.hasOwn(overrides, id) && overrides[id] != null) !== host) continue;
-      const seqs = parseList(list, id, k.warn, binding);
+      const seqs = parseList(list, id, warn, binding);
       if (seqs.length) {
         binding.entries.push([id, seqs]);
         ordered.set(id, seqs);
@@ -318,7 +305,7 @@ export function createKeymap(overrides: KeymapOverrides = {}, opts: KeymapOption
     });
   const reserved = parseList(opts.reserved ?? [], "keyboard.reserved", warn);
   const merged = mergedOf(overrides, opts.prefix ?? DEFAULT_PREFIX);
-  const entries = bindAll(merged, overrides, { platform, warn, reserved });
+  const entries = bindAll(merged, overrides, warn, { platform, reserved });
   const byId = new Map(entries);
   const others = new Map<Platform, Keymap>();
   const keymap: Keymap = {
