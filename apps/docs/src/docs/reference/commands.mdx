@@ -6,7 +6,7 @@ layout: wide
 
 import { CommandTable } from "../../reference";
 
-Use a command’s ID to run it with `runCommand(jali, id)` or assign it a shortcut. The palette greys out commands that are unavailable. To change a shortcut, set its key in `keyboard.keymap`. Set it to `null` to remove the binding.
+Pass a command ID to `runCommand(jali, id)` to run it from code. To [change a shortcut](/guides/commands-and-keys#rebind-and-unbind), use the same ID in `keyboard.keymap`. The example assigns a new shortcut to Close and removes the shortcut for splitting down. Both commands remain available.
 
 ```ts
 import { createJali } from "jali-layout";
@@ -16,7 +16,7 @@ createJali({ panes, layout, keyboard: { keymap: { "pane.close": "Mod+K Mod+X", "
 
 `Mod` is ⌘ on a Mac and Ctrl on Windows and Linux. A key written after a space is a second step: for ⌘K ⌘M, hold ⌘, press K, then M, keeping ⌘ held. ⌘K on its own opens the palette, with the `palette()` feature.
 
-When a command is refused, its key is still taken. If the refusal has a reason, it is announced in the live region; "silent" below means it is not. While the palette, Settings or the chooser is open, only the palette's key works.
+The palette greys out unavailable commands. If you press a shortcut for one, Jali still handles the keystroke and announces the reason when available. “Silent” means there is no announcement. While the palette, Settings or the chooser is open, only the palette shortcut works.
 
 The titles below are for an instance with no curated page. With a curated page, "page" becomes the page's name; "Open …" uses `createJali({ name })`, and without a name the command reads "Leave" and the page's name.
 

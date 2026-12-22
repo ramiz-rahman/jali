@@ -63,9 +63,9 @@
     }
     :root .ref-entry:not([data-compact]) .ref-entry-aside {
       position: sticky;
-      top: 1.5rem;
+      top: calc(var(--d-topbar) + var(--d-toc-bar, 0px) + 1rem);
       align-self: start;
-      max-height: calc(100vh - 3rem);
+      max-height: calc(100vh - var(--d-topbar) - var(--d-toc-bar, 0px) - 2rem);
       overflow: auto;
     }
   }
@@ -129,7 +129,8 @@
     font-size: 0.875rem;
     line-height: 1.375rem;
     color: var(--jali-text);
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
   :root .ref-entry-aside > figure,
   :root .ref-entry-aside > pre {
@@ -154,6 +155,21 @@
   :root .ref-param {
     padding: 0.875rem 0;
     border-bottom: 1px solid var(--jali-border);
+  }
+  :root .ref-param:target {
+    background: var(--jali-accent-soft);
+    box-shadow: -3px 0 var(--jali-accent);
+    padding-inline: 0.75rem;
+  }
+  :root .ref-param-link {
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  :root .ref-param-link:hover .ref-param-name,
+  :root .ref-param:target > .ref-param-head .ref-param-name {
+    color: var(--jali-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   :root .ref-param:last-child {
     border-bottom: 0;

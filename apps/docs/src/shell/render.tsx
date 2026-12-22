@@ -17,6 +17,7 @@ import { NotFoundShell, PageShell, type PageShellProps } from "./Shell";
 interface RenderedPage {
   html: string;
   headings: TocEntry[];
+  parameters: string[];
 }
 
 const cache = new Map<string, Promise<RenderedPage>>();
@@ -34,7 +35,7 @@ async function render(path: string): Promise<RenderedPage> {
   const load = pageModules[path];
   if (!load) throw new Error(`No page at ${path}`);
   const { default: Page } = await load();
-  const collected: Collected = { headings: [], islands: [] };
+  const collected: Collected = { headings: [], parameters: [], islands: [] };
   let html = renderToString(
     <Collect.Provider value={collected}>
       <MDXProvider components={mdxComponents}>
@@ -51,7 +52,7 @@ async function render(path: string): Promise<RenderedPage> {
     );
     html = html.replace(islandMarker(n), () => island);
   });
-  return { html, headings: collected.headings };
+  return { html, headings: collected.headings, parameters: collected.parameters };
 }
 
 /** The site around a page, as HTML. */

@@ -9,6 +9,7 @@ interface SearchPage {
   title: string;
   summary: string;
   section?: string | undefined;
+  parameters?: string[] | undefined;
   headings: { id: string; text: string; entry?: boolean }[];
 }
 
@@ -56,19 +57,48 @@ export function searchIndex(data: SearchIndex, q: string): Hit[] {
   for (const p of data.pages) {
     const s = score(p.title, 6) + score(p.summary, 2) + score(`${p.title} ${p.summary}`, 1);
     if (s) hits.push({ ...page(p), score: s });
-    for (const h of p.headings) {
-      // A reference entry is looked up by its exact name, so a name that starts with the words ranks first.
-      const hs = score(h.text, h.entry ? 4 : 3);
-      if (hs)
-        hits.push({
-          key: `${p.path}#${h.id}`,
-          href: `${p.path}#${h.id}`,
-          title: h.text,
-          detail: p.title,
-          kind: h.entry ? "entry" : "heading",
-          score: hs,
-        });
-    }
+    hits.push(...parameterHits(p, terms));
+    hits.push(...headingHits(p, score));
   }
   return hits.sort((a, b) => b.score - a.score).slice(0, 12);
+}
+
+// Match the field itself or its full path. A search for just "createJali"
+// should lead to the function, without listing all of its options.
+function parameterHits(
+  { path, title: detail, parameters = [] }: SearchPage,
+  terms: string[],
+): (Hit & { score: number })[] {
+  return parameters.flatMap((id) => {
+    const name = id.toLowerCase();
+    const dot = name.indexOf(".");
+    const symbol = name.slice(0, dot);
+    const field = name.slice(dot + 1);
+    if (!terms.every((term) => name.includes(term))) return [];
+    if (terms.every((term) => symbol.includes(term))) return [];
+    const href = `${path}#${id}`;
+    const exact = terms.length === 1 && (terms[0] === field || terms[0] === name);
+    return [{ key: href, href, title: id, detail, kind: "entry", score: exact ? 7 : 2 }];
+  });
+}
+
+function headingHits(
+  page: SearchPage,
+  score: (text: string, weight: number) => number,
+): (Hit & { score: number })[] {
+  return page.headings.flatMap(({ id, text, entry }) => {
+    const rank = score(text, entry ? 4 : 3);
+    if (!rank) return [];
+    const href = `${page.path}#${id}`;
+    return [
+      {
+        key: href,
+        href,
+        title: text,
+        detail: page.title,
+        kind: entry ? "entry" : "heading",
+        score: rank,
+      },
+    ];
+  });
 }

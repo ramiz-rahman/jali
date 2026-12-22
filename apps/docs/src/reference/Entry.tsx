@@ -6,8 +6,14 @@
  * The coverage test (coverage.test.ts) reads `name="…"` from <Entry> and <Member> in the MDX sources, so every
  * exported name needs one of the two.
  */
-import { Children as ReactChildren, isValidElement, type ReactNode } from "react";
-import { useTocEntry } from "../shell/collect";
+import {
+  createContext,
+  useContext,
+  Children as ReactChildren,
+  isValidElement,
+  type ReactNode,
+} from "react";
+import { Collect, useTocEntry } from "../shell/collect";
 import { Code } from "../shell/mdx";
 
 type EntryKind =
@@ -33,6 +39,8 @@ const KIND_LABEL: Record<EntryKind, string> = {
 
 /** The anchor for a name: `layout.open` stays `layout.open`, `<JaliRoot>` is `JaliRoot`. */
 const anchorOf = (name: string) => name.replace(/[<>/\s]/g, "");
+
+const ParameterPath = createContext("");
 
 interface EntryProps {
   /** The exported name, exactly as imported (`createJali`, `layout.open`, `JaliRoot`). */
@@ -78,43 +86,45 @@ export function Entry({
       data-compact={compact || !aside ? "" : undefined}
       aria-labelledby={id}
     >
-      <div className="ref-entry-grid">
-        <header className="ref-entry-head">
-          <h3 id={id} className="ref-entry-title">
-            <a className="ref-anchor" href={`#${id}`}>
-              <code>{shown}</code>
-            </a>
-          </h3>
-          <p className="ref-entry-meta">
-            <span className="ref-kind">{KIND_LABEL[kind]}</span>
-            {from ? (
-              <span>
-                From <code>{from}</code>
-              </span>
-            ) : null}
-            {note ? <span className="ref-note">{note}</span> : null}
-          </p>
-          {lead ? <div className="ref-entry-lead">{lead}</div> : null}
-        </header>
-        {aside ? (
-          <div className="ref-entry-aside">
-            {signature ? (
-              <pre className="ref-signature" aria-label="Signature" tabIndex={0}>
-                <code>{signature}</code>
-              </pre>
-            ) : null}
-            {example ? (
-              <Code
-                code={example.trimEnd()}
-                lang={exampleFile?.endsWith(".css") ? "css" : "tsx"}
-                filename={exampleFile}
-                highlight={exampleHighlight}
-              />
-            ) : null}
-          </div>
-        ) : null}
-        <div className="ref-entry-body">{rest}</div>
-      </div>
+      <ParameterPath.Provider value={id}>
+        <div className="ref-entry-grid">
+          <header className="ref-entry-head">
+            <h3 id={id} className="ref-entry-title">
+              <a className="ref-anchor" href={`#${id}`}>
+                <code>{shown}</code>
+              </a>
+            </h3>
+            <p className="ref-entry-meta">
+              <span className="ref-kind">{KIND_LABEL[kind]}</span>
+              {from ? (
+                <span>
+                  From <code>{from}</code>
+                </span>
+              ) : null}
+              {note ? <span className="ref-note">{note}</span> : null}
+            </p>
+            {lead ? <div className="ref-entry-lead">{lead}</div> : null}
+          </header>
+          {aside ? (
+            <div className="ref-entry-aside">
+              {signature ? (
+                <pre className="ref-signature" aria-label="Signature" tabIndex={0}>
+                  <code>{signature}</code>
+                </pre>
+              ) : null}
+              {example ? (
+                <Code
+                  code={example.trimEnd()}
+                  lang={exampleFile?.endsWith(".css") ? "css" : "tsx"}
+                  filename={exampleFile}
+                  highlight={exampleHighlight}
+                />
+              ) : null}
+            </div>
+          ) : null}
+          <div className="ref-entry-body">{rest}</div>
+        </div>
+      </ParameterPath.Provider>
     </section>
   );
 }
@@ -148,13 +158,25 @@ interface ParamProps {
 
 /** One option: its name, type, whether it is required, its default, then one short paragraph. */
 export function Param({ name, type, default: dflt, required, flag, children }: ParamProps) {
+  const parent = useContext(ParameterPath);
+  const field = name.replace(/^\.\.\./, "");
+  const prefix = parent.endsWith("." + field.split(".")[0])
+    ? parent.slice(0, parent.lastIndexOf("."))
+    : parent;
+  const id = `${prefix}.${field}`;
+  useContext(Collect)?.parameters.push(id);
+  // Object fields may already include their parent (keyboard.scope). Width and height
+  // both define "min", so unqualified fields must retain their enclosing option.
+  const childPath = name === "options" ? parent : id;
   const kids = ReactChildren.toArray(children);
   const nested = kids.filter((c) => isValidElement(c) && c.type === ChildParams);
   const text = kids.filter((c) => !(isValidElement(c) && c.type === ChildParams));
   return (
-    <div className="ref-param">
+    <div className="ref-param" id={id}>
       <div className="ref-param-head">
-        <code className="ref-param-name">{name}</code>
+        <a className="ref-param-link" href={`#${id}`} aria-label={`Link to ${id}`}>
+          <code className="ref-param-name">{name}</code>
+        </a>
         <code className="ref-param-type">{type}</code>
         <span className={required ? "ref-flag is-required" : "ref-flag"}>
           {required ? "Required" : "Optional"}
@@ -167,7 +189,7 @@ export function Param({ name, type, default: dflt, required, flag, children }: P
         </p>
       ) : null}
       {text.length ? <div className="ref-param-body">{text}</div> : null}
-      {nested}
+      <ParameterPath.Provider value={childPath}>{nested}</ParameterPath.Provider>
     </div>
   );
 }
@@ -182,7 +204,7 @@ export function ChildParams({
 }) {
   return (
     <details className="ref-children">
-      <summary>Show {label}</summary>
+      <summary>{label}</summary>
       <div className="ref-params-list">{children}</div>
     </details>
   );
@@ -235,10 +257,20 @@ export function Member({
 }
 
 /** An inline link to another entry: <Ref to="createJali" /> or <Ref to="JaliState" page="/reference/core/types" />. */
-export function Ref({ to, page, children }: { to: string; page?: string; children?: ReactNode }) {
+export function Ref({
+  to,
+  field,
+  page,
+  children,
+}: {
+  to: string;
+  field?: string;
+  page?: string;
+  children?: ReactNode;
+}) {
   return (
-    <a className="ref-link" href={`${page ?? ""}#${anchorOf(to)}`}>
-      <code>{children ?? to}</code>
+    <a className="ref-link" href={`${page ?? ""}#${anchorOf(field ? to + "." + field : to)}`}>
+      <code>{children ?? field ?? to}</code>
     </a>
   );
 }

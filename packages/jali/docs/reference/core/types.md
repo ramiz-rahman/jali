@@ -4,7 +4,15 @@ Look up action signatures, return values and the fields of each core type.
 
 **Unreleased**. The development branch adds docks, floating panes and the outer `inset` option. [Check your version](../../get-started/upgrading.md).
 
-Import any of these with `import type { … } from "jali-layout";`. Functions that use them are on [jali-layout](../core.md).
+Import types with `import type { … } from "jali-layout";`. See the [core API](../core.md) for the functions that use them.
+
+| Task | Types to look up |
+|---|---|
+| Build or inspect a layout | [Builder inputs](#writing-a-layout) and [the stored tree](#the-layout-tree) |
+| Describe content | [Kinds and pages](#kinds-and-pages) |
+| Read state or change a pane | [The instance](#the-instance) and [actions](#actions) |
+| Save or share a layout | [The address and storage](#the-address-and-storage) |
+| Customise controls | [Commands and keys](#commands-and-keys) and [words](#words) |
 
 ## The layout tree
 
@@ -16,7 +24,7 @@ Import any of these with `import type { … } from "jali-layout";`. Functions th
 interface Layout { version: 1; root: LayoutNode; overlay?: Overlay }
 ```
 
-An instance's arrangement: a tree of rows, columns and tab stacks of panes. The tree is the arrangement the person made; folds, tucks, tab choices and hidden panes are recorded in `overlay`, so they can be undone without losing a slot. This is what `?l=` holds.
+`root` stores the arrangement of rows, columns and tab stacks. `overlay` tracks temporary changes such as folded, tucked or hidden panes and the selected tab. This lets Jali restore a pane to its original slot. Layout links encode both in `?l=`.
 
 **Fields**
 
@@ -24,7 +32,7 @@ An instance's arrangement: a tree of rows, columns and tab stacks of panes. The 
 
 - **`root`** (`LayoutNode`, required): The top node. A single pane is a valid root.
 
-- **`overlay`** (`Overlay`): What the layout and the person did on top of the tree. Written by the operations; leave it out when you build a layout.
+- **`overlay`** (`Overlay`): Jali records changes here as you use the layout. Omit this field when building a new layout.
 
 ### LayoutNode
 
@@ -359,7 +367,7 @@ The same three as `width`, down a column.
 
 - **`inRecent`** (`boolean | ((params: P) => boolean)`): Whether opened objects of this kind go in Recent.
 
-- **`holdWhileResizing`** (`boolean`): Keep the content as it is during a divider drag and reflow once, on release: for long lists and charts.
+- **`holdWhileResizing`** (`boolean`): Keep a long list or chart at its current size during a divider drag. Reflow it once on release. The development build of the React renderer also waits for window and container resizes to settle.
 
 - **`allow`** (`PaneAllow`): What may happen to panes of this kind, for what its content can handle: `{ fullScreen: false }`. A kind can only turn controls off. See `PaneAllow`.
 
@@ -1028,7 +1036,7 @@ What every action and `setLayout` return. `ok: true` when it happened, or when w
 interface Done { ok: true; pane?: NodeId }
 ```
 
-An action that happened (or was already so): the `ok: true` side of `ActionResult`. Its `reason`, `message` and `settled` are always undefined.
+The `ok: true` branch of `ActionResult`. The action succeeded or the requested state already held. `reason`, `message` and `settled` are always undefined.
 
 ### Refusal
 
@@ -1038,7 +1046,7 @@ An action that happened (or was already so): the `ok: true` side of `ActionResul
 interface Refusal { ok: false; reason: RefusalReason; message?: string; settled?: Promise<ActionResult> }
 ```
 
-An action that did not happen. `message` is what Jali read out to screen readers, when it said anything; a refusal it did not say is silent, as before.
+Jali declined the action. If it announced the reason to screen readers, `message` contains the announcement. Otherwise the refusal is silent.
 
 A refusal that asks a question carries `settled`, a promise of how the question ended: with `reason: "unsaved"`, once the person answers "Discard unsaved changes?"; with `reason: "pending"`, once `beforeClose` answers. It resolves with `{ ok: true, pane }` when the action went ahead, or with a refusal when it didn't (`"kept"` after Keep editing, or when a newer question took its place). It never rejects. A host's yes that leads to Jali's own question resolves with that `"unsaved"` refusal, whose `settled` says how the person answered.
 
@@ -1483,7 +1491,7 @@ A direction on screen (right to left too), as command ids name it (`pane.focus.l
 type PaneTarget = NodeId | ObjectRef
 ```
 
-A pane, by its id or by the object it shows. A ref means the pane showing that object: the focused pane if it does, else the first in the layout. `close(order({ id: 7 }))` closes the pane showing order 7, whatever its id.
+Pass a pane ID to target a particular pane or a ref to target its content. For example, `close(order({ id: 7 }))` closes a pane showing order 7. If several panes match, Jali chooses the focused one when possible, then the first match in layout order.
 
 ### ActionName
 

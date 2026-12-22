@@ -8,18 +8,26 @@ layout: wide
 
 import { Entry, Params, Param, ChildParams, Returns, Members, Member, Ref } from "../../../reference";
 
-Import any of these with `import type { … } from "jali-layout";`. Functions that use them are on [jali-layout](/reference/core).
+Import types with `import type { … } from "jali-layout";`. See the [core API](/reference/core) for the functions that use them.
+
+| Task | Types to look up |
+|---|---|
+| Build or inspect a layout | [Builder inputs](#writing-a-layout) and [the stored tree](#the-layout-tree) |
+| Describe content | [Kinds and pages](#kinds-and-pages) |
+| Read state or change a pane | [The instance](#the-instance) and [actions](#actions) |
+| Save or share a layout | [The address and storage](#the-address-and-storage) |
+| Customise controls | [Commands and keys](#commands-and-keys) and [words](#words) |
 
 ## The layout tree
 
 <Entry name="Layout" kind="type" from="jali-layout" signature={`interface Layout { version: 1; root: LayoutNode; overlay?: Overlay }`} compact>
 
-An instance's arrangement: a tree of rows, columns and tab stacks of panes. The tree is the arrangement the person made; folds, tucks, tab choices and hidden panes are recorded in `overlay`, so they can be undone without losing a slot. This is what `?l=` holds.
+`root` stores the arrangement of rows, columns and tab stacks. `overlay` tracks temporary changes such as folded, tucked or hidden panes and the selected tab. This lets Jali restore a pane to its original slot. Layout links encode both in `?l=`.
 
 <Params title="Fields">
 <Param name="version" type="1" required>Always `1`.</Param>
 <Param name="root" type="LayoutNode" required>The top node. A single pane is a valid root.</Param>
-<Param name="overlay" type="Overlay">What the layout and the person did on top of the tree. Written by the operations; leave it out when you build a layout.</Param>
+<Param name="overlay" type="Overlay">Jali records changes here as you use the layout. Omit this field when building a new layout.</Param>
 </Params>
 
 </Entry>
@@ -229,7 +237,7 @@ The same three as `width`, down a column.
 <Param name="identity" type="(params: P) => Identity | undefined" default="every param, compared as text">What makes two panes of this kind the same object (one object, one pane): a value compared as JSON (text, a number, a flag, or a list or record of those). `1` and `"1"` are the same by default. One it can't give (it throws, or gives what JSON can't write, such as a bigint) falls back to the default; `undefined` matches no other pane.</Param>
 <Param name="scratch" type="boolean">Every pane is new (a scratch note, a launcher): never matched against an open pane, and left out of Recent unless `inRecent` says otherwise.</Param>
 <Param name="inRecent" type="boolean | ((params: P) => boolean)" default="true (false for scratch kinds)">Whether opened objects of this kind go in Recent.</Param>
-<Param name="holdWhileResizing" type="boolean">Keep the content as it is during a divider drag and reflow once, on release: for long lists and charts.</Param>
+<Param name="holdWhileResizing" type="boolean">Keep a long list or chart at its current size during a divider drag. Reflow it once on release. The development build of the React renderer also waits for window and container resizes to settle.</Param>
 <Param name="allow" type="PaneAllow">What may happen to panes of this kind, for what its content can handle: `{ fullScreen: false }`. A kind can only turn controls off. See <Ref to="PaneAllow" />.</Param>
 <Param name="buttons" type="PaneButtons">The buttons in this kind's header, replacing the instance's: a list, or a function that adjusts them (`(defaults) => defaults.filter((b) => b !== "tuck")`). Leave it out for the instance's, or Jali's. See <Ref to="PaneButtons" />.</Param>
 <Param name="phone" type={`{ stack?: boolean; place?: "top" | "bottom" }`}>Phones only, in stacked view (`createJali({ phone: { stack: true } })`). `stack: false` keeps panes of this kind out of it, so they show alone. `place` asks for the top or the bottom half; otherwise the pane others were opened from goes above.</Param>
@@ -633,13 +641,13 @@ What every action and `setLayout` return. `ok: true` when it happened, or when w
 
 <Entry name="Done" kind="type" from="jali-layout" signature={`interface Done { ok: true; pane?: NodeId }`} compact>
 
-An action that happened (or was already so): the `ok: true` side of <Ref to="ActionResult" />. Its `reason`, `message` and `settled` are always undefined.
+The `ok: true` branch of <Ref to="ActionResult" />. The action succeeded or the requested state already held. `reason`, `message` and `settled` are always undefined.
 
 </Entry>
 
 <Entry name="Refusal" kind="type" from="jali-layout" signature={`interface Refusal { ok: false; reason: RefusalReason; message?: string; settled?: Promise<ActionResult> }`} compact>
 
-An action that did not happen. `message` is what Jali read out to screen readers, when it said anything; a refusal it did not say is silent, as before.
+Jali declined the action. If it announced the reason to screen readers, `message` contains the announcement. Otherwise the refusal is silent.
 
 A refusal that asks a question carries `settled`, a promise of how the question ended: with `reason: "unsaved"`, once the person answers "Discard unsaved changes?"; with `reason: "pending"`, once `beforeClose` answers. It resolves with `{ ok: true, pane }` when the action went ahead, or with a refusal when it didn't (`"kept"` after Keep editing, or when a newer question took its place). It never rejects. A host's yes that leads to Jali's own question resolves with that `"unsaved"` refusal, whose `settled` says how the person answered.
 
@@ -873,7 +881,7 @@ What `createJali({ messages })` takes: any areas, and any keys in them. Keys you
 
 <Entry name="PaneTarget" kind="type" from="jali-layout" signature={`type PaneTarget = NodeId | ObjectRef`} compact>
 
-A pane, by its id or by the object it shows. A ref means the pane showing that object: the focused pane if it does, else the first in the layout. `close(order({ id: 7 }))` closes the pane showing order 7, whatever its id.
+Pass a pane ID to target a particular pane or a ref to target its content. For example, `close(order({ id: 7 }))` closes a pane showing order 7. If several panes match, Jali chooses the focused one when possible, then the first match in layout order.
 
 </Entry>
 

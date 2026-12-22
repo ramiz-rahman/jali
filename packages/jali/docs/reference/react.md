@@ -4,15 +4,20 @@ Look up React components, props, hooks and return types.
 
 **Unreleased**. The development branch adds docks, floating panes and the outer `inset` option. [Check your version](../get-started/upgrading.md).
 
-Use these components and hooks with an instance from [jali-layout](core.md). Install React 18.2 or later in the 18 or 19 series. Jali includes its own [icons](#icons).
-
-> **Note: Start with the first 10 names.** New to Jali? Start with the [API overview](overview.md). On this page, most apps begin with `JaliRoot`, `definePane`, `useJali` and `usePane` (and add `useCreateJali`, `usePaneState`, `PaneHeaderActions`, `JaliToasts` and `definePage` as needed). You can skip **Parts**, **Icons** and fine-grained state subscriptions until you build custom chrome.
+Define the content with [`definePane`](#definePane) and render your [instance](core.md#createjali) with [`JaliRoot`](#JaliRoot). Inside the tree, use [`useJali`](#useJali) to access the instance and [`usePane`](#usePane) for the current pane. Requires React 18.2 or later in the 18 or 19 series.
 
 ```sh
 npm install jali-layout
 ```
 
-Styles: `jali-layout/styles.css` is Jali's default theme and all core styles; `jali-layout/base.css` is the core theme and panes/tabs/dividers styles alone, which can be paired with optional per-feature sheets (`jali-layout/dialogs.css`, `jali-layout/shelf.css`, `jali-layout/page.css`, `jali-layout/popout.css`, `jali-layout/docks.css`); `jali-layout/theme.css` is the theme alone; `jali-layout/tailwind.css` points the tokens at your Tailwind theme. See [Tokens](tokens.md).
+Import `jali-layout/styles.css` once for the default theme and core styles. For a smaller stylesheet, start with `jali-layout/base.css` and add the sheets for the [features you use](features.md).
+
+| To style | Import from `jali-layout/` |
+|---|---|
+| Panes, tabs, dividers and the theme | `base.css` |
+| Individual features | `dialogs.css`, `shelf.css`, `page.css`, `popout.css` or `docks.css` |
+| Theme alone | `theme.css` |
+| [Tokens](tokens.md) from your Tailwind theme | `tailwind.css` |
 
 ## Start here
 
@@ -44,13 +49,20 @@ export function App() {
 }
 ```
 
-Draws an instance: its panes, "Discard unsaved changes?", the live region, and the dialogs of the features it has: the command palette (`palette()`), Settings (`settings()`) and the "Add to tabs of…" chooser (`chooser()`). See [Features](features.md). While it is mounted, it starts the instance's keys, Back and Forward, theme and saving ([`Jali`](core/types.md#jali)'s `start`), and stops them when it unmounts.
+Render `<JaliRoot jali={jali} />` to fill the root with panes. For a custom layout, pass children and place `JaliView` where the panes should appear.
 
-`<JaliRoot jali={jali} />` is a whole app. To add your own chrome, pass children and put `<JaliView />` where the panes go.
+The root starts keyboard, history, theme and saving listeners on mount and stops them on unmount. It renders the live region, the unsaved changes prompt and any dialogs enabled by [features](features.md) such as `palette()`, `settings()` and `chooser()`.
 
-The root is a `<div data-jali>` that the instance attaches to, so focus, drag and F6 stay inside it. The dialogs render after it, in a `<div data-jali-layer>` (styled `display: contents`), which counts as the instance's for its keys. Each dialog is modal: focus goes into it, Tab stays inside it, the root is `inert` while it is open, and focus goes back where it was when it closes. Mark your own chrome inside it with `data-jali-chrome` and Jali never pulls focus out of it.
+**Optional controls**
 
-Two things are yours to render. **The shelf** (tucked panes as chips): put `Shelf` in your status line or footer, or tucked panes have nowhere to come back from but ⌘K "Show a pane from the shelf". **Toasts**: Jali sends them as the `toast` event, `useJaliEvent("toast", show)` (closes and tucks come with Undo, which ⌘K ⌘Z also runs) and shows none itself; render them with your toaster in `overlays`.
+- Place `Shelf` in a footer or status bar to let people restore tucked panes. The command palette also offers “Show a pane from the shelf”.
+- Pass `overlays={<JaliToasts />}` to show notifications with `JaliToasts`. To use your own notifications, subscribe with `useJaliEvent("toast", show)`. Closing or tucking a pane offers Undo.
+
+**Focus and dialogs**
+
+Jali scopes focus, dragging and F6 navigation to the `<div data-jali>` root. Mark your own controls with `data-jali-chrome` so Jali leaves focus there.
+
+Dialogs render after the root in a `<div data-jali-layer>` with `display: contents`. Keyboard shortcuts still belong to the instance. While a modal is open, the root is `inert` and Tab stays inside the dialog. Closing it restores focus.
 
 **Props**
 
@@ -58,7 +70,7 @@ Two things are yours to render. **The shelf** (tucked panes as chips): put `Shel
 
 - **`children`** (`ReactNode`): Rendered inside the root: `<JaliView>` and your chrome.
 
-- **`overlays`** (`ReactNode`): Rendered after the root: things that must sit outside the instance, such as a toaster. Focus is never pulled back from outside the root. While one of Jali's dialogs is open they are inert, as the instance behind it is, so a toast's Undo can't be reached until it closes; Jali's own announcements are still heard. They sit in an element of their own (`[data-jali-overlays]`, `display: contents`), so a toaster lays out as it would without it. That element takes the root's `data-theme` and `--jali-*` tokens, and while a pane is the browser's full screen it is inside that pane, so a toast is still on screen.
+- **`overlays`** (`ReactNode`): Use for notifications and other UI outside the root. The wrapper (`[data-jali-overlays]`) uses `display: contents` and inherits the root’s `data-theme` and `--jali-*` tokens. In full screen Jali moves it into the active pane. While a modal is open, overlays are inert, so Undo becomes available again when the dialog closes. Screen readers still receive Jali’s announcements.
 
 - **`icons`** (`Partial<JaliIcons>`): Your own icons for any of the names Jali draws (`{ close: MyClose }`); the others stay Jali's. See [Icons](#icons).
 
@@ -443,7 +455,15 @@ One of a curated page's views, with the icon for its tab.
 
 ## Inside a pane
 
-Each of these acts for the pane it is called in, from any depth inside the kind's component.
+Call these hooks from the pane component or any of its children.
+
+| I want to | Use |
+| --- | --- |
+| Read the current record or open another one | [`usePane`](#usePane) |
+| Keep a draft when the pane moves | [`usePaneState`](#usePaneState) |
+| Warn before losing edits | [`useUnsaved`](#useUnsaved) |
+| Pause a request while the pane is hidden | [`usePaused`](#usePaused) |
+| Read a value that changes across the whole layout | [`useJaliState`](#useJaliState) or [`useJaliModel`](#useJaliModel) |
 
 ### usePane
 
@@ -453,7 +473,19 @@ Each of these acts for the pane it is called in, from any depth inside the kind'
 usePane(kind?: Pane): PaneProps<params of kind>
 ```
 
-The pane's `PaneProps`, for components below the kind's own: `const { params, openBeside } = usePane(order)`, with `params` typed from the kind, no cast. In development, a component in a pane of another kind is an error. Without a kind, the params are plain values (`Params`), for a component any kind renders. Throws outside a pane.
+Read the current pane’s `PaneProps` from a child component. Pass the pane kind to infer its parameter types. In the [notes example](overview.md#your-first-layout), a child of the note can open the next note like this.
+
+```tsx
+import { usePane } from "jali-layout/react";
+
+function NextNote() {
+  const { params, openBeside } = usePane(note);
+  const next = params.id + 1;
+  return <button onClick={() => openBeside(note({ id: next }))}>Open note {next}</button>;
+}
+```
+
+Call `usePane()` without a kind for a component shared by several kinds. Its params then have the general `Params` type. Calling the hook outside a pane throws. Passing a different kind logs an error in development.
 
 **Returns** `PaneProps<P>`:
 
@@ -616,9 +648,11 @@ export function OrdersTable() {
 }
 ```
 
-State the instance keeps for a pane: it survives the pane being tabbed, folded, tucked or moved, and a reload (saved on this device 400 ms after it changes). It is dropped when the pane closes for good or shows another object, and when the person discards the pane's unsaved work. It belongs to the object the pane shows, not to the pane's id: a pane that shows another object under the same id (after a reload, or a new pane under a closed pane's id) starts from `initial`, and an undo that brings the pane back brings its state back. Use it for what a person expects back (a sort, a draft, a scroll position) and React state for the rest.
+Keep a draft, sort order or scroll position when a pane moves, folds or switches tabs. Jali saves changes on this device after 400 ms. Use React state for values you only need while the component stays mounted.
 
-In the peek sheet there is no pane, so the state is local and goes with the sheet.
+The state belongs to the object shown in the pane. Showing a different object under the same pane ID starts from `initial`. Undoing a close restores the previous state. Closing for good or discarding edits clears it.
+
+A peek sheet keeps its own local state until the sheet closes.
 
 **Parameters**
 
@@ -676,7 +710,9 @@ The props of `PaneLink`.
 useCreateJali<T extends AnyJali>(create: () => T): T
 ```
 
-Create one Jali instance per component mount, safe for server rendering and React Strict Mode. Calls `create` once (so server requests never share an instance), keeps the same instance across re-renders and Strict Mode's development remount, and calls `jali.destroy()` when the component really unmounts.
+Keep one instance across renders of a mounted component. Pass a factory as in the [React example](overview.md#your-first-layout). Each server render gets its own instance.
+
+Keep the factory free of side effects. React Strict Mode can call it twice during development. The hook defers `jali.destroy()` so the development remount can reuse the instance. A real unmount destroys it.
 
 ### useJali
 
