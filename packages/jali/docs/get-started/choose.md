@@ -21,7 +21,7 @@ If you aren't sure, use `JaliRoot`. The [quickstart](quickstart.md) does. The ot
 
 ## Your own controls
 
-`CompactRoot` takes the same instance as `JaliRoot`, so [actions](../reference/core/types.md#actions), [`persistLayout()`](../reference/features.md#persistlayout) and [`urlSync()`](../reference/features.md#urlsync) all work. It draws a row of buttons to switch panes, and the panes. Your app draws everything else.
+`CompactRoot` takes the same instance as `JaliRoot`, so [actions](../reference/core.md#actions), [`persistLayout()`](../reference/features.md#persistlayout) and [`urlSync()`](../reference/features.md#urlsync) all work. It draws a row of buttons to switch panes, and the panes. Your app draws everything else.
 
 ```tsx filename="src/notes.tsx"
 import { createJali, row } from "jali-layout";
