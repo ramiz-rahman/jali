@@ -2,7 +2,7 @@
  * Every page in the built sitemap loads, and every island on it hydrates, cleanly: no console error, no uncaught
  * error, and no React hydration mismatch (a mismatch makes React throw an island's prerendered HTML away and render
  * it again). Runs in both platform projects (playwright.config.ts), since the same HTML must hydrate for Mac and
- * other readers (C14 in docs/reviews/QUALITY-REVIEW.md).
+ * other readers (C14 in docs/reviews/QUALITY-REVIEW.md), and on a phone, which a server can't know either.
  */
 import type { Page } from "@playwright/test";
 import { expect, test } from "./platform";
@@ -27,6 +27,16 @@ async function sitemapPaths(page: Page): Promise<string[]> {
 }
 
 test("every page in the sitemap loads and hydrates without an error", async ({ page }) => {
+  await everyPage(page);
+});
+
+test("and on a phone", async ({ page }, info) => {
+  test.skip(info.project.name !== "mac", "a phone's size is the same for every platform");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await everyPage(page);
+});
+
+async function everyPage(page: Page) {
   const paths = await sitemapPaths(page);
   expect(paths.length, "pages in the sitemap").toBeGreaterThan(10);
   test.setTimeout(30_000 + paths.length * 10_000);
@@ -51,4 +61,4 @@ test("every page in the sitemap loads and hydrates without an error", async ({ p
     for (const m of messages) failures.push(`${path}  ${m}`);
   }
   expect(failures, "console errors, page errors and hydration warnings").toEqual([]);
-});
+}
