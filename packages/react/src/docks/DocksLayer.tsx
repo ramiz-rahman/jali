@@ -329,10 +329,11 @@ const DockPane = /* @__PURE__ */ memo(function DockPane({
   );
 
   return (
-    <aside
+    <div
       ref={inertRef}
       id={paneDomId(store.dom.id, node.id)}
       className={dockClass(focused, pres.zoomed, pres.full)}
+      // A `div`, not an `aside`: an `aside` may not be a dialog, and a new element would lose the content's state.
       role={pres.place === "sheet" ? "dialog" : "complementary"}
       aria-modal={pres.place === "sheet" || undefined}
       aria-label={face.title}
@@ -370,7 +371,7 @@ const DockPane = /* @__PURE__ */ memo(function DockPane({
         target={target}
         body={body}
       />
-    </aside>
+    </div>
   );
 });
 

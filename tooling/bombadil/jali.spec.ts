@@ -107,7 +107,7 @@ type DockBox = {
   h: number;
 };
 const docks = extract((state) => {
-  const els = [...state.document.querySelectorAll<HTMLElement>("aside.jali-dock[data-pane]")];
+  const els = [...state.document.querySelectorAll<HTMLElement>(".jali-dock[data-pane]")];
   // The workspace the docks are placed in (a dock on the whole screen is fixed, with no offset parent).
   const ws = els.find((el) => el.offsetParent)?.offsetParent?.getBoundingClientRect();
   const fs = state.document.fullscreenElement;
@@ -166,7 +166,7 @@ const docks = extract((state) => {
 /** Compare open dock IDs across reload. A popped-out dock returns to its saved place
  *  when its window closes, so it belongs on both sides of the comparison. */
 const openDocks = extract((state) =>
-  [...state.document.querySelectorAll<HTMLElement>("aside.jali-dock[data-pane]")]
+  [...state.document.querySelectorAll<HTMLElement>(".jali-dock[data-pane]")]
     .map((el) => el.dataset.pane!)
     .sort()
     .join(),
@@ -188,7 +188,7 @@ const room = extract((state) => {
   const page = layout?.getAttribute("data-page") ?? null;
   return {
     // Open docks take room from the layout (#100), and the person's, not the address's: where each is and its size.
-    docks: [...state.document.querySelectorAll<HTMLElement>("aside.jali-dock[data-pane]")]
+    docks: [...state.document.querySelectorAll<HTMLElement>(".jali-dock[data-pane]")]
       .map((el) => {
         const r = el.getBoundingClientRect();
         return `${el.dataset.pane}:${el.dataset.dock}:${Math.round(r.width)}x${Math.round(r.height)}`;
@@ -295,7 +295,7 @@ const dragPoints = extract((state) => {
       .filter(shown)
       .map(centre),
     // Docks too (#100): a layout pane dropped on a dock, or a dock's header on a pane, is refused.
-    targets: [...state.document.querySelectorAll("section[data-pane], aside.jali-dock[data-pane]")]
+    targets: [...state.document.querySelectorAll("section[data-pane], .jali-dock[data-pane]")]
       .filter(shown)
       .flatMap((p) => {
         const r = p.getBoundingClientRect();
@@ -711,7 +711,7 @@ const keys = weighted([
 
 /** An app with docks: one is open, or the app has a button for one (Data Studio's "Toggle Scratchpad dock"). */
 const dockApp = extract(
-  (state) => !!state.document.querySelector('aside.jali-dock, button[aria-label*="dock" i]'),
+  (state) => !!state.document.querySelector('.jali-dock, button[aria-label*="dock" i]'),
 );
 
 /** A ⌘K command chosen as a person does: type part of its title, go down to the nth match, press Enter. The dock

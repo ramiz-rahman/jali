@@ -234,9 +234,9 @@ export const parts = {
   },
   dock: {
     selector: ".jali-dock",
-    element: "aside",
+    element: "div",
     area: "Pane",
-    what: 'An open dock (`docks()` feature, `role="complementary"`), pinned to an edge, floating over the workspace, or shown as a sheet on a phone.',
+    what: 'An open dock (`docks()` feature): `role="complementary"` pinned to an edge or floating over the workspace, `role="dialog"` as a sheet on a phone.',
     attributes: [
       {
         name: "data-dock",

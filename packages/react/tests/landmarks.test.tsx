@@ -71,7 +71,11 @@ const workspace = (options: Partial<JaliOptions>) =>
 
 /** Every landmark's role and name under `root`, as axe's landmark-unique rule reads them. */
 const landmarks = (root: HTMLElement) =>
-  [...root.querySelectorAll<HTMLElement>("section, nav, aside, main, [role=region]")].map(
+  [
+    ...root.querySelectorAll<HTMLElement>(
+      "section, nav, aside, main, [role=region], [role=complementary]",
+    ),
+  ].map(
     (el) =>
       `${el.getAttribute("role") ?? el.tagName.toLowerCase()} ${el.getAttribute("aria-label") ?? `#${el.getAttribute("aria-labelledby")}`}`,
   );
