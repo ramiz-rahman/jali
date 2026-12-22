@@ -165,7 +165,7 @@
     max-height: calc(100vh - var(--d-topbar));
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 32px 20px 48px 28px;
+    padding: 20px 18px 32px;
     scrollbar-width: thin;
     scrollbar-color: var(--jali-border-strong) transparent;
   }
@@ -216,45 +216,86 @@
 
   /* ---------- nav ---------- */
   .nav {
+    --nav-row: 38px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .nav-shortcuts {
+    border-bottom: 1px solid var(--jali-border);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+  .nav-shortcut,
+  .nav-heading {
     display: flex;
-    flex-direction: column;
-    gap: 28px;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--nav-row);
+    padding: 0 10px;
+    border-radius: 8px;
+    color: var(--jali-text);
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
   }
   .nav-heading {
-    margin: 0 0 8px;
     font: 600 14px/20px var(--d-font-display);
-    color: var(--jali-text);
+  }
+  .nav-heading::-webkit-details-marker {
+    display: none;
+  }
+  .nav-shortcut svg:first-child {
+    color: var(--jali-accent);
+  }
+  .nav-heading svg,
+  .nav-shortcut svg + svg {
+    margin-left: auto;
+    color: var(--jali-text-subtle);
+  }
+  .nav-section[open] .nav-heading svg {
+    transform: rotate(90deg);
   }
   .nav-list {
     list-style: none;
+    margin: 2px 0 8px 10px;
     border-left: 1px solid var(--jali-border);
   }
   .nav-link {
-    position: relative;
     display: block;
     margin-left: -1px;
-    padding: 5px 12px 5px 15px;
-    border-left: 1px solid transparent;
-    font-size: 14px;
-    line-height: 20px;
+    padding: 6px 8px 6px 14px;
+    border-left: 2px solid transparent;
+    border-radius: 0 7px 7px 0;
     color: var(--jali-text-muted);
-    transition:
-      color 0.15s,
-      border-color 0.15s;
   }
-  a.nav-link:hover {
+  .nav :is(summary, a):hover {
+    background: var(--jali-hover);
     color: var(--jali-text);
-    border-left-color: var(--jali-border-strong);
   }
-  .nav-link[aria-current="page"] {
-    color: var(--jali-text);
-    font-weight: 500;
-    border-left: 2px solid var(--jali-accent);
-    padding-left: 14px;
+  .nav [aria-current="page"] {
+    color: var(--jali-brand);
+    background: var(--jali-accent-soft);
+    font-weight: 600;
+    border-left-color: var(--jali-accent);
   }
-  .nav-link:focus-visible {
+  .nav-section:not([open]):has([aria-current]) .nav-heading {
+    color: var(--jali-accent);
+  }
+  .nav :focus-visible {
     outline-offset: -2px;
-    border-radius: 6px;
+  }
+  .drawer .nav {
+    --nav-row: 44px;
+    padding: 8px 20px 24px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .drawer .nav-shortcuts {
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+  }
+  .drawer .nav-link {
+    padding-block: 12px;
   }
 
   /* ---------- on this page ---------- */
@@ -416,17 +457,14 @@
     animation: fade-in 0.24s ease;
   }
   .drawer-panel {
-    padding: 0 20px 40px;
+    display: grid;
+    height: 100%;
+    grid-template-rows: var(--d-topbar) minmax(0, 1fr);
   }
   .drawer-head {
-    position: sticky;
-    top: 0;
-    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    height: var(--d-topbar);
-    margin: 0 -20px 16px;
     padding: 0 12px 0 20px;
     background: var(--d-ground);
     border-bottom: 1px solid var(--jali-border);
