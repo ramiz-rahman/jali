@@ -157,7 +157,7 @@ function useOverflow(
     if (counted.current !== n) setHiddenCount((counted.current = n));
     if (bar.current) markShort(bar.current);
     // No fade while the shown tab fills the strip: it is shortened to fit, and a fade would hide its ×.
-    fadeEdges(el, el, !!shown && want >= el.clientWidth - 1);
+    fadeEdges(el, el, want >= el.clientWidth - 1);
   }, [strip, bar]);
   useIsomorphicLayoutEffect(() => {
     measure();
