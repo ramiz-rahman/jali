@@ -1,7 +1,7 @@
 # The gates that need no browser, on Linux, macOS and Windows (a disk where case matters, a Mac's, and backslash paths:
 # a name or a path that only works on one fails on the others). Separate jobs run the React 18 check, Jali's e2e suite
-# in Chrome, WebKit and Firefox, and the docs site's e2e suite in Chrome and WebKit. `pnpm verify` runs every gate
-# before a commit.
+# in Chrome, WebKit and Firefox, and the e2e suites of the docs, every example app and the built site in Chrome and
+# WebKit. `pnpm verify` runs every gate before a commit.
 #
 # Every action is pinned to a commit (a tag can be moved; a commit can't), with its version beside it for Dependabot.
 name: CI
@@ -134,6 +134,54 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
+  # The example apps are where people meet Jali, and where its parts meet each other: a change that breaks one (a pane
+  # left over its neighbour, a default key an app had already bound) can pass every suite above.
+  e2e-examples:
+    name: e2e (${{ matrix.app }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [data-studio, loan-review, markets, netrunner, studio, trips]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Chrome is on the runner; WebKit is Playwright's build.
+      - run: pnpm exec playwright install --with-deps webkit
+      - env:
+          APP: ${{ matrix.app }}
+        run: pnpm exec playwright test -c "examples/$APP"
+
+  # The site as Netlify serves it: the docs, the playground and every hosted example, built and served from their folders.
+  e2e-site:
+    name: e2e (site)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Chrome is on the runner; WebKit is Playwright's build.
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: pnpm build:site
+      - env:
+          SITE_BUILT: "1"
+        run: pnpm exec playwright test -c e2e/site
+
   # Mutation testing on core: the core lines a pull request changes are changed in small ways (a `<` for a `<=`, an
   # `||` for an `&&`), and core's tests must fail on each. A change that survives shows what the tests don't check. It
   # reports for now, in the job's summary; a floor on the score comes once pull requests have shown what's usual.
@@ -211,7 +259,7 @@ jobs:
   ci:
     name: CI passed
     if: always()
-    needs: [verify, react18, e2e-jali, e2e-docs, workflows]
+    needs: [verify, react18, e2e-jali, e2e-docs, e2e-examples, e2e-site, workflows]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
