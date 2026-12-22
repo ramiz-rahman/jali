@@ -52,7 +52,9 @@ export const referenceMarkdown: Record<string, MarkdownComponent> = {
   Ref: (p) => {
     const to = str(p, "to") ?? "";
     const page = str(p, "page");
-    return page ? `[\`${to}\`](${page}#${to})` : `\`${to}\``;
+    // Markdown lists fields under the owning entry, without individual anchors.
+    const label = str(p, "field") ?? to;
+    return page ? `[\`${label}\`](${page}#${to})` : `\`${label}\``;
   },
   PartsTable: (p) =>
     table(

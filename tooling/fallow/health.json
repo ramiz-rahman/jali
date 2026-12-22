@@ -166,10 +166,7 @@
       }
     },
     "apps/docs/src/site/search-index.ts": {
-      "complexity_high": {
-        "count": 1
-      },
-      "crap_high": {
+      "crap_moderate": {
         "count": 1
       }
     },

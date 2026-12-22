@@ -10,13 +10,15 @@ Use a documented class or attribute to target a part. Add a state attribute to n
 
 ## What is stable
 
-Only what this page lists, and the `--jali-*` tokens in [Tokens](/reference/tokens), are public. They change only in a major version. Everything else is Jali's own and may change in any release:
+The selectors listed here and the [CSS tokens](/reference/tokens) are public. Changes to these contracts require a major release. Other classes, attributes and nested elements can change in any release.
 
-- any other `jali-*` class, and any `is-*` class;
-- any attribute a part doesn't list here;
-- the elements inside a part that are not parts themselves. `.jali-pane-actions button`, `.jali-scrim [role="combobox"]` or `.jali-palette-item kbd` depend on markup that can change. Use `.jali-pane-action`, `.jali-palette-input` and `.jali-palette-keys` instead.
+| To style | Use this public selector | Avoid relying on internal markup |
+|---|---|---|
+| A pane action | `.jali-pane-action` | `.jali-pane-actions button` |
+| The palette input | `.jali-palette-input` | `.jali-scrim [role="combobox"]` |
+| A shortcut in the palette | `.jali-palette-keys` | `.jali-palette-item kbd` |
 
-One more name is public: the pane header is a size container named `jali-header`. A narrow header can be styled by its own width, whatever the pane's:
+The pane header also exposes a public size container, `jali-header`. Use a container query to respond to the width of the header itself.
 
 ```css
 @layer components {
@@ -28,7 +30,12 @@ One more name is public: the pane header is a size container named `jali-header`
 }
 ```
 
-A narrow header also gives way on its own, before its title (or the shown tab's) gets shorter than a few characters: first tuck, maximise, full screen and pop out move into the pane's menu (⋯), where they keep their names and keys; then the pane's own controls (`useHeaderActions`) are hidden and the menu lists the pane's commands in their place. Close and ⋯ stay. Jali measures the title rather than a width, and takes the buttons back once there is room for both. `data-narrow` on `.jali-pane-header` says how far (`actions`, then `tools`), and is absent at normal widths. The number of buttons a header shows changes from pane to pane, so `.jali-pane-actions` carries `data-count`, ⋯ included, for a theme that draws them as one strip.
+Jali measures how much room the title needs. As space runs out, look at `data-narrow` on `.jali-pane-header`.
+
+- `actions` — Tuck, Maximise, Full screen and Pop out move into the ⋯ menu with their shortcuts.
+- `tools` — Jali also hides custom controls from `useHeaderActions` and lists the pane’s commands in the menu. Close and ⋯ stay visible.
+
+When space returns, Jali restores the controls and removes `data-narrow`. Use `data-count` on `.jali-pane-actions` to style the visible buttons as a group. The count includes ⋯.
 
 Put your rules in a cascade layer after `jali`, as in [Theming](/guides/theming#the-layer-line), so they win without `!important`.
 

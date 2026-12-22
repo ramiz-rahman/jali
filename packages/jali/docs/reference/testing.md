@@ -14,7 +14,9 @@ For a complete test that runs an action and checks the result, see [Test your la
 createTestJali(options: TestJaliOptions): { jali: Jali; location: TestLocation }
 ```
 
-`createJali`, kept apart from the page and from other tests: its address in memory (`location`), storage in memory, a size of 1440 by 900 unless `size` says otherwise, keys as on a Mac, and no DOM focus moved. `search` opens it on a link. Its features are the ones you give, with the address always in memory.
+Returns a fresh `jali` instance and its in-memory `location`. Pass `search` to simulate opening a link or `size` to test a specific viewport. The default size is 1440 × 900.
+
+Storage and URL changes stay in memory. The instance uses Mac shortcuts on every platform and leaves DOM focus alone. It keeps the features you supply and routes URL sync through the test location.
 
 ### testJaliOptions
 
@@ -24,7 +26,7 @@ createTestJali(options: TestJaliOptions): { jali: Jali; location: TestLocation }
 testJaliOptions(options?: { search?: string; size?: { width: number; height: number } }): { options: Partial<JaliOptions>; location: TestLocation }
 ```
 
-The same options, for an app that makes its instance in a function of its own: pass `options` to it, and put your own features before its `features` (`[...defaultFeatures(), ...(options.features ?? [])]`), so its memory address takes the place of `urlSync()`.
+Use this when your app creates Jali through its own factory. Pass the returned `options` to the factory and read URL changes from `location`. Merge test features last, as in `[...defaultFeatures(), ...(options.features ?? [])]`, so the in-memory location wins.
 
 ## Report, read and answer
 

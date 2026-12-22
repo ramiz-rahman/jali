@@ -11,13 +11,14 @@ import { searchHeadings, type SearchIndex } from "../site/search-index";
 export const GET: APIRoute = async () => {
   const index: SearchIndex = { pages: [] };
   for (const p of inReadingOrder(publicPages().filter((p) => p.path !== "/"))) {
-    const { headings } = await renderPage(p.path);
+    const { headings, parameters } = await renderPage(p.path);
     index.pages.push({
       path: p.path,
       title: p.title,
       summary: p.summary,
       section: sectionOf(p.path),
       headings: searchHeadings(headings),
+      parameters: parameters.length ? parameters : undefined,
     });
   }
   return new Response(JSON.stringify(index), {

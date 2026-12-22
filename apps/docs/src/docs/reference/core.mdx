@@ -16,34 +16,40 @@ import readCode from "../../samples/reference/read-store.ts?raw";
 import messagesCode from "../../samples/reference/messages.ts?raw";
 import paramsCode from "../../samples/reference/params.tsx?raw";
 
-Use `jali-layout` to create and control a layout without a framework. To display it in React, use [jali-layout/react](/reference/react). For action signatures and type definitions, see [jali-layout types](/reference/core/types).
-
-<Callout type="note" title="Start with the first 10 names">
-New to Jali? Start with the [API overview](/reference/overview). On this page, **The instance**, **Pane params** and **Layouts** are the day-one essentials (`createJali`, `row`, `column`, `tabs`). You can skip **The address and storage**, **Commands and keys**, **Words** and `jali-layout/adapter` until you need them.
-</Callout>
+Start with [`createJali`](#createJali). Give it your pane kinds and a starting layout, then use the instance to open panes and read state. The core runs without React.
 
 <Install packages="jali-layout" />
 
-**Advanced (framework adapters):** Framework adapters import `jali-layout/adapter`: everything on this page, and, by name, what an adapter needs from inside the package, such as the `DomPort` through which the core finds the adapter's elements, the instance's store (`storeOf`), and the pure layout operations (`layout`). Apps skip `jali-layout/adapter` and use only what is on this page.
+- **Building an app?** See the [API overview](/reference/overview) and [React components and hooks](/reference/react).
+- **Looking up an action?** See [action signatures and results](/reference/core/types#actions).
+- **Writing a framework adapter?** `jali-layout/adapter` also exports `DomPort` for connecting DOM elements, `storeOf` for accessing the store and `layout` for pure layout operations.
 
 ## The instance
 
 <Entry name="createJali" kind="function" from="jali-layout" signature={`createJali(options: JaliOptions): Jali<RefOf<kinds>, PageOf<page>>`} example={createCode} exampleFile="jali.ts">
 
-Makes one instance, ready to render: its state, the model derived from it, its actions and its keymap. Each instance has its own; nothing is shared between two on one page.
+Create one instance for each independent layout. Start with <Ref to="createJali" field="panes" /> and <Ref to="createJali" field="layout" />. In React, [create the instance inside your component](/reference/overview#your-first-layout) with [`useCreateJali`](/reference/react#useCreateJali).
 
-Before it returns, it reads the address (a layout link opens as it is, a curated page link opens the page, a link that can't be read opens the starting layout with an error toast), adds what is on screen to Recent, fits the layout to the room and focuses the first pane. A page-only app (a `page` with no `layout` and no `presets`) starts with its page open on `firstItem`, and leaving it is refused. It throws `Jali: no layout to start from can be shown` when it has none of them, or when none of them can be shown (a kind it doesn't have, a param it can't read), with the first reason after a colon.
+For a shared link, configure <Ref to="createJali" field="features" />. To save state locally, choose <Ref to="createJali" field="storage" />. For two instances on one page, set a distinct <Ref to="createJali" field="id" /> for each and use <Ref to="createJali" field="keyboard.scope" /> to keep shortcuts local.
 
-Its type comes from what it is given: `jali.actions` takes refs of these kinds only, events and the model say which kind (`ref.kind` narrows `ref.params`), and `jali.page` is there only with a `page`. Declare it once as `Register` and the React hooks are typed by it too.
+Call `jali.get()` for the current state and `jali.model()` for the panes and layout derived from it.
 
-Its listeners (keys, Back and Forward, theme and saving) start with `jali.start()`, which returns their stop and can start again; `<JaliRoot>` starts it while mounted and stops it on unmount. `jali.destroy()` is the end.
+**Starting layout.** Jali tries `layout` first, then the selected preset and any remaining presets. If none work, it tries the curated `page` on `firstItem`, then a single `launcher` pane. A page-only app stays on its page.
+
+If every option fails, creation throws `Jali: no layout to start from can be shown`. Check for an unregistered kind, duplicate pane IDs or an invalid tree. A known kind with unreadable params can still open its [missing-content view](/guides/pane-kinds#when-a-ref-is-missing-a-param).
+
+**First render.** With URL sync enabled, Jali reads the link before returning. A valid link opens the requested layout or page. An unreadable link falls back to the starting layout and triggers an error toast. Jali updates Recent, fits the panes to the available space and sets the initial focus.
+
+**Lifecycle.** [`JaliRoot`](/reference/react#JaliRoot) starts and stops listeners automatically. Outside React, call `jali.start()` to enable keyboard, history, theme and saving listeners. Call the returned function to stop them. You can start again until you call `jali.destroy()`.
+
+**TypeScript.** The registered kinds determine which refs `jali.actions` accepts. In events and the model, check `ref.kind` to narrow `ref.params`. Only instances configured with `page` expose `jali.page`. Declare `Register` once to share these types with the React hooks.
 
 <Params title="Parameters">
 <Param name="options" type="JaliOptions" required>
 
-<ChildParams>
+<ChildParams label="createJali options">
 <Param name="panes" type="readonly PaneKindBase[]" required>The kinds of pane it can show, from `definePane`. A layout can only show refs of these kinds.</Param>
-<Param name="layout" type="LayoutInput">The layout it opens on: a builder's result (`row(...)`), a single ref, or a whole `Layout`. Give this or `presets`.</Param>
+<Param name="layout" type="LayoutInput">The starting layout. Pass a single ref, a builder result such as `row(...)` or a complete `Layout`. You can omit it when starting from a preset, a curated page or a launcher.</Param>
 <Param name="presets" type="readonly PresetOptions[]" default="[]">Layouts to start from, in menu order, each `{ id, label, layout }`. Each gets a `layout.preset.<id>` command, titled "Layout: label", and "Reset layout" rebuilds the one in use. `layout` may be a function, to build a fresh one each time. `saved` gives back the layout the person left a preset in. `focus` names the pane people start in.</Param>
 <Param name="preset" type="string" default="the first preset">The preset it opens on when no link says otherwise. An id that is not in `presets` also gives the first.</Param>
 <Param name="launcher" type="PaneKindBase">What Split and "New tab here" open until the person chooses what to show. It closes quietly and its component reads `useLauncher()`. Without one, those commands and the tab strip's "+" are not offered.</Param>
@@ -60,8 +66,8 @@ Its listeners (keys, Back and Forward, theme and saving) start with `jali.start(
 
 Jali's keys, in one place. See <Ref to="KeyboardOptions" page="/reference/core/types" />.
 
-<ChildParams>
-<Param name="keyboard.scope" type={`"page" | "local"`} default={`"page"`}>`"page"`: every key on the page. `"local"`: only keys pressed inside it or in its dialogs (the palette, settings and the chooser render outside its root, so a ⌘K chord finishes there), and keys with nothing focused while it was the last one used. Use `"local"` for two on one page.</Param>
+<ChildParams label="keyboard options">
+<Param name="keyboard.scope" type={`"page" | "local"`} default={`"page"`}>Use `"local"` when two instances share a page. Each handles shortcuts inside its own panes and dialogs. When nothing has focus, the last instance used handles them. The default `"page"` listens across the whole page.</Param>
 <Param name="keyboard.keymap" type="KeymapOverrides">Rebind or unbind commands: `{ "pane.zoom": "Mod+K Mod+Enter", "pane.close": null }`. A binding is refused (and reported) when it can't be parsed, is a single character key with no Mod, Ctrl or Alt (those belong to the content), or has more than two steps.</Param>
 <Param name="keyboard.prefix" type="KeyString" default={`"Mod+K"`}>The first step of every default two-step binding, and the palette's key. Move it when your app owns ⌘K: `"Mod+J"` makes "Restore last closed pane" ⌘J ⌘Z. Bindings in `keymap` are used as written.</Param>
 <Param name="keyboard.reserved" type="readonly KeyString[]">Keys your app uses for itself. Any of Jali's bindings that is one of them, or starts with one, is dropped and reported to `onInvalid` when the instance is made.</Param>

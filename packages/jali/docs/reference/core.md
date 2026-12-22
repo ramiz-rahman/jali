@@ -4,15 +4,15 @@ Create a Jali instance, build layouts and control panes from JavaScript.
 
 **Unreleased**. The development branch adds docks, floating panes and the outer `inset` option. [Check your version](../get-started/upgrading.md).
 
-Use `jali-layout` to create and control a layout without a framework. To display it in React, use [jali-layout/react](react.md). For action signatures and type definitions, see [jali-layout types](core/types.md).
-
-> **Note: Start with the first 10 names.** New to Jali? Start with the [API overview](overview.md). On this page, **The instance**, **Pane params** and **Layouts** are the day-one essentials (`createJali`, `row`, `column`, `tabs`). You can skip **The address and storage**, **Commands and keys**, **Words** and `jali-layout/adapter` until you need them.
+Start with [`createJali`](#createJali). Give it your pane kinds and a starting layout, then use the instance to open panes and read state. The core runs without React.
 
 ```sh
 npm install jali-layout
 ```
 
-**Advanced (framework adapters):** Framework adapters import `jali-layout/adapter`: everything on this page, and, by name, what an adapter needs from inside the package, such as the `DomPort` through which the core finds the adapter's elements, the instance's store (`storeOf`), and the pure layout operations (`layout`). Apps skip `jali-layout/adapter` and use only what is on this page.
+- **Building an app?** See the [API overview](overview.md) and [React components and hooks](react.md).
+- **Looking up an action?** See [action signatures and results](core/types.md#actions).
+- **Writing a framework adapter?** `jali-layout/adapter` also exports `DomPort` for connecting DOM elements, `storeOf` for accessing the store and `layout` for pure layout operations.
 
 ## The instance
 
@@ -59,23 +59,31 @@ location.entries; // every address Jali pushed or replaced
 location.visit("?tab=2"); // navigation from outside: Jali hears it, as it hears Back and Forward
 ```
 
-Makes one instance, ready to render: its state, the model derived from it, its actions and its keymap. Each instance has its own; nothing is shared between two on one page.
+Create one instance for each independent layout. Start with `panes` and `layout`. In React, [create the instance inside your component](overview.md#your-first-layout) with [`useCreateJali`](react.md#usecreatejali).
 
-Before it returns, it reads the address (a layout link opens as it is, a curated page link opens the page, a link that can't be read opens the starting layout with an error toast), adds what is on screen to Recent, fits the layout to the room and focuses the first pane. A page-only app (a `page` with no `layout` and no `presets`) starts with its page open on `firstItem`, and leaving it is refused. It throws `Jali: no layout to start from can be shown` when it has none of them, or when none of them can be shown (a kind it doesn't have, a param it can't read), with the first reason after a colon.
+For a shared link, configure `features`. To save state locally, choose `storage`. For two instances on one page, set a distinct `id` for each and use `keyboard.scope` to keep shortcuts local.
 
-Its type comes from what it is given: `jali.actions` takes refs of these kinds only, events and the model say which kind (`ref.kind` narrows `ref.params`), and `jali.page` is there only with a `page`. Declare it once as `Register` and the React hooks are typed by it too.
+Call `jali.get()` for the current state and `jali.model()` for the panes and layout derived from it.
 
-Its listeners (keys, Back and Forward, theme and saving) start with `jali.start()`, which returns their stop and can start again; `<JaliRoot>` starts it while mounted and stops it on unmount. `jali.destroy()` is the end.
+**Starting layout.** Jali tries `layout` first, then the selected preset and any remaining presets. If none work, it tries the curated `page` on `firstItem`, then a single `launcher` pane. A page-only app stays on its page.
+
+If every option fails, creation throws `Jali: no layout to start from can be shown`. Check for an unregistered kind, duplicate pane IDs or an invalid tree. A known kind with unreadable params can still open its [missing-content view](../guides/pane-kinds.md#when-a-ref-is-missing-a-param).
+
+**First render.** With URL sync enabled, Jali reads the link before returning. A valid link opens the requested layout or page. An unreadable link falls back to the starting layout and triggers an error toast. Jali updates Recent, fits the panes to the available space and sets the initial focus.
+
+**Lifecycle.** [`JaliRoot`](react.md#jaliroot) starts and stops listeners automatically. Outside React, call `jali.start()` to enable keyboard, history, theme and saving listeners. Call the returned function to stop them. You can start again until you call `jali.destroy()`.
+
+**TypeScript.** The registered kinds determine which refs `jali.actions` accepts. In events and the model, check `ref.kind` to narrow `ref.params`. Only instances configured with `page` expose `jali.page`. Declare `Register` once to share these types with the React hooks.
 
 **Parameters**
 
 - **`options`** (`JaliOptions`, required):
 
-**Fields**
+**createJali options**
 
 - **`panes`** (`readonly PaneKindBase[]`, required): The kinds of pane it can show, from `definePane`. A layout can only show refs of these kinds.
 
-- **`layout`** (`LayoutInput`): The layout it opens on: a builder's result (`row(...)`), a single ref, or a whole `Layout`. Give this or `presets`.
+- **`layout`** (`LayoutInput`): The starting layout. Pass a single ref, a builder result such as `row(...)` or a complete `Layout`. You can omit it when starting from a preset, a curated page or a launcher.
 
 - **`presets`** (`readonly PresetOptions[]`): Layouts to start from, in menu order, each `{ id, label, layout }`. Each gets a `layout.preset.<id>` command, titled "Layout: label", and "Reset layout" rebuilds the one in use. `layout` may be a function, to build a fresh one each time. `saved` gives back the layout the person left a preset in. `focus` names the pane people start in.
 
@@ -105,9 +113,9 @@ Its listeners (keys, Back and Forward, theme and saving) start with `jali.start(
 
 Jali's keys, in one place. See [`KeyboardOptions`](core/types.md#keyboardoptions).
 
-**Fields**
+**keyboard options**
 
-- **`keyboard.scope`** (`"page" | "local"`): `"page"`: every key on the page. `"local"`: only keys pressed inside it or in its dialogs (the palette, settings and the chooser render outside its root, so a ⌘K chord finishes there), and keys with nothing focused while it was the last one used. Use `"local"` for two on one page.
+- **`keyboard.scope`** (`"page" | "local"`): Use `"local"` when two instances share a page. Each handles shortcuts inside its own panes and dialogs. When nothing has focus, the last instance used handles them. The default `"page"` listens across the whole page.
 
 - **`keyboard.keymap`** (`KeymapOverrides`): Rebind or unbind commands: `{ "pane.zoom": "Mod+K Mod+Enter", "pane.close": null }`. A binding is refused (and reported) when it can't be parsed, is a single character key with no Mod, Ctrl or Alt (those belong to the content), or has more than two steps.
 

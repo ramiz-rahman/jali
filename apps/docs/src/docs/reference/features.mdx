@@ -19,13 +19,13 @@ import { saveName } from "./names";
 const jali = createJali({ panes, layout, features: [...defaultFeatures(), rename({ run: ({ ref }, text) => saveName(ref, text) })] });
 ```
 
-A feature given again takes the earlier one's place, so `[...defaultFeatures(), urlSync({ location })]` keeps the defaults with the address in a router's hands.
+If you supply the same feature twice, the last configuration wins. For example, `[...defaultFeatures(), urlSync({ location })]` lets your [router](/guides/url-and-routers#with-a-router) handle the address while preserving the other defaults.
 
 ## The features
 
 <Entry name="defaultFeatures" kind="function" from="jali-layout/features" signature={`defaultFeatures(): Feature[]`}>
 
-Jali's usual set, in one call: the address (`urlSync()`), ⌘K (`palette()`), Settings (`settings()`), the chooser (`chooser()`) and `data-pressed` (`pressed()`). Rename and Pop out need your app's say, so they are not in it.
+Returns `urlSync()` for browser history, `palette()` for command search, `settings()` for preferences, `chooser()` for grouping tabs and `pressed()` for the `data-pressed` attribute. Add Rename and Pop out separately if your app needs them.
 
 </Entry>
 

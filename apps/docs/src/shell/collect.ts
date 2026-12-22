@@ -21,6 +21,8 @@ interface IslandRecord {
 
 export interface Collected {
   headings: TocEntry[];
+  /** Qualified option names appear in search without crowding the table of contents. */
+  parameters: string[];
   islands: IslandRecord[];
 }
 
