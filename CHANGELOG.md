@@ -40,6 +40,7 @@ Existing React apps can keep their imports and saved layouts. If you switch to L
 
 ### Learn and experiment
 
+- [Choose a starting point](https://jali.ramizrahman.com/get-started/choose) compares `LiteRoot`, `CompactRoot`, `JaliRoot` and `<jali-workspace>`, with a small example of each.
 - The [playground](https://jali.ramizrahman.com/apps/playground/) uses Jali Lite for the editor and live preview. Edit TypeScript and CSS, share changes or download a Vite project.
 - The [API reference](https://jali.ramizrahman.com/reference/overview) starts with a single-file React app. Search for a hook or link straight to an option such as [`keyboard.scope`](https://jali.ramizrahman.com/reference/core#createJali.keyboard.scope).
 - [Migration guides](https://jali.ramizrahman.com/migrate) cover Dockview, FlexLayout, Golden Layout and React Resizable Panels. Each includes an editable example and a way to check the result.
