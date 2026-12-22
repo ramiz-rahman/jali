@@ -1,38 +1,16 @@
-/** A short first read. The complete manual remains available as llms-full.txt. */
+/** A short first read: how to start, then every page with what it covers. The whole manual is llms-full.txt. */
 import type { APIRoute } from "astro";
 import { releaseGuide } from "../site/release";
-import { readingOrder } from "../site/nav";
-import { markdownUrl } from "../site/sources";
+import { nav } from "../site/nav";
+import { markdownUrl, pageAt } from "../site/sources";
 
 export const GET: APIRoute = ({ site }) => {
-  const paths = new Set([
-    "/get-started/coding-agents",
-    "/get-started/quickstart",
-    "/guides/tasks",
-    "/compare/benchmarks",
-    "/migrate",
-    "/recipes/resizable-panels",
-    "/recipes/editor-layout",
-    "/recipes/preserve-state",
-    "/recipes/responsive-panes",
-    "/recipes/save-dashboard",
-    "/guides/unsaved-work-and-pane-state",
-    "/guides/troubleshooting",
-    "/learn/following",
-    "/guides/pane-kinds",
-    "/reference/overview",
-    "/reference/core",
-    "/reference/react",
-    "/reference/features",
-    "/reference/core/types",
-    "/guides/url-and-routers",
-    "/reference/testing",
-    "/examples/data-studio",
-  ]);
+  const md = (path: string) => new URL(markdownUrl(path), site).href;
+  const released = releaseGuide("/");
   const lines = [
     "# Jali",
     "",
-    "> Jali is a new layout primitive for React. Panes fold into tabs on narrow screens.",
+    `> ${pageAt("/").summary}`,
     "",
     "## Check the version first",
     "",
@@ -48,14 +26,17 @@ export const GET: APIRoute = ({ site }) => {
     "- Inside a pane, call `openBeside(ref)`. Outside it, call `jali.actions.openBeside(sourcePaneId, ref)`. If `result.ok` is false, report `result.reason`.",
     "- Inspect `jali.model().panes`. Test folding, F6, unsaved edits and, when enabled, reload and Back.",
     "",
-    "## Choose a guide",
+    `Building something? Start with the [Quickstart](${md("/get-started/quickstart")}) and [Using Jali with coding agents](${md("/get-started/coding-agents")}). For the version on npm, read the [${released.title}](${released.href}).`,
+    ...nav.flatMap(({ title, items }) => [
+      "",
+      `## ${title}`,
+      "",
+      ...items.map((item) => `- [${item.title}](${md(item.path)}): ${pageAt(item.path).summary}`),
+    ]),
     "",
-    "- [Released docs](" + releaseGuide("/").href + ")",
+    "## Optional",
     "",
-    ...readingOrder
-      .filter((item) => paths.has(item.path))
-      .map((item) => "- [" + item.title + "](" + new URL(markdownUrl(item.path), site).href + ")"),
-    "- [Complete manual](" + new URL("/llms-full.txt", site).href + ")",
+    `- [Complete manual](${new URL("/llms-full.txt", site).href}): Every page above in one large file.`,
   ];
   return new Response(lines.join("\n") + "\n", {
     headers: { "Content-Type": "text/plain; charset=utf-8" },
