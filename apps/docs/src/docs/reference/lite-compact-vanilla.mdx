@@ -10,7 +10,7 @@ import { Entry, Params, Param, Members, Member, Ref } from "../../reference";
 
 ## Lite
 
-<Entry name="LiteRoot" kind="component" from="jali-layout/lite" signature={`<LiteRoot initial={layout} panels={panels} storageKey? minWidth? minHeight? paneCap? dir? />`}>
+<Entry name="LiteRoot" kind="component" from="jali-layout/lite" signature={`<LiteRoot initial={layout} panels={panels} storageKey? minWidth? minHeight? paneCap? dir? />`} compact>
 
 A fixed set of panels with resizable splits and tabs that fold. It fills its parent, which needs a height. Import `jali-layout/lite.css`, and `row`, `column`, `tabs` and `pane` from `jali-layout/lite`. [Try it in the quickstart](/get-started/quickstart#fixed-panes-with-lite).
 
@@ -40,7 +40,7 @@ One panel of <Ref to="LiteProps" />'s `panels`. Its content stays mounted while 
 
 ## Compact
 
-<Entry name="CompactRoot" kind="component" from="jali-layout/compact" signature={`<CompactRoot jali={jali} label="Notes">{(pane) => content}</CompactRoot>`}>
+<Entry name="CompactRoot" kind="component" from="jali-layout/compact" signature={`<CompactRoot jali={jali} label="Notes">{(pane) => content}</CompactRoot>`} compact>
 
 An instance's panes with a row of buttons to switch between them. Your app supplies the controls that open and close panes. It fills its parent, which needs a height. Import `jali-layout/compact.css`. [See an example](/get-started/choose#your-own-controls).
 
@@ -62,7 +62,7 @@ What <Ref to="CompactRoot" /> takes.
 
 ## Vanilla
 
-<Entry name="defineWorkspaceElement" kind="function" from="jali-layout/vanilla" signature={`defineWorkspaceElement(tagName?: string): (new () => JaliWorkspaceElement) | undefined`}>
+<Entry name="defineWorkspaceElement" kind="function" from="jali-layout/vanilla" signature={`defineWorkspaceElement(tagName?: string): (new () => JaliWorkspaceElement) | undefined`} compact>
 
 Registers <Ref to="JaliWorkspaceElement" /> as a custom element. Calling it again is safe, and so is calling it on a server, where it does nothing and returns `undefined`. [See an example](/get-started/choose#without-react).
 
@@ -84,7 +84,7 @@ The `<jali-workspace>` element. It mounts once it is on the page and has both `j
 
 </Entry>
 
-<Entry name="mountWorkspace" kind="function" from="jali-layout/vanilla" signature={`mountWorkspace(jali: Jali, desk: HTMLElement, tools: HTMLElement, render: (pane: PaneOf) => HTMLElement): () => void`}>
+<Entry name="mountWorkspace" kind="function" from="jali-layout/vanilla" signature={`mountWorkspace(jali: Jali, desk: HTMLElement, tools: HTMLElement, render: (pane: PaneOf) => HTMLElement): () => void`} compact>
 
 What `<jali-workspace>` uses, for elements of your own. Returns a function that stops the instance and empties both elements.
 
