@@ -214,7 +214,7 @@ export function useNextLocation() {
 }
 ```
 
-Call it in the client component that makes the instance, and pass what it returns: `urlSync({ location })`. That component needs `<Suspense>` around it. [Installation](../get-started/installation.md#nextjs-app-router) has the whole page.
+Call it in the client component that makes the instance, and pass what it returns: `urlSync({ location })`. That component needs `<Suspense>` around it. [Installation](../get-started/installation.md#next-js-app-router) has the whole page.
 
 ## In tests and dialogs
 
