@@ -23,7 +23,6 @@
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 1440 / 900;
   }
   /* A pair follows the site's theme; an app that opens dark has one. */
   :root[data-theme="dark"] :is(.example-shot, .example-card-shot) img[data-shot="light"],
@@ -34,7 +33,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    margin-top: 20px;
+    align-items: center;
+    margin-bottom: 20px;
   }
 
   /* What it shows: three links, numbered, each opening the app in its state. */
@@ -89,70 +89,123 @@
     color: var(--jali-text-muted);
   }
 
-  /* The overview: the six apps, a picture, a name and a line each. Doubled, to win over the prose list's indent. */
   .example-index.example-index {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 40px 24px;
-    margin: 36px 0 56px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 40px 28px;
+    margin: 0 0 48px;
     padding: 0;
     list-style: none;
   }
   .example-index.example-index > li {
+    display: flex;
+    flex-direction: column;
     margin: 0;
     padding: 0;
     scroll-margin-top: calc(var(--d-topbar) + 24px);
   }
   .example-card {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    color: inherit;
+    display: block;
+    color: var(--jali-text);
     text-decoration: none;
   }
   .example-card-shot {
     display: block;
+    position: relative;
+    isolation: isolate;
+    padding: 6% 14% 7% 5%;
     overflow: hidden;
-    margin-bottom: 10px;
-    border: 1px solid var(--jali-border);
-    border-radius: 10px;
-    background: var(--jali-canvas);
-    transition: border-color 0.15s;
+    border-radius: 14px;
+    background: linear-gradient(
+      130deg,
+      var(--jali-canvas),
+      color-mix(in srgb, var(--jali-accent) 14%, var(--jali-canvas))
+    );
+    box-shadow: inset 0 0 0 1px var(--jali-border);
+  }
+  .example-card-shot img {
+    border-radius: 7px;
+    box-shadow:
+      0 0 0 1px var(--jali-border),
+      0 10px 22px -8px rgb(0 0 0 / 22%);
+  }
+  .example-card-shot img[data-screen="phone"] {
+    position: absolute;
+    right: 4%;
+    bottom: 7%;
+    width: 19%;
+    border-radius: 13% / 6%;
+    box-shadow:
+      0 0 0 2px var(--jali-text),
+      0 8px 20px rgb(0 0 0 / 22%);
   }
   .example-card-name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 16px;
+    font: 600 21px/28px var(--d-font-display);
+    letter-spacing: -0.02em;
+  }
+  .example-card-name svg {
+    color: var(--jali-text-muted);
+  }
+  .example-index .example-card-text {
+    flex: 1;
+    margin: 6px 0;
+    font-size: 15px;
+    line-height: 23px;
+    color: var(--jali-text-muted);
+  }
+  .example-index .example-actions {
+    justify-content: space-between;
+    margin: 0;
+  }
+  .example-index .example-actions a,
+  .example-copy:not([hidden]) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font: 600 18px/26px var(--d-font-display);
-    letter-spacing: -0.01em;
-    color: var(--jali-text);
+    min-height: 44px;
+    font: 500 14px/20px var(--d-font);
+    text-decoration: none;
   }
-  .example-card-name svg {
-    color: var(--jali-text-faint);
-  }
-  .example-card-text {
-    font-size: 14px;
-    line-height: 24px;
+  .example-copy {
+    background: transparent;
+    border: 0;
     color: var(--jali-text-muted);
+    padding: 0;
+    cursor: pointer;
   }
-  @media (hover: hover) and (pointer: fine) {
-    .example-card:hover .example-card-shot {
-      border-color: var(--jali-border-strong);
-    }
-    .example-card:hover .example-card-name,
-    .example-card:hover .example-card-name svg {
-      color: var(--jali-accent);
-    }
+  .example .example-copy {
+    margin-left: auto;
   }
-  @media (max-width: 1100px) {
-    .example-index.example-index {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  .example-copy:hover,
+  .example-copy[data-copied],
+  .example-card:hover .example-card-name,
+  .example-card:hover .example-card-name svg {
+    color: var(--jali-accent);
+  }
+  .example-index .example-actions a:hover {
+    text-decoration: underline;
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .example-card-shot img {
+      transition: transform 220ms ease-out;
+    }
+    .example-card:hover img {
+      transform: translateY(-3px);
+    }
+    .example-card:hover img[data-screen="phone"] {
+      transform: translateY(-6px);
     }
   }
   @media (max-width: 600px) {
     .example-index.example-index {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 32px;
+      gap: 26px;
+    }
+    .example-actions .button {
+      padding: 0 10px;
     }
   }
 }

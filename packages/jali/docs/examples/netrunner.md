@@ -2,7 +2,7 @@
 
 Inspect packets and measure a connection as you work through a network lesson.
 
-[Open Netrunner](https://jali.ramizrahman.com/apps/netrunner/?preset=course) · [Source](https://github.com/ramiz-rahman/jali/tree/master/examples/netrunner)
+[Open Netrunner](https://jali.ramizrahman.com/apps/netrunner/?preset=lab) · [Source](https://github.com/ramiz-rahman/jali/tree/master/examples/netrunner)
 
 ## What it shows
 

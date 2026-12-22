@@ -8,6 +8,7 @@
  * fills as the time runs (a CSS animation; its end moves to the next app, and pausing pauses it). Choosing a tab
  * stops it for good, the Pause button for as long as they like, and with reduced motion it never starts.
  */
+import { copyText, showCopied } from "../client/clipboard";
 import { all, rovingIndex } from "../client/dom";
 
 const GRACE = 2000;
@@ -114,5 +115,15 @@ function initTabs(showcase: HTMLElement) {
 }
 
 export function initShowcase() {
+  for (const button of all<HTMLButtonElement>("[data-copy-demo]")) {
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      const url = new URL(button.dataset.copyDemo!, location.href).href;
+      void copyText(url).then((ok) => {
+        if (ok) showCopied(button, true, { text: "Copy link" });
+        else window.prompt("Copy this link", url);
+      });
+    });
+  }
   for (const showcase of all("[data-showcase]")) initTabs(showcase);
 }

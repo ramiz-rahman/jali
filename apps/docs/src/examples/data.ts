@@ -48,8 +48,7 @@ export const EXAMPLES: ExampleApp[] = [
   {
     id: "data-studio",
     name: "Data Studio",
-    summary:
-      "Browse every orbital launch attempt since Sputnik, following links between records or opening SQL queries in panes you arrange yourself.",
+    summary: "Pick a launch to see its rocket and mission details update together.",
     port: 5300,
     category: "Data exploration",
     problem:
@@ -81,8 +80,7 @@ export const EXAMPLES: ExampleApp[] = [
   {
     id: "loan-review",
     name: "Loan review",
-    summary:
-      "Work through a queue of US mortgage applications, each with its own page and views you can arrange side by side.",
+    summary: "Switch to Split view to show borrower and property details side by side.",
     port: 5350,
     category: "Lending & underwriting",
     problem:
@@ -114,8 +112,7 @@ export const EXAMPLES: ExampleApp[] = [
   {
     id: "markets",
     name: "Markets",
-    summary:
-      "A trading terminal with live crypto prices from Kraken and simulated markets for other assets, arranged across several desks.",
+    summary: "Choose a stock and watch the chart, quotes and trades follow your selection.",
     port: 5320,
     opens: "dark",
     category: "Trading & market data",
@@ -148,8 +145,7 @@ export const EXAMPLES: ExampleApp[] = [
   {
     id: "studio",
     name: "Studio",
-    summary:
-      "Edit recorded sessions with a transcript that lights up word by word and panes that follow the same playhead.",
+    summary: "Play a recording and follow each word in the transcript as the timeline moves.",
     port: 5330,
     category: "Audio editing",
     problem:
@@ -181,8 +177,7 @@ export const EXAMPLES: ExampleApp[] = [
   {
     id: "trips",
     name: "Trips",
-    summary:
-      "Plan a week in Thailand around a large map, with each day's stops in view and hotels open beside it for comparison.",
+    summary: "Pick a pin in Thailand to see the place and its day in the itinerary.",
     port: 5340,
     category: "Trip planning",
     problem:
@@ -214,8 +209,7 @@ export const EXAMPLES: ExampleApp[] = [
   {
     id: "netrunner",
     name: "Netrunner",
-    summary:
-      "A network lab where you can inspect your own packet captures and measure your connection, with lessons beside the tools.",
+    summary: "Select a packet to trace the same data through its layers and raw bytes.",
     port: 5360,
     opens: "dark",
     // The packet lab, four panes on one packet, and its bytes on the phone: the app at its most itself.
@@ -259,7 +253,9 @@ export function appOf(id: string): ExampleApp {
   return app;
 }
 
-/** The app's folder in the repository. */
+/** Open the layout pictured in the gallery, including when it differs from the first lesson. */
+export const demoPath = (app: ExampleApp) => appPath(app.id, app.shot?.link ?? app.shows[0].link);
+
 /** The app's own page on this site: /examples/<id>. */
 export const appPage = (id: string) => `/examples/${id}`;
 

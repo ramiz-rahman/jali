@@ -10,88 +10,73 @@ import {
   CheckIcon,
   ArrowUpRightIcon,
   GithubLogoIcon,
+  LinkIcon,
   PauseIcon,
   PlayIcon,
 } from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { publicFile } from "../ui/lib/public-files";
 import { withCode } from "../ui/lib/with-code";
-import { EXAMPLES, appPage, appPath, appOf, sourceUrl } from "./data";
+import { EXAMPLES, appPage, appPath, appOf, demoPath, sourceUrl } from "./data";
 
-const shot = (id: string, theme: "light" | "dark") => `/media/examples/${id}-${theme}.webp`;
-
-/** The app's screenshot, in the site's theme where it has both, as an image. */
-function Shot({ id, alt }: { id: string; alt: string }) {
-  const app = appOf(id);
-  const both = app.opens !== "dark" && !!publicFile(shot(id, "dark"));
+function CopyDemo({ href, name }: { href: string; name: string }) {
   return (
-    <>
-      <img
-        src={shot(id, "light")}
-        alt={alt}
-        width={1440}
-        height={900}
-        loading="lazy"
-        decoding="async"
-        data-shot={both ? "light" : undefined}
-      />
-      {both ? (
-        <img
-          src={shot(id, "dark")}
-          alt={alt}
-          width={1440}
-          height={900}
-          loading="lazy"
-          decoding="async"
-          data-shot="dark"
-        />
-      ) : null}
-    </>
+    <button type="button" hidden className="example-copy" data-copy-demo={href}>
+      <LinkIcon aria-hidden size={16} className="icon-idle" />
+      <CheckIcon aria-hidden size={16} className="icon-done" />
+      <span aria-live="polite">Copy link</span>
+      <span className="visually-hidden"> to {name}</span>
+    </button>
   );
 }
 
-/** The six apps, for the overview: a picture, the name and one line each, linking to the app's page. */
 export function ExampleIndex() {
   return (
     <ul className="example-index" aria-label="The example apps">
       {EXAMPLES.map((app) => (
-        // The old one-page Examples addressed each app by its id (/examples#trips): those links land here.
         <li key={app.id} id={app.id}>
-          <a className="example-card" href={appPage(app.id)}>
+          <a className="example-card" href={demoPath(app)} aria-label={`Open ${app.name}`}>
             <span className="example-card-shot">
-              <Shot id={app.id} alt="" />
+              <Screen id={app.id} size="laptop" alt="" />
+              <Screen id={app.id} size="phone" alt="" />
             </span>
             <span className="example-card-name">
               {app.name}
-              <ArrowRightIcon aria-hidden size={15} />
+              <ArrowUpRightIcon aria-hidden size={18} />
             </span>
-            <span className="example-card-text">{app.summary}</span>
           </a>
+          <p className="example-card-text">{app.summary}</p>
+          <div className="example-actions">
+            <a href={appPage(app.id)} aria-label={`How it works in ${app.name}`}>
+              How it works <ArrowRightIcon aria-hidden size={14} />
+            </a>
+            <CopyDemo href={demoPath(app)} name={app.name} />
+          </div>
         </li>
       ))}
     </ul>
   );
 }
 
-/** The app's screenshot, which opens it, with Open and Source under it. */
 export function ExampleShot({ id }: { id: string }) {
   const app = appOf(id);
-  const open = appPath(id, app.shows[0].link);
+  const open = demoPath(app);
   return (
     <div className="example">
-      <a className="example-shot" href={open} aria-label={`Open ${app.name}`}>
-        <Shot id={id} alt="" />
-      </a>
       <div className="example-actions">
-        <a className="button button-primary" href={appPath(app.id, app.shows[0].link)}>
+        <a className="button button-primary" href={open}>
           Open {app.name}
-          <ArrowRightIcon aria-hidden size={16} weight="bold" />
+          <ArrowUpRightIcon aria-hidden size={16} weight="bold" />
         </a>
         <a className="button button-quiet" href={sourceUrl(id)}>
           <GithubLogoIcon aria-hidden size={16} />
           Source
         </a>
+        <CopyDemo href={open} name={app.name} />
       </div>
+      <a className="example-shot" href={open} aria-label={`Open ${app.name}`}>
+        <Screen id={id} size="laptop" alt="" />
+      </a>
     </div>
   );
 }
@@ -148,6 +133,7 @@ function Screen({ id, size, alt }: { id: string; size: keyof typeof SCREENS; alt
   const img = (theme: "light" | "dark") => (
     <img
       className="device-screen"
+      data-screen={size}
       src={file(theme)}
       alt={alt}
       width={width}
@@ -249,7 +235,7 @@ export function ExampleShowcase() {
                 <p className="showcase-body">{app.restyled}</p>
               </div>
               <div className="showcase-actions">
-                <a className="button button-primary" href={appPath(app.id, app.shows[0].link)}>
+                <a className="button button-primary" href={demoPath(app)}>
                   Open {app.name}
                   <ArrowRightIcon aria-hidden size={16} weight="bold" />
                 </a>
