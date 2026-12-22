@@ -225,15 +225,15 @@ Then `useJali().actions.openBeside` takes refs of your kinds only, and `jali.on(
 
 ## Bundle size
 
-We measured production builds of development revision `90ac8a07` with `pnpm size` on 22 December 2026. Sizes exclude React and app code. Each column is rounded independently.
+We measured production builds of 0.4.0 with `pnpm size` on 23 December 2026. Sizes exclude React and app code. Each column is rounded independently.
 
 | Entry point | JS (gzip) | CSS (gzip) | Total | What it includes |
 | --- | ---: | ---: | ---: | --- |
-| `jali-layout/lite` + `lite.css` | 11.8 KiB | 0.7 KiB | **12.5 KiB** | Splits, tabs, keyboard resize and saved sizes |
-| `jali-layout/compact` + `compact.css` | 59.5 KiB | 0.4 KiB | **59.8 KiB** | Full core instance and action API with a minimal switcher |
+| `jali-layout/lite` + `lite.css` | 11.8 KiB | 0.7 KiB | **12.6 KiB** | Splits, tabs, keyboard resize and saved sizes |
+| `jali-layout/compact` + `compact.css` | 59.4 KiB | 0.4 KiB | **59.8 KiB** | Full core instance and action API with a minimal switcher |
 | `jali-layout` + `jali-layout/react` + `base.css` | 93.6 KiB | 6.7 KiB | **100.3 KiB** | Adaptive tiling, tabs, fitting, phone mode, undo, follow, peek, keyboard and a11y |
 | + `defaultFeatures()` + `dialogs.css` | 102.6 KiB | 7.4 KiB | **110.0 KiB** | Adds URL sync, command palette (⌘K), Settings, chooser and `data-pressed` |
-| Full example with `styles.css` | 113.8 KiB | 8.9 KiB | **122.7 KiB** | Default features, curated page, rename, pop-out windows and example icons |
+| Full example with `styles.css` | 113.9 KiB | 8.9 KiB | **122.8 KiB** | Default features, curated page, rename, pop-out windows and example icons |
 
 Import `jali-layout/base.css` (plus only the optional sheets you use, such as `dialogs.css`, `shelf.css`, `page.css` or `docks.css`) instead of `jali-layout/styles.css` when you don't need every stylesheet.
 
