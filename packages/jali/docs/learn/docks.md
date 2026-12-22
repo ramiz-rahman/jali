@@ -2,7 +2,7 @@
 
 Keep tools such as an inspector or a console open when you switch layouts.
 
-**Unreleased**. Docks require the development branch. Version 0.3.1 does not include `jali-layout/docks`. [Check your version](../get-started/upgrading.md).
+**New in 0.4.0.** [Check your version](../get-started/upgrading.md).
 
 An inspector or a console may need to stay open while someone switches presets. Keep it outside the [layout tree](../get-started/key-concepts.md#layout-tree) so it stays in place and shared links leave it out.
 

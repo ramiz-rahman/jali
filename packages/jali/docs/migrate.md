@@ -24,7 +24,7 @@ Start by separating three values that often look identical in a demo. Imagine op
 
 A [pane kind](get-started/key-concepts.md#kind) connects a document reference to your React component. Give the pane itself an ID when you need to target it, for example to restore the selected tab. Otherwise Jali can generate one.
 
-Each guide includes a small React example for `jali-layout@0.3.1` and a link to the original code. The playground adds illustrations and sample text to the same layout. The code below each playground link uses plain text areas so you can swap in your own editor.
+Each guide includes a small React example and a link to the original code. The playground adds illustrations and sample text to the same layout. The code below each playground link uses plain text areas so you can swap in your own editor.
 
 [Run the example in a new project](get-started/quickstart.md#run-the-example) or render `JaliRoot` inside your existing React tree. Create the instance once per screen. The text areas in these examples keep text while mounted and lose it on reload.
 

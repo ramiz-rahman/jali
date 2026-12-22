@@ -46,7 +46,7 @@ The benchmark measures a fixed split. To see what the extra code does, [open Dat
 
 ## What it costs
 
-These measurements use the **development branch**. Lite and CompactRoot are absent from 0.3.1. The examples below have different controls and styles from the published benchmark.
+These are 0.4.0’s sizes. Lite and CompactRoot are new in it. The examples below have different controls and styles from the published benchmark.
 
 | Choose | Use it when | Gzipped JS + CSS |
 | --- | --- | ---: |
@@ -80,7 +80,7 @@ Yes. Installation has [a complete Next.js page](/get-started/installation#nextjs
 
 ### Does it work with Vue, Svelte or Solid?
 
-React has a dedicated adapter. On the development branch, [Field notes](/examples/data-studio#panes-without-a-framework) shows how to register `<jali-workspace>` with `defineWorkspaceElement()` from `jali-layout/vanilla`. You can use that custom element in other frameworks. It is absent from 0.3.1.
+React has a dedicated adapter. For other frameworks, register the `<jali-workspace>` custom element with `defineWorkspaceElement()` from `jali-layout/vanilla`, new in 0.4.0. [Field notes](/examples/data-studio#panes-without-a-framework) shows how.
 
 ### Does it work with React Native?
 
@@ -88,8 +88,8 @@ No. Jali renders to the DOM.
 
 ### Can panes float and overlap?
 
-Layout panes tile in rows, columns and tabs. In development, add `floats()` to move individual panes over the tiles. Docks can float too. The feature `popOut()` opens multiple panes in separate windows. Version 0.3.1 supports one Picture-in-Picture window on desktop Chrome and Edge.
+Layout panes tile in rows, columns and tabs. Add `floats()` to move individual panes over the tiles. Docks can float too. `popOut()` opens panes in windows of their own.
 
 ### Which versions are stable?
 
-Jali is pre-1.0. The public core, React, feature, page and testing APIs are being stabilised. The `jali-layout/adapter` entry for framework authors can change in any minor release. [Check your installed version](/get-started/upgrading) before using an example from the development branch.
+Jali is pre-1.0. The public core, React, feature, page and testing APIs are being stabilised. The `jali-layout/adapter` entry for framework authors can change in any minor release.

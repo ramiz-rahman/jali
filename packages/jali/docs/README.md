@@ -14,7 +14,7 @@ Generated from the docs site by tooling/agent-docs.mjs.
 - [Quickstart](get-started/quickstart.md): Build a React app that opens notes side by side and remembers the layout in a link.
 - [Key concepts](get-started/key-concepts.md): Learn the words Jali uses for panes, layouts and actions.
 - [Using Jali with coding agents](get-started/coding-agents.md): Give your agent a task, point it to the installed API and check the result in a browser.
-- [Upgrading Jali](get-started/upgrading.md): Check your installed version, prepare for 0.4.0 and review changes for older apps.
+- [Upgrading Jali](get-started/upgrading.md): Check your installed version, move to 0.4.0 and review changes for older apps.
 
 ## Learn
 

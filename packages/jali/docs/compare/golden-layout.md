@@ -57,7 +57,7 @@ window.addEventListener("resize", () => layout.setSize(innerWidth, innerHeight))
 ### Jali
 
 ```sh
-npm install jali-layout@0.3.1
+npm install jali-layout
 ```
 
 `src/main.jsx`

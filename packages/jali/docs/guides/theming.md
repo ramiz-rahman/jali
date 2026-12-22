@@ -2,7 +2,7 @@
 
 Change colours, icons and labels. Add a dark theme or translate the controls.
 
-**Unreleased**. The dock and Lite stylesheets require the development branch. [Check your version](../get-started/upgrading.md).
+**New in 0.4.0:** the dock and Lite stylesheets. [Check your version](../get-started/upgrading.md).
 
 Change colours and spacing with [CSS tokens](#set-tokens-by-hand). A single `--jali-*` variable updates every part that uses it. To target a specific element, [style a part](#style-the-parts). Jali puts its styles in the `jali` layer so you can override them without `!important`.
 

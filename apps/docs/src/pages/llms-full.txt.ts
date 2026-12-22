@@ -9,7 +9,7 @@ import { markdownUrl, pageAt } from "../site/sources";
 
 export const GET: APIRoute = ({ site }) => {
   const parts = [
-    `# Jali\n\n> ${pageAt("/").summary}\n\nThis manual includes unreleased features. For the docs that match your installation, start with \`node_modules/jali-layout/docs/README.md\`. For a shorter index, see [llms.txt](${new URL("/llms.txt", site).href}).`,
+    `# Jali\n\n> ${pageAt("/").summary}\n\nThis manual can be ahead of the version you have. For the docs that match your installation, start with \`node_modules/jali-layout/docs/README.md\`. For a shorter index, see [llms.txt](${new URL("/llms.txt", site).href}).`,
   ];
   for (const item of readingOrder) {
     const md = siteMarkdown(pageAt(item.path), site);

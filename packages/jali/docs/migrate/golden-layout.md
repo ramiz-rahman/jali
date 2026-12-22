@@ -2,7 +2,7 @@
 
 Replace per-container React roots and resize callbacks with one workspace and typed pane parameters.
 
-This guide covers Golden Layout 2.6 apps that mount React components inside containers. For a plain JavaScript app, review the [development branch’s framework-free example](../examples/data-studio.md#panes-without-a-framework) before taking on a React migration.
+This guide covers Golden Layout 2.6 apps that mount React components inside containers. For a plain JavaScript app, review the [framework-free example](../examples/data-studio.md#panes-without-a-framework) before taking on a React migration.
 
 [See the original Golden Layout example](../compare/golden-layout.md#two-editors-side-by-side) or [plan the rollout](../migrate.md).
 
@@ -23,7 +23,7 @@ Mount `JaliRoot` once. Each editor now renders inside that React tree, so it can
 
 [Edit in Playground](https://jali.ramizrahman.com/apps/playground/?example=golden-layout). Resize the preview without resizing your browser. Both editors should follow the size of their container.
 
-Use the [React TypeScript quickstart](../get-started/quickstart.md#run-the-example) with `jali-layout@0.3.1`. Replace `src/main.tsx` and `src/app.css` with these files.
+Use the [React TypeScript quickstart](../get-started/quickstart.md#run-the-example). Replace `src/main.tsx` and `src/app.css` with these files.
 
 ```tsx
 import { createRoot } from "react-dom/client";

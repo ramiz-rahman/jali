@@ -6,7 +6,7 @@ Build a React layout, look up an option or find the hook for a specific task.
 
 ## Your first layout
 
-In a [React TypeScript project](../get-started/quickstart.md#run-the-example) with `jali-layout@0.3.1`, replace `src/main.tsx` with this file. Choose **Open note 2** to put a second note beside the first. Narrow the window to see the notes fold into tabs.
+In a [React TypeScript project](../get-started/quickstart.md#run-the-example), replace `src/main.tsx` with this file. Choose **Open note 2** to put a second note beside the first. Narrow the window to see the notes fold into tabs.
 
 ```tsx filename="src/main.tsx"
 import { createRoot } from "react-dom/client";
@@ -46,7 +46,7 @@ createRoot(document.getElementById("root")!).render(<App />);
 
 ## Tier 1: The first 10 names
 
-Search for a name such as `usePane` or a specific option such as [`keyboard.scope`](core.md#createjali). All ten names below ship in 0.3.1.
+Search for a name such as `usePane` or a specific option such as [`keyboard.scope`](core.md#createjali).
 
 | # | Name | Import from | What it does |
 | --- | --- | --- | --- |
@@ -63,9 +63,9 @@ Search for a name such as `usePane` or a specific option such as [`keyboard.scop
 
 ## Tier 2: Common additions
 
-The development branch adds `docks`, `floats`, `LiteRoot` and `CompactRoot`. [Check your version](../get-started/upgrading.md) before using them.
+The last column says which version a name came in. [Check your version](../get-started/upgrading.md).
 
-| Name | Import from | When to add it | Status |
+| Name | Import from | When to add it | Since |
 | --- | --- | --- | --- |
 | [`useCreateJali`](react.md#usecreatejali) | `jali-layout/react` | Create one instance per component mount, safe for React Strict Mode and server rendering. | 0.3.1 |
 | [`usePaneState`](react.md#usepanestate) | `jali-layout/react` | Keep drafts, sort order or scroll state across folds, tabs and reloads. | 0.3.1 |
@@ -73,10 +73,10 @@ The development branch adds `docks`, `floats`, `LiteRoot` and `CompactRoot`. [Ch
 | [`PaneHeaderActions`](react.md#paneheaderactions) | `jali-layout/react` | Render a pane's own header buttons via a portal so local React contexts inside the pane reach them. | 0.3.1 |
 | [`JaliToasts`](react.md#jalitoasts) | `jali-layout/react` | Built-in toast stack with Undo for Jali's `toast` events, passed to `<JaliRoot overlays={<JaliToasts />} />`. | 0.3.1 |
 | [`definePage`](react.md#definepage) | `jali-layout/page` | Build a curated page with Single view and Split view tabs centred on one record. | 0.3.1 |
-| [`docks`](features.md#docks) | `jali-layout/docks` | Keep app-lifetime tools (such as a console or inspector) at the edges or floating over the layout. | Unreleased |
-| [`floats`](features.md#floats) | `jali-layout/floats` | Let people detach tiled panes into movable, resizable floating boxes. | Unreleased |
-| `LiteRoot` | `jali-layout/lite` | Render a fixed set of panes with resizable splits and folding tabs, without opening or closing panes. | Unreleased |
-| `CompactRoot` | `jali-layout/compact` | Render a persistent React layout with a pane toolbar and app-supplied controls. | Unreleased |
+| [`docks`](features.md#docks) | `jali-layout/docks` | Keep app-lifetime tools (such as a console or inspector) at the edges or floating over the layout. | 0.4.0 |
+| [`floats`](features.md#floats) | `jali-layout/floats` | Let people detach tiled panes into movable, resizable floating boxes. | 0.4.0 |
+| `LiteRoot` | `jali-layout/lite` | Render a fixed set of panes with resizable splits and folding tabs, without opening or closing panes. | 0.4.0 |
+| `CompactRoot` | `jali-layout/compact` | Render a persistent React layout with a pane toolbar and app-supplied controls. | 0.4.0 |
 
 Also in React once your panes get richer: [`useUnsaved`](react.md#useunsaved) warns before closing a pane with edits, [`useTitle`](react.md#usetitle) updates a pane's title once data loads, [`useActivity`](react.md#useactivity) marks loading or errors, [`useCommands`](react.md#usecommands) adds pane commands to ⌘K, and [`usePaused`](react.md#usepaused) pauses polling while a pane is out of sight.
 

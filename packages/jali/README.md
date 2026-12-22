@@ -76,7 +76,7 @@ If the page is blank, check that the parent of `JaliRoot` has a height. The [Qui
 
 ## Fixed panes with Lite
 
-**Unreleased** — Lite, docks and the outer `inset` option require the development branch.
+**New in 0.4.0:** Lite, docks and the outer `inset` option.
 
 For a fixed set of resizable panes, import `LiteRoot` and its stylesheet. Each pane id needs a matching title and React content. Tabs keep their content mounted. The optional storage key remembers sizes and tab choices. Save draft text in your app.
 
@@ -104,7 +104,7 @@ export function Notebook() {
 }
 ```
 
-See [the Lite guide](https://jali.ramizrahman.com/get-started/quickstart#fixed-panes-with-lite) for controls and sizing. Use `JaliRoot` for built-in controls to add, close and rearrange panes. The unreleased `CompactRoot` from `jali-layout/compact` uses the same instance with a smaller pane toolbar. Import `jali-layout/compact.css`, supply a label and render each pane from the child function. See [Compact editors](https://github.com/ramiz-rahman/jali/blob/master/examples/data-studio/src/compact.tsx).
+See [the Lite guide](https://jali.ramizrahman.com/get-started/quickstart#fixed-panes-with-lite) for controls and sizing. Use `JaliRoot` for built-in controls to add, close and rearrange panes. `CompactRoot` from `jali-layout/compact` uses the same instance with a smaller pane toolbar. Import `jali-layout/compact.css`, supply a label and render each pane from the child function. See [Compact editors](https://github.com/ramiz-rahman/jali/blob/master/examples/data-studio/src/compact.tsx).
 
 ## Entries
 
@@ -113,9 +113,9 @@ See [the Lite guide](https://jali.ramizrahman.com/get-started/quickstart#fixed-p
 | `jali-layout`                                                                                                                                                                                                                        | Kinds, layouts, `createJali`, actions, events, ports, commands. No framework.                               |
 | `jali-layout/react`                                                                                                                                                                                                                  | `<JaliRoot>`, `definePane`, the hooks and the chrome parts                                                  |
 | `jali-layout/lite`, `jali-layout/lite.css`                                                                                                                                                                                           | `LiteRoot`, layout builders and the fixed-pane stylesheet                                                   |
-| `jali-layout/compact`, `jali-layout/compact.css`                                                                                                                                                                                     | `CompactRoot` with a pane switcher and app-supplied controls (development)                                  |
-| `jali-layout/vanilla`                                                                                                                                                                                                                | `mountWorkspace` and the `<jali-workspace>` custom element (development)                                    |
-| `jali-layout/floats`                                                                                                                                                                                                                 | `floats()` for movable, resizable panes (development)                                                       |
+| `jali-layout/compact`, `jali-layout/compact.css`                                                                                                                                                                                     | `CompactRoot` with a pane switcher and app-supplied controls, new in 0.4.0                                  |
+| `jali-layout/vanilla`                                                                                                                                                                                                                | `mountWorkspace` and the `<jali-workspace>` custom element, new in 0.4.0                                    |
+| `jali-layout/floats`                                                                                                                                                                                                                 | `floats()` for movable, resizable panes, new in 0.4.0                                                       |
 | `jali-layout/page`                                                                                                                                                                                                                   | `definePage`: a curated page, opt-in                                                                        |
 | `jali-layout/features`                                                                                                                                                                                                               | `defaultFeatures()`: the address, ⌘K, Settings, the chooser and `data-pressed`                              |
 | `jali-layout/url`, `jali-layout/persist`, `jali-layout/palette`, `jali-layout/settings`, `jali-layout/chooser`, `jali-layout/rename`, `jali-layout/pop-out`, `jali-layout/pressed`, `jali-layout/docks`                              | One feature each: an app ships only the features it imports                                                 |

@@ -13,7 +13,7 @@ Use the JavaScript version of the Vite React starter for this example. If you al
 ```sh
 npm create vite@latest split-view -- --template react
 cd split-view
-npm install jali-layout@0.3.1
+npm install jali-layout
 ```
 
 Replace `src/main.jsx` with the code below and add `import "./app.css";` at the top. Create `src/app.css` alongside it.

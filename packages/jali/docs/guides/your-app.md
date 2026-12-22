@@ -52,8 +52,8 @@ Each row shows the extra JavaScript a feature adds to an app with one kind of pa
 | `chooser()` | `jali-layout/chooser` | "Add to tabs of…", and `jali.dialogs.choose` for your own commands | 1.8 KiB | Yes |
 | `pressed()` | `jali-layout/pressed` | `data-pressed` on Jali's controls while they are held, for a theme that draws it | 0.6 KiB | Yes |
 | `rename({ run })` | `jali-layout/rename` | Renaming a pane in place: double-click or F2 on a tab | 0.7 KiB | No: it needs your `run` |
-| `popOut()` | `jali-layout/pop-out` | A window per pane (development) | 1.5 KiB | No |
-| `docks(…)` | `jali-layout/docks` | One docked pane (unreleased) | 13.1 KiB | No |
+| `popOut()` | `jali-layout/pop-out` | A window per pane | 1.5 KiB | No |
+| `docks(…)` | `jali-layout/docks` | One docked pane | 13.1 KiB | No |
 | `defaultFeatures()` | `jali-layout/features` | The first five together | 9.0 KiB | |
 
 A curated page adds about 7.5 KiB of gzipped JavaScript. Make one with `definePage` from `jali-layout/page` and pass it as `createJali({ page })`. Apps without a curated page skip that code.
