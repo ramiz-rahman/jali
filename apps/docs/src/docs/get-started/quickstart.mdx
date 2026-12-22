@@ -145,6 +145,19 @@ The optional `storageKey` saves sizes, tab choices and the last focused panel in
 
 `LiteProps` sets shared minimum sizes in pixels. `minWidth` defaults to 220 and `minHeight` to 120 including the header. `paneCap` defaults to at least eight visible panes (or the initial pane count if larger), and can be set explicitly to enforce a lower cap. Set `dir="rtl"` to mirror the layout for a right-to-left language.
 
+### Colours
+
+Lite starts with the browser’s own colours, light or dark. Set [Jali’s tokens](/guides/theming#set-tokens-by-hand) on any parent to change them. For Jali’s own palette, import `jali-layout/theme.css` too.
+
+```css
+.notebook {
+  --jali-accent: light-dark(#126559, #6ec9b6);
+  --jali-radius: 6px;
+}
+```
+
+It reads `--jali-text`, `--jali-surface`, `--jali-border`, `--jali-accent`, `--jali-control`, `--jali-radius` and `--jali-font`.
+
 ### Keyboard and pointer controls
 
 - Press F6 or Shift+F6 to move between visible panes.

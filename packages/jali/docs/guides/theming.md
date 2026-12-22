@@ -2,7 +2,7 @@
 
 Change colours, icons and labels. Add a dark theme or translate the controls.
 
-**New in 0.4.0:** the dock and Lite stylesheets. [Check your version](../get-started/upgrading.md).
+**New in 0.4.0:** the dock, floating pane and Lite stylesheets. [Check your version](../get-started/upgrading.md).
 
 Change colours and spacing with [CSS tokens](#set-tokens-by-hand). A single `--jali-*` variable updates every part that uses it. To target a specific element, [style a part](#style-the-parts). Jali puts its styles in the `jali` layer so you can override them without `!important`.
 
@@ -16,7 +16,7 @@ For app-wide changes, see [dark mode](#dark-mode), [Tailwind](#from-your-tailwin
 import "jali-layout/styles.css";
 ```
 
-This brings Jali's default theme and the panes' styles. It is plain CSS: no Tailwind or build step needed. From a stylesheet, `@import "jali-layout/styles.css";` does the same, as the next section does; it works in Vite and any bundler that reads a package's `exports`. To ship only the styles you use, import `jali-layout/base.css` (core theme, panes, tabs, dividers and strips) alongside any optional sheets you need: `dialogs.css` (palette, Settings, chooser and discard confirmation), `shelf.css` (`<Shelf />`), `page.css` (curated pages), `popout.css` (`popOut()`) and `docks.css` (`docks()`). `docks.css` is also imported beside `styles.css` when you use Docks. `theme.css` and `tailwind.css` import the same way.
+This brings Jali's default theme and the panes' styles. It is plain CSS: no Tailwind or build step needed. From a stylesheet, `@import "jali-layout/styles.css";` does the same, as the next section does; it works in Vite and any bundler that reads a package's `exports`. To ship only the styles you use, import `jali-layout/base.css` (core theme, panes, tabs, dividers and strips) alongside any optional sheets you need: `dialogs.css` (palette, Settings, chooser and discard confirmation), `shelf.css` (`<Shelf />`), `page.css` (curated pages) and `popout.css` (`popOut()`). Import `docks.css` (`docks()`) and `floats.css` (`floats()`) beside either one when you use them. Lite needs only `lite.css`, and [reads the same tokens](../get-started/quickstart.md#colours). `theme.css` and `tailwind.css` import the same way.
 
 ## The layer line
 

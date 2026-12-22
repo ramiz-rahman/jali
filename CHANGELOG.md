@@ -20,7 +20,7 @@ Jali now supports three ways to build a React layout. Start with a fixed split, 
 
 ### Upgrading from 0.3.1
 
-Existing React apps can keep their imports and saved layouts. If you switch to Lite, use a fresh storage key for its size and tab preferences (#145).
+Existing React apps can keep their imports and saved layouts. If you switch to Lite, use a fresh storage key for its size and tab preferences (#145). Lite follows light and dark mode and reads the same `--jali-*` colour tokens.
 
 **Custom adapters** that call `store.actions.arrive` or `store.actions.openMergeChooser` directly now need the corresponding feature. Enable `urlSync()` for the first and `chooser()` for the second. Without it the action returns `unavailable`. Use `jali.setLayout` to restore a layout from your own storage. [Read the adapter migration notes](https://github.com/ramiz-rahman/jali/blob/master/docs/MIGRATION.md#optional-steps-in-custom-adapters).
 
