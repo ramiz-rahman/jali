@@ -10,7 +10,24 @@ import { describe, expect, it } from "vite-plus/test";
 // @ts-expect-error: a plain ES module script, without types.
 import { OUT, SOURCES, generate } from "../../../tooling/icons.mjs";
 import { defaultIcons } from "../src/icons/default";
+import { defaultIconPaths, type DefaultIconSpec } from "../src/icons/default-paths";
 import type { JaliIconName } from "../src/icons/types";
+
+/** How many numbers each path command takes (or a multiple of it). */
+const ARGUMENTS: Record<string, number> = {
+  M: 2,
+  L: 2,
+  H: 1,
+  V: 1,
+  C: 6,
+  S: 4,
+  Q: 4,
+  T: 2,
+  A: 7,
+  Z: 0,
+};
+
+const pathOf = (spec: DefaultIconSpec) => (typeof spec === "string" ? spec : spec[0]);
 
 const words = (s: string) => s.replace(/\s+/g, "").replace(/,(?=[\]}])/g, "");
 
@@ -18,6 +35,20 @@ describe("default icons", () => {
   it("default-paths.ts is what tooling/icons.mjs writes", async () => {
     expect(words(readFileSync(OUT, "utf8"))).toBe(words(await generate()));
   }, 30_000);
+
+  // A browser draws a path up to its first mistake and logs an error, so a lost number is half an icon.
+  it.each(
+    Object.entries(defaultIconPaths).flatMap(([name, d]) =>
+      /^M/.test(pathOf(d)) ? [[name, pathOf(d)]] : [],
+    ),
+  )("%s has every number its path's commands take", (_, d) => {
+    for (const [, command, args] of d!.matchAll(/([a-z])([^a-z]*)/gi)) {
+      const count = args!.match(/-?(?:\d+\.?\d*|\.\d+)/g)?.length ?? 0;
+      const takes = ARGUMENTS[command!.toUpperCase()]!;
+      expect(takes ? count % takes : count, `${command}${args}`).toBe(0);
+      if (takes) expect(count).toBeGreaterThan(0);
+    }
+  });
 
   it("the script names a source for every icon Jali draws", () => {
     const names: Record<JaliIconName, true> = {

@@ -58,7 +58,12 @@ export const SOURCES = {
 };
 
 /** Round coordinates in the 256×256 box to whole units (~0.06px at 16px). */
-const compactPath = (d) => d.replace(/\d+\.\d+/g, (n) => String(Math.round(Number(n))));
+const compactPath = (d) =>
+  d.replace(/-?\d*\.\d+/g, (n, at) => {
+    const whole = String(Math.round(Number(n)));
+    // A path runs numbers together where a sign or a point parts them (`-.26.25`): rounded, they need a comma.
+    return /\d/.test(d[at - 1] ?? "") && !whole.startsWith("-") ? `,${whole}` : whole;
+  });
 
 async function phosphorPath(icon, weight) {
   const mod = await import(`@phosphor-icons/react/${icon}`);
