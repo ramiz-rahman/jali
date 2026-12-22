@@ -45,3 +45,15 @@ Two sibling libraries, one bar system. `final/preview.png` shows every piece in 
 `build_final.py <out_dir> <atkinson-hyperlegible-next-latin-600-normal.woff>` regenerates every SVG (needs `fonttools`; the font is in `@fontsource/atkinson-hyperlegible-next`). PNGs are rendered from the SVGs in Chrome.
 
 `archive/` holds the earlier rounds and concepts (not committed: about 50MB of images).
+
+## Jali repository preview
+
+Use this GitHub About text for the 0.4.0 launch.
+
+> A new layout primitive for React. Build resizable panes that fold into tabs on small screens and return to their places when the window widens.
+
+Keep the website set to [jali.ramizrahman.com](https://jali.ramizrahman.com). After the docs deploy, check the [playground](https://jali.ramizrahman.com/apps/playground/) and [migration guides](https://jali.ramizrahman.com/migrate) on the public site before publishing the package. Switch the GitHub README’s top Playground and Migration guides links to those public URLs once both work.
+
+Upload [jali-preview.png](../../apps/docs/public/jali-preview.png) as the repository social preview. The docs site uses the same image. The logo-only files in `final/` remain available for other uses.
+
+To rebuild the card, open [preview.html](preview.html) in Chrome after installing the repository dependencies. Capture the viewport at 1280 × 640 CSS pixels and device scale factor 1, with the Atkinson font loaded. Save the PNG as `apps/docs/public/jali-preview.png`.
