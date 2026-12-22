@@ -202,11 +202,9 @@ const built = /* @__PURE__ */ new WeakMap<Env, Built>();
 const forEnv = (env: Env) => {
   let b = built.get(env);
   if (!b) {
-    const all = buildCommands(env);
     const byId = new Map<string, CommandDef>();
-    for (const c of all) if (!byId.has(c.id)) byId.set(c.id, c);
-    const defs = all.filter((c) => byId.get(c.id) === c);
-    b = { defs, byId };
+    for (const c of buildCommands(env)) if (!byId.has(c.id)) byId.set(c.id, c);
+    b = { defs: [...byId.values()], byId };
     built.set(env, b);
   }
   return b;
