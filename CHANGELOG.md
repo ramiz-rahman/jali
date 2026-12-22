@@ -64,6 +64,7 @@ Existing React apps can keep their imports and saved layouts. If you switch to L
 
 - Initial layouts and Lite keep their starting panes even when the count exceeds the default `paneCap` of eight. An explicit or saved cap takes precedence. Changing the cap applies immediately (#204).
 - Opening or replacing a layout respects the active tab. F6 can leave a maximised pane. Back and Forward work after startup and paired router writes.
+- Opening a list's row on a phone goes to its following detail. It used to stay on the list, and a second tap turned **Following** into **Kept**. With `noRoom: "fold"`, opening a link never leaves the source.
 - Opening a tucked pane restores a maximised dock to its edge (#197). Closing docks restores focus and pop-out content. Resizing preserves full screen, phone sheets contain keyboard focus and dock measurements wait for hydration.
 - A tall pane folds only the neighbours it needs to (#134). Returning from the phone switcher restores desktop tabs, including after a zero-height resize.
 - Merging into a tucked pane clears its old tuck. Undoing a close restores the previous sizes, scrolling rows and tab order (#136). `swapWithNext` refuses a hidden pane (#135).

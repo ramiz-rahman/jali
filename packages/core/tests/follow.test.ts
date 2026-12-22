@@ -33,6 +33,88 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+describe("opening a row whose detail is off screen", () => {
+  const phone = () =>
+    store.measure({ area: { width: 390, height: 780 }, dir: "ltr", hinge: undefined });
+  const shown = () =>
+    store
+      .model()
+      .resolved.panes.filter((b) => !b.hidden)
+      .map((b) => b.id);
+
+  it("shows the detail on a phone, on the row opened, still following", () => {
+    phone();
+    store.actions.focus("orders");
+    expect(shown()).toEqual(["orders"]);
+    store.actions.select("orders", order(2));
+    const got = store.actions.openBeside("orders", order(2));
+    expect(got).toMatchObject({ ok: true, pane: "order" });
+    expect(shown()).toEqual(["order"]);
+    expect(node("order")).toMatchObject({ ref: order(2), follows: true });
+    expect(node("order").kept).toBeFalsy();
+    expect(said()).toBe("Showing order 2");
+  });
+
+  it("shows the row it already had, and never turns Following into Kept by itself", () => {
+    phone();
+    store.actions.focus("orders");
+    store.actions.select("orders", order(1));
+    for (let tap = 0; tap < 2; tap++) {
+      store.actions.focus("orders");
+      expect(store.actions.openBeside("orders", order(1))).toMatchObject({
+        ok: true,
+        pane: "order",
+      });
+      expect(shown()).toEqual(["order"]);
+      expect(node("order")).toMatchObject({ follows: true });
+      expect(node("order").kept).toBeFalsy();
+    }
+  });
+
+  it("noRoom: fold leaves the person on the list, for a kept detail too", () => {
+    store.actions.setKept("order", true);
+    phone();
+    store.actions.focus("orders");
+    store.actions.select("orders", order(1));
+    const got = store.actions.openBeside("orders", order(1), { noRoom: "fold" });
+    expect(got).toMatchObject({ ok: true, pane: "order" });
+    expect(said()).toBe("Already open: order 1");
+    expect(shown()).toEqual(["orders"]);
+    expect(store.get().view.focused).toBe("orders");
+  });
+
+  it("stays on the list with noRoom: fold, and when unsaved work holds the detail", () => {
+    phone();
+    store.actions.focus("orders");
+    store.actions.select("orders", order(2));
+    for (let tap = 0; tap < 2; tap++) {
+      store.actions.openBeside("orders", order(2), { noRoom: "fold" });
+      expect(shown()).toEqual(["orders"]);
+      expect(store.get().view.focused).toBe("orders");
+      expect(node("order")).toMatchObject({ ref: order(2), follows: true });
+      expect(node("order").kept).toBeFalsy();
+    }
+    store.actions.setUnsaved("order", "a note");
+    store.actions.select("orders", order(3));
+    expect(store.actions.openBeside("orders", order(3))).toMatchObject({
+      ok: false,
+      reason: "unsaved",
+    });
+    expect(shown()).toEqual(["orders"]);
+  });
+
+  it("comes out from behind a tab on a wide screen", () => {
+    store.actions.mergeInto("customer", "order");
+    store.actions.focus("orders");
+    expect(shown()).not.toContain("order");
+    store.actions.select("orders", order(1));
+    store.actions.openBeside("orders", order(1));
+    expect(shown()).toContain("order");
+    expect(node("order").kept).toBeFalsy();
+    expect(store.get().view.focused).toBe("orders");
+  });
+});
+
 describe("a list's detail follows its selection", () => {
   it("after the selection rests, in place, with history replaced", () => {
     const before = geometryOf(store.model());
