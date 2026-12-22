@@ -80,6 +80,29 @@ describe("one pane at a time", () => {
     }
   });
 
+  it("keeps the pane the person is in on screen when the arrangement before shows neither focus", () => {
+    const jali = createJali({
+      panes: [{ ...kinds[0]!, width: { min: 280 } }],
+      layout: row(
+        pane(note(1), { id: "note-1" }),
+        tabs(pane(note(2), { id: "note-2" }), pane(note(3), { id: "note-3" })),
+        pane(note(4), { id: "note-4" }),
+      ),
+      storage: memoryStorage(),
+      size: { width: 1400, height: 800 },
+      moveFocus: false,
+    });
+    const store = storeOf(jali);
+    at(store, 1400);
+    at(store, 320);
+    jali.actions.focus("note-3");
+    // Room for two of the three columns: the first folds, and the tab that was in front before is note-2.
+    at(store, 610);
+    expect(store.model().onePane).toBe(false);
+    expect(jali.get().view.focused).toBe("note-3");
+    expect(jali.model().pane("note-3")?.where).toBe("shown");
+  });
+
   it("is settled for any change that crosses the line, not only a measurement", () => {
     const { store } = make();
     at(store, 1200);

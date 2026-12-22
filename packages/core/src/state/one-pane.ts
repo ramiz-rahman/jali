@@ -41,18 +41,20 @@ function activeAgain(layout: Layout, active: WideSnapshot["active"], ctx: Layout
 /**
  * Focus was moved by the switcher meanwhile: the arrangement before comes back, and with it the view before (its focus,
  * not its zoom; the peek as it is now) when its focus is on screen and the view now's isn't. Folds were refitted for
- * the width. With panes opened, closed or moved meanwhile there is no arrangement to go back to, and the pane the
- * person is in stays on screen.
+ * the width. With no arrangement to go back to (panes opened, closed or moved meanwhile), or neither focus on screen in
+ * it, the pane the person is in is shown.
  */
 function restoreWide({ s, ctx }: Snapshot, snap: WideSnapshot): Outcome {
   const { focused, peek } = s.view;
-  if (snap.shape !== core.tree.shape(s.layout.root))
-    return { op: "wide", layout: core.reveal(s.layout, focused!, ctx) };
-  const layout = activeAgain(s.layout, snap.active, ctx);
-  const { panes } = core.resolve(layout, s.view, ctx);
-  const shown = (id: NodeId | undefined) => panes.some((b) => b.id === id && !b.hidden);
-  const keep = !focused || shown(focused) || !shown(snap.view.focused);
-  return { op: "wide", layout, view: keep ? s.view : { ...core.tree.unzoom(snap.view), peek } };
+  if (snap.shape === core.tree.shape(s.layout.root)) {
+    const layout = activeAgain(s.layout, snap.active, ctx);
+    const { panes } = core.resolve(layout, s.view, ctx);
+    const shown = (id: NodeId | undefined) => panes.some((b) => b.id === id && !b.hidden);
+    if (!focused || shown(focused)) return { op: "wide", layout };
+    if (shown(snap.view.focused))
+      return { op: "wide", layout, view: { ...core.tree.unzoom(snap.view), peek } };
+  }
+  return { op: "wide", layout: core.reveal(s.layout, focused!, ctx) };
 }
 
 /** What settling one pane at a time reads and writes of the store. */
