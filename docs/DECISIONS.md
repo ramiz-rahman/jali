@@ -2801,3 +2801,13 @@ Compress the React chunk alongside core. Strip only generated JSX purity comment
 Keep the full instance and persistence API. Offer a separate React entry for hosts that supply their own controls. A list, detail and two tabbed editors with CompactRoot measured 59.0 KiB of library JS and 0.4 KiB of CSS on the 9fcfff60 base. The standard JaliRoot view measured 90.7 KiB and 6.6 KiB. Both include persistLayout and exclude the app, React and React DOM. The compact fixture can open and close editors, and its end-to-end test verifies the saved arrangement after reload.
 
 Cap compact core at 58.6 KiB and React at 1.3 KiB, a combined ceiling of 59.9 KiB. Check the packed example and reject full headers, menus, icon paths and JaliRoot in compact builds. Retain the existing persisted measurement and limits so any changes to the standard renderer remain visible. The full renderer still has room for improvement.
+
+### 2026-12-23 · Before 0.4.0
+
+- **An opened row shows its detail when that is off screen.** On a phone the list used to stay in front and a second tap kept the detail instead. With `noRoom: "fold"` the source stays, as that option promises.
+- **An instance made without a `size` renders at one fixed size on the server and until it hydrates.** Reading the phone's size at once gave the browser different HTML from the server's.
+- **Restoring a maximised pane is always a reshape**, whichever step does it. The commit decides it, so no step has to declare it, and the address stops saying maximised.
+- **A dock is a `div`, not an `aside`.** On a phone it is a dialog, which an `aside` may not be.
+- **`useDock(id)` is public.** An app's own dock button needs the dock's state, and the examples' shared top bar had been reading it from the store.
+- **A tab gives up its title and nothing else.** Its icon used to shrink too, so the strip measured a different width for the same tab.
+- **Development says more:** J015 for a layout link that names no pane, J108 for docks without their stylesheet. Production carries neither.
