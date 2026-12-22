@@ -51,6 +51,7 @@ Existing React apps can keep their imports and saved layouts. If you switch to L
 - Restore, Exit full screen and Bring back stay visible when active. Maximise and Restore expose their pressed state, including in docks. Forced colours use the system highlight.
 - The new `--jali-ease` and `--jali-duration` tokens control pane, drop zone and peek transitions. The default duration is 160 ms. Reduced motion keeps only fades. Set `--jali-duration: 0s` to disable transitions.
 - After a close, move, tuck, swap, merge or undo, the focused pane stays visible. Following a link reveals its target even when the source folds behind it (#133).
+- A tab's icon keeps its size when its strip is short of room. Only the title gives way.
 - Page tabs still respond to the keyboard after a drag. Double-clicking a tab preserves its size. Shelf controls and primary buttons show focus. Toasts use persistent live regions, and screen readers announce dock controls by name.
 
 ### Next.js and strict content policies
@@ -77,7 +78,7 @@ Existing React apps can keep their imports and saved layouts. If you switch to L
 - In our 64-pane grid, median main-thread time fell from **119.2 to 94.1 ms** across six window resizes and from **577.8 to 476.9 ms** for the divider drag sequence. Cold startup was similar (46.5 and 48.3 ms). These are five local runs per build in Chrome 159, comparing `9494d94e` with `90ac8a07` using `node tooling/workspace-bench.mjs --grid64 --runs 5`. The interaction tests use 4× CPU throttling. The [two-editor comparison](https://jali.ramizrahman.com/compare/benchmarks) measures published packages separately.
 - With `holdWhileResizing: true`, heavy pane content now keeps its size during window and container resizes as well as divider drags. It reflows when resizing settles.
 - Pane headers reuse measurements. Flat rows with equal minimum widths skip redundant fold searches (#127). Background tabs keep content mounted and build header actions when shown.
-- Chromium resizes no longer trigger the reported `ResizeObserver` loop. The observer schedules measurements for the next animation frame (#213).
+- Resizing no longer raises the browser's `ResizeObserver` loop notice, which development overlays show as an error. The observer schedules measurements for the next animation frame (#213), and a tab strip given its room back is the right width at once.
 - Menus, filtered dialogs and right-to-left scrollers now use current React dependencies (#204).
 - The build compresses core and React without adding runtime dependencies. Apps can omit unused URL sync and chooser actions. [Compare measured bundle sizes](https://jali.ramizrahman.com/get-started/why-jali#what-it-costs) (#145).
 - Client source maps account for the React directive. Framework-free server builds can use the platform types available without enabling the DOM library.

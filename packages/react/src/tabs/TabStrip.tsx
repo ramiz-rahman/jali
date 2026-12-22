@@ -51,16 +51,17 @@ function roomOf(bar: HTMLElement, shown: HTMLElement | null): string {
   return `${bar.clientWidth} ${Math.round(w)}`;
 }
 
+/** How much of what an element holds is cut off, in pixels. */
+const cutOff = (el: HTMLElement | null | undefined) => (el ? el.scrollWidth - el.clientWidth : 0);
+
 /**
  * The scrolling part keeps room for the whole shown tab (pane.css): pinned tabs give way for it first. Whole: its
- * width with its title uncut, since tabs share a short strip by giving up some of their titles.
+ * width with its title uncut, since tabs share a short strip by giving up some of their titles. The same however
+ * short the strip is, so a strip given its room back is right at once: what a squeezed tab cuts off counts too.
  */
 function keepShownRoom(el: HTMLElement, shown: HTMLElement | null): number {
   const title = shown?.querySelector<HTMLElement>(".jali-tab-title");
-  const want = Math.round(
-    (shown?.parentElement?.offsetWidth ?? 0) +
-      (title ? Math.max(0, title.scrollWidth - title.clientWidth) : 0),
-  );
+  const want = (shown?.parentElement?.scrollWidth ?? 0) + cutOff(shown) + cutOff(title);
   if (el.style.getPropertyValue("--jali-shown-tab") !== `${want}px`)
     el.style.setProperty("--jali-shown-tab", `${want}px`);
   return want;
