@@ -236,21 +236,11 @@ function Handles({ pane, box, title }: { pane: NodeId; box: Rect; title: string 
   );
 }
 
-function FloatControls({ pane }: { pane: NodeId }) {
+/** The whole header moves a floating pane, as it moves a tile: heard first, so no tile's drag starts. */
+function useHeaderDrag(frame: Element | null, pane: NodeId, box: Rect | undefined) {
   const store = useStore();
-  const box = useUi((s) => s.layout.overlay?.floats?.find((f) => f.pane === pane));
-  const page = useUi((s) => !!s.page);
-  const phone = useModelValue((m) => m.onePane);
-  const title = useModelValue((m) => m.title(pane));
-  const allowed = useDerived(() => allows(store.snapshot(), pane, "move"), Object.is, [
-    store,
-    pane,
-  ]);
-  const [frame, setFrame] = useState<Element | null>(null);
-  const floating = !!box && !phone;
-  // The whole header moves a floating pane, as it moves a tile: heard first, so no tile's drag starts.
   useEffect(() => {
-    const header = floating && frame?.querySelector<HTMLElement>(":scope > .jali-pane-header");
+    const header = box && frame?.querySelector<HTMLElement>(":scope > .jali-pane-header");
     if (!header) return;
     const press = (e: PointerEvent) => {
       if ((e.target as Element).closest("button, input, textarea, select, a, [data-no-drag]"))
@@ -260,8 +250,31 @@ function FloatControls({ pane }: { pane: NodeId }) {
     };
     header.addEventListener("pointerdown", press);
     return () => header.removeEventListener("pointerdown", press);
-  }, [store, pane, box, floating, frame]);
+  }, [store, pane, box, frame]);
+}
+
+/** The Float button, where there is one: always on a floating pane, and on a tile that may move to float. */
+function FloatControls({ pane }: { pane: NodeId }) {
+  const store = useStore();
+  const box = useUi((s) => s.layout.overlay?.floats?.find((f) => f.pane === pane));
+  const page = useUi((s) => !!s.page);
+  const phone = useModelValue((m) => m.onePane);
+  const allowed = useDerived(() => allows(store.snapshot(), pane, "move"), Object.is, [
+    store,
+    pane,
+  ]);
   if (page || (!box && (!allowed || phone))) return null;
+  return <FloatButton pane={pane} box={box} phone={phone} />;
+}
+
+function FloatButton(props: { pane: NodeId; box: Rect | undefined; phone: boolean }) {
+  const { pane, box, phone } = props;
+  const store = useStore();
+  const title = useModelValue((m) => m.title(pane));
+  const [frame, setFrame] = useState<Element | null>(null);
+  // A phone shows one pane at a time: a floating one waits there as a tile.
+  const floating = phone ? undefined : box;
+  useHeaderDrag(frame, pane, floating);
   const words = store.messages.floats;
   const action = box ? words.dock : words.float;
   return (
@@ -289,7 +302,7 @@ function FloatControls({ pane }: { pane: NodeId }) {
         </svg>
       </button>
       {floating && frame
-        ? createPortal(<Handles pane={pane} box={box} title={title} />, frame)
+        ? createPortal(<Handles pane={pane} box={floating} title={title} />, frame)
         : null}
     </>
   );
