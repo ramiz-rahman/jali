@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>Jali social preview</title>
+  <style>
+    @font-face {
+      font-family: Atkinson;
+      src: url("../../apps/docs/node_modules/@fontsource/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-600-normal.woff2");
+    }
+    body {
+      margin: 0;
+      width: 1280px;
+      height: 640px;
+      overflow: hidden;
+      background: #111329;
+      color: #fffaf2;
+      font:
+        600 76px/1.04 Atkinson,
+        sans-serif;
+    }
+    main {
+      position: absolute;
+      top: 99px;
+      left: 88px;
+    }
+    img {
+      display: block;
+      width: 166px;
+    }
+    h1 {
+      margin: 60px 0 0;
+      font: inherit;
+      letter-spacing: -3.1px;
+    }
+    span {
+      color: #afbaff;
+    }
+    svg {
+      position: absolute;
+      right: 0;
+      top: 0;
+    }
+  </style>
+  <main>
+    <img src="final/jali/jali-lockup-white.svg" alt="Jali" />
+    <h1>A new layout<br />primitive<br /><span>for React.</span></h1>
+  </main>
+  <!-- The three panes and the two directions of lattice in the Jali window mark. -->
+  <svg viewBox="0 0 680 640" width="680" height="640" aria-hidden="true">
+    <defs>
+      <pattern id="upright" width="18" height="18" patternUnits="userSpaceOnUse">
+        <rect width="9" height="18" fill="#aebaff" />
+      </pattern>
+      <pattern id="across" width="18" height="18" patternUnits="userSpaceOnUse">
+        <rect width="18" height="9" fill="#ffe1ab" />
+      </pattern>
+      <linearGradient id="blue" x2=".3" y2="1">
+        <stop stop-color="#6578f1" />
+        <stop offset="1" stop-color="#303e9a" />
+      </linearGradient>
+    </defs>
+    <g fill="none" stroke="#30365a" stroke-width="1.5">
+      <path d="M-20 91H700M-20 549H700M0 320H700M74 0V640M598 0V640M336 0V640" />
+      <path
+        d="M8 640V310a328 328 0 0 1 656 0v330M31 640V310a305 305 0 0 1 610 0v330M54 640V310a282 282 0 0 1 564 0v330"
+      />
+    </g>
+    <rect x="74" y="91" width="254" height="458" rx="22" fill="url(#blue)" />
+    <rect x="344" y="91" width="254" height="221" rx="22" fill="#293370" />
+    <rect x="344" y="328" width="254" height="221" rx="22" fill="#382e48" />
+    <path
+      d="M101 524V320a234 234 0 0 1 200-231v435Z"
+      fill="url(#upright)"
+      transform="translate(0 17) scale(1 .97)"
+    />
+    <path d="M371 110a231 231 0 0 1 200 177H371Z" fill="url(#upright)" />
+    <rect x="371" y="360" width="200" height="153" rx="3" fill="url(#across)" />
+    <g stroke="#e2e6ff" stroke-width="4" stroke-linecap="round">
+      <path d="M336 297v46M451 320h40" />
+    </g>
+  </svg>
+</html>

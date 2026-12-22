@@ -39,3 +39,23 @@ test("static search metadata connects the React guide to the same library as the
     page.locator('script[type="application/ld+json"], link[rel="canonical"]'),
   ).toHaveCount(0);
 });
+
+test("link previews share the published 1280 by 640 card", async ({ page, request }) => {
+  await page.goto("/");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", image!);
+  const card = await request.get(new URL(image!).pathname);
+  expect(card.headers()["content-type"]).toContain("image/png");
+  const bytes = await card.body();
+  // PNG's IHDR stores the pixel dimensions at byte offsets 16 and 20.
+  expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1280, 640]);
+  for (const [key, offset] of [
+    ["width", 16],
+    ["height", 20],
+  ] as const) {
+    await expect(page.locator(`meta[property="og:image:${key}"]`)).toHaveAttribute(
+      "content",
+      String(bytes.readUInt32BE(offset)),
+    );
+  }
+});

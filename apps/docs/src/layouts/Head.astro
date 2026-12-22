@@ -23,7 +23,7 @@ export interface Props {
 const { title, headline, description, path, noindex, breadcrumbs, modified } = Astro.props;
 const site = Astro.site!;
 const canonical = new URL(path, site).href;
-const image = new URL("/jali-social.png", site).href;
+const image = new URL("/jali-preview.png", site).href;
 const home = new URL("/", site).href;
 const author = {
   "@type": "Person",
@@ -107,10 +107,14 @@ const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": ld }
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
 <meta property="og:image" content={image} />
+<meta property="og:image:width" content="1280" />
+<meta property="og:image:height" content="640" />
+<meta property="og:image:alt" content="Jali. A new layout primitive for React." />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content="Jali. A new layout primitive for React." />
 <meta name="theme-color" content="#f7f5f1" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#13120f" media="(prefers-color-scheme: dark)" />
 {!noindex && <script type="application/ld+json" set:html={jsonLd} />}
