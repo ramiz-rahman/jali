@@ -4,9 +4,9 @@ Give your agent a task, point it to the installed API and check the result in a 
 
 ## Start with the installed version
 
-Check the version of `jali-layout` in your app. With npm, run `npm ls jali-layout` from the app folder. Open `node_modules/jali-layout/docs/README.md` to find the guides for that version. The website also covers features in development.
+Check the version of `jali-layout` in your app. With npm, run `npm ls jali-layout` from the app folder. Open `node_modules/jali-layout/docs/README.md` to find the guides for that version. The website can be ahead of the version you have.
 
-**Using 0.3.1?** For React, start with `JaliRoot` from `jali-layout/react`. The compact, Lite, vanilla, docks and floats entries are unreleased. Check the package’s `exports` and TypeScript declarations before adding an import.
+**Using 0.3.1?** For React, start with `JaliRoot` from `jali-layout/react`. The compact, Lite, vanilla, docks and floats entries are new in 0.4.0. Check the package’s `exports` and TypeScript declarations before adding an import.
 
 ## A task you can copy
 

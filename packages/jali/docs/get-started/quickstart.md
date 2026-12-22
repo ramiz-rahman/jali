@@ -8,7 +8,7 @@ Build a React app that opens notes side by side and remembers the layout in a li
 
 ## Run the example
 
-You’ll need Node.js and npm. This example works with **jali-layout 0.3.1**.
+You’ll need Node.js and npm.
 
 Start a React TypeScript project. If you already have one, skip these commands.
 
@@ -208,7 +208,7 @@ Now open note 3 from note 2. Keep going until a pane folds into a tab. See [how 
 
 ## Fixed panes with Lite
 
-**Unreleased**. This section needs the development branch. The notes app above works with 0.3.1.
+**New in 0.4.0.** [Check your version](upgrading.md).
 
 Use `LiteRoot` for a fixed set of panes that people can resize and switch between. Keep `JaliRoot` if people need to open, close or rearrange panes.
 
@@ -257,7 +257,7 @@ The optional `storageKey` saves sizes, tab choices and the last focused panel in
 
 - **Blank page** — check the height of `html`, `body`, `#root` and the workspace’s parent.
 - **Missing styles** — import `app.css` before `jali-layout/styles.css` and remove Vite’s starter styles.
-- **Module not found** — check the installed version with `npm ls jali-layout`. See [Upgrading](upgrading.md) for the entries in 0.3.1.
+- **Module not found** — check the installed version with `npm ls jali-layout`. [Upgrading](upgrading.md) lists what each version added.
 
 ## Next
 

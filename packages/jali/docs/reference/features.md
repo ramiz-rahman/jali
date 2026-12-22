@@ -2,7 +2,7 @@
 
 Choose which features to enable and check their imports and options.
 
-**Unreleased**. Docks, floating panes and multiple pop-out windows require the development branch. [Check your version](../get-started/upgrading.md).
+**New in 0.4.0:** docks, floating panes and several pop-out windows at once. [Check your version](../get-started/upgrading.md).
 
 Jali already handles layout, focus, undo and following a selection. Add features through `createJali({ features })`. For example, import `palette` from `jali-layout/palette` to add a searchable command menu.
 
@@ -131,7 +131,7 @@ The layout stores each rectangle. Use `urlSync()` for shared links and Back, or 
 popOut(): Feature
 ```
 
-**In 0.3.1**, you can open one pane in a Document Picture-in-Picture window in a supported browser. **In development**, you can open several panes. The first uses Picture-in-Picture where available. Other panes open in ordinary browser windows. Browsers without Picture-in-Picture use ordinary windows for all panes.
+Several panes can be out at once. The first uses a Document Picture-in-Picture window, which stays on top, where the browser has them. The others open in ordinary browser windows, as every pane does in a browser without Picture-in-Picture. Version 0.3.1 opens one pane, and only with Picture-in-Picture.
 
 Choose **Pop out** in the pane header or menu, or **Pop out pane** in the command palette. Each new window needs a separate user action. If the browser blocks the request, the pane stays in place. To disable the command for a kind or the whole app, set `allow: { popOut: false }`. The command ID is `pane.pop_out`. It has no default shortcut.
 

@@ -2,7 +2,7 @@
 
 Find a CSS variable, its light and dark values and its Tailwind equivalent.
 
-**Unreleased**. Dock tokens require the development branch. [Check your version](../get-started/upgrading.md).
+**New in 0.4.0:** the dock tokens. [Check your version](../get-started/upgrading.md).
 
 Set a `--jali-*` variable on `:root` to change the whole page or on a container to change just that area. Changing the accent also updates the colours derived from it.
 

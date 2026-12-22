@@ -24,7 +24,7 @@ The button already knows its source pane. A toolbar outside it can use `jali.act
 
 [Edit in Playground](https://jali.ramizrahman.com/apps/playground/?example=dockview). Choose **Open comments** twice in Draft. Jali should open just one Comments pane.
 
-Use the [React TypeScript quickstart](../get-started/quickstart.md#run-the-example) with `jali-layout@0.3.1`. Replace `src/main.tsx` and `src/app.css` with these files.
+Use the [React TypeScript quickstart](../get-started/quickstart.md#run-the-example). Replace `src/main.tsx` and `src/app.css` with these files.
 
 ```tsx
 import { createRoot } from "react-dom/client";

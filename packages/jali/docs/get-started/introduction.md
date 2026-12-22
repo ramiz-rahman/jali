@@ -64,7 +64,7 @@ npm install jali-layout
 
 - **An app that shows one view at a time.** If people never need two things on screen together, a router and ordinary pages are simpler.
 - **A dashboard of fixed tiles.** Jali is for panes that people open, close, move and resize. A grid of charts that never changes shape doesn't need a layout tree.
-- **Overlapping windows.** Version 0.3.1 tiles panes. Its [Pop out feature](../reference/features.md) can open one pane in a separate window on supported browsers. Floating panes and multiple windows are still in development.
+- **A desktop of overlapping windows.** Jali tiles panes. [`floats()`](../reference/features.md#floats) and [`popOut()`](../reference/features.md#popout) take a few of them out of the tiles. A screen where most windows overlap needs a window manager.
 - **A single resizable split.** If you only need a divider between two views, a splitter library can ship less code. [Compare measured sizes](why-jali.md#what-it-costs).
 
 ## Next

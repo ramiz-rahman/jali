@@ -2,7 +2,7 @@
 
 Create a Jali instance, build layouts and control panes from JavaScript.
 
-**Unreleased**. The development branch adds docks, floating panes and the outer `inset` option. [Check your version](../get-started/upgrading.md).
+**New in 0.4.0:** docks, floating panes and the outer `inset` option. [Check your version](../get-started/upgrading.md).
 
 Start with [`createJali`](#createJali). Give it your pane kinds and a starting layout, then use the instance to open panes and read state. The core runs without React.
 

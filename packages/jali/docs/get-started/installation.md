@@ -15,7 +15,7 @@ That is the only package. It holds the framework-free core (`jali-layout`), the 
 - **TypeScript:** optional. The types ship in the package. Jali's own code is checked with `strict`.
 - **Dependencies:** none at run time.
 
-**Unreleased**. The compact, Lite, vanilla, docks and floats entries require the development branch. They are absent from 0.3.1. [Check your version and prepare for 0.4.0](upgrading.md).
+**New in 0.4.0:** the compact, Lite, vanilla, docks and floats entries. [Check your version](upgrading.md).
 
 ## Add the styles
 

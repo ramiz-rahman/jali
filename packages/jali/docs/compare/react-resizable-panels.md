@@ -44,7 +44,7 @@ createRoot(document.getElementById("root")).render(
 ### Jali
 
 ```sh
-npm install jali-layout@0.3.1
+npm install jali-layout
 ```
 
 `src/main.jsx`
@@ -70,7 +70,7 @@ createRoot(document.getElementById("root")).render(<JaliRoot jali={jali} />);
 
 ## Cost of this example
 
-`Group` had the smallest download and the fewest elements of all six examples. For a fixed split, that makes it a good starting point. The test uses Jali 0.3.1 with `JaliRoot`. It excludes `Workspace` and the [development branch’s smaller Jali options](../get-started/why-jali.md#what-it-costs).
+`Group` had the smallest download and the fewest elements of all six examples. For a fixed split, that makes it a good starting point. The test uses Jali 0.3.1 with `JaliRoot`. It excludes `Workspace` and [Jali’s smaller options](../get-started/why-jali.md#what-it-costs), which are new in 0.4.0.
 
 | Package | JS (KiB) | CSS (KiB) | Total (KiB) | Resize (ms) | Range (ms) | Elements |
 | --- | --- | --- | --- | --- | --- | --- |

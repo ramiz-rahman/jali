@@ -2,7 +2,7 @@
 
 Look up React components, props, hooks and return types.
 
-**Unreleased**. The development branch adds docks, floating panes and the outer `inset` option. [Check your version](../get-started/upgrading.md).
+**New in 0.4.0:** docks, floating panes and the outer `inset` option. [Check your version](../get-started/upgrading.md).
 
 Define the content with [`definePane`](#definePane) and render your [instance](core.md#createjali) with [`JaliRoot`](#JaliRoot). Inside the tree, use [`useJali`](#useJali) to access the instance and [`usePane`](#usePane) for the current pane. Requires React 18.2 or later in the 18 or 19 series.
 

@@ -25,7 +25,7 @@ Each editor needs 400 pixels. At 700 pixels, Jali keeps one editor visible and g
 
 [Edit in Playground](/apps/playground/?example=react-resizable-panels). Drag the divider between Draft and Review, then narrow the preview until only one editor fits.
 
-Use the [React TypeScript quickstart](/get-started/quickstart#run-the-example) with `jali-layout@0.3.1`. Replace `src/main.tsx` and `src/app.css` with these files.
+Use the [React TypeScript quickstart](/get-started/quickstart#run-the-example). Replace `src/main.tsx` and `src/app.css` with these files.
 
 ```tsx
 import { createRoot } from "react-dom/client";
@@ -65,6 +65,6 @@ For a sidebar beside an editor, define separate kinds so each has its own minimu
 
 ## When the panel list is fixed
 
-[LiteRoot](/get-started/quickstart#fixed-panes-with-lite) on the development branch takes a fixed panel map and a starting tree. It supports resizable splits and tabs with fewer controls. The example above works on 0.3.1, which does not include Lite.
+[LiteRoot](/get-started/quickstart#fixed-panes-with-lite), new in 0.4.0, takes a fixed panel map and a starting tree. It supports resizable splits and tabs with fewer controls.
 
 If you use the separate `Workspace` API, inventory its tabsets and floating windows before switching. This example covers `Group` only.

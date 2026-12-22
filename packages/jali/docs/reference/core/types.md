@@ -2,7 +2,7 @@
 
 Look up action signatures, return values and the fields of each core type.
 
-**Unreleased**. The development branch adds docks, floating panes and the outer `inset` option. [Check your version](../../get-started/upgrading.md).
+**New in 0.4.0:** docks, floating panes and the outer `inset` option. [Check your version](../../get-started/upgrading.md).
 
 Import types with `import type { … } from "jali-layout";`. See the [core API](../core.md) for the functions that use them.
 
@@ -367,7 +367,7 @@ The same three as `width`, down a column.
 
 - **`inRecent`** (`boolean | ((params: P) => boolean)`): Whether opened objects of this kind go in Recent.
 
-- **`holdWhileResizing`** (`boolean`): Keep a long list or chart at its current size during a divider drag. Reflow it once on release. The development build of the React renderer also waits for window and container resizes to settle.
+- **`holdWhileResizing`** (`boolean`): Keep a long list or chart at its current size during a divider drag. Reflow it once on release. In React, from 0.4.0, it also waits for a window or container resize to settle.
 
 - **`allow`** (`PaneAllow`): What may happen to panes of this kind, for what its content can handle: `{ fullScreen: false }`. A kind can only turn controls off. See `PaneAllow`.
 

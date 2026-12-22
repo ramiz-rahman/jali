@@ -1,16 +1,16 @@
 # Upgrading Jali
 
-Check your installed version, prepare for 0.4.0 and review changes for older apps.
+Check your installed version, move to 0.4.0 and review changes for older apps.
 
-Check the installed version with `npm ls jali-layout` in the app folder. To install 0.3.1, run the command below.
+Check the installed version with `npm ls jali-layout` in the app folder. To get the latest, run the command below.
 
 ```sh
-npm install jali-layout@0.3.1
+npm install jali-layout@latest
 ```
 
-## Preparing for 0.4.0
+## From 0.3 to 0.4
 
-**Unreleased**. The following changes are on the development branch. The outer `inset` option and multiple pop-out windows also require this branch. Keep using `jali-layout/react` for the full React workspace. Existing React apps can keep their imports and saved layouts.
+**New in 0.4.0:** the compact, Lite, vanilla, docks and floats entries, the outer `inset` option and several pop-out windows at once. Existing React apps can keep their imports and saved layouts.
 
 - **Fixed panels**. Try [Lite](quickstart.md#fixed-panes-with-lite) for a sidebar and editor that are always available. Give Lite a fresh storage key for its sizes and tabs.
 - **Your own controls**. [CompactRoot](../examples/data-studio.md#compact-editors) keeps the full instance and lets your app supply the editor controls. For a custom element without React, try [Field notes](../examples/data-studio.md#panes-without-a-framework).
@@ -20,7 +20,7 @@ npm install jali-layout@0.3.1
 
 ## From 0.2 to 0.3
 
-Apps using `createJali`, `definePane` and `JaliRoot` can keep their existing calls. Version 0.3.1 adds `persistLayout()`, `routerLocation()`, `PaneHeaderActions` and `JaliToasts`. You can keep importing `jali-layout/styles.css` or load [individual stylesheets](installation.md).
+Apps using `createJali`, `definePane` and `JaliRoot` can keep their existing calls. Version 0.3 adds `persistLayout()`, `routerLocation()`, `PaneHeaderActions` and `JaliToasts`. You can keep importing `jali-layout/styles.css` or load [individual stylesheets](installation.md).
 
 If you build a custom renderer, check the [adapter migration notes](https://github.com/ramiz-rahman/jali/blob/master/docs/MIGRATION.md#migrating-to-030). The adapter entry has fewer exports. Replace assignments to `store.focusHeld` with `store.holdFocus(true)` or `store.holdFocus(false)` and read the value with `store.focusHeld()`. Use `createJali({ beforeClose })` in place of the old store guard.
 

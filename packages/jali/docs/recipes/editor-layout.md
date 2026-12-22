@@ -8,7 +8,7 @@ Start with the outer split. A row puts the file list beside the editing area. In
 
 ## Arrange the tools
 
-Use the [React TypeScript Quickstart](../get-started/quickstart.md) with `jali-layout@0.3.1`. Replace both files below. The text areas stand in for a code editor and the terminal shows sample output.
+Use the [React TypeScript Quickstart](../get-started/quickstart.md). Replace both files below. The text areas stand in for a code editor and the terminal shows sample output.
 
 `src/main.tsx`
 

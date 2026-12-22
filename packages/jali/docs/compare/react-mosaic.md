@@ -44,7 +44,7 @@ createRoot(document.getElementById("root")).render(
 ### Jali
 
 ```sh
-npm install jali-layout@0.3.1
+npm install jali-layout
 ```
 
 `src/main.jsx`

@@ -10,7 +10,7 @@ import { Ref } from "../../reference";
 
 ## Your first layout
 
-In a [React TypeScript project](/get-started/quickstart#run-the-example) with `jali-layout@0.3.1`, replace `src/main.tsx` with this file. Choose **Open note 2** to put a second note beside the first. Narrow the window to see the notes fold into tabs.
+In a [React TypeScript project](/get-started/quickstart#run-the-example), replace `src/main.tsx` with this file. Choose **Open note 2** to put a second note beside the first. Narrow the window to see the notes fold into tabs.
 
 ```tsx filename="src/main.tsx"
 import { createRoot } from "react-dom/client";
@@ -50,7 +50,7 @@ createRoot(document.getElementById("root")!).render(<App />);
 
 ## Tier 1: The first 10 names
 
-Search for a name such as `usePane` or a specific option such as <Ref to="createJali" field="keyboard.scope" page="/reference/core" />. All ten names below ship in 0.3.1.
+Search for a name such as `usePane` or a specific option such as <Ref to="createJali" field="keyboard.scope" page="/reference/core" />.
 
 | # | Name | Import from | What it does |
 | --- | --- | --- | --- |
@@ -67,9 +67,9 @@ Search for a name such as `usePane` or a specific option such as <Ref to="create
 
 ## Tier 2: Common additions
 
-The development branch adds `docks`, `floats`, `LiteRoot` and `CompactRoot`. [Check your version](/get-started/upgrading) before using them.
+The last column says which version a name came in. [Check your version](/get-started/upgrading).
 
-| Name | Import from | When to add it | Status |
+| Name | Import from | When to add it | Since |
 | --- | --- | --- | --- |
 | [`useCreateJali`](/reference/react#useCreateJali) | `jali-layout/react` | Create one instance per component mount, safe for React Strict Mode and server rendering. | 0.3.1 |
 | [`usePaneState`](/reference/react#usePaneState) | `jali-layout/react` | Keep drafts, sort order or scroll state across folds, tabs and reloads. | 0.3.1 |
@@ -77,10 +77,10 @@ The development branch adds `docks`, `floats`, `LiteRoot` and `CompactRoot`. [Ch
 | [`PaneHeaderActions`](/reference/react#PaneHeaderActions) | `jali-layout/react` | Render a pane's own header buttons via a portal so local React contexts inside the pane reach them. | 0.3.1 |
 | [`JaliToasts`](/reference/react#JaliToasts) | `jali-layout/react` | Built-in toast stack with Undo for Jali's `toast` events, passed to `<JaliRoot overlays={<JaliToasts />} />`. | 0.3.1 |
 | [`definePage`](/reference/react#definePage) | `jali-layout/page` | Build a curated page with Single view and Split view tabs centred on one record. | 0.3.1 |
-| [`docks`](/reference/features#docks) | `jali-layout/docks` | Keep app-lifetime tools (such as a console or inspector) at the edges or floating over the layout. | Unreleased |
-| [`floats`](/reference/features#floats) | `jali-layout/floats` | Let people detach tiled panes into movable, resizable floating boxes. | Unreleased |
-| `LiteRoot` | `jali-layout/lite` | Render a fixed set of panes with resizable splits and folding tabs, without opening or closing panes. | Unreleased |
-| `CompactRoot` | `jali-layout/compact` | Render a persistent React layout with a pane toolbar and app-supplied controls. | Unreleased |
+| [`docks`](/reference/features#docks) | `jali-layout/docks` | Keep app-lifetime tools (such as a console or inspector) at the edges or floating over the layout. | 0.4.0 |
+| [`floats`](/reference/features#floats) | `jali-layout/floats` | Let people detach tiled panes into movable, resizable floating boxes. | 0.4.0 |
+| `LiteRoot` | `jali-layout/lite` | Render a fixed set of panes with resizable splits and folding tabs, without opening or closing panes. | 0.4.0 |
+| `CompactRoot` | `jali-layout/compact` | Render a persistent React layout with a pane toolbar and app-supplied controls. | 0.4.0 |
 
 Also in React once your panes get richer: [`useUnsaved`](/reference/react#useUnsaved) warns before closing a pane with edits, [`useTitle`](/reference/react#useTitle) updates a pane's title once data loads, [`useActivity`](/reference/react#useActivity) marks loading or errors, [`useCommands`](/reference/react#useCommands) adds pane commands to ⌘K, and [`usePaused`](/reference/react#usePaused) pauses polling while a pane is out of sight.
 

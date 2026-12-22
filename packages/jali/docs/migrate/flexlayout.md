@@ -22,7 +22,7 @@ Suppose the saved tabset contains Review followed by History, and the user left 
 
 [Edit in Playground](https://jali.ramizrahman.com/apps/playground/?example=flexlayout). Widen the preview until both groups fit. Check that History is selected, then switch to Review.
 
-Use the [React TypeScript quickstart](../get-started/quickstart.md#run-the-example) with `jali-layout@0.3.1`. Replace `src/main.tsx` and `src/app.css` with these files.
+Use the [React TypeScript quickstart](../get-started/quickstart.md#run-the-example). Replace `src/main.tsx` and `src/app.css` with these files.
 
 ```tsx
 import { createRoot } from "react-dom/client";
