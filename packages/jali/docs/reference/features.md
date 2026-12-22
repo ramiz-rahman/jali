@@ -197,6 +197,16 @@ Where the dock starts, where it may move, its size bounds on each axis and its i
 
 - **`label`** (`string`): Optional display label for ⌘K commands before the pane sets a title.
 
+### useDock
+
+*hook*, from `jali-layout/docks`
+
+```ts
+useDock(id: NodeId | undefined): DockState | undefined
+```
+
+Dock `id` as it is now, the same snapshot as `jali.docks.get(id)`. The component re-renders when the dock opens, closes, moves or changes size. Use it inside `<JaliRoot>`, for a button that opens a dock or says where it is. `undefined` when the instance has no such dock.
+
 ## Types
 
 ### Feature
@@ -214,7 +224,7 @@ A feature, made by its entry's function. Pass it in `createJali({ features })`; 
 *type*, from `jali-layout`
 
 ```ts
-type FeatureId = "urlSync" | "persistLayout" | "palette" | "settings" | "chooser" | "rename" | "popOut" | "pressed" | "docks"
+type FeatureId = "urlSync" | "persistLayout" | "palette" | "settings" | "chooser" | "rename" | "floats" | "popOut" | "pressed" | "docks"
 ```
 
 Which feature it is. One of each id is kept: a later one takes an earlier one's place.

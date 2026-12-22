@@ -13,6 +13,7 @@ export { pressed } from "./features/pressed";
 export {
   dock,
   docks,
+  useDock,
   type DockDefinition,
   type DockEdge,
   type DockEvent,

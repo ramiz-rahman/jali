@@ -48,7 +48,8 @@ export const jali = createJali({
     docks([
       dock("assistant", assistant({}), {
         at: "right",
-        places: ["left", "right", "bottom", "float", "out"],
+        open: true,
+        places: ["left", "right", "bottom", "float"],
         size: {
           width: { min: 240, default: 320, max: 0.45 },
           height: { min: 200, default: 280, max: 0.5 },
@@ -63,6 +64,8 @@ export function App() {
 }
 ```
 
+`open: true` shows the dock the first time. Without it, a dock waits until someone opens it from ⌘K or a button of yours. After that Jali remembers what each person chose.
+
 A dock's pane is built from one of your normal pane kinds, so `useTitle`, `useUnsaved`, `useActivity`, `usePaneState`, `usePaused` and `<PaneHeaderActions>` all work inside it. Opening a link from a dock (`openBeside`) places the new pane into the layout tree rather than splitting the dock.
 
 `size` sets each axis on its own. At the left or right a dock takes its `width`, at the top or bottom its `height`, and floating it takes both, so a dock the person widened at the right doesn't come back that tall at the bottom. In `min`, `default` and `max`, a number in `(0, 1]` is a share of Jali's room on that axis and a number over `1` is CSS pixels. What you leave out comes from the kind's `width` or `height`, and `max` is half the room.
@@ -74,7 +77,7 @@ Each dock lists the places the person may move it to with `places` (default `["l
 - **Corners:** side docks (`left`, `right`) always run Jali's full height and own the corners. Top and bottom docks sit between them.
 - **Shared edges:** when two or more open docks occupy the same edge, they share that edge's slot as a tab strip (`role="tablist"` with roving arrow keys).
 - **Floating (`"float"`):** a floating dock sits over the layout and can be dragged freely by its header. At most one dock floats at a time: floating a second returns the first to its edge.
-- **Pop-out (`"out"`):** when `"out"` is in `places` and `popOut()` is enabled in a browser that allows popups or Document Picture-in-Picture, the person can pop the dock into its own window. Closing that window returns the dock to its edge.
+- **Pop-out (`"out"`):** with `"out"` in `places` and [`popOut()`](/reference/features#popOut) in `features`, the person can move the dock to a window of its own. Closing that window returns the dock to its edge.
 - **Moving:** each dock's header offers a position menu for its allowed `places`, and every dock registers ⌘K commands (`Toggle …`, `Move … to the right`, `Float …`, `Pop out …`).
 
 ## The work wins
@@ -120,6 +123,27 @@ void current;
 void off;
 ```
 
+For a button of your own, `useDock(id)` gives the dock as it is now and re-renders when it changes. Use it inside `<JaliRoot>`:
+
+```tsx
+import { useDock } from "jali-layout/docks";
+import { useJali } from "jali-layout/react";
+
+export function AssistantButton() {
+  const jali = useJali();
+  const dock = useDock("assistant");
+  return (
+    <button
+      type="button"
+      aria-pressed={!!dock?.open}
+      onClick={() => jali.docks.toggle("assistant")}
+    >
+      Assistant
+    </button>
+  );
+}
+```
+
 Without `docks()` in `features`, `jali.docks.list()` returns `[]` and mutating calls return `{ ok: false, reason: "unavailable" }`. See [Features reference](/reference/features#docks) and [JaliDocks](/reference/core/types#JaliDocks).
 
 ## Flush app frames with `inset`
@@ -147,5 +171,5 @@ export const jali = createJali({
 `--jali-gap` still controls the space between panes and between docks and the layout, while `--jali-inset` reflects `inset`.
 
 <Callout title="See it in a full app">
-The [Data Studio example](/examples/data-studio) wires **Scratchpad** and **Diagram** docks into its top bar using `jali.docks.toggle`, `jali.docks.get` and `jali-layout/docks.css`.
+The [Data Studio example](/examples/data-studio) wires **Scratchpad** and **Diagram** docks into its top bar using `useDock`, `jali.docks.toggle` and `jali-layout/docks.css`.
 </Callout>
