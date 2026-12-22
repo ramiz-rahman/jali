@@ -27,7 +27,7 @@ import { DividerLayer } from "../dividers/DividerLayer";
 import { PaneFrame } from "../pane/PaneFrame";
 import { LiveRectsContext, type LiveRects } from "../pane/frame-context";
 import { ContentHosts, PaneContent, useContentHosts } from "../pane/content";
-import { cx, paintRect } from "../dom/attrs";
+import { cx, ownStyle, paintRect } from "../dom/attrs";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useDirectGeometry, useUi } from "../state/select";
 import { useStore, type ReactJaliStore } from "../state/context";
@@ -346,6 +346,7 @@ export function Panes() {
           <div
             className="jali-layout-inner"
             ref={(el) => {
+              ownStyle(el);
               liveRects.inner = el;
             }}
             style={placed.bleed}

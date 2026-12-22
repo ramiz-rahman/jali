@@ -1,0 +1,13 @@
+body {
+  margin: 0;
+}
+.workspace {
+  height: 720px;
+}
+@font-face {
+  font-family: "Relative";
+  src: url("./fonts/relative.woff2");
+}
+button {
+  font-family: Relative, monospace;
+}

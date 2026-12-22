@@ -14,7 +14,7 @@ import type { PaneMenuAt } from "../pane/PaneMenu";
 import { UnsavedMark } from "../pane/Unsaved";
 import { ICON } from "../icons/sized";
 import { isMenuKey, menuAt } from "../a11y/Menu";
-import { flag } from "../dom/attrs";
+import { flag, ownStyle } from "../dom/attrs";
 
 /** What a tab needs from its strip: where it is, and what the strip decides for all its tabs. */
 export interface TabItemProps {
@@ -139,6 +139,7 @@ function TabFace(props: { tab: Tab; face: PaneFace; titleId: string | undefined 
         {props.face.short ? (
           // Its text is the strip's to put in while it shows (markShort), so the tab's text is its whole title.
           <span
+            ref={ownStyle}
             className="jali-tab-short"
             data-text={props.face.short}
             aria-hidden

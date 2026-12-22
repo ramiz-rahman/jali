@@ -4,6 +4,7 @@ import {
   STEP_BIG,
   type DockDivider as DockDividerModel,
 } from "@jali/core/adapter";
+import { ownStyle } from "../dom/attrs";
 import { memo, type KeyboardEvent, type PointerEvent } from "react";
 import { useStore } from "../state/context";
 import { useUi } from "../state/select";
@@ -86,6 +87,7 @@ export const DockDivider = /* @__PURE__ */ memo(function DockDivider({ divider, 
 
   return (
     <div
+      ref={ownStyle}
       className={`jali-divider jali-divider-${axis} jali-dock-divider`}
       data-dock-divider={divider.edge}
       style={{
