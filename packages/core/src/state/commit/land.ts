@@ -180,12 +180,14 @@ function commit(c: Run, m: Making, d: Changed): void {
   set(c, landing(c, m, d, motion));
   if (d.layoutChanged) fx(c, () => c.io.committed?.(o.op, c.action));
   if (check !== null) measured(c, o.op, check);
-  tell(c, announced(m, d) ? o.msg : undefined, d.layoutChanged ? o.toast : undefined);
+  tell(c, announced(m, d), d.layoutChanged ? o.toast : undefined);
 }
 
-/** A layout op's message is said when the layout changed, or the focus for an op that says so. */
-const announced = ({ p }: Making, d: Changed) =>
-  p.announceWhen === "always" || d.layoutChanged || (p.announceWhen === "change" && d.viewChanged);
+/** What a layout op says: its message, when the layout changed, or the focus for an op that says so. */
+const announced = ({ o, p }: Making, d: Changed) =>
+  p.announceWhen === "always" || d.layoutChanged || (p.announceWhen === "change" && d.viewChanged)
+    ? o.msg
+    : undefined;
 
 /** A focus or swap op's geometry is measured: what it shows can change rects. Only then is the model built for it. */
 const measuredBefore = (c: Run, geometry: Geometry | false) =>

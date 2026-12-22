@@ -114,8 +114,8 @@ function checkRef(w: Walk, path: string, ref: unknown): void {
   if (!known) w.error(path, `unknown pane kind "${name}"`);
   if (!record(params) || !Object.values(params).every(plain))
     w.error(path, "invalid object params");
-  else if (w.params && known) {
-    const problem = known.checkParams?.(params as ObjectRef["params"]);
+  else if (w.params) {
+    const problem = known?.checkParams?.(params as ObjectRef["params"]);
     if (problem) w.error(path, `invalid params for ${name}: ${problem}`);
   }
 }
