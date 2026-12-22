@@ -7,11 +7,13 @@ import { Results } from "../../compare/Results";
 import left from "../../../../../tooling/compare/samples/react-resizable-panels.jsx?raw";
 import right from "../../../../../tooling/compare/samples/jali.jsx?raw";
 
-Choose **React Resizable Panels** for a sidebar and main view that need a draggable divider. Choose **Jali** when people open more views as they work and need to switch between them on smaller screens.
+Choose **React Resizable Panels** for a sidebar and main view that need a draggable divider, or for a docking layout whose model you keep yourself. Choose **Jali** when the open records belong in the address, a detail should follow a list, or the same layout has to work on a phone.
 
 ## What should happen when the sidebar gets in the way?
 
-In React Resizable Panels, `Group` contains two `Panel` elements and a `Separator`. Your JSX defines the split. You can give the sidebar a size limit and make it collapsible. For tabsets, evaluate the package’s separate `Workspace` API.
+In React Resizable Panels, `Group` contains two `Panel` elements and a `Separator`. Your JSX defines the split. You can give the sidebar a size limit and make it collapsible.
+
+The same package has `Workspace`, a docking layout. People drag tabs between tabsets, split them, float them over the layout and move them from the keyboard. A tabset you mark as collapsible shrinks to its header when it no longer fits. Your app holds the model and saves it.
 
 In Jali, each note asks for at least 300 pixels. The divider also needs space. When both notes fit again, Jali restores the split. Below 600 pixels, the default phone layout shows one pane at a time with a switcher.
 
@@ -39,7 +41,7 @@ npm install jali-layout
 
 ## Cost of this example
 
-`Group` had the smallest download and the fewest elements of all six examples. For a fixed split, that makes it a good starting point. The test uses Jali 0.3.1 with `JaliRoot`. It excludes `Workspace` and [Jali’s smaller options](/get-started/why-jali#what-it-costs), which are new in 0.4.0.
+`Group` had the smallest download and the fewest elements of all six examples. For a fixed split, that makes it a good starting point. The test uses Jali 0.3.1 with `JaliRoot`. It excludes `Workspace`, which is a closer match for what `JaliRoot` does and about half its download, and [Jali’s smaller options](/get-started/why-jali#what-it-costs), which are new in 0.4.0.
 
 <Results rival="react-resizable-panels" />
 
@@ -47,6 +49,7 @@ Download includes gzipped JavaScript and CSS above a plain React baseline. Resiz
 
 ## Next
 
+- [Choose between Lite, Compact and the full root](/get-started/choose)
 - [Migrate from React Resizable Panels to Jali](/migrate/react-resizable-panels)
 - [React Resizable Panels API](https://github.com/bvaughn/react-resizable-panels)
 - [Set minimum widths](/recipes/responsive-panes)

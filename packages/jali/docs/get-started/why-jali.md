@@ -31,7 +31,7 @@ Start with the interaction your app depends on. Each comparison shows the same t
 
 | If you need… | Compare |
 | --- | --- |
-| A fixed sidebar and content area with a draggable divider | [React Resizable Panels](../compare/react-resizable-panels.md) |
+| A fixed sidebar and content area with a draggable divider, or a small docking layout | [React Resizable Panels](../compare/react-resizable-panels.md) |
 | Precise placement relative to named editor groups | [Dockview](../compare/dockview.md) |
 | A saved model of tabsets and border panels | [FlexLayout](../compare/flexlayout.md) |
 | A docking manager that hosts existing DOM widgets | [Golden Layout](../compare/golden-layout.md) |
