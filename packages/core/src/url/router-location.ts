@@ -3,6 +3,9 @@
  * Jali expects `subscribe` to hear only changes it did not make (Back, Forward, a router link). Most routers report
  * every navigation, Jali's own included, so this skips pending writes from Jali; any other change of
  * the search clears that wait so a blocked or replaced write never hides a later visit.
+ *
+ * It writes only while it is subscribed to, which is while the workspace is started. An instance made in a component is
+ * made in a render, where no router may be moved, and before its route's address is there.
  */
 import type { LocationPort } from "../ports";
 
@@ -22,20 +25,30 @@ export interface RouterHooks {
 export function routerLocation(router: RouterHooks): LocationPort {
   const pending: string[] = [];
   let last = router.search();
+  let started = false;
+  /** The latest write asked for while stopped. */
+  let held: string | undefined;
+  const go = (search: string, replace: boolean) => {
+    // A debounced replace and a push can be delivered separately or coalesced.
+    if (pending.length === 2) pending.shift();
+    pending.push(search);
+    router.navigate(search, replace);
+  };
   return {
     search: () => router.search(),
     href: () =>
       router.href?.() ?? (typeof window !== "undefined" ? window.location.href : router.search()),
     navigate(search, mode) {
-      // A debounced replace and a push can be delivered separately or coalesced.
-      if (pending.length === 2) pending.shift();
-      pending.push(search);
-      router.navigate(search, mode === "replace");
+      if (started) go(search, mode === "replace");
+      else held = search;
     },
     subscribe(fn) {
+      const waiting = held;
+      held = undefined;
+      const moved = router.search() !== last;
       last = router.search();
       pending.splice(0, pending.lastIndexOf(last) + 1);
-      return router.listen(() => {
+      const off = router.listen(() => {
         const now = router.search();
         if (now === last) return;
         last = now;
@@ -46,6 +59,13 @@ export function routerLocation(router: RouterHooks): LocationPort {
           fn();
         }
       });
+      started = true;
+      // Unless a link was followed meanwhile: the address is that link's.
+      if (waiting !== undefined && !moved) go(waiting, true);
+      return () => {
+        started = false;
+        off();
+      };
     },
   };
 }
