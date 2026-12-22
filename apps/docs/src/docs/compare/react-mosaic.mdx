@@ -1,23 +1,25 @@
 ---
 title: Jali vs React Mosaic
-summary: Compare a tiling tree in React with panes that respond to the available space.
+summary: Compare a tiling tree controlled by React with a layout that folds panes as space runs out.
 ---
 
 import { Results } from "../../compare/Results";
 import left from "../../../../../tooling/compare/samples/react-mosaic.jsx?raw";
 import right from "../../../../../tooling/compare/samples/jali.jsx?raw";
 
-Choose **React Mosaic** when you want to describe the tiles as a tree that your React app can own. Choose **Jali** when the layout needs to adapt to each pane’s minimum size as the window changes.
+**React Mosaic** fits an app where React state determines which tiles appear and where they sit. **Jali** fits an app where people open records as they go and each editor needs a minimum amount of space.
 
 ## Who owns the tree?
 
-React Mosaic 7 starts this example with a row of two tile IDs. `renderTile` receives the ID and its path in the tree. To control the tree from React, pass `value` and `onChange` in place of `initialValue`. Store the tree alongside the rest of your app state.
+React Mosaic 7 starts with two tile IDs under a split. `renderTile` receives each ID and its path. To store the tree in your React state, replace `initialValue` with `value` and `onChange`.
 
-Jali starts with a row of two record references. It manages the layout as people open, move and close records. An editor can report unsaved work and ask before a change discards it. The window can shrink and expand without your app rewriting the tree.
+Jali starts with `row(note({ id: "Draft" }), note({ id: "Review" }))`. The instance tracks changes as people move or close panes. When space runs out, Jali records temporary folds separately from the original arrangement.
+
+**Try inspecting a resize.** Open the [interactive layout tree](/learn/layout-tree), switch to JSON and drag a divider. Then [narrow a layout](/recipes/responsive-panes) until a pane folds. Decide which changes you want to save and which should depend on the current window.
 
 ## Two editors side by side
 
-Use React 19 and load the [shared page styles](/compare/benchmarks#shared-page-styles) in `index.html`. Choose one example for `src/main.jsx`. Run the install command for that example in your project folder.
+In a React 19 project, load the [shared page styles](/compare/benchmarks#shared-page-styles) from `index.html`. Pick one example, run its install command and replace `src/main.jsx` with the code below.
 
 ### React Mosaic
 
@@ -37,11 +39,11 @@ npm install jali-layout@0.3.1
 
 ## Cost of this example
 
-React Mosaic had the lowest median resize task time in this run. Its range overlapped with React Resizable Panels. The example includes MosaicWindow and its controls.
+React Mosaic had the lowest median resize task time in this run. Its range overlapped with React Resizable Panels. This example uses `MosaicWindow` and its controls, with `initialValue` supplying the starting tree.
 
 <Results rival="react-mosaic" />
 
-Sizes are above a plain React baseline. Resize time is the median time spent on main-thread tasks during six window changes. We ran each example seven times on one machine. [Check the method and all six libraries](/compare/benchmarks) or [download the samples](/layout-benchmark.json).
+Download includes gzipped JavaScript and CSS above a plain React baseline. Resize shows the median main-thread time across seven runs of six window changes. Both editors fit throughout. [See the method and all six libraries](/compare/benchmarks) or [download the raw results](/layout-benchmark.json).
 
 ## Next
 
