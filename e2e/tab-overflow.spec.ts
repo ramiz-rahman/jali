@@ -202,7 +202,8 @@ test.describe("tab overflow and marks", () => {
           first.boundingBox(),
           page.locator(".jali-tabs").first().boundingBox(),
         ]);
-        return Math.round(t!.x) - Math.round(s!.x);
+        // Neither is drawn for a moment, while the strip moves to the pane now shown.
+        return t && s ? Math.round(t.x) - Math.round(s.x) : -Infinity;
       })
       .toBeGreaterThanOrEqual(-1);
   });
