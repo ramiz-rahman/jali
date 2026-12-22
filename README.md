@@ -1,8 +1,25 @@
 # Jali
 
-A new layout primitive for React apps. Split any part of your app into adaptive tiling panes, from two side by side to over a dozen in rows, columns and tabs. You describe each pane once; your users arrange them the way they work, on any screen.
+**A new layout primitive for React.** Define a pane once. Open it for any record, put two records side by side or group them in tabs. When space runs out, Jali folds panes into tabs and restores them as the window widens.
 
-Jali lays out an app's panes (lists, records, editors) in rows, columns and tabs, and keeps the layout usable on every screen: when there isn't room, panes fold into tabs of their neighbours and come back when there is. Its core has no framework and no dependencies; React renders it.
+[Try Trips](https://jali.ramizrahman.com/apps/trips/?preset=plan) · [Quickstart](https://jali.ramizrahman.com/get-started/quickstart) · [Playground](apps/playground) · [API reference](https://jali.ramizrahman.com/reference/overview) · [Migration guides](packages/jali/docs/migrate.md)
+
+<a href="https://jali.ramizrahman.com/apps/trips/?preset=plan">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/media/examples/trips-dark.webp">
+    <img width="76%" src="apps/docs/public/media/examples/trips-light.webp" alt="Trips on desktop with a map, itinerary and place details beside the trip overview">
+  </picture>
+</a>
+<a href="https://jali.ramizrahman.com/apps/trips/?preset=plan">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/docs/public/media/examples/trips-dark-phone.webp">
+    <img width="22.3%" src="apps/docs/public/media/examples/trips-light-phone.webp" alt="The same trip on a phone with one pane visible at a time">
+  </picture>
+</a>
+
+**Try it.** Pick a pin on the map in [Trips](https://jali.ramizrahman.com/apps/trips/?preset=plan). The itinerary and place details follow your selection. Narrow the window, switch panes, then widen it again.
+
+Your app owns the data and React components. Jali handles placement, resizing, drag and drop, keyboard navigation and undo. Add `urlSync()` to share the layout in a link. The TypeScript core has no runtime dependencies.
 
 ## Quick start
 
@@ -10,7 +27,7 @@ Jali lays out an app's panes (lists, records, editors) in rows, columns and tabs
 npm install jali-layout
 ```
 
-In a Vite React project, replace `src/main.tsx` and create `src/app.css`. Run `npm run dev`, then press ⌘K on macOS or Ctrl+K on Windows and Linux.
+In a Vite React TypeScript starter, replace `src/main.tsx` and create `src/app.css`. The button opens a second note using the same pane definition.
 
 ```tsx
 import { createRoot } from "react-dom/client";
@@ -70,14 +87,32 @@ createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} classN
 }
 ```
 
-Jali fills its parent. If the page is blank, check that the parent has a height. The [Quickstart](https://jali.ramizrahman.com/get-started/quickstart) explains the example.
+Run `npm run dev` and choose **Open note 2**. Reload the page. Both notes return because `defaultFeatures()` includes URL sync. Press **⌘K** on macOS or **Ctrl+K** on Windows and Linux to see the available commands.
 
-## Links
+If the page is blank, check that the parent of `JaliRoot` has a height. The [Quickstart](https://jali.ramizrahman.com/get-started/quickstart) walks through the code.
 
-- **Docs:** [jali.ramizrahman.com](https://jali.ramizrahman.com): [Installation](https://jali.ramizrahman.com/get-started/installation), [Key concepts](https://jali.ramizrahman.com/get-started/key-concepts), [Why Jali](https://jali.ramizrahman.com/get-started/why-jali), [Reference](https://jali.ramizrahman.com/reference/core).
-- **For coding agents:** the docs ship inside the package, `node_modules/jali-layout/docs/`, and as [llms.txt](https://jali.ramizrahman.com/llms.txt). The agent skill is [`skills/jali`](skills/jali/SKILL.md).
-- **Examples:** six apps in [`examples/`](examples), each [running on the site](https://jali.ramizrahman.com/examples): [Data Studio](examples/data-studio), [Loan review](examples/loan-review), [Markets](examples/markets), [Studio](examples/studio), [Trips](examples/trips) and [Netrunner](examples/netrunner). Run one with `pnpm install` and `pnpm data-studio`.
-- **The package:** [`packages/jali`](packages/jali) is the one published package, `jali-layout`.
-- **Working on Jali:** [CONTRIBUTING.md](CONTRIBUTING.md) (setup, checks, practice) and [ARCHITECTURE.md](ARCHITECTURE.md) (how it is built). The product brief is [docs/BRIEF.md](docs/BRIEF.md), and every decision is in [docs/DECISIONS.md](docs/DECISIONS.md).
+## See what you can build
 
-Jali and its example apps are designed and built by [Ramiz Rahman](https://ramizrahman.com/). Licence: [Apache-2.0](LICENSE).
+| Live app                                                                                           | Try this                                                             | Source                                |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------- |
+| [Trips](https://jali.ramizrahman.com/apps/trips/?preset=plan)                                      | Select a map pin to find the stop in the itinerary.                  | [Trip planner](examples/trips)        |
+| [Data Studio](https://jali.ramizrahman.com/apps/data-studio/?preset=launch-chain)                  | Select a launch to see its mission and rocket update together.       | [Data explorer](examples/data-studio) |
+| [Loan review](https://jali.ramizrahman.com/apps/loan-review/?page=loan-review&item=4&tab=overview) | Switch to Split view to compare borrower and property details.       | [Review queue](examples/loan-review)  |
+| [Markets](https://jali.ramizrahman.com/apps/markets/?preset=compare)                               | Keep one chart fixed while the other follows the watchlist.          | [Trading terminal](examples/markets)  |
+| [Studio](https://jali.ramizrahman.com/apps/studio/?preset=edit)                                    | Press Space and follow the recording in the transcript and timeline. | [Audio editor](examples/studio)       |
+| [Netrunner](https://jali.ramizrahman.com/apps/netrunner/?preset=lab)                               | Select a packet to inspect its layers and bytes together.            | [Network lab](examples/netrunner)     |
+
+**Jali is built with Jali.** The [Playground](apps/playground) uses Jali Lite to arrange its code editor and live preview. To try it locally, run `pnpm install` at the repository root, then `pnpm --filter @jali/playground dev`.
+
+## Find your next step
+
+- [Why Jali](https://jali.ramizrahman.com/get-started/why-jali) covers alternatives, bundle sizes and when a simpler layout will do.
+- [Installation](https://jali.ramizrahman.com/get-started/installation) covers Vite, Next.js and server rendering. [Key concepts](https://jali.ramizrahman.com/get-started/key-concepts) explains panes, references and layouts.
+- [Migrate one screen](packages/jali/docs/migrate.md) from Dockview, FlexLayout, Golden Layout or React Resizable Panels.
+- Coding agents can read the installed manual at `node_modules/jali-layout/docs/README.md`, the [online index](https://jali.ramizrahman.com/llms.txt) or the [Jali skill](skills/jali/SKILL.md).
+
+## Contribute
+
+Start with [setup and checks](CONTRIBUTING.md) and the [architecture](ARCHITECTURE.md). The [product brief](docs/BRIEF.md) and [design decisions](docs/DECISIONS.md) explain the choices behind [the published package](packages/jali).
+
+Designed and built by [Ramiz Rahman](https://ramizrahman.com/). Licensed under [Apache 2.0](LICENSE).

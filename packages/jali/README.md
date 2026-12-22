@@ -1,14 +1,16 @@
 # jali-layout
 
-A new layout primitive for React apps. Split any part of your app into adaptive tiling panes, from two side by side to over a dozen in rows, columns and tabs. You describe each pane once; your users arrange them the way they work, on any screen.
+**A new layout primitive for React.** Define a pane once. Open it for any record, put two records side by side or group them in tabs. When space runs out, Jali folds panes into tabs and restores them as the window widens.
+
+[Try Trips](https://jali.ramizrahman.com/apps/trips/?preset=plan) · [Quickstart](https://jali.ramizrahman.com/get-started/quickstart) · [Playground](https://jali.ramizrahman.com/apps/playground/) · [Six example apps](https://jali.ramizrahman.com/examples) · [API reference](https://jali.ramizrahman.com/reference/overview) · [Migration guides](https://jali.ramizrahman.com/migrate)
 
 ```sh
 npm install jali-layout
 ```
 
-React 18.2 or later is an optional peer: the framework-free core (`jali-layout`) needs nothing.
+Use React 18.2+ or React 19 for this example. The framework-free core has no runtime dependencies.
 
-In a Vite React project, replace `src/main.tsx` and create `src/app.css`. Run `npm run dev`, then press ⌘K on macOS or Ctrl+K on Windows and Linux.
+In a Vite React TypeScript starter, replace `src/main.tsx` and create `src/app.css`. The button opens a second note using the same pane definition.
 
 ```tsx
 import { createRoot } from "react-dom/client";
@@ -68,7 +70,9 @@ createRoot(document.getElementById("root")!).render(<JaliRoot jali={jali} classN
 }
 ```
 
-Jali fills its parent. If the page is blank, check that the parent has a height. The [Quickstart](https://jali.ramizrahman.com/get-started/quickstart) explains the example.
+Run `npm run dev` and choose **Open note 2**. Reload the page. Both notes return because `defaultFeatures()` includes URL sync. Press **⌘K** on macOS or **Ctrl+K** on Windows and Linux to see the available commands.
+
+If the page is blank, check that the parent of `JaliRoot` has a height. The [Quickstart](https://jali.ramizrahman.com/get-started/quickstart) walks through the code.
 
 ## Fixed panes with Lite
 
@@ -109,6 +113,9 @@ See [the Lite guide](https://jali.ramizrahman.com/get-started/quickstart#fixed-p
 | `jali-layout`                                                                                                                                                                                                                        | Kinds, layouts, `createJali`, actions, events, ports, commands. No framework.                               |
 | `jali-layout/react`                                                                                                                                                                                                                  | `<JaliRoot>`, `definePane`, the hooks and the chrome parts                                                  |
 | `jali-layout/lite`, `jali-layout/lite.css`                                                                                                                                                                                           | `LiteRoot`, layout builders and the fixed-pane stylesheet                                                   |
+| `jali-layout/compact`, `jali-layout/compact.css`                                                                                                                                                                                     | `CompactRoot` with a pane switcher and app-supplied controls (development)                                  |
+| `jali-layout/vanilla`                                                                                                                                                                                                                | `mountWorkspace` and the `<jali-workspace>` custom element (development)                                    |
+| `jali-layout/floats`                                                                                                                                                                                                                 | `floats()` for movable, resizable panes (development)                                                       |
 | `jali-layout/page`                                                                                                                                                                                                                   | `definePage`: a curated page, opt-in                                                                        |
 | `jali-layout/features`                                                                                                                                                                                                               | `defaultFeatures()`: the address, ⌘K, Settings, the chooser and `data-pressed`                              |
 | `jali-layout/url`, `jali-layout/persist`, `jali-layout/palette`, `jali-layout/settings`, `jali-layout/chooser`, `jali-layout/rename`, `jali-layout/pop-out`, `jali-layout/pressed`, `jali-layout/docks`                              | One feature each: an app ships only the features it imports                                                 |
