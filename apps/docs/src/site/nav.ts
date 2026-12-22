@@ -72,6 +72,16 @@ const NAV: NavSection[] = [
     ],
   },
   {
+    title: "Migrate",
+    items: [
+      { path: "/migrate", title: "Migration overview" },
+      { path: "/migrate/dockview", title: "From Dockview" },
+      { path: "/migrate/flexlayout", title: "From FlexLayout" },
+      { path: "/migrate/golden-layout", title: "From Golden Layout" },
+      { path: "/migrate/react-resizable-panels", title: "From React Resizable Panels" },
+    ],
+  },
+  {
     title: "Reference",
     items: [
       { path: "/reference/overview" },

@@ -53,7 +53,7 @@ const SECTIONS = [
   {
     title: "Docs",
     href: "/get-started/introduction",
-    match: (p: string) => /^\/(get-started|learn|guides)(\/|$)/.test(p),
+    match: (p: string) => /^\/(get-started|learn|guides|recipes|compare|migrate)(\/|$)/.test(p),
   },
   {
     title: "Reference",
