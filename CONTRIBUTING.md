@@ -125,7 +125,7 @@ CI runs it on demand: Actions → **Bombadil** → Run workflow, or `gh workflow
 
 ## Releases
 
-Before tagging, review the quickstart, upgrading guide, package README and `llms.txt` for features becoming available. Keep benchmark version labels tied to the build that was measured. Run `pnpm agent-docs` after changing the package version or guides and include the generated manual in the release commit.
+A page about something not on npm yet says **New in `<version>`**, naming the release it will be in. That stays true once it is out, so a release has no wording to change, and `docs-check` lets such a page import an entry the released package lacks. Keep benchmark version labels tied to the build that was measured. Run `pnpm agent-docs` after changing the package version or guides and include the generated manual in the release commit.
 
 1. On a branch, set the version in `packages/jali/package.json`, turn CHANGELOG.md's "Unreleased" into `## <version> · <date>` (with an empty "Unreleased" above it), and merge it.
 2. Tag master's commit and push the tag: `git tag v<version> && git push origin v<version>`.
