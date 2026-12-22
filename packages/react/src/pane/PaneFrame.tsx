@@ -27,7 +27,7 @@ import type { NarrowLevel } from "./header-width";
 import { useWorkspaceLabel } from "../a11y/landmark";
 import { isMenuKey, menuAt, useMenu } from "../a11y/Menu";
 import { panelId, tabId, titleId } from "../dom/ids";
-import { cx, flag } from "../dom/attrs";
+import { cx, flag, paintRect } from "../dom/attrs";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { play } from "../workspace/motion";
 
@@ -121,8 +121,10 @@ function useGrow(frame: Frame, full: boolean, liveRects: LiveRects | null) {
     last.current = frame;
     const pane = el.current!;
     pane.inert = frame.covered;
-    // Sync painted rect whenever PaneFrame itself commits inline styles.
-    if (liveRects && !full && (!frame.hidden || frame.covered)) liveRects.painted.set(id, toRect);
+    // Painted, not only noted: React writes a style when its own last render differs, and `Panes` paints resizes past
+    // it. A frame back at the size React last wrote would keep the box painted since, over its neighbour.
+    if (liveRects && !full && (!frame.hidden || frame.covered))
+      liveRects.painted.set(id, paintRect(pane, toRect));
     return playGrow(pane, was, frame, fromRect, toRect);
   }, [frame, full, id, liveRects]);
   return setRef;
