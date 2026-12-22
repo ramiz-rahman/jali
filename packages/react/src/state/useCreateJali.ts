@@ -1,26 +1,24 @@
 import type { AnyJali } from "@jali/core";
-import { useEffect, useRef, useState } from "react";
+import { useInsertionEffect, useRef, useState } from "react";
 
 /**
- * Create one Jali instance per component mount, safe for server rendering and React Strict Mode.
+ * Create one Jali instance per component mount, safe for server rendering, React Strict Mode and `<Activity>`.
  *
  * Calls `create` once (like `useState(create)`), so server requests never share an instance, and destroys it when
- * the component really unmounts while surviving Strict Mode's development double-invoke.
+ * the component really unmounts. Strict Mode's development remount keeps it, and so does hiding the component
+ * (`<Activity mode="hidden">`, which Next.js puts around a route people leave): it is there when they come back.
  */
 export function useCreateJali<T extends AnyJali>(create: () => T): T {
   const [jali] = useState(create);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => {
-    if (timer.current !== undefined) {
-      clearTimeout(timer.current);
-      timer.current = undefined;
-    }
+  // An insertion effect, for its cleanup: React runs the other kinds' when it hides a component too, and this one's
+  // only when the component goes.
+  useInsertionEffect(() => {
+    clearTimeout(timer.current);
     return () => {
-      // Defer destroy past Strict Mode's synchronous dev remount; a real unmount destroys it cleanly.
-      timer.current = setTimeout(() => {
-        timer.current = undefined;
-        jali.destroy();
-      }, 0);
+      // After the commit: destroying tells the instance's parts, which may not update during one. Fast Refresh runs
+      // the cleanup and then the effect again, which keeps the instance.
+      timer.current = setTimeout(() => jali.destroy(), 0);
     };
   }, [jali]);
   return jali;

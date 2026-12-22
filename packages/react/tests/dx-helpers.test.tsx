@@ -2,12 +2,18 @@
  * First-party React DX helpers: `useCreateJali`, `<JaliToasts />`, and `<PaneLink>`.
  */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { StrictMode, useState } from "react";
+import * as React from "react";
+import { StrictMode, useState, type ComponentType, type ReactNode } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createJali, memoryLocation, memoryStorage, pane, row } from "@jali/core";
 import { JaliRoot, JaliToasts, JaliView, PaneLink, definePane, useCreateJali } from "@jali/react";
 import { defaultFeatures, urlSync } from "./features";
+
+/** From React 19.2: the tests run on 18 too, which has neither it nor its type. */
+const { Activity } = React as {
+  Activity?: ComponentType<{ mode: "visible" | "hidden"; children: ReactNode }>;
+};
 
 afterEach(() => {
   cleanup();
@@ -91,6 +97,39 @@ describe("useCreateJali", () => {
     expect(instance!.actions.toggleZoom("a")).toEqual(
       expect.objectContaining({ ok: false, reason: "unavailable" }),
     );
+  });
+
+  // Next.js keeps the routes people leave, hidden, for when they come back: effects stop, the component stays.
+  it.runIf(Activity)("keeps the instance while React hides it", () => {
+    vi.useFakeTimers();
+    const Hidden = Activity!;
+    let instance!: ReturnType<typeof make>;
+    function Workspace() {
+      instance = useCreateJali(make);
+      return <JaliRoot jali={instance} />;
+    }
+    const at = (mode: "visible" | "hidden") => (
+      <StrictMode>
+        <Hidden mode={mode}>
+          <Workspace />
+        </Hidden>
+      </StrictMode>
+    );
+    const { rerender, unmount } = render(at("visible"));
+    const first = instance;
+    act(() => void instance.actions.close("b"));
+    for (const mode of ["hidden", "visible"] as const) {
+      rerender(at(mode));
+      act(() => void vi.runAllTimers());
+    }
+    expect(instance).toBe(first);
+    // What they did before leaving is still there, and the workspace still answers.
+    expect(instance.model().panes.map((p) => p.id)).toEqual(["a"]);
+    act(() => expect(instance.actions.openBeside("a", note({ id: 3 })).ok).toBe(true));
+
+    unmount();
+    act(() => void vi.runAllTimers());
+    expect(instance.actions.toggleZoom("a")).toMatchObject({ ok: false, reason: "unavailable" });
   });
 
   it("renders cleanly on the server", () => {

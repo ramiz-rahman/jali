@@ -53,6 +53,10 @@ Existing React apps can keep their imports and saved layouts. If you switch to L
 - After a close, move, tuck, swap, merge or undo, the focused pane stays visible. Following a link reveals its target even when the source folds behind it (#133).
 - Page tabs still respond to the keyboard after a drag. Double-clicking a tab preserves its size. Shelf controls and primary buttons show focus. Toasts use persistent live regions, and screen readers announce dock controls by name.
 
+### Next.js and strict content policies
+
+- `useCreateJali` keeps the workspace while React hides it. Next.js hides the routes people leave, and the workspace no longer stops answering when they come back.
+
 ### Layout and history fixes
 
 - Initial layouts and Lite keep their starting panes even when the count exceeds the default `paneCap` of eight. An explicit or saved cap takes precedence. Changing the cap applies immediately (#204).
