@@ -43,11 +43,14 @@ function withManuscript(source: string) {
     code.replace("<button onClick=", '<button className="action" onClick=') + "\n" + manuscript
   );
 }
+// The comparison's sample is JavaScript. Here, and in the ZIP, it is TypeScript.
 const panels = withManuscript(
-  split.replace(
-    'import "jali-layout/base.css";',
-    'import "jali-layout/base.css";\nimport "./app.css";',
-  ),
+  split
+    .replace(
+      'import "jali-layout/base.css";',
+      'import "jali-layout/base.css";\nimport "./app.css";',
+    )
+    .replace('getElementById("root")', 'getElementById("root")!'),
 );
 const css = base + paper;
 
