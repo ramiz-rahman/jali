@@ -22,11 +22,30 @@ When someone opens a row, call `select(ref)` before `openBeside`. Jali matches t
 
 A detail opened from the list's selected row **follows** the list. Move the selection, and the detail shows the new row in the same pane, at the same place and size. Nothing else on screen moves.
 
+On a phone, or when the detail is behind a tab, opening a row brings the detail to the front on that row. It still follows the list.
+
 A list has at most one following detail of each kind, and it can have followers of several kinds. The detail's header shows a **Following** toggle, so the person can see that it moves with the list.
 
 <Spotlight layout="chain" target="follow" height={300} caption="The Following toggle in the detail's header. Click it to keep this item: it says Kept." />
 
 Focus stays in the list the whole time, so the person keeps moving with J and K. A following step replaces the address rather than adding to the history, so Back skips the rows they passed through.
+
+## Start with a following detail
+
+A layout can put the detail beside its list from the start. Give the list pane an `id`, then name it in the detail's `linkedTo`, with `follows: true`:
+
+```ts filename="src/layouts.ts"
+import { pane, row } from "jali-layout";
+import { ticket } from "./panes/ticket";
+import { ticketList } from "./panes/ticket-list";
+
+export const triage = row(
+  pane(ticketList({ queue: "open" }), { id: "list" }),
+  pane(ticket({ id: 101 }), { id: "detail", linkedTo: "list", follows: true }),
+);
+```
+
+`linkedTo` alone makes a plain link: the pane folds behind the list and the list's next link replaces it, but it doesn't follow the selection. A `linkedTo` that names no pane in the layout is reported in the console in development ([J015](/guides/troubleshooting#j015)).
 
 ## Followers of other kinds
 
@@ -69,7 +88,7 @@ Opening a row (⌥↵, or a row's open button) while that wait is running shows 
 
 "Keep" is what other tools call pinning a follower; in Jali, "pin" is for tabs.
 
-To keep a ticket on screen and go on browsing, the person keeps the detail: click **Following** in its header (it turns to **Kept**), or open the row the detail already shows.
+To keep a ticket on screen and go on browsing, the person keeps the detail: click **Following** in its header (it turns to **Kept**), or open the row the detail already shows on screen.
 
 A kept detail stays on its object. The next row opened from the list makes a new following detail beside it, so comparing two tickets is "keep this one, go on".
 

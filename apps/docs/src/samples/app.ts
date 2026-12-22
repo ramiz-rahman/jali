@@ -53,5 +53,7 @@ export const forgetSavedLayouts = (): void => {};
 export const drafts = { for: async (_refs: unknown[]): Promise<string[]> => [] };
 export const askToSave = async (_panes: unknown[]): Promise<boolean> => true;
 export { stageKind as stage } from "./guides/scrolling-rows/board";
+export { ticket } from "./concepts/support/ticket";
+export { ticketList } from "./concepts/support/ticket-list";
 export const analytics = { track: (_event: string, _data: object): void => {} };
 export const saveName = async (_ref: unknown, _name: string): Promise<void> => {};
