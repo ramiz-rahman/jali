@@ -35,7 +35,7 @@ import { chooser } from "jali-layout/chooser";
 import { dock, docks } from "jali-layout/docks";
 import { palette } from "jali-layout/palette";
 import { popOut } from "jali-layout/pop-out";
-import { definePane, usePaneState, useTitle } from "jali-layout/react";
+import { definePane, useHydrated, usePaneState, useTitle } from "jali-layout/react";
 import { customerById, type Customer } from "../shop/data";
 import { Avatar } from "../shop/ui/Avatar";
 import { embedded, useEmbeddedId } from "../workspace/embedded";
@@ -690,14 +690,16 @@ function useDockLog(jali: Jali): readonly LogLine[] {
 
 /* ---------- the figure ---------- */
 
-/** A dock's toggle in the bar: its icon and name, and where it is now while it is open. */
+/** A dock's toggle in the bar: its icon and name, and where it is now while it is open. The bar is on the page before
+ *  the workspace is, so until then it says the edge the dock was given: a server doesn't know the room there is. */
 function DockToggle({ dock: d, onToggle }: { dock: DockState; onToggle(): void }) {
   const { title, icon: DockIcon } = dockMeta(d.id);
+  const place = (useHydrated() && d.place) || d.at;
   return (
     <button type="button" className="live-docks-toggle" aria-pressed={d.open} onClick={onToggle}>
       <DockIcon size={14} aria-hidden />
       {title}
-      {d.open ? <span className="live-docks-place">{d.place ?? d.at}</span> : null}
+      {d.open ? <span className="live-docks-place">{place}</span> : null}
     </button>
   );
 }
