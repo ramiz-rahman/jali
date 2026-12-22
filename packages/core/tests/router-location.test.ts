@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { routerLocation } from "@jali/core/adapter";
 
 function fakeRouter(initial = "") {
@@ -92,4 +92,39 @@ it.each([true, false])("ignores paired asynchronous writes, coalesced=%s", (coal
   router.visit("?two");
   router.visit("?one");
   expect(seen).toEqual(["?one"]);
+});
+
+describe("an instance made while its route is on the way", () => {
+  /** What the router was asked for, and when: `navigate` in a render moves the router, which React refuses. */
+  function counted(initial = "") {
+    const router = fakeRouter(initial);
+    const asked: string[] = [];
+    const navigate = (next: string, replace: boolean) => {
+      asked.push(`${replace ? "replace" : "push"} ${next}`);
+      router.navigate(next, replace);
+    };
+    return { router, asked, loc: routerLocation({ ...router, navigate }) };
+  }
+
+  it("asks the router for nothing until the workspace starts, then for the latest", () => {
+    const { asked, loc } = counted("?a=1");
+    loc.navigate("?a=2", "replace");
+    loc.navigate("?a=3", "push");
+    expect(asked).toEqual([]);
+    const heard = vi.fn();
+    loc.subscribe(heard);
+    expect(asked).toEqual(["replace ?a=3"]);
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it("lets a link followed meanwhile win over what waits", () => {
+    const { router, asked, loc } = counted("?a=1");
+    loc.subscribe(() => {})();
+    // Hidden, as Next.js keeps a route people leave: another route has the address now.
+    loc.navigate("?a=2", "push");
+    router.visit("?a=9");
+    loc.subscribe(() => {});
+    expect(asked).toEqual([]);
+    expect(loc.search()).toBe("?a=9");
+  });
 });
