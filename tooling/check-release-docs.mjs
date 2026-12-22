@@ -17,9 +17,13 @@ export function checkReleaseDocs(root, pages) {
   pages.forEach(checkPage);
   checkImports(readFileSync(join(samples, "complete.tsx"), "utf8"), "quickstart", false);
 }
+const newer = (a, b) => a.localeCompare(b, "en", { numeric: true }) > 0;
 function checkPage(page) {
   const text = readFileSync(page, "utf8");
-  const preview = text.includes("**Unreleased**");
+  // "New in 0.4.0" on a page: true before the release and after it, so a release rewords nothing.
+  const preview = [...text.matchAll(/New in (\d+\.\d+\.\d+)/gi)].some(([, v]) =>
+    newer(v, release.version),
+  );
   for (const [, body] of text.matchAll(
     /^[ \t]*```(?:ts|tsx|js|jsx)\b[^\n]*\n([\s\S]*?)^[ \t]*```/gm,
   ))
@@ -33,8 +37,8 @@ function checkImports(code, page, preview) {
   );
   for (const item of imports) {
     const name = item.source.value;
-
-    if (preview && /^jali-layout\/(?:lite|docks)(?:\.css)?$/.test(name)) continue;
+    // A whole entry the release lacks. A new name in an entry it has is still an error.
+    if (preview && !release.entries[name]) continue;
     checkEntry(item, name, page);
   }
 }
