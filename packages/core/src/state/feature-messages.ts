@@ -174,7 +174,7 @@ export const floatsEn = {
     resize: "Resize",
     label: (action: string, title: string) => action + " " + title,
     handle: (action: string, title: string) => action + " floating " + title,
-    hint: "Drag or use arrows. Shift adjusts one pixel. Move to an edge to dock.",
+    hint: "Drag, or use the arrow keys. Hold Shift for one pixel at a time.",
     last: "Keep one pane in the layout",
     placed: (title: string, box?: import("../layout/types").Rect) =>
       box

@@ -11,6 +11,7 @@ import { partsReader } from "@jali/core/adapter";
 import type { FloatingWindow } from "@jali/core/adapter";
 
 export interface ReactParts {
+  /** The Float button in a pane's toolbar, and a floating pane's handles (`floats()`). */
   floatControls: ComponentType<{ pane: NodeId }>;
   /** ⌘K's palette (`palette()`). */
   palette: ComponentType;

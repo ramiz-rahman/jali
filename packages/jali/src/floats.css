@@ -1,39 +1,132 @@
 @layer jali {
-  .jali-float-tools {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-    padding: 4px 8px;
-    background: var(--jali-surface);
+  /* The Float button is quiet where the header's others are (pane.css). On, it is the way back, and always shows. */
+  @media (hover: hover) {
+    .jali-pane:not(.is-focused, :hover, :focus-within) .jali-act-float:not([aria-pressed="true"]) {
+      opacity: 0;
+    }
   }
-  .jali-float-tools button {
-    font: inherit;
-    color: inherit;
-    background: transparent;
-    border: 1px solid var(--jali-border);
-    border-radius: 5px;
-    min-height: 28px;
-    cursor: pointer;
+  /* A floating pane, lifted as a floating dock is. */
+  .jali-pane:has(.jali-act-float[aria-pressed="true"]):not(.is-zoomed, [data-full-screen]) {
+    z-index: 12;
+    background: var(--jali-surface-raised);
+    box-shadow: var(--jali-shadow-raised), var(--jali-shadow-zoom);
+  }
+  .jali-pane:has(.jali-act-float[aria-pressed="true"]):not(.is-focused) {
+    border-color: var(--jali-border-strong);
+  }
+  .jali-pane.is-focused:has(.jali-act-float[aria-pressed="true"]):not(
+      .is-zoomed,
+      [data-full-screen]
+    ) {
+    z-index: 13;
+    box-shadow:
+      var(--jali-pane-shadow-focused, 0 0 0 0.5px var(--jali-accent)), var(--jali-shadow-raised),
+      var(--jali-shadow-zoom);
+  }
+  .jali-pane:has(> .jali-float-handle) > .jali-pane-header {
+    cursor: grab;
     touch-action: none;
   }
-  .jali-float-tools button:nth-child(2) {
-    cursor: move;
+  .jali-pane[data-float-drag="move"] > .jali-pane-header {
+    cursor: grabbing;
   }
-  .jali-float-tools button:nth-child(3) {
-    cursor: nwse-resize;
+  /* At the workspace's edge: let go, and the pane goes back to its place. */
+  .jali-pane[data-float-drag="dock"] {
+    opacity: 0.55;
   }
-  .jali-pane:has(> .jali-float-tools[data-floating="true"]) {
-    z-index: 12;
-    box-shadow: 0 10px 34px #0003;
+  /* Its sides and corners. Inside the pane, which clips. */
+  .jali-float-side {
+    position: absolute;
+    z-index: 3;
+    touch-action: none;
+    &[data-grab="n"],
+    &[data-grab="s"] {
+      inset-inline: 0;
+      height: 5px;
+      cursor: ns-resize;
+    }
+    &[data-grab="e"],
+    &[data-grab="w"] {
+      inset-block: 0;
+      width: 5px;
+      cursor: ew-resize;
+    }
+    &[data-grab="ne"],
+    &[data-grab="nw"],
+    &[data-grab="sw"] {
+      width: 12px;
+      height: 12px;
+      cursor: nesw-resize;
+    }
+    &[data-grab="nw"] {
+      cursor: nwse-resize;
+    }
+    &[data-grab^="n"] {
+      top: 0;
+    }
+    &[data-grab^="s"] {
+      bottom: 0;
+    }
+    &[data-grab$="e"] {
+      right: 0;
+    }
+    &[data-grab$="w"] {
+      left: 0;
+    }
   }
-  .jali-pane.is-focused:has(> .jali-float-tools[data-floating="true"]) {
-    z-index: 13;
-    outline: 2px solid var(--jali-accent);
+  /* The corner people reach for shows its mark with the pointer near. The other is for the keyboard, over the grip. */
+  .jali-float-handle {
+    position: absolute;
+    z-index: 4;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--jali-text-subtle);
+    touch-action: none;
+    &[data-grab="se"] {
+      right: 0;
+      bottom: 0;
+      width: 18px;
+      height: 18px;
+      cursor: nwse-resize;
+    }
+    &[data-grab="se"]::after {
+      content: "";
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 7px;
+      height: 7px;
+      border: solid currentColor;
+      border-width: 0 1.5px 1.5px 0;
+      opacity: 0;
+    }
+    &[data-grab="move"] {
+      top: 3px;
+      left: 50%;
+      width: 2.25rem;
+      height: 0.5rem;
+      transform: translateX(-50%);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--jali-focus-ring);
+      outline-offset: -2px;
+    }
+    &[data-grab="move"]:focus-visible {
+      background: var(--jali-accent-mid);
+    }
   }
-  .jali-pane:has(> .jali-float-tools[data-sheet="true"]) {
+  .jali-pane:hover > .jali-float-handle[data-grab="se"]::after,
+  .jali-float-handle[data-grab="se"]:focus-visible::after {
+    opacity: 1;
+  }
+  /* A phone has no room beside it: the floating pane is a sheet over the one shown. */
+  .jali-pane:has(.jali-act-float[data-sheet]) {
     top: 8% !important;
     height: 92% !important;
     border-radius: 16px 16px 0 0;
-    box-shadow: 0 0 0 100vmax #0004;
+    box-shadow: 0 0 0 100vmax var(--jali-scrim);
   }
 }
