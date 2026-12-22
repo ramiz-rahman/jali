@@ -429,7 +429,7 @@ Controls turned off with `false`. Leaving one out, or `true`, leaves it to the o
 
 <Entry name="Allow" kind="type" from="jali-layout" signature={`type Allow = PaneAllow & { when?: AllowRule }`} compact>
 
-`createJali({ allow })`: the instance's defaults, and `when` for rules that depend on context. `popOut` is off until this says `true`.
+`createJali({ allow })`: the instance's defaults, and `when` for rules that depend on context. Everything is allowed until this says `false`. `popOut` also needs its feature, <Ref to="popOut" />.
 
 </Entry>
 
@@ -453,7 +453,7 @@ A button a pane's header can show. `maximise` is Restore while the pane is maxim
 
 <Entry name="PaneButtons" kind="type" from="jali-layout" signature={`type PaneButtons = readonly PaneButton[] | ((defaults: readonly PaneButton[], ctx: ButtonsContext) => readonly PaneButton[])`} compact>
 
-A header's buttons, in order: a list that replaces the defaults, or a function that adjusts them (`(defaults) => defaults.filter((b) => b !== "tuck")`). Jali's defaults are `["tuck", "maximise", "popOut", "close"]` (Pop out only where `allow.popOut` turns it on), with `fullScreen` in Maximise's place on a lone pane. `allow` and Jali's own rules still filter the list, and Restore and Exit full screen always show while the pane is in that state. A ⋯ button opens the pane's menu whenever it offers more than the buttons do.
+A header's buttons, in order: a list that replaces the defaults, or a function that adjusts them (`(defaults) => defaults.filter((b) => b !== "tuck")`). Jali's defaults are `["tuck", "maximise", "popOut", "close"]` (Pop out only with the `popOut()` feature), with `fullScreen` in Maximise's place on a lone pane. `allow` and Jali's own rules still filter the list, and Restore and Exit full screen always show while the pane is in that state. A ⋯ button opens the pane's menu whenever it offers more than the buttons do.
 
 </Entry>
 
@@ -1009,7 +1009,7 @@ What drags, keys and panes report (dividers, drops, focus keys, `useUnsaved`, `u
 <Member name="docks.open" signature="open(id: NodeId): ActionResult">Open dock `id` (or activate its tab when sharing an edge).</Member>
 <Member name="docks.close" signature="close(id: NodeId): ActionResult">Close dock `id`. Asks `beforeClose` and "Discard unsaved changes?" when the dock reports unsaved work.</Member>
 <Member name="docks.toggle" signature="toggle(id: NodeId): ActionResult">Open dock `id` when closed, or close it when open.</Member>
-<Member name="docks.move" signature="move(id: NodeId, place: DockPlace): ActionResult">Move dock `id` to an allowed edge, `"float"` or `"out"` (pop-out window, when `popOut()` is enabled and the browser supports Document Picture-in-Picture).</Member>
+<Member name="docks.move" signature="move(id: NodeId, place: DockPlace): ActionResult">Move dock `id` to an allowed edge, `"float"` or `"out"` (a window of its own, with the `popOut()` feature).</Member>
 <Member name="docks.resize" signature="resize(id: NodeId, size: { width?: number; height?: number }): ActionResult">Set dock `id`'s width, height or both in CSS pixels, each clamped to its bounds on that axis. It keeps both: the width for the left or right, the height for the top or bottom, and both floating.</Member>
 <Member name="docks.get" signature="get(id: NodeId): DockState | undefined">Current snapshot of dock `id`, or `undefined` if not declared.</Member>
 <Member name="docks.list" signature="list(): readonly DockState[]">Current snapshots of every declared dock in declaration order.</Member>
