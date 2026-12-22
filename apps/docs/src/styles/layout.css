@@ -25,6 +25,7 @@
   }
   .brand {
     display: inline-flex;
+    flex: none;
     align-items: center;
     gap: 12px;
     height: 40px;
@@ -53,11 +54,16 @@
     color: var(--jali-text-subtle);
     padding-top: 1px;
   }
+  /* Short of room, the search gives way: never the logo, a link or a button. */
   .topbar-actions {
     display: flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
     margin-left: auto;
+  }
+  .topbar-actions > :not(.search-button) {
+    flex: none;
   }
 
   .search-button {
@@ -65,6 +71,7 @@
     align-items: center;
     gap: 10px;
     width: 248px;
+    min-width: 36px;
     height: 36px;
     padding: 0 8px 0 12px;
     border: 1px solid var(--jali-border);
@@ -570,6 +577,7 @@
     margin-left: 28px;
   }
   .topbar-section {
+    flex: none;
     padding: 6px 10px;
     border-radius: 8px;
     color: var(--jali-text-muted);

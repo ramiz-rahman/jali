@@ -84,6 +84,7 @@ test("the install line: the menu picks the package manager, from the pointer or 
 test("the landing takes the page's width at every window width, with nothing past the edge", async ({
   page,
 }) => {
+  let logo = 0;
   for (const width of [360, 500, 600, 768, 780, 900, 1023, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
@@ -100,6 +101,10 @@ test("the landing takes the page's width at every window width, with nothing pas
       await page.evaluate(() => document.documentElement.scrollWidth),
       `page width at ${width}px`,
     ).toBe(width);
+    // Short of room, the search gives way, and the logo keeps its size.
+    const mark = await page.locator(".topbar .brand-lockup").boundingBox();
+    logo ||= mark!.width;
+    expect(mark!.width, `logo at ${width}px`).toBeCloseTo(logo, 0);
   }
 });
 
