@@ -86,20 +86,61 @@ interface Session {
 
 type Slot = Map<NodeId, { session?: Session }>;
 
+/** A sheet's rules as text, its addresses in full: they are relative to the sheet, and the text goes in a document
+ *  that has another address. Throws for a cross-origin sheet, whose rules the page may not read. */
+function rulesOf(sheet: CSSStyleSheet, from: Document) {
+  const css = Array.from(sheet.cssRules, (r) => r.cssText).join("\n");
+  return css.replace(/url\((["']?)(?!#|data:)(.*?)\1\)/g, (as, _quote, url: string) => {
+    try {
+      return `url("${new URL(url, sheet.href ?? from.baseURI).href}")`;
+    } catch {
+      return as;
+    }
+  });
+}
+
+/** Puts `css` in `to` as a `<style>`; false when a strict `style-src`, which the window has from the page, blocks it. */
+function addStyle(to: Document, css: string, media: string) {
+  const el = to.createElement("style");
+  el.textContent = css;
+  el.media = media;
+  to.head.append(el);
+  if (!el.sheet) el.remove();
+  return !!el.sheet;
+}
+
+/** The same as a sheet a script makes, which such a policy allows. */
+function adoptStyle(to: Document, css: string, media: string) {
+  const sheet = new to.defaultView!.CSSStyleSheet({ media });
+  sheet.replaceSync(css);
+  to.adoptedStyleSheets.push(sheet);
+}
+
 /** Every style the page has, into the floating window's document, so the pane looks the same there: each sheet's
  *  rules, or a link to it when it is cross-origin. */
 function copyStyles(from: Document, to: Document) {
-  for (const sheet of from.styleSheets) {
-    let el: HTMLStyleElement | HTMLLinkElement;
+  let add: (css: string, media: string) => void = (css, media) => {
+    if (addStyle(to, css, media)) return;
+    // Blocked, and each try says so in the console: the rest go straight the other way.
+    add = (...style) => adoptStyle(to, ...style);
+    add(css, media);
+  };
+  for (const sheet of [...from.styleSheets, ...(from.adoptedStyleSheets ?? [])]) {
+    let css: string;
     try {
-      el = to.createElement("style");
-      el.textContent = Array.from(sheet.cssRules, (r) => r.cssText).join("\n");
+      css = rulesOf(sheet, from);
     } catch {
-      if (!sheet.href) continue;
-      el = Object.assign(to.createElement("link"), { rel: "stylesheet", href: sheet.href });
+      if (sheet.href)
+        to.head.append(
+          Object.assign(to.createElement("link"), {
+            rel: "stylesheet",
+            href: sheet.href,
+            media: sheet.media.mediaText,
+          }),
+        );
+      continue;
     }
-    el.media = sheet.media.mediaText;
-    to.head.append(el);
+    add(css, sheet.media.mediaText);
   }
 }
 

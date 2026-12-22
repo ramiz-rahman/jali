@@ -113,7 +113,7 @@ Other frameworks follow the same rules: React Router's framework mode, Remix and
 
 ## Content security policy
 
-Jali runs under `style-src 'self'`: it needs no `'unsafe-inline'` and no nonce. It adds no scripts of its own, and it places panes from script, which the policy allows.
+Jali runs under `style-src 'self'`: it needs no `'unsafe-inline'` and no nonce. It adds no scripts of its own, and it places panes from script, which the policy allows. [Popped-out windows](/reference/features#popOut) keep your styles and fonts too.
 
 On a page the server renders, the browser drops the `style` attributes in the HTML, so panes take their places when the page hydrates. Set the height of the workspace's box in a stylesheet, or the policy drops that as well. To show a placeholder until then, use `<ClientOnly>` as above.
 

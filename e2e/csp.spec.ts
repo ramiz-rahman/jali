@@ -105,3 +105,30 @@ test("a server-rendered workspace is laid out and pressed as without the policy"
     await expect(button).toHaveAttribute("data-pressed", "");
   }
 });
+
+for (const [name, policy] of [
+  ["under the policy", POLICY],
+  ["without one", "default-src * 'unsafe-inline'"],
+])
+  test(`a popped-out pane keeps its styles and fonts ${name}`, async ({ page }) => {
+    await open(page, policy!);
+    const inPage = page.getByRole("button", { name: "Press note 1" });
+    const look = (e: Element) => getComputedStyle(e).fontFamily;
+    const usual = await inPage.evaluate(look);
+    const opened = page.context().waitForEvent("page", { timeout: 5000 });
+    await page.locator('section[data-pane="one"]').hover();
+    await page
+      .locator('section[data-pane="one"]')
+      .getByRole("button", { name: /^Pop out/ })
+      .click();
+    const popup = await opened;
+    const button = popup.getByRole("button", { name: "Press note 1" });
+    await expect(button).toBeVisible();
+    // The app's own rules, and Jali's for the window.
+    expect(await button.evaluate(look)).toBe(usual);
+    await expect(popup.locator("[data-jali]")).toHaveCSS("font-family", /Atkinson Hyperlegible/);
+    // The font is beside the stylesheet, and the window's own address is about:blank.
+    const loaded = () =>
+      document.fonts.load("16px Relative").then((fonts) => fonts.map((font) => font.status));
+    expect(await popup.evaluate(loaded)).toEqual(["loaded"]);
+  });
