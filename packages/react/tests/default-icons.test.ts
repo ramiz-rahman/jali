@@ -39,10 +39,10 @@ describe("default icons", () => {
   // A browser draws a path up to its first mistake and logs an error, so a lost number is half an icon.
   it.each(
     Object.entries(defaultIconPaths).flatMap(([name, d]) =>
-      /^M/.test(pathOf(d)) ? [[name, pathOf(d)]] : [],
+      pathOf(d).startsWith("M") ? [[name, pathOf(d)]] : [],
     ),
   )("%s has every number its path's commands take", (_, d) => {
-    for (const [, command, args] of d!.matchAll(/([a-z])([^a-z]*)/gi)) {
+    for (const [, command, args] of d.matchAll(/([a-z])([^a-z]*)/gi)) {
       const count = args!.match(/-?(?:\d+\.?\d*|\.\d+)/g)?.length ?? 0;
       const takes = ARGUMENTS[command!.toUpperCase()]!;
       expect(takes ? count % takes : count, `${command}${args}`).toBe(0);
