@@ -400,6 +400,20 @@ for (const path of PAGE_TYPES)
       expect(said(best.violations)).toEqual([]);
     });
 
+test("the agent index lists every page, each with what it covers", async ({ request }) => {
+  const index = await (await request.get("/llms.txt")).text();
+  const listed = Array.from(
+    index.matchAll(/^- \[[^\]]+\]\(https?:\/\/[^/]+(\/\S+)\.md\): \S/gm),
+    ([, path]) => path,
+  );
+  const { pages } = (await (await request.get("/search.json")).json()) as {
+    pages: { path: string }[];
+  };
+  const paths = pages.map((p) => p.path).filter((path) => path !== "/");
+  expect(paths.length).toBeGreaterThan(50);
+  expect(listed.sort()).toEqual(paths.sort());
+});
+
 test("the agent index links to working guides and a complete Quickstart", async ({ request }) => {
   const index = await (await request.get("/llms.txt")).text();
   expect(index).toContain("node_modules/jali-layout/docs/README.md");
