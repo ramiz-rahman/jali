@@ -1,6 +1,6 @@
 # Loan review
 
-Review a mortgage application with the documents and figures side by side.
+Review a mortgage application with borrower and property details side by side.
 
 [Open Loan review](https://jali.ramizrahman.com/apps/loan-review/?page=loan-review&item=4&tab=overview) · [Source](https://github.com/ramiz-rahman/jali/tree/master/examples/loan-review)
 

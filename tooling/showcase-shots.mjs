@@ -29,7 +29,7 @@ const base = `http://localhost:${port}`;
 
 if (process.env.SITE_BUILT !== "1")
   execFileSync("node", ["tooling/build-site.mjs"], { cwd: root, stdio: "inherit" });
-const { EXAMPLES } = await import(join(root, "apps/docs/src/examples/data.ts"));
+const { EXAMPLES, demoPath } = await import(join(root, "apps/docs/src/examples/data.ts"));
 
 const server = spawn("node", ["tooling/serve-site.mjs", `--port=${port}`], { cwd: root });
 await new Promise((ok) => server.stdout.once("data", ok));
@@ -52,11 +52,10 @@ const MOMENT = new Date("2026-11-25T14:30:00Z");
 const browser = await chromium.launch({ channel: "chrome" });
 
 // Where an app's shots are taken: its `shot` link, or its first showcase link; and on the phone, its `shot` tab.
-const shotLink = (app) => app.shot?.link ?? app.shows[0].link;
 const phoneTab = (app, size) => (size.name === "phone" ? app.shot?.phoneTab : undefined);
 
 async function openAt(page, app, size) {
-  await page.goto(`${base}/apps/${app.id}/${shotLink(app)}`);
+  await page.goto(`${base}${demoPath(app)}`);
   // The first pane on screen: on a phone the layout's first pane may be folded.
   await page.locator("section[data-pane]:visible").first().waitFor({ timeout: 30_000 });
   const tab = phoneTab(app, size);

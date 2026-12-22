@@ -4,10 +4,10 @@
  */
 import type { MarkdownComponent } from "../site/markdown/component";
 import { SITE_URL } from "../site/site-url.mjs";
-import { EXAMPLES, appOf, appPage, appPath, sourceUrl } from "./data";
+import { EXAMPLES, appOf, appPage, appPath, demoPath, sourceUrl } from "./data";
 
 const appList = () =>
-  `\n\n${EXAMPLES.map((a) => `- [${a.name}](${SITE_URL}${appPage(a.id)}): ${a.summary}`).join("\n")}\n\n`;
+  `\n\n${EXAMPLES.map((a) => `- [${a.name}](${SITE_URL}${demoPath(a)}) · [Guide](${SITE_URL}${appPage(a.id)}). ${a.summary}`).join("\n")}\n\n`;
 
 /** A component that names one app (`<ExampleShot id="trips" />`). */
 const forApp =
@@ -20,7 +20,7 @@ export const examplesMarkdown: Record<string, MarkdownComponent> = {
   ExampleShowcase: appList,
   ExampleShot: forApp((id) => {
     const app = appOf(id);
-    return `[Open ${app.name}](${SITE_URL}${appPath(id, app.shows[0].link)}) · [Source](${sourceUrl(id)})`;
+    return `[Open ${app.name}](${SITE_URL}${demoPath(app)}) · [Source](${sourceUrl(id)})`;
   }),
   ExampleShows: forApp((id) =>
     appOf(id)

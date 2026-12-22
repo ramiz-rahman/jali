@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { EXAMPLES, appPage, appPath } from "../../apps/docs/src/examples/data";
+import { EXAMPLES, appPage, appPath, demoPath } from "../../apps/docs/src/examples/data";
 
 const site = JSON.parse(readFileSync(new URL("../../site/site.json", import.meta.url), "utf8")) as {
   examples: { name: string }[];
@@ -48,4 +48,32 @@ test("each app has its page, and the overview still answers the old one-page add
   await page.goto("/examples");
   for (const app of EXAMPLES)
     await expect(page.locator(`[id="${app.id}"] a[href="${appPage(app.id)}"]`)).toHaveCount(1);
+});
+
+test("gallery links open and share the pictured layouts on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copiedUrl = text;
+        },
+      },
+    });
+  });
+  await page.goto("/examples");
+  for (const app of EXAMPLES) {
+    const card = page.locator(`[id="${app.id}"]`);
+    const path = demoPath(app);
+    await expect(card.getByRole("link", { name: `Open ${app.name}` })).toHaveAttribute(
+      "href",
+      path,
+    );
+    await expect(card.locator('img[data-screen="phone"]:visible')).toHaveCount(1);
+    await card.getByRole("button", { name: `Copy link to ${app.name}` }).click();
+    await expect(page.locator("body")).toHaveAttribute(
+      "data-copied-url",
+      new URL(path, page.url()).href,
+    );
+  }
 });
