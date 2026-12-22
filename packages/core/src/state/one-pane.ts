@@ -38,32 +38,21 @@ function activeAgain(layout: Layout, active: WideSnapshot["active"], ctx: Layout
   return layout;
 }
 
-/** The view before (its focus, not its zoom; the peek as it is now), when its focus is on screen and the view now's
- *  isn't; else the view now. */
-function viewAgain(cur: ViewState, before: ViewState, shown: ReadonlySet<NodeId>): ViewState {
-  const earlier: ViewState = { ...before, ...(cur.peek ? { peek: cur.peek } : {}) };
-  if (!cur.peek) delete earlier.peek;
-  delete earlier.zoomed;
-  const keep = !cur.focused || shown.has(cur.focused) || !earlier.focused;
-  return keep || !shown.has(earlier.focused!) ? cur : earlier;
-}
-
 /**
- * Focus was moved by the switcher meanwhile; the earlier view is used only if it reproduces the earlier visible set
- * (an automatic fold shows its focused tab), otherwise the current view stays. Folds were refitted for the width.
+ * Focus was moved by the switcher meanwhile: the arrangement before comes back, and with it the view before (its focus,
+ * not its zoom; the peek as it is now) when its focus is on screen and the view now's isn't. Folds were refitted for
+ * the width. With panes opened, closed or moved meanwhile there is no arrangement to go back to, and the pane the
+ * person is in stays on screen.
  */
 function restoreWide({ s, ctx }: Snapshot, snap: WideSnapshot): Outcome {
-  if (snap.shape !== core.tree.shape(s.layout.root)) return null;
+  const { focused, peek } = s.view;
+  if (snap.shape !== core.tree.shape(s.layout.root))
+    return { op: "wide", layout: core.reveal(s.layout, focused!, ctx) };
   const layout = activeAgain(s.layout, snap.active, ctx);
-  const shown = new Set(
-    core
-      .resolve(layout, s.view, ctx)
-      .panes.filter((b) => !b.hidden)
-      .map((b) => b.id),
-  );
-  const view = viewAgain(s.view, snap.view, shown);
-  if (layout === s.layout && view === s.view) return null;
-  return { op: "wide", layout, view };
+  const { panes } = core.resolve(layout, s.view, ctx);
+  const shown = (id: NodeId | undefined) => panes.some((b) => b.id === id && !b.hidden);
+  const keep = !focused || shown(focused) || !shown(snap.view.focused);
+  return { op: "wide", layout, view: keep ? s.view : { ...core.tree.unzoom(snap.view), peek } };
 }
 
 /** What settling one pane at a time reads and writes of the store. */

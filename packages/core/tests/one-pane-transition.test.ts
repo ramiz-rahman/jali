@@ -56,6 +56,30 @@ describe("one pane at a time", () => {
     expect(store.get().wide).toBeNull();
   });
 
+  it("keeps the pane the person is in on screen when the layout changed meanwhile", () => {
+    const jali = createJali({
+      panes: [{ ...kinds[0]!, width: { min: 280 } }],
+      layout: row(...[1, 2, 3].map((n) => pane(note(n), { id: "note-" + n }))),
+      storage: memoryStorage(),
+      size: { width: 1400, height: 800 },
+      moveFocus: false,
+    });
+    const store = storeOf(jali);
+    at(store, 1400);
+    at(store, 440);
+    // On a phone: one record opened from the list, then another opened from that one.
+    jali.actions.openBeside("note-1", note(4));
+    jali.actions.openBeside(jali.get().view.focused!, note(5));
+    const inside = jali.get().view.focused!;
+    expect(jali.model().pane(inside)?.ref.params).toEqual({ n: 5 });
+    for (const width of [610, 740, 1400]) {
+      at(store, width);
+      expect(store.model().onePane).toBe(false);
+      expect(jali.get().view.focused).toBe(inside);
+      expect(jali.model().pane(inside)?.where, `at ${width}`).toBe("shown");
+    }
+  });
+
   it("is settled for any change that crosses the line, not only a measurement", () => {
     const { store } = make();
     at(store, 1200);

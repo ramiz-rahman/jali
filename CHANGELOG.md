@@ -67,6 +67,7 @@ Existing React apps can keep their imports and saved layouts. If you switch to L
 - A server-rendered workspace without a `size` hydrates on a phone. It used to render for the phone's size at once, which didn't match the server's HTML.
 - Initial layouts and Lite keep their starting panes even when the count exceeds the default `paneCap` of eight. An explicit or saved cap takes precedence. Changing the cap applies immediately (#204).
 - Opening or replacing a layout respects the active tab. F6 can leave a maximised pane. Back and Forward work after startup and paired router writes.
+- Turning a phone sideways keeps the pane you are in on screen after you opened others from it. It used to fold away, and typing stopped.
 - Opening a list's row on a phone goes to its following detail. It used to stay on the list, and a second tap turned **Following** into **Kept**. With `noRoom: "fold"`, opening a link never leaves the source.
 - Opening a tucked pane restores a maximised dock to its edge (#197). Closing docks restores focus and pop-out content. Resizing preserves full screen, phone sheets contain keyboard focus and dock measurements wait for hydration.
 - Clicking a page tab while a view is maximised restores the layout in the address too. A reload used to maximise the view again.
