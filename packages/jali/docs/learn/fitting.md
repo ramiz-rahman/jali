@@ -116,9 +116,11 @@ On a curated page the opened pane is always the shown tab, so the link the perso
 
 ## The pane cap
 
-Even with room, Jali shows at most 8 panes at once by default. The person can change this in Settings, from 2 to 16. Past the cap, the oldest pane that is not kept, not focused and not a primary view becomes a tab. Every object stays open; only what is shown changes.
+The default cap is eight visible panes. A starting `layout` or preset can show more if space allows. For example, a three-by-three grid can open with all nine panes visible. An explicit `settings.paneCap` or a saved cap other than eight takes precedence.
 
-An initial `layout` passed to `createJali` or a preset shows all its panes under the default cap: a nine-pane grid shows nine under the default cap of eight (unless the app passes an explicit `settings.paneCap` or the person saved a lower cap). Once the person adds panes, what they add meets the cap again, a closed initial pane gives its room up, and changing `paneCap` in Settings applies immediately. A layout your app sets later with `jali.setLayout` meets the cap as it is.
+Opening more panes does not raise that limit. Closing a pane from the initial grid gives up its extra slot. Layouts loaded later with `jali.setLayout` follow the current cap. People can change it in Settings from 2 to 16, and the change applies immediately.
+
+When Jali needs to fold a pane, it chooses the oldest eligible one. It skips the focused pane, panes marked Keep and primary views. Folded panes stay open as tabs.
 
 ## One pane is quiet
 
@@ -126,7 +128,11 @@ Jali's chrome grows only when there is something to arrange. While one pane is o
 
 ## Maximise and full screen
 
-Maximise lets one pane cover the others, which are kept behind it (⇧⌘↵, or the button in its header). Full screen goes further: the pane covers the whole screen, the browser's own bars included, for a chart, a document or a presentation. Its button sits beside Maximise; ⌘K has "Full screen pane, or exit full screen", and `jali.actions.toggleFullScreen(pane)` does it from your code. Escape, the button again, or leaving the browser's full screen puts everything back as it was. The pane is the browser's full-screen element, so nothing of your page covers it, whatever its z-index, and ⌘K, Jali's dialogs and the tab menus open inside it. Your own overlays, such as toasts, don't show until it leaves full screen.
+**Maximise** fills the workspace with one pane. Press ⇧⌘↵ or use the button in its header. The other panes stay open behind it.
+
+**Full screen** also hides the browser controls. Use the button beside Maximise, choose “Full screen pane, or exit full screen” in the command palette or call `jali.actions.toggleFullScreen(pane)`. Press Escape or use the button again to restore the layout.
+
+The browser displays only the full-screen element and its descendants. Jali moves the palette, dialogs, tab menus and [`JaliRoot` overlays](../reference/react.md#jaliroot) into that pane. Pass your toaster through `overlays` to keep it visible.
 
 Where the browser has no full screen, as on an iPhone, the pane is placed over the window instead. There, an element of yours around Jali's root that is its own stacking context (a `transform`, a `filter`, `isolation: isolate`) keeps it inside that element.
 

@@ -4,6 +4,8 @@ Restore a dashboard on this device, share pane sizes in a link and check which l
 
 Use `persistLayout()` to remember where someone left their dashboard. Add `urlSync()` when a colleague should be able to open the same reports from a link. When a link contains a layout, it takes priority over the saved one.
 
+[Edit in Playground](https://jali.ramizrahman.com/apps/playground/?example=dashboard). Open Refunds beside Orders. Download the project to test the URL and saved layout.
+
 ## Build a sales dashboard
 
 Use the [TypeScript Quickstart](../get-started/quickstart.md) with `jali-layout@0.3.1`. Replace these two files. This example shares report names and pane sizes. Your app still needs to load each report and check access to it.

@@ -9,11 +9,11 @@ Start with the part of your app you want to change.
 - Run [two instances](#two-instances-on-one-page) on one page.
 - Let [an agent](#let-an-agent-arrange-panes) open panes within the limits you set.
 
+[Edit the quickstart in Playground](https://jali.ramizrahman.com/apps/playground/?example=notes). Try removing `defaultFeatures()` from the feature list.
+
 ## Choose features
 
-Choose what Jali does beyond laying out panes, feature by feature, and see what each one adds to your bundle.
-
-Jali can arrange and fold panes, move focus, undo changes and follow a list selection without extra features. Import optional features as you need them and pass them to `createJali({ features })`.
+Layout, folding, focus, undo and following a selection work out of the box. Add optional features to `createJali({ features })`. Start with the imports below, then use the size table to decide which ones to keep.
 
 ```ts
 import { createJali } from "jali-layout";
@@ -42,18 +42,19 @@ A feature given again takes the earlier one's place, so `[...defaultFeatures(), 
 
 ### Every feature
 
-Each row shows the extra JavaScript a feature adds to an app with one kind of pane and no optional features. We measured minified production builds with gzip using `pnpm size` on 17 December 2026. Features can share code, so their individual sizes need not add up to the combined size.
+Each row shows the extra JavaScript a feature adds to an app with one kind of pane and no optional features. We measured minified production builds with gzip using `pnpm size` on 22 December 2026 at development revision `90ac8a07`. Features can share code, so their individual sizes need not add up to the combined size.
 
 | Feature | Import | What the person gets | Extra JS (gzip) | In `defaultFeatures()` |
 |---|---|---|---|---|
-| `urlSync()` | `jali-layout/url` | The layout in the address: links reopen it, Back and Forward step through it, a reload keeps it | 4.5 KiB | Yes |
+| `urlSync()` | `jali-layout/url` | The layout in the address: links reopen it, Back and Forward step through it, a reload keeps it | 4.6 KiB | Yes |
 | `palette()` | `jali-layout/palette` | The ⌘K command palette | 1.5 KiB | Yes |
 | `settings()` | `jali-layout/settings` | The settings panel: theme, centre drop, pane cap, keys | 1.3 KiB | Yes |
 | `chooser()` | `jali-layout/chooser` | "Add to tabs of…", and `jali.dialogs.choose` for your own commands | 1.8 KiB | Yes |
-| `pressed()` | `jali-layout/pressed` | `data-pressed` on Jali's controls while they are held, for a theme that draws it | 0.7 KiB | Yes |
-| `rename({ run })` | `jali-layout/rename` | Renaming a pane in place: double-click or F2 on a tab | 0.6 KiB | No: it needs your `run` |
-| `popOut()` | `jali-layout/pop-out` | A window per pane (development) | 1.3 KiB | No |
-| `defaultFeatures()` | `jali-layout/features` | The first five together | 9.1 KiB | |
+| `pressed()` | `jali-layout/pressed` | `data-pressed` on Jali's controls while they are held, for a theme that draws it | 0.6 KiB | Yes |
+| `rename({ run })` | `jali-layout/rename` | Renaming a pane in place: double-click or F2 on a tab | 0.7 KiB | No: it needs your `run` |
+| `popOut()` | `jali-layout/pop-out` | A window per pane (development) | 1.5 KiB | No |
+| `docks(…)` | `jali-layout/docks` | One docked pane (unreleased) | 13.1 KiB | No |
+| `defaultFeatures()` | `jali-layout/features` | The first five together | 9.0 KiB | |
 
 A curated page adds about 7.5 KiB of gzipped JavaScript. Make one with `definePage` from `jali-layout/page` and pass it as `createJali({ page })`. Apps without a curated page skip that code.
 
@@ -77,13 +78,11 @@ No feature is needed for: the layout and fitting, focus and F6, undo, following 
 
 ## Build your own chrome
 
-Put a top bar, a status line, the shelf and toasts around Jali's panes, inside one JaliRoot, so the panes take the room your chrome leaves.
-
-`<JaliRoot jali={jali} />` on its own is a whole app: panes, dialogs, keys. Most apps add their own chrome around the panes: a top bar with the app's name and its layouts, a status line, toasts. This guide builds all three.
+The controls around your panes are often called **chrome**. Here you’ll add a top bar for switching layouts, a status line with a shelf for tucked panes and notifications with Undo.
 
 ### Chrome goes inside `<JaliRoot>`
 
-Pass your chrome as children of `<JaliRoot>`, and put `<JaliView />` where the panes go. The panes take whatever room your chrome leaves.
+Pass the bars as children of `<JaliRoot>` and place `<JaliView />` between them. The panes fill the remaining space. Pass your notification component through `overlays` so it stays visible when a pane enters full screen.
 
 `src/App.tsx`
 
@@ -182,9 +181,9 @@ export function App() {
 }
 ```
 
-Keeping everything inside one root matters. `<JaliRoot>` is what renders the dialogs (the palette, Settings, the chooser, "Discard unsaved changes?"), the live region screen readers hear, and the full-screen layer, and it starts and stops the instance. Hooks such as `useJali` and `useJaliState` work anywhere inside it.
+One root manages the instance lifecycle, dialogs, screen reader announcements and full-screen layer. Your bars can use `useJali` and `useJaliState` because they share that root with the panes.
 
-Give the root a size and lay the chrome out with your own CSS:
+Use CSS to size the root and position the bars around the panes.
 
 `src/app.css`
 

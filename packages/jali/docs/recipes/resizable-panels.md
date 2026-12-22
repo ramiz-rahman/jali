@@ -4,6 +4,8 @@ Put two editors side by side, drag the divider and check what happens in a narro
 
 Use a `row` for a horizontal split. Jali puts a draggable divider between the two panes. You only need one pane definition because both editors do the same job.
 
+[Edit in Playground](https://jali.ramizrahman.com/apps/playground/?example=split). Try changing the minimum width for both editors.
+
 ## Start a React project
 
 Use the JavaScript version of the Vite React starter for this example. If you already have an app, install Jali in it and keep your own entry point.

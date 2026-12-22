@@ -4,7 +4,11 @@ Open a record, save a layout, protect unsaved edits or fix a blank screen.
 
 New to Jali? [Open two notes side by side](../get-started/quickstart.md). Already have an app? [Install Jali](../get-started/installation.md) or [give a coding agent a task](../get-started/coding-agents.md).
 
+Moving an existing app? [Map your panels, tabs and saved layouts to Jali](../migrate.md).
+
 ## Build a working example
+
+Choose **Edit in Playground** in the [quickstart](../get-started/quickstart.md) or any recipe to change the code and preview it in your browser.
 
 - [Resize two React panels](../recipes/resizable-panels.md) or [compare the cost of six libraries](../compare/benchmarks.md).
 - [Arrange files, editors and a terminal](../recipes/editor-layout.md).

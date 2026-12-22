@@ -6,17 +6,21 @@ Start with the symptom you see. If an import fails, [check your installed versio
 
 ## Nothing shows, or every pane is collapsed
 
-**You see:** an empty area, and in development `Jali J103: the panes measure 0 pixels high, so every pane is collapsed`.
+If you see `Jali J103` in development, the pane container measures zero pixels high. Inspect the height of `<JaliRoot>` or the element around `<JaliView />` in your browser’s developer tools.
 
-**Why:** Jali fills the box you give it, and the box has no height.
+- **Full window** — Set `height: 100dvh` on the container.
+- **Percentage height** — Set `height: 100%` on the container and give every ancestor up to `html` a height, including `body` and `#root`.
+- **Grid or flex** — Give the cell containing Jali a definite height.
 
-**Fix:** give `<JaliRoot>` (or the element around `<JaliView />`) a height. Any of these works: `height: 100%` with `html`, `body` and `#root` at full height; `100dvh`; or a grid or flex cell that has a height. See the CSS in the [Quickstart](../get-started/quickstart.md) and [Build your own chrome](your-app.md#build-your-own-chrome).
+See the CSS in the [Quickstart](../get-started/quickstart.md) or [Build your own chrome](your-app.md#build-your-own-chrome).
+
+[Inspect a working split in Playground](https://jali.ramizrahman.com/apps/playground/?example=split). Compare the height of `#root` in `app.css` with your own container.
 
 ## "Invalid hook call"
 
-**Why:** the app bundles two copies of React. This happens when Jali is linked from a checkout or a monorepo and finds its own React beside its source.
+Check that hooks run at the top level of a React component or custom hook. If the error appeared after linking a local checkout, check whether Jali and your app resolve React to different copies.
 
-**Fix:** with Vite, add `resolve: { dedupe: ["react", "react-dom"] }`; with webpack, alias `react` and `react-dom` to your app's copy. See [Installation](../get-started/installation.md#linked-or-in-a-monorepo).
+In Vite, add `resolve: { dedupe: ["react", "react-dom"] }`. In webpack, alias both packages to your app’s copies. See [linked installations and monorepos](../get-started/installation.md#linked-or-in-a-monorepo).
 
 ## Jali's styles are missing, or win over mine
 

@@ -5,23 +5,20 @@ summary: Run actions and check the resulting layout without opening a browser.
 
 import test from "../../samples/guides/testing/workspace.test.ts?raw";
 
-Create a test instance, run an action and check the result. You can test layout rules this way without mounting React. The example uses Vitest and runs in the docs test suite.
+Can someone open order 3 beside the list and keep focus in the list? Test both outcomes with `createTestJali`. The Vitest example below runs without mounting React.
+
+[Run a layout check in Playground](/apps/playground/?example=test). Change the expected focus to see the check fail.
 
 ## An instance for tests
 
 <Code code={test} filename="src/orders.test.ts" highlight="7-9" />
 
-`createTestJali` from `jali-layout/testing` is `createJali` with what keeps a test apart from the page and from other tests:
+Each `createTestJali` call gives you an isolated instance and a `location` you can inspect. It uses in-memory storage and URL sync, leaves DOM focus alone and maps `Mod` to ⌘ on every machine.
 
-- **An address in memory** (`location`), through `urlSync`. Jali writes its layout there instead of the browser's address. `search` starts it on a link, to test opening one.
-- **Storage in memory**: saved settings, pane state and dragged sizes never reach `localStorage`.
-- **A size**, 1440 by 900 unless `size` says otherwise. Folding depends on it, and with nothing rendered nothing measures the window. To test another size, make another instance.
-- **No DOM focus moved** into panes after changes. There are no panes in the DOM in these tests.
-- **Keys as on a Mac**, so `Mod` means ⌘ on every machine.
+- To test a shared link, pass its query string as `search`.
+- To test folding, pass `size`. The default is 1440 × 900. Create a fresh instance for each window size.
 
-If your app makes its instance in a function of its own, pass it `testJaliOptions().options`, and read `location` from the same call. If that function adds features, merge them before the test's: `features: [...defaultFeatures(), ...(options.features ?? [])]`.
-
-Kinds belong to the instance, so every test gets its own: nothing about one test affects another.
+If your app has its own factory, call [`testJaliOptions`](/reference/testing#testJaliOptions) once. Pass its `options` to the factory and inspect `location` from that same call. Merge the test features last so the instance uses the in-memory address, as in `features: [...defaultFeatures(), ...(options.features ?? [])]`.
 
 ## Run actions, read state
 

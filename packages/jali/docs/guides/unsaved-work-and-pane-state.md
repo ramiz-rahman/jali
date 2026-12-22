@@ -2,9 +2,13 @@
 
 Keep a draft, warn before discarding it and add a Save command.
 
-Imagine writing a note on a support ticket. You switch tabs, return to the ticket and expect your draft to be there. If you close the pane by mistake, you want a chance to keep editing.
+A ticket editor needs to keep a draft when someone switches tabs and warn them before they close it. These are separate jobs.
 
-Use `usePaneState` for the draft, `useUnsaved` for the warning and `useCommands` for the Save command. [Try the shorter local example](tasks.md#try-a-local-draft) or connect the editor below to your own save function.
+- `usePaneState` holds the draft for the pane.
+- `useUnsaved` tells Jali when closing the pane could discard work.
+- `useCommands` adds a Save command that calls your app’s save function.
+
+[Try a local draft](tasks.md#try-a-local-draft) or connect the editor below to your own save function.
 
 `src/panes/ticket-note.tsx`
 
@@ -76,9 +80,11 @@ export const ticketNote = definePane("ticket-note", {
 });
 ```
 
+[Edit a draft example in Playground](https://jali.ramizrahman.com/apps/playground/?example=draft). Type a sentence and try closing the pane.
+
 ## Report unsaved work
 
-Call `useUnsaved` with a few words about the work while there is some, and anything falsy once it is saved or gone:
+Pass `useUnsaved` a short description while the draft has edits. Clear the warning by passing a falsy value once the draft is saved or discarded.
 
 ```tsx
 import { useUnsaved } from "jali-layout/react";

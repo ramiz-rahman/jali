@@ -8,13 +8,15 @@ import ticket from "../../samples/guides/pane-kinds/ticket.tsx?raw";
 import customer from "../../samples/guides/pane-kinds/customer.tsx?raw";
 import allow from "../../samples/guides/controls/allow.tsx?raw";
 
-Define a [pane kind](/get-started/key-concepts#kind) once for each type of content. For example, one kind might show a list of orders. Another might show a single order by ID. Use `definePane` for each.
+An orders app can show hundreds of orders with two [pane kinds](/get-started/key-concepts#kind). One renders the list. The other renders any order you identify by ID.
 
-This guide builds the kinds for a small orders app. The whole file is at the end.
+Use `definePane` once per kind. [See the complete file](#the-whole-file) or jump to [params](#params), [header controls](#controls-in-the-header) or [loading and errors](#failures-loading-and-titles).
+
+[Edit a note kind in Playground](/apps/playground/?example=notes). Change its title function, then open a second note.
 
 ## What a pane shows
 
-Each pane shows one object, named by a **ref**: a kind and some params. The kind you define makes its refs:
+Calling a kind creates a **ref**, a small object that tells Jali which component to render and what params to pass it.
 
 ```ts
 import { orderKind } from "./panes";
@@ -22,7 +24,7 @@ import { orderKind } from "./panes";
 orderKind({ id: 12 }); // { kind: "order", params: { id: 12 } }
 ```
 
-A ref is plain data, so it fits in a link. Params are text, numbers or `true`/`false`. Your component reads them and loads the object itself: Jali never fetches anything.
+A link can store this ref because its params are strings, numbers or booleans. Your component reads the ID and fetches the order. Keep the order data in your app.
 
 ## The options
 
@@ -81,7 +83,7 @@ By default two refs are the same when all their params match as text, so `{ id: 
 
 More options:
 
-- `holdWhileResizing: true` keeps the content as it is while a divider is dragged, and reflows it once on release. Use it for long lists and grids.
+- `holdWhileResizing: true` keeps the content as it is while a divider is dragged, and reflows it once on release. Use it for long lists and grids. In the development build, the React renderer also holds the content during window and container resizes until the size settles.
 - `inRecent: false` keeps the kind out of Recent. It can also be a function of the params.
 - `follow` says what a following pane of this kind shows when its list selects an object of another kind: `follow: (selected) => ({ symbol: selected.params.symbol })` lets a chart follow a watchlist of quotes. See [Following a list](/learn/following#followers-of-other-kinds).
 - `selects` says, for a list, the kind of the objects it selects: `selects: "quote"` for a watchlist that reports `select(quote(...))`. With no selection yet, the list starts on what its follower of that kind shows. See [Following a list](/learn/following#where-a-list-starts).
