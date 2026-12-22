@@ -25,6 +25,8 @@
     "./start": "./src/start.tsx",
     "./store": "./src/store.ts",
     "./theme": "./src/theme.ts",
+    "./ui/atoms/select.css": "./src/ui/atoms/select.css",
+    "./ui/atoms/select": "./src/ui/atoms/select.tsx",
     "./ui/atoms/states": "./src/ui/atoms/states.tsx",
     "./ui/lib/useFocusWhen": "./src/ui/lib/useFocusWhen.ts",
     "./ui/lib/useListKeys": "./src/ui/lib/useListKeys.ts",
@@ -38,6 +40,7 @@
     "@phosphor-icons/react": "^2.1.10",
     "@tanstack/react-query": "^5.108.6",
     "jali-layout": "workspace:*",
+    "radix-ui": "^1.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sonner": "^2.0.8"
