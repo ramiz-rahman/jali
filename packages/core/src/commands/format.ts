@@ -153,13 +153,12 @@ const PUNCT_LABEL = /* @__PURE__ */ Object.fromEntries(
   /* @__PURE__ */ Object.entries(PUNCT).map(([ch, code]) => [code, ch]),
 );
 
-function keyLabel(key: string, platform: Platform, words: KeyWords) {
-  if (PUNCT_LABEL[key]) return PUNCT_LABEL[key];
-  // A Mac shows symbols for arrows and Enter, and words for Esc and Space.
-  const named =
-    platform === "mac" && GLYPH[key] ? GLYPH[key] : WORD[key] ? words[WORD[key]] : undefined;
-  return named ?? key.replace(/^(Key|Digit)/, "");
-}
+/** A Mac shows symbols for arrows and Enter, and words for Esc and Space. */
+const keyLabel = (key: string, platform: Platform, words: KeyWords): string =>
+  PUNCT_LABEL[key] ||
+  (platform === "mac" && GLYPH[key]) ||
+  (WORD[key] && words[WORD[key]]) ||
+  key.replace(/^(Key|Digit)/, "");
 
 /** "⌥⇧⌘M" on a Mac (Apple's modifier order), "Ctrl+Alt+Shift+M" elsewhere. `words` translates the words. */
 export function formatChord(
