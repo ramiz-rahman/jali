@@ -2,7 +2,7 @@
 
 ## What Jali is
 
-Jali is a layout library for web apps where people work on several things at once. It lays out an app's panes (lists, records, editors) in rows, columns and tabs, and keeps that layout usable on every screen. It ships as one package, `jali`: a framework-free core with no dependencies, rendered by React from `jali/react`.
+Jali is a layout library for web apps where people work on several things at once. It lays out an app's panes (lists, records, editors) in rows, columns and tabs, and keeps that layout usable on every screen. It ships as one package, `jali-layout`: a framework-free core with no dependencies, rendered by React from `jali-layout/react` or without a framework from `jali-layout/vanilla`.
 
 ## Who it is for
 
@@ -23,6 +23,12 @@ Web apps mostly show one view at a time. People work around it with browser tabs
 7. **An app ships only what it uses.** Everything beyond laying out panes (the address, the palette, Settings, renaming, Pop out, curated pages) is a feature the app imports, and a size gate holds each to its budget.
 8. **It fits the app it lives in.** Styles sit in their own cascade layer on `--jali-*` tokens, so an app's CSS or Tailwind theme wins without `!important`. Jali draws no app shell: the app's chrome goes around the panes.
 
+## Three sizes
+
+- **Lite:** a fixed set of panels that resize and fold into tabs.
+- **Compact:** the whole instance, with the app's own controls.
+- **The full root:** headers, dividers, menus and drag and drop, with features such as docks, floating panes and pop-out windows.
+
 ## Two ways to use it
 
 - **A free layout:** the person builds it, from presets or from scratch, opening what they need beside what they have.
@@ -30,10 +36,10 @@ Web apps mostly show one view at a time. People work around it with browser tabs
 
 ## What Jali is not
 
-- Not a window manager: panes tile, they don't float or overlap (one pane can pop out into its own window).
+- Not a window manager: panes tile. A few can float over the others, dock at an edge or pop out into windows of their own, but a screen where most windows overlap needs something else.
 - Not a dashboard grid of fixed tiles.
 - Not a data layer: panes load their own data, through the app's cache.
-- Not tied to one framework at its core, though React is the only adapter today.
+- Not tied to one framework at its core. React has the full adapter; everything else gets `<jali-workspace>`, a small custom element.
 
 ## How it is checked
 
@@ -44,12 +50,11 @@ Web apps mostly show one view at a time. People work around it with browser tabs
 
 ## The examples
 
-Five apps show Jali on real work: Data Studio (a database browser where the person builds the layout), Loan review (a curated page over a queue of applications), Markets (a trading screen with live data), Studio (an audio editor that follows one playhead) and Trips (a map-first trip planner). Each is in `examples/`.
+Six apps show Jali on real work: Data Studio (a database browser where the person builds the layout), Loan review (a curated page over a queue of applications), Markets (a trading screen with live data), Studio (an audio editor that follows one playhead), Trips (a map-first trip planner) and Netrunner (a network lab and course). Each is in `examples/`.
 
 ## Where the details are
 
 - [ARCHITECTURE.md](../ARCHITECTURE.md): how it is built.
 - [DECISIONS.md](DECISIONS.md): every decision, dated, with its reason.
-- [API-REVIEW.md](API-REVIEW.md): the public API as approved before 1.0.
 - [MIGRATION.md](MIGRATION.md): the moves an app made between API versions.
-- [reviews/](reviews): dated reviews and what came of them.
+- Dated reviews are archived out of the tree: `git show 402d6410:docs/reviews/<file>`.
