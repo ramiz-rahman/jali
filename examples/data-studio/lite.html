@@ -5,9 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Launch notes · Jali Lite</title>
     <style>
+      :root {
+        color-scheme: light dark;
+        --jali-accent: light-dark(#126559, #6ec9b6);
+      }
       body {
         margin: 0;
-        background: #eff4f2;
+        background: light-dark(#eff4f2, #0c100f);
       }
       #root {
         height: 100dvh;
@@ -23,14 +27,14 @@
         width: 100%;
         border: 0;
         border-radius: 6px;
-        background: white;
+        background: none;
         text-align: start;
         cursor: pointer;
         color: inherit;
         font: inherit;
       }
       nav button[aria-pressed="true"] {
-        background: #daeee8;
+        background: light-dark(#daeee8, #1d3a34);
       }
       textarea {
         box-sizing: border-box;
@@ -39,13 +43,14 @@
         border: 0;
         padding: 16px;
         resize: none;
+        background: none;
         color: inherit;
         font: inherit;
       }
     </style>
   </head>
   <body>
-    <div id="root"></div>
+    <main id="root"></main>
     <script type="module" src="./src/lite.tsx"></script>
   </body>
 </html>
