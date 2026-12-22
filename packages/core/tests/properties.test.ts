@@ -364,12 +364,16 @@ describe("properties", () => {
             const ids = L.tree.panes(jali.getLayout().root).map((p) => p.id);
             const before = unsized(jali.getLayout());
             const target = ids[k % ids.length]!;
+            const ref = jali.model().pane(target)!.ref;
             if (!jali.actions.close(target).ok) return;
             vi.advanceTimersByTime(500);
             // A close of an object still open elsewhere keeps no undo entry (pruneUndo), and may drop an older one
-            // about the closed pane (a tuck of it), so the stack can shrink: undo then puts back something else.
+            // about the closed pane (a tuck of it), so the stack can shrink: undo then puts back something else, even
+            // an earlier pane that had this one's id.
             const top = storeOf(jali).get().undoStack.at(-1);
-            if (top?.kind !== "close" || !top.closed.some((c) => c.pane.id === target)) return;
+            const mine = (p: { id: string; ref: ObjectRef }) =>
+              p.id === target && encodeRef(p.ref) === encodeRef(ref);
+            if (top?.kind !== "close" || !top.closed.some((c) => mine(c.pane))) return;
             expect(jali.actions.undo().ok).toBe(true);
             vi.advanceTimersByTime(500);
             const after = unsized(jali.getLayout());
@@ -390,6 +394,17 @@ describe("properties", () => {
       {
         ...runs(100),
         examples: [
+          // The second close keeps no entry (its object is open elsewhere), and the entry left is for an earlier pane
+          // that had the same id: undo puts that one back.
+          [
+            0,
+            [
+              ["addTab", 0, 1],
+              ["close", 1],
+              ["openBeside", 0, 0, "bottom", false],
+            ],
+            1,
+          ],
           // Merging into a tucked pane replaces the tuck with a real tab group before the close.
           [
             2,
