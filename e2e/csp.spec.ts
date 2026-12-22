@@ -53,7 +53,10 @@ test.beforeAll(async () => {
     bundle({ ssr: "tooling/strict-csp/server.tsx" }),
   ]);
   const css = client.find((f) => f.fileName.endsWith(".css"))!;
-  files.set("/css/app.css", { contentType: "text/css", body: String(css.source) });
+  // An imported sheet too, which a stylesheet made from script may not name.
+  const more = '@import "./more.css" layer(more);';
+  files.set("/css/app.css", { contentType: "text/css", body: `${more}${css.source}` });
+  files.set("/css/more.css", { contentType: "text/css", body: "button { font-style: italic }" });
   files.set("/app.js", { contentType: "text/javascript", body: client.find((f) => f.code)!.code! });
   files.set("/css/fonts/relative.woff2", { contentType: "font/woff2", body: readFileSync(FONT) });
   // Rendered in Node, where there is no document: a browser that renders to a string takes some of a browser's paths.
@@ -113,7 +116,8 @@ for (const [name, policy] of [
   test(`a popped-out pane keeps its styles and fonts ${name}`, async ({ page }) => {
     await open(page, policy!);
     const inPage = page.getByRole("button", { name: "Press note 1" });
-    const look = (e: Element) => getComputedStyle(e).fontFamily;
+    const look = (e: Element) =>
+      `${getComputedStyle(e).fontStyle} ${getComputedStyle(e).fontFamily}`;
     const usual = await inPage.evaluate(look);
     const opened = page.context().waitForEvent("page", { timeout: 5000 });
     await page.locator('section[data-pane="one"]').hover();
@@ -125,6 +129,7 @@ for (const [name, policy] of [
     const button = popup.getByRole("button", { name: "Press note 1" });
     await expect(button).toBeVisible();
     // The app's own rules, and Jali's for the window.
+    expect(usual).toContain("italic");
     expect(await button.evaluate(look)).toBe(usual);
     await expect(popup.locator("[data-jali]")).toHaveCSS("font-family", /Atkinson Hyperlegible/);
     // The font is beside the stylesheet, and the window's own address is about:blank.
