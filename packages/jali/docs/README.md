@@ -9,12 +9,12 @@ Generated from the docs site by tooling/agent-docs.mjs.
 ## Get started
 
 - [Introduction](get-started/introduction.md): Learn how Jali handles several views on one screen and when a simpler layout will do.
-- [Why Jali](get-started/why-jali.md): Compare layout libraries by how they handle narrow screens, links, keyboard controls and bundle size.
+- [Why Jali](get-started/why-jali.md): Decide whether your app needs an adaptive workspace, a docking layout or a simple splitter.
 - [Installation](get-started/installation.md): Add Jali to an existing React app and configure styles, TypeScript and server rendering.
 - [Quickstart](get-started/quickstart.md): Build a React app that opens notes side by side and remembers the layout in a link.
 - [Key concepts](get-started/key-concepts.md): Learn the words Jali uses for panes, layouts and actions.
 - [Using Jali with coding agents](get-started/coding-agents.md): Give your agent a task, point it to the installed API and check the result in a browser.
-- [Upgrading to 0.3](get-started/upgrading.md): Update to 0.3.1, check a custom adapter and review changes for older apps.
+- [Upgrading Jali](get-started/upgrading.md): Check your installed version, prepare for 0.4.0 and review changes for older apps.
 
 ## Learn
 
@@ -50,15 +50,23 @@ Generated from the docs site by tooling/agent-docs.mjs.
 ## Compare
 
 - [Benchmarks](compare/benchmarks.md): Compare the download size and resize cost of Jali, Dockview, FlexLayout, Golden Layout, React Mosaic and React Resizable Panels.
-- [Jali vs Dockview](compare/dockview.md): Choose between a docking API for an editor and a layout that adapts as people open more records.
-- [Jali vs React Resizable Panels](compare/react-resizable-panels.md): Decide whether two adjustable panels need a splitter, a docking layout or automatic folding.
-- [Jali vs FlexLayout](compare/flexlayout.md): Compare a React docking model with a layout built from typed records and links.
-- [Jali vs Golden Layout](compare/golden-layout.md): Compare mounting components in a browser container with defining React pane kinds.
-- [Jali vs React Mosaic](compare/react-mosaic.md): Compare a tiling tree in React with panes that respond to the available space.
+- [Jali vs Dockview](compare/dockview.md): Compare placing panels around an editor with opening related records that adapt to the available space.
+- [Jali vs React Resizable Panels](compare/react-resizable-panels.md): Compare a draggable split with a layout that keeps editors reachable when they no longer fit side by side.
+- [Jali vs FlexLayout](compare/flexlayout.md): Compare restoring a model of tabsets and borders with reopening a set of records from a link.
+- [Jali vs Golden Layout](compare/golden-layout.md): Compare hosting an editor in a browser container with rendering multiple editors in one React tree.
+- [Jali vs React Mosaic](compare/react-mosaic.md): Compare a tiling tree controlled by React with a layout that folds panes as space runs out.
+
+## Migrate
+
+- [Migration overview](migrate.md): Move one screen at a time. Keep your data and editors, replace the layout, then test how it behaves at different widths.
+- [From Dockview](migrate/dockview.md): Replace addPanel calls with a starting row and open a related document from an existing pane.
+- [From FlexLayout](migrate/flexlayout.md): Replace a model and factory with a row of pane references, then group related editors into tabs.
+- [From Golden Layout](migrate/golden-layout.md): Replace per-container React roots and resize callbacks with one workspace and typed pane parameters.
+- [From React Resizable Panels](migrate/react-resizable-panels.md): Convert a horizontal Group with two panels into a row and decide how it should behave when the panels no longer fit.
 
 ## Reference
 
-- [API overview](reference/overview.md): Start with the first ten names, add common helpers as your app grows, and skip the advanced APIs until you need them.
+- [API overview](reference/overview.md): Build a React layout, look up an option or find the hook for a specific task.
 - [jali-layout](reference/core.md): Create a Jali instance, build layouts and control panes from JavaScript.
 - [jali-layout types](reference/core/types.md): Look up action signatures, return values and the fields of each core type.
 - [jali-layout/react](reference/react.md): Look up React components, props, hooks and return types.
@@ -70,9 +78,9 @@ Generated from the docs site by tooling/agent-docs.mjs.
 
 ## Examples
 
-- [Overview](examples.md): Try six apps in your browser. Each one shows a different way to arrange panes.
+- [Overview](examples.md): Open a working React app or explore how its panes fit together.
 - [Data Studio](examples/data-studio.md): Browse tables, follow related records and compare query results in panes.
-- [Loan review](examples/loan-review.md): Review a mortgage application with the documents and figures side by side.
+- [Loan review](examples/loan-review.md): Review a mortgage application with borrower and property details side by side.
 - [Markets](examples/markets.md): Track shares, bonds and currencies across a set of trading desks.
 - [Studio](examples/studio.md): Follow an audio recording across the transcript, timeline and mixer.
 - [Trips](examples/trips.md): Plan a week in Thailand. Compare hotels and check each day’s route on the map.

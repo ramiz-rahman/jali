@@ -10,6 +10,7 @@ export const GET: APIRoute = ({ site }) => {
     "/get-started/quickstart",
     "/guides/tasks",
     "/compare/benchmarks",
+    "/migrate",
     "/recipes/resizable-panels",
     "/recipes/editor-layout",
     "/recipes/preserve-state",
@@ -31,7 +32,7 @@ export const GET: APIRoute = ({ site }) => {
   const lines = [
     "# Jali",
     "",
-    "> Jali lays out panes in React apps. Panes fold into tabs on narrow screens.",
+    "> Jali is a new layout primitive for React. Panes fold into tabs on narrow screens.",
     "",
     "## Check the version first",
     "",

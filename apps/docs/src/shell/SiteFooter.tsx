@@ -31,6 +31,7 @@ function columns(): { title: string; links: Link[] }[] {
       title: "Project",
       links: [
         { href: REPO_URL, title: "GitHub", external: true },
+        { href: "/migrate", title: "Migration guides" },
         { href: "/compare/benchmarks", title: "Benchmarks" },
         { href: "/recipes/resizable-panels", title: "Recipes" },
         { href: "/examples", title: "Examples" },
