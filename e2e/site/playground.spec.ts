@@ -128,7 +128,9 @@ test("a phone opens on the preview, and code can't take the frame to another pag
 
   await page.setViewportSize({ width: 1440, height: 900 });
   const away: string[] = [];
-  page.on("request", (r) => void (r.url().includes("/examples") && away.push(r.url())));
+  page.on("request", (r) => {
+    if (r.url().includes("/examples")) away.push(r.url());
+  });
   const editor = page.getByRole("textbox", { name: "main.tsx" });
   const write = async (code: string) => {
     await editor.focus();
