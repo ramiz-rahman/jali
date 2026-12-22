@@ -119,9 +119,13 @@ Renaming a pane in place: double-click or F2 on a tab, or on a lone pane's title
 floats(): Feature
 ```
 
-In development, add `floats()` to the features of a free layout and import `jali-layout/floats.css`. Select **Float** on a pane, leaving at least one tile in place. The other panes expand into its slot. Drag **Move** or **Resize**, or focus either button and use the arrows. Hold Shift for one pixel. Press Escape to cancel a drag. Drag **Move** to an edge of the layout or activate **Dock** to return the pane. A tab lifted from a stack returns beside its group.
+Lets people lift a pane out of the tiles and place it over them. Add `floats()` to `features` and import `jali-layout/floats.css` after Jali's other styles.
 
-The layout stores each rectangle. Use `urlSync()` for shared links and Back, or `persistLayout()` for local preferences. Narrow screens show the active floating pane as a sheet. Try [Review desk](https://jali.ramizrahman.com/apps/data-studio/agents.html).
+Each pane's header gets a **Float** button. The other panes take the room it leaves, and at least one pane always stays in the tiles. A floating pane moves by its header and resizes from any side or corner. Escape gives up a drag. To put the pane back, select the button again (now **Dock**), or drag the pane past the edge of the workspace. A pane that came out of a tab group goes back beside its group.
+
+From the keyboard, Tab reaches a **Move** and a **Resize** handle on the floating pane. Both take the arrow keys, 12 pixels at a time, or one with Shift held.
+
+Which panes may float follows `allow.move`, and which may be resized follows `allow.resize`. The rectangles are part of the layout, so `urlSync()` puts them in the link and in Back, and `persistLayout()` keeps them. On a phone, the floating pane opens as a sheet over the pane shown. Try it in [Review desk](https://jali.ramizrahman.com/apps/data-studio/agents.html).
 
 ### popOut
 

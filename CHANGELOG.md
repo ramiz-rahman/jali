@@ -27,7 +27,7 @@ Existing React apps can keep their imports and saved layouts. If you switch to L
 ### Arrange tools around your work
 
 - [Docks](https://jali.ramizrahman.com/learn/docks) keep tools such as an inspector or console along an edge. Import `jali-layout/docks.css` and use `docks()` and `dock()` from `jali-layout/docks`. Docks remember their sizes, share an edge as tabs and can float or pop out. They shrink or float before the main panes fold. Use `jali.docks` to manage them and `jali.on("dock", ...)` to observe changes (#100).
-- `floats()` lets people move and resize panes above the layout, use the keyboard to position them and share their positions in a link. On phones they open as sheets (#143).
+- `floats()` adds a **Float** button to each pane's header. A floating pane sits over the others, moves by its header, resizes from any side and works from the keyboard. Its position is part of the layout, so a link can share it. On phones it opens as a sheet (#143). Import `jali-layout/floats.css`.
 - `popOut()` can open several panes independently, including ordinary browser windows in Firefox and Safari (#144).
 - Set `inset: 0` in `createJali` to remove the outer margin while keeping the gaps between panes. The default follows `gap`. Use `--jali-inset` in CSS.
 - Press **⌘K** then **⌘J** to jump to a pane that needs attention, or call `jali.actions.focusNext({ activity: "needs-you" })` (#147).

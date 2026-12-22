@@ -17,6 +17,7 @@ import type { JaliIcon } from "../icons/types";
 import { shallow, useDerived, useUi } from "../state/select";
 import { useStore } from "../state/context";
 import { ESCAPE, useKeymap, useNoHover } from "../state/ssr";
+import { partOf } from "../features/feature-parts";
 import { useCanPopOut, usePoppedOut } from "./popped";
 import { paneActionsOf, popOutItem, type PaneActionId } from "./actions";
 import { ICON } from "../icons/sized";
@@ -184,6 +185,7 @@ export function HeaderActions({ narrow }: { narrow: NarrowLevel }) {
   const store = useStore();
   const { pane: t, keys } = store.messages;
   const { actions } = store;
+  const FloatControls = partOf(store.env, "floatControls");
   const popped = usePoppedOut(store, id).out;
   const pop = useCanPopOut(store);
   // Key labels as the server printed them until hydration, then the reader's own.
@@ -276,6 +278,7 @@ export function HeaderActions({ narrow }: { narrow: NarrowLevel }) {
       style={style}
       onKeyDown={toolbar.onKeyDown}
     >
+      {FloatControls ? <FloatControls pane={id} /> : null}
       {all}
     </div>
   );
