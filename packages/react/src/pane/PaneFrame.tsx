@@ -27,7 +27,7 @@ import type { NarrowLevel } from "./header-width";
 import { useWorkspaceLabel } from "../a11y/landmark";
 import { isMenuKey, menuAt, useMenu } from "../a11y/Menu";
 import { panelId, tabId, titleId } from "../dom/ids";
-import { cx, flag, ownStyle, paintRect } from "../dom/attrs";
+import { cx, flag, paintRect } from "../dom/attrs";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { play } from "../workspace/motion";
 
@@ -104,7 +104,6 @@ function useGrow(frame: Frame, full: boolean, liveRects: LiveRects | null) {
     (node: HTMLElement | null) => {
       const prev = el.current;
       el.current = node;
-      ownStyle(node);
       if (!liveRects) return;
       if (node) liveRects.els.set(id, node);
       else if (prev && liveRects.els.get(id) === prev) {

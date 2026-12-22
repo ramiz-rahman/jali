@@ -3,7 +3,6 @@
  * height the top one takes, and whether the on-screen keyboard is up (then the focused pane shows alone, so a field
  * in the lower pane isn't under the keyboard).
  */
-import { ownStyle } from "../dom/attrs";
 import {
   paneDomId,
   stackSplit,
@@ -87,7 +86,6 @@ export function StackDivider({
   const now = Math.round(shown * 100);
   return (
     <div
-      ref={ownStyle}
       className="jali-stack-divider"
       role="separator"
       aria-orientation="horizontal"
@@ -124,7 +122,6 @@ export function FoldLine({
   const at = hinge.start + hinge.size / 2 - (row ? origin.left : origin.top);
   return (
     <div
-      ref={ownStyle}
       className="jali-fold-line"
       aria-hidden
       style={

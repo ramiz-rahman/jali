@@ -14,7 +14,6 @@ import {
   type PaneNode,
 } from "@jali/core/adapter";
 import {
-  useCallback,
   memo,
   useState,
   useEffect,
@@ -28,7 +27,7 @@ import {
 import { createPortal } from "react-dom";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { paneHydration, useHydrated } from "../state/ssr";
-import { cx, flag, listen, ownStyle } from "../dom/attrs";
+import { cx, flag, listen } from "../dom/attrs";
 import { partOf } from "../features/feature-parts";
 import { PaneBody } from "../pane/PaneBody";
 import { createHostEl, focusOnEnter } from "../pane/content";
@@ -315,13 +314,6 @@ const DockPane = /* @__PURE__ */ memo(function DockPane({
     if (pres.place === "out" && !out) store.env.docks?.returnFromPopOut(store, node.id);
   }, [store, node.id, pres.place, out]);
   const inertRef = useInert(dockInert(pres, out));
-  const frameRef = useCallback(
-    (el: HTMLElement | null) => {
-      ownStyle(el);
-      inertRef(el);
-    },
-    [inertRef],
-  );
 
   const onDragStart = pres.floatRect
     ? (e: PointerEvent<HTMLDivElement>) => startFloatDrag(store, node.id, pres.floatRect!, e)
@@ -338,7 +330,7 @@ const DockPane = /* @__PURE__ */ memo(function DockPane({
 
   return (
     <aside
-      ref={frameRef}
+      ref={inertRef}
       id={paneDomId(store.dom.id, node.id)}
       className={dockClass(focused, pres.zoomed, pres.full)}
       role={pres.place === "sheet" ? "dialog" : "complementary"}
@@ -893,7 +885,6 @@ export function DockFrame({ children }: { children: ReactNode }) {
   const sheet = m.docks?.sheet?.id;
   useIsomorphicLayoutEffect(() => {
     const content = contentRef.current!;
-    ownStyle(content);
     if (sheet) enterSheet(store, sheet);
     content.inert = covered || !!sheet;
   }, [store, sheet, covered]);
