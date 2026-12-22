@@ -75,7 +75,7 @@ We ran `pnpm size` on 22 December 2026 at revision `90ac8a07`. It minifies produ
 
 ### Does it work with server rendering and Next.js?
 
-Yes. In Next.js, create the workspace in a client component. Wrap it in `<ClientOnly>` to wait for the browser to measure the available space. To include pane content in the server HTML, [give the first render matching inputs on both sides](installation.md#server-rendering-next-astro-remix).
+Yes. Installation has [a complete Next.js page](installation.md#nextjs-app-router). Elsewhere, wrap the workspace in `<ClientOnly>` to wait for the browser to measure the available space. To include pane content in the server HTML, [give the first render matching inputs on both sides](installation.md#server-rendering-next-astro-remix).
 
 ### Does it work with Vue, Svelte or Solid?
 

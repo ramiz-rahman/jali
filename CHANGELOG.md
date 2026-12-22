@@ -56,6 +56,7 @@ Existing React apps can keep their imports and saved layouts. If you switch to L
 ### Next.js and strict content policies
 
 - `useCreateJali` keeps the workspace while React hides it. Next.js hides the routes people leave, and the workspace no longer stops answering when they come back.
+- `routerLocation()` waits for `<JaliRoot>` to mount before it writes to your router. An instance made in a component no longer navigates during a render.
 - A server-rendered workspace works under `style-src 'self'`. Dividers no longer cover the panes when the policy drops the HTML's `style` attributes.
 - Popped-out windows keep the page's styles under such a policy, and fonts and images named relative to a stylesheet load there.
 

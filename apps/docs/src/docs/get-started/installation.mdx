@@ -5,6 +5,7 @@ summary: Add Jali to an existing React app and configure styles, TypeScript and 
 
 import panes from "../../samples/get-started/installation/panes.tsx?raw";
 import page from "../../samples/get-started/installation/page.tsx?raw";
+import nextLocation from "../../samples/get-started/installation/use-next-location.ts?raw";
 
 ## Install
 
@@ -57,11 +58,15 @@ The [Quickstart](/get-started/quickstart) builds this app step by step.
 
 ## Next.js (App Router)
 
-`jali-layout/react` starts with `"use client"`, so its components render inside your server components. The instance itself holds functions, so it can't cross from a server component to a client one. Make it in a client component:
+Make the workspace in a client component. It holds functions, so a server component can't pass it down:
 
 <Code code={panes} filename="app/notes/panes.tsx" />
 
-Then render that component from a page. Pass it the request's search, so the server renders the layout a link names:
+Next.js manages the address, so `urlSync()` takes its location from this hook. A `<Link>` to a saved layout opens it, and opening a pane adds a history entry without a request to your server:
+
+<Code code={nextLocation} filename="app/notes/use-next-location.ts" />
+
+Render it from a page, inside `<Suspense>`. Next.js requires that around a component that reads the address, with or without Cache Components:
 
 <Code code={page} filename="app/notes/page.tsx" />
 
@@ -72,30 +77,30 @@ import "./globals.css"; // starts with @layer base, jali;
 import "jali-layout/styles.css";
 ```
 
-- **One instance per render tree.** `useCreateJali(() => createJali(...))` (from `jali-layout/react`) makes one per request on the server and one per page in the browser, survives React Strict Mode's development remount, and calls `jali.destroy()` when the component really unmounts. A module-level instance in a client file would be shared by every request the server handles.
-- **Leaving the route.** `<JaliRoot>` stops the instance's listeners when it unmounts. If you manage the instance with `useState(() => createJali(...))` yourself, don't call `jali.destroy()` directly in an effect's cleanup: in development, Strict Mode runs each cleanup once at mount, and a destroyed instance refuses every call after.
+- **One instance per render tree.** `useCreateJali()` makes one per request on the server and one per page in the browser. A module-level instance in a client file would be shared by every request the server handles.
+- **Leaving the route.** `useCreateJali()` keeps the instance while Next.js hides the route, and destroys it once the component is really gone. Don't call `jali.destroy()` in an effect's cleanup yourself: React runs cleanups when it hides a component too, and in development when it mounts one.
+- **What the server sends.** Next.js prerenders this page, so its HTML holds the `<Suspense>` fallback and the panes appear in the browser. A page rendered for each request has the panes in its HTML too, laid out for `size`.
 
 ## Server rendering (Next, Astro, Remix)
 
 On a page a server renders, Jali mounts in the browser: wrap `<JaliRoot>` in `<ClientOnly>` from `jali-layout/react`. Jali measures its box to fit its panes (how many fit side by side, which fold into tabs), and a server has no box to measure. The rest of your page is in the server's HTML as usual, and the workspace appears once the page has hydrated.
 
 ```tsx nocheck
-import { ClientOnly, JaliRoot, useHydrated } from "jali-layout/react";
+import { ClientOnly, JaliRoot } from "jali-layout/react";
 
 export function Notes({ jali }: { jali: Jali }) {
   return (
-    <>
-      {/* The workspace's room until it mounts, so nothing below it jumps. */}
-      {useHydrated() ? null : <div style={{ height: 600 }} />}
+    // The box has its height from the start, so nothing below it jumps.
+    <div style={{ height: 600 }}>
       <ClientOnly>
         <JaliRoot jali={jali} />
       </ClientOnly>
-    </>
+    </div>
   );
 }
 ```
 
-`useHydrated()` is `false` on the server and while the page hydrates, then `true`: use it for anything else that must render the same on both sides. In Next.js, the component that makes the instance is a client component (above); in Astro it is a React island (`client:load`); in Remix and React Router's framework mode, any route component.
+`useHydrated()` is `false` on the server and while the page hydrates, then `true`: use it for anything else that must render the same on both sides. In Next.js, use the client component above. In Astro it is a React island (`client:load`); in Remix and React Router's framework mode, any route component.
 
 ### Rendering the workspace on the server too
 

@@ -117,7 +117,9 @@ interface LocationPort {
 
 Pass the router's location to `urlSync` when you call `createJali`, so the first render already shows the linked layout.
 
-> **Warning: Check these against your router's version.** The adapters below are written against each router's public API (React Router 7, TanStack Router 1, Next.js App Router), but this site doesn't install those routers, so their code is not compiled here. Check them against the version you use.
+An instance made in a component is made during a render, when no router may navigate. `routerLocation()` waits until `<JaliRoot>` has mounted to write the address.
+
+> **Warning: Check these against your router's version.** The Next.js hook is tested with Next.js 16. The React Router 7 and TanStack Router 1 adapters are written against their public APIs and are not compiled here.
 
 ### React Router
 
@@ -171,48 +173,48 @@ If a route validates its search params, let unknown keys through: Jali's keys (`
 
 ### Next.js App Router
 
-In a client component, bridge `useSearchParams()` and `useRouter()` into `routerLocation()` by keeping a ref to the latest search string and notifying listeners when it changes:
+Next.js follows the browser's own `pushState` and `replaceState`, so a layout change needs no request to your server. This hook gives `urlSync()` the address as Next.js has it:
 
-```tsx nocheck
+`use-next-location.ts`
+
+```tsx
 "use client";
-import { useEffect, useRef } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { createJali } from "jali-layout";
-import { JaliRoot, useCreateJali } from "jali-layout/react";
-import { routerLocation, urlSync } from "jali-layout/url";
+// app/notes/use-next-location.ts
+import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { routerLocation } from "jali-layout/url";
 
-export function Workspace() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const search = searchParams.toString() ? `?${searchParams.toString()}` : "";
-  const searchRef = useRef(search);
-  const listeners = useRef(new Set<() => void>());
-
-  useEffect(() => {
-    searchRef.current = search;
-    for (const fn of listeners.current) fn();
-  }, [search]);
-
-  const jali = useCreateJali(() => {
+/** The address as Next.js has it, for `urlSync({ location })`: a link changes the layout, and the layout the address. */
+export function useNextLocation() {
+  const params = useSearchParams();
+  const search = params.size ? `?${params}` : "";
+  const [{ address, location }] = useState(() => {
+    const address = { search, changed: () => {} };
     const location = routerLocation({
-      search: () => searchRef.current,
-      navigate: (next, replace) => {
-        const to = `${pathname}${next}`;
-        if (replace) router.replace(to, { scroll: false });
-        else router.push(to, { scroll: false });
+      search: () => address.search,
+      navigate(next, replace) {
+        address.search = next;
+        // Next.js follows the browser's own history calls, and makes no request for them.
+        const url = window.location.pathname + next + window.location.hash;
+        if (replace) window.history.replaceState(null, "", url);
+        else window.history.pushState(null, "", url);
       },
-      listen: (fn) => {
-        listeners.current.add(fn);
-        return () => void listeners.current.delete(fn);
+      listen(changed) {
+        address.changed = changed;
+        return () => void (address.changed = () => {});
       },
     });
-    return createJali({ panes, presets, features: [urlSync({ location })] });
+    return { address, location };
   });
-
-  return <JaliRoot jali={jali} />;
+  useEffect(() => {
+    address.search = search;
+    address.changed();
+  }, [address, search]);
+  return location;
 }
 ```
+
+Call it in the client component that makes the instance, and pass what it returns: `urlSync({ location })`. That component needs `<Suspense>` around it. [Installation](../get-started/installation.md#nextjs-app-router) has the whole page.
 
 ## In tests and dialogs
 
