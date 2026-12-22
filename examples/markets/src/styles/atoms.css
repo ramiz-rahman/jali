@@ -35,6 +35,8 @@
     outline-offset: 1px;
   }
   .select-caret {
+    width: 12px;
+    height: 12px;
     color: var(--jali-text-subtle);
   }
   .select-content {
@@ -81,6 +83,10 @@
   }
   .select-item[data-state="checked"] {
     font-weight: 600;
+  }
+  .select-check svg {
+    width: 13px;
+    height: 13px;
   }
   .select-check {
     display: grid;
