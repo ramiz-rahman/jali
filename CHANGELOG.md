@@ -26,7 +26,7 @@ Existing React apps can keep their imports and saved layouts. If you switch to L
 
 ### Arrange tools around your work
 
-- [Docks](https://jali.ramizrahman.com/learn/docks) keep tools such as an inspector or console along an edge. Import `jali-layout/docks.css` and use `docks()` and `dock()` from `jali-layout/docks`. Docks remember their sizes, share an edge as tabs and can float or pop out. They shrink or float before the main panes fold. Use `jali.docks` to manage them and `jali.on("dock", ...)` to observe changes (#100).
+- [Docks](https://jali.ramizrahman.com/learn/docks) keep tools such as an inspector or console along an edge. Import `jali-layout/docks.css` and use `docks()` and `dock()` from `jali-layout/docks`. Docks remember their sizes, share an edge as tabs and can float or pop out. They shrink or float before the main panes fold. `useDock(id)` keeps a button of your own up to date. Use `jali.docks` to manage them and `jali.on("dock", ...)` to observe changes (#100).
 - `floats()` adds a **Float** button to each pane's header. A floating pane sits over the others, moves by its header, resizes from any side and works from the keyboard. Its position is part of the layout, so a link can share it. On phones it opens as a sheet (#143). Import `jali-layout/floats.css`.
 - `popOut()` can open several panes independently, including ordinary browser windows in Firefox and Safari (#144).
 - Set `inset: 0` in `createJali` to remove the outer margin while keeping the gaps between panes. The default follows `gap`. Use `--jali-inset` in CSS.
@@ -62,6 +62,7 @@ Existing React apps can keep their imports and saved layouts. If you switch to L
 
 ### Layout and history fixes
 
+- A server-rendered workspace without a `size` hydrates on a phone. It used to render for the phone's size at once, which didn't match the server's HTML.
 - Initial layouts and Lite keep their starting panes even when the count exceeds the default `paneCap` of eight. An explicit or saved cap takes precedence. Changing the cap applies immediately (#204).
 - Opening or replacing a layout respects the active tab. F6 can leave a maximised pane. Back and Forward work after startup and paired router writes.
 - Opening a list's row on a phone goes to its following detail. It used to stay on the list, and a second tap turned **Following** into **Kept**. With `noRoom: "fold"`, opening a link never leaves the source.

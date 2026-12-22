@@ -48,8 +48,11 @@ export function applyTokens(
   root.style.setProperty("--jali-switcher-h", `${SWITCHER_H}px`);
 }
 
+/** The room a server renders for, where there is no window to ask. */
+export const SERVER_AREA = { width: 1200, height: 700 };
+
 /** First guess at the instance before the ResizeObserver measures it: the window minus the root's inset. */
 export const initialArea = (inset = GAP) =>
   typeof window === "undefined"
-    ? { width: 1200, height: 700 }
+    ? SERVER_AREA
     : { width: window.innerWidth - inset * 2, height: window.innerHeight - inset * 2 };
