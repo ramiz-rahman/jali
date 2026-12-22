@@ -931,7 +931,7 @@ What an instance holds that an app reads, read-only. Read it with `jali.get()` o
 
 - **`presetId`** (`string | undefined`, required): The preset last chosen; "Reset layout" rebuilds it.
 
-- **`selection`** (`Record<NodeId, Selection<R>>`, required): Each list pane's selected item.
+- **`selection`** (`Record<NodeId, Selection<R>>`, required): What each list has selected, by the list's pane id: `s.selection.orders?.ref` is the item, and `inResults` is `false` while a filter hides it (`Selection`).
 
 - **`settings`** (`Settings`, required): The person's settings.
 
