@@ -11,7 +11,10 @@ import { download, readLink, share } from "./project";
 import runtime from "virtual:preview";
 
 const slot = (id: string) => pane({ kind: "panel", params: {} }, { id });
-const layout = row(tabs(slot("code"), slot("css")), slot("preview"));
+const editors = tabs(slot("code"), slot("css"));
+// On a phone everything folds into one group, which shows its first pane: the running example, then its code.
+const phone = window.matchMedia("(max-width: 640px)").matches;
+const layout = phone ? row(slot("preview"), editors) : row(editors, slot("preview"));
 
 // Only the constant runtime is executable markup. Source is escaped JSON, compiled
 // inside a fresh sandbox with no access to the site's cookies, storage or DOM.

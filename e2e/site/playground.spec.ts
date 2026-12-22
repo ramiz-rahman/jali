@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test("every playground example runs with the bundled release", async ({ page }) => {
@@ -111,6 +112,35 @@ test("edit, share for review, run and reset", async ({ page }) => {
   const download = shared.waitForEvent("download");
   await shared.getByRole("button", { name: "Download ZIP" }).click();
   expect((await download).suggestedFilename()).toBe("jali-playground.zip");
+  // A ZIP keeps its file names as text.
+  const zip = readFileSync(await (await download).path(), "latin1");
+  for (const file of ["src/main.tsx", "package.json", "tsconfig.json"]) expect(zip).toContain(file);
+});
+
+test("a phone opens on the preview, and code can't take the frame to another page", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/apps/playground/");
+  const preview = page.frameLocator("iframe");
+  await expect(page.getByRole("tab", { name: "Preview", selected: true })).toBeVisible();
+  await expect(preview.getByText("Open note 2")).toBeVisible();
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const away: string[] = [];
+  page.on("request", (r) => void (r.url().includes("/examples") && away.push(r.url())));
+  const editor = page.getByRole("textbox", { name: "main.tsx" });
+  const write = async (code: string) => {
+    await editor.focus();
+    await editor.press("ControlOrMeta+a");
+    await page.keyboard.insertText(code);
+  };
+  const { origin } = new URL(page.url());
+  await write(`document.body.textContent = "Leaving"; location.href = "${origin}/examples";`);
+  await page.waitForTimeout(1500);
+  expect(away).toEqual([]);
+  await write('document.body.textContent = "Back ✓";');
+  await expect(preview.locator("body")).toHaveText("Back ✓");
 });
 
 test("the divider resizes the preview and the files become tabs on a phone", async ({ page }) => {
