@@ -2,8 +2,10 @@ import { expect, test } from "@playwright/test";
 
 test("the introduction offers a path for each reader", async ({ page }) => {
   await page.goto("/");
+  // The words people search for, in the title and at the top of the page.
+  await expect(page).toHaveTitle("Jali: Resizable panes for React apps");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "A new layout primitive for React",
+    "Resizable panes for React apps",
   );
   await page.goto("/get-started/introduction");
   const links = page.locator(".article .cards").first().getByRole("link");
