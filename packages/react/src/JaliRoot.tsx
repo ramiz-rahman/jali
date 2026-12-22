@@ -41,9 +41,10 @@ import { PartsContext, type JaliParts } from "./ui/parts";
 import { partOf } from "./features/feature-parts";
 import { Panes } from "./workspace/Panes";
 import { PAGE_PARTS } from "./page/contract";
-import { listen } from "./dom/attrs";
+import { listen, ownStyle } from "./dom/attrs";
 import { overlaysDomId } from "./a11y/ModalDialog";
 import { LabelContext } from "./a11y/landmark";
+import { useIsomorphicLayoutEffect } from "./layout-effect";
 
 // Development checks test the literal, so a production build drops them and their messages (dev.ts).
 declare const process: { env: { NODE_ENV?: string } };
@@ -102,6 +103,10 @@ function Root({
 }: Omit<JaliRootProps, "jali" | "icons" | "parts"> & { "data-theme"?: string }) {
   const store = useStore();
   useEffect(() => store.start(), [store]);
+  useIsomorphicLayoutEffect(() => {
+    ownStyle(store.dom.root());
+    ownStyle(store.dom.layer());
+  }, [store]);
   const host = useFullScreenPane(store);
   const inside = (layer: ReactNode) => (host ? createPortal(layer, host) : layer);
   // The spacing the layout measures with, as --jali-gap and --jali-inset, so styles that read them agree with it.
@@ -159,6 +164,7 @@ function Root({
         ? null
         : inside(
             <div
+              ref={ownStyle}
               data-jali-overlays=""
               id={overlaysDomId(store.dom.id)}
               dir={dir}

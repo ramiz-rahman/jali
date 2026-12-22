@@ -22,7 +22,7 @@ import {
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { useUi } from "../state/select";
 import { useStore } from "../state/context";
-import { listen } from "../dom/attrs";
+import { listen, ownStyle } from "../dom/attrs";
 import { STRIP_VIEWPORT } from "../dom/port";
 
 type Store = ReturnType<typeof useStore>;
@@ -148,9 +148,16 @@ export function Strip({
     height: s.rect.height,
   };
   return (
-    <div className="jali-strip" data-strip={s.id} data-zoomed={zoomed || undefined} style={box}>
+    <div
+      ref={ownStyle}
+      className="jali-strip"
+      data-strip={s.id}
+      data-zoomed={zoomed || undefined}
+      style={box}
+    >
       <div ref={view} className={STRIP_VIEWPORT} data-strip-viewport={s.id}>
         <div
+          ref={ownStyle}
           className="jali-strip-content"
           dir={rtl ? "rtl" : undefined}
           style={{

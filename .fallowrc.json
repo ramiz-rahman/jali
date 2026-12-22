@@ -13,6 +13,8 @@
     "tooling/compare/samples/*.jsx",
     // Bombadil loads its spec by path (tooling/bombadil.mjs).
     "tooling/bombadil/*.spec.ts",
+    // Bundled by e2e/csp.spec.ts: what it renders in Node, and what it hydrates in the browser.
+    "tooling/strict-csp/{server,client}.tsx",
     // Launch notes is the standalone Lite page (lite.html) and the Lite size fixture.
     "examples/data-studio/src/lite.tsx",
     "examples/data-studio/src/vanilla.ts",
