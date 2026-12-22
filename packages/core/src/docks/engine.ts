@@ -445,19 +445,27 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     x.m.visible[0] ??
     x.m.panes[0]?.id;
 
-  const closeView = (x: Snapshot, id: NodeId, docks: DocksState) => {
-    const view: Partial<UiState["view"]> = {};
-    let focus: NodeId | undefined;
+  /** Focus off a dock that leaves the page, if it had it: back to the pane the person was in before the dock took focus
+   *  (opening a dock sets `focused` only, so the history still starts with it), as closing a layout pane does; else the
+   *  first on screen. */
+  const focusOff = (x: Snapshot, id: NodeId, docks: DocksState): Partial<UiState["view"]> => {
     const sheet = x.m.docks?.sheet;
-    if ((sheet ? sheet.id : x.s.view.focused) === id) {
-      // Back to the pane the person was in before the dock took focus (opening a dock sets `focused` only, so the
-      // history still starts with it), as closing a layout pane does; else the first on screen.
-      focus =
-        (sheet ? resolveFor({ ...x.s, docks }, x.env).sheet?.id : undefined) ?? priorPane(x, id);
-      view.focused = focus;
-    }
-    if (x.s.view.zoomed === id) view.zoomed = undefined;
-    return { view: Object.keys(view).length ? view : undefined, focus };
+    if ((sheet ? sheet.id : x.s.view.focused) !== id) return {};
+    const under = sheet ? resolveFor({ ...x.s, docks }, x.env).sheet?.id : undefined;
+    return { focused: under ?? priorPane(x, id) };
+  };
+
+  /** A dock leaves the page, closed or popped out: focus and maximise move off it. */
+  const leave = (x: Snapshot, id: NodeId, docks: DocksState, msg: string): Change => {
+    const view = {
+      ...focusOff(x, id, docks),
+      ...(x.s.view.zoomed === id ? { zoomed: undefined } : {}),
+    };
+    return dockChange(x, id, docks, {
+      msg,
+      ...(Object.keys(view).length ? { view } : {}),
+      ...(view.focused ? { focus: view.focused } : {}),
+    });
   };
 
   const closeStep = (x: Snapshot, id: NodeId): Outcome => {
@@ -469,12 +477,7 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
       ...all,
       byId: { ...all.byId, [id]: { ...all.byId[id]!, open: false, poppedOut: false } },
     };
-    const { view, focus } = closeView(x, id, docks);
-    return dockChange(x, id, docks, {
-      msg: `${dockTitle(x.env, x.s, def)} closed`,
-      ...(view ? { view } : {}),
-      ...(focus ? { focus } : {}),
-    });
+    return leave(x, id, docks, `${dockTitle(x.env, x.s, def)} closed`);
   };
 
   let generation = 0;
@@ -489,24 +492,20 @@ export function createDocksEngine(defs: readonly DockDefinition[]): DocksEngine 
     return next;
   };
 
-  const poppedOutStep = (x: Snapshot, id: NodeId): Outcome =>
-    patchDef(
-      x,
-      id,
-      (_def, cur, all) => {
-        if (cur.open && cur.poppedOut) return null;
-        const seq = all.seq + 1;
-        return {
-          ...all,
-          byId: { ...all.byId, [id]: { ...cur, open: true, poppedOut: true, order: seq } },
-          seq,
-        };
-      },
-      (def) => ({
-        msg: `${dockTitle(x.env, x.s, def)} popped out`,
-        ...(x.s.view.zoomed === id ? { view: { zoomed: undefined } } : {}),
-      }),
-    );
+  const poppedOutStep = (x: Snapshot, id: NodeId): Outcome => {
+    const def = byDef.get(id);
+    if (!def) return refuse("not-found");
+    const all = docksOf(x.s);
+    const cur = all.byId[id]!;
+    if (cur.open && cur.poppedOut) return null;
+    const seq = all.seq + 1;
+    const docks = {
+      ...all,
+      byId: { ...all.byId, [id]: { ...cur, open: true, poppedOut: true, order: seq } },
+      seq,
+    };
+    return leave(x, id, docks, `${dockTitle(x.env, x.s, def)} popped out`);
+  };
 
   const edgeExtra = (s: UiState, env: Env, edge: DockEdge): number =>
     s.page && pageChromeOf(s, env).sides[edge] ? env.spacing.inset : 0;
