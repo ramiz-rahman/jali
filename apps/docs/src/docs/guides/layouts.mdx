@@ -75,6 +75,18 @@ Jali lists presets in ⌘K. If you want them in your top bar too, read them from
 
 ### Save a person's layout
 
+To remember the layout on the device, add `persistLayout()`. It survives a reload, and each preset comes back as the person left it:
+
+```ts
+import { createJali } from "jali-layout";
+import { persistLayout } from "jali-layout/persist";
+import { panes, presets } from "./app";
+
+export const jali = createJali({ panes, presets, features: [persistLayout()] });
+```
+
+**Reset layout** still goes back to the preset's own design. [Save and share a dashboard](/recipes/save-dashboard) is a complete example.
+
 To keep each person's layout on your server, save it when it changes and give it back when you make the instance:
 
 ```ts
@@ -104,13 +116,13 @@ jali.on("layout", ({ layout, source }) => {
 
 ### Keep each preset as it was left
 
-By default, choosing a preset builds its layout afresh, so a person who rearranges one preset, moves to another and comes back finds their changes gone. To bring each preset back as it was left, keep its layout as it changes and give it back with `saved`:
+By default, choosing a preset builds its layout afresh, so a person who rearranges one preset, moves to another and comes back finds their changes gone. [`persistLayout()`](/reference/features#persistLayout) brings each one back on this device. To keep them somewhere of your own, save the layout as it changes and give it back with `saved`:
 
 ```ts
 import { createJali, type LayoutInput } from "jali-layout";
 import { presets } from "./presets";
 
-const left = new Map<string, LayoutInput>(); // or localStorage, or your server
+const left = new Map<string, LayoutInput>(); // or your server
 const jali = createJali({
   panes,
   presets: presets.map((p) => ({ ...p, saved: () => left.get(p.id) })),
