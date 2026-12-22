@@ -3,6 +3,7 @@ title: Keep the layout in the URL
 summary: Share a layout in a link and make Back and Forward work with your router.
 ---
 
+import nextLocation from "../../samples/get-started/installation/use-next-location.ts?raw";
 import urlSync from "../../samples/guides/url/url-sync.ts?raw";
 
 Use `urlSync()` to let someone copy a link to the open panes and step through layout changes with Back and Forward. To [remember a layout on this device](/guides/tasks#save-a-layout-or-a-draft) without changing the URL, use `persistLayout()`.
@@ -99,8 +100,10 @@ interface LocationPort {
 
 Pass the router's location to `urlSync` when you call `createJali`, so the first render already shows the linked layout.
 
+An instance made in a component is made during a render, when no router may navigate. `routerLocation()` waits until `<JaliRoot>` has mounted to write the address.
+
 <Callout type="warning" title="Check these against your router's version">
-The adapters below are written against each router's public API (React Router 7, TanStack Router 1, Next.js App Router), but this site doesn't install those routers, so their code is not compiled here. Check them against the version you use.
+The Next.js hook is tested with Next.js 16. The React Router 7 and TanStack Router 1 adapters are written against their public APIs and are not compiled here.
 </Callout>
 
 ### React Router
@@ -155,48 +158,11 @@ If a route validates its search params, let unknown keys through: Jali's keys (`
 
 ### Next.js App Router
 
-In a client component, bridge `useSearchParams()` and `useRouter()` into `routerLocation()` by keeping a ref to the latest search string and notifying listeners when it changes:
+Next.js follows the browser's own `pushState` and `replaceState`, so a layout change needs no request to your server. This hook gives `urlSync()` the address as Next.js has it:
 
-```tsx nocheck
-"use client";
-import { useEffect, useRef } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { createJali } from "jali-layout";
-import { JaliRoot, useCreateJali } from "jali-layout/react";
-import { routerLocation, urlSync } from "jali-layout/url";
+<Code code={nextLocation} filename="use-next-location.ts" />
 
-export function Workspace() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const search = searchParams.toString() ? `?${searchParams.toString()}` : "";
-  const searchRef = useRef(search);
-  const listeners = useRef(new Set<() => void>());
-
-  useEffect(() => {
-    searchRef.current = search;
-    for (const fn of listeners.current) fn();
-  }, [search]);
-
-  const jali = useCreateJali(() => {
-    const location = routerLocation({
-      search: () => searchRef.current,
-      navigate: (next, replace) => {
-        const to = `${pathname}${next}`;
-        if (replace) router.replace(to, { scroll: false });
-        else router.push(to, { scroll: false });
-      },
-      listen: (fn) => {
-        listeners.current.add(fn);
-        return () => void listeners.current.delete(fn);
-      },
-    });
-    return createJali({ panes, presets, features: [urlSync({ location })] });
-  });
-
-  return <JaliRoot jali={jali} />;
-}
-```
+Call it in the client component that makes the instance, and pass what it returns: `urlSync({ location })`. That component needs `<Suspense>` around it. [Installation](/get-started/installation#nextjs-app-router) has the whole page.
 
 ## In tests and dialogs
 
