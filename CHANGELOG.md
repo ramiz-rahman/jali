@@ -6,67 +6,71 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
-### New
+Jali now supports three ways to build a React layout. Start with a fixed split, add your own controls or let people arrange a full set of tools around their work.
 
-- **API overview and tiering** (`/reference/overview`): groups exports into the first ten names to learn first, common additions, and advanced/adapter sections marked across the core and React references (#204).
-- **On-demand layout benchmarks in CI** (`.github/workflows/compare.yml`): runs `tooling/compare/measure.mjs` across all six libraries (Jali, Dockview, FlexLayout, Golden Layout, React Mosaic and React Resizable Panels) on `workflow_dispatch` and on pull requests touching `tooling/compare`, writes a Markdown summary table to the job summary, and uploads `results.json` as the `compare-results` artifact (#204).
+[Try the playground](https://jali.ramizrahman.com/apps/playground/) · [Explore six apps](https://jali.ramizrahman.com/examples) · [Read the quickstart](https://jali.ramizrahman.com/get-started/quickstart)
 
-- `defineWorkspaceElement()` (`jali-layout/vanilla`) registers `<jali-workspace>` as an SSR-safe Web Component over `mountWorkspace`, with `jali`, `renderPane` and `toolbar-label` / `toolbarLabel` for plain HTML, Vue, Angular, Svelte and Lit apps (#204).
-- **Shadow DOM support (#204)**: `<JaliRoot>`, Jali Lite, keyboard shortcuts (`scope: "page"` and `scope: "local"`), focus management, modals, context menus, `aria-labelledby`, and `:host` theme tokens work inside open shadow roots.
+### Choose a React layout
 
-- `floats()` adds movable and resizable layout panes with keyboard controls, phone sheets and shareable positions (#143).
+| If you need                                         | Start with                               | What you get                                                                                               |
+| --------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| A fixed set of panels                               | `LiteRoot` from `jali-layout/lite`       | Resizable splits, folding tabs, keyboard controls and optional saved sizes. Import `jali-layout/lite.css`. |
+| Your own pane controls                              | `CompactRoot` from `jali-layout/compact` | A persistent layout with a pane toolbar. Supply the controls and import `jali-layout/compact.css`.         |
+| Built-in controls for opening and rearranging panes | `JaliRoot` from `jali-layout/react`      | The full layout with optional docks, floating panes and pop-out windows.                                   |
 
-- `jali-layout/vanilla` renders a workspace and a keyboard-accessible pane toolbar without React. Try Field notes in the examples (#146).
+### Upgrading from 0.3.1
 
-- Jump to waiting panes and errors with ⌘K ⌘J or `jali.actions.focusNext({ activity: "needs-you" })` (#147).
+Existing React apps can keep their imports and saved layouts. If you switch to Lite, use a fresh storage key for its size and tab preferences (#145).
 
-- `CompactRoot` renders a persistent React workspace with a pane toolbar and app-supplied controls (#145).
+**Custom adapters** that call `store.actions.arrive` or `store.actions.openMergeChooser` directly now need the corresponding feature. Enable `urlSync()` for the first and `chooser()` for the second. Without it the action returns `unavailable`. Use `jali.setLayout` to restore a layout from your own storage. [Read the adapter migration notes](https://github.com/ramiz-rahman/jali/blob/master/docs/MIGRATION.md#optional-steps-in-custom-adapters).
 
-- `popOut()` opens several panes independently and supports ordinary browser windows on Firefox and Safari (#144).
+### Arrange tools around your work
 
-- **Jali Lite** adds `jali-layout/lite` and `jali-layout/lite.css` for fixed panes with resizable splits, adaptive tabs, keyboard controls and optional local layout preferences (#145).
-- **Docks (`jali-layout/docks`, `jali-layout/docks.css`, #100)**: app-lifetime panes that live at the workspace's edges (`left`, `right`, `top`, `bottom`), float over the layout (`float`), or pop out into their own window (`out` with `popOut()`), outside the layout tree. Docks also fit around curated pages and remember width and height separately. Includes `docks()` / `dock()`, `jali.docks` (`open`, `close`, `toggle`, `move`, `resize`, `get`, `list`), `jali.on("dock", ...)`, APG window splitters, shared-edge tabs, phone sheets, personal storage, ⌘K commands, and the "work wins" fit order (docks shrink then float before layout panes fold).
-- `createJali({ inset })`: configure the workspace's outer inset (`--jali-inset`) independently of `gap` (defaults to `gap`), allowing flush app frames (`inset: 0`).
-- **The way back from a maximised pane stands out**: a header button that is on (Restore while maximised, Exit full screen, Bring back) always shows, in the accent on its tint (`--jali-accent-mid`), and in `Highlight` under forced colours. The Maximise / Restore button of a pane and of a dock is now a toggle button (`aria-pressed`).
-- **Motion tokens `--jali-ease` and `--jali-duration`** (a strong ease-out, 160ms): a maximised pane grows out of the tile it was (its clip opens, so its content is laid out once) while the panes it covers stay in sight; a pane opened beside, split, undone or put back scales in from 97% and fades in where it lands; a drop's zone and its label glide from one place to the next; the peek uses the tokens too. Reshapes slide in 160ms rather than 180ms. Under `prefers-reduced-motion: reduce` nothing moves (the peek only fades). `--jali-duration: 0s` stills it all.
+- [Docks](https://jali.ramizrahman.com/learn/docks) keep tools such as an inspector or console along an edge. Import `jali-layout/docks.css` and use `docks()` and `dock()` from `jali-layout/docks`. Docks remember their sizes, share an edge as tabs and can float or pop out. They shrink or float before the main panes fold. Use `jali.docks` to manage them and `jali.on("dock", ...)` to observe changes (#100).
+- `floats()` lets people move and resize panes above the layout, use the keyboard to position them and share their positions in a link. On phones they open as sheets (#143).
+- `popOut()` can open several panes independently, including ordinary browser windows in Firefox and Safari (#144).
+- Set `inset: 0` in `createJali` to remove the outer margin while keeping the gaps between panes. The default follows `gap`. Use `--jali-inset` in CSS.
+- Press **⌘K** then **⌘J** to jump to a pane that needs attention, or call `jali.actions.focusNext({ activity: "needs-you" })` (#147).
 
-### Fixes
+### Beyond React
 
-- Further improved splitter-drag, header, and heavy-pane resize performance for large workspaces: plain untucked divider drags now preview only the two adjacent subtrees per frame and build the resized layout tree once on release (cutting inner divider drag JS time in half and outer drag JS time by ~23% on 64-pane grids), `useNarrowHeader` is isolated inside `PaneHeader` so narrow-header transitions never re-render pane frames or content, hover-only pane grip SVGs mount lazily on first pointer entry (-128 idle DOM nodes on 64-pane grids), and `holdWhileResizing` panes now freeze content across container/window resizes as well as divider drags.
-- Reduced window-resize and splitter-drag work for large tiled workspaces (such as 64 visible panes): pure tiled geometry updates paint directly onto pane, layout, and divider DOM elements without triggering React re-renders; non-geometry store subscriptions are multiplexed; divider drags use path-only tree updates, diffed inline style writes, and single-lookup canvas slots; layout math and pane-cap checks avoid per-frame allocations; and CSS containment plus non-transform centering on pane grips and divider hairlines eliminate unnecessary Blink paint/transform property nodes (#221).
-- Pane header actions are now a single Tab stop (`role="toolbar"` with roving `tabIndex` and arrow/Home/End navigation), cutting keyboard Tab stops across multi-pane workspaces (#204).
-- App-provided initial layouts (`createJali({ layout })`) and `LiteRoot` now keep all of their initial panes visible under the default `paneCap` of 8 unless an explicit `paneCap` is passed or saved, and `actions.changeSettings({ paneCap })` applies immediately over any initial or preset pane floor (#204).
-- Fixed stale React hook dependency closures across `packages/react` (`Menu` lift positioning, `ListDialog` dynamic `matches`/`rank`, `Scroller` RTL direction flips) and eliminated all 22 `exhaustive-deps` lint disables (#204).
-- Avoid Chromium `ResizeObserver loop completed with undelivered notifications` window error events during window, container, and narrow-header resizes by removing `flushSync` inside `ResizeObserver` callbacks and deferring observer-triggered workspace measures to `requestAnimationFrame` (#213).
-- Showing a tucked pane from the shelf restores a maximised dock to its edge and keeps the other panes visible (#197).
-- Opening or replacing a layout respects the active tab, and F6 can leave a maximised pane. Back and Forward work after startup and paired router writes.
-- Docks restore focus and pop-out content when closed. A size change keeps full screen active. Phone sheets keep keyboard focus inside, and dock measurements wait for hydration.
-- Keyboard activation still works after dragging a page tab. Double-clicking a tab leaves the pane size alone. Shelf controls and primary buttons show keyboard focus, and toast announcements use persistent live regions.
+- `mountWorkspace` from `jali-layout/vanilla` renders panes and a keyboard-accessible toolbar without React. See [Field notes](https://github.com/ramiz-rahman/jali/blob/master/examples/data-studio/vanilla.html) (#146).
+- `defineWorkspaceElement()` registers `<jali-workspace>` for plain HTML, Vue, Angular, Svelte and Lit. Supply `jali`, `renderPane` and a toolbar label. The module is safe to import on the server (#204).
+- React and Lite now work in open shadow roots. Keyboard shortcuts, focus, modals, menus, accessible labels and `:host` theme tokens respect the shadow boundary (#204).
 
-- Large workspaces do less work when folding and resizing panes. Background tabs keep their content mounted and build header actions when revealed.
-- The focused pane stays visible after closing a background tab, tucking or moving a pane, or restoring a workspace from zero height.
+### Learn and experiment
 
-- The three-pane example with `persistLayout()` now ships 90.6 KiB of gzipped library JavaScript, down from 91.5 KiB. The package build compresses core and React without changing imports or adding runtime dependencies (#145).
+- The [playground](https://jali.ramizrahman.com/apps/playground/) uses Jali Lite for the editor and live preview. Edit TypeScript and CSS, share changes or download a Vite project.
+- The [API reference](https://jali.ramizrahman.com/reference/overview) starts with a single-file React app. Search for a hook or link straight to an option such as [`keyboard.scope`](https://jali.ramizrahman.com/reference/core#createJali.keyboard.scope).
+- [Migration guides](https://jali.ramizrahman.com/migrate) cover Dockview, FlexLayout, Golden Layout and React Resizable Panels. Each includes an editable example and a way to check the result.
+- The [comparison workflow](https://github.com/ramiz-rahman/jali/actions/workflows/compare.yml) measures six libraries on demand and on pull requests that change the benchmark. It publishes a job summary and a `compare-results` artifact (#204).
 
-- Apps without `urlSync()` and `chooser()` skip their action implementations, saving another 0.4 KiB of gzipped JavaScript (#145). Custom adapters calling `arrive` or `openMergeChooser` directly need the corresponding feature. See [Migration](docs/MIGRATION.md).
+### Keyboard, focus and motion
 
-- Smaller pane headers and a lighter command check save about 0.3 KiB of gzipped JavaScript in an app without the tab chooser (#145).
+- Tab reaches a pane’s header actions in one stop. Use the arrow keys, Home and End to move between them (#204).
+- Restore, Exit full screen and Bring back stay visible when active. Maximise and Restore expose their pressed state, including in docks. Forced colours use the system highlight.
+- The new `--jali-ease` and `--jali-duration` tokens control pane, drop zone and peek transitions. The default duration is 160 ms. Reduced motion keeps only fades. Set `--jali-duration: 0s` to disable transitions.
+- After a close, move, tuck, swap, merge or undo, the focused pane stays visible. Following a link reveals its target even when the source folds behind it (#133).
+- Page tabs still respond to the keyboard after a drag. Double-clicking a tab preserves its size. Shelf controls and primary buttons show focus. Toasts use persistent live regions, and screen readers announce dock controls by name.
 
-- Large workspaces open and resize faster. Pane headers reuse layout measurements and flat rows of equal minimum widths skip redundant fold searches (#127).
+### Layout and history fixes
 
-- Large workspaces do less work when folding and resizing panes. Background tabs keep their content mounted and build header actions when revealed.
-- The focused pane stays visible when swapping panes or growing a workspace from zero height changes the tab groups. Leaving the phone switcher still restores the desktop tabs.
-- Client source maps account for the React directive. Framework-free types use the platform types available to the app without enabling the DOM library in server builds.
-- A dock's header icons are hidden from assistive technology, as a pane's are, so its buttons are read by their names alone.
-- Under reduced motion, a tab or pane that a link lands on still flashes: its flash is a fade, and fades move nothing.
+- Initial layouts and Lite keep their starting panes even when the count exceeds the default `paneCap` of eight. An explicit or saved cap takes precedence. Changing the cap applies immediately (#204).
+- Opening or replacing a layout respects the active tab. F6 can leave a maximised pane. Back and Forward work after startup and paired router writes.
+- Opening a tucked pane restores a maximised dock to its edge (#197). Closing docks restores focus and pop-out content. Resizing preserves full screen, phone sheets contain keyboard focus and dock measurements wait for hydration.
+- A tall pane folds only the neighbours it needs to (#134). Returning from the phone switcher restores desktop tabs, including after a zero-height resize.
+- Merging into a tucked pane clears its old tuck. Undoing a close restores the previous sizes, scrolling rows and tab order (#136). `swapWithNext` refuses a hidden pane (#135).
 
-### Fixes
+### Rendering and package size
 
-- Focus never lands on a pane that isn't on screen: opening a pane here, following a link, undo, Close tabs and merging into a folded group each show the pane they focus, and a new link whose source folds behind it is focused (#133).
-- A pane taller than the room folds only what it must, not every pane into one tab group (#134).
-- Merging into a tucked pane clears its old tuck, so closing and undoing keeps the new tab group intact.
-- `swapWithNext` refuses a pane that isn't on screen, rather than swapping two unrelated panes (#135).
-- Undoing a close puts the layout back exactly: the neighbour's reset size, a row that scrolls, and a tucked pane's turn among its home's tabs (#136).
+- Resizing a tiled layout updates pane and divider positions directly. Dragging a divider in a simple split previews the two adjacent branches and commits the new tree on release. Narrow headers update independently of editor content, and hover grips load on first use (#221).
+- In our 64-pane grid, median main-thread time fell from **119.2 to 94.1 ms** across six window resizes and from **577.8 to 476.9 ms** for the divider drag sequence. Cold startup was similar (46.5 and 48.3 ms). These are five local runs per build in Chrome 159, comparing `9494d94e` with `90ac8a07` using `node tooling/workspace-bench.mjs --grid64 --runs 5`. The interaction tests use 4× CPU throttling. The [two-editor comparison](https://jali.ramizrahman.com/compare/benchmarks) measures published packages separately.
+- With `holdWhileResizing: true`, heavy pane content now keeps its size during window and container resizes as well as divider drags. It reflows when resizing settles.
+- Pane headers reuse measurements. Flat rows with equal minimum widths skip redundant fold searches (#127). Background tabs keep content mounted and build header actions when shown.
+- Chromium resizes no longer trigger the reported `ResizeObserver` loop. The observer schedules measurements for the next animation frame (#213).
+- Menus, filtered dialogs and right-to-left scrollers now use current React dependencies (#204).
+- The build compresses core and React without adding runtime dependencies. Apps can omit unused URL sync and chooser actions. [Compare measured bundle sizes](https://jali.ramizrahman.com/get-started/why-jali#what-it-costs) (#145).
+- Client source maps account for the React directive. Framework-free server builds can use the platform types available without enabling the DOM library.
 
 ## 0.3.1 · 8 Dec 2026
 
