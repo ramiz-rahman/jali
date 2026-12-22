@@ -19,7 +19,7 @@ test("opens a dock from the toolbar, resizes by splitter, switches shared-edge t
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "true");
 
-  const scratchpad = page.locator('aside.jali-dock[data-pane="scratchpad"]');
+  const scratchpad = page.locator('.jali-dock[data-pane="scratchpad"]');
   await expect(scratchpad).toBeVisible();
   await expect(scratchpad).toHaveAttribute("data-dock", "right");
 
@@ -45,7 +45,7 @@ test("opens a dock from the toolbar, resizes by splitter, switches shared-edge t
   await palette.getByRole("combobox").fill("Toggle Diagram");
   await page.keyboard.press("Enter");
 
-  const diagram = page.locator('aside.jali-dock[data-pane="diagram"]');
+  const diagram = page.locator('.jali-dock[data-pane="diagram"]');
   await expect(diagram).toBeVisible();
   const tabs = diagram.getByRole("tab");
   await expect(tabs).toHaveCount(2);
@@ -95,11 +95,17 @@ test("shows an open dock as a phone sheet below phone width and returns it to it
 }) => {
   await app.open();
   await page.getByRole("button", { name: "Toggle Scratchpad dock" }).click();
-  const scratchpad = page.locator('aside.jali-dock[data-pane="scratchpad"]');
+  const scratchpad = page.locator('.jali-dock[data-pane="scratchpad"]');
   await expect(scratchpad).toHaveAttribute("data-dock", "right");
 
   await page.setViewportSize({ width: 420, height: 760 });
   await expect(scratchpad).toHaveAttribute("data-dock", "sheet");
+  // The sheet has slid in: axe measures colours, and a moving sheet is see-through.
+  await scratchpad.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+  const axe = await new AxeBuilder({ page }).include("[data-jali]").analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html.slice(0, 120))}`)).toEqual(
+    [],
+  );
   await expect(page.locator(".jali-dock-scrim")).toBeVisible();
 
   // Mid width (1280px) fits the 3 layout panes unfolded, so Rule 6 floats the dock instead of folding the work.
@@ -137,7 +143,7 @@ test.describe("curated page with docks (loan-review)", () => {
       await openOverview(page, variant.query, { width: 1440, height: 760 });
       await app.stable();
       await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-      const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+      const notes = page.locator('.jali-dock[data-pane="notes"]');
       const layout = page.locator(".jali-layout");
       await expect(notes).toBeVisible();
       await expect(notes).toHaveAttribute("data-dock", "right");
@@ -251,7 +257,7 @@ test.describe("curated page with docks (loan-review)", () => {
       };
     };
     const moveTo = async (label: string) => {
-      const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+      const notes = page.locator('.jali-dock[data-pane="notes"]');
       await notes.getByRole("button", { name: /Dock position/ }).click();
       await page.getByRole("menuitemradio", { name: label }).click();
       await app.stable();
@@ -299,7 +305,7 @@ test.describe("curated page with docks (loan-review)", () => {
     await openOverview(page, "?page=loan-review&item=4&tab=overview", { width: 1440, height: 900 });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const notes = page.locator('.jali-dock[data-pane="notes"]');
     const overview = page.locator('section[data-pane="overview"]');
     await expect(notes).toHaveAttribute("data-dock", "right");
 
@@ -339,7 +345,7 @@ test.describe("curated page with docks (loan-review)", () => {
     await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1120, height: 740 });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const notes = page.locator('.jali-dock[data-pane="notes"]');
     const overview = page.locator('section[data-pane="overview"]');
     const layout = page.locator(".jali-layout");
     await expect(notes).toHaveAttribute("data-dock", "right");
@@ -379,7 +385,7 @@ test.describe("curated page with docks (loan-review)", () => {
     await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1024, height: 700 });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const notes = page.locator('.jali-dock[data-pane="notes"]');
     await expect(notes).toHaveAttribute("data-dock", "float");
 
     // Open position menu: BOTH "Dock left" and "Dock right" must be marked "Floats".
@@ -414,7 +420,7 @@ test.describe("curated page with docks (loan-review)", () => {
     await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1440, height: 760 });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const notes = page.locator('.jali-dock[data-pane="notes"]');
     const overview = page.locator('section[data-pane="overview"]');
     const layout = page.locator(".jali-layout");
     await expect(notes).toHaveAttribute("data-dock", "right");
@@ -468,7 +474,7 @@ test.describe("curated page with docks (loan-review)", () => {
     );
   };
   const dockWidth = async (page: Page) =>
-    Math.round((await page.locator('aside.jali-dock[data-pane="notes"]').boundingBox())!.width);
+    Math.round((await page.locator('.jali-dock[data-pane="notes"]').boundingBox())!.width);
   const growHeader = (page: Page, px: number, transition = "") =>
     page.evaluate(
       ({ px, transition }) => {
@@ -496,7 +502,7 @@ test.describe("curated page with docks (loan-review)", () => {
     await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1024, height: 760 });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const notes = page.locator('.jali-dock[data-pane="notes"]');
     await expect(notes).toHaveAttribute("data-dock", "right");
     // At 1024 the wrapped Header leaves the panes their minimum only with the dock narrower than its 340 default.
     const docked = await dockWidth(page);
@@ -537,7 +543,7 @@ test.describe("curated page with docks (loan-review)", () => {
     await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1024, height: 760 });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const notes = page.locator('.jali-dock[data-pane="notes"]');
     await expect(notes).toHaveAttribute("data-dock", "right");
     const docked = await dockWidth(page);
 
@@ -557,7 +563,7 @@ test.describe("curated page with docks (loan-review)", () => {
     await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1024, height: 700 });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const notes = page.locator('.jali-dock[data-pane="notes"]');
     await expect(notes).toHaveAttribute("data-dock", "float");
     const nBox = (await notes.boundingBox())!;
     const lBox = (await page.locator(".jali-layout").boundingBox())!;
@@ -581,7 +587,7 @@ test.describe("curated page with docks (loan-review)", () => {
     await openOverview(page, "?page=loan-review&item=1&tab=overview", { width: 1440, height: 760 });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const notes = page.locator('.jali-dock[data-pane="notes"]');
     await expect(notes).toHaveAttribute("data-dock", "right");
 
     await installScriptHeader(page, 700, 60, 150);
@@ -604,7 +610,7 @@ test.describe("curated page with docks (loan-review)", () => {
     });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const notes = page.locator('.jali-dock[data-pane="notes"]');
     const divider = page.locator(".jali-dock-divider");
     const moveTo = async (label: string) => {
       await notes.getByRole("button", { name: /Dock position/ }).click();
@@ -648,7 +654,7 @@ test.describe("curated page with docks (loan-review)", () => {
     });
     await app.stable();
     await page.getByRole("button", { name: "Toggle Reviewer notes dock" }).click();
-    const notes = page.locator('aside.jali-dock[data-pane="notes"]');
+    const notes = page.locator('.jali-dock[data-pane="notes"]');
     await expect(notes).toHaveAttribute("data-dock", "right");
 
     await notes.getByRole("button", { name: /Dock position/ }).click();
@@ -664,11 +670,11 @@ test.describe("curated page with docks (loan-review)", () => {
 test("the dock keeps focus after modified Enter in its position menu", async ({ app, page }) => {
   await app.open();
   await page.getByRole("button", { name: "Toggle Scratchpad dock" }).click();
-  const dock = page.locator('aside[data-pane="scratchpad"]');
+  const dock = page.locator('.jali-dock[data-pane="scratchpad"]');
   await dock.getByRole("button", { name: /Dock position/ }).click();
   await page.keyboard.press("ControlOrMeta+Shift+Enter");
   await expect(page.getByRole("menu")).toHaveCount(0);
-  await expect(page.locator('aside[data-pane="scratchpad"]:focus-within')).toBeVisible();
+  await expect(page.locator('.jali-dock[data-pane="scratchpad"]:focus-within')).toBeVisible();
 });
 test("a palette opened over the layout returns to the new phone sheet", async ({ app, page }) => {
   await app.open();
@@ -678,11 +684,11 @@ test("a palette opened over the layout returns to the new phone sheet", async ({
   const palette = page.getByRole("dialog", { name: "Commands" });
   await expect(palette).toBeVisible();
   await page.setViewportSize({ width: 390, height: 720 });
-  const sheet = page.locator('aside[data-dock="sheet"]');
+  const sheet = page.locator('.jali-dock[data-dock="sheet"]');
   await expect(sheet).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(palette).toBeHidden();
-  await expect(page.locator('aside[data-dock="sheet"]:focus-within')).toBeVisible();
+  await expect(page.locator('.jali-dock[data-dock="sheet"]:focus-within')).toBeVisible();
 });
 test("F6 in either direction enters the only pane from the document body", async ({
   app,
@@ -718,7 +724,7 @@ test("revealing a tucked pane restores a maximised dock without transferring its
     .getByRole("combobox")
     .fill("Toggle Scratchpad");
   await page.keyboard.press("Enter");
-  const dock = page.locator('aside[data-pane="scratchpad"]');
+  const dock = page.locator('.jali-dock[data-pane="scratchpad"]');
   await dock.getByRole("button", { name: /Maximise/ }).click();
   await expect(dock).toHaveAttribute("data-zoomed", "true");
   await query.click();

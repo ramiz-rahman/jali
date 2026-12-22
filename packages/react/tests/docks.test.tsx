@@ -125,6 +125,8 @@ describe("React docks", () => {
     act(() => storeOf(jali).set({ area: { width: 410, height: 700 } }));
     const sheet = screen.getByRole("dialog", { name: "Assistant" });
     expect(sheet.contains(document.activeElement)).toBe(true);
+    // An `aside` may not be a dialog.
+    expect(sheet.tagName).toBe("DIV");
     expect(jali.get().view.focused).toBe("assistant");
   });
   it("enters the sheet on an initial phone mount", () => {
@@ -143,7 +145,7 @@ describe("React docks", () => {
       height.mockRestore();
     }
   });
-  it("renders a complementary dock aside, supports pane hooks, and keeps local state across place moves", () => {
+  it("renders a complementary dock, supports pane hooks, and keeps local state across place moves", () => {
     const { jali, container } = renderWorkspace();
 
     expect(container.querySelector(".jali-dock")).toBeNull();
@@ -152,25 +154,24 @@ describe("React docks", () => {
       storeOf(jali).set({ area: { width: 1200, height: 800 } });
       jali.docks.open("assistant");
     });
-    const aside = container.querySelector<HTMLElement>('.jali-dock[data-pane="assistant"]')!;
-    expect(aside).not.toBeNull();
-    expect(aside.tagName).toBe("ASIDE");
-    expect(aside.getAttribute("role")).toBe("complementary");
-    expect(aside.dataset.dock).toBe("right");
+    const assistant = container.querySelector<HTMLElement>('.jali-dock[data-pane="assistant"]')!;
+    expect(assistant).not.toBeNull();
+    expect(assistant.getAttribute("role")).toBe("complementary");
+    expect(assistant.dataset.dock).toBe("right");
 
     // PaneHeaderActions, useTitle, useActivity all work inside a dock!
     fireEvent.click(screen.getByRole("button", { name: "Bump" }));
     expect(screen.getByTestId("assistant-count").textContent).toBe("1");
-    expect(aside.getAttribute("aria-label")).toBe("Assistant (1)");
-    expect(aside.dataset.activity).toBe("working");
+    expect(assistant.getAttribute("aria-label")).toBe("Assistant (1)");
+    expect(assistant.dataset.activity).toBe("working");
 
     // Moving right -> bottom -> float keeps local React state (count === 1) mounted!
     act(() => void jali.docks.move("assistant", "bottom"));
-    expect(aside.dataset.dock).toBe("bottom");
+    expect(assistant.dataset.dock).toBe("bottom");
     expect(screen.getByTestId("assistant-count").textContent).toBe("1");
 
     act(() => void jali.docks.move("assistant", "float"));
-    expect(aside.dataset.dock).toBe("float");
+    expect(assistant.dataset.dock).toBe("float");
     expect(screen.getByTestId("assistant-count").textContent).toBe("1");
   });
 
@@ -593,13 +594,14 @@ describe("React docks", () => {
   it("marks a maximised dock's Restore button as on, with its icons hidden from the name", () => {
     const { jali } = renderWorkspace();
     act(() => void jali.docks.open("assistant"));
-    const aside = () => document.querySelector<HTMLElement>('.jali-dock[data-pane="assistant"]')!;
-    const zoom = () => aside().querySelector<HTMLElement>('[data-action="zoom"]')!;
+    const assistant = () =>
+      document.querySelector<HTMLElement>('.jali-dock[data-pane="assistant"]')!;
+    const zoom = () => assistant().querySelector<HTMLElement>('[data-action="zoom"]')!;
     expect(zoom().getAttribute("aria-pressed")).toBe("false");
     act(() => void jali.actions.toggleZoom("assistant"));
-    expect(aside().classList.contains("is-zoomed")).toBe(true);
+    expect(assistant().classList.contains("is-zoomed")).toBe(true);
     expect(zoom().getAttribute("aria-pressed")).toBe("true");
-    const icons = aside().querySelectorAll(".jali-pane-actions svg");
+    const icons = assistant().querySelectorAll(".jali-pane-actions svg");
     expect(icons.length).toBeGreaterThan(2);
     for (const svg of icons) expect(svg.getAttribute("aria-hidden")).toBe("true");
   });

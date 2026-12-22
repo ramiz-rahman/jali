@@ -150,7 +150,7 @@ function handleProblems(root: HTMLElement, h: HTMLElement): string[] {
 
 /** What must hold of the drawn docks in every state. */
 function check(jali: Jali, root: HTMLElement): string[] {
-  const asides = [...root.querySelectorAll<HTMLElement>("aside.jali-dock")];
+  const asides = [...root.querySelectorAll<HTMLElement>(".jali-dock")];
   const shown = asides.filter((a) => a.style.display !== "none" && a.dataset.zoomed !== "true");
   const handles = [...root.querySelectorAll<HTMLElement>(".jali-dock-divider")];
   return [

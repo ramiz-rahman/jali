@@ -6,7 +6,7 @@
 import { test, expect } from "./fixtures/app";
 
 const dock = (page: import("@playwright/test").Page, id: string) =>
-  page.locator(`aside.jali-dock[data-pane="${id}"]`);
+  page.locator(`.jali-dock[data-pane="${id}"]`);
 
 /** ⌘K, a command by name, Enter. */
 async function command(page: import("@playwright/test").Page, name: string) {
