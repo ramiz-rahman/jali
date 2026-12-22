@@ -5,7 +5,7 @@
  *   ("reveal never moves anything"), because both occupy the same slot rect on screen.
  */
 import { describe, expect, it, vi } from "vite-plus/test";
-import { createJali, memoryStorage, pane, row, type Layout } from "@jali/core";
+import { createJali, memoryStorage, pane, row, tabs, type Layout } from "@jali/core";
 import { layout as layoutOps, storeOf, toLayout } from "@jali/core/adapter";
 
 const day = { kind: "day", title: "Day", params: { n: Number }, min: { width: 260, height: 180 } };
@@ -116,5 +116,48 @@ describe("revealing a folded pane across homes and scrollable rows (#106)", () =
     const next = layoutOps.reveal(fitted, "pane-2", ctx);
     const shown = next.overlay?.shown ?? {};
     expect(Object.values(shown).filter((p) => p === "pane-2")).toHaveLength(1);
+  });
+});
+
+describe("showing a hidden pane while another is maximised", () => {
+  const kind = (name: string, [width, height]: readonly [number, number]) => ({
+    kind: name,
+    title: () => name,
+    params: {},
+    width: { min: width },
+    height: { min: height },
+  });
+
+  // The maximised slot is the whole room, whatever the pane in it needs at least.
+  it.each([
+    ["a phone, a wider pane", { width: 390, height: 640 }, [300, 200], [420, 200]],
+    ["a phone, a narrower pane", { width: 390, height: 640 }, [420, 200], [300, 200]],
+    ["a short window, a taller pane", { width: 1440, height: 500 }, [300, 200], [300, 600]],
+  ] as const)("never fires J009: %s", (_, size, one, two) => {
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const jali = createJali({
+        panes: [kind("one", one), kind("two", two)],
+        layout: tabs(
+          pane({ kind: "one", params: {} }, { id: "one" }),
+          pane({ kind: "two", params: {} }, { id: "two" }),
+        ),
+        storage: memoryStorage(),
+        size,
+        moveFocus: false,
+      });
+      const { actions } = storeOf(jali);
+      actions.toggleZoom("one");
+      expect(jali.get().view.zoomed).toBe("one");
+      const { reshapes } = storeOf(jali).get();
+
+      expect(actions.reveal("two").ok).toBe(true);
+      expect(jali.get().view.zoomed).toBe("two");
+      expect(jali.model().pane("two")?.where).toBe("shown");
+      expect(storeOf(jali).get().reshapes).toBe(reshapes);
+      expect(errSpy).not.toHaveBeenCalled();
+    } finally {
+      errSpy.mockRestore();
+    }
   });
 });

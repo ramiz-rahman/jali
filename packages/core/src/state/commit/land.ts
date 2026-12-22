@@ -174,12 +174,12 @@ function commit(c: Run, m: Making, d: Changed): void {
   // Whatever the op, panes move when a maximised one is restored.
   const restored = s.view.zoomed && !next.view.zoomed;
   const geometry = d.layoutChanged && (o.geometry ?? (restored ? "reshape" : p.geometry));
-  const check = measuredBefore(c, geometry);
+  const check = measuredBefore(c, m, geometry);
   // A reshape is counted, so the instance can let panes slide to their new place.
   const motion = geometry === "reshape" ? { reshapes: s.reshapes + 1 } : {};
   set(c, landing(c, m, d, motion));
   if (d.layoutChanged) fx(c, () => c.io.committed?.(o.op, c.action));
-  if (check !== null) measured(c, o.op, check);
+  if (check) measured(c, o.op, check);
   tell(c, announced(m, d), d.layoutChanged ? o.toast : undefined);
 }
 
@@ -189,9 +189,10 @@ const announced = ({ o, p }: Making, d: Changed) =>
     ? o.msg
     : undefined;
 
-/** A focus or swap op's geometry is measured: what it shows can change rects. Only then is the model built for it. */
-const measuredBefore = (c: Run, geometry: Geometry | false) =>
-  geometry === "focus" || geometry === "swap" ? geometryOf(snap(c).m) : null;
+/** A focus or swap op's geometry is measured: what it shows can change rects. Only then is the model built for it. While
+ *  one pane stays maximised its slot is the whole room, whichever pane has it: nothing to measure. */
+const measuredBefore = (c: Run, { s }: Making, geometry: Geometry | false) =>
+  !s.view.zoomed && (geometry === "focus" || geometry === "swap") && geometryOf(snap(c).m);
 
 /** The state a layout op commits: its layout, view and patch, and what goes with the panes it changed. */
 function landing(
