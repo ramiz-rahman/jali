@@ -6,7 +6,7 @@ How much does a resizable split add to a React app? We put Draft and Review side
 
 **For a fixed split, start with React Resizable Panels.** Its `Group` example added 17.8 KiB above plain React, the smallest download in this test. Jali 0.4.0 added 108.8 KiB, close to Dockview’s 109.9 KiB. FlexLayout used the most main-thread time during resizing, followed by Jali.
 
-If people open more records as they work, [try keeping two orders open](https://jali.ramizrahman.com/#follow) and [narrow a layout](../recipes/responsive-panes.md). Those interactions fall outside this benchmark. For Lite and CompactRoot, see the [separate development build sizes](../get-started/why-jali.md#what-it-costs).
+If people open more records as they work, [try keeping two orders open](https://jali.ramizrahman.com/#follow) and [narrow a layout](../recipes/responsive-panes.md). Those interactions fall outside this benchmark. For Lite and CompactRoot, see [what each entry point adds](../get-started/why-jali.md#what-it-costs).
 
 ## Results
 
