@@ -362,4 +362,15 @@
   .comparison-table caption {
     text-align: left;
   }
+  /* A package's name lines up with its numbers, not with the column headings. */
+  .prose .comparison-table th[scope="row"] {
+    padding-block: 11px;
+    border-bottom: 1px solid var(--jali-border);
+    font: 600 14px/22px var(--d-font);
+    color: var(--jali-text);
+    vertical-align: top;
+  }
+  .prose .comparison-table tr:last-child th[scope="row"] {
+    border-bottom: 0;
+  }
 }
