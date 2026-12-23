@@ -6,6 +6,8 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
+## 0.4.0 · 23 Dec 2026
+
 Jali now supports three ways to build a React layout. Start with a fixed split, add your own controls or let people arrange a full set of tools around their work.
 
 [Try the playground](https://jali.ramizrahman.com/apps/playground/) · [Explore six apps](https://jali.ramizrahman.com/examples) · [Read the quickstart](https://jali.ramizrahman.com/get-started/quickstart)
