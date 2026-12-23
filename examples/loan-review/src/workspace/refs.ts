@@ -12,7 +12,7 @@ import {
   UserIcon,
   type Icon,
 } from "@phosphor-icons/react";
-import { optional, type ObjectRef, type ParamValue } from "jali-layout";
+import type { ObjectRef } from "jali-layout";
 import { singular } from "@jali-examples/shared/data/refs";
 import { BOOK, isBookTable, type BookTable, type ListColumn } from "../model/book";
 
@@ -37,12 +37,6 @@ export const ICONS: Record<BookTable, Icon> = {
 /** A record's name in a pane title or a tab: the reviewer's word for it, with its number ("Application #4"). */
 export const recordTitle = (table: string, id: string | number) =>
   `${isBookTable(table) ? BOOK[table].noun : singular(table)} #${id}`;
-
-/** A key as a link carries it: a number, or text. */
-const key = (v: ParamValue): string | number => (typeof v === "number" ? v : String(v));
-
-/** A list's params: the rows of `table` whose `column` is `value`, titled `label`. */
-export const listParams = { table: String, column: String, value: key, label: optional(String) };
 
 /** An application's Overview. */
 export const overviewRef = (item: number): ObjectRef => ({ kind: KIND.overview, params: { item } });
