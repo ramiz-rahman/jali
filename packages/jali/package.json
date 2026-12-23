@@ -1,6 +1,6 @@
 {
   "name": "jali-layout",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "A new layout primitive for React. Build resizable panes that fold into tabs, with keyboard controls, drag and drop, shareable layouts and a framework-free core.",
   "keywords": [
     "docking-layout",

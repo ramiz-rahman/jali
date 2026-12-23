@@ -1,6 +1,6 @@
 # Jali docs
 
-Package version: 0.3.1. If you are reading a source checkout, it may include unreleased features. Check the installed package exports and types before using a new API.
+Package version: 0.4.0. If you are reading a source checkout, it may include unreleased features. Check the installed package exports and types before using a new API.
 
 Browse [common tasks](guides/tasks.md) to save layouts, protect drafts or fix problems. Start with the [Quickstart](get-started/quickstart.md) for a runnable React example. For an existing app, read [Using Jali with coding agents](get-started/coding-agents.md) and the [action signatures](reference/core/types.md).
 
