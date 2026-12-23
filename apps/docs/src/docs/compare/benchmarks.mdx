@@ -8,9 +8,9 @@ import { Results } from "../../compare/Results";
 import css from "../../samples/recipes/app.css?raw";
 import base from "../../../../../tooling/compare/samples/base.jsx?raw";
 
-How much does a resizable split add to a React app? We put Draft and Review side by side in six published packages on 19 December 2026. Each editor is a text area. The window stays wide enough to show both throughout the test.
+How much does a resizable split add to a React app? We put Draft and Review side by side in six published packages on 23 December 2026. Each editor is a text area. The window stays wide enough to show both throughout the test.
 
-**For a fixed split, start with React Resizable Panels.** Its `Group` example added 17.7 KiB above plain React, the smallest download in this test. Jali 0.3.1 added 101.5 KiB and used the most main-thread time during resizing.
+**For a fixed split, start with React Resizable Panels.** Its `Group` example added 17.8 KiB above plain React, the smallest download in this test. Jali 0.4.0 added 108.8 KiB, close to Dockview’s 109.9 KiB. FlexLayout used the most main-thread time during resizing, followed by Jali.
 
 If people open more records as they work, [try keeping two orders open](/#follow) and [narrow a layout](/recipes/responsive-panes). Those interactions fall outside this benchmark. For Lite and CompactRoot, see the [separate development build sizes](/get-started/why-jali#what-it-costs).
 
@@ -24,13 +24,17 @@ Choose **Download**, **Resize** or **Elements** to sort the chart. The table inc
 
 React Mosaic and React Resizable Panels had the two lowest median resize times. Their sample ranges overlap. To choose between them, consider whether your app needs a [tree of tiles](/compare/react-mosaic) or a [split defined in JSX](/compare/react-resizable-panels).
 
+### Since Jali 0.3.1
+
+We ran the same benchmark with Jali 0.3.1 the same day, on a slightly slower GitHub runner. Resizing took 27.7 ms, 1.9 times as long as Dockview in that run. With 0.4.0 it takes 15.8 ms, 1.2 times as long as Dockview. The download grew from 101.5 KiB to 108.8 KiB.
+
 ## What we measured
 
-- **Download.** We used esbuild 0.25.12 to minify each production build and compressed JavaScript and CSS separately with gzip level 9. We subtracted the compressed JavaScript of the [plain React app](#plain-react-baseline) from each JavaScript bundle. CSS includes imported themes and inlined images. We excluded shared page styles and rounded only after adding the bytes. One KiB is 1,024 bytes.
+- **Download.** We used esbuild 0.25.12 to minify each production build and compressed JavaScript and CSS separately with gzip level 9. We subtracted the compressed JavaScript of the [plain React app](#plain-react-baseline) from each JavaScript bundle. CSS includes imported themes and inlined images. We excluded shared page styles and rounded only after adding the bytes. One KiB is 1,024 bytes. Vite makes a smaller Jali bundle than esbuild does, so [the sizes we publish for each entry point](/get-started/why-jali#what-it-costs) are lower.
 - **Resize.** We started at 1,440 × 900 pixels, then changed the width to 1,000, 1,280 and 1,440 pixels twice. We waited two animation frames after each change. Each sample is Chrome’s total main-thread task time across those six changes, measured with the DevTools `TaskDuration` counter. It includes browser automation overhead. It does not measure frame rate or time spent waiting for frames.
 - **Elements.** We counted the HTML and SVG elements inside `#root` before resizing. This gives a sense of how much UI each example creates. It does not tell you how much memory it uses.
 
-We used an Apple M4 on macOS, headless Chrome 159.0.8154.110 with reduced motion, Node.js 26.15.1 and React 19.3.1. During warm-up we checked that both editors appeared side by side and shrank when we narrowed the window. We discarded that round, rotated the starting library and took the median of seven fresh pages per library.
+We used a GitHub-hosted `ubuntu-latest` runner with an AMD EPYC 9V45, headless Chrome 159.0.8154.58 with reduced motion, Node.js 26.15.0 and React 19.3.1. During warm-up we checked that both editors appeared side by side and shrank when we narrowed the window. We discarded that round, rotated the starting library and took the median of seven fresh pages per library. A second run put the six libraries in the same order for resizing.
 
 ## What this leaves out
 
@@ -50,7 +54,7 @@ node measure.mjs
 
 Open `results.json` in that folder. It contains the package versions, browser, CPU, compressed byte counts and every sample. Run `node measure.mjs --summary` to print a Markdown table for all six libraries. Compare runs on the same machine with other applications idle. The timings will vary.
 
-To run on GitHub, open [Compare](https://github.com/ramiz-rahman/jali/blob/master/.github/workflows/compare.yml) under **Actions** and choose **Run workflow**. The workflow uses Chrome on `ubuntu-latest`. It adds a table to the job summary and keeps `results.json` in the `compare-results` artifact for 14 days. Compare timings from similar runners separately from the macOS results above.
+To run on GitHub, open [Compare](https://github.com/ramiz-rahman/jali/blob/master/.github/workflows/compare.yml) under **Actions** and choose **Run workflow**. The workflow uses Chrome on `ubuntu-latest`. It adds a table to the job summary and keeps `results.json` in the `compare-results` artifact for 14 days. The results above come from this workflow. Timings from another kind of machine aren’t comparable with them.
 
 ### Shared page styles
 

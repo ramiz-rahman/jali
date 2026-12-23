@@ -74,12 +74,12 @@ createRoot(document.getElementById("root")).render(<JaliRoot jali={jali} />);
 
 ## Cost of this example
 
-Dockview added more compressed bytes. Jali 0.3.1 used more main-thread time during resizing. The test starts with two editors already open. It leaves out opening a third record, dragging a panel between groups and restoring a layout.
+Dockview and Jali added about the same number of compressed bytes. Jali used slightly more main-thread time during resizing. The test starts with two editors already open. It leaves out opening a third record, dragging a panel between groups and restoring a layout.
 
 | Package | JS (KiB) | CSS (KiB) | Total (KiB) | Resize (ms) | Range (ms) | Elements |
 | --- | --- | --- | --- | --- | --- | --- |
-| jali-layout 0.3.1 | 94.8 | 6.6 | 101.5 | 18.7 | 13.6–21.3 | 64 |
-| dockview-react 8.11.1 | 99.4 | 10.5 | 109.9 | 12.0 | 8.3–12.8 | 60 |
+| jali-layout 0.4.0 | 102.2 | 6.6 | 108.8 | 15.8 | 11.5–24.0 | 57 |
+| dockview-react 8.11.1 | 99.4 | 10.5 | 109.9 | 13.6 | 11.2–15.3 | 60 |
 
 Download includes gzipped JavaScript and CSS above a plain React baseline. Resize shows the median main-thread time across seven runs of six window changes. Both editors fit throughout. [See the method and all six libraries](benchmarks.md) or [download the raw results](https://jali.ramizrahman.com/layout-benchmark.json).
 
