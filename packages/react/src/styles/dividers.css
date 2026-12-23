@@ -7,7 +7,7 @@
     z-index: 5;
   }
   .jali-divider {
-    position: relative;
+    position: absolute;
     pointer-events: auto;
     flex: none;
     background: transparent;

@@ -122,8 +122,8 @@ function useGrow(frame: Frame, full: boolean, liveRects: LiveRects | null) {
     pane.inert = frame.covered;
     // Painted, not only noted: React writes a style when its own last render differs, and `Panes` paints resizes past
     // it. A frame back at the size React last wrote would keep the box painted since, over its neighbour.
-    if (liveRects && !full && (!frame.hidden || frame.covered))
-      liveRects.painted.set(id, paintRect(pane, toRect));
+    if (frame.hidden && !frame.covered) pane.style.display = "none";
+    else if (liveRects && !full) liveRects.painted.set(id, paintRect(pane, toRect));
     return playGrow(pane, was, frame, fromRect, toRect);
   }, [frame, full, id, liveRects]);
   return setRef;

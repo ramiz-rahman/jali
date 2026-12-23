@@ -15,8 +15,8 @@ export function popOut(): Feature {
     root(doc) {
       const root = doc.createElement("div");
       root.className = "jali-popout";
-      root.setAttribute("data-jali", "");
-      root.setAttribute("data-jali-popout", "");
+      root.dataset.jali = "";
+      root.dataset.jaliPopout = "";
       return root;
     },
     // The element pane/content.tsx renders the pane's content into, marked for this.

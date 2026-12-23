@@ -87,9 +87,11 @@ type Slot = Map<NodeId, { session?: Session }>;
 function rulesOf(sheet: CSSStyleSheet): string {
   const base = sheet.href ?? document.baseURI;
   return Array.from(sheet.cssRules, (rule) => {
-    const { styleSheet, layerName } = rule as CSSImportRule;
+    const { styleSheet, layerName, supportsText, media } = rule as CSSImportRule;
     if (!styleSheet) return rule.cssText;
-    const css = rulesOf(styleSheet);
+    let css = rulesOf(styleSheet);
+    if (media.length) css = `@media ${media}{${css}}`;
+    if (supportsText) css = `@supports (${supportsText}){${css}}`;
     return layerName == null ? css : `@layer ${layerName}{${css}}`;
   })
     .join("")
@@ -253,18 +255,20 @@ export function createPopOutWindow(
     };
     appearance();
     const watch = new MutationObserver(appearance);
-    watch.observe(look, { attributes: true, attributeFilter: ["style", "data-theme", "dir"] });
-    // Last: where they are one element, all of its attributes count.
-    watch.observe(page, { attributes: true });
-    let media: MediaQueryList;
+    for (const el of [look, page]) watch.observe(el, { attributes: true });
+    let stopZoom: () => void;
     const zoom = () => {
-      const ratio = window.devicePixelRatio / (win.devicePixelRatio || 1);
-      html.style.zoom = Math.abs(ratio - 1) < 0.01 ? "" : String(ratio);
+      const ratio = window.devicePixelRatio / win.devicePixelRatio;
+      html.style.zoom = ratio === 1 ? "" : String(ratio);
     };
     const onZoom = () => {
       zoom();
-      media = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
-      media.addEventListener("change", onZoom, { once: true });
+      stopZoom?.();
+      stopZoom = listen(
+        window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`),
+        "change",
+        onZoom,
+      );
     };
     onZoom();
 
@@ -291,7 +295,7 @@ export function createPopOutWindow(
       off: () => {
         off.forEach((stop) => stop());
         watch.disconnect();
-        media.removeEventListener("change", onZoom);
+        stopZoom();
       },
     };
     return s;
