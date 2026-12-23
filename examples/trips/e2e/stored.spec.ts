@@ -138,30 +138,15 @@ test("a stored plan with modes: null but otherwise whole gives the bundled trip"
 
 /** Every value in each pane's kept state replaced by one of the wrong shape, then a reload. */
 async function damagePaneState(page: Page) {
-  // Jali saves pane state a moment after it changes.
-  const stored = () =>
-    page.evaluate(
-      // One record per pane (`pane-state@2`): each pane's values beside the object they belong to.
-      (k) =>
-        Object.fromEntries(
-          Object.entries(
-            (
-              JSON.parse(localStorage.getItem(k) ?? "{}") as {
-                panes?: Record<string, { values: Record<string, unknown> }>;
-              }
-            ).panes ?? {},
-          ).map(([id, r]) => [id, r.values]),
-        ),
-      PANE_STATE,
-    );
-  // Jali saves 400 ms after the last change: two reads 500 ms apart that agree mean nothing is waiting.
+  // Jali saves 400 ms after the last change. Keep the snapshot that settled: another pane can save
+  // between two reads, so the ids and their values must come from the same record.
   let last = "";
   await expect
     .poll(
       async () => {
-        const now = JSON.stringify(await stored());
-        const settled = now === last && now !== "{}";
-        last = now;
+        const raw = await page.evaluate((k) => localStorage.getItem(k) ?? "{}", PANE_STATE);
+        const settled = raw === last && Object.keys(JSON.parse(raw).panes ?? {}).length > 0;
+        last = raw;
         return settled;
       },
       { intervals: [500] },
@@ -169,24 +154,17 @@ async function damagePaneState(page: Page) {
     .toBe(true);
   // A number for a cursor or a view, a half-filter, a filter from another city, a list, a flag.
   const values = [42, { city: "lisbon" }, ["day"], { within: "far" }, true];
-  // The records as stored, so the damaged values keep each pane's object beside them.
-  const raw = await page.evaluate((k) => localStorage.getItem(k) ?? "{}", PANE_STATE);
-  const withValues = (d: Record<string, unknown>) => {
-    const r = JSON.parse(raw) as { panes: Record<string, { values: unknown }> };
-    for (const [id, values] of Object.entries(d)) r.panes[id].values = values;
-    return r;
+  const damaged = JSON.parse(last) as {
+    panes: Record<string, { values: Record<string, unknown> }>;
   };
-  const damaged = Object.fromEntries(
-    Object.entries(await stored()).map(([id, s], i) => [
-      id,
-      Object.fromEntries(Object.keys(s).map((k, j) => [k, values[(i + j) % values.length]])),
-    ]),
-  );
+  for (const [i, pane] of Object.values(damaged.panes).entries())
+    for (const [j, key] of Object.keys(pane.values).entries())
+      pane.values[key] = values[(i + j) % values.length];
   // Written as the reloaded page starts, not before it: the page being left saves its pane state as it goes
   // (pagehide), which would write over it.
   await page.addInitScript(({ k, v }) => localStorage.setItem(k, v), {
     k: PANE_STATE,
-    v: JSON.stringify(withValues(damaged)),
+    v: JSON.stringify(damaged),
   });
   await page.reload();
 }
