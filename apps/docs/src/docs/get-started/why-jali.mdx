@@ -40,13 +40,13 @@ Start with the interaction your app depends on. Each comparison shows the same t
 
 ## Compare the same app
 
-In our [two-editor benchmark](/compare/benchmarks), **Jali 0.3.1 added 101.5 KiB** above a plain React app. React Resizable Panels’ `Group` added 17.7 KiB. Jali also used the most main-thread time during window resizing in that test.
+In our [two-editor benchmark](/compare/benchmarks), **Jali 0.4.0 added 108.8 KiB** above a plain React app. React Resizable Panels’ `Group` added 17.8 KiB. Only Dockview added more than Jali, and only FlexLayout used more main-thread time during window resizing.
 
 The benchmark measures a fixed split. To see what the extra code does, [open Data Studio](/apps/data-studio/?preset=launch-chain), select a launch and narrow the window. Watch how the launch list, selected launch and rocket share the space.
 
 ## What it costs
 
-These are 0.4.0’s sizes. Lite and CompactRoot are new in it. The examples below have different controls and styles from the published benchmark.
+These are 0.4.0’s sizes. Lite and CompactRoot are new in it. The examples below have different controls and styles from the published benchmark. They are also built with Vite, which makes a smaller Jali bundle than the benchmark’s esbuild.
 
 | Choose | Use it when | Gzipped JS + CSS |
 | --- | --- | ---: |

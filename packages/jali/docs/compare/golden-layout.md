@@ -87,8 +87,8 @@ Golden Layout added fewer bytes and used less main-thread time during resizing. 
 
 | Package | JS (KiB) | CSS (KiB) | Total (KiB) | Resize (ms) | Range (ms) | Elements |
 | --- | --- | --- | --- | --- | --- | --- |
-| jali-layout 0.3.1 | 94.8 | 6.6 | 101.5 | 18.7 | 13.6–21.3 | 64 |
-| golden-layout 2.6.0 | 29.5 | 2.2 | 31.6 | 9.1 | 5.6–9.9 | 36 |
+| jali-layout 0.4.0 | 102.2 | 6.6 | 108.8 | 15.8 | 11.5–24.0 | 57 |
+| golden-layout 2.6.0 | 29.5 | 2.2 | 31.6 | 10.0 | 8.2–12.2 | 36 |
 
 Download includes gzipped JavaScript and CSS above a plain React baseline. Resize shows the median main-thread time across seven runs of six window changes. Both editors fit throughout. [See the method and all six libraries](benchmarks.md) or [download the raw results](https://jali.ramizrahman.com/layout-benchmark.json).
 

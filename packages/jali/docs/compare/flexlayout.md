@@ -73,12 +73,12 @@ createRoot(document.getElementById("root")).render(<JaliRoot jali={jali} />);
 
 ## Cost of this example
 
-FlexLayout added fewer bytes and used less main-thread time during resizing. The example builds a model with two single-tab groups and no borders. Neither example saves a layout during the test.
+FlexLayout added about half as many bytes. Jali used less main-thread time during resizing. The example builds a model with two single-tab groups and no borders. Neither example saves a layout during the test.
 
 | Package | JS (KiB) | CSS (KiB) | Total (KiB) | Resize (ms) | Range (ms) | Elements |
 | --- | --- | --- | --- | --- | --- | --- |
-| jali-layout 0.3.1 | 94.8 | 6.6 | 101.5 | 18.7 | 13.6–21.3 | 64 |
-| flexlayout-react 0.11.2 | 49.3 | 3.8 | 53.1 | 13.7 | 10.5–18.6 | 67 |
+| jali-layout 0.4.0 | 102.2 | 6.6 | 108.8 | 15.8 | 11.5–24.0 | 57 |
+| flexlayout-react 0.11.2 | 49.3 | 3.8 | 53.1 | 18.6 | 15.2–23.1 | 67 |
 
 Download includes gzipped JavaScript and CSS above a plain React baseline. Resize shows the median main-thread time across seven runs of six window changes. Both editors fit throughout. [See the method and all six libraries](benchmarks.md) or [download the raw results](https://jali.ramizrahman.com/layout-benchmark.json).
 

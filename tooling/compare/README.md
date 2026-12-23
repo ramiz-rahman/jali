@@ -12,7 +12,7 @@ Pass `--rounds <n>` (1 to 20, default 7) to change the number of measured rounds
 
 This folder has its own lockfile so the benchmark uses npm releases, including Jali. The runner reads the same [JSX files](./samples) that the site displays. Playwright serves a local page from memory. Each library gets a new browser context for each round.
 
-The runner writes `results.json` here. It leaves the [published run](../../apps/docs/src/compare/results.json) alone. For a new report, review the raw measurements, update that snapshot and the date, versions and conclusions in [the comparison pages](../../apps/docs/src/docs/compare), then run `node tooling/agent-docs.mjs` from the repository root.
+The runner writes `results.json` here. It leaves the [published run](../../apps/docs/src/compare/results.json) alone. For a new report, run the workflow below and download `compare-results`. Review the raw measurements, update that snapshot and the date, versions and conclusions in [the comparison pages](../../apps/docs/src/docs/compare), then run `node tooling/agent-docs.mjs` from the repository root.
 
 ## Running on GitHub Actions
 

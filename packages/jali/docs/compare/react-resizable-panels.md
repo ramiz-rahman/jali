@@ -21,7 +21,7 @@ In a React 19 project, load the [shared page styles](benchmarks.md#shared-page-s
 ### React Resizable Panels
 
 ```sh
-npm install react-resizable-panels@4.27.5
+npm install react-resizable-panels@4.28.0
 ```
 
 `src/main.jsx`
@@ -72,12 +72,12 @@ createRoot(document.getElementById("root")).render(<JaliRoot jali={jali} />);
 
 ## Cost of this example
 
-`Group` had the smallest download and the fewest elements of all six examples. For a fixed split, that makes it a good starting point. The test uses Jali 0.3.1 with `JaliRoot`. It excludes `Workspace`, which is a closer match for what `JaliRoot` does and about half its download, and [Jali’s smaller options](../get-started/why-jali.md#what-it-costs), which are new in 0.4.0.
+`Group` had the smallest download and the fewest elements of all six examples. For a fixed split, that makes it a good starting point. The test uses Jali’s `JaliRoot`. It excludes `Workspace`, which is a closer match for what `JaliRoot` does and about half its download, and [Jali’s smaller options](../get-started/why-jali.md#what-it-costs).
 
 | Package | JS (KiB) | CSS (KiB) | Total (KiB) | Resize (ms) | Range (ms) | Elements |
 | --- | --- | --- | --- | --- | --- | --- |
-| jali-layout 0.3.1 | 94.8 | 6.6 | 101.5 | 18.7 | 13.6–21.3 | 64 |
-| react-resizable-panels 4.27.5 | 17.7 | 0.0 | 17.7 | 5.9 | 4.9–8.1 | 8 |
+| jali-layout 0.4.0 | 102.2 | 6.6 | 108.8 | 15.8 | 11.5–24.0 | 57 |
+| react-resizable-panels 4.28.0 | 17.8 | 0.0 | 17.8 | 9.5 | 8.5–10.8 | 8 |
 
 Download includes gzipped JavaScript and CSS above a plain React baseline. Resize shows the median main-thread time across seven runs of six window changes. Both editors fit throughout. [See the method and all six libraries](benchmarks.md) or [download the raw results](https://jali.ramizrahman.com/layout-benchmark.json).
 
