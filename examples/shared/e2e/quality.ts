@@ -28,9 +28,9 @@ interface QualityOptions {
   consoleAllow: RegExp | null;
 }
 
-/** WebKit's words for a load the page being left never finished: a fetch, a lazy module, MapLibre's worker. */
+/** WebKit's words for a load the page being left never finished: a fetch, a lazy module, MapLibre's worker or fonts. */
 const CANCELLED =
-  /due to access control checks\.$|^Importing a module script failed\.$|^Error: Worker failed to load\./;
+  /due to access control checks\.$|^Importing a module script failed\.$|^Error: Worker failed to load\.|^Unable to load glyph range .*Error: Load failed/;
 
 /**
  * Whether a console message is WebKit's word on a load a navigation cancelled: a reload or a `goto` leaving a page
