@@ -89,7 +89,7 @@ function Layouts() {
 function Tools() {
   const jali = useJali();
   const { layouts } = useServices();
-  const palette = useJaliShortcut("palette.toggle");
+  const palette = useJaliShortcut("palette.toggle") || keyHint("Mod+K");
   return (
     <div className="zone zone-tools">
       <div className="pocket group-tools" role="group" aria-label="Tools">
@@ -104,10 +104,10 @@ function Tools() {
         <LinkKey />
         <ThemeKey />
         <FaceKey
-          aria-label="⌘K: commands"
+          aria-label={`${palette}: commands`}
           title={`Commands ${palette}`}
           glyph={glyph(CommandIcon)}
-          legend={palette || keyHint("Mod+K")}
+          legend={palette}
           onClick={() => jali.dialogs.openPalette()}
         />
       </div>

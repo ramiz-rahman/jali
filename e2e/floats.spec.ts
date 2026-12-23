@@ -83,7 +83,8 @@ test("a floating pane moves by its header, resizes from any side, and goes back 
   await drag(page, { x: b.x + b.width - 5, y: b.y + b.height - 5 }, 32, 16);
   await expect.poll(() => box(pane)).toEqual({ ...b, width: b.width + 32, height: b.height + 16 });
   b = await box(pane);
-  await drag(page, { x: b.x + 2, y: b.y + 200 }, 900, 0);
+  // Pull past the minimum while keeping the pointer inside the viewport in Firefox.
+  await drag(page, { x: b.x + 2, y: b.y + 200 }, b.width - 50, 0);
   await expect.poll(async () => (await box(pane)).x + (await box(pane)).width).toBe(b.x + b.width);
   expect((await box(pane)).width).toBeGreaterThanOrEqual(240);
 
