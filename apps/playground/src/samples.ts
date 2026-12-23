@@ -11,6 +11,9 @@ import {
   KeyboardIcon,
   TestTubeIcon,
   ArrowSquareInIcon,
+  FeatherIcon,
+  SidebarSimpleIcon,
+  CardsIcon,
 } from "@phosphor-icons/react";
 import sheets from "./notes.css?raw";
 import journal from "./journal.tsx?raw";
@@ -25,6 +28,11 @@ import editorCss from "./samples/editor.css?raw";
 import dashboard from "./samples/report.tsx?raw";
 import reportCss from "./samples/report.css?raw";
 import base from "./samples/base.css?raw";
+import lite from "./samples/lite.tsx?raw";
+import liteCss from "./samples/lite.css?raw";
+import docks from "./samples/docks.tsx?raw";
+import docksCss from "./samples/docks.css?raw";
+import floats from "./samples/floats.tsx?raw";
 import manuscript from "./samples/manuscript.tsx?raw";
 import paper from "./samples/manuscript.css?raw";
 import draftCss from "./samples/draft.css?raw";
@@ -42,6 +50,12 @@ function withManuscript(source: string) {
   return (
     code.replace("<button onClick=", '<button className="action" onClick=') + "\n" + manuscript
   );
+}
+// Samples that import the illustration get it in main.tsx too: a project has one code file.
+function inlined(source: string) {
+  const code = source.replace('import { Manuscript } from "./manuscript";\n', "");
+  if (code === source) throw new Error("Expected the sample to import Manuscript");
+  return withStyles(code) + "\n" + manuscript;
 }
 // The comparison's sample is JavaScript. Here, and in the ZIP, it is TypeScript.
 const panels = withManuscript(
@@ -103,6 +117,14 @@ export const exampleGroups: { label: string; items: Example[] }[] = [
     label: "Layout recipes",
     items: [
       {
+        id: "lite",
+        icon: FeatherIcon,
+        name: "Fixed panes with Lite",
+        guide: "/get-started/quickstart#fixed-panes-with-lite",
+        code: inlined(lite),
+        css: css + liteCss,
+      },
+      {
         id: "split",
         icon: ColumnsIcon,
         name: "Resizable panels",
@@ -136,6 +158,22 @@ export const exampleGroups: { label: string; items: Example[] }[] = [
           '<textarea placeholder="Write a thought, then try closing this pane…" value=',
         ),
         css: noteCss + draftCss,
+      },
+      {
+        id: "docks",
+        icon: SidebarSimpleIcon,
+        name: "Docked comments",
+        guide: "/learn/docks",
+        code: inlined(docks),
+        css: css + docksCss,
+      },
+      {
+        id: "floats",
+        icon: CardsIcon,
+        name: "Floating panes",
+        guide: "/reference/features#floats",
+        code: inlined(floats),
+        css,
       },
       {
         id: "dashboard",

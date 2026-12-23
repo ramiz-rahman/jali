@@ -12,6 +12,8 @@ An inspector or a console may need to stay open while someone switches presets. 
 
 ## Declaring docks
 
+[Edit in Playground](https://jali.ramizrahman.com/apps/playground/?example=docks). Open the review, then move Comments to another edge.
+
 Import `docks` and `dock` from `jali-layout/docks`, and import `jali-layout/docks.css` beside `jali-layout/styles.css` (or `jali-layout/base.css`). An app that never imports `jali-layout/docks` ships none of its code, messages or styles.
 
 ```tsx

@@ -125,7 +125,7 @@ Each pane's header gets a **Float** button. The other panes take the room it lea
 
 From the keyboard, Tab reaches a **Move** and a **Resize** handle on the floating pane. Both take the arrow keys, 12 pixels at a time, or one with Shift held.
 
-Which panes may float follows `allow.move`, and which may be resized follows `allow.resize`. The rectangles are part of the layout, so `urlSync()` puts them in the link and in Back, and `persistLayout()` keeps them. On a phone, the floating pane opens as a sheet over the pane shown. Try it in [Review desk](https://jali.ramizrahman.com/apps/data-studio/agents.html).
+Which panes may float follows `allow.move`, and which may be resized follows `allow.resize`. The rectangles are part of the layout, so `urlSync()` puts them in the link and in Back, and `persistLayout()` keeps them. On a phone, the floating pane opens as a sheet over the pane shown. [Edit in Playground](https://jali.ramizrahman.com/apps/playground/?example=floats) or try it in [Review desk](https://jali.ramizrahman.com/apps/data-studio/agents.html).
 
 ### popOut
 

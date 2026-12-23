@@ -1,0 +1,19 @@
+header {
+  display: flex;
+  gap: 8px;
+  padding: 8px 8px 2px;
+}
+header button {
+  border: 1px solid var(--jali-border);
+  border-radius: 8px;
+  background: var(--jali-surface);
+  color: inherit;
+  font: 550 13px system-ui;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+header button[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--jali-accent-soft);
+  color: var(--jali-accent);
+}

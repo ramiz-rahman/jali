@@ -6,6 +6,8 @@
   background: light-dark(#f1f2f7, #14161e);
   color: var(--jali-text);
   --jali-surface: light-dark(#fff, #20232e);
+  --jali-surface-raised: light-dark(#fff, #282c39);
+  --jali-canvas: light-dark(#f1f2f7, #14161e);
   --jali-text: light-dark(#222536, #f0f1fa);
   --jali-border: light-dark(#dfe1eb, #393e4e);
   --muted: light-dark(#62697c, #adb4ca);
