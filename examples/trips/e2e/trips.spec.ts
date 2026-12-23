@@ -1,6 +1,10 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../shared/e2e/quality";
 
+import { mapDriverWarning } from "./map-driver";
+
+test.use({ consoleAllow: mapDriverWarning });
+
 const pane = (page: Page, id: string) => page.locator(`.jali-pane[data-pane="${id}"]`);
 const layout = (page: Page, name: string) =>
   page.getByRole("navigation", { name: "Layouts" }).getByRole("button", { name });
