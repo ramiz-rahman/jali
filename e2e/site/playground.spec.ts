@@ -17,9 +17,60 @@ test("every playground example runs with the bundled release", async ({ page }) 
     await expect(select).toHaveText(name);
     const frame = page.frameLocator("iframe");
     if (id === "test") await expect(frame.getByText("Passed")).toBeVisible();
-    else await expect(frame.locator("section[data-pane]:visible").first(), id).toBeVisible();
+    else {
+      const pane = id === "lite" ? ".jali-lite-body" : "section[data-pane]:visible";
+      await expect(frame.locator(pane).first(), id).toBeVisible();
+    }
     await expect(frame.locator("#error"), id).toBeHidden();
   }
+});
+
+test("code can import every module and stylesheet the release publishes", async ({ page }) => {
+  const manifest = readFileSync("apps/playground/node_modules/jali-release/package.json", "utf8");
+  const { exports, version } = JSON.parse(manifest) as { exports: object; version: string };
+  // Tailwind's stylesheet needs Tailwind, which the preview doesn't run.
+  const entries = Object.keys(exports).filter((e) => !/package\.json|tailwind/.test(e));
+  expect(entries).toContain("./docks");
+  await page.goto("/apps/playground/");
+  const editor = page.getByRole("textbox", { name: "main.tsx" });
+  await editor.focus();
+  await editor.press("ControlOrMeta+a");
+  await page.keyboard.insertText(
+    entries.map((e) => `import "jali-layout${e.slice(1)}";`).join("\n") +
+      `\ndocument.body.textContent = "Imported ${version}";`,
+  );
+  await expect(page.frameLocator("iframe").locator("body")).toHaveText("Imported " + version);
+});
+
+test("Lite, docks and floating panes work in the preview", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+  const frame = page.frameLocator("iframe");
+
+  await page.goto("/apps/playground/?example=lite");
+  await frame.getByRole("tab", { name: "History" }).click();
+  await expect(frame.getByRole("textbox", { name: "History" })).toHaveValue(/ferry scene/);
+  await page.getByRole("button", { name: "Dark preview" }).click();
+  await expect(frame.locator(".jali-lite")).toHaveCSS("color-scheme", "dark");
+
+  await page.goto("/apps/playground/?example=docks");
+  const comments = frame.getByRole("textbox", { name: "Comments" });
+  await frame.getByRole("button", { name: "Open review" }).click();
+  await expect(frame.getByRole("textbox", { name: "Review" })).toBeVisible();
+  await expect(comments).toBeVisible();
+  await frame.getByRole("button", { name: "Comments", exact: true }).click();
+  await expect(comments).toBeHidden();
+
+  await page.goto("/apps/playground/?example=floats");
+  const draft = frame.getByRole("textbox", { name: "Draft" });
+  await expect(draft).toBeVisible();
+  const width = (await draft.boundingBox())!.width;
+  await frame
+    .getByRole("button", { name: /^Float/ })
+    .last()
+    .click();
+  await expect(frame.getByRole("button", { name: /^Dock/ })).toBeVisible();
+  await expect.poll(async () => (await draft.boundingBox())!.width).toBeGreaterThan(width);
 });
 
 test("the example menu supports keyboard and pointer selection", async ({ page }) => {

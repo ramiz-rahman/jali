@@ -1,0 +1,6 @@
+/* Lite uses the browser's own colours until you set Jali's tokens. */
+:root {
+  --jali-accent: light-dark(#4a4fc4, #a9aeff);
+  --jali-accent-soft: light-dark(#eceefc, #2c3050);
+  --jali-radius: 8px;
+}

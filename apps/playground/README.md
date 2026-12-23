@@ -10,6 +10,6 @@ Import the source and styles as raw text in `src/samples.ts` and give the exampl
 
 ## Preview boundary
 
-The standalone frame compiles TSX with Sucrase and resolves only the modules and styles listed in `src/preview.ts`. Type checking happens in the repository. The sandbox allows scripts and has an opaque origin. Keep it separate from the editor and leave same-origin access disabled. Download the project to try persistent storage, browser history or additional dependencies.
+The standalone frame compiles TSX with Sucrase and resolves only the modules and styles listed in `src/preview.ts`: React and everything `jali-layout` publishes except `tailwind.css`, which needs Tailwind. When a release adds an entry, add it there; `playground.spec.ts` fails until you do. Type checking happens in the repository. The sandbox allows scripts and has an opaque origin. Keep it separate from the editor and leave same-origin access disabled. Download the project to try persistent storage, browser history or additional dependencies.
 
 Share links carry both files compressed in the URL fragment. Recipients review them before running. Avoid sharing secrets. The preview resets on each edit and has no CPU or memory quota, so only run code you trust.

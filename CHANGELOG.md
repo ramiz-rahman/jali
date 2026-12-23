@@ -6,6 +6,8 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
+- The [playground](https://jali.ramizrahman.com/apps/playground/) runs 0.4.0. Its preview can import every module except the Tailwind stylesheet, and there are new examples for [Lite](https://jali.ramizrahman.com/apps/playground/?example=lite), [docks](https://jali.ramizrahman.com/apps/playground/?example=docks) and [floating panes](https://jali.ramizrahman.com/apps/playground/?example=floats).
+
 ## 0.4.0 · 23 Dec 2026
 
 Jali now supports three ways to build a React layout. Start with a fixed split, add your own controls or let people arrange a full set of tools around their work.
