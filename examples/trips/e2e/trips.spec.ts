@@ -224,11 +224,12 @@ test("Days keeps the whole week at a comfortable width, in a row that scrolls", 
 test("the week keeps its place in the link: a reload reopens where it was scrolled", async ({
   page,
 }) => {
-  await layout(page, "Days").click();
-  const s = (await page.locator('[data-strip="week"]').boundingBox())!;
-  await page.mouse.move(s.x + s.width / 2, s.y + 300);
-  await page.mouse.wheel(500, 0);
-  await expect.poll(() => new URL(page.url()).searchParams.get("scroll")).toMatch(/^week:\d+$/);
+  await layout(page, "Days").press("Enter");
+  // The preceding test covers wheel input. Set one exact offset here so a link written mid-swipe
+  // cannot be compared with the pane's position at the end of the swipe.
+  const week = page.locator('[data-strip-viewport="week"]');
+  await week.evaluate((el) => (el.scrollLeft = 500));
+  await expect.poll(() => new URL(page.url()).searchParams.get("scroll")).toBe("week:500");
   const at = (await pane(page, "day-3").boundingBox())!.x;
   await page.reload();
   await expect(layout(page, "Days")).toHaveAttribute("aria-pressed", "true");
