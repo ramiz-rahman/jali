@@ -140,4 +140,5 @@ for (const [name, policy] of [
     const loaded = () =>
       document.fonts.load("16px Relative").then((fonts) => fonts.map((font) => font.status));
     expect(await popup.evaluate(loaded)).toEqual(["loaded"]);
+    await popup.close();
   });

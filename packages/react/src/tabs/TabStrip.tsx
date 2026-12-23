@@ -48,7 +48,7 @@ function roomOf(bar: HTMLElement, shown: HTMLElement | null): string {
       item === shown?.parentElement
         ? (shown.querySelector<HTMLElement>(".jali-tab-title")?.scrollWidth ?? 0)
         : item.offsetWidth;
-  return `${bar.clientWidth} ${Math.round(w)}`;
+  return `${bar.clientWidth} ${w}`;
 }
 
 /** How much of what an element holds is cut off, in pixels. */
@@ -62,8 +62,9 @@ const cutOff = (el: HTMLElement | null | undefined) => (el ? el.scrollWidth - el
 function keepShownRoom(el: HTMLElement, shown: HTMLElement | null): number {
   const title = shown?.querySelector<HTMLElement>(".jali-tab-title");
   const want = (shown?.parentElement?.scrollWidth ?? 0) + cutOff(shown) + cutOff(title);
-  if (el.style.getPropertyValue("--jali-shown-tab") !== `${want}px`)
-    el.style.setProperty("--jali-shown-tab", `${want}px`);
+  // Only pinned tabs precede the strip. Beside them this sets its minimum width, so write after resize delivery.
+  if (el.previousElementSibling)
+    requestAnimationFrame(() => el.style.setProperty("--jali-shown-tab", `${want}px`));
   return want;
 }
 
@@ -200,11 +201,13 @@ function useRevealOnResize(
       }
       measure();
     };
-    const shown = () => el.querySelector(SHOWN_TAB)?.parentElement;
-    const offs = [observeResize(el, resized)];
-    const item = shown();
-    if (item) offs.push(observeResize(item, resized));
-    return () => offs.forEach((off) => off());
+    const item = el.querySelector(SHOWN_TAB)?.parentElement;
+    const off = observeResize(el, resized);
+    const offItem = item && observeResize(item, resized);
+    return () => {
+      off();
+      offItem?.();
+    };
   }, [active, strip, bar, measure]);
   return onScroll;
 }
