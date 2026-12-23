@@ -140,5 +140,10 @@ for (const [name, policy] of [
     const loaded = () =>
       document.fonts.load("16px Relative").then((fonts) => fonts.map((font) => font.status));
     expect(await popup.evaluate(loaded)).toEqual(["loaded"]);
-    await popup.close();
+    await page
+      .locator('section[data-pane="one"]')
+      .getByRole("button", { name: "Bring back", exact: true })
+      .click();
+    await expect.poll(() => popup.isClosed()).toBe(true);
+    await expect(inPage).toBeVisible();
   });
