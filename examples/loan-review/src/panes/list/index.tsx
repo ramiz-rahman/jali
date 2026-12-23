@@ -5,6 +5,7 @@
  * officer's or a property's as a book. A list without a design is Data Studio's grid.
  */
 import type { ComponentType } from "react";
+import { optional, type ParamValue } from "jali-layout";
 import type { PaneProps } from "jali-layout/react";
 import { RelatedPane } from "@jali-examples/shared/panes/kinds/related";
 import { listQuery, useBookQuery } from "../../data/hooks";
@@ -15,11 +16,16 @@ import {
   type BookTable,
   type ListColumn,
 } from "../../model/book";
-import type { listParams } from "../../workspace/refs";
 import { Loaded } from "../../ui/molecules/gate";
 import { Applications, BorrowerApplications } from "./applications";
 import { BorrowerList } from "./borrowers";
 import { BookMortgages, BorrowerMortgages } from "./mortgages";
+
+/** A key as a link carries it: a number, or text. */
+const key = (v: ParamValue): string | number => (typeof v === "number" ? v : String(v));
+
+/** A list's params: the rows of `table` whose `column` is `value`, titled `label`. */
+export const listParams = { table: String, column: String, value: key, label: optional(String) };
 
 /** What a list gets: its rows, read as their type, and its title. */
 export interface ListProps<T extends BookTable> {

@@ -11,8 +11,8 @@ import {
 import { definePane, type Pane } from "jali-layout/react";
 import { recordParams } from "@jali-examples/shared/panes/kinds/record";
 import { relatedIdentity } from "@jali-examples/shared/panes/kinds/related";
-import { KIND, listParams, recordTitle } from "./refs";
-import { ReviewListPane } from "../panes/list";
+import { KIND, recordTitle } from "./refs";
+import { listParams, ReviewListPane } from "../panes/list";
 import { ReviewerNotesPane } from "../panes/notes";
 import { OverviewPane } from "../panes/overview";
 import { ReviewRecordPane } from "../panes/record";
