@@ -54,9 +54,13 @@ test.beforeAll(async () => {
   ]);
   const css = client.find((f) => f.fileName.endsWith(".css"))!;
   // An imported sheet too, which a stylesheet made from script may not name.
-  const more = '@import "./more.css" layer(more);';
+  const more = `@import "./more.css" layer(more);
+    @import "./print.css" print;
+    @import "./screen.css" supports(display: grid) screen;`;
   files.set("/css/app.css", { contentType: "text/css", body: `${more}${css.source}` });
   files.set("/css/more.css", { contentType: "text/css", body: "button { font-style: italic }" });
+  files.set("/css/print.css", { contentType: "text/css", body: "button { font-style: normal }" });
+  files.set("/css/screen.css", { contentType: "text/css", body: "button { --screen: yes }" });
   files.set("/app.js", { contentType: "text/javascript", body: client.find((f) => f.code)!.code! });
   files.set("/css/fonts/relative.woff2", { contentType: "font/woff2", body: readFileSync(FONT) });
   // Rendered in Node, where there is no document: a browser that renders to a string takes some of a browser's paths.
@@ -117,7 +121,7 @@ for (const [name, policy] of [
     await open(page, policy!);
     const inPage = page.getByRole("button", { name: "Press note 1" });
     const look = (e: Element) =>
-      `${getComputedStyle(e).fontStyle} ${getComputedStyle(e).fontFamily}`;
+      `${getComputedStyle(e).fontStyle} ${getComputedStyle(e).fontFamily} ${getComputedStyle(e).getPropertyValue("--screen")}`;
     const usual = await inPage.evaluate(look);
     const opened = page.context().waitForEvent("page", { timeout: 5000 });
     await page.locator('section[data-pane="one"]').hover();

@@ -1,5 +1,5 @@
 import type { Rect } from "@jali/core";
-import { dividerKey, STEP, STEP_BIG, type geometryFor } from "@jali/core/adapter";
+import { paintRect, dividerKey, STEP, STEP_BIG, type geometryFor } from "@jali/core/adapter";
 import { memo, useCallback, useState, type KeyboardEvent } from "react";
 import { useStore } from "../state/context";
 
@@ -78,7 +78,8 @@ function attachDivider(
   if (!entry) return;
   entry.el = node;
   if (!node) return;
-  entry.paintedRect = entry.g.divider.rect;
+  // Firefox clears blocked style attributes entirely. Restore the initial box before direct updates.
+  entry.paintedRect = paintRect(node, entry.g.divider.rect);
   entry.painted = dividerAria(entry.g, t);
   entry.ariaDirty = false;
 }
@@ -118,7 +119,7 @@ export const Divider = /* @__PURE__ */ memo(
         ref={setEl}
         className={`jali-divider jali-divider-${g.axis}`}
         data-divider={key}
-        style={{ position: "absolute", left: r.x, top: r.y, width: r.width, height: r.height }}
+        style={{ left: r.x, top: r.y, width: r.width, height: r.height }}
         onPointerDown={p.onDragStart}
         onDoubleClick={(e) => {
           e.preventDefault();

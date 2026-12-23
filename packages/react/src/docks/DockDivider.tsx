@@ -1,5 +1,6 @@
 import {
   paneDomId,
+  paintRect,
   STEP,
   STEP_BIG,
   type DockDivider as DockDividerModel,
@@ -88,8 +89,13 @@ export const DockDivider = /* @__PURE__ */ memo(function DockDivider({ divider, 
     <div
       className={`jali-divider jali-divider-${axis} jali-dock-divider`}
       data-dock-divider={divider.edge}
+      ref={(el) => {
+        if (el && !el.style.length) {
+          const r = divider.rect;
+          paintRect(el, { ...r, x: inset + r.x, y: inset + r.y });
+        }
+      }}
       style={{
-        position: "absolute",
         left: inset + divider.rect.x,
         top: inset + divider.rect.y,
         width: divider.rect.width,
