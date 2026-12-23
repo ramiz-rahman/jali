@@ -9,6 +9,9 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
   vitest: 5.1.2
   vite-plus: 1.11.1
+# Jali's own release: the playground uses it from the day it ships.
+minimumReleaseAgeExclude:
+  - jali-layout@0.4.0
 overrides:
   css-what@7: 8.1.0
   vite@*: "catalog:"
