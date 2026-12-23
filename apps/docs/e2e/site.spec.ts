@@ -445,8 +445,8 @@ test("readers and agents can find the same release guide from development docs",
 }) => {
   for (const [path, file] of [
     ["/get-started/quickstart", "get-started/quickstart.md"],
-    ["/guides/tasks", "README.md"],
-    ["/learn/docks", "README.md"],
+    ["/guides/tasks", "guides/tasks.md"],
+    ["/learn/docks", "learn/docks.md"],
   ] as const) {
     await page.goto(path);
     const release = page.locator(".page-eyebrow a");
