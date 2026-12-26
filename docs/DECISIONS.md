@@ -2811,3 +2811,11 @@ Cap compact core at 58.6 KiB and React at 1.3 KiB, a combined ceiling of 59.9 Ki
 - **`useDock(id)` is public.** An app's own dock button needs the dock's state, and the examples' shared top bar had been reading it from the store.
 - **A tab gives up its title and nothing else.** Its icon used to shrink too, so the strip measured a different width for the same tab.
 - **Development says more:** J015 for a layout link that names no pane, J108 for docks without their stylesheet. Production carries neither.
+
+### 2026-12-26 · A pane that moves leaves the others in the page (#231)
+
+- **What:** React renders the frames in the order they first came, and never moves one. A layout effect (`workspace/reading-order.ts`) puts the elements in reading order with `moveBefore`.
+- **Why:** React moves an element with `insertBefore`, which takes it out of the page and puts it back. The panes a move passed went to the top of their scroll, reloaded their iframes and, matching `@starting-style` as new elements do, faded in.
+- **Not a fixed order in the page alone:** Tab and screen readers follow the elements, so they must be in reading order.
+- **Without `moveBefore`** (WebKit 27.2 has none), `insertBefore` moves the pane that moved, never the ones it passed. That pane can still lose its scroll and reload its iframes.
+- **The e2e suite turns motion off**, so the fade went unseen. The test for this one turns it on.

@@ -6,6 +6,7 @@ A pull request that changes something people will notice adds a line under **Unr
 
 ## Unreleased
 
+- Moving a pane leaves the others as they were. The panes it passed used to go back to the top of their scroll, reload their iframes and fade in again (#231). In a browser without `moveBefore`, such as Safari, the pane that moves can still lose its own scroll and reload its iframes.
 - The [playground](https://jali.ramizrahman.com/apps/playground/) runs 0.4.0. Its preview can import every module except the Tailwind stylesheet, and there are new examples for [Lite](https://jali.ramizrahman.com/apps/playground/?example=lite), [docks](https://jali.ramizrahman.com/apps/playground/?example=docks) and [floating panes](https://jali.ramizrahman.com/apps/playground/?example=floats).
 - The [library comparison](https://jali.ramizrahman.com/compare/benchmarks) measures 0.4.0 and React Resizable Panels 4.28.0, on GitHub’s runners. In the two-editor example, resizing takes 1.2 times as long as Dockview, down from 1.9 times in 0.3.1. The download is 108.8 KiB, up from 101.5.
 
