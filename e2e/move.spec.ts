@@ -123,4 +123,63 @@ test.describe("Move: drag by the grip", () => {
     await page.keyboard.press("ControlOrMeta+Shift+ArrowLeft");
     await expect.poll(() => app.visibleIds()).toEqual(["launches", "rocket", "launch"]);
   });
+
+  for (const how of ["drag", "keys"] as const)
+    test(`a pane moved by ${how} leaves the panes it passes as they were (#231)`, async ({
+      app,
+      page,
+    }) => {
+      // React moved the panes it passed: taken out of the page and put back, they went to the top of their scroll,
+      // reloaded their iframes and faded in as new panes do. That fade needs motion, which the suite turns off.
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await app.open({ size: { width: 1600, height: 500 } });
+      const passed = app.pane("launch");
+      await passed.evaluate(async (pane) => {
+        const inner = pane.querySelector(".jali-pane-content-inner")!;
+        const box = document.createElement("div");
+        box.id = "kept";
+        box.style.cssText = "height: 60px; overflow: auto";
+        const tall = document.createElement("div");
+        tall.style.height = "600px";
+        const frame = document.createElement("iframe");
+        frame.srcdoc = "<p>Kept</p>";
+        const loaded = new Promise((done) => frame.addEventListener("load", done, { once: true }));
+        box.append(frame, tall);
+        inner.append(box);
+        await loaded;
+        box.scrollTop = 120;
+        box.dataset.reloads = "0";
+        frame.addEventListener("load", () => (box.dataset.reloads = "1"));
+        const w = window as unknown as { faintest: number };
+        w.faintest = 1;
+        const watch = () => {
+          w.faintest = Math.min(w.faintest, Number(getComputedStyle(pane).opacity));
+          requestAnimationFrame(watch);
+        };
+        watch();
+      });
+
+      if (how === "drag") await app.drag("rocket", "launches", "left");
+      else {
+        await app.pane("rocket").click({ position: { x: 100, y: 200 } });
+        await page.keyboard.press("ControlOrMeta+k");
+        await page.keyboard.press("ControlOrMeta+Shift+ArrowLeft");
+      }
+      const order =
+        how === "drag" ? ["rocket", "launches", "launch"] : ["launches", "rocket", "launch"];
+      await expect.poll(() => app.visibleIds()).toEqual(order);
+      await app.stable();
+
+      const kept = page.locator("#kept");
+      expect(await kept.evaluate((e) => e.scrollTop)).toBe(120);
+      await expect(kept).toHaveAttribute("data-reloads", "0");
+      expect(await page.evaluate(() => (window as unknown as { faintest: number }).faintest)).toBe(
+        1,
+      );
+      // In the page too, for Tab and screen readers.
+      const inPage = await page
+        .locator("section[data-pane]:visible")
+        .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.pane));
+      expect(inPage).toEqual(order);
+    });
 });

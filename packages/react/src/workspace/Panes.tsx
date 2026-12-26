@@ -38,6 +38,7 @@ import { FoldLine, StackDivider, useKeyboardUp } from "./Stacked";
 import { Strip, useFocusIntoStrip } from "./Scroller";
 import { useEngaged, useMeasure } from "./element";
 import { useReshapeMotion } from "./motion";
+import { useReadingOrder } from "./reading-order";
 import { DragLayer } from "./DragLayer";
 import { useFoldAnnouncements, useStackAnnouncement } from "./announce";
 import { useFullScreen } from "./fullscreen";
@@ -74,7 +75,7 @@ function Frames(props: {
   dragged?: NodeId | null | undefined;
   fullScreen?: NodeId | undefined;
 }) {
-  return props.frames.map((f) => (
+  return useReadingOrder(props.frames).map((f) => (
     <PaneFrame
       key={f.node.id}
       frame={f}
