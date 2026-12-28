@@ -45,7 +45,9 @@
   // the direct imports in apps/playground/src/preview.ts.
   "ignoreDependencies": ["tailwindcss", "@antithesishq/bombadil", "jali-release", "next"],
   // agent-docs.mjs loads the docs' site modules through Vite's server, by their path from the docs root.
-  "ignoreUnresolvedImports": ["/src/site/**"],
+  // Fontsource 6's stylesheets are there, but fallow 4 doesn't find them from a stylesheet's `@import`; the docs' build
+  // fails on one that is missing.
+  "ignoreUnresolvedImports": ["/src/site/**", "@fontsource/**"],
   // The rules that hold the packages' layering by import name: core never imports React.
   "rulePacks": ["tooling/fallow/rules.json"],
   "boundaries": {
@@ -205,12 +207,18 @@
   },
   // What was here when fallow came in. `pnpm fallow:prune` drops what has since been fixed; nothing is ever added.
   "baselines": {
-    "deadCode": "tooling/fallow/dead-code.json",
-    "dupes": "tooling/fallow/dupes.json",
-    "health": "tooling/fallow/health.json"
+    "deadCode": "tooling/fallow/baseline.json",
+    "duplication": "tooling/fallow/baseline.json",
+    "health": "tooling/fallow/baseline.json"
   },
   // The layout engine's previous fitter, kept beside the tests as the oracle the new one is compared with.
-  "duplicates": {
-    "ignore": ["packages/core/src/layout/test/legacy-fit/**"]
+  // Duplication between tests isn't counted (nor was it with fallow 3), but is in the files that only serve them.
+  "duplication": {
+    "ignore": ["packages/core/src/layout/test/legacy-fit/**", "**/*.test.*", "**/*.spec.*"],
+    "mode": "exact",
+    "ignoreSymlinks": false,
+    "tests": {
+      "ignore": false
+    }
   }
 }
