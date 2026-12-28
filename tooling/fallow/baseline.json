@@ -1,0 +1,3695 @@
+{
+  "version": 4,
+  "dead_code": {
+    "settings": {
+      "mode": "dead-code",
+      "production": false,
+      "type_aware": false,
+      "thresholds": {
+        "include_entry_exports": false
+      }
+    },
+    "analysis_identity": {
+      "mode": "syntactic",
+      "semantic_schema_version": 1,
+      "capabilities": [],
+      "project_config_hash": "",
+      "backend_family": "",
+      "completeness": "complete",
+      "node_modules": "present"
+    },
+    "identity": "dc1",
+    "unused_files": [],
+    "unused_exports": [],
+    "unused_types": ["unused-type:apps/docs/src/site/markdown/index.ts:Props"],
+    "private_type_leaks": [],
+    "deprecated_exports_in_use": [
+      "deprecated-export-in-use:packages/core/src/page/definition.ts:ProfileBase"
+    ],
+    "unused_dependencies": [],
+    "unused_dev_dependencies": [],
+    "circular_dependencies": [],
+    "re_export_cycles": [],
+    "package_cycles": [],
+    "unused_optional_dependencies": [],
+    "unused_enum_members": [],
+    "unused_class_members": [],
+    "unused_store_members": [],
+    "unused_namespace_members": [],
+    "unprovided_injects": [],
+    "unrendered_components": [],
+    "unused_component_props": [],
+    "absent_component_props": [],
+    "constant_parameters": [],
+    "unused_component_emits": [],
+    "unused_component_inputs": [],
+    "unused_component_outputs": [],
+    "unused_svelte_events": [],
+    "unused_effect_layers": [],
+    "unused_tagged_errors": [],
+    "unproduced_catch_tags": [],
+    "unused_server_actions": [],
+    "unused_load_data_keys": [],
+    "unresolved_imports": [],
+    "unlisted_dependencies": [],
+    "unlisted_binaries": [],
+    "duplicate_exports": [
+      "duplicate-export:clone:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
+      "duplicate-export:close:packages/core/src/actions/close.ts|packages/core/src/layout/ops/close.ts",
+      "duplicate-export:closeOthers:packages/core/src/actions/close.ts|packages/core/src/layout/ops/close.ts",
+      "duplicate-export:find:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
+      "duplicate-export:fitLayout:packages/core/src/layout/fit/refit.ts|packages/core/src/layout/test/legacy-fit/refit.ts",
+      "duplicate-export:isSplit:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
+      "duplicate-export:map:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
+      "duplicate-export:newId:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
+      "duplicate-export:nodes:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
+      "duplicate-export:pane:packages/core/src/layout/build.ts|packages/core/src/layout/test/fixtures.ts",
+      "duplicate-export:panes:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
+      "duplicate-export:parent:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
+      "duplicate-export:replace:packages/core/src/layout/ops/replace.ts|packages/core/src/layout/tree/tree.ts",
+      "duplicate-export:resolve:packages/core/src/layout/fit/resolve.ts|packages/core/src/layout/test/legacy-fit/resolve.ts",
+      "duplicate-export:shape:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts",
+      "duplicate-export:stackOf:packages/core/src/layout/tree/public.ts|packages/core/src/layout/tree/tree.ts"
+    ],
+    "duplicate_export_aliases": [],
+    "type_only_dependencies": [],
+    "test_only_dependencies": [],
+    "dev_dependencies_in_production": [],
+    "boundary_violations": [],
+    "boundary_coverage_violations": [],
+    "boundary_call_violations": [],
+    "policy_violations": [],
+    "stale_suppressions": [],
+    "unused_catalog_entries": [],
+    "empty_catalog_groups": [],
+    "unresolved_catalog_references": [],
+    "unused_dependency_overrides": [],
+    "misconfigured_dependency_overrides": [],
+    "invalid_client_exports": [],
+    "mixed_client_server_barrels": [],
+    "misplaced_directives": [],
+    "route_collisions": [],
+    "dynamic_segment_name_conflicts": [],
+    "prop_drilling_chains": [],
+    "thin_wrappers": [],
+    "duplicate_prop_shapes": []
+  },
+  "duplication": {
+    "settings": {
+      "mode": "exact",
+      "production": false,
+      "type_aware": false,
+      "thresholds": {
+        "min_tokens": 50,
+        "min_lines": 5,
+        "min_occurrences": 2,
+        "threshold": null,
+        "tests": {
+          "ignore": false
+        },
+        "normalization": {
+          "ignore_identifiers": false,
+          "locals_only": false,
+          "ignore_string_values": false,
+          "ignore_numeric_values": false,
+          "consistent_identifiers": false
+        },
+        "ignore_imports": true,
+        "cross_language": false,
+        "skip_local": false,
+        "ignore_symlinks": false,
+        "ignore_defaults": true,
+        "ignore": ["packages/core/src/layout/test/legacy-fit/**", "**/*.test.*", "**/*.spec.*"],
+        "ignored_clones": []
+      }
+    },
+    "normalized_clone_fingerprints": [
+      "dup:00ef25f36172b506:2",
+      "dup:06548141c507034a:2",
+      "dup:065aa60d941f6c99:2",
+      "dup:10a68a84c3905ee4:2",
+      "dup:2fff78703b6a2b62:2",
+      "dup:32717f8fffe7d1be:2",
+      "dup:53aa118e02b8db1f:2",
+      "dup:581004e0e041235f:2",
+      "dup:617c1a26119f56ff:2",
+      "dup:7229a2649d23a0fe:2",
+      "dup:77f3119a928e71f8:2",
+      "dup:8d5b038e59fdf5c5:2",
+      "dup:93a71cb1db2bcd34:2",
+      "dup:93f79b1d43b6319a:2",
+      "dup:99d21d0794a9ae6b:2",
+      "dup:bdef8ecbc61005ec:2",
+      "dup:c818bf46db035a6d:2",
+      "dup:d800536d6973fb64:2",
+      "dup:def78621a7495ba2:2",
+      "dup:fea8625f97cce161:2"
+    ]
+  },
+  "health": {
+    "settings": {
+      "mode": "identity",
+      "production": false,
+      "type_aware": false,
+      "thresholds": {
+        "max_cyclomatic": 20,
+        "max_cognitive": 15,
+        "max_crap": 30.0,
+        "max_file_lines": 0,
+        "max_unit_size": 60,
+        "cyclomatic_policy": "standard",
+        "threshold_overrides": [],
+        "ignore": [],
+        "crap_coverage": "estimate",
+        "inline_threshold_overrides": true
+      }
+    },
+    "identity_finding_counts": {
+      "apps/docs/astro.config.mjs\u0000visit": {
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "apps/docs/scripts/measure.mjs\u0000page.on(\"request\")": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/client/clipboard.ts\u0000copyText": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/client/dom.ts\u0000rovingIndex": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/client/islands.ts\u0000hydrate": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/client/islands.ts\u0000hydrateIslands": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/client/islands.ts\u0000io": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/client/search.tsx\u0000<arrow>": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/client/search.tsx\u0000Marked": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/client/search.tsx\u0000SearchDialog": {
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/examples/showcase.client.ts\u0000showcase.addEventListener(\"keydown\")": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/live/figures/Frame.tsx\u0000FramePart": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/live/figures/Frame.tsx\u0000foldMarks": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/live/hero/tour/driver.ts\u0000drag": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/live/hero/tour/story.ts\u0000run": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/live/shop/panes/OrdersPane.tsx\u0000onKey": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/live/tree/JsonView.tsx\u0000emit": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/live/tree/LayoutMap.tsx\u0000PaneBox": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/live/tree/LayoutMap.tsx\u0000SplitBox": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/live/tree/useTreeHover.ts\u0000onPointerOver": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/reference/Tokens.tsx\u0000inner": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/reference/markdown.ts\u0000Entry": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/reference/token-data.ts\u0000side": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/samples/concepts/support/ticket-list.tsx\u0000onKeyDown": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/samples/guides/pane-kinds/orders.tsx\u0000onKeyDown": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/Page.tsx\u0000PageFooter": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/Shell.tsx\u0000PageShell": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/mdx/choice.client.ts\u0000show": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/mdx/choice.client.ts\u0000tabOf": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/mdx/code.client.ts\u0000document.addEventListener(\"click\")": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/mdx/install.client.ts\u0000document.addEventListener(\"click\")": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/mdx/install.client.ts\u0000document.addEventListener(\"keydown\")": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/mdx/install.client.ts\u0000show": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/mdx/media.client.ts\u0000initVideos": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/mdx/media.client.ts\u0000io": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/nav-drawer.client.ts\u0000reveal": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/search.client.ts\u0000window.addEventListener(\"keydown\")": {
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/theme.client.ts\u0000apply": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/theme.client.ts\u0000group.addEventListener(\"keydown\")": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/toc.client.ts\u0000bar.addEventListener(\"toggle\")": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/toc.client.ts\u0000initToc": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/shell/toc.client.ts\u0000update": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/site/last-modified.mjs\u0000docsDir": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/site/last-modified.mjs\u0000lastModified": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/site/last-modified.mjs\u0000sourceOfPath": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/site/markdown/index.ts\u0000element": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "apps/docs/src/site/search-index.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "e2e/site/links.spec.ts\u0000test(\"every internal link names a page and an...\")": {
+        "complexity_moderate": {
+          "count": 1
+        },
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "e2e/tab-indicator.spec.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000isoDate": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000launches": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000organisations": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000padKey": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000satellites": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000vehicleKey": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/data-studio/src/panes/kinds/chart.tsx\u0000ChartPane": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/data-studio/src/panes/kinds/launcher.tsx\u0000items": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/data-studio/src/panes/kinds/launcher.tsx\u0000onKeyDown": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/loan-review/src/data/generate.ts\u0000<arrow>": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/loan-review/src/data/generate.ts\u0000fillLoanBook": {
+        "complexity_critical": {
+          "count": 1
+        }
+      },
+      "examples/loan-review/src/data/generate.ts\u0000mortgage": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/loan-review/src/model/signals/loan.ts\u0000refinance": {
+        "complexity_moderate": {
+          "count": 1
+        },
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/markets/src/market/kraken/frames.ts\u0000bars": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/markets/src/market/kraken/index.ts\u0000receive": {
+        "complexity_moderate": {
+          "count": 1
+        },
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/markets/src/model/trading.ts\u0000submit": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/markets/src/panes/book.tsx\u0000BookBody": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/markets/src/panes/chart/index.tsx\u0000ChartBody": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/markets/src/panes/chart/index.tsx\u0000onKeyDown": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/markets/src/shell/App.tsx\u0000onKey": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/markets/src/shell/Question.tsx\u0000<arrow>": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/markets/src/shell/TopBar.tsx\u0000TopBar": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/course/markup.ts\u0000parseInline": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/live/connection.ts\u0000chooseProbe": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/live/connection.ts\u0000throughput": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/live/mlab.ts\u0000<arrow>": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/live/probe-insights.ts\u0000mailFindings": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/live/probe-insights.ts\u0000nameserverFinding": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/live/probe-insights.ts\u0000recordsOf": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/live/probe-model.ts\u0000parseHttps": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/live/probe-trace.ts\u0000readoutOf": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/live/probe.ts\u0000load": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/arp.ts\u0000<arrow>": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/dhcp.ts\u0000<arrow>": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/dhcp.ts\u0000option": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/dns.ts\u0000<arrow>": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/dns.ts\u0000F.group(\"flags\")": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/dns.ts\u0000rdata": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/dns.ts\u0000svcb": {
+        "complexity_moderate": {
+          "count": 1
+        },
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/http.ts\u0000<arrow>": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/icmp.ts\u0000<arrow>": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/index.ts\u0000locateUdp": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/index.ts\u0000openInitials": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/ip.ts\u0000classifyV6": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/ip.ts\u0000v4Kind": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/ipv4.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/link.ts\u0000macKind": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/quic.ts\u0000<arrow>": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/quic.ts\u0000cryptoData": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/quic.ts\u0000framesOf": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/tls.ts\u0000<arrow>": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/tls.ts\u0000F.group(\"rec${at}\")": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/tls.ts\u0000extension": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/tls.ts\u0000transportParams": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/transport.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/transport.ts\u0000F.group(\"options\")": {
+        "complexity_moderate": {
+          "count": 1
+        },
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/dissect/transport.ts\u0000dissectUdp": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/filter.ts\u0000atom": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/generate/build.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/generate/scripts/tape.ts\u0000send": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/ladder-real.test.ts\u0000segment": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/ladder.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 2
+        }
+      },
+      "examples/netrunner/src/packets/ladder.ts\u0000arrowLabel": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/ladder.ts\u0000captureHost": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/ladder.ts\u0000conversation": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/ladder.ts\u0000conversationChapters": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/read.ts\u0000readPcapng": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/packets/tcp-analysis.ts\u0000segment": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/bytes/decode.ts\u0000decode": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/bytes/index.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/bytes/index.tsx\u0000Dump": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/bytes/matrix.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/bytes/readout.tsx\u0000Body": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/connection/index.tsx\u0000RunPanel": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/devices/index.tsx\u0000DevicesView": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/devices/map.tsx\u0000SubnetMapView": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/devices/readout.tsx\u0000DevicesReadout": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/devices/readout.tsx\u0000Mac": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000Figures": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000LadderDiagram": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000Row": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000chapterStat": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000timeAt": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/ladder/index.tsx\u0000LadderBody": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/layers/model.ts\u0000ghostOf": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/layers/model.ts\u0000stackModel": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/layers/model.ts\u0000walk": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/layers/roles.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/layers/roles.ts\u0000readerOf": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/layers/stack.tsx\u0000LayerReadout": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/packet/dissection-tree.tsx\u0000FieldRow": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/packet/dissection-tree.tsx\u0000HeaderSlab": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/packet/index.tsx\u0000Inspector": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/packets/index.tsx\u0000ListBody": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/packets/timeline.tsx\u0000PacketTimeline": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/path/run-model.ts\u0000steps": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/path/run.tsx\u0000<arrow>": {
+        "complexity_critical": {
+          "count": 2
+        },
+        "crap_critical": {
+          "count": 2
+        }
+      },
+      "examples/netrunner/src/panes/path/run.tsx\u0000Inspect": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/path/run.tsx\u0000RouteRun": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/probe/certs.tsx\u0000move": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/probe/dns-model.ts\u0000brief": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/probe/dns-model.ts\u0000meaning": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/probe/dns-model.ts\u0000noRecords": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/probe/dns-model.ts\u0000readRecord": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/probe/dns.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/probe/dns.tsx\u0000DnsConsole": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/probe/dns.tsx\u0000Meta": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/probe/trace.tsx\u0000ProbeReadout": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/probe/trace.tsx\u0000retry": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/prose.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/scans/index.tsx\u0000ScansPane": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/scans/recipe.tsx\u0000Way": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/wifi/index.tsx\u0000BandView": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/wifi/index.tsx\u0000Own": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/wifi/index.tsx\u0000Verdict": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/wifi/index.tsx\u0000WifiView": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/wifi/link-gauge.tsx\u0000LinkGauge": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/wifi/tuner-layout.ts\u0000tunerLayout": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/panes/wifi/tuner.tsx\u0000ChannelTuner": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/channels.ts\u0000recommend": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/detect.ts\u0000detectFormat": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/devices-analysis.ts\u0000<arrow>": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/devices.ts\u0000parseNmapXml": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/path-analysis.ts\u0000<arrow>": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/path-analysis.ts\u0000cls": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/path.ts\u0000parseTracert": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/path.ts\u0000parseUnixHop": {
+        "complexity_moderate": {
+          "count": 1
+        },
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/wifi.ts\u0000fromNmcliFields": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/wifi.ts\u0000parseMacosJson": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/wifi.ts\u0000parseMacosText": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/scans/wifi.ts\u0000parseNetsh": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/shell/top-bar.tsx\u0000TopBar": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/src/ui/lib/keys.ts\u0000to": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/testbed/client/measure.mjs\u0000prober": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/testbed/client/measure.mjs\u0000res.on(\"data\")": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/testbed/harness/main.ts\u0000run": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/testbed/harness/main.ts\u0000world": {
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/testbed/server/server.mjs\u0000handle": {
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/testbed/server/server.mjs\u0000pump": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/netrunner/testbed/server/server.mjs\u0000trace": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/shared/e2e/quality.ts\u0000<arrow>": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/shared/src/data/entities.ts\u0000related": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/shared/src/data/entities.ts\u0000rows": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/shared/src/panes/grid/Grid.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 2
+        }
+      },
+      "examples/shared/src/panes/grid/useWindow.ts\u0000useWindow": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/shared/src/shell/StatusLine.tsx\u0000ModeHint": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/shared/src/shell/StatusLine.tsx\u0000busy": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/shared/src/shell/TopBar.tsx\u0000TopBar": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/shared/src/start.tsx\u0000applyDevHooks": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/studio/e2e/panes.spec.ts\u0000<arrow>": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/studio/e2e/slab.spec.ts\u0000<arrow>": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/audio/engine.ts\u0000scrub": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/audio/mediaKeys.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/audio/pitch.ts\u0000set": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/panes/clip/index.tsx\u0000Clip": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/panes/timeline/draw.ts\u0000ruler": {
+        "complexity_moderate": {
+          "count": 1
+        },
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/panes/transcript/Editor.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/panes/transcript/Segment.tsx\u0000Segment": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/panes/transcript/index.tsx\u0000Transcript": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/shell/Transport.tsx\u0000Transport": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/shell/useFit.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/studio/src/ui/molecules/InlineField.tsx\u0000restoreFocus": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/e2e/quality.spec.ts\u0000<arrow>": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/trips/scripts/photos.mjs\u0000author": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/scripts/photos.mjs\u0000get": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/scripts/photos.mjs\u0000info": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/panes/explore/use-results.ts\u0000useAnchor": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/panes/map/controller.ts\u0000sync": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/panes/map/map.tsx\u0000MapPane": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/panes/map/pins.ts\u0000paintBubble": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/panes/place/place.tsx\u0000PlaceBody": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/shell/app.tsx\u0000onKey": {
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/shell/top-bar.tsx\u0000TopBar": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/state/plan-changes.ts\u0000addToDay": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/state/plan-store.ts\u0000readPlan": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/trip/optimise.ts\u0000optimiseDay": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "examples/trips/src/ui/lib/drag.ts\u0000dropAt": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/actions/follow.ts\u0000agreeWithSelection": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/boot.ts\u0000offStore": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/commands/registry.ts\u0000buildCommands": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/create-jali.ts\u0000resolveOptions": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/dev-options.ts\u0000warnUnknown": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/features/pop-out.ts\u0000end": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/features/pop-out.ts\u0000open": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/gestures/dnd.ts\u0000move": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/codec/validate.ts\u0000checkRef": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/fit/hold.ts\u0000holdGeometry": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/fit/resolve.ts\u0000addShelf": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/ops/arrange.ts\u0000chainsOf": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/ops/arrange.ts\u0000pack": {
+        "complexity_moderate": {
+          "count": 1
+        },
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/ops/divider.ts\u0000resetDivider": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/ops/divider.ts\u0000resizeDivider": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/ops/move.ts\u0000drop": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/test/fit-equivalence.test.ts\u0000<arrow>": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/test/fit-equivalence.test.ts\u0000node": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/test/legacy-fit/priority.ts\u0000chooseFold": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/test/legacy-fit/refit.ts\u0000foldUntilFit": {
+        "complexity_high": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/test/legacy-fit/resolve.ts\u0000draw": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "packages/core/src/layout/test/legacy-fit/resolve.ts\u0000resolve": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "packages/core/src/present/placement.ts\u0000placement": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/state/instance.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/state/invariants.ts\u0000keptFullScreen": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/state/model.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 2
+        }
+      },
+      "packages/core/src/state/model.ts\u0000buildModel": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/state/pane-state.ts\u0000ownedPaneState": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/src/state/pane-state.ts\u0000ownedSelection": {
+        "complexity_moderate": {
+          "count": 1
+        }
+      },
+      "packages/core/tests/fuzz.test.ts\u0000runSeed": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "packages/core/tests/step-gate.test.ts\u0000<arrow>": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "packages/core/tests/tab-order.test.ts\u0000it(\"never moves a rect, at any width\")": {
+        "complexity_high": {
+          "count": 1
+        }
+      },
+      "packages/jali/src/lite/Root.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/a11y/Menu.tsx\u0000menuKey": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/a11y/ModalDialog.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/a11y/ModalDialog.tsx\u0000giveFocusBack": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/a11y/ModalDialog.tsx\u0000inertOutside": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/a11y/roving.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/dividers/Divider.tsx\u0000dividerTarget": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/dom/port.ts\u0000dragging": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/features/floats.tsx\u0000positionFloats": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/features/floats.tsx\u0000toggle": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/pane/HeaderActions.tsx\u0000all": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/pane/header-width.ts\u0000entryWidth": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/pane/header-width.ts\u0000nextLevel": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/pane/rename-session.ts\u0000save": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/shelf/Shelf.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/workspace/DragLayer.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/src/workspace/fullscreen.ts\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/tests/dom-port.test.tsx\u0000it(\"names no class of @jali/react's, and que...\")": {
+        "complexity_moderate": {
+          "count": 1
+        },
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/tests/header-narrow.test.tsx\u0000size": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "packages/react/tests/messages.test.tsx\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 2
+        }
+      },
+      "tooling/agent-docs.mjs\u0000link": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/bombadil/jali.spec.ts\u0000room": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/bombadil/lite.spec.ts\u0000focus": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/bombadil/panels.spec.ts\u0000focus": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/consumers.mjs\u0000<arrow>": {
+        "crap_critical": {
+          "count": 1
+        },
+        "crap_high": {
+          "count": 1
+        },
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/consumers.mjs\u0000concreteOptions": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "tooling/consumers.mjs\u0000inDataStudio": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "tooling/consumers.mjs\u0000inModuleSyntax": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/consumers.mjs\u0000isTypeNode": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/consumers.mjs\u0000optionIn": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "tooling/consumers.mjs\u0000optionsOf": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/consumers.mjs\u0000read": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "tooling/consumers.mjs\u0000shapeNames": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "tooling/consumers.mjs\u0000successorOf": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/docs-check.mjs\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/docs-check.mjs\u0000tablesOf": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "tooling/public-types.mjs\u0000check": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "tooling/public-types.mjs\u0000fieldsOf": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "tooling/public-types.mjs\u0000named": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "tooling/public-types.mjs\u0000parse": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "tooling/public-types.mjs\u0000resolveName": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "tooling/public-types.mjs\u0000walk": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "tooling/showcase-shots.mjs\u0000hid": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "tooling/size.mjs\u0000<arrow>": {
+        "crap_moderate": {
+          "count": 2
+        }
+      },
+      "tooling/size.mjs\u0000build": {
+        "complexity_critical": {
+          "count": 1
+        },
+        "crap_critical": {
+          "count": 1
+        }
+      },
+      "tooling/size.mjs\u0000jaliShare": {
+        "crap_high": {
+          "count": 1
+        }
+      },
+      "tooling/size.mjs\u0000peerShare": {
+        "crap_moderate": {
+          "count": 1
+        }
+      },
+      "tooling/verify.mjs\u0000pool": {
+        "crap_high": {
+          "count": 1
+        }
+      }
+    },
+    "anchors": {
+      "apps/docs/astro.config.mjs\u0000visit": {
+        "cyclomatic": 12,
+        "cognitive": 14,
+        "lines": 9
+      },
+      "apps/docs/scripts/measure.mjs\u0000page.on(\"request\")": {
+        "cyclomatic": 5,
+        "cognitive": 4,
+        "lines": 6
+      },
+      "apps/docs/src/client/clipboard.ts\u0000copyText": {
+        "cyclomatic": 8,
+        "cognitive": 7,
+        "lines": 39
+      },
+      "apps/docs/src/client/dom.ts\u0000rovingIndex": {
+        "cyclomatic": 9,
+        "cognitive": 8,
+        "lines": 9
+      },
+      "apps/docs/src/client/islands.ts\u0000hydrate": {
+        "cyclomatic": 8,
+        "cognitive": 6,
+        "lines": 36
+      },
+      "apps/docs/src/client/islands.ts\u0000hydrateIslands": {
+        "cyclomatic": 7,
+        "cognitive": 8,
+        "lines": 24
+      },
+      "apps/docs/src/client/islands.ts\u0000io": {
+        "cyclomatic": 5,
+        "cognitive": 5,
+        "lines": 8
+      },
+      "apps/docs/src/client/search.tsx\u0000<arrow>": {
+        "cyclomatic": 8,
+        "cognitive": 7,
+        "lines": 13
+      },
+      "apps/docs/src/client/search.tsx\u0000Marked": {
+        "cyclomatic": 8,
+        "cognitive": 10,
+        "lines": 25
+      },
+      "apps/docs/src/client/search.tsx\u0000SearchDialog": {
+        "cyclomatic": 10,
+        "cognitive": 9,
+        "lines": 171
+      },
+      "apps/docs/src/examples/showcase.client.ts\u0000showcase.addEventListener(\"keydown\")": {
+        "cyclomatic": 9,
+        "cognitive": 6,
+        "lines": 16
+      },
+      "apps/docs/src/live/figures/Frame.tsx\u0000FramePart": {
+        "cyclomatic": 31,
+        "cognitive": 40,
+        "lines": 233
+      },
+      "apps/docs/src/live/figures/Frame.tsx\u0000foldMarks": {
+        "cyclomatic": 10,
+        "cognitive": 11,
+        "lines": 30
+      },
+      "apps/docs/src/live/hero/tour/driver.ts\u0000drag": {
+        "cyclomatic": 11,
+        "cognitive": 12,
+        "lines": 35
+      },
+      "apps/docs/src/live/hero/tour/story.ts\u0000run": {
+        "cyclomatic": 10,
+        "cognitive": 7,
+        "lines": 20
+      },
+      "apps/docs/src/live/shop/panes/OrdersPane.tsx\u0000onKey": {
+        "cyclomatic": 18,
+        "cognitive": 18,
+        "lines": 13
+      },
+      "apps/docs/src/live/tree/JsonView.tsx\u0000emit": {
+        "cyclomatic": 14,
+        "cognitive": 13,
+        "lines": 97
+      },
+      "apps/docs/src/live/tree/LayoutMap.tsx\u0000PaneBox": {
+        "cyclomatic": 12,
+        "cognitive": 11,
+        "lines": 43
+      },
+      "apps/docs/src/live/tree/LayoutMap.tsx\u0000SplitBox": {
+        "cyclomatic": 13,
+        "cognitive": 10,
+        "lines": 37
+      },
+      "apps/docs/src/live/tree/useTreeHover.ts\u0000onPointerOver": {
+        "cyclomatic": 11,
+        "cognitive": 6,
+        "lines": 8
+      },
+      "apps/docs/src/reference/Tokens.tsx\u0000inner": {
+        "cyclomatic": 11,
+        "cognitive": 1,
+        "lines": 40
+      },
+      "apps/docs/src/reference/markdown.ts\u0000Entry": {
+        "cyclomatic": 11,
+        "cognitive": 11,
+        "lines": 15
+      },
+      "apps/docs/src/reference/token-data.ts\u0000side": {
+        "cyclomatic": 10,
+        "cognitive": 12,
+        "lines": 20
+      },
+      "apps/docs/src/samples/concepts/support/ticket-list.tsx\u0000onKeyDown": {
+        "cyclomatic": 16,
+        "cognitive": 15,
+        "lines": 9
+      },
+      "apps/docs/src/samples/guides/pane-kinds/orders.tsx\u0000onKeyDown": {
+        "cyclomatic": 10,
+        "cognitive": 10,
+        "lines": 10
+      },
+      "apps/docs/src/shell/Page.tsx\u0000PageFooter": {
+        "cyclomatic": 5,
+        "cognitive": 6,
+        "lines": 41
+      },
+      "apps/docs/src/shell/Shell.tsx\u0000PageShell": {
+        "cyclomatic": 5,
+        "cognitive": 4,
+        "lines": 40
+      },
+      "apps/docs/src/shell/mdx/choice.client.ts\u0000show": {
+        "cyclomatic": 6,
+        "cognitive": 8,
+        "lines": 10
+      },
+      "apps/docs/src/shell/mdx/choice.client.ts\u0000tabOf": {
+        "cyclomatic": 5,
+        "cognitive": 2,
+        "lines": 5
+      },
+      "apps/docs/src/shell/mdx/code.client.ts\u0000document.addEventListener(\"click\")": {
+        "cyclomatic": 7,
+        "cognitive": 8,
+        "lines": 22
+      },
+      "apps/docs/src/shell/mdx/install.client.ts\u0000document.addEventListener(\"click\")": {
+        "cyclomatic": 5,
+        "cognitive": 5,
+        "lines": 10
+      },
+      "apps/docs/src/shell/mdx/install.client.ts\u0000document.addEventListener(\"keydown\")": {
+        "cyclomatic": 18,
+        "cognitive": 19,
+        "lines": 34
+      },
+      "apps/docs/src/shell/mdx/install.client.ts\u0000show": {
+        "cyclomatic": 6,
+        "cognitive": 6,
+        "lines": 17
+      },
+      "apps/docs/src/shell/mdx/media.client.ts\u0000initVideos": {
+        "cyclomatic": 5,
+        "cognitive": 4,
+        "lines": 27
+      },
+      "apps/docs/src/shell/mdx/media.client.ts\u0000io": {
+        "cyclomatic": 7,
+        "cognitive": 6,
+        "lines": 10
+      },
+      "apps/docs/src/shell/nav-drawer.client.ts\u0000reveal": {
+        "cyclomatic": 5,
+        "cognitive": 3,
+        "lines": 9
+      },
+      "apps/docs/src/shell/search.client.ts\u0000window.addEventListener(\"keydown\")": {
+        "cyclomatic": 15,
+        "cognitive": 10,
+        "lines": 14
+      },
+      "apps/docs/src/shell/theme.client.ts\u0000apply": {
+        "cyclomatic": 6,
+        "cognitive": 6,
+        "lines": 12
+      },
+      "apps/docs/src/shell/theme.client.ts\u0000group.addEventListener(\"keydown\")": {
+        "cyclomatic": 5,
+        "cognitive": 2,
+        "lines": 8
+      },
+      "apps/docs/src/shell/toc.client.ts\u0000bar.addEventListener(\"toggle\")": {
+        "cyclomatic": 5,
+        "cognitive": 2,
+        "lines": 6
+      },
+      "apps/docs/src/shell/toc.client.ts\u0000initToc": {
+        "cyclomatic": 5,
+        "cognitive": 3,
+        "lines": 68
+      },
+      "apps/docs/src/shell/toc.client.ts\u0000update": {
+        "cyclomatic": 16,
+        "cognitive": 16,
+        "lines": 29
+      },
+      "apps/docs/src/site/last-modified.mjs\u0000docsDir": {
+        "cyclomatic": 5,
+        "cognitive": 6,
+        "lines": 15
+      },
+      "apps/docs/src/site/last-modified.mjs\u0000lastModified": {
+        "cyclomatic": 5,
+        "cognitive": 5,
+        "lines": 13
+      },
+      "apps/docs/src/site/last-modified.mjs\u0000sourceOfPath": {
+        "cyclomatic": 6,
+        "cognitive": 6,
+        "lines": 9
+      },
+      "apps/docs/src/site/markdown/index.ts\u0000element": {
+        "cyclomatic": 14,
+        "cognitive": 14,
+        "lines": 19
+      },
+      "apps/docs/src/site/search-index.ts\u0000<arrow>": {
+        "cyclomatic": 6,
+        "cognitive": 5,
+        "lines": 11
+      },
+      "e2e/site/links.spec.ts\u0000test(\"every internal link names a page and an...\")": {
+        "cyclomatic": 12,
+        "cognitive": 18,
+        "lines": 22
+      },
+      "e2e/tab-indicator.spec.ts\u0000<arrow>": {
+        "cyclomatic": 10,
+        "cognitive": 8,
+        "lines": 20
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000isoDate": {
+        "cyclomatic": 7,
+        "cognitive": 6,
+        "lines": 14
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000launches": {
+        "cyclomatic": 8,
+        "cognitive": 9,
+        "lines": 27
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000organisations": {
+        "cyclomatic": 7,
+        "cognitive": 5,
+        "lines": 19
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000padKey": {
+        "cyclomatic": 6,
+        "cognitive": 4,
+        "lines": 5
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000satellites": {
+        "cyclomatic": 8,
+        "cognitive": 5,
+        "lines": 29
+      },
+      "examples/data-studio/scripts/build-gcat.mjs\u0000vehicleKey": {
+        "cyclomatic": 5,
+        "cognitive": 5,
+        "lines": 6
+      },
+      "examples/data-studio/src/panes/kinds/chart.tsx\u0000ChartPane": {
+        "cyclomatic": 14,
+        "cognitive": 14,
+        "lines": 70
+      },
+      "examples/data-studio/src/panes/kinds/launcher.tsx\u0000items": {
+        "cyclomatic": 12,
+        "cognitive": 13,
+        "lines": 48
+      },
+      "examples/data-studio/src/panes/kinds/launcher.tsx\u0000onKeyDown": {
+        "cyclomatic": 13,
+        "cognitive": 14,
+        "lines": 15
+      },
+      "examples/loan-review/src/data/generate.ts\u0000<arrow>": {
+        "cyclomatic": 17,
+        "cognitive": 17,
+        "lines": 60
+      },
+      "examples/loan-review/src/data/generate.ts\u0000fillLoanBook": {
+        "cyclomatic": 26,
+        "cognitive": 49,
+        "lines": 254
+      },
+      "examples/loan-review/src/data/generate.ts\u0000mortgage": {
+        "cyclomatic": 20,
+        "cognitive": 28,
+        "lines": 57
+      },
+      "examples/loan-review/src/model/signals/loan.ts\u0000refinance": {
+        "cyclomatic": 11,
+        "cognitive": 16,
+        "lines": 28
+      },
+      "examples/markets/src/market/kraken/frames.ts\u0000bars": {
+        "cyclomatic": 13,
+        "cognitive": 5,
+        "lines": 7
+      },
+      "examples/markets/src/market/kraken/index.ts\u0000receive": {
+        "cyclomatic": 12,
+        "cognitive": 20,
+        "lines": 31
+      },
+      "examples/markets/src/model/trading.ts\u0000submit": {
+        "cyclomatic": 13,
+        "cognitive": 12,
+        "lines": 31
+      },
+      "examples/markets/src/panes/book.tsx\u0000BookBody": {
+        "cyclomatic": 15,
+        "cognitive": 12,
+        "lines": 74
+      },
+      "examples/markets/src/panes/chart/index.tsx\u0000ChartBody": {
+        "cyclomatic": 17,
+        "cognitive": 15,
+        "lines": 141
+      },
+      "examples/markets/src/panes/chart/index.tsx\u0000onKeyDown": {
+        "cyclomatic": 16,
+        "cognitive": 15,
+        "lines": 17
+      },
+      "examples/markets/src/shell/App.tsx\u0000onKey": {
+        "cyclomatic": 8,
+        "cognitive": 3,
+        "lines": 7
+      },
+      "examples/markets/src/shell/Question.tsx\u0000<arrow>": {
+        "cyclomatic": 7,
+        "cognitive": 5,
+        "lines": 9
+      },
+      "examples/markets/src/shell/TopBar.tsx\u0000TopBar": {
+        "cyclomatic": 7,
+        "cognitive": 6,
+        "lines": 83
+      },
+      "examples/netrunner/src/course/markup.ts\u0000parseInline": {
+        "cyclomatic": 14,
+        "cognitive": 21,
+        "lines": 50
+      },
+      "examples/netrunner/src/live/connection.ts\u0000chooseProbe": {
+        "cyclomatic": 8,
+        "cognitive": 18,
+        "lines": 26
+      },
+      "examples/netrunner/src/live/connection.ts\u0000throughput": {
+        "cyclomatic": 10,
+        "cognitive": 13,
+        "lines": 100
+      },
+      "examples/netrunner/src/live/mlab.ts\u0000<arrow>": {
+        "cyclomatic": 14,
+        "cognitive": 9,
+        "lines": 15
+      },
+      "examples/netrunner/src/live/probe-insights.ts\u0000mailFindings": {
+        "cyclomatic": 12,
+        "cognitive": 10,
+        "lines": 42
+      },
+      "examples/netrunner/src/live/probe-insights.ts\u0000nameserverFinding": {
+        "cyclomatic": 10,
+        "cognitive": 7,
+        "lines": 29
+      },
+      "examples/netrunner/src/live/probe-insights.ts\u0000recordsOf": {
+        "cyclomatic": 9,
+        "cognitive": 24,
+        "lines": 13
+      },
+      "examples/netrunner/src/live/probe-model.ts\u0000parseHttps": {
+        "cyclomatic": 38,
+        "cognitive": 52,
+        "lines": 58
+      },
+      "examples/netrunner/src/live/probe-trace.ts\u0000readoutOf": {
+        "cyclomatic": 38,
+        "cognitive": 56,
+        "lines": 172
+      },
+      "examples/netrunner/src/live/probe.ts\u0000load": {
+        "cyclomatic": 14,
+        "cognitive": 16,
+        "lines": 35
+      },
+      "examples/netrunner/src/packets/dissect/arp.ts\u0000<arrow>": {
+        "cyclomatic": 14,
+        "cognitive": 16,
+        "lines": 63
+      },
+      "examples/netrunner/src/packets/dissect/dhcp.ts\u0000<arrow>": {
+        "cyclomatic": 15,
+        "cognitive": 19,
+        "lines": 102
+      },
+      "examples/netrunner/src/packets/dissect/dhcp.ts\u0000option": {
+        "cyclomatic": 27,
+        "cognitive": 23,
+        "lines": 104
+      },
+      "examples/netrunner/src/packets/dissect/dns.ts\u0000<arrow>": {
+        "cyclomatic": 17,
+        "cognitive": 30,
+        "lines": 237
+      },
+      "examples/netrunner/src/packets/dissect/dns.ts\u0000F.group(\"flags\")": {
+        "cyclomatic": 12,
+        "cognitive": 14,
+        "lines": 76
+      },
+      "examples/netrunner/src/packets/dissect/dns.ts\u0000rdata": {
+        "cyclomatic": 13,
+        "cognitive": 3,
+        "lines": 35
+      },
+      "examples/netrunner/src/packets/dissect/dns.ts\u0000svcb": {
+        "cyclomatic": 13,
+        "cognitive": 19,
+        "lines": 57
+      },
+      "examples/netrunner/src/packets/dissect/http.ts\u0000<arrow>": {
+        "cyclomatic": 14,
+        "cognitive": 19,
+        "lines": 92
+      },
+      "examples/netrunner/src/packets/dissect/icmp.ts\u0000<arrow>": {
+        "cyclomatic": 24,
+        "cognitive": 37,
+        "lines": 119
+      },
+      "examples/netrunner/src/packets/dissect/index.ts\u0000locateUdp": {
+        "cyclomatic": 19,
+        "cognitive": 24,
+        "lines": 43
+      },
+      "examples/netrunner/src/packets/dissect/index.ts\u0000openInitials": {
+        "cyclomatic": 16,
+        "cognitive": 30,
+        "lines": 41
+      },
+      "examples/netrunner/src/packets/dissect/ip.ts\u0000classifyV6": {
+        "cyclomatic": 22,
+        "cognitive": 20,
+        "lines": 18
+      },
+      "examples/netrunner/src/packets/dissect/ip.ts\u0000v4Kind": {
+        "cyclomatic": 26,
+        "cognitive": 20,
+        "lines": 17
+      },
+      "examples/netrunner/src/packets/dissect/ipv4.ts\u0000<arrow>": {
+        "cyclomatic": 11,
+        "cognitive": 11,
+        "lines": 157
+      },
+      "examples/netrunner/src/packets/dissect/link.ts\u0000macKind": {
+        "cyclomatic": 10,
+        "cognitive": 10,
+        "lines": 10
+      },
+      "examples/netrunner/src/packets/dissect/quic.ts\u0000<arrow>": {
+        "cyclomatic": 28,
+        "cognitive": 29,
+        "lines": 179
+      },
+      "examples/netrunner/src/packets/dissect/quic.ts\u0000cryptoData": {
+        "cyclomatic": 18,
+        "cognitive": 19,
+        "lines": 71
+      },
+      "examples/netrunner/src/packets/dissect/quic.ts\u0000framesOf": {
+        "cyclomatic": 17,
+        "cognitive": 30,
+        "lines": 147
+      },
+      "examples/netrunner/src/packets/dissect/tls.ts\u0000<arrow>": {
+        "cyclomatic": 17,
+        "cognitive": 27,
+        "lines": 116
+      },
+      "examples/netrunner/src/packets/dissect/tls.ts\u0000F.group(\"rec${at}\")": {
+        "cyclomatic": 16,
+        "cognitive": 21,
+        "lines": 61
+      },
+      "examples/netrunner/src/packets/dissect/tls.ts\u0000extension": {
+        "cyclomatic": 22,
+        "cognitive": 23,
+        "lines": 163
+      },
+      "examples/netrunner/src/packets/dissect/tls.ts\u0000transportParams": {
+        "cyclomatic": 14,
+        "cognitive": 17,
+        "lines": 19
+      },
+      "examples/netrunner/src/packets/dissect/transport.ts\u0000<arrow>": {
+        "cyclomatic": 12,
+        "cognitive": 11,
+        "lines": 132
+      },
+      "examples/netrunner/src/packets/dissect/transport.ts\u0000F.group(\"options\")": {
+        "cyclomatic": 13,
+        "cognitive": 19,
+        "lines": 101
+      },
+      "examples/netrunner/src/packets/dissect/transport.ts\u0000dissectUdp": {
+        "cyclomatic": 20,
+        "cognitive": 20,
+        "lines": 82
+      },
+      "examples/netrunner/src/packets/filter.ts\u0000atom": {
+        "cyclomatic": 19,
+        "cognitive": 29,
+        "lines": 48
+      },
+      "examples/netrunner/src/packets/generate/build.ts\u0000<arrow>": {
+        "cyclomatic": 10,
+        "cognitive": 3,
+        "lines": 32
+      },
+      "examples/netrunner/src/packets/generate/scripts/tape.ts\u0000send": {
+        "cyclomatic": 16,
+        "cognitive": 17,
+        "lines": 47
+      },
+      "examples/netrunner/src/packets/ladder-real.test.ts\u0000segment": {
+        "cyclomatic": 12,
+        "cognitive": 12,
+        "lines": 26
+      },
+      "examples/netrunner/src/packets/ladder.ts\u0000<arrow>": {
+        "cyclomatic": 13,
+        "cognitive": 15,
+        "lines": 21
+      },
+      "examples/netrunner/src/packets/ladder.ts\u0000arrowLabel": {
+        "cyclomatic": 37,
+        "cognitive": 37,
+        "lines": 53
+      },
+      "examples/netrunner/src/packets/ladder.ts\u0000captureHost": {
+        "cyclomatic": 30,
+        "cognitive": 28,
+        "lines": 37
+      },
+      "examples/netrunner/src/packets/ladder.ts\u0000conversation": {
+        "cyclomatic": 37,
+        "cognitive": 37,
+        "lines": 106
+      },
+      "examples/netrunner/src/packets/ladder.ts\u0000conversationChapters": {
+        "cyclomatic": 40,
+        "cognitive": 52,
+        "lines": 127
+      },
+      "examples/netrunner/src/packets/read.ts\u0000readPcapng": {
+        "cyclomatic": 30,
+        "cognitive": 58,
+        "lines": 99
+      },
+      "examples/netrunner/src/packets/tcp-analysis.ts\u0000segment": {
+        "cyclomatic": 54,
+        "cognitive": 48,
+        "lines": 85
+      },
+      "examples/netrunner/src/panes/bytes/decode.ts\u0000decode": {
+        "cyclomatic": 33,
+        "cognitive": 54,
+        "lines": 66
+      },
+      "examples/netrunner/src/panes/bytes/index.tsx\u0000<arrow>": {
+        "cyclomatic": 12,
+        "cognitive": 12,
+        "lines": 64
+      },
+      "examples/netrunner/src/panes/bytes/index.tsx\u0000Dump": {
+        "cyclomatic": 35,
+        "cognitive": 28,
+        "lines": 144
+      },
+      "examples/netrunner/src/panes/bytes/matrix.tsx\u0000<arrow>": {
+        "cyclomatic": 11,
+        "cognitive": 11,
+        "lines": 20
+      },
+      "examples/netrunner/src/panes/bytes/readout.tsx\u0000Body": {
+        "cyclomatic": 50,
+        "cognitive": 45,
+        "lines": 151
+      },
+      "examples/netrunner/src/panes/connection/index.tsx\u0000RunPanel": {
+        "cyclomatic": 20,
+        "cognitive": 19,
+        "lines": 91
+      },
+      "examples/netrunner/src/panes/devices/index.tsx\u0000DevicesView": {
+        "cyclomatic": 16,
+        "cognitive": 17,
+        "lines": 164
+      },
+      "examples/netrunner/src/panes/devices/map.tsx\u0000SubnetMapView": {
+        "cyclomatic": 23,
+        "cognitive": 18,
+        "lines": 237
+      },
+      "examples/netrunner/src/panes/devices/readout.tsx\u0000DevicesReadout": {
+        "cyclomatic": 26,
+        "cognitive": 34,
+        "lines": 137
+      },
+      "examples/netrunner/src/panes/devices/readout.tsx\u0000Mac": {
+        "cyclomatic": 14,
+        "cognitive": 15,
+        "lines": 71
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000<arrow>": {
+        "cyclomatic": 13,
+        "cognitive": 8,
+        "lines": 27
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000Figures": {
+        "cyclomatic": 19,
+        "cognitive": 21,
+        "lines": 49
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000LadderDiagram": {
+        "cyclomatic": 24,
+        "cognitive": 20,
+        "lines": 290
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000Row": {
+        "cyclomatic": 22,
+        "cognitive": 25,
+        "lines": 97
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000chapterStat": {
+        "cyclomatic": 13,
+        "cognitive": 11,
+        "lines": 19
+      },
+      "examples/netrunner/src/panes/ladder/diagram.tsx\u0000timeAt": {
+        "cyclomatic": 11,
+        "cognitive": 7,
+        "lines": 9
+      },
+      "examples/netrunner/src/panes/ladder/index.tsx\u0000LadderBody": {
+        "cyclomatic": 14,
+        "cognitive": 13,
+        "lines": 83
+      },
+      "examples/netrunner/src/panes/layers/model.ts\u0000ghostOf": {
+        "cyclomatic": 16,
+        "cognitive": 21,
+        "lines": 72
+      },
+      "examples/netrunner/src/panes/layers/model.ts\u0000stackModel": {
+        "cyclomatic": 28,
+        "cognitive": 36,
+        "lines": 176
+      },
+      "examples/netrunner/src/panes/layers/model.ts\u0000walk": {
+        "cyclomatic": 17,
+        "cognitive": 17,
+        "lines": 83
+      },
+      "examples/netrunner/src/panes/layers/roles.ts\u0000<arrow>": {
+        "cyclomatic": 10,
+        "cognitive": 6,
+        "lines": 7
+      },
+      "examples/netrunner/src/panes/layers/roles.ts\u0000readerOf": {
+        "cyclomatic": 31,
+        "cognitive": 19,
+        "lines": 47
+      },
+      "examples/netrunner/src/panes/layers/stack.tsx\u0000LayerReadout": {
+        "cyclomatic": 17,
+        "cognitive": 25,
+        "lines": 97
+      },
+      "examples/netrunner/src/panes/packet/dissection-tree.tsx\u0000FieldRow": {
+        "cyclomatic": 12,
+        "cognitive": 13,
+        "lines": 38
+      },
+      "examples/netrunner/src/panes/packet/dissection-tree.tsx\u0000HeaderSlab": {
+        "cyclomatic": 10,
+        "cognitive": 9,
+        "lines": 38
+      },
+      "examples/netrunner/src/panes/packet/index.tsx\u0000Inspector": {
+        "cyclomatic": 11,
+        "cognitive": 12,
+        "lines": 63
+      },
+      "examples/netrunner/src/panes/packets/index.tsx\u0000ListBody": {
+        "cyclomatic": 20,
+        "cognitive": 20,
+        "lines": 180
+      },
+      "examples/netrunner/src/panes/packets/timeline.tsx\u0000PacketTimeline": {
+        "cyclomatic": 36,
+        "cognitive": 29,
+        "lines": 308
+      },
+      "examples/netrunner/src/panes/path/run-model.ts\u0000steps": {
+        "cyclomatic": 44,
+        "cognitive": 55,
+        "lines": 62
+      },
+      "examples/netrunner/src/panes/path/run.tsx\u0000<arrow>": {
+        "cyclomatic": 33,
+        "cognitive": 34,
+        "lines": 104
+      },
+      "examples/netrunner/src/panes/path/run.tsx\u0000Inspect": {
+        "cyclomatic": 18,
+        "cognitive": 16,
+        "lines": 52
+      },
+      "examples/netrunner/src/panes/path/run.tsx\u0000RouteRun": {
+        "cyclomatic": 24,
+        "cognitive": 21,
+        "lines": 304
+      },
+      "examples/netrunner/src/panes/probe/certs.tsx\u0000move": {
+        "cyclomatic": 10,
+        "cognitive": 10,
+        "lines": 12
+      },
+      "examples/netrunner/src/panes/probe/dns-model.ts\u0000brief": {
+        "cyclomatic": 15,
+        "cognitive": 17,
+        "lines": 25
+      },
+      "examples/netrunner/src/panes/probe/dns-model.ts\u0000meaning": {
+        "cyclomatic": 18,
+        "cognitive": 18,
+        "lines": 30
+      },
+      "examples/netrunner/src/panes/probe/dns-model.ts\u0000noRecords": {
+        "cyclomatic": 8,
+        "cognitive": 17,
+        "lines": 12
+      },
+      "examples/netrunner/src/panes/probe/dns-model.ts\u0000readRecord": {
+        "cyclomatic": 17,
+        "cognitive": 21,
+        "lines": 32
+      },
+      "examples/netrunner/src/panes/probe/dns.tsx\u0000<arrow>": {
+        "cyclomatic": 11,
+        "cognitive": 12,
+        "lines": 68
+      },
+      "examples/netrunner/src/panes/probe/dns.tsx\u0000DnsConsole": {
+        "cyclomatic": 15,
+        "cognitive": 27,
+        "lines": 177
+      },
+      "examples/netrunner/src/panes/probe/dns.tsx\u0000Meta": {
+        "cyclomatic": 14,
+        "cognitive": 20,
+        "lines": 43
+      },
+      "examples/netrunner/src/panes/probe/trace.tsx\u0000ProbeReadout": {
+        "cyclomatic": 14,
+        "cognitive": 16,
+        "lines": 83
+      },
+      "examples/netrunner/src/panes/probe/trace.tsx\u0000retry": {
+        "cyclomatic": 11,
+        "cognitive": 15,
+        "lines": 16
+      },
+      "examples/netrunner/src/panes/prose.tsx\u0000<arrow>": {
+        "cyclomatic": 10,
+        "cognitive": 4,
+        "lines": 32
+      },
+      "examples/netrunner/src/panes/scans/index.tsx\u0000ScansPane": {
+        "cyclomatic": 13,
+        "cognitive": 14,
+        "lines": 288
+      },
+      "examples/netrunner/src/panes/scans/recipe.tsx\u0000Way": {
+        "cyclomatic": 13,
+        "cognitive": 15,
+        "lines": 54
+      },
+      "examples/netrunner/src/panes/wifi/index.tsx\u0000BandView": {
+        "cyclomatic": 18,
+        "cognitive": 17,
+        "lines": 128
+      },
+      "examples/netrunner/src/panes/wifi/index.tsx\u0000Own": {
+        "cyclomatic": 17,
+        "cognitive": 17,
+        "lines": 59
+      },
+      "examples/netrunner/src/panes/wifi/index.tsx\u0000Verdict": {
+        "cyclomatic": 16,
+        "cognitive": 18,
+        "lines": 39
+      },
+      "examples/netrunner/src/panes/wifi/index.tsx\u0000WifiView": {
+        "cyclomatic": 12,
+        "cognitive": 10,
+        "lines": 65
+      },
+      "examples/netrunner/src/panes/wifi/link-gauge.tsx\u0000LinkGauge": {
+        "cyclomatic": 18,
+        "cognitive": 17,
+        "lines": 87
+      },
+      "examples/netrunner/src/panes/wifi/tuner-layout.ts\u0000tunerLayout": {
+        "cyclomatic": 42,
+        "cognitive": 51,
+        "lines": 194
+      },
+      "examples/netrunner/src/panes/wifi/tuner.tsx\u0000ChannelTuner": {
+        "cyclomatic": 21,
+        "cognitive": 30,
+        "lines": 201
+      },
+      "examples/netrunner/src/scans/channels.ts\u0000recommend": {
+        "cyclomatic": 33,
+        "cognitive": 41,
+        "lines": 133
+      },
+      "examples/netrunner/src/scans/detect.ts\u0000detectFormat": {
+        "cyclomatic": 20,
+        "cognitive": 18,
+        "lines": 32
+      },
+      "examples/netrunner/src/scans/devices-analysis.ts\u0000<arrow>": {
+        "cyclomatic": 27,
+        "cognitive": 19,
+        "lines": 29
+      },
+      "examples/netrunner/src/scans/devices.ts\u0000parseNmapXml": {
+        "cyclomatic": 23,
+        "cognitive": 27,
+        "lines": 39
+      },
+      "examples/netrunner/src/scans/path-analysis.ts\u0000<arrow>": {
+        "cyclomatic": 24,
+        "cognitive": 21,
+        "lines": 47
+      },
+      "examples/netrunner/src/scans/path-analysis.ts\u0000cls": {
+        "cyclomatic": 31,
+        "cognitive": 29,
+        "lines": 27
+      },
+      "examples/netrunner/src/scans/path.ts\u0000parseTracert": {
+        "cyclomatic": 25,
+        "cognitive": 33,
+        "lines": 45
+      },
+      "examples/netrunner/src/scans/path.ts\u0000parseUnixHop": {
+        "cyclomatic": 13,
+        "cognitive": 17,
+        "lines": 27
+      },
+      "examples/netrunner/src/scans/wifi.ts\u0000fromNmcliFields": {
+        "cyclomatic": 15,
+        "cognitive": 13,
+        "lines": 18
+      },
+      "examples/netrunner/src/scans/wifi.ts\u0000parseMacosJson": {
+        "cyclomatic": 18,
+        "cognitive": 28,
+        "lines": 66
+      },
+      "examples/netrunner/src/scans/wifi.ts\u0000parseMacosText": {
+        "cyclomatic": 22,
+        "cognitive": 29,
+        "lines": 61
+      },
+      "examples/netrunner/src/scans/wifi.ts\u0000parseNetsh": {
+        "cyclomatic": 17,
+        "cognitive": 21,
+        "lines": 48
+      },
+      "examples/netrunner/src/shell/top-bar.tsx\u0000TopBar": {
+        "cyclomatic": 6,
+        "cognitive": 5,
+        "lines": 66
+      },
+      "examples/netrunner/src/ui/lib/keys.ts\u0000to": {
+        "cyclomatic": 12,
+        "cognitive": 7,
+        "lines": 24
+      },
+      "examples/netrunner/testbed/client/measure.mjs\u0000prober": {
+        "cyclomatic": 5,
+        "cognitive": 4,
+        "lines": 8
+      },
+      "examples/netrunner/testbed/client/measure.mjs\u0000res.on(\"data\")": {
+        "cyclomatic": 6,
+        "cognitive": 4,
+        "lines": 14
+      },
+      "examples/netrunner/testbed/harness/main.ts\u0000run": {
+        "cyclomatic": 5,
+        "cognitive": 1,
+        "lines": 19
+      },
+      "examples/netrunner/testbed/harness/main.ts\u0000world": {
+        "cyclomatic": 10,
+        "cognitive": 1,
+        "lines": 11
+      },
+      "examples/netrunner/testbed/server/server.mjs\u0000handle": {
+        "cyclomatic": 12,
+        "cognitive": 8,
+        "lines": 66
+      },
+      "examples/netrunner/testbed/server/server.mjs\u0000pump": {
+        "cyclomatic": 6,
+        "cognitive": 7,
+        "lines": 11
+      },
+      "examples/netrunner/testbed/server/server.mjs\u0000trace": {
+        "cyclomatic": 7,
+        "cognitive": 4,
+        "lines": 19
+      },
+      "examples/shared/e2e/quality.ts\u0000<arrow>": {
+        "cyclomatic": 36,
+        "cognitive": 52,
+        "lines": 100
+      },
+      "examples/shared/src/data/entities.ts\u0000related": {
+        "cyclomatic": 13,
+        "cognitive": 11,
+        "lines": 45
+      },
+      "examples/shared/src/data/entities.ts\u0000rows": {
+        "cyclomatic": 15,
+        "cognitive": 12,
+        "lines": 29
+      },
+      "examples/shared/src/panes/grid/Grid.tsx\u0000<arrow>": {
+        "cyclomatic": 13,
+        "cognitive": 12,
+        "lines": 34
+      },
+      "examples/shared/src/panes/grid/useWindow.ts\u0000useWindow": {
+        "cyclomatic": 11,
+        "cognitive": 6,
+        "lines": 43
+      },
+      "examples/shared/src/shell/StatusLine.tsx\u0000ModeHint": {
+        "cyclomatic": 5,
+        "cognitive": 7,
+        "lines": 12
+      },
+      "examples/shared/src/shell/StatusLine.tsx\u0000busy": {
+        "cyclomatic": 5,
+        "cognitive": 2,
+        "lines": 2
+      },
+      "examples/shared/src/shell/TopBar.tsx\u0000TopBar": {
+        "cyclomatic": 5,
+        "cognitive": 5,
+        "lines": 66
+      },
+      "examples/shared/src/start.tsx\u0000applyDevHooks": {
+        "cyclomatic": 6,
+        "cognitive": 4,
+        "lines": 10
+      },
+      "examples/studio/e2e/panes.spec.ts\u0000<arrow>": {
+        "cyclomatic": 48,
+        "cognitive": 89,
+        "lines": 104
+      },
+      "examples/studio/e2e/slab.spec.ts\u0000<arrow>": {
+        "cyclomatic": 45,
+        "cognitive": 51,
+        "lines": 109
+      },
+      "examples/studio/src/audio/engine.ts\u0000scrub": {
+        "cyclomatic": 12,
+        "cognitive": 9,
+        "lines": 25
+      },
+      "examples/studio/src/audio/mediaKeys.ts\u0000<arrow>": {
+        "cyclomatic": 5,
+        "cognitive": 3,
+        "lines": 10
+      },
+      "examples/studio/src/audio/pitch.ts\u0000set": {
+        "cyclomatic": 10,
+        "cognitive": 10,
+        "lines": 10
+      },
+      "examples/studio/src/panes/clip/index.tsx\u0000Clip": {
+        "cyclomatic": 19,
+        "cognitive": 14,
+        "lines": 160
+      },
+      "examples/studio/src/panes/timeline/draw.ts\u0000ruler": {
+        "cyclomatic": 13,
+        "cognitive": 20,
+        "lines": 24
+      },
+      "examples/studio/src/panes/transcript/Editor.tsx\u0000<arrow>": {
+        "cyclomatic": 10,
+        "cognitive": 9,
+        "lines": 12
+      },
+      "examples/studio/src/panes/transcript/Segment.tsx\u0000Segment": {
+        "cyclomatic": 14,
+        "cognitive": 19,
+        "lines": 110
+      },
+      "examples/studio/src/panes/transcript/index.tsx\u0000Transcript": {
+        "cyclomatic": 10,
+        "cognitive": 9,
+        "lines": 236
+      },
+      "examples/studio/src/shell/Transport.tsx\u0000Transport": {
+        "cyclomatic": 15,
+        "cognitive": 18,
+        "lines": 145
+      },
+      "examples/studio/src/shell/useFit.ts\u0000<arrow>": {
+        "cyclomatic": 5,
+        "cognitive": 2,
+        "lines": 29
+      },
+      "examples/studio/src/ui/molecules/InlineField.tsx\u0000restoreFocus": {
+        "cyclomatic": 11,
+        "cognitive": 2,
+        "lines": 16
+      },
+      "examples/trips/e2e/quality.spec.ts\u0000<arrow>": {
+        "cyclomatic": 17,
+        "cognitive": 28,
+        "lines": 41
+      },
+      "examples/trips/scripts/photos.mjs\u0000author": {
+        "cyclomatic": 6,
+        "cognitive": 3,
+        "lines": 11
+      },
+      "examples/trips/scripts/photos.mjs\u0000get": {
+        "cyclomatic": 6,
+        "cognitive": 8,
+        "lines": 12
+      },
+      "examples/trips/scripts/photos.mjs\u0000info": {
+        "cyclomatic": 5,
+        "cognitive": 5,
+        "lines": 12
+      },
+      "examples/trips/src/panes/explore/use-results.ts\u0000useAnchor": {
+        "cyclomatic": 11,
+        "cognitive": 9,
+        "lines": 26
+      },
+      "examples/trips/src/panes/map/controller.ts\u0000sync": {
+        "cyclomatic": 13,
+        "cognitive": 6,
+        "lines": 14
+      },
+      "examples/trips/src/panes/map/map.tsx\u0000MapPane": {
+        "cyclomatic": 12,
+        "cognitive": 12,
+        "lines": 87
+      },
+      "examples/trips/src/panes/map/pins.ts\u0000paintBubble": {
+        "cyclomatic": 11,
+        "cognitive": 9,
+        "lines": 24
+      },
+      "examples/trips/src/panes/place/place.tsx\u0000PlaceBody": {
+        "cyclomatic": 15,
+        "cognitive": 12,
+        "lines": 83
+      },
+      "examples/trips/src/shell/app.tsx\u0000onKey": {
+        "cyclomatic": 11,
+        "cognitive": 7,
+        "lines": 11
+      },
+      "examples/trips/src/shell/top-bar.tsx\u0000TopBar": {
+        "cyclomatic": 6,
+        "cognitive": 5,
+        "lines": 87
+      },
+      "examples/trips/src/state/plan-changes.ts\u0000addToDay": {
+        "cyclomatic": 11,
+        "cognitive": 9,
+        "lines": 25
+      },
+      "examples/trips/src/state/plan-store.ts\u0000readPlan": {
+        "cyclomatic": 20,
+        "cognitive": 22,
+        "lines": 31
+      },
+      "examples/trips/src/trip/optimise.ts\u0000optimiseDay": {
+        "cyclomatic": 11,
+        "cognitive": 19,
+        "lines": 66
+      },
+      "examples/trips/src/ui/lib/drag.ts\u0000dropAt": {
+        "cyclomatic": 10,
+        "cognitive": 10,
+        "lines": 19
+      },
+      "packages/core/src/actions/follow.ts\u0000agreeWithSelection": {
+        "cyclomatic": 11,
+        "cognitive": 20,
+        "lines": 28
+      },
+      "packages/core/src/boot.ts\u0000offStore": {
+        "cyclomatic": 11,
+        "cognitive": 8,
+        "lines": 12
+      },
+      "packages/core/src/commands/registry.ts\u0000buildCommands": {
+        "cyclomatic": 10,
+        "cognitive": 7,
+        "lines": 132
+      },
+      "packages/core/src/create-jali.ts\u0000resolveOptions": {
+        "cyclomatic": 27,
+        "cognitive": 20,
+        "lines": 68
+      },
+      "packages/core/src/dev-options.ts\u0000warnUnknown": {
+        "cyclomatic": 14,
+        "cognitive": 18,
+        "lines": 26
+      },
+      "packages/core/src/features/pop-out.ts\u0000end": {
+        "cyclomatic": 11,
+        "cognitive": 4,
+        "lines": 11
+      },
+      "packages/core/src/features/pop-out.ts\u0000open": {
+        "cyclomatic": 10,
+        "cognitive": 7,
+        "lines": 22
+      },
+      "packages/core/src/gestures/dnd.ts\u0000move": {
+        "cyclomatic": 10,
+        "cognitive": 10,
+        "lines": 15
+      },
+      "packages/core/src/layout/codec/validate.ts\u0000checkRef": {
+        "cyclomatic": 10,
+        "cognitive": 8,
+        "lines": 13
+      },
+      "packages/core/src/layout/fit/hold.ts\u0000holdGeometry": {
+        "cyclomatic": 17,
+        "cognitive": 16,
+        "lines": 47
+      },
+      "packages/core/src/layout/fit/resolve.ts\u0000addShelf": {
+        "cyclomatic": 10,
+        "cognitive": 10,
+        "lines": 14
+      },
+      "packages/core/src/layout/ops/arrange.ts\u0000chainsOf": {
+        "cyclomatic": 12,
+        "cognitive": 15,
+        "lines": 28
+      },
+      "packages/core/src/layout/ops/arrange.ts\u0000pack": {
+        "cyclomatic": 12,
+        "cognitive": 21,
+        "lines": 30
+      },
+      "packages/core/src/layout/ops/divider.ts\u0000resetDivider": {
+        "cyclomatic": 17,
+        "cognitive": 18,
+        "lines": 27
+      },
+      "packages/core/src/layout/ops/divider.ts\u0000resizeDivider": {
+        "cyclomatic": 21,
+        "cognitive": 23,
+        "lines": 85
+      },
+      "packages/core/src/layout/ops/move.ts\u0000drop": {
+        "cyclomatic": 26,
+        "cognitive": 21,
+        "lines": 60
+      },
+      "packages/core/src/layout/test/fit-equivalence.test.ts\u0000<arrow>": {
+        "cyclomatic": 8,
+        "cognitive": 17,
+        "lines": 47
+      },
+      "packages/core/src/layout/test/fit-equivalence.test.ts\u0000node": {
+        "cyclomatic": 12,
+        "cognitive": 9,
+        "lines": 27
+      },
+      "packages/core/src/layout/test/legacy-fit/priority.ts\u0000chooseFold": {
+        "cyclomatic": 15,
+        "cognitive": 31,
+        "lines": 79
+      },
+      "packages/core/src/layout/test/legacy-fit/refit.ts\u0000foldUntilFit": {
+        "cyclomatic": 17,
+        "cognitive": 23,
+        "lines": 63
+      },
+      "packages/core/src/layout/test/legacy-fit/resolve.ts\u0000draw": {
+        "cyclomatic": 23,
+        "cognitive": 27,
+        "lines": 136
+      },
+      "packages/core/src/layout/test/legacy-fit/resolve.ts\u0000resolve": {
+        "cyclomatic": 24,
+        "cognitive": 33,
+        "lines": 218
+      },
+      "packages/core/src/present/placement.ts\u0000placement": {
+        "cyclomatic": 22,
+        "cognitive": 11,
+        "lines": 42
+      },
+      "packages/core/src/state/instance.ts\u0000<arrow>": {
+        "cyclomatic": 13,
+        "cognitive": 11,
+        "lines": 19
+      },
+      "packages/core/src/state/invariants.ts\u0000keptFullScreen": {
+        "cyclomatic": 10,
+        "cognitive": 7,
+        "lines": 11
+      },
+      "packages/core/src/state/model.ts\u0000<arrow>": {
+        "cyclomatic": 13,
+        "cognitive": 6,
+        "lines": 73
+      },
+      "packages/core/src/state/model.ts\u0000buildModel": {
+        "cyclomatic": 26,
+        "cognitive": 24,
+        "lines": 133
+      },
+      "packages/core/src/state/pane-state.ts\u0000ownedPaneState": {
+        "cyclomatic": 15,
+        "cognitive": 19,
+        "lines": 53
+      },
+      "packages/core/src/state/pane-state.ts\u0000ownedSelection": {
+        "cyclomatic": 14,
+        "cognitive": 19,
+        "lines": 29
+      },
+      "packages/core/tests/fuzz.test.ts\u0000runSeed": {
+        "cyclomatic": 29,
+        "cognitive": 42,
+        "lines": 201
+      },
+      "packages/core/tests/step-gate.test.ts\u0000<arrow>": {
+        "cyclomatic": 14,
+        "cognitive": 13,
+        "lines": 28
+      },
+      "packages/core/tests/tab-order.test.ts\u0000it(\"never moves a rect, at any width\")": {
+        "cyclomatic": 8,
+        "cognitive": 27,
+        "lines": 30
+      },
+      "packages/jali/src/lite/Root.tsx\u0000<arrow>": {
+        "cyclomatic": 10,
+        "cognitive": 10,
+        "lines": 23
+      },
+      "packages/react/src/a11y/Menu.tsx\u0000menuKey": {
+        "cyclomatic": 10,
+        "cognitive": 10,
+        "lines": 16
+      },
+      "packages/react/src/a11y/ModalDialog.tsx\u0000<arrow>": {
+        "cyclomatic": 12,
+        "cognitive": 15,
+        "lines": 25
+      },
+      "packages/react/src/a11y/ModalDialog.tsx\u0000giveFocusBack": {
+        "cyclomatic": 10,
+        "cognitive": 6,
+        "lines": 6
+      },
+      "packages/react/src/a11y/ModalDialog.tsx\u0000inertOutside": {
+        "cyclomatic": 10,
+        "cognitive": 15,
+        "lines": 15
+      },
+      "packages/react/src/a11y/roving.ts\u0000<arrow>": {
+        "cyclomatic": 11,
+        "cognitive": 8,
+        "lines": 10
+      },
+      "packages/react/src/dividers/Divider.tsx\u0000dividerTarget": {
+        "cyclomatic": 10,
+        "cognitive": 8,
+        "lines": 14
+      },
+      "packages/react/src/dom/port.ts\u0000dragging": {
+        "cyclomatic": 11,
+        "cognitive": 3,
+        "lines": 11
+      },
+      "packages/react/src/features/floats.tsx\u0000positionFloats": {
+        "cyclomatic": 10,
+        "cognitive": 9,
+        "lines": 10
+      },
+      "packages/react/src/features/floats.tsx\u0000toggle": {
+        "cyclomatic": 10,
+        "cognitive": 6,
+        "lines": 18
+      },
+      "packages/react/src/pane/HeaderActions.tsx\u0000all": {
+        "cyclomatic": 11,
+        "cognitive": 11,
+        "lines": 40
+      },
+      "packages/react/src/pane/header-width.ts\u0000entryWidth": {
+        "cyclomatic": 10,
+        "cognitive": 3,
+        "lines": 5
+      },
+      "packages/react/src/pane/header-width.ts\u0000nextLevel": {
+        "cyclomatic": 12,
+        "cognitive": 8,
+        "lines": 20
+      },
+      "packages/react/src/pane/rename-session.ts\u0000save": {
+        "cyclomatic": 11,
+        "cognitive": 7,
+        "lines": 19
+      },
+      "packages/react/src/shelf/Shelf.tsx\u0000<arrow>": {
+        "cyclomatic": 10,
+        "cognitive": 9,
+        "lines": 14
+      },
+      "packages/react/src/workspace/DragLayer.tsx\u0000<arrow>": {
+        "cyclomatic": 12,
+        "cognitive": 11,
+        "lines": 33
+      },
+      "packages/react/src/workspace/fullscreen.ts\u0000<arrow>": {
+        "cyclomatic": 10,
+        "cognitive": 10,
+        "lines": 34
+      },
+      "packages/react/tests/dom-port.test.tsx\u0000it(\"names no class of @jali/react's, and que...\")": {
+        "cyclomatic": 11,
+        "cognitive": 17,
+        "lines": 24
+      },
+      "packages/react/tests/header-narrow.test.tsx\u0000size": {
+        "cyclomatic": 12,
+        "cognitive": 14,
+        "lines": 13
+      },
+      "packages/react/tests/messages.test.tsx\u0000<arrow>": {
+        "cyclomatic": 11,
+        "cognitive": 7,
+        "lines": 15
+      },
+      "tooling/agent-docs.mjs\u0000link": {
+        "cyclomatic": 6,
+        "cognitive": 6,
+        "lines": 6
+      },
+      "tooling/bombadil/jali.spec.ts\u0000room": {
+        "cyclomatic": 10,
+        "cognitive": 5,
+        "lines": 32
+      },
+      "tooling/bombadil/lite.spec.ts\u0000focus": {
+        "cyclomatic": 11,
+        "cognitive": 7,
+        "lines": 15
+      },
+      "tooling/bombadil/panels.spec.ts\u0000focus": {
+        "cyclomatic": 10,
+        "cognitive": 5,
+        "lines": 11
+      },
+      "tooling/consumers.mjs\u0000<arrow>": {
+        "cyclomatic": 10,
+        "cognitive": 8,
+        "lines": 10
+      },
+      "tooling/consumers.mjs\u0000concreteOptions": {
+        "cyclomatic": 8,
+        "cognitive": 9,
+        "lines": 11
+      },
+      "tooling/consumers.mjs\u0000inDataStudio": {
+        "cyclomatic": 7,
+        "cognitive": 9,
+        "lines": 12
+      },
+      "tooling/consumers.mjs\u0000inModuleSyntax": {
+        "cyclomatic": 6,
+        "cognitive": 4,
+        "lines": 11
+      },
+      "tooling/consumers.mjs\u0000isTypeNode": {
+        "cyclomatic": 5,
+        "cognitive": 2,
+        "lines": 5
+      },
+      "tooling/consumers.mjs\u0000optionIn": {
+        "cyclomatic": 8,
+        "cognitive": 9,
+        "lines": 9
+      },
+      "tooling/consumers.mjs\u0000optionsOf": {
+        "cyclomatic": 5,
+        "cognitive": 5,
+        "lines": 9
+      },
+      "tooling/consumers.mjs\u0000read": {
+        "cyclomatic": 8,
+        "cognitive": 14,
+        "lines": 29
+      },
+      "tooling/consumers.mjs\u0000shapeNames": {
+        "cyclomatic": 14,
+        "cognitive": 18,
+        "lines": 21
+      },
+      "tooling/consumers.mjs\u0000successorOf": {
+        "cyclomatic": 5,
+        "cognitive": 2,
+        "lines": 7
+      },
+      "tooling/docs-check.mjs\u0000<arrow>": {
+        "cyclomatic": 5,
+        "cognitive": 4,
+        "lines": 24
+      },
+      "tooling/docs-check.mjs\u0000tablesOf": {
+        "cyclomatic": 23,
+        "cognitive": 20,
+        "lines": 54
+      },
+      "tooling/public-types.mjs\u0000check": {
+        "cyclomatic": 12,
+        "cognitive": 24,
+        "lines": 100
+      },
+      "tooling/public-types.mjs\u0000fieldsOf": {
+        "cyclomatic": 8,
+        "cognitive": 9,
+        "lines": 13
+      },
+      "tooling/public-types.mjs\u0000named": {
+        "cyclomatic": 8,
+        "cognitive": 10,
+        "lines": 17
+      },
+      "tooling/public-types.mjs\u0000parse": {
+        "cyclomatic": 13,
+        "cognitive": 19,
+        "lines": 41
+      },
+      "tooling/public-types.mjs\u0000resolveName": {
+        "cyclomatic": 7,
+        "cognitive": 5,
+        "lines": 9
+      },
+      "tooling/public-types.mjs\u0000walk": {
+        "cyclomatic": 13,
+        "cognitive": 20,
+        "lines": 17
+      },
+      "tooling/showcase-shots.mjs\u0000hid": {
+        "cyclomatic": 8,
+        "cognitive": 5,
+        "lines": 11
+      },
+      "tooling/size.mjs\u0000<arrow>": {
+        "cyclomatic": 6,
+        "cognitive": 7,
+        "lines": 16
+      },
+      "tooling/size.mjs\u0000build": {
+        "cyclomatic": 18,
+        "cognitive": 35,
+        "lines": 49
+      },
+      "tooling/size.mjs\u0000jaliShare": {
+        "cyclomatic": 9,
+        "cognitive": 4,
+        "lines": 4
+      },
+      "tooling/size.mjs\u0000peerShare": {
+        "cyclomatic": 5,
+        "cognitive": 2,
+        "lines": 1
+      },
+      "tooling/verify.mjs\u0000pool": {
+        "cyclomatic": 7,
+        "cognitive": 9,
+        "lines": 19
+      }
+    },
+    "runtime_coverage_findings": [],
+    "target_keys": [
+      "packages/core/src/actions/open.ts:high impact",
+      "packages/core/src/state/equal.ts:high impact",
+      "packages/core/src/dom/shadow.ts:high impact",
+      "examples/studio/src/audio/engine.ts:high impact",
+      "packages/core/src/actions/layout.ts:high impact",
+      "packages/core/src/boot.ts:high impact",
+      "packages/react/src/a11y/Menu.tsx:high impact",
+      "packages/core/src/commands/keyboard.ts:high impact",
+      "packages/core/src/layout/ops/active-tab.ts:high impact",
+      "packages/core/src/layout/codec/validate.ts:high impact",
+      "packages/core/src/layout/fit/refit.ts:high impact",
+      "examples/netrunner/testbed/harness/main.ts:untested risk",
+      "examples/netrunner/src/scans/net.ts:high impact",
+      "examples/markets/src/panes/chart/index.tsx:high impact",
+      "examples/netrunner/src/packets/dissect/ip.ts:high impact",
+      "packages/core/src/dom/focus.ts:high impact",
+      "examples/trips/src/trip/nearby.ts:high impact",
+      "packages/core/src/present/stack.ts:high impact",
+      "packages/core/src/dom/direction.ts:high impact",
+      "examples/trips/src/workspace/hub.ts:high impact",
+      "examples/shared/src/data/index.ts:high impact",
+      "packages/core/src/layout/fit/context.ts:high impact",
+      "packages/core/src/layout/ops/close.ts:high impact",
+      "packages/core/src/present/frames.ts:high impact",
+      "apps/docs/src/samples/concepts/support/ticket-list.tsx:high impact",
+      "packages/core/src/kinds/registry.ts:high impact",
+      "packages/core/src/actions/close.ts:high impact",
+      "packages/core/src/layout/ops/focus.ts:high impact",
+      "packages/core/src/page/state.ts:high impact",
+      "packages/core/src/state/model.ts:high impact",
+      "examples/shared/src/panes/kinds/table.tsx:high impact",
+      "packages/core/src/layout/geometry/extent.ts:high impact",
+      "examples/markets/src/panes/news.tsx:hidden coupling",
+      "packages/core/src/present/divider-sizes.ts:high impact",
+      "examples/shared/src/panes/grid/Grid.tsx:high impact",
+      "packages/core/src/features/pop-out.ts:high impact",
+      "packages/core/src/layout/fit/overlay.ts:high impact",
+      "packages/core/src/layout/fit/resolve.ts:high impact",
+      "apps/docs/src/site/markdown/index.ts:high impact",
+      "packages/core/src/page/layouts.ts:high impact",
+      "packages/core/src/layout/tree/tree.ts:high impact",
+      "apps/docs/src/client/islands.ts:untested risk",
+      "packages/core/src/actions/tuck.ts:high impact",
+      "examples/trips/src/trip/offer.ts:high impact",
+      "packages/core/src/gestures/dnd.ts:high impact",
+      "packages/core/src/url/feature.ts:high impact",
+      "examples/data-studio/src/panes/kinds/query.tsx:hidden coupling",
+      "examples/studio/src/panes/clip/index.tsx:hidden coupling",
+      "examples/netrunner/src/scans/devices-analysis.ts:high impact",
+      "examples/data-studio/src/panes/kinds/chart.tsx:hidden coupling",
+      "examples/studio/src/panes/transcript/index.tsx:hidden coupling",
+      "examples/netrunner/src/scans/path-analysis.ts:high impact",
+      "packages/core/src/url/search.ts:high impact",
+      "packages/core/src/present/buttons.ts:high impact",
+      "packages/core/src/state/reports.ts:high impact",
+      "packages/core/src/layout/codec/codec.ts:high impact",
+      "packages/core/src/layout/fit/hold.ts:high impact",
+      "examples/netrunner/src/packets/ladder.ts:high impact",
+      "packages/core/src/layout/ops/ref.ts:high impact",
+      "packages/core/src/layout/tree/insert.ts:high impact",
+      "examples/studio/src/panes/markers/index.tsx:hidden coupling",
+      "packages/core/src/layout/fit/priority.ts:high impact",
+      "examples/studio/src/ui/lib/input.ts:high impact",
+      "packages/core/src/state/pane-state.ts:high impact",
+      "packages/react/src/pane/popped.ts:high impact",
+      "examples/markets/src/market/kraken/frames.ts:high impact",
+      "examples/netrunner/src/panes/refs.ts:high impact",
+      "examples/netrunner/src/packets/tcp-analysis.ts:high impact",
+      "examples/shared/src/shell/StatusLine.tsx:untested risk",
+      "packages/react/src/a11y/ModalDialog.tsx:high impact",
+      "packages/core/src/layout/test/legacy-fit/resolve.ts:complexity",
+      "examples/loan-review/src/model/words.ts:high impact",
+      "examples/netrunner/src/panes/wifi/tuner-model.ts:high impact",
+      "examples/studio/src/sessions/derive.ts:high impact",
+      "examples/markets/src/model/trading.ts:high impact",
+      "examples/netrunner/src/scans/devices.ts:high impact",
+      "examples/trips/src/panes/explore/filters.ts:high impact",
+      "examples/trips/src/state/plan-store.ts:high impact",
+      "packages/core/src/url/link-params.ts:high impact",
+      "examples/studio/src/panes/timeline/index.tsx:hidden coupling",
+      "packages/core/src/actions/step.ts:high impact",
+      "packages/core/src/docks/engine.ts:hidden coupling",
+      "packages/react/src/features/floats.tsx:untested risk",
+      "examples/shared/src/panes/kinds/related.tsx:high impact",
+      "examples/markets/src/market/sim/news.ts:hidden coupling",
+      "examples/netrunner/src/live/mlab.ts:high impact",
+      "packages/core/src/state/settings.ts:high impact",
+      "packages/react/src/dom/port.ts:high impact",
+      "examples/netrunner/src/scans/path.ts:high impact",
+      "examples/shared/src/data/entities.ts:untested risk",
+      "apps/docs/src/shell/toc.client.ts:untested risk",
+      "packages/core/src/layout/geometry/shares.ts:high impact",
+      "examples/markets/src/market/react.tsx:high impact",
+      "examples/shared/src/data/refs.ts:high impact",
+      "examples/shared/src/kit/workspace.ts:high impact",
+      "apps/docs/src/live/figures/Frame.tsx:complexity",
+      "examples/data-studio/src/panes/kinds/catalog.tsx:hidden coupling",
+      "examples/trips/src/panes/place/place.tsx:hidden coupling",
+      "examples/netrunner/src/ui/lib/keys.ts:high impact",
+      "examples/trips/src/workspace/refs.ts:high impact",
+      "packages/core/src/layout/geometry/bounds.ts:high impact",
+      "apps/docs/src/live/tree/nodes.ts:high impact",
+      "examples/markets/src/model/lists.ts:high impact",
+      "examples/netrunner/src/course/progress.ts:high impact",
+      "apps/docs/src/shell/mdx/install.client.ts:untested risk",
+      "apps/docs/src/shell/mdx/media.client.ts:untested risk",
+      "examples/netrunner/src/live/probe-trace.ts:complexity",
+      "examples/netrunner/src/panes/bytes/decode.ts:complexity",
+      "examples/studio/src/workspace/commands.ts:hidden coupling",
+      "examples/shared/src/panes/format.ts:high impact",
+      "examples/netrunner/src/ui/lib/use-width.ts:high impact",
+      "packages/core/src/layout/geometry/scroll.ts:high impact",
+      "packages/react/src/dom/scroll.ts:high impact",
+      "examples/markets/src/ui/format.ts:high impact",
+      "examples/netrunner/src/live/probe-model.ts:high impact",
+      "examples/netrunner/src/packets/bytes.ts:high impact",
+      "examples/netrunner/src/packets/fields.ts:high impact",
+      "examples/data-studio/src/panes/kinds/launcher.tsx:hidden coupling",
+      "examples/shared/src/store.ts:high impact",
+      "examples/trips/src/ui/lib/drag.ts:high impact",
+      "examples/data-studio/src/panes/kinds/er.tsx:hidden coupling",
+      "packages/react/src/docks/DockHeader.tsx:hidden coupling",
+      "packages/react/src/pane/Activity.tsx:hidden coupling",
+      "examples/data-studio/src/panes/kinds/structure.tsx:hidden coupling",
+      "examples/netrunner/src/course/pages.ts:high impact",
+      "examples/netrunner/src/panes/devices/map-model.ts:high impact",
+      "examples/netrunner/src/scans/kinds.ts:high impact",
+      "examples/studio/src/model/markers.ts:high impact",
+      "examples/netrunner/src/packets/filter.ts:high impact",
+      "e2e/fixtures/app.ts:high impact",
+      "examples/netrunner/src/packets/dissect/index.ts:complexity",
+      "examples/netrunner/src/panes/bytes/readout.tsx:complexity",
+      "examples/markets/src/panes/book.tsx:hidden coupling",
+      "packages/core/src/layout/ops/arrange.ts:untested risk",
+      "packages/react/src/dialogs/Chooser.tsx:hidden coupling",
+      "examples/netrunner/src/panes/wifi/tuner-layout.ts:high impact",
+      "examples/studio/src/panes/mixer/index.tsx:hidden coupling",
+      "packages/core/src/own.ts:high impact",
+      "packages/core/src/layout/test/legacy-fit/overlay.ts:high impact",
+      "apps/docs/src/shell/mdx/choice.client.ts:untested risk",
+      "examples/studio/src/shell/TopBar.tsx:hidden coupling",
+      "examples/markets/src/panes/chart/axes.ts:high impact",
+      "examples/shared/e2e/quality.ts:complexity",
+      "examples/netrunner/src/panes/bytes/units.ts:high impact",
+      "examples/loan-review/src/ui/format.ts:high impact",
+      "examples/trips/src/trip/budget.ts:hidden coupling",
+      "packages/react/src/pane/FollowControl.tsx:hidden coupling",
+      "packages/react/src/pane/header-width.ts:high impact",
+      "apps/docs/e2e/islands.ts:high impact",
+      "apps/docs/src/examples/ExampleApp.tsx:hidden coupling",
+      "examples/netrunner/src/panes/wifi/tuner.tsx:complexity",
+      "examples/markets/src/panes/tape.tsx:hidden coupling",
+      "examples/netrunner/src/scans/channels.ts:high impact",
+      "examples/netrunner/src/panes/path/run-model.ts:complexity",
+      "packages/core/src/state/undo.ts:high impact",
+      "apps/docs/src/samples/get-started/installation/use-next-location.ts:high impact",
+      "examples/trips/src/panes/day/day.tsx:hidden coupling",
+      "tooling/consumers.mjs:untested risk",
+      "examples/shared/src/panes/grid/useWindow.ts:high impact",
+      "examples/studio/src/ui/molecules/InlineField.tsx:high impact",
+      "packages/react/src/docks/DocksLayer.tsx:hidden coupling",
+      "examples/studio/e2e/panes.spec.ts:complexity",
+      "examples/netrunner/src/packets/read.ts:complexity",
+      "packages/react/src/workspace/DropIndicator.tsx:hidden coupling",
+      "examples/markets/src/shell/TopBar.tsx:hidden coupling",
+      "examples/studio/e2e/slab.spec.ts:complexity",
+      "packages/core/tests/fuzz.test.ts:complexity",
+      "packages/core/src/layout/test/legacy-fit/priority.ts:high impact",
+      "apps/docs/src/shell/theme.client.ts:untested risk",
+      "examples/netrunner/src/panes/path/run.tsx:complexity",
+      "examples/netrunner/src/course/markup.ts:high impact",
+      "examples/trips/src/trip/trip.test.ts:hidden coupling",
+      "packages/react/src/workspace/motion.ts:high impact",
+      "examples/markets/src/market/sim/live.ts:hidden coupling",
+      "examples/netrunner/src/panes/layers/model.ts:complexity",
+      "tooling/public-types.mjs:untested risk",
+      "examples/trips/src/trip/optimise.ts:hidden coupling",
+      "examples/studio/src/workspace/workspace.test.ts:hidden coupling",
+      "examples/netrunner/src/panes/devices/readout.tsx:complexity",
+      "examples/netrunner/src/packets/dissect/dns.ts:complexity",
+      "examples/netrunner/src/packets/dissect/icmp.ts:complexity",
+      "tooling/size.mjs:complexity",
+      "packages/core/src/docks/geometry.ts:hidden coupling",
+      "examples/netrunner/src/packets/dissect/quic.ts:complexity",
+      "packages/core/tests/docks.test.ts:hidden coupling",
+      "packages/react/tests/public-api.test.ts:hidden coupling",
+      "tooling/icons.mjs:hidden coupling",
+      "packages/react/tests/docks.test.tsx:hidden coupling",
+      "examples/loan-review/src/data/generate.ts:complexity"
+    ]
+  }
+}

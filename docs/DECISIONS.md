@@ -2825,3 +2825,10 @@ Cap compact core at 58.6 KiB and React at 1.3 KiB, a combined ceiling of 59.9 Ki
 - **What:** `.jali-pane` and `.jali-pane-content` lose `contain: strict`, which came with the resize work (#221).
 - **Why:** layout and paint containment make a pane the containing block of its fixed elements, so an app's tooltip placed by `getBoundingClientRect()` landed off by the pane's position. An app shouldn't need a portal for that.
 - **It cost no speed:** a pane is already absolutely positioned, sized and clipped, so the browser lays it out on its own. On 64 panes (`workspace-bench.mjs --grid64`, 9 runs each, six window resizes) the median was 95 ms with no containment, 115 ms with `size style` and 115 ms with `strict`, within the runs' noise.
+
+### 2026-12-28 · fallow 4, with its baseline reset once
+
+- **What:** fallow goes from 3 to 4, and its three baselines become one new file, `tooling/fallow/baseline.json`. The shrink-only check has nothing on master to compare a new file with, so it passes this once.
+- **Why a reset:** fallow 4 names each complexity entry after its function, so 120 of them looked new. It also counts each `?.` as a branch: the same code went from 279 functions over the limits to 316. None of our code changed.
+- **What else it took in:** the deprecated `ProfileBase`, still used in three places, and two old duplicates that fallow 3 didn't report or named differently.
+- **From here it only shrinks again.** This isn't a way to pass the gate: a change that moves the baseline needs the owner's word, as this one had.
