@@ -72,4 +72,36 @@ test.describe("Pane contract", () => {
     await expect(first).toContainText("Query");
     await page.keyboard.press("Escape");
   });
+
+  test("a fixed element drawn in a pane is placed from the window, over the panes beside it (#230)", async ({
+    app,
+  }) => {
+    // A tooltip or a popover rendered in a pane and placed by getBoundingClientRect's numbers.
+    await app.open();
+    const box = await app.pane("launch").evaluate((pane) => {
+      const tip = document.createElement("div");
+      tip.style.cssText = "position: fixed; left: 10px; top: 200px; width: 20px; height: 20px";
+      pane.querySelector(".jali-pane-content-inner")!.append(tip);
+      const { x, y } = tip.getBoundingClientRect();
+      return { x, y, onTop: document.elementFromPoint(20, 210) === tip };
+    });
+    expect(box).toEqual({ x: 10, y: 200, onTop: true });
+  });
+
+  test("a header button closes on the first click, though its icon is drawn again as it is pressed (#228)", async ({
+    app,
+  }) => {
+    // An app's icon that has loaded since: focusing the button renders it, as another element. The browser sends no
+    // click for a press on an element that has gone.
+    await app.open();
+    const close = app.pane("launch").getByRole("button", { name: /^Close / });
+    await close.evaluate((button) =>
+      button.addEventListener("pointerdown", () => {
+        const icon = button.querySelector("svg")!;
+        icon.replaceWith(icon.cloneNode(true));
+      }),
+    );
+    await close.click();
+    await expect(app.pane("launch")).toHaveCount(0);
+  });
 });

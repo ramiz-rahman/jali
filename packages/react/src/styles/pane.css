@@ -5,9 +5,8 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    /* Every pane has explicit inline dimensions or fixed inset and clips descendants via overflow: hidden;
-       strict containment isolates per-pane style, layout, and paint work during viewport resizes. */
-    contain: strict;
+    /* No `contain`: layout and paint containment place an app's fixed elements (a tooltip) from the pane, not the
+       window (#230), and none of it made a resize faster (docs/DECISIONS.md, 28 Dec 2026). */
     background: var(--jali-surface);
     /* The pane's surface tokens are read here with their defaults, not declared on the root: a value set anywhere
        wins, and the colours they default to resolve on the pane (an accent set around one workspace reaches it). */
@@ -184,7 +183,6 @@
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    contain: strict;
   }
   .jali-pane-content-inner {
     position: absolute;
