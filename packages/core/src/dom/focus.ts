@@ -67,7 +67,7 @@ export function keepPaneFocus(
 
 /** The tab (pane id) that holds DOM focus, if any. */
 export function activeTabId(dom: JaliDom): NodeId | undefined {
-  const active = activeElementOf(dom.root());
+  const active = globalThis.document && activeElementOf(dom.root());
   return active ? dom.port.tabOf(active) : undefined;
 }
 
