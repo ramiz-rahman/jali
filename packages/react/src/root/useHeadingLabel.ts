@@ -15,7 +15,7 @@ export function useHeadingLabel(label: string | undefined, by: string | undefine
     const read = () => setHeading(find()?.textContent?.trim() || undefined);
     read();
     const el = find();
-    if (!el || typeof MutationObserver === "undefined") return;
+    if (!el) return;
     const watch = new MutationObserver(read);
     watch.observe(el, { characterData: true, childList: true, subtree: true });
     return () => watch.disconnect();
