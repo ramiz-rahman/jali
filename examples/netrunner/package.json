@@ -13,19 +13,19 @@
     "preview": "vp preview"
   },
   "dependencies": {
-    "@fontsource/atkinson-hyperlegible-mono": "^5.3.1",
-    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
-    "@fontsource/rajdhani": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible-mono": "^6.0.0",
+    "@fontsource/atkinson-hyperlegible-next": "^6.0.0",
+    "@fontsource/rajdhani": "^6.0.0",
     "@jali-examples/shared": "workspace:*",
     "@ui-sdk/core": "0.1.0-beta.26",
     "@ui-sdk/react": "0.1.0-beta.26",
     "jali-layout": "workspace:*",
-    "lucide-react": "1.94.0",
+    "lucide-react": "1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "vite-plus": "catalog:"
   }
 }

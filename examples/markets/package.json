@@ -10,8 +10,8 @@
     "preview": "vp preview"
   },
   "dependencies": {
-    "@fontsource/atkinson-hyperlegible-mono": "^5.3.1",
-    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@fontsource/atkinson-hyperlegible-mono": "^6.0.0",
+    "@fontsource/atkinson-hyperlegible-next": "^6.0.0",
     "@jali-examples/shared": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
     "jali-layout": "workspace:*",
@@ -19,7 +19,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-react": "^6.4.0",
     "vite-plus": "catalog:"
   }
 }
