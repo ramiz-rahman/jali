@@ -1,6 +1,6 @@
 /**
  * The example apps, as parts the Examples pages arrange (src/docs/examples): the overview's grid of the six
- * (`<ExampleIndex />`), and on each app's own page its screenshot and the buttons that open it (`<ExampleShot>`),
+ * (`<ExampleIndex />`) and the apps other people made (`<CommunityIndex />`), and on each app's own page its screenshot and the buttons that open it (`<ExampleShot>`),
  * the three things it shows, each a link into the app in that state (`<ExampleShows>`), what its data is
  * (`<ExampleData>`) and how to run it (`<ExampleRun>`), each under the page's own heading. The home page has the
  * showcase (`<ExampleShowcase />`). Rendered at build time; the Markdown copies get the same from ./markdown.ts.
@@ -17,7 +17,7 @@ import {
 import type { ReactNode } from "react";
 import { publicFile } from "../ui/lib/public-files";
 import { withCode } from "../ui/lib/with-code";
-import { EXAMPLES, appPage, appPath, appOf, demoPath, sourceUrl } from "./data";
+import { COMMUNITY, EXAMPLES, appPage, appPath, appOf, demoPath, sourceUrl } from "./data";
 
 function CopyDemo({ href, name }: { href: string; name: string }) {
   return (
@@ -30,29 +30,61 @@ function CopyDemo({ href, name }: { href: string; name: string }) {
   );
 }
 
+/** One app in a grid: its pictures and name, which open it, what it is, and its links (the children). */
+function Card({
+  app,
+  href,
+  children,
+}: {
+  app: { id: string; name: string; summary: string };
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <li id={app.id}>
+      <a className="example-card" href={href} aria-label={`Open ${app.name}`}>
+        <span className="example-card-shot">
+          <Screen id={app.id} size="laptop" alt="" />
+          <Screen id={app.id} size="phone" alt="" />
+        </span>
+        <span className="example-card-name">
+          {app.name}
+          <ArrowUpRightIcon aria-hidden size={18} />
+        </span>
+      </a>
+      <p className="example-card-text">{app.summary}</p>
+      <div className="example-actions">{children}</div>
+    </li>
+  );
+}
+
 export function ExampleIndex() {
   return (
     <ul className="example-index" aria-label="The example apps">
       {EXAMPLES.map((app) => (
-        <li key={app.id} id={app.id}>
-          <a className="example-card" href={demoPath(app)} aria-label={`Open ${app.name}`}>
-            <span className="example-card-shot">
-              <Screen id={app.id} size="laptop" alt="" />
-              <Screen id={app.id} size="phone" alt="" />
-            </span>
-            <span className="example-card-name">
-              {app.name}
-              <ArrowUpRightIcon aria-hidden size={18} />
-            </span>
+        <Card key={app.id} app={app} href={demoPath(app)}>
+          <a href={appPage(app.id)} aria-label={`How it works in ${app.name}`}>
+            How it works <ArrowRightIcon aria-hidden size={14} />
           </a>
-          <p className="example-card-text">{app.summary}</p>
-          <div className="example-actions">
-            <a href={appPage(app.id)} aria-label={`How it works in ${app.name}`}>
-              How it works <ArrowRightIcon aria-hidden size={14} />
-            </a>
-            <CopyDemo href={demoPath(app)} name={app.name} />
-          </div>
-        </li>
+          <CopyDemo href={demoPath(app)} name={app.name} />
+        </Card>
+      ))}
+    </ul>
+  );
+}
+
+/** Apps other people made with Jali, each opened on its maker's own site. */
+export function CommunityIndex() {
+  return (
+    <ul className="example-index example-index-community" aria-label="Apps from the community">
+      {COMMUNITY.map((app) => (
+        <Card key={app.id} app={app} href={app.url}>
+          <a href={app.maker.url}>By {app.maker.name}</a>
+          <a href={app.source} aria-label={`Source of ${app.name}`}>
+            <GithubLogoIcon aria-hidden size={16} />
+            Source
+          </a>
+        </Card>
       ))}
     </ul>
   );
@@ -125,10 +157,10 @@ export function ExampleRun({ id }: { id: string }) {
 
 /** A frame's screen: the app's screenshot the shape of that screen, light and (where the app has one) dark. */
 function Screen({ id, size, alt }: { id: string; size: keyof typeof SCREENS; alt: string }) {
-  const app = appOf(id);
+  const opensDark = EXAMPLES.some((app) => app.id === id && app.opens === "dark");
   const file = (theme: "light" | "dark") =>
     `/media/examples/${id}-${theme}${size === "laptop" ? "" : `-${size}`}.webp`;
-  const both = app.opens !== "dark" && !!publicFile(file("dark"));
+  const both = !opensDark && !!publicFile(file("dark"));
   const [width, height] = SCREENS[size];
   const img = (theme: "light" | "dark") => (
     <img

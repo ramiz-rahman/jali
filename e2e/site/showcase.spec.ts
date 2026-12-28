@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { EXAMPLES, appPage, appPath, demoPath } from "../../apps/docs/src/examples/data";
+import { COMMUNITY, EXAMPLES, appPage, appPath, demoPath } from "../../apps/docs/src/examples/data";
 
 const site = JSON.parse(readFileSync(new URL("../../site/site.json", import.meta.url), "utf8")) as {
   examples: { name: string }[];
@@ -48,6 +48,24 @@ test("each app has its page, and the overview still answers the old one-page add
   await page.goto("/examples");
   for (const app of EXAMPLES)
     await expect(page.locator(`[id="${app.id}"] a[href="${appPage(app.id)}"]`)).toHaveCount(1);
+});
+
+test("an app from the community links to its maker's site, source and name, with its pictures", async ({
+  page,
+}) => {
+  await page.goto("/examples");
+  for (const app of COMMUNITY) {
+    const card = page.locator(`[id="${app.id}"]`);
+    const link = (name: string) => card.getByRole("link", { name, exact: true });
+    await expect(link(`Open ${app.name}`)).toHaveAttribute("href", app.url);
+    await expect(link(`By ${app.maker.name}`)).toHaveAttribute("href", app.maker.url);
+    await expect(link(`Source of ${app.name}`)).toHaveAttribute("href", app.source);
+    await card.scrollIntoViewIfNeeded();
+    for (const img of await card.locator("img:visible").all())
+      await expect
+        .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
+        .toBeGreaterThan(0);
+  }
 });
 
 test("gallery links open and share the pictured layouts on a phone", async ({ page }) => {

@@ -9,6 +9,10 @@ Open a working React app or explore how its panes fit together.
 - [Trips](https://jali.ramizrahman.com/apps/trips/?preset=plan) · [Guide](https://jali.ramizrahman.com/examples/trips). Pick a pin in Thailand to see the place and its day in the itinerary.
 - [Netrunner](https://jali.ramizrahman.com/apps/netrunner/?preset=lab) · [Guide](https://jali.ramizrahman.com/examples/netrunner). Select a packet to trace the same data through its layers and raw bytes.
 
+## From the community
+
+- [Margin](https://sazin23.github.io/pr-review-workspace/) by [Sazin Noor](https://github.com/sazin23) · [Source](https://github.com/sazin23/pr-review-workspace). Review a pull request: pick a file, and its diff and comment thread follow.
+
 ## Build your own
 
 Browse the [source for all six apps](https://github.com/ramiz-rahman/jali/tree/master/examples) to see how each layout works.

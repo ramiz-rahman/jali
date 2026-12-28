@@ -14,6 +14,7 @@
  *   node tooling/showcase-shots.mjs     (builds the site first; SITE_BUILT=1 uses the site/ already there)
  *   SIZES=phone node tooling/showcase-shots.mjs     (only that size)
  *   APPS=netrunner node tooling/showcase-shots.mjs     (only those apps)
+ *   APPS=margin node tooling/showcase-shots.mjs     (a community app, by name only: it is shot on its maker's site)
  *
  * Needs `cwebp` (brew install webp).
  */
@@ -29,7 +30,9 @@ const base = `http://localhost:${port}`;
 
 if (process.env.SITE_BUILT !== "1")
   execFileSync("node", ["tooling/build-site.mjs"], { cwd: root, stdio: "inherit" });
-const { EXAMPLES, demoPath } = await import(join(root, "apps/docs/src/examples/data.ts"));
+const { COMMUNITY, EXAMPLES, demoPath } = await import(
+  join(root, "apps/docs/src/examples/data.ts")
+);
 
 const server = spawn("node", ["tooling/serve-site.mjs", `--port=${port}`], { cwd: root });
 await new Promise((ok) => server.stdout.once("data", ok));
@@ -55,7 +58,7 @@ const browser = await chromium.launch({ channel: "chrome" });
 const phoneTab = (app, size) => (size.name === "phone" ? app.shot?.phoneTab : undefined);
 
 async function openAt(page, app, size) {
-  await page.goto(`${base}${demoPath(app)}`);
+  await page.goto(app.url ?? `${base}${demoPath(app)}`);
   // The first pane on screen: on a phone the layout's first pane may be folded.
   await page.locator("section[data-pane]:visible").first().waitFor({ timeout: 30_000 });
   const tab = phoneTab(app, size);
@@ -102,7 +105,9 @@ async function shoot(app, theme, size) {
 
 try {
   const only = process.env.APPS?.split(",");
-  for (const app of only ? EXAMPLES.filter((a) => only.includes(a.id)) : EXAMPLES)
+  for (const app of only
+    ? [...EXAMPLES, ...COMMUNITY].filter((a) => only.includes(a.id))
+    : EXAMPLES)
     for (const theme of ["light", "dark"]) {
       if (theme === "dark" && app.opens === "dark") continue;
       await Promise.all(SIZES.map((size) => shoot(app, theme, size)));

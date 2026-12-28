@@ -243,6 +243,30 @@ export const EXAMPLES: ExampleApp[] = [
   },
 ];
 
+/** An app someone else made with Jali, on their own site: the Examples page links to it and says who made it. */
+interface CommunityApp {
+  /** Its screenshots' name (public/media/examples, tooling/showcase-shots.mjs). */
+  id: string;
+  name: string;
+  /** One sentence: what to do in it, and what follows. */
+  summary: string;
+  /** Where it runs. */
+  url: string;
+  source: string;
+  maker: { name: string; url: string };
+}
+
+export const COMMUNITY: CommunityApp[] = [
+  {
+    id: "margin",
+    name: "Margin",
+    summary: "Review a pull request: pick a file, and its diff and comment thread follow.",
+    url: "https://sazin23.github.io/pr-review-workspace/",
+    source: "https://github.com/sazin23/pr-review-workspace",
+    maker: { name: "Sazin Noor", url: "https://github.com/sazin23" },
+  },
+];
+
 /** An app's path on the site, with an address after it when given. */
 export const appPath = (id: string, link = "") => `/apps/${id}/${link}`;
 
