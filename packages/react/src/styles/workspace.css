@@ -28,6 +28,10 @@
     color: var(--jali-text-subtle);
     cursor: pointer;
   }
+  /* A press lands on the button: an app's icon drawn again as another element meanwhile would lose the click (#228). */
+  .jali-icon-btn > * {
+    pointer-events: none;
+  }
   .jali-icon-btn:hover {
     background: var(--jali-hover);
     color: var(--jali-text);

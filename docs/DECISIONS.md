@@ -2819,3 +2819,9 @@ Cap compact core at 58.6 KiB and React at 1.3 KiB, a combined ceiling of 59.9 Ki
 - **Not a fixed order in the page alone:** Tab and screen readers follow the elements, so they must be in reading order.
 - **Without `moveBefore`** (WebKit 27.2 has none), `insertBefore` moves the pane that moved, never the ones it passed. That pane can still lose its scroll and reload its iframes.
 - **The e2e suite turns motion off**, so the fade went unseen. The test for this one turns it on.
+
+### 2026-12-28 · No containment on panes (#230)
+
+- **What:** `.jali-pane` and `.jali-pane-content` lose `contain: strict`, which came with the resize work (#221).
+- **Why:** layout and paint containment make a pane the containing block of its fixed elements, so an app's tooltip placed by `getBoundingClientRect()` landed off by the pane's position. An app shouldn't need a portal for that.
+- **It cost no speed:** a pane is already absolutely positioned, sized and clipped, so the browser lays it out on its own. On 64 panes (`workspace-bench.mjs --grid64`, 9 runs each, six window resizes) the median was 95 ms with no containment, 115 ms with `size style` and 115 ms with `strict`, within the runs' noise.
