@@ -11,21 +11,23 @@ import { useIsomorphicLayoutEffect } from "../layout-effect";
  */
 export function useReadingOrder(frames: Frame[]): Frame[] {
   const { els } = useContext(LiveRectsContext)!;
-  const came = useRef<string[]>([]).current;
+  const came = useRef(new Set<string>()).current;
   const ids = frames.map((f) => f.node.id);
-  for (const id of ids) if (!came.includes(id)) came.push(id);
+  // Only the panes here now, so a long session's closed ones don't pile up. A Set keeps the order they came in.
+  for (const id of came) if (!ids.includes(id)) came.delete(id);
+  for (const id of ids) came.add(id);
   useIsomorphicLayoutEffect(() =>
     ids.forEach((id, i) => {
       const el = els.get(id)!;
       const parent = el.parentElement!;
       const move = "moveBefore" in parent ? "moveBefore" : "insertBefore";
-      // The frames come first in their parent, so a pane's place in the order is its place there.
-      const at = () => parent.children[i] as HTMLElement;
+      // The frames come first in their parent, so a pane's place in the order is its place there. At the end of the
+      // parent there is none, which the DOM takes as null.
+      const at = (n: number) => parent.children[n] as HTMLElement;
       // The pane that moved has focus. In the way of this one, it goes behind the rest until its own turn.
-      if (at() !== el && at().dataset.focused)
-        parent[move](at(), parent.children[ids.length] ?? null);
-      if (at() !== el) parent[move](el, at());
+      if (at(i) !== el && at(i).dataset.focused) parent[move](at(i), at(ids.length));
+      if (at(i) !== el) parent[move](el, at(i));
     }),
   );
-  return came.flatMap((id) => frames.filter((f) => f.node.id === id));
+  return [...came].map((id) => frames[ids.indexOf(id)]!);
 }
