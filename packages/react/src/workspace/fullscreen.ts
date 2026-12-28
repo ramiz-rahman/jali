@@ -12,7 +12,6 @@ export function useFullScreen(store: JaliStore) {
   const full = useUi((s) => s.fullScreen);
   const asked = useRef(false);
   useEffect(() => {
-    if (typeof document === "undefined") return;
     // The pane itself is the browser's full-screen element: the browser then shows only it, over anything the host
     // draws (a sticky top bar of any z-index). Jali's dialogs move inside it meanwhile (JaliRoot). Jali touches the
     // browser's full screen only while it is its own, read from the document now: none, or one of its panes.

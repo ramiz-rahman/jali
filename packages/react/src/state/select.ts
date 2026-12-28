@@ -337,17 +337,8 @@ export function useEntriesOf<T>(
     const all = record(store.get());
     const was = last.current;
     const next: Record<NodeId, T> = {};
-    let same = !!was;
-    let n = 0;
-    for (const id of ids) {
-      if (!Object.hasOwn(all, id) || Object.hasOwn(next, id)) continue;
-      const v = all[id]!;
-      next[id] = v;
-      n++;
-      if (same && !(Object.hasOwn(was!, id) && Object.is(was![id], v))) same = false;
-    }
-    if (same && Object.keys(was!).length === n) return was!;
-    return (last.current = next);
+    for (const id of ids) if (Object.hasOwn(all, id)) next[id] = all[id]!;
+    return was && shallow(was, next) ? was : (last.current = next);
   };
   return useSyncExternalStore(ensureRev(store).derivedSub, read, read);
 }

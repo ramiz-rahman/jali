@@ -132,7 +132,7 @@ export const DividerLayer = /* @__PURE__ */ memo(
       [store, stripId],
     );
 
-    const activeKeys: string[] = [];
+    const active = new Set<string>();
     const items = zoomed
       ? []
       : dividers.flatMap((d, i) => {
@@ -140,7 +140,7 @@ export const DividerLayer = /* @__PURE__ */ memo(
           const g = geometryFor(m, d);
           if (!g) return [];
           const key = dividerKey(d);
-          activeKeys.push(key);
+          active.add(key);
           const controls = g.a.ids.map((id) => paneDomId(store.dom.id, id)).join(" ");
           const existing = live.get(key);
           if (existing) setLive(existing, g);
@@ -150,12 +150,9 @@ export const DividerLayer = /* @__PURE__ */ memo(
 
     const t = store.messages.panes;
     useIsomorphicLayoutEffect(() => {
-      const active = new Set(activeKeys);
-      for (const key of activeKeys) {
-        const entry = live.get(key);
-        if (entry) paintDivider(entry, t);
-      }
-      for (const key of live.keys()) if (!active.has(key)) live.delete(key);
+      for (const [key, entry] of live)
+        if (active.has(key)) paintDivider(entry, t);
+        else live.delete(key);
       if (!liveRects || strip) return;
       const paint = (nextM: Model) => paintTiledDividers(nextM, live, t);
       liveRects.paintDividers = paint;
