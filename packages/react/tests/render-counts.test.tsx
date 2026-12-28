@@ -634,11 +634,11 @@ describe("render counts", () => {
       const underline = observers.filter((w) => w.some((el) => el !== part && tabParts.has(el)));
       expect(underline).toHaveLength(1);
       expect(new Set(underline[0])).toEqual(tabParts);
-      // The underline measures by its part's box: a mark added inside a tab (its size is what the observer watches)
-      // is not a tab added, closed or moved.
+      // The underline measures by the shown tab's place in its item: a mark added inside a tab (its size is what the
+      // observer watches) is not a tab added, closed or moved.
       let measured = 0;
-      const box = part.getBoundingClientRect.bind(part);
-      part.getBoundingClientRect = () => (measured++, box());
+      const shown = part.querySelector('[role="tab"][aria-selected="true"]')!;
+      Object.defineProperty(shown, "offsetTop", { get: () => (measured++, 0) });
       part.querySelector(".jali-tab-title")!.append(document.createElement("span"));
       await act(async () => {});
       expect(measured).toBe(0);

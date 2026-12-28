@@ -3,6 +3,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { useIsomorphicLayoutEffect } from "../layout-effect";
 import { observeResize } from "@jali/core/adapter";
 import { useStore } from "../state/context";
+import { shallow } from "../state/select";
 
 /**
  * The strip's one underline, under the shown tab: a single element, so it runs unbroken under the tab and its close
@@ -20,58 +21,41 @@ export function TabIndicator({ active, hidden }: { active: NodeId; hidden: boole
     if (!el || hidden) return setBox(null);
     const measure = () => {
       const tab = port.tab(el, active);
-      if (!tab) return setBox(null);
-      const rects = [tab.getBoundingClientRect()];
-      const close = tab.parentElement?.querySelector<HTMLElement>(".jali-tab-close");
-      if (close && close.offsetParent !== null) rects.push(close.getBoundingClientRect());
-      const c = el.getBoundingClientRect();
-      const left = Math.min(...rects.map((r) => r.left)),
-        right = Math.max(...rects.map((r) => r.right)),
-        bottom = Math.max(...rects.map((r) => r.bottom));
-      const height = line.current?.offsetHeight || 2;
+      const item = tab?.parentElement;
+      if (!item) return setBox(null);
+      const close = item.querySelector<HTMLElement>(".jali-tab-close");
+      // Offsets, which a transform leaves alone: a new pane grows in from 97%, and no observer says when it is done.
+      // The × ends where the tab's actions do.
+      const boxes = close?.offsetParent ? [tab, close.parentElement!] : [tab];
+      const left = Math.min(...boxes.map((b) => b.offsetLeft));
       const next = {
-        left: left - c.left + el.scrollLeft,
-        width: right - left,
-        top: bottom - c.top + el.scrollTop - height,
+        left: item.offsetLeft + left,
+        width: Math.max(...boxes.map((b) => b.offsetLeft + b.offsetWidth)) - left,
+        top: item.offsetTop + tab.offsetTop + tab.offsetHeight - (line.current?.offsetHeight || 2),
       };
-      setBox((p) =>
-        p && p.left === next.left && p.width === next.width && p.top === next.top ? p : next,
-      );
+      setBox((p) => (shallow(p, next) ? p : next));
     };
     measure();
     // The part and every tab in it, each watched once by one observer, and the tabs again as they come and go. Where
     // there is no ResizeObserver, the window's resize stands in for all of them (observeResize's fallback).
     const sizes = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
     const offWindow = sizes ? undefined : observeResize(el, measure);
-    const observed = new Set<Element>();
     const watch = () => {
-      const now = new Set([el, ...el.querySelectorAll(".jali-tab-item > *")]);
-      for (const t of observed)
-        if (!now.has(t)) {
-          sizes?.unobserve(t);
-          observed.delete(t);
-        }
-      for (const t of now)
-        if (!observed.has(t)) {
-          sizes?.observe(t);
-          observed.add(t);
-        }
+      sizes?.disconnect();
+      for (const t of [el, ...el.querySelectorAll(".jali-tab-item > *")]) sizes?.observe(t);
     };
     watch();
     // A tab added, closed or moved shifts the shown one without resizing anything: a change in the part's list of tabs,
     // or in a tab's own pieces. A change further inside a tab (an activity mark, a title) resizes the piece it is in,
     // which the observer above sees.
-    const tabsChanged =
-      typeof MutationObserver === "undefined"
-        ? undefined
-        : new MutationObserver((records) => {
-            if (!records.some((r) => r.target === el || r.target.parentElement === el)) return;
-            watch();
-            measure();
-          });
-    tabsChanged?.observe(el, { childList: true, subtree: true });
+    const tabsChanged = new MutationObserver((records) => {
+      if (!records.some((r) => r.target === el || r.target.parentElement === el)) return;
+      watch();
+      measure();
+    });
+    tabsChanged.observe(el, { childList: true, subtree: true });
     return () => {
-      tabsChanged?.disconnect();
+      tabsChanged.disconnect();
       sizes?.disconnect();
       offWindow?.();
     };

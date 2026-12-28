@@ -80,6 +80,20 @@ test("stays on the shown tab as an overflowing strip scrolls it into view", asyn
   await check(page);
 });
 
+test("is under a tab whose pane grew in as it was added (#227)", async ({ app, page }) => {
+  // A new pane grows in from 97%, which the suite's reduced motion turns off. Measured on screen while it did, the line
+  // stayed 3% short, and nothing measured it again.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await app.open({ size: { width: 1280, height: 900 } });
+  await group(app, page);
+  for (const count of [4, 5]) {
+    await page.locator(".jali-tab-add").first().click();
+    await expect(page.locator("[data-tab]")).toHaveCount(count);
+    await app.stable();
+    await check(page);
+  }
+});
+
 test("is gone while the shown tab is renamed", async ({ app, page }) => {
   await app.open({ size: { width: 1280, height: 900 } });
   await group(app, page);
